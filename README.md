@@ -33,7 +33,7 @@ Cantibeam looks for Quelea in `~/.quelea` (Windows and Linux), and in the Snap a
 
 ## Using Cantibeam
 
-The full user manual, with every option explained, is in [docs/manual](docs/manual) as a [Word document](docs/manual/Cantibeam-User-Manual.docx) and a [PDF](docs/manual/Cantibeam-User-Manual.pdf).
+Release notes are in [docs/release-notes](docs/release-notes). The full user manual, with every option explained, is in [docs/manual](docs/manual) as a [Word document](docs/manual/Cantibeam-User-Manual.docx) and a [PDF](docs/manual/Cantibeam-User-Manual.pdf).
 
 The main window has four panels, left to right: **library** (songs, Bible, media), **schedule**, **preview** and **live**.
 
@@ -73,11 +73,13 @@ Cantibeam reads Zefania XML Bibles (the format Quelea uses) and simple OSIS file
 
 ### Chords and song sheets
 
-Chord lines above the lyrics are kept with the song. The stage view can show them (Options > Show chords on the stage view). **Library > Print song sheet...** and **File > Print song sheets for schedule...** make a printable page with or without chords, optionally transposed; print it from your browser or save it as PDF.
+Chord lines above the lyrics are kept with the song. The stage view can show them (Options > Display > Show chords on the stage view). **Library > Print song sheet...** and **File > Print song sheets for schedule...** make a printable page with or without chords, optionally transposed; print it from your browser or save it as PDF.
 
 ### Media, presentations and timers
 
-The **Media** tab adds pictures, image groups (several pictures as one item, one slide each), videos, music, PDF and PowerPoint presentations, announcements and countdowns. You can also drop files on the schedule.
+The **Media** tab adds pictures, image groups (several pictures as one item, one slide each), videos, music, PDF and PowerPoint presentations, announcements and countdowns. It also lists the files in Cantibeam's media folder, where pictures and videos imported from Quelea are kept.
+
+**Drag and drop:** drag songs, the Bible passage shown in the Bible tab, media folder files and schedule items onto the schedule; a line shows where they will land. Files from your computer can be dropped there too.
 
 - **Video and audio** play when they go live, with play/pause, stop, seek, repeat and volume under the live panel. Playback uses VLC: it is included in the Windows installer; on Linux install the `vlc` package.
 - **Presentations** show one slide per page. PDF works everywhere. PowerPoint files are converted by Microsoft PowerPoint when it is installed, otherwise by LibreOffice; the pages are cached, so this happens once.
@@ -88,11 +90,11 @@ The **Media** tab adds pictures, image groups (several pictures as one item, one
 
 ### NDI output
 
-Turn on **Options > NDI output** to send the projector picture (notices and logo included) over the network as an NDI source, for OBS, vMix, a streaming computer or an NDI monitor. It works without a projector window too. Cantibeam uses the NDI runtime that comes with [NDI Tools](https://ndi.video/tools/) or the free NDI Runtime; install one of them first.
+Turn on NDI output under **Options > Network** to send the projector picture (notices and logo included) over the network as an NDI source, for OBS, vMix, a streaming computer or an NDI monitor. It works without a projector window too. Cantibeam uses the NDI runtime that comes with [NDI Tools](https://ndi.video/tools/) or the free NDI Runtime; install one of them first.
 
 ### Phones and tablets
 
-Turn on **Options > Phones and tablets** to serve two pages on the local network; the addresses appear in the status bar:
+Turn on phones and tablets under **Options > Network** to serve two pages on the local network; the addresses appear in the status bar:
 
 - `http://<address>:1111/` shows the live lyrics, optionally with chords. No password is needed.
 - `http://<address>:1111/remote` is a remote control: next and previous, black screen, hide text, and a tap on any slide or schedule item. It needs the password set in Options.
@@ -101,7 +103,7 @@ The connection is plain HTTP on your own network, so use a password you use nowh
 
 ### Languages
 
-The interface, the lyrics page and the remote are available in English, Dutch, German, French and Spanish. Cantibeam follows the system language; choose another under Options > Language (it applies after a restart). Translations live in `src/Cantibeam.App/Languages/*.json`, one file per language, keyed by the English text; a test checks that every text is translated.
+The interface, the lyrics page and the remote are available in English, Dutch, German, French and Spanish. Cantibeam follows the system language; choose another under Options > General > Language (it applies after a restart). Translations live in `src/Cantibeam.App/Languages/*.json`, one file per language, keyed by the English text; a test checks that every text is translated.
 
 ### Where data is stored
 
@@ -121,7 +123,7 @@ Set the `CANTIBEAM_HOME` environment variable, or place an empty file named `por
 
 ## Not yet ported
 
-Cantibeam covers nearly all of Quelea. How each of Quelea's open issues and pull requests relates to Cantibeam is listed in [docs/quelea-issues.md](docs/quelea-issues.md). These Quelea features are not in Cantibeam yet: importing service plans (not only songs) from Planning Center, Elevanto integration, and the import from the Kingsway online song library, which Quelea's current version no longer has either. Contributions are welcome.
+Cantibeam covers nearly all of Quelea. How each of Quelea's open issues and pull requests relates to Cantibeam is listed in [docs/quelea-issues.md](docs/quelea-issues.md). These Quelea features are not in Cantibeam yet: importing service plans (not only songs) from Planning Center, Elvanto integration, and the import from the Kingsway online song library, which Quelea's current version no longer has either. Contributions are welcome.
 
 ## Building from source
 

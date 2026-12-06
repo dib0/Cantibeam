@@ -24,7 +24,7 @@ Cantibeam started as a port of [Quelea](https://github.com/quelea-projection/Que
 | [#369](https://github.com/quelea-projection/Quelea/issues/369) | Modernization of remote control web app | A new remote page made for phones: large buttons, slide and schedule lists, black and hide-text switches, arrow keys. |
 | [#341](https://github.com/quelea-projection/Quelea/issues/341) | In stage view Bible verse are super small | Bible passages are sized by their wrapped height instead of shrinking each verse to fit on one line. |
 | [#339](https://github.com/quelea-projection/Quelea/issues/339) | Mobile Lyrics Request (Chords Visibility) | The lyrics page has a Chords switch, remembered on each device. |
-| [#336](https://github.com/quelea-projection/Quelea/issues/336) | NDI Output support | Options > NDI output sends the projector picture as an NDI source (needs NDI Tools or the NDI Runtime). |
+| [#336](https://github.com/quelea-projection/Quelea/issues/336) | NDI Output support | Options > Network > NDI output sends the projector picture as an NDI source (needs NDI Tools or the NDI Runtime). |
 | [#323](https://github.com/quelea-projection/Quelea/issues/323) | <Song titles search> not really working in chinese character | Searches in Chinese, Japanese or Korean match any part of a title, author or lyrics. |
 | [#269](https://github.com/quelea-projection/Quelea/issues/269) | Write an Easyworship 6 importer | EasyWorship 6 and 7 song databases can be imported. |
 | [#256](https://github.com/quelea-projection/Quelea/issues/256) | cannot resize an incomplet setting window | The Options window can be resized, scrolls on small screens and keeps OK and Cancel visible. |
