@@ -21,8 +21,8 @@ public sealed partial class QueleaImportViewModel : ViewModelBase, IDisposable
 
         Folder = Found.FirstOrDefault() ?? string.Empty;
         Log = Found.Count == 0
-            ? "No Quelea installation was found automatically. Choose its folder (usually .quelea in your home folder)."
-            : $"Found {Found.Count} Quelea installation(s).";
+            ? Loc.T("No Quelea installation was found automatically. Choose its folder (usually .quelea in your home folder).")
+            : Loc.F("Found {0} Quelea installation(s).", Found.Count);
     }
 
     public ObservableCollection<string> Found { get; } = [];
@@ -54,7 +54,7 @@ public sealed partial class QueleaImportViewModel : ViewModelBase, IDisposable
         var install = QueleaInstallation.TryOpen(Folder);
         if (install is null)
         {
-            Log = "That folder does not look like a Quelea data folder (no database or quelea.properties).";
+            Log = Loc.T("That folder does not look like a Quelea data folder (no database or quelea.properties).");
             return;
         }
 
@@ -64,7 +64,7 @@ public sealed partial class QueleaImportViewModel : ViewModelBase, IDisposable
         var lines = new List<string>();
         if (install.IsLikelyRunning)
         {
-            lines.Add("Note: Quelea seems to be running. Close it first for the most complete import.");
+            lines.Add(Loc.T("Note: Quelea seems to be running. Close it first for the most complete import."));
         }
 
         var progress = new Progress<QueleaImportProgress>(p =>
@@ -85,18 +85,18 @@ public sealed partial class QueleaImportViewModel : ViewModelBase, IDisposable
             }
 
             await _services.ReloadThemesAsync();
-            lines.Add($"Imported {result}.");
+            lines.Add(Loc.F("Imported {0}.", result));
             lines.AddRange(result.Warnings.Take(30).Select(w => "Warning: " + w));
             if (result.Warnings.Count > 30)
             {
-                lines.Add($"... and {result.Warnings.Count - 30} more warnings.");
+                lines.Add(Loc.F("... and {0} more warnings.", result.Warnings.Count - 30));
             }
 
             IsDone = true;
         }
         catch (OperationCanceledException)
         {
-            lines.Add("Import cancelled. Songs imported before cancelling were rolled back.");
+            lines.Add(Loc.T("Import cancelled. Songs imported before cancelling were rolled back."));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or FormatException)
         {

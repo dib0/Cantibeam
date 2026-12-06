@@ -258,17 +258,30 @@ public partial class MainWindow : Window
     private void OnExit(object? sender, RoutedEventArgs e) => Close();
 
     private async void OnAbout(object? sender, RoutedEventArgs e) =>
-        await MessageWindow.ShowAsync(this, "About Cantibeam",
+        await MessageWindow.ShowAsync(this, Loc.T("About Cantibeam"),
             $"Cantibeam {typeof(MainWindow).Assembly.GetName().Version?.ToString(3)}\n\n" +
-            "Free church projection software for lyrics, Bible passages and media.\n\n" +
-            "Cantibeam is a .NET port of Quelea (https://github.com/quelea-projection/Quelea). " +
-            "Thank you to Michael Berry and all Quelea contributors for the years of work it builds on.\n\n" +
-            "Licensed under the GNU General Public License v3.");
+            Loc.T("Free church projection software for lyrics, Bible passages and media.") + "\n\n" +
+            Loc.T("Cantibeam is a .NET port of Quelea (https://github.com/quelea-projection/Quelea).") + " " +
+            Loc.T("Thank you to Michael Berry and all Quelea contributors for the years of work it builds on.") + "\n\n" +
+            Loc.T("Licensed under the GNU General Public License v3."));
 
     private async void OnShortcuts(object? sender, RoutedEventArgs e) =>
-        await MessageWindow.ShowAsync(this, "Keyboard shortcuts",
-            "Ctrl+F\tSearch songs\nEnter\tAdd selected song / passage to schedule\nF5, Ctrl+Enter\tGo live with the previewed item\n" +
-            "PageDown, Space, Ctrl+Right\tNext slide\nPageUp, Ctrl+Left\tPrevious slide\nB, period, Ctrl+B\tBlack screen\n" +
-            "Ctrl+T\tHide text (background only)\nEsc\tClear live\nCtrl+P\tShow/hide projector\nAlt+Up/Down\tMove schedule item\n" +
-            "Delete\tRemove schedule item\nCtrl+N\tNew song\nCtrl+O / Ctrl+S\tOpen / save schedule");
+        await MessageWindow.ShowAsync(this, Loc.T("Keyboard shortcuts"), string.Join("\n", Shortcuts.Select(s => s.Keys + "\t" + Loc.T(s.Action))));
+
+    private static readonly (string Keys, string Action)[] Shortcuts =
+    [
+        ("Ctrl+F", "Search songs"),
+        ("Enter", "Add selected song / passage to schedule"),
+        ("F5, Ctrl+Enter", "Go live with the previewed item"),
+        ("PageDown, Space, Ctrl+Right", "Next slide"),
+        ("PageUp, Ctrl+Left", "Previous slide"),
+        ("B, ., Ctrl+B", "Black screen"),
+        ("Ctrl+T", "Hide text (background only)"),
+        ("Esc", "Clear live"),
+        ("Ctrl+P", "Show/hide projector"),
+        ("Alt+Up/Down", "Move schedule item"),
+        ("Delete", "Remove schedule item"),
+        ("Ctrl+N", "New song"),
+        ("Ctrl+O / Ctrl+S", "Open / save schedule"),
+    ];
 }

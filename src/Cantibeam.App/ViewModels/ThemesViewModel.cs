@@ -99,7 +99,7 @@ public sealed partial class ThemesViewModel : ViewModelBase
 
     private Theme Build() => (SelectedTheme ?? Theme.Default) with
     {
-        Name = string.IsNullOrWhiteSpace(Name) ? "Untitled" : Name.Trim(),
+        Name = string.IsNullOrWhiteSpace(Name) ? Loc.T("Untitled") : Name.Trim(),
         FontFamily = FontFamily,
         FontColor = FromColor(FontColor),
         Bold = Bold,
@@ -122,7 +122,7 @@ public sealed partial class ThemesViewModel : ViewModelBase
         var theme = Build();
         var renamedFrom = SelectedTheme is { } old && !string.Equals(old.Name, theme.Name, StringComparison.OrdinalIgnoreCase) ? old.Name : null;
         await _services.Songs.SaveThemeAsync(theme);
-        if (renamedFrom is not null && await _dialogs.ConfirmAsync("Theme renamed", $"Keep the old theme \"{renamedFrom}\" as well?", "Keep") is false)
+        if (renamedFrom is not null && await _dialogs.ConfirmAsync(Loc.T("Theme renamed"), Loc.F("Keep the old theme “{0}” as well?", renamedFrom), Loc.T("Keep")) is false)
         {
             await _services.Songs.DeleteThemeAsync(renamedFrom);
         }
@@ -136,9 +136,9 @@ public sealed partial class ThemesViewModel : ViewModelBase
     {
         SelectedTheme = null;
         _loading = true;
-        Name = "New theme";
+        Name = Loc.T("New theme");
         _loading = false;
-        OnSelectedThemeChanged(Theme.Default with { Name = "New theme" });
+        OnSelectedThemeChanged(Theme.Default with { Name = Loc.T("New theme") });
     }
 
     private bool CanDelete() => SelectedTheme is not null && Themes.Count > 1;
@@ -151,7 +151,7 @@ public sealed partial class ThemesViewModel : ViewModelBase
             return;
         }
 
-        if (await _dialogs.ConfirmAsync("Delete theme", $"Delete the theme \"{theme.Name}\"?", "Delete"))
+        if (await _dialogs.ConfirmAsync(Loc.T("Delete theme"), Loc.F("Delete the theme “{0}”?", theme.Name), Loc.T("Delete")))
         {
             await _services.Songs.DeleteThemeAsync(theme.Name);
             await _services.ReloadThemesAsync();
@@ -162,7 +162,7 @@ public sealed partial class ThemesViewModel : ViewModelBase
     [RelayCommand]
     private async Task ChooseImageAsync()
     {
-        var path = await _dialogs.OpenFileAsync("Background image", new FileFilter("Images", "*.png", "*.jpg", "*.jpeg", "*.bmp", "*.webp"));
+        var path = await _dialogs.OpenFileAsync(Loc.T("Background image"), new FileFilter(Loc.T("Images"), "*.png", "*.jpg", "*.jpeg", "*.bmp", "*.webp"));
         if (path is not null)
         {
             BackgroundPath = path;

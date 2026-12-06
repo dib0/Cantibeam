@@ -1,3 +1,4 @@
+using Cantibeam.App.Services;
 using Cantibeam.Core.Lyrics;
 using Cantibeam.Core.Songs;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -16,7 +17,7 @@ public sealed partial class SongSheetViewModel : ViewModelBase
         IncludeChords = HasChords;
     }
 
-    public string Heading => _songs.Count == 1 ? _songs[0].Title : $"{_songs.Count} songs";
+    public string Heading => _songs.Count == 1 ? _songs[0].Title : Loc.F("{0} songs", _songs.Count);
 
     /// <summary>Transposing only makes sense for a single song in a known key or with chords.</summary>
     public bool CanTranspose => _songs.Count == 1 && HasChords;
@@ -41,7 +42,7 @@ public sealed partial class SongSheetViewModel : ViewModelBase
 
             var key = _songs[0].Key.Trim();
             var steps = Semitones;
-            return steps == 0 ? $"Key: {key}" : $"Key: {key} → {ChordTransposer.TransposeKey(key, steps)}";
+            return steps == 0 ? Loc.F("Key: {0}", key) : Loc.F("Key: {0} → {1}", key, ChordTransposer.TransposeKey(key, steps));
         }
     }
 

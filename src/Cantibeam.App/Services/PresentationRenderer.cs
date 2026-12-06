@@ -43,7 +43,7 @@ public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
         var file = new FileInfo(path);
         if (!file.Exists)
         {
-            throw new PresentationException($"The file {file.Name} was not found.");
+            throw new PresentationException(Loc.F("The file {0} was not found.", file.Name));
         }
 
         await _gate.WaitAsync(cancellationToken);
@@ -115,7 +115,7 @@ public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
         var bytes = new FileInfo(pdfPath).Length;
         if (bytes > MaxPdfBytes)
         {
-            throw new PresentationException("The presentation is too large (more than 512 MB).");
+            throw new PresentationException(Loc.T("The presentation is too large (more than 512 MB)."));
         }
 
         var data = File.ReadAllBytes(pdfPath);
@@ -131,15 +131,15 @@ public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
                 }
                 catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException or BadImageFormatException)
                 {
-                    throw new PresentationException("PDF support is missing from this installation (pdfium could not be loaded).");
+                    throw new PresentationException(Loc.T("PDF support is missing from this installation (pdfium could not be loaded)."));
                 }
 
                 var document = Pdfium.FPDF_LoadMemDocument64(handle.AddrOfPinnedObject(), (nuint)data.Length, IntPtr.Zero);
                 if (document == IntPtr.Zero)
                 {
                     throw new PresentationException(Pdfium.FPDF_GetLastError() == 4
-                        ? "The PDF is protected with a password."
-                        : "The file is not a PDF that can be read.");
+                        ? Loc.T("The PDF is protected with a password.")
+                        : Loc.T("The file is not a PDF that can be read."));
                 }
 
                 try
@@ -166,7 +166,7 @@ public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
 
         if (pages.Count == 0)
         {
-            throw new PresentationException("The presentation has no pages.");
+            throw new PresentationException(Loc.T("The presentation has no pages."));
         }
 
         return pages;
@@ -177,7 +177,7 @@ public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
         var page = Pdfium.FPDF_LoadPage(document, index);
         if (page == IntPtr.Zero)
         {
-            throw new PresentationException($"Page {index + 1} could not be read.");
+            throw new PresentationException(Loc.F("Page {0} could not be read.", index + 1));
         }
 
         try
@@ -191,7 +191,7 @@ public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
             var bitmap = Pdfium.FPDFBitmap_Create(w, h, 0);
             if (bitmap == IntPtr.Zero)
             {
-                throw new PresentationException("Not enough memory to render the presentation.");
+                throw new PresentationException(Loc.T("Not enough memory to render the presentation."));
             }
 
             try
@@ -230,8 +230,8 @@ public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
         }
 
         throw new PresentationException(OperatingSystem.IsWindows()
-            ? "To show PowerPoint files, install Microsoft PowerPoint or the free LibreOffice, or save the presentation as PDF."
-            : "To show PowerPoint files, install the free LibreOffice (for example: sudo apt install libreoffice-impress), or save the presentation as PDF.");
+            ? Loc.T("To show PowerPoint files, install Microsoft PowerPoint or the free LibreOffice, or save the presentation as PDF.")
+            : Loc.T("To show PowerPoint files, install the free LibreOffice (for example: sudo apt install libreoffice-impress), or save the presentation as PDF."));
     }
 
     /// <summary>Asks an installed Microsoft PowerPoint to save the presentation as PDF.</summary>
@@ -337,19 +337,19 @@ public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
             start.ArgumentList.Add(arg);
         }
 
-        using var process = Process.Start(start) ?? throw new PresentationException("LibreOffice could not be started.");
+        using var process = Process.Start(start) ?? throw new PresentationException(Loc.T("LibreOffice could not be started."));
         process.StandardOutput.ReadToEndAsync(cancellationToken);
         process.StandardError.ReadToEndAsync(cancellationToken);
         if (!process.WaitForExit(ConversionTimeout))
         {
             process.Kill(entireProcessTree: true);
-            throw new PresentationException("LibreOffice took too long to convert the presentation.");
+            throw new PresentationException(Loc.T("LibreOffice took too long to convert the presentation."));
         }
 
         var output = Path.Combine(work, "presentation.pdf");
         if (!File.Exists(output))
         {
-            throw new PresentationException("LibreOffice could not convert the presentation.");
+            throw new PresentationException(Loc.T("LibreOffice could not convert the presentation."));
         }
 
         File.Move(output, pdf, overwrite: true);

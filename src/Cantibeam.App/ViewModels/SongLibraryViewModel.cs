@@ -55,7 +55,7 @@ public sealed partial class SongLibraryViewModel : ViewModelBase, IDisposable
         }
 
         SelectedSong = Results.FirstOrDefault(r => r.Id == selectedId) ?? (string.IsNullOrWhiteSpace(query) ? null : Results.FirstOrDefault());
-        ResultSummary = string.IsNullOrWhiteSpace(query) ? $"{Results.Count} songs" : $"{Results.Count} matches";
+        ResultSummary = string.IsNullOrWhiteSpace(query) ? Loc.F("{0} songs", Results.Count) : Loc.F("{0} matches", Results.Count);
         if (string.IsNullOrWhiteSpace(query))
         {
             IsLibraryEmpty = Results.Count == 0;

@@ -1,3 +1,4 @@
+using Cantibeam.App.Services;
 using System.Collections.ObjectModel;
 using Cantibeam.Core.Schedules;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -54,7 +55,7 @@ public sealed partial class CountdownViewModel : ViewModelBase
 
     [ObservableProperty] public partial string FinishedText { get; set; }
 
-    public string PlaceholderHelp => $"Write {CountdownSpec.TimePlaceholder} where the remaining time goes, or leave it out to show the time below the text.";
+    public string PlaceholderHelp => Loc.F("Write {0} where the remaining time goes, or leave it out to show the time below the text.", CountdownSpec.TimePlaceholder);
 
     public CountdownSpec ToSpec() => new()
     {
@@ -64,7 +65,7 @@ public sealed partial class CountdownViewModel : ViewModelBase
         FinishedText = FinishedText ?? string.Empty,
     };
 
-    public string ResolvedTitle => string.IsNullOrWhiteSpace(Title) ? "Countdown" : Title.Trim();
+    public string ResolvedTitle => string.IsNullOrWhiteSpace(Title) ? Loc.T("Countdown") : Title.Trim();
 
     private static TimeOnly NextQuarterHour()
     {

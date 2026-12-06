@@ -41,14 +41,14 @@ public sealed partial class SongImportViewModel : ViewModelBase, IDisposable
 
     public string BrowseText => Format.Source switch
     {
-        ImportSource.Folder => "Choose folder...",
-        ImportSource.DatabaseFile => "Choose database...",
-        _ => "Choose files...",
+        ImportSource.Folder => Loc.T("Choose folder..."),
+        ImportSource.DatabaseFile => Loc.T("Choose database..."),
+        _ => Loc.T("Choose files..."),
     };
 
     public string SelectionText => Paths.Count switch
     {
-        0 => "Nothing chosen yet.",
+        0 => Loc.T("Nothing chosen yet."),
         1 => Paths[0],
         _ => $"{Paths.Count} files chosen.",
     };
@@ -71,17 +71,17 @@ public sealed partial class SongImportViewModel : ViewModelBase, IDisposable
         var lines = new List<string>();
         try
         {
-            var read = new Progress<int>(n => Log = $"Reading: {n}...");
+            var read = new Progress<int>(n => Log = Loc.F("Reading: {0}...", n));
             var result = await Task.Run(() => format.ReadAsync(Paths, read, _cts.Token));
             lines.AddRange(result.Warnings.Take(30).Select(w => "Warning: " + w));
             if (result.Warnings.Count > 30)
             {
-                lines.Add($"... and {result.Warnings.Count - 30} more warnings.");
+                lines.Add(Loc.F("... and {0} more warnings.", result.Warnings.Count - 30));
             }
 
             if (result.Songs.Count == 0)
             {
-                lines.Insert(0, "No songs were found.");
+                lines.Insert(0, Loc.T("No songs were found."));
                 return;
             }
 
@@ -90,15 +90,15 @@ public sealed partial class SongImportViewModel : ViewModelBase, IDisposable
             var saved = new Progress<int>(n =>
             {
                 Progress = 100.0 * n / total;
-                Log = $"Saving songs: {n}/{total}";
+                Log = Loc.F("Saving songs: {0}/{1}", n, total);
             });
             Imported = await _services.Songs.ImportAsync(result.Songs.Select(s => (s.Song, format.Key, s.SourceId)), saved, _cts.Token);
-            lines.Insert(0, $"Imported {Imported} songs. Importing the same files again updates them instead of adding copies.");
+            lines.Insert(0, Loc.F("Imported {0} songs. Importing the same files again updates them instead of adding copies.", Imported));
             Progress = 100;
         }
         catch (OperationCanceledException)
         {
-            lines.Insert(0, "Import cancelled. Nothing was saved.");
+            lines.Insert(0, Loc.T("Import cancelled. Nothing was saved."));
             Progress = 0;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)

@@ -105,7 +105,7 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
         CurrentPath = path;
         if (!File.Exists(path))
         {
-            UnavailableReason = $"The file {Path.GetFileName(path)} was not found.";
+            UnavailableReason = Loc.F("The file {0} was not found.", Path.GetFileName(path));
             return;
         }
 
@@ -189,8 +189,8 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
         catch (Exception ex) when (ex is VLCException or DllNotFoundException or BadImageFormatException or InvalidOperationException or TypeInitializationException)
         {
             UnavailableReason = OperatingSystem.IsLinux()
-                ? "Video and audio need VLC. Install it with your package manager (for example: sudo apt install vlc), then restart Cantibeam."
-                : "Video and audio playback is not available: " + ex.Message;
+                ? Loc.T("Video and audio need VLC. Install it with your package manager (for example: sudo apt install vlc), then restart Cantibeam.")
+                : Loc.T("Video and audio playback is not available:") + " " + ex.Message;
             return false;
         }
     }

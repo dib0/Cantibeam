@@ -11,7 +11,7 @@ public partial class QueleaImportWindow : Window
 
     private async void OnBrowse(object? sender, RoutedEventArgs e)
     {
-        var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = "Quelea data folder" });
+        var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = Services.Loc.T("Quelea data folder") });
         if (folders.Count > 0 && folders[0].TryGetLocalPath() is { } path && DataContext is QueleaImportViewModel vm)
         {
             vm.Folder = path;

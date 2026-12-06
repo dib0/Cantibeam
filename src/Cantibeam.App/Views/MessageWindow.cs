@@ -41,8 +41,8 @@ public sealed class MessageWindow : Window
     }
 
     public static Task ShowAsync(Window owner, string title, string message) =>
-        new MessageWindow(title, message, null, "OK").ShowDialog<bool>(owner);
+        new MessageWindow(title, message, null, Services.Loc.T("OK")).ShowDialog<bool>(owner);
 
     public static Task<bool> ConfirmAsync(Window owner, string title, string message, string confirmText) =>
-        new MessageWindow(title, message, confirmText, "Cancel").ShowDialog<bool>(owner);
+        new MessageWindow(title, message, confirmText, Services.Loc.T("Cancel")).ShowDialog<bool>(owner);
 }

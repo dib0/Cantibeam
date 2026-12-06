@@ -12,13 +12,13 @@ namespace Cantibeam.App.ViewModels;
 
 public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
 {
-    private static readonly FileFilter ScheduleFilter = new("Cantibeam schedule", "*" + ScheduleFile.Extension);
-    private static readonly FileFilter QueleaScheduleFilter = new("Quelea schedule", "*.qsch");
-    private static readonly FileFilter ImageFilter = new("Images", "*.png", "*.jpg", "*.jpeg", "*.bmp", "*.gif", "*.webp");
-    private static readonly FileFilter HtmlFilter = new("Web page", "*.html");
-    private static readonly FileFilter VideoFilter = new("Videos", "*.mp4", "*.mkv", "*.mov", "*.avi", "*.webm", "*.wmv", "*.m4v", "*.mpg", "*.mpeg");
-    private static readonly FileFilter PresentationFilter = new("Presentations", "*.pdf", "*.pptx", "*.ppt", "*.pps", "*.ppsx", "*.odp");
-    private static readonly FileFilter AudioFilter = new("Audio", "*.mp3", "*.wav", "*.ogg", "*.flac", "*.m4a", "*.aac", "*.wma", "*.opus");
+    private static readonly FileFilter ScheduleFilter = new(Loc.T("Cantibeam schedule"), "*" + ScheduleFile.Extension);
+    private static readonly FileFilter QueleaScheduleFilter = new(Loc.T("Quelea schedule"), "*.qsch");
+    private static readonly FileFilter ImageFilter = new(Loc.T("Images"), "*.png", "*.jpg", "*.jpeg", "*.bmp", "*.gif", "*.webp");
+    private static readonly FileFilter HtmlFilter = new(Loc.T("Web page"), "*.html");
+    private static readonly FileFilter VideoFilter = new(Loc.T("Videos"), "*.mp4", "*.mkv", "*.mov", "*.avi", "*.webm", "*.wmv", "*.m4v", "*.mpg", "*.mpeg");
+    private static readonly FileFilter PresentationFilter = new(Loc.T("Presentations"), "*.pdf", "*.pptx", "*.ppt", "*.pps", "*.ppsx", "*.odp");
+    private static readonly FileFilter AudioFilter = new(Loc.T("Audio"), "*.mp3", "*.wav", "*.ogg", "*.flac", "*.m4a", "*.aac", "*.wma", "*.opus");
 
     private readonly AppServices _services;
     private readonly IDialogService _dialogs;
@@ -164,11 +164,11 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         catch (IOException ex)
         {
             RemoteStatus = string.Empty;
-            StatusText = $"The lyrics page and remote could not start on port {settings.RemotePort}: {ex.Message}";
+            StatusText = Loc.F("The lyrics page and remote could not start on port {0}: {1}", settings.RemotePort, ex.Message);
             return;
         }
 
-        RemoteStatus = "Remote: " + string.Join("  ", _remote.Addresses);
+        RemoteStatus = Loc.T("Remote:") + " " + string.Join("  ", _remote.Addresses);
         PublishRemoteState();
         if (_remoteTimer is null)
         {
@@ -243,16 +243,16 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     private void StopPlayback() => Playback.Stop();
 
     [ObservableProperty]
-    public partial string StatusText { get; set; } = "Starting...";
+    public partial string StatusText { get; set; } = Loc.T("Starting...");
 
     [ObservableProperty]
     public partial string WindowTitle { get; private set; } = "Cantibeam";
 
     public string LiveStatus =>
-        IsBlack ? "Screen is black" :
-        IsTextHidden ? "Text hidden" :
-        Live.Item is null ? "Nothing live" :
-        $"Live: {Live.Title}  ({Live.SelectedIndex + 1}/{Live.Slides.Count})";
+        IsBlack ? Loc.T("Screen is black") :
+        IsTextHidden ? Loc.T("Text hidden") :
+        Live.Item is null ? Loc.T("Nothing live") :
+        Loc.F("Live: {0}  ({1}/{2})", Live.Title, Live.SelectedIndex + 1, Live.Slides.Count);
 
     public int FadeMilliseconds => _services.Settings.FadeMilliseconds;
 
@@ -268,17 +268,17 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     {
         await Library.RefreshAsync();
         var count = await _services.Songs.CountAsync();
-        StatusText = $"{count} songs. Loading Bibles...";
+        StatusText = Loc.F("{0} songs. Loading Bibles...", count);
         var errors = await _services.LoadBiblesAsync();
         Bible.SetBibles(_services.Bibles.Bibles, _services.Settings.DefaultBible);
-        StatusText = $"{count} songs, {_services.Bibles.Bibles.Count} Bibles" + (errors.Count > 0 ? $" ({errors.Count} Bible files could not be read)" : string.Empty);
+        StatusText = Loc.F("{0} songs, {1} Bibles", count, _services.Bibles.Bibles.Count) + (errors.Count > 0 ? " " + Loc.F("({0} Bible files could not be read)", errors.Count) : string.Empty);
         await ApplyRemoteSettingsAsync();
 
         if (count == 0 && !_services.Settings.QueleaImportOffered && QueleaInstallation.Discover().Count > 0)
         {
             _services.Settings.QueleaImportOffered = true;
             await _services.SaveSettingsAsync();
-            if (await _dialogs.ConfirmAsync("Quelea found", "A Quelea installation was found on this computer. Import its songs, themes, Bibles and settings now?", "Import"))
+            if (await _dialogs.ConfirmAsync(Loc.T("Quelea found"), Loc.T("A Quelea installation was found on this computer. Import its songs, themes, Bibles and settings now?"), Loc.T("Import")))
             {
                 await ImportQueleaAsync();
             }
@@ -316,7 +316,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         if (song is not null)
         {
             await _services.Songs.SaveAsync(song);
-            StatusText = $"Saved \"{song.Title}\".";
+            StatusText = Loc.F("Saved “{0}”.", song.Title);
         }
     }
 
@@ -340,7 +340,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
                 await EditScheduleSongAsync(song);
                 break;
             case TextItem text when await _dialogs.EditAnnouncementAsync(text.Title, text.Text) is { } edited:
-                text.Name = string.IsNullOrWhiteSpace(edited.Title) ? "Announcement" : edited.Title.Trim();
+                text.Name = string.IsNullOrWhiteSpace(edited.Title) ? Loc.T("Announcement") : edited.Title.Trim();
                 text.Text = edited.Text;
                 OnItemEdited(text);
                 break;
@@ -419,7 +419,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             Live.Load(live, live.BuildSlides(_services.Settings.ToSlideOptions()), ThemeFor(live), Live.SelectedIndex);
         }
 
-        StatusText = $"Saved \"{edited.Title}\".";
+        StatusText = Loc.F("Saved “{0}”.", edited.Title);
     }
 
     [RelayCommand(CanExecute = nameof(HasSongSelection))]
@@ -430,10 +430,10 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             return;
         }
 
-        if (await _dialogs.ConfirmAsync("Delete song", $"Delete \"{summary.Title}\" from the library? This cannot be undone.", "Delete"))
+        if (await _dialogs.ConfirmAsync(Loc.T("Delete song"), Loc.F("Delete “{0}” from the library? This cannot be undone.", summary.Title), Loc.T("Delete")))
         {
             await _services.Songs.DeleteAsync(summary.Id);
-            StatusText = $"Deleted \"{summary.Title}\".";
+            StatusText = Loc.F("Deleted “{0}”.", summary.Title);
         }
     }
 
@@ -448,7 +448,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
 
     [RelayCommand(CanExecute = nameof(HasScheduleSongs))]
     private Task PrintScheduleSongsAsync() =>
-        PrintSongsAsync([.. ScheduleItems.OfType<SongItem>().Select(i => i.Song)], $"Songs {DateTime.Today:yyyy-MM-dd}");
+        PrintSongsAsync([.. ScheduleItems.OfType<SongItem>().Select(i => i.Song)], Loc.F("Songs {0}", DateTime.Today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)));
 
     private bool HasScheduleSongs() => ScheduleItems.OfType<SongItem>().Any();
 
@@ -465,7 +465,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
 
         var invalid = Path.GetInvalidFileNameChars();
         var safeName = new string([.. name.Select(c => invalid.Contains(c) ? '_' : c)]);
-        if (await _dialogs.SaveFileAsync("Save song sheet", safeName + ".html", HtmlFilter) is not { } path)
+        if (await _dialogs.SaveFileAsync(Loc.T("Save song sheet"), safeName + ".html", HtmlFilter) is not { } path)
         {
             return;
         }
@@ -473,16 +473,16 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         try
         {
             await File.WriteAllTextAsync(path, SongSheetHtml.Render(options.BuildSheets(), name));
-            StatusText = $"Saved {Path.GetFileName(path)}.";
+            StatusText = Loc.F("Saved {0}.", Path.GetFileName(path));
             await _dialogs.OpenExternallyAsync(path);
         }
         catch (IOException ex)
         {
-            await _dialogs.ShowMessageAsync("Could not save the song sheet", ex.Message);
+            await _dialogs.ShowMessageAsync(Loc.T("Could not save the song sheet"), ex.Message);
         }
         catch (UnauthorizedAccessException ex)
         {
-            await _dialogs.ShowMessageAsync("Could not save the song sheet", ex.Message);
+            await _dialogs.ShowMessageAsync(Loc.T("Could not save the song sheet"), ex.Message);
         }
     }
 
@@ -498,7 +498,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private async Task AddImagesAsync()
     {
-        foreach (var file in await _dialogs.OpenFilesAsync("Add images", ImageFilter))
+        foreach (var file in await _dialogs.OpenFilesAsync(Loc.T("Add images"), ImageFilter))
         {
             AddItem(new ImageItem(file));
         }
@@ -507,7 +507,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private async Task AddVideoAsync()
     {
-        foreach (var file in await _dialogs.OpenFilesAsync("Add videos", VideoFilter))
+        foreach (var file in await _dialogs.OpenFilesAsync(Loc.T("Add videos"), VideoFilter))
         {
             AddItem(new VideoItem(file));
         }
@@ -516,7 +516,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private async Task AddPresentationAsync()
     {
-        foreach (var file in await _dialogs.OpenFilesAsync("Add presentations", PresentationFilter))
+        foreach (var file in await _dialogs.OpenFilesAsync(Loc.T("Add presentations"), PresentationFilter))
         {
             AddItem(new PresentationItem(file));
         }
@@ -525,7 +525,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private async Task AddAudioAsync()
     {
-        foreach (var file in await _dialogs.OpenFilesAsync("Add audio", AudioFilter))
+        foreach (var file in await _dialogs.OpenFilesAsync(Loc.T("Add audio"), AudioFilter))
         {
             AddItem(new AudioItem(file));
         }
@@ -534,16 +534,16 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private async Task AddAnnouncementAsync()
     {
-        if (await _dialogs.EditAnnouncementAsync("Announcement", string.Empty) is { } edited)
+        if (await _dialogs.EditAnnouncementAsync(Loc.T("Announcement"), string.Empty) is { } edited)
         {
-            AddItem(new TextItem(string.IsNullOrWhiteSpace(edited.Title) ? "Announcement" : edited.Title.Trim(), edited.Text));
+            AddItem(new TextItem(string.IsNullOrWhiteSpace(edited.Title) ? Loc.T("Announcement") : edited.Title.Trim(), edited.Text));
         }
     }
 
     [RelayCommand]
     private async Task AddCountdownAsync()
     {
-        if (await _dialogs.EditCountdownAsync("Countdown", new CountdownSpec()) is { } edited)
+        if (await _dialogs.EditCountdownAsync(Loc.T("Countdown"), new CountdownSpec { Text = Loc.T("The service starts in {time}") }) is { } edited)
         {
             AddItem(new CountdownItem(edited.ResolvedTitle, edited.ToSpec()));
         }
@@ -613,7 +613,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         catch (Exception ex)
         {
             // Runs unobserved in the background: any failure must end in a message, never in "Preparing" forever.
-            item.Problem = $"The presentation could not be opened ({ex.GetType().Name}: {ex.Message}).";
+            item.Problem = Loc.F("The presentation could not be opened ({0}).", $"{ex.GetType().Name}: {ex.Message}");
         }
         finally
         {
@@ -718,7 +718,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             return;
         }
 
-        var path = await _dialogs.OpenFileAsync("Open schedule", ScheduleFilter, QueleaScheduleFilter);
+        var path = await _dialogs.OpenFileAsync(Loc.T("Open schedule"), ScheduleFilter, QueleaScheduleFilter);
         if (path is not null)
         {
             await OpenScheduleFileAsync(path);
@@ -733,19 +733,19 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             {
                 var (schedule, warnings) = await QueleaScheduleReader.ReadAsync(path, _services.Paths.MediaDirectory);
                 SetSchedule(schedule);
-                StatusText = $"Imported Quelea schedule with {schedule.Items.Count} items." + (warnings.Count > 0 ? $" {warnings.Count} items skipped." : string.Empty);
+                StatusText = Loc.F("Imported Quelea schedule with {0} items.", schedule.Items.Count) + (warnings.Count > 0 ? " " + Loc.F("{0} items skipped.", warnings.Count) : string.Empty);
             }
             else
             {
                 SetSchedule(await ScheduleFile.LoadAsync(path, _services.Paths.MediaDirectory));
-                StatusText = $"Opened {Path.GetFileName(path)}.";
+                StatusText = Loc.F("Opened {0}.", Path.GetFileName(path));
             }
 
             _services.Settings.LastScheduleDirectory = Path.GetDirectoryName(path);
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or System.Text.Json.JsonException or System.Xml.XmlException)
         {
-            await _dialogs.ShowMessageAsync("Could not open schedule", ex.Message);
+            await _dialogs.ShowMessageAsync(Loc.T("Could not open schedule"), ex.Message);
         }
     }
 
@@ -765,7 +765,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     [RelayCommand(CanExecute = nameof(HasScheduleItems))]
     private async Task SaveScheduleAsAsync()
     {
-        var path = await _dialogs.SaveFileAsync("Save schedule", $"Service {DateTime.Today:yyyy-MM-dd}{ScheduleFile.Extension}", ScheduleFilter);
+        var path = await _dialogs.SaveFileAsync(Loc.T("Save schedule"), Loc.F("Service {0}", DateTime.Today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)) + ScheduleFile.Extension, ScheduleFilter);
         if (path is not null)
         {
             await SaveToAsync(path);
@@ -778,17 +778,17 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         {
             await ScheduleFile.SaveAsync(_schedule, path, embedMedia: true);
             UpdateTitle();
-            StatusText = $"Saved {Path.GetFileName(path)}.";
+            StatusText = Loc.F("Saved {0}.", Path.GetFileName(path));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            await _dialogs.ShowMessageAsync("Could not save schedule", ex.Message);
+            await _dialogs.ShowMessageAsync(Loc.T("Could not save schedule"), ex.Message);
         }
     }
 
     public async Task<bool> ConfirmDiscardAsync() =>
         !_schedule.IsModified || ScheduleItems.Count == 0
-        || await _dialogs.ConfirmAsync("Unsaved schedule", "The current schedule has unsaved changes. Discard them?", "Discard");
+        || await _dialogs.ConfirmAsync(Loc.T("Unsaved schedule"), Loc.T("The current schedule has unsaved changes. Discard them?"), Loc.T("Discard"));
 
     private void SetSchedule(Schedule schedule)
     {
@@ -807,7 +807,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     }
 
     private void UpdateTitle() =>
-        WindowTitle = "Cantibeam - " + (_schedule.FilePath is { } p ? Path.GetFileNameWithoutExtension(p) : "Untitled schedule") + (_schedule.IsModified ? " *" : string.Empty);
+        WindowTitle = "Cantibeam - " + (_schedule.FilePath is { } p ? Path.GetFileNameWithoutExtension(p) : Loc.T("Untitled schedule")) + (_schedule.IsModified ? " *" : string.Empty);
 
     // ---- Live ----
 
@@ -945,7 +945,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         if (count > 0)
         {
             await Library.RefreshAsync();
-            StatusText = $"Imported {count} songs.";
+            StatusText = Loc.F("Imported {0} songs.", count);
         }
     }
 
@@ -957,7 +957,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             return;
         }
 
-        var path = await _dialogs.OpenFileAsync("Import Quelea schedule", QueleaScheduleFilter);
+        var path = await _dialogs.OpenFileAsync(Loc.T("Import Quelea schedule"), QueleaScheduleFilter);
         if (path is not null)
         {
             await OpenScheduleFileAsync(path);

@@ -14,7 +14,7 @@ public sealed class Notice(string text, int repeats)
 
     public int Passes { get; internal set; }
 
-    public string Summary => Repeats == 0 ? $"{Text}  (until removed)" : $"{Text}  ({Passes}/{Repeats})";
+    public string Summary => Repeats == 0 ? $"{Text}  ({CoreText.T("until removed")})" : $"{Text}  ({Passes}/{Repeats})";
 
     public override string ToString() => Summary;
 }

@@ -17,6 +17,9 @@ public sealed class AppSettings
 
     public UiTheme UiTheme { get; set; } = UiTheme.Light;
 
+    /// <summary>Interface language code (en, nl, de, fr, es); null follows the system.</summary>
+    public string? Language { get; set; }
+
     /// <summary>Index of the screen used for projection; -1 picks the first non-primary screen.</summary>
     public int ProjectorScreen { get; set; } = -1;
 

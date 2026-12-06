@@ -57,6 +57,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Remote/*.*" LogicalName="Cantibeam.App.Remote.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Languages/*.json" LogicalName="Cantibeam.App.Languages.%(Filename)%(Extension)" />
   </ItemGroup>
 
   <!-- Ship only the VLC parts needed to play files: no streaming output, muxers, network discovery,

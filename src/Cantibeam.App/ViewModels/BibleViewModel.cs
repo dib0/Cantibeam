@@ -1,3 +1,4 @@
+using Cantibeam.App.Services;
 using System.Collections.ObjectModel;
 using Cantibeam.Core.Bible;
 using Cantibeam.Core.Schedules;
@@ -86,20 +87,20 @@ public sealed partial class BibleViewModel : ViewModelBase
         Passage = null;
         if (SelectedBible is not { } bible)
         {
-            PreviewText = "No Bibles installed. Import from Quelea or copy Zefania XML files into the bibles folder.";
+            PreviewText = Loc.T("No Bibles installed. Import from Quelea or copy Zefania XML files into the bibles folder.");
             return;
         }
 
         if (!BibleReferenceParser.TryParse(ReferenceText, out var reference))
         {
-            PreviewText = string.IsNullOrWhiteSpace(ReferenceText) ? "Type a reference, for example: John 3:16-18" : "Not a valid reference yet.";
+            PreviewText = string.IsNullOrWhiteSpace(ReferenceText) ? Loc.T("Type a reference, for example: John 3:16-18") : Loc.T("Not a valid reference yet.");
             return;
         }
 
         var passage = BiblePassageItem.Create(bible, reference);
         if (passage is null)
         {
-            PreviewText = "Passage not found in this Bible.";
+            PreviewText = Loc.T("Passage not found in this Bible.");
             return;
         }
 

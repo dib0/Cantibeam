@@ -44,7 +44,7 @@ public sealed class DialogService(Window owner, AppServices services) : IDialogS
 
     public async Task<bool> ShowOptionsAsync()
     {
-        var screens = owner.Screens.All.Select((s, i) => $"Screen {i + 1}: {s.Bounds.Width}x{s.Bounds.Height}{(s.IsPrimary ? " (primary)" : string.Empty)}").ToArray();
+        var screens = owner.Screens.All.Select((s, i) => Loc.F("Screen {0}: {1}x{2}", i + 1, s.Bounds.Width, s.Bounds.Height) + (s.IsPrimary ? " " + Loc.T("(primary)") : string.Empty)).ToArray();
         var vm = new OptionsViewModel(services.Settings, screens, services.Themes.Select(t => t.Name), services.Bibles.Bibles.Select(b => b.Name));
         var ok = await new OptionsWindow { DataContext = vm }.ShowDialog<bool>(owner);
         if (ok)

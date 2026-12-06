@@ -59,10 +59,10 @@ public sealed class PresentationItem(string path) : ScheduleItem
     {
         if (Pages.Count == 0)
         {
-            return [new Slide { Label = Title, Lines = [Title, Problem ?? "Preparing the slides..."], IsProse = true }];
+            return [new Slide { Label = Title, Lines = [Title, Problem ?? CoreText.T("Preparing the slides...")], IsProse = true }];
         }
 
-        return [.. Pages.Select((page, i) => new Slide { Label = $"Slide {i + 1}", ImagePath = page })];
+        return [.. Pages.Select((page, i) => new Slide { Label = CoreText.F("Slide {0}", i + 1), ImagePath = page })];
     }
 }
 

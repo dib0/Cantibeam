@@ -1,3 +1,4 @@
+using Cantibeam.App.Services;
 using System.Collections.ObjectModel;
 using Cantibeam.Core.Lyrics;
 using Cantibeam.Core.Schedules;
@@ -36,8 +37,8 @@ public sealed partial class SongEditorViewModel : ViewModelBase
         Capo = song.Capo;
         Notes = song.Notes;
         Sequence = song.Sequence;
-        ThemeNames = ["(default)", .. themes.Select(t => t.Name)];
-        ThemeName = song.ThemeName ?? "(default)";
+        ThemeNames = [DefaultTheme, .. themes.Select(t => t.Name)];
+        ThemeName = song.ThemeName ?? DefaultTheme;
         foreach (var (language, lyrics) in song.Translations)
         {
             Translations.Add(new TranslationEntry { Language = language, Lyrics = lyrics });
@@ -87,7 +88,9 @@ public sealed partial class SongEditorViewModel : ViewModelBase
     public partial string Sequence { get; set; } = string.Empty;
 
     [ObservableProperty]
-    public partial string ThemeName { get; set; } = "(default)";
+    public partial string ThemeName { get; set; } = DefaultTheme;
+
+    private static readonly string DefaultTheme = Loc.T("(default)");
 
     [ObservableProperty]
     public partial string SectionSummary { get; private set; } = string.Empty;
@@ -110,7 +113,7 @@ public sealed partial class SongEditorViewModel : ViewModelBase
 
         var sections = LyricsParser.Parse(Lyrics);
         var keys = sections.Select(s => LyricsParser.SequenceKey(s.Title)).Where(k => k.Length > 0).Distinct().ToArray();
-        SectionSummary = $"{sections.Count} sections, {slides.Count} slides" + (keys.Length > 0 ? $". Sequence keys: {string.Join(' ', keys)}" : string.Empty);
+        SectionSummary = Loc.F("{0} sections, {1} slides", sections.Count, slides.Count) + (keys.Length > 0 ? Loc.F(". Sequence keys: {0}", string.Join(' ', keys)) : string.Empty);
     }
 
     public Song ToSong()
@@ -127,7 +130,7 @@ public sealed partial class SongEditorViewModel : ViewModelBase
         song.Capo = Capo.Trim();
         song.Notes = Notes;
         song.Sequence = Sequence.Trim();
-        song.ThemeName = ThemeName == "(default)" ? null : ThemeName;
+        song.ThemeName = ThemeName == DefaultTheme ? null : ThemeName;
         song.Translations = Translations
             .Where(t => !string.IsNullOrWhiteSpace(t.Language))
             .GroupBy(t => t.Language.Trim(), StringComparer.Ordinal)

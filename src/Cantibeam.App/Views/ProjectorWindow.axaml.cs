@@ -15,7 +15,7 @@ public partial class ProjectorWindow : Window
         InitializeComponent();
         if (stage)
         {
-            Title = "Cantibeam Stage";
+            Title = Services.Loc.T("Cantibeam Stage");
             View.StageMode = true;
             Notices.IsVisible = false;
             View.FadeMilliseconds = 0;

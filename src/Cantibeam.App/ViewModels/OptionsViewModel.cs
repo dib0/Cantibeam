@@ -1,7 +1,13 @@
+using Cantibeam.App.Services;
 using Cantibeam.Core.Settings;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Cantibeam.App.ViewModels;
+
+public sealed record UiThemeOption(UiTheme Value, string Label)
+{
+    public override string ToString() => Label;
+}
 
 public sealed record ScreenChoice(int Index, string Label)
 {
@@ -16,15 +22,18 @@ public sealed partial class OptionsViewModel : ViewModelBase
     public OptionsViewModel(AppSettings settings, IReadOnlyList<string> screens, IEnumerable<string> themeNames, IEnumerable<string> bibleNames)
     {
         _settings = settings;
-        ProjectorScreens = [new ScreenChoice(-1, "Automatic (first non-primary screen)"), new ScreenChoice(-2, "None"), .. screens.Select((s, i) => new ScreenChoice(i, s))];
-        StageScreens = [new ScreenChoice(-2, "None"), .. screens.Select((s, i) => new ScreenChoice(i, s))];
+        ProjectorScreens = [new ScreenChoice(-1, Loc.T("Automatic (first non-primary screen)")), new ScreenChoice(-2, Loc.T("None")), .. screens.Select((s, i) => new ScreenChoice(i, s))];
+        StageScreens = [new ScreenChoice(-2, Loc.T("None")), .. screens.Select((s, i) => new ScreenChoice(i, s))];
         ThemeNames = [.. themeNames];
         BibleThemeNames = [SameAsSongs, .. ThemeNames];
         BibleNames = [.. bibleNames];
 
         ProjectorScreen = ProjectorScreens.FirstOrDefault(s => s.Index == settings.ProjectorScreen) ?? ProjectorScreens[0];
         StageScreen = StageScreens.FirstOrDefault(s => s.Index == settings.StageScreen) ?? StageScreens[0];
-        UiTheme = settings.UiTheme;
+        UiThemeChoice = UiThemes.FirstOrDefault(t => t.Value == settings.UiTheme) ?? UiThemes[0];
+        Languages = [new Loc.Language(string.Empty, Loc.T("Automatic (system language)")), .. Loc.Languages];
+        Language = Languages.FirstOrDefault(l => l.Code == (settings.Language ?? string.Empty)) ?? Languages[0];
+        _originalLanguage = Language;
         DefaultThemeName = settings.DefaultThemeName;
         DefaultBibleThemeName = string.IsNullOrWhiteSpace(settings.DefaultBibleThemeName) ? SameAsSongs : settings.DefaultBibleThemeName;
         ItemThemesOverrideDefault = settings.ItemThemesOverrideDefault;
@@ -47,16 +56,27 @@ public sealed partial class OptionsViewModel : ViewModelBase
 
     public IReadOnlyList<ScreenChoice> ProjectorScreens { get; }
     public IReadOnlyList<ScreenChoice> StageScreens { get; }
-    public const string SameAsSongs = "(same as songs)";
+    public static readonly string SameAsSongs = Loc.T("(same as songs)");
 
     public IReadOnlyList<string> ThemeNames { get; }
     public IReadOnlyList<string> BibleThemeNames { get; }
     public IReadOnlyList<string> BibleNames { get; }
-    public IReadOnlyList<UiTheme> UiThemes { get; } = Enum.GetValues<UiTheme>();
+    public IReadOnlyList<UiThemeOption> UiThemes { get; } = [new(UiTheme.System, Loc.T("Same as the system")), new(UiTheme.Light, Loc.T("Light")), new(UiTheme.Dark, Loc.T("Dark"))];
 
     [ObservableProperty] public partial ScreenChoice ProjectorScreen { get; set; }
     [ObservableProperty] public partial ScreenChoice StageScreen { get; set; }
-    [ObservableProperty] public partial UiTheme UiTheme { get; set; }
+    [ObservableProperty] public partial UiThemeOption UiThemeChoice { get; set; }
+
+    private readonly Loc.Language _originalLanguage;
+
+    public IReadOnlyList<Loc.Language> Languages { get; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LanguageChanged))]
+    public partial Loc.Language Language { get; set; }
+
+    /// <summary>The language is applied when the program starts again.</summary>
+    public bool LanguageChanged => Language != _originalLanguage;
     [ObservableProperty] public partial string DefaultThemeName { get; set; }
     [ObservableProperty] public partial string DefaultBibleThemeName { get; set; }
     [ObservableProperty] public partial bool ItemThemesOverrideDefault { get; set; }
@@ -80,13 +100,14 @@ public sealed partial class OptionsViewModel : ViewModelBase
 
     public bool HasRemotePassword { get; }
 
-    public string RemotePasswordHint => HasRemotePassword ? "Leave empty to keep the current password" : "Needed for the remote control";
+    public string RemotePasswordHint => HasRemotePassword ? Loc.T("Leave empty to keep the current password") : Loc.T("Needed for the remote control");
 
     public void Apply()
     {
         _settings.ProjectorScreen = ProjectorScreen.Index;
         _settings.StageScreen = StageScreen.Index;
-        _settings.UiTheme = UiTheme;
+        _settings.UiTheme = UiThemeChoice.Value;
+        _settings.Language = string.IsNullOrEmpty(Language.Code) ? null : Language.Code;
         _settings.DefaultThemeName = DefaultThemeName;
         _settings.DefaultBibleThemeName = DefaultBibleThemeName == SameAsSongs ? null : DefaultBibleThemeName;
         _settings.ItemThemesOverrideDefault = ItemThemesOverrideDefault;
