@@ -2,9 +2,39 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="Cantibeam.App.App"
              Name="Cantibeam"
-             RequestedThemeVariant="Default">
+             RequestedThemeVariant="Light">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://Cantibeam/Icons.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="AppBackgroundBrush" Color="#EEF1F5" />
+          <SolidColorBrush x:Key="PanelBackgroundBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="PanelBorderBrush" Color="#DDE2EA" />
+          <SolidColorBrush x:Key="SubtleTextBrush" Color="#5B6472" />
+          <SolidColorBrush x:Key="StatusBarBrush" Color="#E3E7EE" />
+          <SolidColorBrush x:Key="LiveBrush" Color="#D92D20" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="AppBackgroundBrush" Color="#1B1F27" />
+          <SolidColorBrush x:Key="PanelBackgroundBrush" Color="#252A34" />
+          <SolidColorBrush x:Key="PanelBorderBrush" Color="#343B48" />
+          <SolidColorBrush x:Key="SubtleTextBrush" Color="#A3ACBA" />
+          <SolidColorBrush x:Key="StatusBarBrush" Color="#161A21" />
+          <SolidColorBrush x:Key="LiveBrush" Color="#F04438" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
   <Application.Styles>
-    <FluentTheme />
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Light" Accent="#3B5BDB" RegionColor="#EEF1F5" />
+        <ColorPaletteResources x:Key="Dark" Accent="#5C7CFA" RegionColor="#1B1F27" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
     <StyleInclude Source="avares://Avalonia.Controls.ColorPicker/Themes/Fluent/Fluent.xaml" />
     <StyleInclude Source="avares://Cantibeam/Styles.axaml" />
   </Application.Styles>
