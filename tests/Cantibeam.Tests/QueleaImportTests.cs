@@ -79,7 +79,17 @@ public sealed class QueleaImportTests : IDisposable
         await File.WriteAllBytesAsync(Path.Combine(home, "img", "bg.png"), [9, 9], ct);
         Directory.CreateDirectory(Path.Combine(home, "bibles"));
         await File.WriteAllTextAsync(Path.Combine(home, "bibles", "kjv.xml"), "<XMLBIBLE/>", ct);
-        await File.WriteAllTextAsync(Path.Combine(home, "quelea.properties"), "church.ccli.num=12345\ncapital.first=true\nmax.bible.verses=3\n", ct);
+        // Global song theme: a path from another machine, found again in the themes folder by name.
+        // Global Bible theme: an existing file outside the themes folder.
+        var bibleTheme = Path.Combine(_dir, "elsewhere", "bible.th");
+        Directory.CreateDirectory(Path.GetDirectoryName(bibleTheme)!);
+        await File.WriteAllTextAsync(bibleTheme, "fontname:Georgia$themename:Bible Blue$backgroundcolour:0x000080ff", ct);
+        static string Escape(string path) => path.Replace(@"\", @"\\").Replace(":", @"\:");
+        await File.WriteAllTextAsync(Path.Combine(home, "quelea.properties"),
+            "church.ccli.num=12345\ncapital.first=true\nmax.bible.verses=3\n"
+            + "global.song.theme.file=" + Escape(@"C:\Users\old\.quelea\themes\theme1.th") + "\n"
+            + "global.bible.theme.file=" + Escape(bibleTheme) + "\n"
+            + "item.theme.override=false\n", ct);
 
         var install = QueleaInstallation.TryOpen(_dir);
         Assert.NotNull(install);
@@ -100,7 +110,12 @@ public sealed class QueleaImportTests : IDisposable
         Assert.True(settings.CapitaliseFirstLetter);
         Assert.Equal(3, settings.MaxVersesPerSlide);
 
+        Assert.Equal("From File", settings.DefaultThemeName);
+        Assert.Equal("Bible Blue", settings.DefaultBibleThemeName);
+        Assert.False(settings.ItemThemesOverrideDefault);
+
         var themes = await repo.GetThemesAsync(ct);
+        Assert.Contains(themes, t => t.Name == "Bible Blue" && t.FontFamily == "Georgia");
         var fromFile = themes.Single(t => t.Name == "From File");
         Assert.Equal(Path.Combine(paths.ImagesDirectory, "bg.png"), fromFile.BackgroundPath);
 

@@ -21,7 +21,7 @@ Cantibeam can import an existing Quelea installation, and it does not need Java 
 
 1. Close Quelea (recommended, so its database is complete on disk).
 2. Start Cantibeam. If it finds Quelea on the computer, it offers to import straight away. Otherwise choose **File > Import from Quelea...**.
-3. Pick what to bring over: songs (including translations, sequences and per-song themes), themes, Bibles, images and videos, and settings such as your CCLI licence number.
+3. Pick what to bring over: songs (including translations, sequences and per-song themes), themes, Bibles, images and videos, and settings such as your CCLI licence number and your default song and Bible themes.
 
 Quelea's files are only read, never changed. You can import again later: songs imported before are updated, not duplicated.
 

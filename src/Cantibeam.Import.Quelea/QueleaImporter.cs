@@ -127,7 +127,9 @@ public sealed class QueleaImporter(SongRepository repository, AppPaths paths)
         if (options.Settings && settings is not null && File.Exists(installation.PropertiesFile))
         {
             var text = await File.ReadAllTextAsync(installation.PropertiesFile, cancellationToken).ConfigureAwait(false);
-            ApplySettings(JavaProperties.Parse(text), settings);
+            var properties = JavaProperties.Parse(text);
+            ApplySettings(properties, settings);
+            await ImportGlobalThemesAsync(properties, installation, settings, mediaMap, warnings, cancellationToken).ConfigureAwait(false);
             result = result with { SettingsImported = true };
         }
 
@@ -181,6 +183,78 @@ public sealed class QueleaImporter(SongRepository repository, AppPaths paths)
         {
             settings.FadeMilliseconds = 0;
         }
+    }
+
+    /// <summary>
+    /// Brings over Quelea's global song and Bible themes ("global.song.theme.file" and
+    /// "global.bible.theme.file", absolute paths of .th files) as Cantibeam's defaults, and its rule
+    /// for whether a song's own theme may override them ("item.theme.override", default false).
+    /// </summary>
+    private async Task ImportGlobalThemesAsync(
+        Dictionary<string, string> properties,
+        QueleaInstallation installation,
+        AppSettings settings,
+        Dictionary<string, string> mediaMap,
+        List<string> warnings,
+        CancellationToken cancellationToken)
+    {
+        var song = await ReadGlobalThemeAsync(properties, "global.song.theme.file", installation, warnings, cancellationToken).ConfigureAwait(false);
+        var bible = await ReadGlobalThemeAsync(properties, "global.bible.theme.file", installation, warnings, cancellationToken).ConfigureAwait(false);
+
+        // Saved after the other themes, so a same-named theme from the database cannot replace the global one.
+        if (song is not null)
+        {
+            await repository.SaveThemeAsync(RemapMedia(song, mediaMap), cancellationToken).ConfigureAwait(false);
+            settings.DefaultThemeName = song.Name;
+        }
+
+        if (bible is not null)
+        {
+            await repository.SaveThemeAsync(RemapMedia(bible, mediaMap), cancellationToken).ConfigureAwait(false);
+            settings.DefaultBibleThemeName = bible.Name;
+        }
+
+        // Without a global song theme, Quelea always showed each song's own theme.
+        var itemOverride = properties.TryGetValue("item.theme.override", out var value) && bool.TryParse(value, out var parsed) && parsed;
+        settings.ItemThemesOverrideDefault = song is null || itemOverride;
+    }
+
+    private static async Task<Theme?> ReadGlobalThemeAsync(
+        Dictionary<string, string> properties,
+        string key,
+        QueleaInstallation installation,
+        List<string> warnings,
+        CancellationToken cancellationToken)
+    {
+        if (!properties.TryGetValue(key, out var stored) || string.IsNullOrWhiteSpace(stored))
+        {
+            return null;
+        }
+
+        // The path is from the machine Quelea ran on; if it is gone (copied profile, other OS), look in the themes folder.
+        var file = stored.Trim();
+        if (!File.Exists(file))
+        {
+            var name = Path.GetFileName(file.Replace('\\', '/'));
+            var local = Path.Combine(installation.ThemesDirectory, name);
+            if (name.Length == 0 || !File.Exists(local))
+            {
+                warnings.Add($"Quelea's default theme file {stored} was not found.");
+                return null;
+            }
+
+            file = local;
+        }
+
+        var info = new FileInfo(file);
+        if (!string.Equals(info.Extension, ".th", StringComparison.OrdinalIgnoreCase) || info.Length > 64 * 1024)
+        {
+            warnings.Add($"Skipped Quelea default theme {info.Name}: not a theme file or too large.");
+            return null;
+        }
+
+        var text = await File.ReadAllTextAsync(file, cancellationToken).ConfigureAwait(false);
+        return QueleaThemeFormat.Parse(text);
     }
 
     private static Theme RemapMedia(Theme theme, Dictionary<string, string> mediaMap)
