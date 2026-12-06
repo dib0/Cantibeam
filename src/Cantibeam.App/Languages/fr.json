@@ -425,5 +425,15 @@
   "The installed NDI runtime is too old. Install the current NDI Runtime from ndi.video.": "Le NDI Runtime installé est trop ancien. Installez le NDI Runtime actuel depuis ndi.video.",
   "NDI could not start: this processor is not supported.": "NDI n'a pas pu démarrer : ce processeur n'est pas pris en charge.",
   "NDI could not create the source.": "NDI n'a pas pu créer la source.",
-  "NDI: {0}": "NDI : {0}"
+  "NDI: {0}": "NDI : {0}",
+  "Application ID": "ID d'application",
+  "Secret": "Secret",
+  "Sign in with a personal access token: make one at {0} and enter its application ID and secret. They are used for this import only and not saved.": "Connectez-vous avec un jeton d'accès personnel : créez-en un sur {0} et saisissez son ID d'application et son secret. Ils servent uniquement à cette importation et ne sont pas enregistrés.",
+  "Enter the application ID and the secret of a Planning Center personal access token.": "Saisissez l'ID d'application et le secret d'un jeton d'accès personnel Planning Center.",
+  "“{0}” has no lyrics in Planning Center and was skipped.": "« {0} » n'a pas de paroles dans Planning Center et a été ignoré.",
+  "Planning Center could not be reached: {0}": "Impossible de joindre Planning Center : {0}",
+  "Planning Center did not answer in time.": "Planning Center n'a pas répondu à temps.",
+  "Planning Center did not accept the application ID and secret, or the account has no access to Services.": "Planning Center n'a pas accepté l'ID d'application et le secret, ou le compte n'a pas accès à Services.",
+  "Planning Center answered with an error ({0}).": "Planning Center a répondu par une erreur ({0}).",
+  "Planning Center sent an answer that could not be read.": "Planning Center a envoyé une réponse illisible."
 }

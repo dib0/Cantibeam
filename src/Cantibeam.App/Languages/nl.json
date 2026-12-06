@@ -425,5 +425,15 @@
   "The installed NDI runtime is too old. Install the current NDI Runtime from ndi.video.": "De geïnstalleerde NDI Runtime is te oud. Installeer de huidige NDI Runtime van ndi.video.",
   "NDI could not start: this processor is not supported.": "NDI kon niet starten: deze processor wordt niet ondersteund.",
   "NDI could not create the source.": "NDI kon de bron niet aanmaken.",
-  "NDI: {0}": "NDI: {0}"
+  "NDI: {0}": "NDI: {0}",
+  "Application ID": "Applicatie-ID",
+  "Secret": "Geheim",
+  "Sign in with a personal access token: make one at {0} and enter its application ID and secret. They are used for this import only and not saved.": "Meld je aan met een persoonlijk toegangstoken: maak er een aan op {0} en vul het applicatie-ID en het geheim in. Ze worden alleen voor deze import gebruikt en niet bewaard.",
+  "Enter the application ID and the secret of a Planning Center personal access token.": "Vul het applicatie-ID en het geheim van een persoonlijk toegangstoken van Planning Center in.",
+  "“{0}” has no lyrics in Planning Center and was skipped.": "“{0}” heeft geen tekst in Planning Center en is overgeslagen.",
+  "Planning Center could not be reached: {0}": "Planning Center is niet bereikbaar: {0}",
+  "Planning Center did not answer in time.": "Planning Center antwoordde niet op tijd.",
+  "Planning Center did not accept the application ID and secret, or the account has no access to Services.": "Planning Center accepteerde het applicatie-ID en het geheim niet, of het account heeft geen toegang tot Services.",
+  "Planning Center answered with an error ({0}).": "Planning Center gaf een foutmelding ({0}).",
+  "Planning Center sent an answer that could not be read.": "Planning Center stuurde een antwoord dat niet gelezen kon worden."
 }

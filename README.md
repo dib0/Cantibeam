@@ -65,7 +65,9 @@ Cantibeam reads Zefania XML Bibles (the format Quelea uses) and simple OSIS file
 
 ### Songs from other programs
 
-**File > Import songs from other programs...** reads OpenLyrics (OpenLP exports, OpenSong via OpenLyrics and others), OpenLP databases, EasyWorship 6 and 7, ProPresenter 4 to 6, ChordPro, SongBeamer, Quelea song packs and plain text. The original files are only read. Importing the same files again updates the songs instead of adding copies.
+**File > Import songs from other programs...** reads OpenLyrics (OpenLP exports, OpenSong via OpenLyrics and others), OpenLP databases, EasyWorship 6 and 7, ProPresenter 4 to 6, ChordPro, SongBeamer, Quelea song packs and plain text. The original files are only read.
+
+**Planning Center:** choose Planning Center in the same dialog to bring in your church's song library from Planning Center Services: title, author, copyright, CCLI number, lyrics with chords, key and section order. Sign in with a personal access token made at <https://api.planningcenteronline.com/oauth/applications>; the secret is used for that import only and never saved. Importing the same files again updates the songs instead of adding copies.
 
 ### Chords and song sheets
 
@@ -117,7 +119,7 @@ Set the `CANTIBEAM_HOME` environment variable, or place an empty file named `por
 
 ## Not yet ported
 
-Cantibeam covers nearly all of Quelea. How each of Quelea's open issues and pull requests relates to Cantibeam is listed in [docs/quelea-issues.md](docs/quelea-issues.md). These Quelea features are not in Cantibeam yet: Planning Center and Elevanto integration, and the import from the Kingsway online song library, which Quelea's current version no longer has either. Contributions are welcome.
+Cantibeam covers nearly all of Quelea. How each of Quelea's open issues and pull requests relates to Cantibeam is listed in [docs/quelea-issues.md](docs/quelea-issues.md). These Quelea features are not in Cantibeam yet: importing service plans (not only songs) from Planning Center, Elevanto integration, and the import from the Kingsway online song library, which Quelea's current version no longer has either. Contributions are welcome.
 
 ## Building from source
 

@@ -15,6 +15,7 @@ public sealed partial class SongImportViewModel : ViewModelBase, IDisposable
     {
         _services = services;
         Format = Formats[0];
+        AccountId = services.Settings.PlanningCenterApplicationId ?? string.Empty;
     }
 
     public IReadOnlyList<ISongFormat> Formats => SongFormats.All;
@@ -31,6 +32,17 @@ public sealed partial class SongImportViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ImportCommand))]
     public partial bool IsRunning { get; set; }
+
+    /// <summary>For an online account: the application ID and the secret (never saved).</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ImportCommand))]
+    public partial string AccountId { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ImportCommand))]
+    public partial string AccountSecret { get; set; } = string.Empty;
+
+    public bool IsAccount => Format.Source == ImportSource.Account;
 
     [ObservableProperty] public partial double Progress { get; set; }
     [ObservableProperty] public partial bool IsIndeterminate { get; set; }
@@ -55,11 +67,15 @@ public sealed partial class SongImportViewModel : ViewModelBase, IDisposable
 
     partial void OnFormatChanged(ISongFormat value)
     {
+        OnPropertyChanged(nameof(IsAccount));
+        ImportCommand.NotifyCanExecuteChanged();
         Paths = [];
         Log = value.Hint;
     }
 
-    private bool CanImport() => !IsRunning && Paths.Count > 0;
+    private bool CanImport() => !IsRunning && (IsAccount
+        ? !string.IsNullOrWhiteSpace(AccountId) && !string.IsNullOrWhiteSpace(AccountSecret)
+        : Paths.Count > 0);
 
     [RelayCommand(CanExecute = nameof(CanImport))]
     private async Task ImportAsync()
@@ -72,7 +88,15 @@ public sealed partial class SongImportViewModel : ViewModelBase, IDisposable
         try
         {
             var read = new Progress<int>(n => Log = Loc.F("Reading: {0}...", n));
-            var result = await Task.Run(() => format.ReadAsync(Paths, read, _cts.Token));
+            IReadOnlyList<string> input = Paths;
+            if (format.Source == ImportSource.Account)
+            {
+                input = [AccountId.Trim(), AccountSecret.Trim()];
+                _services.Settings.PlanningCenterApplicationId = AccountId.Trim();
+                await _services.SaveSettingsAsync();
+            }
+
+            var result = await Task.Run(() => format.ReadAsync(input, read, _cts.Token));
             lines.AddRange(result.Warnings.Take(30).Select(w => Loc.F("Warning: {0}", w)));
             if (result.Warnings.Count > 30)
             {

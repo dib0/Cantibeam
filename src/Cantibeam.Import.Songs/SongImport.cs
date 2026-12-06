@@ -17,6 +17,9 @@ public enum ImportSource
     Files,
     DatabaseFile,
     Folder,
+
+    /// <summary>An online account: the two "paths" passed to ReadAsync are the user name or ID and the secret.</summary>
+    Account,
 }
 
 /// <summary>Reads songs exported by, or stored by, another projection or song program.</summary>
@@ -50,6 +53,7 @@ public static class SongFormats
         new Formats.ChordProFormat(),
         new Formats.SongBeamerFormat(),
         new Formats.QueleaSongPackFormat(),
+        new Formats.PlanningCenterFormat(),
         new Formats.PlainTextFormat(),
     ];
 }

@@ -79,6 +79,9 @@ public sealed class AppSettings
 
     public string NdiName { get; set; } = "Cantibeam";
 
+    /// <summary>Application ID of the last Planning Center token used for importing (the secret is never stored).</summary>
+    public string? PlanningCenterApplicationId { get; set; }
+
     public bool RemoteEnabled { get; set; }
 
     public int RemotePort { get; set; } = 1111;

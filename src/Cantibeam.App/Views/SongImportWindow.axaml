@@ -9,7 +9,7 @@
   <DockPanel Margin="16">
     <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Margin="0,0,0,12"
                Text="Imports songs from another program. Its files are only read, never changed." />
-    <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="8">
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="8">
       <TextBlock Text="Import from" VerticalAlignment="Center" />
       <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Formats}" SelectedItem="{Binding Format}" IsEnabled="{Binding !IsRunning}">
         <ComboBox.ItemTemplate>
@@ -18,8 +18,12 @@
           </DataTemplate>
         </ComboBox.ItemTemplate>
       </ComboBox>
-      <Button Grid.Row="1" Click="OnBrowse" IsEnabled="{Binding !IsRunning}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Open}" /><TextBlock Text="{Binding BrowseText}" /></StackPanel></Button>
-      <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SelectionText}" VerticalAlignment="Center" Classes="subtle" TextTrimming="PathSegmentEllipsis" />
+      <Button Grid.Row="1" Click="OnBrowse" IsEnabled="{Binding !IsRunning}" IsVisible="{Binding !IsAccount}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Open}" /><TextBlock Text="{Binding BrowseText}" /></StackPanel></Button>
+      <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SelectionText}" VerticalAlignment="Center" Classes="subtle" TextTrimming="PathSegmentEllipsis" IsVisible="{Binding !IsAccount}" />
+      <TextBlock Grid.Row="1" Text="Application ID" VerticalAlignment="Center" IsVisible="{Binding IsAccount}" />
+      <TextBox Grid.Row="1" Grid.Column="1" AutomationProperties.Name="Application ID" Text="{Binding AccountId}" IsVisible="{Binding IsAccount}" IsEnabled="{Binding !IsRunning}" />
+      <TextBlock Grid.Row="2" Text="Secret" VerticalAlignment="Center" IsVisible="{Binding IsAccount}" />
+      <TextBox Grid.Row="2" Grid.Column="1" AutomationProperties.Name="Secret" Text="{Binding AccountSecret}" PasswordChar="●" IsVisible="{Binding IsAccount}" IsEnabled="{Binding !IsRunning}" />
     </Grid>
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
       <Button Classes="accent" Command="{Binding ImportCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Import}" /><TextBlock Text="Import" /></StackPanel></Button>
