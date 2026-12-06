@@ -102,7 +102,7 @@ public static class ScheduleFile
     }
 
     /// <summary>Extracts media under a content-hash name, so identical files are stored once.</summary>
-    internal static async Task<string> ExtractMediaAsync(ZipArchiveEntry entry, string mediaDirectory, ArchiveLimits limits, CancellationToken cancellationToken)
+    public static async Task<string> ExtractMediaAsync(ZipArchiveEntry entry, string mediaDirectory, ArchiveLimits limits, CancellationToken cancellationToken)
     {
         Directory.CreateDirectory(mediaDirectory);
         var extension = SanitiseExtension(Path.GetExtension(entry.Name));
