@@ -1,0 +1,24 @@
+namespace Cantibeam.Core.Schedules;
+
+/// <summary>One screenful of content, ready to render.</summary>
+public sealed record Slide
+{
+    /// <summary>Short label shown in the slide list, such as "Verse 1" or "John 3:16".</summary>
+    public string Label { get; init; } = string.Empty;
+
+    public IReadOnlyList<string> Lines { get; init; } = [];
+
+    /// <summary>Optional second-language lines shown under the main text.</summary>
+    public IReadOnlyList<string> TranslationLines { get; init; } = [];
+
+    /// <summary>Small print, such as song title, author and CCLI, or a Bible reference.</summary>
+    public IReadOnlyList<string> FooterLines { get; init; } = [];
+
+    /// <summary>For image items, the image to show full-screen.</summary>
+    public string? ImagePath { get; init; }
+
+    /// <summary>For video items, the video to play full-screen.</summary>
+    public string? VideoPath { get; init; }
+
+    public string PreviewText => Lines.Count > 0 ? string.Join(Environment.NewLine, Lines) : Label;
+}
