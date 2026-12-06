@@ -28,6 +28,10 @@ public sealed partial class SongLibraryViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     public partial string ResultSummary { get; private set; } = string.Empty;
 
+    /// <summary>True when the library has no songs at all (not merely no search matches).</summary>
+    [ObservableProperty]
+    public partial bool IsLibraryEmpty { get; private set; }
+
     partial void OnSearchTextChanged(string value) => _ = _debouncer.RunAsync(SearchAsync);
 
     public Task RefreshAsync() => SearchAsync(CancellationToken.None);
@@ -52,6 +56,10 @@ public sealed partial class SongLibraryViewModel : ViewModelBase, IDisposable
 
         SelectedSong = Results.FirstOrDefault(r => r.Id == selectedId) ?? (string.IsNullOrWhiteSpace(query) ? null : Results.FirstOrDefault());
         ResultSummary = string.IsNullOrWhiteSpace(query) ? $"{Results.Count} songs" : $"{Results.Count} matches";
+        if (string.IsNullOrWhiteSpace(query))
+        {
+            IsLibraryEmpty = Results.Count == 0;
+        }
     }
 
     public void Dispose() => _debouncer.Dispose();

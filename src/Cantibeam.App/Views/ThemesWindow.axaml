@@ -10,8 +10,8 @@
   <Grid Margin="12" ColumnDefinitions="220,12,340,12,*">
     <DockPanel>
       <UniformGrid DockPanel.Dock="Bottom" Columns="2" Margin="0,8,0,0">
-        <Button Content="New" Command="{Binding NewCommand}" HorizontalAlignment="Stretch" />
-        <Button Content="Delete" Command="{Binding DeleteCommand}" HorizontalAlignment="Stretch" Margin="4,0,0,0" />
+        <Button Command="{Binding NewCommand}" HorizontalAlignment="Stretch"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Add}" /><TextBlock Text="New" /></StackPanel></Button>
+        <Button Command="{Binding DeleteCommand}" HorizontalAlignment="Stretch" Margin="4,0,0,0"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Delete}" /><TextBlock Text="Delete" /></StackPanel></Button>
       </UniformGrid>
       <ListBox ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}">
         <ListBox.ItemTemplate>
@@ -50,15 +50,15 @@
         <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding BackgroundKinds}" SelectedItem="{Binding BackgroundKind}" />
         <ColorPicker HorizontalAlignment="Left" Color="{Binding BackgroundColor}" />
         <DockPanel>
-          <Button DockPanel.Dock="Right" Content="Image..." Margin="8,0,0,0" Command="{Binding ChooseImageCommand}" />
+          <Button DockPanel.Dock="Right" Margin="8,0,0,0" Command="{Binding ChooseImageCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Image}" /><TextBlock Text="Image..." /></StackPanel></Button>
           <TextBox Text="{Binding BackgroundPath}" IsReadOnly="True" PlaceholderText="No image" />
         </DockPanel>
       </StackPanel>
     </ScrollViewer>
     <DockPanel Grid.Column="4">
       <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
-        <Button Content="Save theme" Classes="accent" Command="{Binding SaveCommand}" />
-        <Button Content="Close" IsCancel="True" Click="OnClose" />
+        <Button Classes="accent" Command="{Binding SaveCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Save}" /><TextBlock Text="Save theme" /></StackPanel></Button>
+        <Button IsCancel="True" Click="OnClose"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Close}" /><TextBlock Text="Close" /></StackPanel></Button>
       </StackPanel>
       <Border CornerRadius="4" ClipToBounds="True" Background="Black" VerticalAlignment="Top">
         <Viewbox Stretch="Uniform">

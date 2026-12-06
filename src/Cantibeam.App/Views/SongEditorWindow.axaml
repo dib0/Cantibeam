@@ -8,8 +8,8 @@
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
   <DockPanel Margin="12">
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
-      <Button Content="Save" Classes="accent" IsDefault="True" IsEnabled="{Binding CanSave}" Click="OnSave" />
-      <Button Content="Cancel" IsCancel="True" Click="OnCancel" />
+      <Button Classes="accent" IsDefault="True" IsEnabled="{Binding CanSave}" Click="OnSave"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Save}" /><TextBlock Text="Save" /></StackPanel></Button>
+      <Button IsCancel="True" Click="OnCancel"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Close}" /><TextBlock Text="Cancel" /></StackPanel></Button>
     </StackPanel>
     <Grid ColumnDefinitions="*,12,320">
       <TabControl>
@@ -55,7 +55,7 @@
         </TabItem>
         <TabItem Header="Translations">
           <DockPanel Margin="0,8,0,0">
-            <Button DockPanel.Dock="Top" Content="Add translation" Click="OnAddTranslation" Margin="0,0,0,8" />
+            <Button DockPanel.Dock="Top" Click="OnAddTranslation" Margin="0,0,0,8"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Translate}" /><TextBlock Text="Add translation" /></StackPanel></Button>
             <ScrollViewer>
               <ItemsControl ItemsSource="{Binding Translations}">
                 <ItemsControl.ItemTemplate>

@@ -53,8 +53,8 @@
     </StackPanel>
 
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-      <Button Content="OK" Classes="accent" IsDefault="True" Click="OnOk" />
-      <Button Content="Cancel" IsCancel="True" Click="OnCancel" />
+      <Button Classes="accent" IsDefault="True" Click="OnOk"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Check}" /><TextBlock Text="OK" /></StackPanel></Button>
+      <Button IsCancel="True" Click="OnCancel"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Close}" /><TextBlock Text="Cancel" /></StackPanel></Button>
     </StackPanel>
   </StackPanel>
 </Window>

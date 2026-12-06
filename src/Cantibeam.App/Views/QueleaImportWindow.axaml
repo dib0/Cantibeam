@@ -9,7 +9,7 @@
     <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Margin="0,0,0,12"
                Text="Copies songs, themes, Bibles, images, videos and settings from Quelea. Quelea's own files are only read, never changed. Importing again updates songs imported earlier instead of duplicating them." />
     <DockPanel DockPanel.Dock="Top">
-      <Button DockPanel.Dock="Right" Content="Browse..." Margin="8,0,0,0" Click="OnBrowse" />
+      <Button DockPanel.Dock="Right" Margin="8,0,0,0" Click="OnBrowse"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Open}" /><TextBlock Text="Browse..." /></StackPanel></Button>
       <AutoCompleteBox Text="{Binding Folder}" ItemsSource="{Binding Found}" PlaceholderText="Quelea data folder (.quelea)" FilterMode="None" />
     </DockPanel>
     <WrapPanel DockPanel.Dock="Top" Margin="0,12,0,0" ItemSpacing="16">
@@ -20,9 +20,9 @@
       <CheckBox Content="Settings" IsChecked="{Binding Settings}" />
     </WrapPanel>
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
-      <Button Content="Import" Classes="accent" Command="{Binding ImportCommand}" />
-      <Button Content="Cancel import" Command="{Binding CancelCommand}" IsVisible="{Binding IsRunning}" />
-      <Button Content="Close" IsCancel="True" Click="OnClose" IsEnabled="{Binding !IsRunning}" />
+      <Button Classes="accent" Command="{Binding ImportCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Import}" /><TextBlock Text="Import" /></StackPanel></Button>
+      <Button Command="{Binding CancelCommand}" IsVisible="{Binding IsRunning}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Close}" /><TextBlock Text="Cancel import" /></StackPanel></Button>
+      <Button IsCancel="True" Click="OnClose" IsEnabled="{Binding !IsRunning}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Close}" /><TextBlock Text="Close" /></StackPanel></Button>
     </StackPanel>
     <ProgressBar DockPanel.Dock="Bottom" Margin="0,12,0,0" Value="{Binding Progress}" IsIndeterminate="{Binding IsIndeterminate}" />
     <Border Classes="panel" Margin="0,12,0,0">

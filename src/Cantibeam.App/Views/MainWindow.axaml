@@ -13,6 +13,10 @@
         WindowStartupLocation="CenterScreen"
         Icon="/Assets/cantibeam.ico">
 
+  <Window.Resources>
+    <PathIcon x:Key="SearchIcon" x:Shared="False" Data="{StaticResource Icon.Search}" Width="14" Height="14" Margin="10,0,0,0" Foreground="{DynamicResource SubtleTextBrush}" />
+  </Window.Resources>
+
   <Window.KeyBindings>
     <KeyBinding Gesture="F5" Command="{Binding GoLiveCommand}" />
     <KeyBinding Gesture="Ctrl+Enter" Command="{Binding GoLiveCommand}" />
@@ -33,78 +37,123 @@
     <DockPanel x:Name="Root" IsVisible="False">
       <Menu DockPanel.Dock="Top">
         <MenuItem Header="_File">
-          <MenuItem Header="_New schedule" Command="{Binding NewScheduleCommand}" />
-          <MenuItem Header="_Open schedule..." Command="{Binding OpenScheduleCommand}" InputGesture="Ctrl+O" />
-          <MenuItem Header="_Save schedule" Command="{Binding SaveScheduleCommand}" InputGesture="Ctrl+S" />
+          <MenuItem Header="_New schedule" Command="{Binding NewScheduleCommand}" >
+            <MenuItem.Icon><PathIcon Data="{StaticResource Icon.NewSchedule}" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="_Open schedule..." Command="{Binding OpenScheduleCommand}" InputGesture="Ctrl+O" >
+            <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Open}" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="_Save schedule" Command="{Binding SaveScheduleCommand}" InputGesture="Ctrl+S" >
+            <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Save}" /></MenuItem.Icon>
+          </MenuItem>
           <MenuItem Header="Save schedule _as..." Command="{Binding SaveScheduleAsCommand}" InputGesture="Ctrl+Shift+S" />
           <Separator />
-          <MenuItem Header="Import from _Quelea..." Command="{Binding ImportQueleaCommand}" />
+          <MenuItem Header="Import from _Quelea..." Command="{Binding ImportQueleaCommand}" >
+            <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Import}" /></MenuItem.Icon>
+          </MenuItem>
           <MenuItem Header="Import Quelea sc_hedule..." Command="{Binding ImportQueleaScheduleCommand}" />
           <Separator />
           <MenuItem Header="E_xit" Click="OnExit" />
         </MenuItem>
         <MenuItem Header="_Library">
-          <MenuItem Header="_New song..." Command="{Binding NewSongCommand}" InputGesture="Ctrl+N" />
-          <MenuItem Header="_Edit song..." Command="{Binding EditSelectedSongCommand}" />
-          <MenuItem Header="_Delete song" Command="{Binding DeleteSelectedSongCommand}" />
+          <MenuItem Header="_New song..." Command="{Binding NewSongCommand}" InputGesture="Ctrl+N" >
+            <MenuItem.Icon><PathIcon Data="{StaticResource Icon.NewSong}" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="_Edit song..." Command="{Binding EditSelectedSongCommand}" >
+            <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Edit}" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="_Delete song" Command="{Binding DeleteSelectedSongCommand}" >
+            <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Delete}" /></MenuItem.Icon>
+          </MenuItem>
         </MenuItem>
         <MenuItem Header="_Projection">
-          <MenuItem Header="Go _live" Command="{Binding GoLiveCommand}" InputGesture="F5" />
-          <MenuItem Header="_Next slide" Command="{Binding NextSlideCommand}" InputGesture="PageDown" />
-          <MenuItem Header="_Previous slide" Command="{Binding PreviousSlideCommand}" InputGesture="PageUp" />
-          <MenuItem Header="_Black screen" Command="{Binding ToggleBlackCommand}" InputGesture="Ctrl+B" />
-          <MenuItem Header="_Hide text" Command="{Binding ToggleHideTextCommand}" InputGesture="Ctrl+T" />
-          <MenuItem Header="_Clear live" Command="{Binding ClearLiveCommand}" />
+          <MenuItem Header="Go _live" Command="{Binding GoLiveCommand}" InputGesture="F5" >
+            <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Play}" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="_Next slide" Command="{Binding NextSlideCommand}" InputGesture="PageDown" >
+            <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Next}" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="_Previous slide" Command="{Binding PreviousSlideCommand}" InputGesture="PageUp" >
+            <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Previous}" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="_Black screen" Command="{Binding ToggleBlackCommand}" InputGesture="Ctrl+B" >
+            <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Black}" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="_Hide text" Command="{Binding ToggleHideTextCommand}" InputGesture="Ctrl+T" >
+            <MenuItem.Icon><PathIcon Data="{StaticResource Icon.HideText}" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="_Clear live" Command="{Binding ClearLiveCommand}" >
+            <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Clear}" /></MenuItem.Icon>
+          </MenuItem>
           <Separator />
-          <MenuItem Header="Show/hide _projector" Command="{Binding ToggleProjectorCommand}" InputGesture="Ctrl+P" />
+          <MenuItem Header="Show/hide _projector" Command="{Binding ToggleProjectorCommand}" InputGesture="Ctrl+P" >
+            <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Monitor}" /></MenuItem.Icon>
+          </MenuItem>
         </MenuItem>
         <MenuItem Header="_Tools">
-          <MenuItem Header="_Themes..." Command="{Binding ShowThemesCommand}" />
-          <MenuItem Header="_Options..." Command="{Binding ShowOptionsCommand}" />
+          <MenuItem Header="_Themes..." Command="{Binding ShowThemesCommand}" >
+            <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Palette}" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="_Options..." Command="{Binding ShowOptionsCommand}" >
+            <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Settings}" /></MenuItem.Icon>
+          </MenuItem>
         </MenuItem>
         <MenuItem Header="_Help">
           <MenuItem Header="_Keyboard shortcuts" Click="OnShortcuts" />
-          <MenuItem Header="_About Cantibeam" Click="OnAbout" />
+          <MenuItem Header="_About Cantibeam" Click="OnAbout" >
+            <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Help}" /></MenuItem.Icon>
+          </MenuItem>
         </MenuItem>
       </Menu>
 
-      <Border DockPanel.Dock="Bottom" Padding="10,4" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
+      <Border DockPanel.Dock="Bottom" Classes="statusbar">
         <DockPanel>
-          <TextBlock DockPanel.Dock="Right" Text="{Binding LiveStatus}" FontWeight="SemiBold" />
-          <TextBlock Text="{Binding StatusText}" TextTrimming="CharacterEllipsis" />
+          <TextBlock DockPanel.Dock="Right" Text="{Binding LiveStatus}" FontWeight="SemiBold" Foreground="{DynamicResource LiveBrush}" />
+          <TextBlock Text="{Binding StatusText}" Classes="subtle" FontSize="13" TextTrimming="CharacterEllipsis" />
         </DockPanel>
       </Border>
 
-      <Grid ColumnDefinitions="330,4,280,4,*,4,*" Margin="6">
+      <Grid ColumnDefinitions="340,8,290,8,*,8,*" Margin="10">
         <!-- Library -->
         <Border Classes="panel" Grid.Column="0">
           <TabControl Padding="0">
-            <TabItem Header="Songs">
+            <TabItem>
+              <TabItem.Header><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Music}" Width="14" Height="14" /><TextBlock Text="Songs" /></StackPanel></TabItem.Header>
               <DockPanel Margin="0,6,0,0">
-                <TextBox x:Name="SearchBox" DockPanel.Dock="Top" Text="{Binding Library.SearchText}"
+                <TextBox x:Name="SearchBox" DockPanel.Dock="Top" Text="{Binding Library.SearchText}" InnerLeftContent="{StaticResource SearchIcon}"
                          PlaceholderText="Search title, author or lyrics (Ctrl+F)" AutomationProperties.Name="Search songs" KeyDown="OnSearchKeyDown" />
-                <TextBlock DockPanel.Dock="Top" Text="{Binding Library.ResultSummary}" Opacity="0.6" FontSize="12" Margin="2,4" />
-                <UniformGrid DockPanel.Dock="Bottom" Columns="4" Margin="0,6,0,0">
-                  <Button Content="Add" ToolTip.Tip="Add to schedule (Enter)" Command="{Binding AddSelectedSongCommand}" HorizontalAlignment="Stretch" />
-                  <Button Content="New" Command="{Binding NewSongCommand}" HorizontalAlignment="Stretch" Margin="4,0,0,0" />
-                  <Button Content="Edit" Command="{Binding EditSelectedSongCommand}" HorizontalAlignment="Stretch" Margin="4,0,0,0" />
-                  <Button Content="Delete" Command="{Binding DeleteSelectedSongCommand}" HorizontalAlignment="Stretch" Margin="4,0,0,0" />
-                </UniformGrid>
+                <TextBlock DockPanel.Dock="Top" Text="{Binding Library.ResultSummary}" Classes="subtle" Margin="2,6,2,4" />
+                <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,8,0,0">
+                  <Button Classes="accent" ToolTip.Tip="Add to schedule (Enter)" Command="{Binding AddSelectedSongCommand}" HorizontalAlignment="Stretch"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.AddToList}" /><TextBlock Text="Add to schedule" /></StackPanel></Button>
+                  <Button Classes="square" Grid.Column="1" Margin="6,0,0,0" AutomationProperties.Name="New song" ToolTip.Tip="New song (Ctrl+N)" Command="{Binding NewSongCommand}"><PathIcon Data="{StaticResource Icon.NewSong}" /></Button>
+                  <Button Classes="square" Grid.Column="2" Margin="4,0,0,0" AutomationProperties.Name="Edit song" ToolTip.Tip="Edit song" Command="{Binding EditSelectedSongCommand}"><PathIcon Data="{StaticResource Icon.Edit}" /></Button>
+                  <Button Classes="square" Grid.Column="3" Margin="4,0,0,0" AutomationProperties.Name="Delete song" ToolTip.Tip="Delete song" Command="{Binding DeleteSelectedSongCommand}"><PathIcon Data="{StaticResource Icon.Delete}" /></Button>
+                </Grid>
+                <Panel>
+                <StackPanel Classes="empty" IsHitTestVisible="True" IsVisible="{Binding Library.IsLibraryEmpty}">
+                  <PathIcon Data="{StaticResource Icon.Music}" />
+                  <TextBlock Text="No songs yet." FontWeight="SemiBold" />
+                  <TextBlock Text="Write a new song or bring your library over from Quelea." FontSize="12" />
+                  <Button Classes="accent" HorizontalAlignment="Center" Command="{Binding ImportQueleaCommand}" Margin="0,4,0,0"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Import}" /><TextBlock Text="Import from Quelea..." /></StackPanel></Button>
+                  <Button HorizontalAlignment="Center" Command="{Binding NewSongCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.NewSong}" /><TextBlock Text="New song" /></StackPanel></Button>
+                </StackPanel>
                 <ListBox x:Name="SongList" AutomationProperties.Name="Songs" ItemsSource="{Binding Library.Results}" SelectedItem="{Binding Library.SelectedSong}"
                          DoubleTapped="OnSongDoubleTapped" KeyDown="OnSongListKeyDown">
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="st:SongSummary">
                       <StackPanel>
                         <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                        <TextBlock Text="{Binding Author}" Opacity="0.6" FontSize="12" TextTrimming="CharacterEllipsis"
+                        <TextBlock Text="{Binding Author}" Classes="subtle" TextTrimming="CharacterEllipsis"
                                    IsVisible="{Binding Author, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                       </StackPanel>
                     </DataTemplate>
                   </ListBox.ItemTemplate>
                 </ListBox>
+                </Panel>
               </DockPanel>
             </TabItem>
-            <TabItem Header="Bible">
+            <TabItem>
+              <TabItem.Header><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Book}" Width="14" Height="14" /><TextBlock Text="Bible" /></StackPanel></TabItem.Header>
               <DockPanel Margin="0,6,0,0">
                 <ComboBox DockPanel.Dock="Top" HorizontalAlignment="Stretch" ItemsSource="{Binding Bible.Bibles}" SelectedItem="{Binding Bible.SelectedBible}" />
                 <TextBox DockPanel.Dock="Top" Margin="0,6,0,0" Text="{Binding Bible.ReferenceText}" PlaceholderText="Reference, e.g. John 3:16-18" AutomationProperties.Name="Bible reference" KeyDown="OnReferenceKeyDown" />
@@ -112,19 +161,19 @@
                   <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Bible.Books}" SelectedItem="{Binding Bible.SelectedBook}" PlaceholderText="Book" />
                   <ComboBox Grid.Column="1" Margin="4,0,0,0" HorizontalAlignment="Stretch" ItemsSource="{Binding Bible.Chapters}" SelectedItem="{Binding Bible.SelectedChapter}" PlaceholderText="Ch." />
                 </Grid>
-                <Button DockPanel.Dock="Bottom" Margin="0,6,0,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                        Content="Add passage to schedule" Command="{Binding AddPassageCommand}" />
+                <Button DockPanel.Dock="Bottom" Classes="accent" Margin="0,8,0,0" HorizontalAlignment="Stretch" Command="{Binding AddPassageCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.AddToList}" /><TextBlock Text="Add passage to schedule" /></StackPanel></Button>
                 <ScrollViewer Margin="0,6,0,0">
                   <SelectableTextBlock Text="{Binding Bible.PreviewText}" TextWrapping="Wrap" />
                 </ScrollViewer>
               </DockPanel>
             </TabItem>
-            <TabItem Header="Media">
+            <TabItem>
+              <TabItem.Header><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Image}" Width="14" Height="14" /><TextBlock Text="Media" /></StackPanel></TabItem.Header>
               <StackPanel Margin="0,6,0,0" Spacing="6">
-                <Button HorizontalAlignment="Stretch" Content="Add images..." Command="{Binding AddImagesCommand}" />
-                <Button HorizontalAlignment="Stretch" Content="Add video..." Command="{Binding AddVideoCommand}" />
-                <Button HorizontalAlignment="Stretch" Content="Add announcement" Command="{Binding AddNoticeCommand}" />
-                <TextBlock TextWrapping="Wrap" Opacity="0.6" FontSize="12"
+                <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding AddImagesCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Image}" /><TextBlock Text="Add images..." /></StackPanel></Button>
+                <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding AddVideoCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Video}" /><TextBlock Text="Add video..." /></StackPanel></Button>
+                <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding AddNoticeCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Announcement}" /><TextBlock Text="Add announcement" /></StackPanel></Button>
+                <TextBlock TextWrapping="Wrap" Classes="subtle"
                            Text="Tip: drop image files onto the schedule to add them." />
               </StackPanel>
             </TabItem>
@@ -136,24 +185,34 @@
         <!-- Schedule -->
         <Border Classes="panel" Grid.Column="2">
           <DockPanel>
-            <TextBlock DockPanel.Dock="Top" Classes="h2" Text="SCHEDULE" />
-            <UniformGrid DockPanel.Dock="Bottom" Columns="4" Margin="0,6,0,0">
-              <Button Content="&#x25B2;" AutomationProperties.Name="Move up" ToolTip.Tip="Move up (Alt+Up)" Command="{Binding MoveUpCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
-              <Button Content="&#x25BC;" AutomationProperties.Name="Move down" ToolTip.Tip="Move down (Alt+Down)" Command="{Binding MoveDownCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="4,0,0,0" />
-              <Button Content="Edit" ToolTip.Tip="Edit song" Command="{Binding EditScheduleSongCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="4,0,0,0" />
-              <Button Content="&#x2715;" AutomationProperties.Name="Remove from schedule" ToolTip.Tip="Remove (Delete)" Command="{Binding RemoveFromScheduleCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="4,0,0,0" />
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="0,4,0,8">
+              <PathIcon Classes="header" Data="{StaticResource Icon.Schedule}" />
+              <TextBlock Classes="h2" Text="SCHEDULE" VerticalAlignment="Center" />
+            </StackPanel>
+            <UniformGrid DockPanel.Dock="Bottom" Columns="4" Margin="0,8,0,0">
+              <Button Classes="square" AutomationProperties.Name="Move up" ToolTip.Tip="Move up (Alt+Up)" Command="{Binding MoveUpCommand}" HorizontalAlignment="Stretch"><PathIcon Data="{StaticResource Icon.Up}" /></Button>
+              <Button Classes="square" AutomationProperties.Name="Move down" ToolTip.Tip="Move down (Alt+Down)" Command="{Binding MoveDownCommand}" HorizontalAlignment="Stretch" Margin="4,0,0,0"><PathIcon Data="{StaticResource Icon.Down}" /></Button>
+              <Button Classes="square" AutomationProperties.Name="Edit song" ToolTip.Tip="Edit song" Command="{Binding EditScheduleSongCommand}" HorizontalAlignment="Stretch" Margin="4,0,0,0"><PathIcon Data="{StaticResource Icon.Edit}" /></Button>
+              <Button Classes="square" AutomationProperties.Name="Remove from schedule" ToolTip.Tip="Remove (Delete)" Command="{Binding RemoveFromScheduleCommand}" HorizontalAlignment="Stretch" Margin="4,0,0,0"><PathIcon Data="{StaticResource Icon.Delete}" /></Button>
             </UniformGrid>
+            <Panel>
+            <StackPanel Classes="empty" IsHitTestVisible="False" IsVisible="{Binding IsScheduleEmpty}">
+              <PathIcon Data="{StaticResource Icon.Schedule}" />
+              <TextBlock Text="The schedule is empty." FontWeight="SemiBold" />
+              <TextBlock Text="Pick a song or Bible passage and press Enter, or drop a schedule or images here." FontSize="12" />
+            </StackPanel>
             <ListBox x:Name="ScheduleList" AutomationProperties.Name="Schedule" ItemsSource="{Binding ScheduleItems}" SelectedItem="{Binding SelectedScheduleItem}"
                      DoubleTapped="OnScheduleDoubleTapped" KeyDown="OnScheduleKeyDown" DragDrop.AllowDrop="True">
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="core:ScheduleItem">
                   <DockPanel>
-                    <TextBlock DockPanel.Dock="Left" Width="22" Opacity="0.7" Text="{Binding Kind, Converter={x:Static views:Converters.KindGlyph}}" />
+                    <PathIcon DockPanel.Dock="Left" Width="14" Height="14" Margin="0,0,10,0" Foreground="{DynamicResource SubtleTextBrush}" Data="{Binding Kind, Converter={x:Static views:Converters.KindIcon}}" />
                     <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
                   </DockPanel>
                 </DataTemplate>
               </ListBox.ItemTemplate>
             </ListBox>
+            </Panel>
           </DockPanel>
         </Border>
 
@@ -163,10 +222,13 @@
         <Border Classes="panel" Grid.Column="4">
           <DockPanel>
             <DockPanel DockPanel.Dock="Top">
-              <Button DockPanel.Dock="Right" Classes="accent" Content="Go live  &#x25B6;" AutomationProperties.Name="Go live" ToolTip.Tip="F5" Command="{Binding GoLiveCommand}" />
-              <TextBlock Classes="h2" VerticalAlignment="Center" Text="PREVIEW" />
+              <Button DockPanel.Dock="Right" Classes="live" AutomationProperties.Name="Go live" ToolTip.Tip="Go live (F5)" Command="{Binding GoLiveCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Play}" /><TextBlock Text="Go live" /></StackPanel></Button>
+              <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <PathIcon Classes="header" Data="{StaticResource Icon.Eye}" />
+                <TextBlock Classes="h2" Text="PREVIEW" VerticalAlignment="Center" />
+              </StackPanel>
             </DockPanel>
-            <Border DockPanel.Dock="Top" Margin="0,6" CornerRadius="4" ClipToBounds="True" Background="Black">
+            <Border DockPanel.Dock="Top" Classes="screen">
               <Viewbox Stretch="Uniform">
                 <c:SlideView Width="1920" Height="1080" Slide="{Binding Preview.CurrentSlide}" SlideTheme="{Binding Preview.Theme}"
                              MinFontSize="{Binding MinFontSize}" MaxFontSize="{Binding MaxFontSize}" />
@@ -176,7 +238,7 @@
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="core:Slide">
                   <StackPanel>
-                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold" FontSize="12" Opacity="0.7" />
+                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold" Classes="subtle" />
                     <TextBlock Text="{Binding PreviewText}" TextWrapping="Wrap" MaxLines="4" TextTrimming="CharacterEllipsis" />
                   </StackPanel>
                 </DataTemplate>
@@ -192,29 +254,32 @@
           <DockPanel>
             <DockPanel DockPanel.Dock="Top">
               <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4">
-                <ToggleButton Classes="danger" Content="Black" ToolTip.Tip="Black screen (Ctrl+B)" IsChecked="{Binding IsBlack}" />
-                <ToggleButton Classes="danger" Content="Hide text" ToolTip.Tip="Show background only (Ctrl+T)" IsChecked="{Binding IsTextHidden}" />
-                <Button Content="Clear" Command="{Binding ClearLiveCommand}" />
-                <ToggleButton Content="Projector" ToolTip.Tip="Show or hide the projector window (Ctrl+P)" IsChecked="{Binding IsProjectorOpen, Mode=OneWay}" Command="{Binding ToggleProjectorCommand}" />
+                <ToggleButton Classes="danger square" AutomationProperties.Name="Black screen" ToolTip.Tip="Black screen (Ctrl+B)" IsChecked="{Binding IsBlack}"><PathIcon Data="{StaticResource Icon.Black}" /></ToggleButton>
+                <ToggleButton Classes="danger square" AutomationProperties.Name="Hide text" ToolTip.Tip="Show background only (Ctrl+T)" IsChecked="{Binding IsTextHidden}"><PathIcon Data="{StaticResource Icon.HideText}" /></ToggleButton>
+                <Button Classes="square" AutomationProperties.Name="Clear live" ToolTip.Tip="Clear the live screen (Esc)" Command="{Binding ClearLiveCommand}"><PathIcon Data="{StaticResource Icon.Clear}" /></Button>
+                <ToggleButton Classes="square" AutomationProperties.Name="Projector" ToolTip.Tip="Show or hide the projector window (Ctrl+P)" IsChecked="{Binding IsProjectorOpen, Mode=OneWay}" Command="{Binding ToggleProjectorCommand}"><PathIcon Data="{StaticResource Icon.Monitor}" /></ToggleButton>
               </StackPanel>
-              <TextBlock Classes="h2" VerticalAlignment="Center" Text="LIVE" Foreground="#E53935" />
+              <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <PathIcon Classes="header" Data="{StaticResource Icon.Live}" Foreground="{DynamicResource LiveBrush}" />
+                <TextBlock Classes="h2" Text="LIVE" VerticalAlignment="Center" Foreground="{DynamicResource LiveBrush}" />
+              </StackPanel>
             </DockPanel>
-            <Border DockPanel.Dock="Top" Margin="0,6" CornerRadius="4" ClipToBounds="True" Background="Black" BorderBrush="#C62828" BorderThickness="2">
+            <Border DockPanel.Dock="Top" Classes="screen live">
               <Viewbox Stretch="Uniform">
                 <c:SlideView Width="1920" Height="1080" Slide="{Binding Live.CurrentSlide}" SlideTheme="{Binding Live.Theme}"
                              IsBlack="{Binding IsBlack}" HideText="{Binding IsTextHidden}"
                              MinFontSize="{Binding MinFontSize}" MaxFontSize="{Binding MaxFontSize}" />
               </Viewbox>
             </Border>
-            <UniformGrid DockPanel.Dock="Bottom" Columns="2" Margin="0,6,0,0">
-              <Button Content="&#x25C0;  Previous" AutomationProperties.Name="Previous slide" ToolTip.Tip="Page Up" Command="{Binding PreviousSlideCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
-              <Button Content="Next  &#x25B6;" AutomationProperties.Name="Next slide" ToolTip.Tip="Page Down" Command="{Binding NextSlideCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="4,0,0,0" />
+            <UniformGrid DockPanel.Dock="Bottom" Columns="2" Margin="0,8,0,0">
+              <Button AutomationProperties.Name="Previous slide" ToolTip.Tip="Previous slide (Page Up)" Command="{Binding PreviousSlideCommand}" HorizontalAlignment="Stretch"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Previous}" /><TextBlock Text="Previous" /></StackPanel></Button>
+              <Button AutomationProperties.Name="Next slide" ToolTip.Tip="Next slide (Page Down)" Command="{Binding NextSlideCommand}" HorizontalAlignment="Stretch" Margin="4,0,0,0"><StackPanel Orientation="Horizontal" Spacing="6"><TextBlock Text="Next" /><PathIcon Data="{StaticResource Icon.Next}" /></StackPanel></Button>
             </UniformGrid>
             <ListBox x:Name="LiveList" AutomationProperties.Name="Live slides" Classes="slides" ItemsSource="{Binding Live.Slides}" SelectedIndex="{Binding Live.SelectedIndex}">
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="core:Slide">
                   <StackPanel>
-                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold" FontSize="12" Opacity="0.7" />
+                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold" Classes="subtle" />
                     <TextBlock Text="{Binding PreviewText}" TextWrapping="Wrap" MaxLines="4" TextTrimming="CharacterEllipsis" />
                   </StackPanel>
                 </DataTemplate>
