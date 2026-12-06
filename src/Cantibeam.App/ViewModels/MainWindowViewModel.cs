@@ -96,6 +96,31 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     [NotifyPropertyChangedFor(nameof(LiveStatus))]
     public partial bool IsTextHidden { get; set; }
 
+    /// <summary>The logo is shown instead of the live content; black and logo exclude each other.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LiveStatus))]
+    public partial bool IsLogoShown { get; set; }
+
+    public string? LogoPath => _services.Settings.LogoPath;
+
+    public double LogoSizePercent => _services.Settings.LogoSizePercent;
+
+    partial void OnIsBlackChanged(bool value)
+    {
+        if (value)
+        {
+            IsLogoShown = false;
+        }
+    }
+
+    partial void OnIsLogoShownChanged(bool value)
+    {
+        if (value)
+        {
+            IsBlack = false;
+        }
+    }
+
     [ObservableProperty]
     public partial bool IsProjectorOpen { get; set; }
 
@@ -193,6 +218,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             index = Live.SelectedIndex,
             isBlack = IsBlack,
             isTextHidden = IsTextHidden,
+            isLogoShown = IsLogoShown,
             liveItem = Live.Item is { } live ? ScheduleItems.IndexOf(live) : -1,
             slides = Live.Slides.Select(s => new
             {
@@ -220,6 +246,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
                 break;
             case "hide":
                 ToggleHideText();
+                break;
+            case "logo" when HasLogo():
+                IsLogoShown = !IsLogoShown;
                 break;
             case "clear" when IsLive():
                 ClearLive();
@@ -250,6 +279,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
 
     public string LiveStatus =>
         IsBlack ? Loc.T("Screen is black") :
+        IsLogoShown ? Loc.T("Logo shown") :
         IsTextHidden ? Loc.T("Text hidden") :
         Live.Item is null ? Loc.T("Nothing live") :
         Loc.F("Live: {0}  ({1}/{2})", Live.Title, Live.SelectedIndex + 1, Live.Slides.Count);
@@ -821,6 +851,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
 
         Live.Load(item, Preview.Slides.ToArray(), Preview.Theme, Math.Max(0, Preview.SelectedIndex));
         IsBlack = false;
+        IsLogoShown = false;
         OnPropertyChanged(nameof(LiveStatus));
         if (!IsProjectorOpen)
         {
@@ -875,6 +906,29 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private void ToggleHideText() => IsTextHidden = !IsTextHidden;
 
+    private bool HasLogo() => !string.IsNullOrEmpty(LogoPath) && File.Exists(LogoPath);
+
+    /// <summary>Shows or hides the logo; the first time, asks for the picture.</summary>
+    [RelayCommand]
+    private async Task ToggleLogoAsync()
+    {
+        if (!IsLogoShown && !HasLogo())
+        {
+            if (await _dialogs.OpenFileAsync(Loc.T("Choose the logo"), ImageFilter) is not { } path)
+            {
+                IsLogoShown = false;
+                OnPropertyChanged(nameof(IsLogoShown));
+                return;
+            }
+
+            _services.Settings.LogoPath = path;
+            await _services.SaveSettingsAsync();
+            OnPropertyChanged(nameof(LogoPath));
+        }
+
+        IsLogoShown = !IsLogoShown;
+    }
+
     [RelayCommand(CanExecute = nameof(IsLive))]
     private void ClearLive()
     {
@@ -914,6 +968,13 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             OnPropertyChanged(nameof(MinFontSize));
             OnPropertyChanged(nameof(MaxFontSize));
             OnPropertyChanged(nameof(StageShowChords));
+            OnPropertyChanged(nameof(LogoPath));
+            OnPropertyChanged(nameof(LogoSizePercent));
+            if (!HasLogo())
+            {
+                IsLogoShown = false;
+            }
+
             await ApplyRemoteSettingsAsync();
             RefreshPreview(Preview.SelectedIndex);
             _projector?.ApplyScreenSettings();

@@ -14,8 +14,16 @@
   <ScrollViewer HorizontalScrollBarVisibility="Disabled">
   <StackPanel Margin="16,16,16,0" Spacing="14" Grid.IsSharedSizeScope="True">
     <TextBlock Classes="h2" Text="DISPLAY" />
-    <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
       <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="188" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+      <TextBlock Grid.Row="6" Text="Logo" VerticalAlignment="Center" />
+      <DockPanel Grid.Row="6" Grid.Column="1">
+        <Button DockPanel.Dock="Right" Margin="6,0,0,0" Classes="square" AutomationProperties.Name="Remove logo" ToolTip.Tip="Remove logo" Command="{Binding RemoveLogoCommand}"><PathIcon Data="{StaticResource Icon.Close}" /></Button>
+        <Button DockPanel.Dock="Right" Margin="6,0,0,0" Content="Choose..." Command="{Binding ChooseLogoCommand}" />
+        <TextBox Text="{Binding LogoPath}" IsReadOnly="True" PlaceholderText="No logo chosen" />
+      </DockPanel>
+      <TextBlock Grid.Row="7" Text="Logo size (% of screen)" VerticalAlignment="Center" />
+      <NumericUpDown Grid.Row="7" Grid.Column="1" Minimum="5" Maximum="100" Increment="5" Value="{Binding LogoSizePercent}" FormatString="0" />
       <TextBlock Grid.Row="5" Text="Language" VerticalAlignment="Center" />
       <StackPanel Grid.Row="5" Grid.Column="1" Spacing="4">
         <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" />

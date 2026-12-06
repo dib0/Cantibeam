@@ -68,6 +68,12 @@ public sealed class AppSettings
     public bool StageShowChords { get; set; } = true;
 
     /// <summary>Serve the lyrics page and the remote control on the local network.</summary>
+    /// <summary>Picture shown full screen by the logo button, instead of the live content.</summary>
+    public string? LogoPath { get; set; }
+
+    /// <summary>Size of the logo as a percentage of the screen height (and at most of its width).</summary>
+    public int LogoSizePercent { get; set; } = 50;
+
     public bool RemoteEnabled { get; set; }
 
     public int RemotePort { get; set; } = 1111;

@@ -40,6 +40,11 @@ public sealed class SlideView : Control
     /// <summary>Show "video"/"audio" captions where there is no picture; off on the projector.</summary>
     public static readonly StyledProperty<bool> ShowMediaLabelsProperty = AvaloniaProperty.Register<SlideView, bool>(nameof(ShowMediaLabels), true);
 
+    /// <summary>Show the logo on black instead of the slide (not in stage mode).</summary>
+    public static readonly StyledProperty<bool> ShowLogoProperty = AvaloniaProperty.Register<SlideView, bool>(nameof(ShowLogo));
+    public static readonly StyledProperty<string?> LogoPathProperty = AvaloniaProperty.Register<SlideView, string?>(nameof(LogoPath));
+    public static readonly StyledProperty<double> LogoSizePercentProperty = AvaloniaProperty.Register<SlideView, double>(nameof(LogoSizePercent), 50);
+
     private const string MonospaceFonts = "Cascadia Mono, Consolas, DejaVu Sans Mono, Liberation Mono, Noto Sans Mono, Courier New";
 
     private const double DesignHeight = 1080;
@@ -52,7 +57,7 @@ public sealed class SlideView : Control
 
     static SlideView()
     {
-        AffectsRender<SlideView>(SlideProperty, SlideThemeProperty, IsBlackProperty, HideTextProperty, StageModeProperty, NextSlideProperty, ShowChordsProperty, MinFontSizeProperty, MaxFontSizeProperty);
+        AffectsRender<SlideView>(SlideProperty, SlideThemeProperty, IsBlackProperty, HideTextProperty, ShowLogoProperty, LogoPathProperty, LogoSizePercentProperty, StageModeProperty, NextSlideProperty, ShowChordsProperty, MinFontSizeProperty, MaxFontSizeProperty);
         ClipToBoundsProperty.OverrideDefaultValue<SlideView>(true);
     }
 
@@ -74,6 +79,9 @@ public sealed class SlideView : Control
     public DateTime? TimerStart { get => GetValue(TimerStartProperty); set => SetValue(TimerStartProperty, value); }
     public MediaPlayback? Playback { get => GetValue(PlaybackProperty); set => SetValue(PlaybackProperty, value); }
     public bool ShowMediaLabels { get => GetValue(ShowMediaLabelsProperty); set => SetValue(ShowMediaLabelsProperty, value); }
+    public bool ShowLogo { get => GetValue(ShowLogoProperty); set => SetValue(ShowLogoProperty, value); }
+    public string? LogoPath { get => GetValue(LogoPathProperty); set => SetValue(LogoPathProperty, value); }
+    public double LogoSizePercent { get => GetValue(LogoSizePercentProperty); set => SetValue(LogoSizePercentProperty, value); }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
@@ -104,7 +112,7 @@ public sealed class SlideView : Control
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == SlideProperty || change.Property == SlideThemeProperty || change.Property == IsBlackProperty || change.Property == HideTextProperty)
+        if (change.Property == SlideProperty || change.Property == SlideThemeProperty || change.Property == IsBlackProperty || change.Property == HideTextProperty || change.Property == ShowLogoProperty)
         {
             if (FadeMilliseconds > 0 && IsEffectivelyVisible && Bounds.Width > 0)
             {
@@ -112,7 +120,8 @@ public sealed class SlideView : Control
                     change.Property == SlideProperty ? (Slide?)change.OldValue : Slide,
                     change.Property == SlideThemeProperty ? (Theme?)change.OldValue : SlideTheme,
                     change.Property == IsBlackProperty ? (bool)change.OldValue! : IsBlack,
-                    change.Property == HideTextProperty ? (bool)change.OldValue! : HideText);
+                    change.Property == HideTextProperty ? (bool)change.OldValue! : HideText,
+                    change.Property == ShowLogoProperty ? (bool)change.OldValue! : ShowLogo);
                 _previousLayoutCache = _layoutCache;
                 _fadeStart = DateTime.UtcNow;
             }
@@ -151,7 +160,7 @@ public sealed class SlideView : Control
             return;
         }
 
-        var current = new Frame(Slide, SlideTheme, IsBlack, HideText);
+        var current = new Frame(Slide, SlideTheme, IsBlack, HideText, ShowLogo);
         var progress = 1.0;
         if (_previous is not null)
         {
@@ -185,6 +194,19 @@ public sealed class SlideView : Control
         if (frame.IsBlack)
         {
             context.FillRectangle(Brushes.Black, bounds);
+            return;
+        }
+
+        if (frame.ShowLogo && !StageMode)
+        {
+            context.FillRectangle(Brushes.Black, bounds);
+            if (ImageCache.TryGet(LogoPath) is { } logo)
+            {
+                var size = Math.Clamp(LogoSizePercent, 5, 100) / 100;
+                var box = new Rect(0, 0, bounds.Width * size, bounds.Height * size);
+                context.DrawImage(logo, Fit(logo.Size, box.WithX((bounds.Width - box.Width) / 2).WithY((bounds.Height - box.Height) / 2), cover: false));
+            }
+
             return;
         }
 
@@ -555,13 +577,13 @@ public sealed class SlideView : Control
     private void OnImageLoaded(object? sender, string path)
     {
         var theme = SlideTheme;
-        if (Slide?.ImagePath == path || theme?.BackgroundPath == path || _previous?.Theme?.BackgroundPath == path || _previous?.Slide?.ImagePath == path)
+        if (Slide?.ImagePath == path || LogoPath == path || theme?.BackgroundPath == path || _previous?.Theme?.BackgroundPath == path || _previous?.Slide?.ImagePath == path)
         {
             InvalidateVisual();
         }
     }
 
-    private sealed record Frame(Slide? Slide, Theme? Theme, bool IsBlack, bool HideText);
+    private sealed record Frame(Slide? Slide, Theme? Theme, bool IsBlack, bool HideText, bool ShowLogo);
 
     private sealed record LayoutCache(List<(FormattedText Text, Point Origin)> Items, List<(FormattedText Text, Point Origin)>? Shadow);
 }

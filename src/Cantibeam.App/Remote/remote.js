@@ -40,6 +40,7 @@ function entry(label, text, live, onClick) {
 function render(state) {
   $('black').classList.toggle('on', !!state.isBlack);
   $('hide').classList.toggle('on', !!state.isTextHidden);
+  $('logo').classList.toggle('on', !!state.isLogoShown);
   $('liveTitle').textContent = state.title ? document.body.dataset.live.replace('{0}', state.title) : document.body.dataset.nothingLive;
   $('slides').replaceChildren(...(state.slides || []).map((slide, i) =>
     entry(slide.label, slide.lines.join('\n'), i === state.index, () => command('slide', i))));
@@ -68,6 +69,7 @@ $('previous').addEventListener('click', () => command('previous'));
 $('next').addEventListener('click', () => command('next'));
 $('black').addEventListener('click', () => command('black'));
 $('hide').addEventListener('click', () => command('hide'));
+$('logo').addEventListener('click', () => command('logo'));
 $('clear').addEventListener('click', () => command('clear'));
 document.addEventListener('keydown', e => {
   if (e.target instanceof HTMLInputElement) return;

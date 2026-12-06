@@ -45,7 +45,10 @@ public sealed class DialogService(Window owner, AppServices services) : IDialogS
     public async Task<bool> ShowOptionsAsync()
     {
         var screens = owner.Screens.All.Select((s, i) => Loc.F("Screen {0}: {1}x{2}", i + 1, s.Bounds.Width, s.Bounds.Height) + (s.IsPrimary ? " " + Loc.T("(primary)") : string.Empty)).ToArray();
-        var vm = new OptionsViewModel(services.Settings, screens, services.Themes.Select(t => t.Name), services.Bibles.Bibles.Select(b => b.Name));
+        var vm = new OptionsViewModel(services.Settings, screens, services.Themes.Select(t => t.Name), services.Bibles.Bibles.Select(b => b.Name))
+        {
+            PickImage = () => OpenFileAsync(Loc.T("Choose the logo"), new FileFilter(Loc.T("Images"), "*.png", "*.jpg", "*.jpeg", "*.bmp", "*.gif", "*.webp")),
+        };
         var ok = await new OptionsWindow { DataContext = vm }.ShowDialog<bool>(owner);
         if (ok)
         {

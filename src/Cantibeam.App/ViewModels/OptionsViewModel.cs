@@ -1,6 +1,7 @@
 using Cantibeam.App.Services;
 using Cantibeam.Core.Settings;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace Cantibeam.App.ViewModels;
 
@@ -49,6 +50,8 @@ public sealed partial class OptionsViewModel : ViewModelBase
         ClearLiveOnRemove = settings.ClearLiveOnRemove;
         AdvanceToNextItem = settings.AdvanceToNextItem;
         StageShowChords = settings.StageShowChords;
+        LogoPath = settings.LogoPath;
+        LogoSizePercent = settings.LogoSizePercent;
         RemoteEnabled = settings.RemoteEnabled;
         RemotePort = settings.RemotePort;
         HasRemotePassword = settings.RemotePasswordHash is not null;
@@ -92,6 +95,24 @@ public sealed partial class OptionsViewModel : ViewModelBase
     [ObservableProperty] public partial bool ClearLiveOnRemove { get; set; }
     [ObservableProperty] public partial bool AdvanceToNextItem { get; set; }
     [ObservableProperty] public partial bool StageShowChords { get; set; }
+    [ObservableProperty] public partial string? LogoPath { get; set; }
+    [ObservableProperty] public partial decimal? LogoSizePercent { get; set; }
+
+    /// <summary>Asks for a picture file; set by the dialog service.</summary>
+    public Func<Task<string?>>? PickImage { get; init; }
+
+    [RelayCommand]
+    private async Task ChooseLogoAsync()
+    {
+        if (PickImage is not null && await PickImage() is { } path)
+        {
+            LogoPath = path;
+        }
+    }
+
+    [RelayCommand]
+    private void RemoveLogo() => LogoPath = null;
+
     [ObservableProperty] public partial bool RemoteEnabled { get; set; }
     [ObservableProperty] public partial decimal? RemotePort { get; set; }
 
@@ -125,6 +146,8 @@ public sealed partial class OptionsViewModel : ViewModelBase
         _settings.ClearLiveOnRemove = ClearLiveOnRemove;
         _settings.AdvanceToNextItem = AdvanceToNextItem;
         _settings.StageShowChords = StageShowChords;
+        _settings.LogoPath = string.IsNullOrWhiteSpace(LogoPath) ? null : LogoPath;
+        _settings.LogoSizePercent = (int)Math.Clamp(LogoSizePercent ?? 50, 5, 100);
         _settings.RemoteEnabled = RemoteEnabled;
         _settings.RemotePort = (int)Math.Clamp(RemotePort ?? 1111, 1024, 65535);
         if (!string.IsNullOrEmpty(NewRemotePassword))

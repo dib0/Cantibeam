@@ -379,5 +379,15 @@
   "Quelea song pack": "Pack de chants Quelea",
   "Pick one or more Quelea song packs (.qsp).": "Choisissez un ou plusieurs packs de chants Quelea (.qsp).",
   "The song pack has too many entries.": "Le pack de chants contient trop d'entrées.",
-  "Pick one or more SongBeamer .sng files.": "Choisissez un ou plusieurs fichiers SongBeamer .sng."
+  "Pick one or more SongBeamer .sng files.": "Choisissez un ou plusieurs fichiers SongBeamer .sng.",
+  "_Logo": "_Logo",
+  "Logo": "Logo",
+  "Show the logo (Ctrl+L)": "Afficher le logo (Ctrl+L)",
+  "Remove logo": "Retirer le logo",
+  "Choose...": "Choisir...",
+  "No logo chosen": "Aucun logo choisi",
+  "Logo size (% of screen)": "Taille du logo (% de l'écran)",
+  "Choose the logo": "Choisir le logo",
+  "Logo shown": "Logo affiché",
+  "Show the logo": "Afficher le logo"
 }

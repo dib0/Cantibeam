@@ -277,6 +277,7 @@ public partial class MainWindow : Window
         ("PageUp, Ctrl+Left", "Previous slide"),
         ("B, ., Ctrl+B", "Black screen"),
         ("Ctrl+T", "Hide text (background only)"),
+        ("Ctrl+L", "Show the logo"),
         ("Esc", "Clear live"),
         ("Ctrl+P", "Show/hide projector"),
         ("Alt+Up/Down", "Move schedule item"),

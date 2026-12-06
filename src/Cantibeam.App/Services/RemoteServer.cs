@@ -220,7 +220,7 @@ public sealed partial class RemoteServer : IAsyncDisposable
         });
     }
 
-    private static readonly HashSet<string> KnownActions = ["next", "previous", "black", "hide", "clear", "slide", "item"];
+    private static readonly HashSet<string> KnownActions = ["next", "previous", "black", "hide", "logo", "clear", "slide", "item"];
 
     private sealed record LoginRequest(string? Password);
 

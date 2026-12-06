@@ -26,6 +26,7 @@
     <KeyBinding Gesture="Ctrl+Left" Command="{Binding PreviousSlideCommand}" />
     <KeyBinding Gesture="Ctrl+B" Command="{Binding ToggleBlackCommand}" />
     <KeyBinding Gesture="Ctrl+T" Command="{Binding ToggleHideTextCommand}" />
+    <KeyBinding Gesture="Ctrl+L" Command="{Binding ToggleLogoCommand}" />
     <KeyBinding Gesture="Ctrl+P" Command="{Binding ToggleProjectorCommand}" />
     <KeyBinding Gesture="Ctrl+N" Command="{Binding NewSongCommand}" />
     <KeyBinding Gesture="Ctrl+O" Command="{Binding OpenScheduleCommand}" />
@@ -89,6 +90,9 @@
           </MenuItem>
           <MenuItem Header="_Hide text" Command="{Binding ToggleHideTextCommand}" InputGesture="Ctrl+T" >
             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.HideText}" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="_Logo" Command="{Binding ToggleLogoCommand}" InputGesture="Ctrl+L" >
+            <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Logo}" /></MenuItem.Icon>
           </MenuItem>
           <MenuItem Header="_Clear live" Command="{Binding ClearLiveCommand}" >
             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Clear}" /></MenuItem.Icon>
@@ -273,6 +277,7 @@
               <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4">
                 <ToggleButton Classes="danger square" AutomationProperties.Name="Black screen" ToolTip.Tip="Black screen (Ctrl+B)" IsChecked="{Binding IsBlack}"><PathIcon Data="{StaticResource Icon.Black}" /></ToggleButton>
                 <ToggleButton Classes="danger square" AutomationProperties.Name="Hide text" ToolTip.Tip="Show background only (Ctrl+T)" IsChecked="{Binding IsTextHidden}"><PathIcon Data="{StaticResource Icon.HideText}" /></ToggleButton>
+                <ToggleButton Classes="square" AutomationProperties.Name="Logo" ToolTip.Tip="Show the logo (Ctrl+L)" IsChecked="{Binding IsLogoShown, Mode=OneWay}" Command="{Binding ToggleLogoCommand}"><PathIcon Data="{StaticResource Icon.Logo}" /></ToggleButton>
                 <Button Classes="square" AutomationProperties.Name="Clear live" ToolTip.Tip="Clear the live screen (Esc)" Command="{Binding ClearLiveCommand}"><PathIcon Data="{StaticResource Icon.Clear}" /></Button>
                 <Button Classes="square" AutomationProperties.Name="Notices" ToolTip.Tip="Notices scrolling over the projector" Command="{Binding ShowNoticesCommand}"><PathIcon Data="{StaticResource Icon.Notice}" /></Button>
                 <ToggleButton Classes="square" AutomationProperties.Name="Projector" ToolTip.Tip="Show or hide the projector window (Ctrl+P)" IsChecked="{Binding IsProjectorOpen, Mode=OneWay}" Command="{Binding ToggleProjectorCommand}"><PathIcon Data="{StaticResource Icon.Monitor}" /></ToggleButton>
@@ -285,7 +290,7 @@
             <Border DockPanel.Dock="Top" Classes="screen live">
               <Viewbox Stretch="Uniform">
                 <c:SlideView Width="1920" Height="1080" Slide="{Binding Live.CurrentSlide}" SlideTheme="{Binding Live.Theme}"
-                             IsBlack="{Binding IsBlack}" HideText="{Binding IsTextHidden}" TimerStart="{Binding LiveStartedAt}" Playback="{Binding Playback}"
+                             IsBlack="{Binding IsBlack}" HideText="{Binding IsTextHidden}" ShowLogo="{Binding IsLogoShown}" LogoPath="{Binding LogoPath}" LogoSizePercent="{Binding LogoSizePercent}" TimerStart="{Binding LiveStartedAt}" Playback="{Binding Playback}"
                              MinFontSize="{Binding MinFontSize}" MaxFontSize="{Binding MaxFontSize}" />
               </Viewbox>
             </Border>
