@@ -12,7 +12,10 @@ public enum UiTheme
 /// <summary>User preferences. Persisted as JSON in <see cref="Storage.AppPaths.SettingsFile"/>.</summary>
 public sealed class AppSettings
 {
-    public UiTheme UiTheme { get; set; } = UiTheme.System;
+    /// <summary>Bumped when stored settings need migrating; see <see cref="Migrate"/>.</summary>
+    public int SettingsVersion { get; set; }
+
+    public UiTheme UiTheme { get; set; } = UiTheme.Light;
 
     /// <summary>Index of the screen used for projection; -1 picks the first non-primary screen.</summary>
     public int ProjectorScreen { get; set; } = -1;
@@ -51,6 +54,26 @@ public sealed class AppSettings
     public string? LastScheduleDirectory { get; set; }
 
     public bool QueleaImportOffered { get; set; }
+
+    public const int CurrentVersion = 2;
+
+    /// <summary>Upgrades settings written by an older version. Returns true when anything changed.</summary>
+    public bool Migrate()
+    {
+        if (SettingsVersion >= CurrentVersion)
+        {
+            return false;
+        }
+
+        // Version 2: the light theme became the default; "follow system" made the UI too dark for many users.
+        if (SettingsVersion < 2 && UiTheme == UiTheme.System)
+        {
+            UiTheme = UiTheme.Light;
+        }
+
+        SettingsVersion = CurrentVersion;
+        return true;
+    }
 
     public Schedules.SlideOptions ToSlideOptions() => new()
     {

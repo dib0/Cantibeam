@@ -37,6 +37,23 @@ public sealed class StorageTests : IDisposable
         Assert.Empty(await repo.SearchAsync("newton", cancellationToken: ct));
     }
 
+    [Fact]
+    public async Task Settings_from_older_versions_switch_from_system_to_light_theme_once()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var file = Path.Combine(_dir, "settings.json");
+        await File.WriteAllTextAsync(file, """{ "UiTheme": "System", "ChurchCcliNumber": "42" }""", ct);
+        using var store = new Cantibeam.Core.Settings.SettingsStore(file);
+        var settings = await store.LoadAsync(ct);
+        Assert.Equal(Cantibeam.Core.Settings.UiTheme.Light, settings.UiTheme);
+        Assert.Equal("42", settings.ChurchCcliNumber);
+
+        // A user who chooses "follow system" again afterwards keeps that choice.
+        settings.UiTheme = Cantibeam.Core.Settings.UiTheme.System;
+        await store.SaveAsync(settings, ct);
+        Assert.Equal(Cantibeam.Core.Settings.UiTheme.System, (await store.LoadAsync(ct)).UiTheme);
+    }
+
     [Theory]
     [InlineData("hello world", "\"hello\"* \"world\"*")]
     [InlineData("\"; DROP TABLE songs; --", "\"DROP\"* \"TABLE\"* \"songs\"*")]

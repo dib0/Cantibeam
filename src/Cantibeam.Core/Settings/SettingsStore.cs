@@ -11,14 +11,18 @@ public sealed class SettingsStore(string path) : IDisposable
     {
         if (!File.Exists(path))
         {
-            return new AppSettings();
+            var fresh = new AppSettings();
+            fresh.Migrate();
+            return fresh;
         }
 
         try
         {
             await using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, useAsync: true);
-            return await JsonSerializer.DeserializeAsync(stream, SettingsJsonContext.Default.AppSettings, cancellationToken).ConfigureAwait(false)
-                   ?? new AppSettings();
+            var settings = await JsonSerializer.DeserializeAsync(stream, SettingsJsonContext.Default.AppSettings, cancellationToken).ConfigureAwait(false)
+                           ?? new AppSettings();
+            settings.Migrate();
+            return settings;
         }
         catch (JsonException)
         {
