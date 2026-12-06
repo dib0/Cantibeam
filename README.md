@@ -49,6 +49,7 @@ The main window has four panels, left to right: **library** (songs, Bible, media
 | Page Up, Ctrl+Left | Previous slide |
 | B, period, Ctrl+B | Black screen |
 | Ctrl+T | Hide text, keep the background |
+| Ctrl+L | Show the logo |
 | Esc | Clear the live screen |
 | Ctrl+P | Show or hide the projector window |
 | Alt+Up / Alt+Down, Delete | Reorder or remove schedule items |
@@ -72,12 +73,18 @@ Chord lines above the lyrics are kept with the song. The stage view can show the
 
 ### Media, presentations and timers
 
-The **Media** tab adds pictures, videos, music, PDF and PowerPoint presentations, announcements and countdowns. You can also drop files on the schedule.
+The **Media** tab adds pictures, image groups (several pictures as one item, one slide each), videos, music, PDF and PowerPoint presentations, announcements and countdowns. You can also drop files on the schedule.
 
 - **Video and audio** play when they go live, with play/pause, stop, seek, repeat and volume under the live panel. Playback uses VLC: it is included in the Windows installer; on Linux install the `vlc` package.
 - **Presentations** show one slide per page. PDF works everywhere. PowerPoint files are converted by Microsoft PowerPoint when it is installed, otherwise by LibreOffice; the pages are cached, so this happens once.
 - **Countdowns** count down a number of minutes from going live, or to a time of day, with your own text such as "The service starts in {time}".
 - **Notices** (Projection > Notices...) scroll along the bottom of the projector over whatever is live, a set number of times or until removed.
+- **Video backgrounds:** in Tools > Themes a theme's background can be a colour, a picture or a video. A video plays silently in a loop behind the text while the item is live.
+- **Logo screen:** **Ctrl+L**, the star button on the live panel or the remote shows your logo on black instead of the live content. Choose the picture and its size in Options.
+
+### NDI output
+
+Turn on **Options > NDI output** to send the projector picture (notices and logo included) over the network as an NDI source, for OBS, vMix, a streaming computer or an NDI monitor. It works without a projector window too. Cantibeam uses the NDI runtime that comes with [NDI Tools](https://ndi.video/tools/) or the free NDI Runtime; install one of them first.
 
 ### Phones and tablets
 
@@ -110,7 +117,7 @@ Set the `CANTIBEAM_HOME` environment variable, or place an empty file named `por
 
 ## Not yet ported
 
-Cantibeam covers nearly all of Quelea. How each of Quelea's open issues and pull requests relates to Cantibeam is listed in [docs/quelea-issues.md](docs/quelea-issues.md). These Quelea features are not in Cantibeam yet: video backgrounds in themes, the logo screen, image groups, the online song database, Planning Center and NDI output. Contributions are welcome.
+Cantibeam covers nearly all of Quelea. How each of Quelea's open issues and pull requests relates to Cantibeam is listed in [docs/quelea-issues.md](docs/quelea-issues.md). These Quelea features are not in Cantibeam yet: Planning Center and Elevanto integration, and the import from the Kingsway online song library, which Quelea's current version no longer has either. Contributions are welcome.
 
 ## Building from source
 
@@ -146,4 +153,4 @@ Cantibeam would not exist without [Quelea](https://github.com/quelea-projection/
 
 Cantibeam is licensed under the [GNU General Public License v3.0](LICENSE), the same license as Quelea.
 
-The Windows build includes VLC's libraries for video and audio (libvlc, LGPL 2.1 or later; plugins under LGPL and GPL), used through LibVLCSharp (LGPL 2.1 or later). PDF pages are rendered with PDFium (BSD and Apache 2.0).
+The Windows build includes VLC's libraries for video and audio (libvlc, LGPL 2.1 or later; plugins under LGPL and GPL), used through LibVLCSharp (LGPL 2.1 or later). PDF pages are rendered with PDFium (BSD and Apache 2.0). NDI® is a registered trademark of Vizrt NDI AB; Cantibeam does not include NDI, it uses the NDI runtime when you have installed it.
