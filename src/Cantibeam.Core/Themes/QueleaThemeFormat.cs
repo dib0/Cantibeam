@@ -74,6 +74,8 @@ public static class QueleaThemeFormat
                 case "shadowuse": shadow = shadow with { Enabled = ParseBool(value) }; break;
                 case "textposition": theme = theme with { Position = ParseEnum(value, TextPosition.Default) }; break;
                 case "textalignment": theme = theme with { Alignment = ParseEnum(value, TextAlign.Center) }; break;
+                case "uppercase": theme = theme with { Uppercase = ParseBool(value) }; break;
+                case "margin": theme = theme with { MarginPercent = Math.Clamp(ParseDouble(value, 0), 0, 30) }; break;
             }
         }
 
@@ -122,6 +124,19 @@ public static class QueleaThemeFormat
           .Append("$shadowuse:").Append(Bool(theme.Shadow.Enabled))
           .Append("$textposition:").Append((int)theme.Position)
           .Append("$textalignment:").Append((int)theme.Alignment);
+
+        // Cantibeam additions; only written when used, so plain themes stay identical to Quelea's files.
+        // Quelea ignores keys it does not know.
+        if (theme.Uppercase)
+        {
+            sb.Append("$uppercase:true");
+        }
+
+        if (theme.MarginPercent > 0)
+        {
+            sb.Append("$margin:").Append(theme.MarginPercent.ToString(CultureInfo.InvariantCulture));
+        }
+
         return sb.ToString();
     }
 

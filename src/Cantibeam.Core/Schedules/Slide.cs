@@ -8,6 +8,12 @@ public sealed record Slide
 
     public IReadOnlyList<string> Lines { get; init; } = [];
 
+    /// <summary>
+    /// Running text (Bible passages, announcements) that may wrap anywhere to fill the screen.
+    /// When false (lyrics), each line is kept whole where possible and the font shrinks to fit it.
+    /// </summary>
+    public bool IsProse { get; init; }
+
     /// <summary>Optional second-language lines shown under the main text.</summary>
     public IReadOnlyList<string> TranslationLines { get; init; } = [];
 

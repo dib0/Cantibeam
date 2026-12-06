@@ -213,7 +213,8 @@ public sealed class SlideView : Control
 
     private LayoutCache Layout(Rect bounds, Slide slide, Theme theme, double scale, bool stage)
     {
-        var margin = bounds.Width * 0.05;
+        // The theme margin is extra space on top of the standard 5% border.
+        var margin = bounds.Width * (0.05 + Math.Clamp(theme.MarginPercent, 0, 30) / 100);
         var footerText = !stage && slide.FooterLines.Count > 0 ? string.Join(Environment.NewLine, slide.FooterLines.Where(l => !string.IsNullOrWhiteSpace(l))) : string.Empty;
         FormattedText? footer = null;
         var footerHeight = 0.0;
@@ -224,6 +225,15 @@ public sealed class SlideView : Control
         }
 
         var area = new Rect(margin, margin * 0.8, bounds.Width - 2 * margin, bounds.Height - 1.6 * margin - footerHeight);
+
+        // Stage view names the section (Verse 1, Chorus) so musicians know where they are (Quelea #524).
+        FormattedText? sectionLabel = null;
+        if (stage && !string.IsNullOrWhiteSpace(slide.Label) && !slide.IsProse)
+        {
+            sectionLabel = Text(slide.Label, "Inter", 36 * scale, FontWeight.SemiBold, FontStyle.Normal, Brushes.LightSkyBlue, area.Width);
+            var labelSpace = sectionLabel.Height + 12 * scale;
+            area = new Rect(area.X, area.Y + labelSpace, area.Width, area.Height - labelSpace);
+        }
         var nextText = stage && NextSlide is { Lines.Count: > 0 } n ? "→ " + n.Lines[0] : null;
         FormattedText? next = null;
         if (nextText is not null)
@@ -234,6 +244,11 @@ public sealed class SlideView : Control
 
         var mainText = string.Join(Environment.NewLine, slide.Lines);
         var translation = slide.TranslationLines.Count > 0 ? string.Join(Environment.NewLine, slide.TranslationLines) : null;
+        if (theme.Uppercase && !stage)
+        {
+            mainText = mainText.ToUpper(CultureInfo.CurrentCulture);
+            translation = translation?.ToUpper(CultureInfo.CurrentCulture);
+        }
         var align = theme.Alignment switch { TextAlign.Left => TextAlignment.Left, TextAlign.Right => TextAlignment.Right, _ => TextAlignment.Center };
         var weight = theme.Bold ? FontWeight.Bold : FontWeight.Normal;
         var style = theme.Italic ? FontStyle.Italic : FontStyle.Normal;
@@ -246,19 +261,24 @@ public sealed class SlideView : Control
         var transWeight = theme.TranslateBold ? FontWeight.Bold : FontWeight.Normal;
         var transStyle = theme.TranslateItalic ? FontStyle.Italic : FontStyle.Normal;
         double lo = MinFontSize * scale, hi = (stage ? MaxFontSize * 1.2 : MaxFontSize) * scale;
+        // Prose is measured wrapped at the text width (CJK text has no spaces, so it must wrap per
+        // character); lyrics are measured unwrapped, with a little slack so rounding never breaks a line.
+        var prose = slide.IsProse;
+        var measureWidth = prose ? area.Width : double.PositiveInfinity;
+        var slack = area.Width * 0.01;
         bool Fits(double size)
         {
-            var m = Text(mainText, theme.FontFamily, size, weight, style, brush, double.PositiveInfinity, align);
+            var m = Text(mainText, theme.FontFamily, size, weight, style, brush, measureWidth, align);
             var height = m.Height;
             var width = m.WidthIncludingTrailingWhitespace;
             if (translation is not null)
             {
-                var t = Text(translation, theme.TranslateFontFamily, size * 0.75, transWeight, transStyle, tBrush, double.PositiveInfinity, align);
+                var t = Text(translation, theme.TranslateFontFamily, size * 0.75, transWeight, transStyle, tBrush, measureWidth, align);
                 height += t.Height + size * 0.4;
                 width = Math.Max(width, t.WidthIncludingTrailingWhitespace);
             }
 
-            return width <= area.Width && height <= area.Height;
+            return (prose || width <= area.Width - slack) && height <= area.Height;
         }
 
         double mainSize;
@@ -308,6 +328,11 @@ public sealed class SlideView : Control
             items.Add((next, new Point(area.Left, area.Bottom + 20 * scale)));
         }
 
+        if (sectionLabel is not null)
+        {
+            items.Add((sectionLabel, new Point(area.Left, area.Top - sectionLabel.Height - 12 * scale)));
+        }
+
         List<(FormattedText, Point)>? shadow = null;
         if (!stage && theme.Shadow.Enabled)
         {
@@ -332,9 +357,16 @@ public sealed class SlideView : Control
         var ft = new FormattedText(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
             new Typeface(new FontFamily(string.IsNullOrWhiteSpace(font) ? "Inter" : font + ", Inter"), style, weight), Math.Max(1, size), brush)
         {
-            MaxTextWidth = double.IsPositiveInfinity(maxWidth) ? 0 : Math.Max(1, maxWidth),
             TextAlignment = align,
         };
+
+        // Leave the width unset for "no limit": in Avalonia 12 a MaxTextWidth of 0 lays the text out
+        // zero wide, so it measured 0x0 and every slide got the largest font and wrapped.
+        if (!double.IsPositiveInfinity(maxWidth))
+        {
+            ft.MaxTextWidth = Math.Max(1, maxWidth);
+        }
+
         return ft;
     }
 

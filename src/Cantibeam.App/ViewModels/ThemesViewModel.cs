@@ -50,6 +50,8 @@ public sealed partial class ThemesViewModel : ViewModelBase
     [ObservableProperty] public partial Color FontColor { get; set; }
     [ObservableProperty] public partial bool Bold { get; set; }
     [ObservableProperty] public partial bool Italic { get; set; }
+    [ObservableProperty] public partial bool Uppercase { get; set; }
+    [ObservableProperty] public partial decimal? MarginPercent { get; set; }
     [ObservableProperty] public partial Color TranslateColor { get; set; }
     [ObservableProperty] public partial BackgroundKind BackgroundKind { get; set; }
     [ObservableProperty] public partial Color BackgroundColor { get; set; }
@@ -72,6 +74,8 @@ public sealed partial class ThemesViewModel : ViewModelBase
         FontColor = ToColor(value.FontColor);
         Bold = value.Bold;
         Italic = value.Italic;
+        Uppercase = value.Uppercase;
+        MarginPercent = (decimal)value.MarginPercent;
         TranslateColor = ToColor(value.TranslateFontColor);
         BackgroundKind = value.BackgroundKind == BackgroundKind.Video ? BackgroundKind.Color : value.BackgroundKind;
         BackgroundColor = ToColor(value.BackgroundColor);
@@ -100,6 +104,8 @@ public sealed partial class ThemesViewModel : ViewModelBase
         FontColor = FromColor(FontColor),
         Bold = Bold,
         Italic = Italic,
+        Uppercase = Uppercase,
+        MarginPercent = (double)Math.Clamp(MarginPercent ?? 0, 0, 30),
         TranslateFontFamily = FontFamily,
         TranslateFontColor = FromColor(TranslateColor),
         BackgroundKind = BackgroundKind,

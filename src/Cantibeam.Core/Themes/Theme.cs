@@ -62,5 +62,11 @@ public sealed record Theme
     public TextPosition Position { get; init; } = TextPosition.Default;
     public TextAlign Alignment { get; init; } = TextAlign.Center;
 
+    /// <summary>Show lyrics and translations in capitals; the stored text is unchanged (Quelea PR #246).</summary>
+    public bool Uppercase { get; init; }
+
+    /// <summary>Extra space kept free around the text, in percent of the screen size (Quelea #145, PR #190).</summary>
+    public double MarginPercent { get; init; }
+
     public static Theme Default { get; } = new() { Name = "White on Black" };
 }

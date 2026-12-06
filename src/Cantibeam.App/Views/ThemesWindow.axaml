@@ -31,6 +31,7 @@
           <CheckBox Content="Bold" IsChecked="{Binding Bold}" />
           <CheckBox Content="Italic" IsChecked="{Binding Italic}" />
           <CheckBox Content="Shadow" IsChecked="{Binding ShadowEnabled}" />
+          <CheckBox Content="ALL CAPS" ToolTip.Tip="Show the text in capitals; the song itself is not changed" IsChecked="{Binding Uppercase}" />
         </StackPanel>
         <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="8">
           <TextBlock Text="Text colour" FontSize="12" />
@@ -46,6 +47,8 @@
           <ComboBox Grid.Row="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Positions}" SelectedItem="{Binding Position}" />
           <ComboBox Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Alignments}" SelectedItem="{Binding Alignment}" />
         </Grid>
+        <TextBlock Text="Extra margin around the text (% of screen)" FontSize="12" />
+        <NumericUpDown HorizontalAlignment="Left" Width="160" Minimum="0" Maximum="30" Increment="1" FormatString="0" Value="{Binding MarginPercent}" />
         <TextBlock Classes="h2" Text="BACKGROUND" Margin="0,6,0,0" />
         <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding BackgroundKinds}" SelectedItem="{Binding BackgroundKind}" />
         <ColorPicker HorizontalAlignment="Left" Color="{Binding BackgroundColor}" />

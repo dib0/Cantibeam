@@ -37,6 +37,6 @@ public sealed class TextItem(string title, string text) : ScheduleItem
 
     public override IReadOnlyList<Slide> BuildSlides(SlideOptions options) =>
         Lyrics.LyricsParser.Parse(Text)
-            .Select((s, i) => new Slide { Label = string.IsNullOrEmpty(s.Title) ? $"{i + 1}" : s.Title, Lines = s.Lines })
+            .Select((s, i) => new Slide { Label = string.IsNullOrEmpty(s.Title) ? $"{i + 1}" : s.Title, Lines = s.Lines, IsProse = true })
             .ToArray();
 }
