@@ -16,9 +16,16 @@ public partial class MainWindow : Window
     private AppServices? _services;
     private ProjectorHost? _projector;
     private bool _closingConfirmed;
+    private readonly string[] _args;
 
     public MainWindow()
+        : this([])
     {
+    }
+
+    public MainWindow(string[] args)
+    {
+        _args = args;
         InitializeComponent();
         Opened += async (_, _) => await StartAsync();
         AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
@@ -48,6 +55,13 @@ public partial class MainWindow : Window
         Root.IsVisible = true;
         SearchBox.Focus();
         await vm.InitialiseAsync();
+
+        // Opened through a file association: "Cantibeam.exe schedule.cbschedule".
+        var file = _args.FirstOrDefault(a => a.EndsWith(ScheduleFile.Extension, StringComparison.OrdinalIgnoreCase) || a.EndsWith(".qsch", StringComparison.OrdinalIgnoreCase));
+        if (file is not null && File.Exists(file))
+        {
+            await vm.OpenScheduleFileAsync(Path.GetFullPath(file));
+        }
     }
 
     public static void ApplyUiTheme(UiTheme theme)
