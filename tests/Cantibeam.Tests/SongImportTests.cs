@@ -83,11 +83,11 @@ public sealed class SongImportTests : IDisposable
     }
 
     [Fact]
-    public void Rejects_xml_with_a_dtd()
+    public async Task Rejects_xml_with_a_dtd()
     {
         var path = Path.Combine(_dir, "evil.xml");
-        File.WriteAllText(path, "<?xml version=\"1.0\"?><!DOCTYPE song [<!ENTITY x SYSTEM \"file:///etc/passwd\">]><song><properties/></song>");
-        var result = new OpenLyricsFormat().ReadAsync([path], cancellationToken: TestContext.Current.CancellationToken).Result;
+        await File.WriteAllTextAsync(path, "<?xml version=\"1.0\"?><!DOCTYPE song [<!ENTITY x SYSTEM \"file:///etc/passwd\">]><song><properties/></song>", TestContext.Current.CancellationToken);
+        var result = await new OpenLyricsFormat().ReadAsync([path], cancellationToken: TestContext.Current.CancellationToken);
         Assert.Empty(result.Songs);
         Assert.Single(result.Warnings);
     }

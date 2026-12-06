@@ -666,6 +666,17 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     }
 
     [RelayCommand]
+    private async Task ImportSongsAsync()
+    {
+        var count = await _dialogs.ShowSongImportAsync();
+        if (count > 0)
+        {
+            await Library.RefreshAsync();
+            StatusText = $"Imported {count} songs.";
+        }
+    }
+
+    [RelayCommand]
     private async Task ImportQueleaScheduleAsync()
     {
         if (!await ConfirmDiscardAsync())

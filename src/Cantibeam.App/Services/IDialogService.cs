@@ -23,6 +23,9 @@ public interface IDialogService
 
     Task ShowQueleaImportAsync();
 
+    /// <summary>Shows the song import dialog; returns the number of songs imported.</summary>
+    Task<int> ShowSongImportAsync();
+
     Task ShowThemesAsync();
 
     /// <summary>Asks how to print song sheets; null when cancelled.</summary>

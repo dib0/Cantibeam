@@ -1,0 +1,127 @@
+using Cantibeam.App.Services;
+using Cantibeam.Import.Songs;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+
+namespace Cantibeam.App.ViewModels;
+
+/// <summary>Imports songs from another program's files or database into the library.</summary>
+public sealed partial class SongImportViewModel : ViewModelBase, IDisposable
+{
+    private readonly AppServices _services;
+    private CancellationTokenSource? _cts;
+
+    public SongImportViewModel(AppServices services)
+    {
+        _services = services;
+        Format = Formats[0];
+    }
+
+    public IReadOnlyList<ISongFormat> Formats => SongFormats.All;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(BrowseText))]
+    public partial ISongFormat Format { get; set; }
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ImportCommand))]
+    [NotifyPropertyChangedFor(nameof(SelectionText))]
+    public partial IReadOnlyList<string> Paths { get; set; } = [];
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ImportCommand))]
+    public partial bool IsRunning { get; set; }
+
+    [ObservableProperty] public partial double Progress { get; set; }
+    [ObservableProperty] public partial bool IsIndeterminate { get; set; }
+    [ObservableProperty] public partial string Log { get; set; } = string.Empty;
+
+    /// <summary>Number of songs added or updated; the library refreshes when this is above zero.</summary>
+    public int Imported { get; private set; }
+
+    public string BrowseText => Format.Source switch
+    {
+        ImportSource.Folder => "Choose folder...",
+        ImportSource.DatabaseFile => "Choose database...",
+        _ => "Choose files...",
+    };
+
+    public string SelectionText => Paths.Count switch
+    {
+        0 => "Nothing chosen yet.",
+        1 => Paths[0],
+        _ => $"{Paths.Count} files chosen.",
+    };
+
+    partial void OnFormatChanged(ISongFormat value)
+    {
+        Paths = [];
+        Log = value.Hint;
+    }
+
+    private bool CanImport() => !IsRunning && Paths.Count > 0;
+
+    [RelayCommand(CanExecute = nameof(CanImport))]
+    private async Task ImportAsync()
+    {
+        IsRunning = true;
+        IsIndeterminate = true;
+        _cts = new CancellationTokenSource();
+        var format = Format;
+        var lines = new List<string>();
+        try
+        {
+            var read = new Progress<int>(n => Log = $"Reading: {n}...");
+            var result = await Task.Run(() => format.ReadAsync(Paths, read, _cts.Token));
+            lines.AddRange(result.Warnings.Take(30).Select(w => "Warning: " + w));
+            if (result.Warnings.Count > 30)
+            {
+                lines.Add($"... and {result.Warnings.Count - 30} more warnings.");
+            }
+
+            if (result.Songs.Count == 0)
+            {
+                lines.Insert(0, "No songs were found.");
+                return;
+            }
+
+            IsIndeterminate = false;
+            var total = result.Songs.Count;
+            var saved = new Progress<int>(n =>
+            {
+                Progress = 100.0 * n / total;
+                Log = $"Saving songs: {n}/{total}";
+            });
+            Imported = await _services.Songs.ImportAsync(result.Songs.Select(s => (s.Song, format.Key, s.SourceId)), saved, _cts.Token);
+            lines.Insert(0, $"Imported {Imported} songs. Importing the same files again updates them instead of adding copies.");
+            Progress = 100;
+        }
+        catch (OperationCanceledException)
+        {
+            lines.Insert(0, "Import cancelled. Nothing was saved.");
+            Progress = 0;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            lines.Insert(0, "Import failed: " + ex.Message);
+            Progress = 0;
+        }
+        finally
+        {
+            IsRunning = false;
+            IsIndeterminate = false;
+            Log = string.Join(Environment.NewLine, lines);
+            _cts.Dispose();
+            _cts = null;
+        }
+    }
+
+    [RelayCommand]
+    private void Cancel() => _cts?.Cancel();
+
+    public void Dispose()
+    {
+        _cts?.Cancel();
+        _cts?.Dispose();
+    }
+}

@@ -62,6 +62,13 @@ public sealed class DialogService(Window owner, AppServices services) : IDialogS
         await new QueleaImportWindow { DataContext = vm }.ShowDialog<bool>(owner);
     }
 
+    public async Task<int> ShowSongImportAsync()
+    {
+        using var vm = new SongImportViewModel(services);
+        await new SongImportWindow { DataContext = vm }.ShowDialog<bool>(owner);
+        return vm.Imported;
+    }
+
     public async Task ShowThemesAsync() =>
         await new ThemesWindow { DataContext = new ThemesViewModel(services, this) }.ShowDialog<bool>(owner);
 

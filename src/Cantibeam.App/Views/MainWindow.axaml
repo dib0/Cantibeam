@@ -55,6 +55,7 @@
             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Import}" /></MenuItem.Icon>
           </MenuItem>
           <MenuItem Header="Import Quelea sc_hedule..." Command="{Binding ImportQueleaScheduleCommand}" />
+          <MenuItem Header="Import songs from _other programs..." Command="{Binding ImportSongsCommand}" />
           <Separator />
           <MenuItem Header="E_xit" Click="OnExit" />
         </MenuItem>
@@ -140,8 +141,9 @@
                 <StackPanel Classes="empty" IsHitTestVisible="True" IsVisible="{Binding Library.IsLibraryEmpty}">
                   <PathIcon Data="{StaticResource Icon.Music}" />
                   <TextBlock Text="No songs yet." FontWeight="SemiBold" />
-                  <TextBlock Text="Write a new song or bring your library over from Quelea." FontSize="12" />
+                  <TextBlock Text="Write a new song, or bring your library over from Quelea or another program." FontSize="12" />
                   <Button Classes="accent" HorizontalAlignment="Center" Command="{Binding ImportQueleaCommand}" Margin="0,4,0,0"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Import}" /><TextBlock Text="Import from Quelea..." /></StackPanel></Button>
+                  <Button HorizontalAlignment="Center" Command="{Binding ImportSongsCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Import}" /><TextBlock Text="Import from another program..." /></StackPanel></Button>
                   <Button HorizontalAlignment="Center" Command="{Binding NewSongCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.NewSong}" /><TextBlock Text="New song" /></StackPanel></Button>
                 </StackPanel>
                 <ListBox x:Name="SongList" AutomationProperties.Name="Songs" ItemsSource="{Binding Library.Results}" SelectedItem="{Binding Library.SelectedSong}"
