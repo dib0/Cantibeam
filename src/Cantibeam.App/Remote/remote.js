@@ -40,7 +40,7 @@ function entry(label, text, live, onClick) {
 function render(state) {
   $('black').classList.toggle('on', !!state.isBlack);
   $('hide').classList.toggle('on', !!state.isTextHidden);
-  $('liveTitle').textContent = state.title ? 'Live: ' + state.title : 'Nothing live';
+  $('liveTitle').textContent = state.title ? document.body.dataset.live.replace('{0}', state.title) : document.body.dataset.nothingLive;
   $('slides').replaceChildren(...(state.slides || []).map((slide, i) =>
     entry(slide.label, slide.lines.join('\n'), i === state.index, () => command('slide', i))));
   $('schedule').replaceChildren(...(state.schedule || []).map((item, i) =>
@@ -81,7 +81,7 @@ $('login').addEventListener('submit', async e => {
   const response = await fetch('/api/login', { method: 'POST', headers, body: JSON.stringify({ password: $('password').value }) });
   if (response.ok) { $('password').value = ''; showControls(); return; }
   const body = await response.json().catch(() => ({}));
-  $('loginError').textContent = body.error || 'Could not sign in.';
+  $('loginError').textContent = body.error || document.body.dataset.signInFailed;
 });
 
 (async () => {

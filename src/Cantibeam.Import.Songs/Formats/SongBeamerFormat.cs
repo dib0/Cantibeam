@@ -1,3 +1,4 @@
+using Cantibeam.Core;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using Cantibeam.Core.Lyrics;
@@ -16,7 +17,7 @@ public sealed partial class SongBeamerFormat : FileSongFormat
 
     public override string Name => "SongBeamer";
 
-    public override string Hint => "Pick one or more SongBeamer .sng files.";
+    public override string Hint => CoreText.T("Pick one or more SongBeamer .sng files.");
 
     public override IReadOnlyList<string> Patterns { get; } = ["*.sng"];
 

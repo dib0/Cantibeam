@@ -1,3 +1,4 @@
+using Cantibeam.Core;
 using System.Text.RegularExpressions;
 using Cantibeam.Core.Songs;
 using Microsoft.Data.Sqlite;
@@ -15,7 +16,7 @@ public sealed partial class EasyWorshipFormat : ISongFormat
 
     public string Name => "EasyWorship 6 / 7";
 
-    public string Hint => "Pick the EasyWorship profile folder, for example C:\\Users\\Public\\Documents\\Softouch\\EasyWorship\\Default.";
+    public string Hint => CoreText.F("Pick the EasyWorship profile folder, for example {0}.", @"C:\Users\Public\Documents\Softouch\EasyWorship\Default");
 
     public ImportSource Source => ImportSource.Folder;
 
@@ -35,8 +36,8 @@ public sealed partial class EasyWorshipFormat : ISongFormat
                 if (songsDb is null || wordsDb is null)
                 {
                     warnings.Add(Directory.EnumerateFiles(folder, "*.MB", SearchOption.AllDirectories).Any()
-                        ? "This looks like EasyWorship 2009 or older, which stores songs in Paradox files. Export the songs from EasyWorship instead."
-                        : $"No EasyWorship song database (Songs.db and SongWords.db) was found in {folder}.");
+                        ? CoreText.T("This looks like EasyWorship 2009 or older, which stores songs in Paradox files. Export the songs from EasyWorship instead.")
+                        : CoreText.F("No EasyWorship song database (Songs.db and SongWords.db) was found in {0}.", folder));
                     continue;
                 }
 
@@ -46,7 +47,7 @@ public sealed partial class EasyWorshipFormat : ISongFormat
                 }
                 catch (SqliteException ex)
                 {
-                    warnings.Add($"The EasyWorship database could not be read: {ex.Message}");
+                    warnings.Add(CoreText.F("The EasyWorship database could not be read: {0}", ex.Message));
                 }
             }
 

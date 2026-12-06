@@ -86,7 +86,7 @@ public sealed partial class QueleaImportViewModel : ViewModelBase, IDisposable
 
             await _services.ReloadThemesAsync();
             lines.Add(Loc.F("Imported {0}.", result));
-            lines.AddRange(result.Warnings.Take(30).Select(w => "Warning: " + w));
+            lines.AddRange(result.Warnings.Take(30).Select(w => Loc.F("Warning: {0}", w)));
             if (result.Warnings.Count > 30)
             {
                 lines.Add(Loc.F("... and {0} more warnings.", result.Warnings.Count - 30));
@@ -100,7 +100,7 @@ public sealed partial class QueleaImportViewModel : ViewModelBase, IDisposable
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or FormatException)
         {
-            lines.Add("Import failed: " + ex.Message);
+            lines.Add(Loc.F("Import failed: {0}", ex.Message));
         }
         finally
         {

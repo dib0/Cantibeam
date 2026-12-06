@@ -1,3 +1,4 @@
+using Cantibeam.Core;
 using System.Text.RegularExpressions;
 using Cantibeam.Core.Lyrics;
 using Cantibeam.Core.Songs;
@@ -15,7 +16,7 @@ public sealed partial class ChordProFormat : FileSongFormat
 
     public override string Name => "ChordPro";
 
-    public override string Hint => "Pick one or more ChordPro files (.cho, .chordpro, .chopro, .crd).";
+    public override string Hint => CoreText.T("Pick one or more ChordPro files (.cho, .chordpro, .chopro, .crd).");
 
     public override IReadOnlyList<string> Patterns { get; } = ["*.cho", "*.chordpro", "*.chopro", "*.crd", "*.txt"];
 

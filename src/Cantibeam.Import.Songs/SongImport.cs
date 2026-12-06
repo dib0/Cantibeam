@@ -1,3 +1,4 @@
+using Cantibeam.Core;
 using System.Text;
 using System.Xml;
 using System.Xml.Linq;
@@ -84,7 +85,7 @@ public abstract class FileSongFormat : ISongFormat
                 var info = new FileInfo(path);
                 if (info.Length > MaxFileBytes)
                 {
-                    warnings.Add($"{name}: skipped, the file is too large for a song.");
+                    warnings.Add(CoreText.F("{0}: skipped, the file is too large for a song.", name));
                     continue;
                 }
 
@@ -98,7 +99,7 @@ public abstract class FileSongFormat : ISongFormat
 
                     if (string.IsNullOrWhiteSpace(song.Lyrics))
                     {
-                        warnings.Add($"{name}: \"{song.Title}\" has no lyrics and was skipped.");
+                        warnings.Add(CoreText.F("{0}: “{1}” has no lyrics and was skipped.", name, song.Title));
                         continue;
                     }
 

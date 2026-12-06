@@ -50,7 +50,7 @@ public sealed partial class SongImportViewModel : ViewModelBase, IDisposable
     {
         0 => Loc.T("Nothing chosen yet."),
         1 => Paths[0],
-        _ => $"{Paths.Count} files chosen.",
+        _ => Loc.F("{0} files chosen.", Paths.Count),
     };
 
     partial void OnFormatChanged(ISongFormat value)
@@ -73,7 +73,7 @@ public sealed partial class SongImportViewModel : ViewModelBase, IDisposable
         {
             var read = new Progress<int>(n => Log = Loc.F("Reading: {0}...", n));
             var result = await Task.Run(() => format.ReadAsync(Paths, read, _cts.Token));
-            lines.AddRange(result.Warnings.Take(30).Select(w => "Warning: " + w));
+            lines.AddRange(result.Warnings.Take(30).Select(w => Loc.F("Warning: {0}", w)));
             if (result.Warnings.Count > 30)
             {
                 lines.Add(Loc.F("... and {0} more warnings.", result.Warnings.Count - 30));
@@ -103,7 +103,7 @@ public sealed partial class SongImportViewModel : ViewModelBase, IDisposable
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
         {
-            lines.Insert(0, "Import failed: " + ex.Message);
+            lines.Insert(0, Loc.F("Import failed: {0}", ex.Message));
             Progress = 0;
         }
         finally

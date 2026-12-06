@@ -1,3 +1,4 @@
+using Cantibeam.Core;
 using System.Text;
 using System.Xml.Linq;
 using Cantibeam.Core.Lyrics;
@@ -16,7 +17,7 @@ public sealed class ProPresenterFormat : FileSongFormat
 
     public override string Name => "ProPresenter 4 / 5 / 6";
 
-    public override string Hint => "Pick one or more ProPresenter .pro6, .pro5 or .pro4 files. ProPresenter 7 files cannot be read; export them as ProPresenter 6.";
+    public override string Hint => CoreText.T("Pick one or more ProPresenter .pro6, .pro5 or .pro4 files. ProPresenter 7 files cannot be read; export them as ProPresenter 6.");
 
     public override IReadOnlyList<string> Patterns { get; } = ["*.pro6", "*.pro5", "*.pro4"];
 
@@ -29,10 +30,10 @@ public sealed class ProPresenterFormat : FileSongFormat
     public static Song Parse(XDocument document, string fileTitle)
     {
         ArgumentNullException.ThrowIfNull(document);
-        var root = document.Root ?? throw new InvalidDataException("The file is empty.");
+        var root = document.Root ?? throw new InvalidDataException(CoreText.T("The file is empty."));
         if (root.Name.LocalName != "RVPresentationDocument")
         {
-            throw new InvalidDataException("Not a ProPresenter document.");
+            throw new InvalidDataException(CoreText.T("Not a ProPresenter document."));
         }
 
         string Attr(string name) => ((string?)root.Attribute(name))?.Trim() ?? string.Empty;

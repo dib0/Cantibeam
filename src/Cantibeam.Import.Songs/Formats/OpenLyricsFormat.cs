@@ -1,3 +1,4 @@
+using Cantibeam.Core;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
@@ -14,9 +15,9 @@ public sealed partial class OpenLyricsFormat : FileSongFormat
 {
     public override string Key => "openlyrics";
 
-    public override string Name => "OpenLyrics (OpenLP export and others)";
+    public override string Name => CoreText.T("OpenLyrics (OpenLP export and others)");
 
-    public override string Hint => "Pick one or more OpenLyrics .xml files, such as an OpenLP song export.";
+    public override string Hint => CoreText.T("Pick one or more OpenLyrics .xml files, such as an OpenLP song export.");
 
     public override IReadOnlyList<string> Patterns { get; } = ["*.xml"];
 
@@ -32,10 +33,10 @@ public sealed partial class OpenLyricsFormat : FileSongFormat
     public static Song Parse(XDocument document)
     {
         ArgumentNullException.ThrowIfNull(document);
-        var root = document.Root ?? throw new InvalidDataException("The file is empty.");
+        var root = document.Root ?? throw new InvalidDataException(CoreText.T("The file is empty."));
         if (root.Name.LocalName != "song")
         {
-            throw new InvalidDataException("Not an OpenLyrics song.");
+            throw new InvalidDataException(CoreText.T("Not an OpenLyrics song."));
         }
 
         var ns = root.Name.Namespace;

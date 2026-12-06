@@ -5,6 +5,7 @@ using System.Net.Sockets;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Cantibeam.Core.Settings;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -21,7 +22,7 @@ public sealed record RemoteCommand(string Action, int Index = -1);
 /// over plain HTTP on the local network. Pages ask for <c>/api/state</c>, which waits until the
 /// live state changes (long polling), so they update straight away without a constant stream.
 /// </summary>
-public sealed class RemoteServer : IAsyncDisposable
+public sealed partial class RemoteServer : IAsyncDisposable
 {
     public const string CookieName = "cantibeam_remote";
     private const string RequiredHeader = "X-Cantibeam";
@@ -159,7 +160,7 @@ public sealed class RemoteServer : IAsyncDisposable
             var ip = context.Connection.RemoteIpAddress ?? IPAddress.None;
             if (IsLockedOut(ip))
             {
-                return Results.Json(new { error = "Too many wrong passwords. Try again in a few minutes." }, statusCode: StatusCodes.Status429TooManyRequests);
+                return Results.Json(new { error = Loc.T("Too many wrong passwords. Try again in a few minutes.") }, statusCode: StatusCodes.Status429TooManyRequests);
             }
 
             LoginRequest? request;
@@ -176,7 +177,7 @@ public sealed class RemoteServer : IAsyncDisposable
             {
                 RecordFailure(ip);
                 await Task.Delay(500, context.RequestAborted);
-                return Results.Json(new { error = "Wrong password." }, statusCode: StatusCodes.Status401Unauthorized);
+                return Results.Json(new { error = Loc.T("Wrong password.") }, statusCode: StatusCodes.Status401Unauthorized);
             }
 
             _failures.TryRemove(ip, out _);
@@ -256,6 +257,13 @@ public sealed class RemoteServer : IAsyncDisposable
             return Results.NotFound();
         }
 
+        if (name.EndsWith(".html", StringComparison.Ordinal))
+        {
+            using var reader = new StreamReader(stream);
+            var html = PageTextRegex().Replace(reader.ReadToEnd(), m => WebUtility.HtmlEncode(m.Groups[1].Value == "lang" ? Loc.Current : Loc.T(m.Groups[1].Value)));
+            return Results.Content(html, "text/html; charset=utf-8");
+        }
+
         var type = Path.GetExtension(name) switch
         {
             ".html" => "text/html; charset=utf-8",
@@ -264,6 +272,10 @@ public sealed class RemoteServer : IAsyncDisposable
         };
         return Results.Stream(stream, type);
     }
+
+    /// <summary>A [[text]] marker in a page: replaced by the translated, HTML-encoded text ([[lang]] by the language code).</summary>
+    [GeneratedRegex(@"\[\[([^\[\]]+)\]\]")]
+    private static partial Regex PageTextRegex();
 
     private static List<IPAddress> LocalAddresses()
     {

@@ -1,3 +1,4 @@
+using Cantibeam.Core;
 using System.IO.Compression;
 using Cantibeam.Core.Security;
 using Cantibeam.Core.Songs;
@@ -12,9 +13,9 @@ public sealed class QueleaSongPackFormat : FileSongFormat
 
     public override string Key => "queleasongpack";
 
-    public override string Name => "Quelea song pack";
+    public override string Name => CoreText.T("Quelea song pack");
 
-    public override string Hint => "Pick one or more Quelea song packs (.qsp).";
+    public override string Hint => CoreText.T("Pick one or more Quelea song packs (.qsp).");
 
     public override IReadOnlyList<string> Patterns { get; } = ["*.qsp"];
 
@@ -25,7 +26,7 @@ public sealed class QueleaSongPackFormat : FileSongFormat
         await using var zip = await ZipArchive.CreateAsync(file, ZipArchiveMode.Read, leaveOpen: false, entryNameEncoding: null, cancellationToken).ConfigureAwait(false);
         if (zip.Entries.Count > Limits.MaxEntries)
         {
-            throw new InvalidDataException("The song pack has too many entries.");
+            throw new InvalidDataException(CoreText.T("The song pack has too many entries."));
         }
 
         foreach (var entry in zip.Entries.Where(e => e.Length > 0))

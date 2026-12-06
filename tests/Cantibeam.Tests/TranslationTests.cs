@@ -70,8 +70,20 @@ public sealed partial class TranslationTests
             }
         }
 
+        foreach (var file in Directory.EnumerateFiles(Path.Combine(app, "Remote"), "*.html"))
+        {
+            foreach (Match m in PageTextRegex().Matches(File.ReadAllText(file)))
+            {
+                if (m.Groups[1].Value != "lang")
+                {
+                    Add(m.Groups[1].Value);
+                }
+            }
+        }
+
         var code = Directory.EnumerateFiles(app, "*.cs", SearchOption.AllDirectories)
-            .Concat(Directory.EnumerateFiles(Path.Combine(root, "src", "Cantibeam.Core"), "*.cs", SearchOption.AllDirectories))
+            .Concat(new[] { "Cantibeam.Core", "Cantibeam.Import.Quelea", "Cantibeam.Import.Songs" }
+                .SelectMany(project => Directory.EnumerateFiles(Path.Combine(root, "src", project), "*.cs", SearchOption.AllDirectories)))
             .Where(NotBuildOutput);
         foreach (var file in code)
         {
@@ -116,6 +128,9 @@ public sealed partial class TranslationTests
 
     [GeneratedRegex(@"[(]""[^""]+"", ""([^""]+)""[)]")]
     private static partial Regex ShortcutRegex();
+
+    [GeneratedRegex(@"[[][[]([^][]+)[]][]]")]
+    private static partial Regex PageTextRegex();
 
     [GeneratedRegex(@"[{][^}]*[}]")]
     private static partial Regex PlaceholderRegex();

@@ -90,7 +90,7 @@ The connection is plain HTTP on your own network, so use a password you use nowh
 
 ### Languages
 
-The interface is available in English, Dutch, German, French and Spanish. Cantibeam follows the system language; choose another under Options > Language (it applies after a restart). Translations live in `src/Cantibeam.App/Languages/*.json`, one file per language, keyed by the English text; a test checks that every text is translated.
+The interface, the lyrics page and the remote are available in English, Dutch, German, French and Spanish. Cantibeam follows the system language; choose another under Options > Language (it applies after a restart). Translations live in `src/Cantibeam.App/Languages/*.json`, one file per language, keyed by the English text; a test checks that every text is translated.
 
 ### Where data is stored
 
@@ -110,7 +110,7 @@ Set the `CANTIBEAM_HOME` environment variable, or place an empty file named `por
 
 ## Not yet ported
 
-Cantibeam covers nearly all of Quelea. How each of Quelea's open issues and pull requests relates to Cantibeam is listed in [docs/quelea-issues.md](docs/quelea-issues.md). These Quelea features are not in Cantibeam yet: video backgrounds in themes, the logo screen, image groups, the online song database, Planning Center, NDI output, and importers for EasyWorship 2007/2009, ZionWorx, VideoPsalm, SongPro and a few other programs. Contributions are welcome.
+Cantibeam covers nearly all of Quelea. How each of Quelea's open issues and pull requests relates to Cantibeam is listed in [docs/quelea-issues.md](docs/quelea-issues.md). These Quelea features are not in Cantibeam yet: video backgrounds in themes, the logo screen, image groups, the online song database, Planning Center and NDI output. Contributions are welcome.
 
 ## Building from source
 

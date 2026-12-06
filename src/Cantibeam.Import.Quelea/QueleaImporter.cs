@@ -1,3 +1,4 @@
+using Cantibeam.Core;
 using System.Globalization;
 using Cantibeam.Core.Settings;
 using Cantibeam.Core.Storage;
@@ -26,7 +27,7 @@ public sealed record QueleaImportResult
     public IReadOnlyList<string> Warnings { get; init; } = [];
 
     public override string ToString() =>
-        $"{Songs} songs, {Themes} themes, {Bibles} Bibles, {MediaFiles} media files" + (SettingsImported ? ", settings" : string.Empty);
+        CoreText.F("{0} songs, {1} themes, {2} Bibles, {3} media files", Songs, Themes, Bibles, MediaFiles) + (SettingsImported ? CoreText.T(", settings") : string.Empty);
 }
 
 /// <summary>
@@ -52,7 +53,7 @@ public sealed class QueleaImporter(SongRepository repository, AppPaths paths)
 
         if (options.Media)
         {
-            progress?.Report(new("Copying images and videos", 0, 0));
+            progress?.Report(new(CoreText.T("Copying images and videos"), 0, 0));
             var copied = 0;
             copied += await CopyDirectoryAsync(installation.ImagesDirectory, paths.ImagesDirectory, mediaMap, warnings, cancellationToken).ConfigureAwait(false);
             copied += await CopyDirectoryAsync(installation.VideosDirectory, paths.VideosDirectory, mediaMap, warnings, cancellationToken).ConfigureAwait(false);
@@ -61,7 +62,7 @@ public sealed class QueleaImporter(SongRepository repository, AppPaths paths)
 
         if (options.Bibles)
         {
-            progress?.Report(new("Copying Bibles", 0, 0));
+            progress?.Report(new(CoreText.T("Copying Bibles"), 0, 0));
             var map = new Dictionary<string, string>(StringComparer.Ordinal);
             var count = await CopyDirectoryAsync(installation.BiblesDirectory, paths.BiblesDirectory, map, warnings, cancellationToken, "*.xml").ConfigureAwait(false);
             result = result with { Bibles = count };
@@ -70,13 +71,13 @@ public sealed class QueleaImporter(SongRepository repository, AppPaths paths)
         QueleaDatabaseContent? content = null;
         if ((options.Songs || options.Themes) && installation.DatabaseBasePath is { } dbPath)
         {
-            progress?.Report(new("Reading the Quelea song database", 0, 0));
+            progress?.Report(new(CoreText.T("Reading the Quelea song database"), 0, 0));
             content = await QueleaDatabaseReader.ReadAsync(dbPath, cancellationToken).ConfigureAwait(false);
             warnings.AddRange(content.Warnings);
         }
         else if (options.Songs)
         {
-            warnings.Add("No Quelea song database was found.");
+            warnings.Add(CoreText.T("No Quelea song database was found."));
         }
 
         if (options.Themes)
@@ -116,7 +117,7 @@ public sealed class QueleaImporter(SongRepository repository, AppPaths paths)
         if (options.Songs && content is not null)
         {
             var total = content.Songs.Count;
-            var songProgress = new Progress<int>(n => progress?.Report(new("Importing songs", n, total)));
+            var songProgress = new Progress<int>(n => progress?.Report(new(CoreText.T("Importing songs"), n, total)));
             var count = await repository.ImportAsync(
                 content.Songs.Select(s => (s.Song, SourceName, $"{installation.Home}|{s.SourceId}")),
                 songProgress,
@@ -133,7 +134,7 @@ public sealed class QueleaImporter(SongRepository repository, AppPaths paths)
             result = result with { SettingsImported = true };
         }
 
-        progress?.Report(new("Done", 1, 1));
+        progress?.Report(new(CoreText.T("Done"), 1, 1));
         return result with { Warnings = warnings };
     }
 

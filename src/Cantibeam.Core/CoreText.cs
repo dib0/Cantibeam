@@ -8,8 +8,8 @@ public static class CoreText
 {
     public static Func<string, string> Translate { get; set; } = static text => text;
 
-    internal static string T(string english) => Translate(english);
+    public static string T(string english) => Translate(english);
 
-    internal static string F(string english, params object?[] args) =>
+    public static string F(string english, params object?[] args) =>
         string.Format(System.Globalization.CultureInfo.CurrentCulture, Translate(english), args);
 }

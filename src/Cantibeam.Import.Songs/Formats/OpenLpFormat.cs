@@ -1,3 +1,4 @@
+using Cantibeam.Core;
 using System.Text.RegularExpressions;
 using System.Xml;
 using Cantibeam.Core.Lyrics;
@@ -14,9 +15,9 @@ public sealed partial class OpenLpFormat : ISongFormat
 {
     public string Key => "openlp";
 
-    public string Name => "OpenLP song database";
+    public string Name => CoreText.T("OpenLP song database");
 
-    public string Hint => "Pick songs.sqlite, in %APPDATA%\\openlp\\data\\songs on Windows or ~/.local/share/openlp/songs on Linux.";
+    public string Hint => CoreText.F("Pick songs.sqlite, in {0} on Windows or {1} on Linux.", @"%APPDATA%\openlp\data\songs", "~/.local/share/openlp/songs");
 
     public ImportSource Source => ImportSource.DatabaseFile;
 
@@ -45,7 +46,7 @@ public sealed partial class OpenLpFormat : ISongFormat
                 }
                 catch (SqliteException ex)
                 {
-                    warnings.Add($"{Path.GetFileName(path)} is not an OpenLP song database: {ex.Message}");
+                    warnings.Add(CoreText.F("{0} is not an OpenLP song database: {1}", Path.GetFileName(path), ex.Message));
                 }
             }
 
@@ -116,7 +117,7 @@ public sealed partial class OpenLpFormat : ISongFormat
             }
             catch (XmlException ex)
             {
-                warnings.Add($"\"{song.Title}\": the lyrics could not be read ({ex.Message}).");
+                warnings.Add(CoreText.F("“{0}”: the lyrics could not be read ({1}).", song.Title, ex.Message));
                 continue;
             }
 
