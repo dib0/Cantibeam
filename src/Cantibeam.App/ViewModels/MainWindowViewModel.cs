@@ -15,7 +15,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     private static readonly FileFilter QueleaScheduleFilter = new("Quelea schedule", "*.qsch");
     private static readonly FileFilter ImageFilter = new("Images", "*.png", "*.jpg", "*.jpeg", "*.bmp", "*.gif", "*.webp");
     private static readonly FileFilter HtmlFilter = new("Web page", "*.html");
-    private static readonly FileFilter VideoFilter = new("Videos", "*.mp4", "*.mkv", "*.mov", "*.avi", "*.webm", "*.wmv");
+    private static readonly FileFilter VideoFilter = new("Videos", "*.mp4", "*.mkv", "*.mov", "*.avi", "*.webm", "*.wmv", "*.m4v", "*.mpg", "*.mpeg");
+    private static readonly FileFilter AudioFilter = new("Audio", "*.mp3", "*.wav", "*.ogg", "*.flac", "*.m4a", "*.aac", "*.wma", "*.opus");
 
     private readonly AppServices _services;
     private readonly IDialogService _dialogs;
@@ -53,6 +54,10 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             if (e.PropertyName == nameof(SlideDeckViewModel.SelectedIndex))
             {
                 OnPropertyChanged(nameof(LiveStatus));
+            }
+            else if (e.PropertyName == nameof(SlideDeckViewModel.CurrentSlide))
+            {
+                SyncPlayback();
             }
             else if (e.PropertyName == nameof(SlideDeckViewModel.Item))
             {
@@ -98,6 +103,37 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
 
     /// <summary>Notices scrolling over the projector.</summary>
     public NoticeBoard Notices { get; } = new();
+
+    /// <summary>Plays the live video or audio.</summary>
+    public MediaPlayback Playback { get; } = new();
+
+    /// <summary>True while the live slide is a video or audio item: shows the playback controls.</summary>
+    public bool IsLiveMedia => Live.CurrentSlide?.MediaPath is not null;
+
+    /// <summary>Starts, switches or stops playback to match the live slide.</summary>
+    private void SyncPlayback()
+    {
+        if (Live.CurrentSlide?.MediaPath is { } path)
+        {
+            Playback.Play(path);
+            if (Playback.UnavailableReason is { } reason)
+            {
+                StatusText = reason;
+            }
+        }
+        else
+        {
+            Playback.Stop();
+        }
+
+        OnPropertyChanged(nameof(IsLiveMedia));
+    }
+
+    [RelayCommand]
+    private void PlayPause() => Playback.TogglePause();
+
+    [RelayCommand]
+    private void StopPlayback() => Playback.Stop();
 
     [ObservableProperty]
     public partial string StatusText { get; set; } = "Starting...";
@@ -366,6 +402,15 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         foreach (var file in await _dialogs.OpenFilesAsync("Add videos", VideoFilter))
         {
             AddItem(new VideoItem(file));
+        }
+    }
+
+    [RelayCommand]
+    private async Task AddAudioAsync()
+    {
+        foreach (var file in await _dialogs.OpenFilesAsync("Add audio", AudioFilter))
+        {
+            AddItem(new AudioItem(file));
         }
     }
 
@@ -749,5 +794,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         }
     }
 
-    public void Dispose() => Library.Dispose();
+    public void Dispose()
+    {
+        Library.Dispose();
+        Playback.Dispose();
+    }
 }

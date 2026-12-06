@@ -84,6 +84,9 @@ Section "!${APP_NAME}" SecMain
 
   SetOutPath "$INSTDIR"
   File "${SOURCE_DIR}\${APP_EXE}"
+  ; VLC's libraries for video and audio playback (a fresh copy, so no stale plugins remain).
+  RMDir /r "$INSTDIR\libvlc"
+  File /r "${SOURCE_DIR}\libvlc"
   File "/oname=LICENSE.txt" "..\LICENSE"
   File "/oname=README.md" "..\README.md"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
@@ -136,6 +139,7 @@ LangString DESC_Assoc ${LANG_DUTCH} "Dubbelklik op een liturgiebestand om het in
 Section "Uninstall"
   nsExec::Exec 'taskkill /IM "${APP_EXE}" /F'
   Delete "$INSTDIR\${APP_EXE}"
+  RMDir /r "$INSTDIR\libvlc"
   Delete "$INSTDIR\LICENSE.txt"
   Delete "$INSTDIR\README.md"
   Delete "$INSTDIR\Uninstall.exe"

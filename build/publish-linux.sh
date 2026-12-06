@@ -36,6 +36,7 @@ install -Dm644 "$here/cantibeam.png" "$HOME/.local/share/icons/hicolor/256x256/a
 install -Dm644 "$here/cantibeam.desktop" "$HOME/.local/share/applications/cantibeam.desktop"
 command -v update-desktop-database >/dev/null && update-desktop-database "$HOME/.local/share/applications" || true
 echo "Installed to ~/.local/bin/cantibeam"
+command -v vlc >/dev/null || echo "For video and audio, install VLC as well (for example: sudo apt install vlc)."
 INSTALL
 chmod 755 "$pkg/install.sh"
 

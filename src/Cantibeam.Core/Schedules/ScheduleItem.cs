@@ -10,6 +10,7 @@ public enum ScheduleItemKind
     Video,
     Text,
     Countdown,
+    Audio,
 }
 
 /// <summary>Options that affect how items are split into slides.</summary>

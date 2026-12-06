@@ -34,6 +34,12 @@ public sealed class SlideView : Control
     /// <summary>When the live item went live; countdowns count from here. Null shows a countdown's full duration.</summary>
     public static readonly StyledProperty<DateTime?> TimerStartProperty = AvaloniaProperty.Register<SlideView, DateTime?>(nameof(TimerStart));
 
+    /// <summary>The live player; when its file is this slide's video, its frames are drawn.</summary>
+    public static readonly StyledProperty<MediaPlayback?> PlaybackProperty = AvaloniaProperty.Register<SlideView, MediaPlayback?>(nameof(Playback));
+
+    /// <summary>Show "video"/"audio" captions where there is no picture; off on the projector.</summary>
+    public static readonly StyledProperty<bool> ShowMediaLabelsProperty = AvaloniaProperty.Register<SlideView, bool>(nameof(ShowMediaLabels), true);
+
     private const string MonospaceFonts = "Cascadia Mono, Consolas, DejaVu Sans Mono, Liberation Mono, Noto Sans Mono, Courier New";
 
     private const double DesignHeight = 1080;
@@ -66,12 +72,19 @@ public sealed class SlideView : Control
     public Slide? NextSlide { get => GetValue(NextSlideProperty); set => SetValue(NextSlideProperty, value); }
     public bool ShowChords { get => GetValue(ShowChordsProperty); set => SetValue(ShowChordsProperty, value); }
     public DateTime? TimerStart { get => GetValue(TimerStartProperty); set => SetValue(TimerStartProperty, value); }
+    public MediaPlayback? Playback { get => GetValue(PlaybackProperty); set => SetValue(PlaybackProperty, value); }
+    public bool ShowMediaLabels { get => GetValue(ShowMediaLabelsProperty); set => SetValue(ShowMediaLabelsProperty, value); }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         ImageCache.ImageLoaded -= OnImageLoaded;
         _countdownTimer?.Stop();
         _countdownTimer = null;
+        if (Playback is { } playback)
+        {
+            playback.FrameReady -= OnFrameReady;
+        }
+
         base.OnDetachedFromVisualTree(e);
     }
 
@@ -81,6 +94,11 @@ public sealed class SlideView : Control
         ImageCache.ImageLoaded += OnImageLoaded;
         base.OnAttachedToVisualTree(e);
         UpdateCountdownTimer();
+        if (Playback is { } playback)
+        {
+            playback.FrameReady -= OnFrameReady;
+            playback.FrameReady += OnFrameReady;
+        }
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -101,6 +119,18 @@ public sealed class SlideView : Control
 
             _layoutCache = null;
             UpdateCountdownTimer();
+        }
+        else if (change.Property == PlaybackProperty)
+        {
+            if (change.OldValue is MediaPlayback old)
+            {
+                old.FrameReady -= OnFrameReady;
+            }
+
+            if (change.NewValue is MediaPlayback playback && VisualRoot is not null)
+            {
+                playback.FrameReady += OnFrameReady;
+            }
         }
         else if (change.Property == TimerStartProperty)
         {
@@ -195,8 +225,26 @@ public sealed class SlideView : Control
         if (slide.VideoPath is { } video)
         {
             context.FillRectangle(Brushes.Black, bounds);
-            var label = Text($"▶  {Path.GetFileName(video)}", "Inter", 28 * scale, FontWeight.Normal, FontStyle.Normal, Brushes.Gray, bounds.Width);
-            context.DrawText(label, new Point((bounds.Width - label.Width) / 2, (bounds.Height - label.Height) / 2));
+            if (Playback is { } playback && string.Equals(playback.CurrentPath, video, StringComparison.Ordinal) && playback.Frame is { } videoFrame)
+            {
+                context.DrawImage(videoFrame, Fit(videoFrame.Size, bounds, cover: false));
+            }
+            else if (ShowMediaLabels)
+            {
+                DrawCaption(context, bounds, scale, "▶  " + Path.GetFileName(video));
+            }
+
+            return;
+        }
+
+        if (slide.AudioPath is { } audio)
+        {
+            // The projector keeps the theme background while music plays.
+            if (ShowMediaLabels)
+            {
+                DrawCaption(context, bounds, scale, "♪  " + Path.GetFileName(audio));
+            }
+
             return;
         }
 
@@ -208,6 +256,20 @@ public sealed class SlideView : Control
         var (shown, fit) = WithCountdownText(slide);
         cache ??= Layout(bounds, shown, fit, theme, scale, stage: false);
         DrawText(context, cache, theme, scale);
+    }
+
+    private static void DrawCaption(DrawingContext context, Rect bounds, double scale, string text)
+    {
+        var label = Text(text, "Inter", 64 * scale, FontWeight.Normal, FontStyle.Normal, Brushes.Gray, bounds.Width * 0.9, TextAlignment.Center);
+        context.DrawText(label, new Point(bounds.Width * 0.05, (bounds.Height - label.Height) / 2));
+    }
+
+    private void OnFrameReady(object? sender, EventArgs e)
+    {
+        if (Slide?.VideoPath is not null || _previous?.Slide?.VideoPath is not null)
+        {
+            InvalidateVisual();
+        }
     }
 
     private static void DrawBackground(DrawingContext context, Rect bounds, Theme theme)

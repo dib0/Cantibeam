@@ -184,6 +184,7 @@
               <StackPanel Margin="0,6,0,0" Spacing="6">
                 <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding AddImagesCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Image}" /><TextBlock Text="Add images..." /></StackPanel></Button>
                 <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding AddVideoCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Video}" /><TextBlock Text="Add video..." /></StackPanel></Button>
+                <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding AddAudioCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Audio}" /><TextBlock Text="Add audio..." /></StackPanel></Button>
                 <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding AddAnnouncementCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Announcement}" /><TextBlock Text="Add announcement..." /></StackPanel></Button>
                 <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding AddCountdownCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Timer}" /><TextBlock Text="Add countdown..." /></StackPanel></Button>
                 <TextBlock TextWrapping="Wrap" Classes="subtle"
@@ -281,10 +282,25 @@
             <Border DockPanel.Dock="Top" Classes="screen live">
               <Viewbox Stretch="Uniform">
                 <c:SlideView Width="1920" Height="1080" Slide="{Binding Live.CurrentSlide}" SlideTheme="{Binding Live.Theme}"
-                             IsBlack="{Binding IsBlack}" HideText="{Binding IsTextHidden}" TimerStart="{Binding LiveStartedAt}"
+                             IsBlack="{Binding IsBlack}" HideText="{Binding IsTextHidden}" TimerStart="{Binding LiveStartedAt}" Playback="{Binding Playback}"
                              MinFontSize="{Binding MinFontSize}" MaxFontSize="{Binding MaxFontSize}" />
               </Viewbox>
             </Border>
+            <Grid DockPanel.Dock="Bottom" ColumnDefinitions="Auto,Auto,*,Auto,Auto,90" ColumnSpacing="6" Margin="0,8,0,0" IsVisible="{Binding IsLiveMedia}">
+              <Button Classes="square" AutomationProperties.Name="Play or pause" ToolTip.Tip="Play / pause" Command="{Binding PlayPauseCommand}">
+                <Panel>
+                  <PathIcon Data="{StaticResource Icon.Pause}" IsVisible="{Binding Playback.IsPlaying}" />
+                  <PathIcon Data="{StaticResource Icon.Play}" IsVisible="{Binding !Playback.IsPlaying}" />
+                </Panel>
+              </Button>
+              <Button Grid.Column="1" Classes="square" AutomationProperties.Name="Stop" ToolTip.Tip="Stop" Command="{Binding StopPlaybackCommand}"><PathIcon Data="{StaticResource Icon.Stop}" /></Button>
+              <Slider Grid.Column="2" Minimum="0" Maximum="1" Value="{Binding Playback.Position}" AutomationProperties.Name="Position" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="3" Text="{Binding Playback.TimeText}" Classes="subtle" VerticalAlignment="Center" />
+              <ToggleButton Grid.Column="4" Classes="square" AutomationProperties.Name="Loop" ToolTip.Tip="Repeat" IsChecked="{Binding Playback.Loop}"><PathIcon Data="{StaticResource Icon.Repeat}" /></ToggleButton>
+              <Slider Grid.Column="5" Minimum="0" Maximum="100" Value="{Binding Playback.Volume}" AutomationProperties.Name="Volume" ToolTip.Tip="Volume" VerticalAlignment="Center" />
+            </Grid>
+            <TextBlock DockPanel.Dock="Bottom" Classes="subtle" TextWrapping="Wrap" Margin="0,6,0,0" Text="{Binding Playback.UnavailableReason}"
+                       IsVisible="{Binding Playback.UnavailableReason, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
             <UniformGrid DockPanel.Dock="Bottom" Columns="2" Margin="0,8,0,0">
               <Button AutomationProperties.Name="Previous slide" ToolTip.Tip="Previous slide (Page Up)" Command="{Binding PreviousSlideCommand}" HorizontalAlignment="Stretch"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Previous}" /><TextBlock Text="Previous" /></StackPanel></Button>
               <Button AutomationProperties.Name="Next slide" ToolTip.Tip="Next slide (Page Down)" Command="{Binding NextSlideCommand}" HorizontalAlignment="Stretch" Margin="4,0,0,0"><StackPanel Orientation="Horizontal" Spacing="6"><TextBlock Text="Next" /><PathIcon Data="{StaticResource Icon.Next}" /></StackPanel></Button>

@@ -29,6 +29,12 @@ public sealed record Slide
     /// <summary>For video items, the video to play full-screen.</summary>
     public string? VideoPath { get; init; }
 
+    /// <summary>For audio items, the sound to play; the screen shows the theme background.</summary>
+    public string? AudioPath { get; init; }
+
+    /// <summary>The video or audio file this slide plays, if any.</summary>
+    public string? MediaPath => VideoPath ?? AudioPath;
+
     /// <summary>For countdowns: the text is recomputed every second from this while the slide is shown.</summary>
     public CountdownSpec? Countdown { get; init; }
 

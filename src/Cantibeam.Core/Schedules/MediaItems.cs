@@ -24,6 +24,19 @@ public sealed class VideoItem(string path) : ScheduleItem
         [new Slide { Label = Title, VideoPath = Path }];
 }
 
+/// <summary>Music or another sound file. The projector keeps showing the theme background while it plays.</summary>
+public sealed class AudioItem(string path) : ScheduleItem
+{
+    public string Path { get; } = path;
+
+    public override ScheduleItemKind Kind => ScheduleItemKind.Audio;
+
+    public override string Title => System.IO.Path.GetFileName(Path);
+
+    public override IReadOnlyList<Slide> BuildSlides(SlideOptions options) =>
+        [new Slide { Label = Title, AudioPath = Path }];
+}
+
 /// <summary>Free text, for announcements or a custom slide. Blank lines separate slides.</summary>
 public sealed class TextItem(string title, string text) : ScheduleItem
 {

@@ -9,6 +9,7 @@
     <BuiltInComInteropSupport>false</BuiltInComInteropSupport>
     <InvariantGlobalization>false</InvariantGlobalization>
     <TieredPGO>true</TieredPGO>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ServerGarbageCollection>false</ServerGarbageCollection>
     <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
     <NoWarn>$(NoWarn);CA1515;CA1822;CA2007</NoWarn>
@@ -42,6 +43,19 @@
     <PackageReference Include="Avalonia.Fonts.Inter" />
     <PackageReference Include="Avalonia.Controls.ColorPicker" />
     <PackageReference Include="CommunityToolkit.Mvvm" />
+    <!-- Video and audio playback. Windows ships VLC's libraries next to the program (libvlc folder);
+         Linux uses the system's libvlc (the vlc or libvlc5 package). -->
+    <PackageReference Include="LibVLCSharp" />
+    <PackageReference Include="VideoLAN.LibVLC.Windows" Condition="'$(RuntimeIdentifier)' == '' Or $(RuntimeIdentifier.StartsWith('win'))" />
+  </ItemGroup>
+
+  <!-- Ship only the VLC parts needed to play files: no streaming output, muxers, network discovery,
+       visualisations, Lua scripts or VLC's own interface. Only the x64 libraries are copied. -->
+  <ItemGroup>
+    <VlcWindowsX64IncludeFiles Include="libvlc.dll;libvlccore.dll;plugins\%2A%2A" />
+    <VlcWindowsX64ExcludeFiles Include="plugins/access_output/%2A%2A;plugins/stream_out/%2A%2A;plugins/mux/%2A%2A;plugins/services_discovery/%2A%2A;plugins/visualization/%2A%2A;plugins/gui/%2A%2A;plugins/control/%2A%2A;plugins/lua/%2A%2A" />
+    <VlcWindowsX86ExcludeFiles Include="%2A%2A" />
+    <VlcWindowsArm64ExcludeFiles Include="%2A%2A" />
   </ItemGroup>
 
   <ItemGroup>
@@ -49,4 +63,12 @@
     <ProjectReference Include="..\Cantibeam.Import.Quelea\Cantibeam.Import.Quelea.csproj" />
     <ProjectReference Include="..\Cantibeam.Import.Songs\Cantibeam.Import.Songs.csproj" />
   </ItemGroup>
+  <!-- VLC loads its libraries and plugins from disk, so they stay next to the program instead of inside the single file. -->
+  <Target Name="KeepVlcOutsideSingleFile" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Condition="$([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').StartsWith('libvlc'))">
+        <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
 </Project>

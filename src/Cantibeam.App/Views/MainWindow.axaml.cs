@@ -235,9 +235,13 @@ public partial class MainWindow : Window
             {
                 vm.ScheduleItems.Add(new ImageItem(path));
             }
-            else if (ext is ".mp4" or ".mkv" or ".mov" or ".avi" or ".webm" or ".wmv")
+            else if (ext is ".mp4" or ".mkv" or ".mov" or ".avi" or ".webm" or ".wmv" or ".m4v" or ".mpg" or ".mpeg")
             {
                 vm.ScheduleItems.Add(new VideoItem(path));
+            }
+            else if (ext is ".mp3" or ".wav" or ".ogg" or ".flac" or ".m4a" or ".aac" or ".wma" or ".opus")
+            {
+                vm.ScheduleItems.Add(new AudioItem(path));
             }
             else if (ext is ScheduleFile.Extension or ".qsch" && await vm.ConfirmDiscardAsync())
             {
