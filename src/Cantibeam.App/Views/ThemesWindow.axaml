@@ -3,10 +3,16 @@
         xmlns:vm="using:Cantibeam.App.ViewModels"
         xmlns:c="using:Cantibeam.App.Controls"
         xmlns:th="using:Cantibeam.Core.Themes"
+        xmlns:views="using:Cantibeam.App.Views"
         x:Class="Cantibeam.App.Views.ThemesWindow"
         x:DataType="vm:ThemesViewModel"
         Title="Themes" Width="1100" Height="720"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <Window.Resources>
+    <DataTemplate x:Key="EnumText" x:DataType="x:Object">
+      <TextBlock Text="{Binding Converter={x:Static views:Converters.EnumText}}" />
+    </DataTemplate>
+  </Window.Resources>
   <Grid Margin="12" ColumnDefinitions="220,12,340,12,*">
     <DockPanel>
       <UniformGrid DockPanel.Dock="Bottom" Columns="2" Margin="0,8,0,0">
@@ -44,18 +50,22 @@
         <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="8">
           <TextBlock Text="Position" FontSize="12" />
           <TextBlock Grid.Column="1" Text="Alignment" FontSize="12" />
-          <ComboBox Grid.Row="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Positions}" SelectedItem="{Binding Position}" />
-          <ComboBox Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Alignments}" SelectedItem="{Binding Alignment}" />
+          <ComboBox Grid.Row="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Positions}" SelectedItem="{Binding Position}" ItemTemplate="{StaticResource EnumText}" />
+          <ComboBox Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Alignments}" SelectedItem="{Binding Alignment}" ItemTemplate="{StaticResource EnumText}" />
         </Grid>
         <TextBlock Text="Extra margin around the text (% of screen)" FontSize="12" />
         <NumericUpDown HorizontalAlignment="Left" Width="160" Minimum="0" Maximum="30" Increment="1" FormatString="0" Value="{Binding MarginPercent}" />
         <TextBlock Classes="h2" Text="BACKGROUND" Margin="0,6,0,0" />
-        <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding BackgroundKinds}" SelectedItem="{Binding BackgroundKind}" />
+        <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding BackgroundKinds}" SelectedItem="{Binding BackgroundKind}" ItemTemplate="{StaticResource EnumText}" />
         <ColorPicker HorizontalAlignment="Left" Color="{Binding BackgroundColor}" />
         <DockPanel>
           <Button DockPanel.Dock="Right" Margin="8,0,0,0" Command="{Binding ChooseImageCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Image}" /><TextBlock Text="Image..." /></StackPanel></Button>
-          <TextBox Text="{Binding BackgroundPath}" IsReadOnly="True" PlaceholderText="No image" />
+          <Button DockPanel.Dock="Right" Margin="8,0,0,0" Command="{Binding ChooseVideoCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Video}" /><TextBlock Text="Video..." /></StackPanel></Button>
+          <TextBox Text="{Binding BackgroundPath}" IsReadOnly="True" PlaceholderText="No picture or video" />
         </DockPanel>
+        <CheckBox Content="Fill the screen with the video (crop the edges)" IsChecked="{Binding StretchVideo}" IsVisible="{Binding IsVideoBackground}" />
+        <TextBlock Classes="subtle" TextWrapping="Wrap" IsVisible="{Binding IsVideoBackground}"
+                   Text="The video plays silently and loops behind the text while the item is live. This preview shows the background colour." />
       </StackPanel>
     </ScrollViewer>
     <DockPanel Grid.Column="4">

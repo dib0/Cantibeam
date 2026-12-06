@@ -291,7 +291,7 @@
             <Border DockPanel.Dock="Top" Classes="screen live">
               <Viewbox Stretch="Uniform">
                 <c:SlideView Width="1920" Height="1080" Slide="{Binding Live.CurrentSlide}" SlideTheme="{Binding Live.Theme}"
-                             IsBlack="{Binding IsBlack}" HideText="{Binding IsTextHidden}" ShowLogo="{Binding IsLogoShown}" LogoPath="{Binding LogoPath}" LogoSizePercent="{Binding LogoSizePercent}" TimerStart="{Binding LiveStartedAt}" Playback="{Binding Playback}"
+                             IsBlack="{Binding IsBlack}" HideText="{Binding IsTextHidden}" ShowLogo="{Binding IsLogoShown}" LogoPath="{Binding LogoPath}" LogoSizePercent="{Binding LogoSizePercent}" TimerStart="{Binding LiveStartedAt}" Playback="{Binding Playback}" BackgroundPlayback="{Binding BackgroundPlayback}"
                              MinFontSize="{Binding MinFontSize}" MaxFontSize="{Binding MaxFontSize}" />
               </Viewbox>
             </Border>

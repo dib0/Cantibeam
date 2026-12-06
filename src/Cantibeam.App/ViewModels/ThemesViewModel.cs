@@ -31,7 +31,7 @@ public sealed partial class ThemesViewModel : ViewModelBase
 
     public IReadOnlyList<TextAlign> Alignments { get; } = Enum.GetValues<TextAlign>();
 
-    public IReadOnlyList<BackgroundKind> BackgroundKinds { get; } = [BackgroundKind.Color, BackgroundKind.Image];
+    public IReadOnlyList<BackgroundKind> BackgroundKinds { get; } = [BackgroundKind.Color, BackgroundKind.Image, BackgroundKind.Video];
 
     public Slide SampleSlide { get; } = new()
     {
@@ -56,6 +56,11 @@ public sealed partial class ThemesViewModel : ViewModelBase
     [ObservableProperty] public partial BackgroundKind BackgroundKind { get; set; }
     [ObservableProperty] public partial Color BackgroundColor { get; set; }
     [ObservableProperty] public partial string? BackgroundPath { get; set; }
+    [ObservableProperty] public partial bool StretchVideo { get; set; } = true;
+
+    public bool IsVideoBackground => BackgroundKind == BackgroundKind.Video;
+
+    partial void OnBackgroundKindChanged(BackgroundKind value) => OnPropertyChanged(nameof(IsVideoBackground));
     [ObservableProperty] public partial bool ShadowEnabled { get; set; }
     [ObservableProperty] public partial Color ShadowColor { get; set; }
     [ObservableProperty] public partial TextPosition Position { get; set; }
@@ -77,7 +82,8 @@ public sealed partial class ThemesViewModel : ViewModelBase
         Uppercase = value.Uppercase;
         MarginPercent = (decimal)value.MarginPercent;
         TranslateColor = ToColor(value.TranslateFontColor);
-        BackgroundKind = value.BackgroundKind == BackgroundKind.Video ? BackgroundKind.Color : value.BackgroundKind;
+        BackgroundKind = value.BackgroundKind;
+        StretchVideo = value.StretchVideo;
         BackgroundColor = ToColor(value.BackgroundColor);
         BackgroundPath = value.BackgroundPath;
         ShadowEnabled = value.Shadow.Enabled;
@@ -110,7 +116,8 @@ public sealed partial class ThemesViewModel : ViewModelBase
         TranslateFontColor = FromColor(TranslateColor),
         BackgroundKind = BackgroundKind,
         BackgroundColor = FromColor(BackgroundColor),
-        BackgroundPath = BackgroundKind == BackgroundKind.Image ? BackgroundPath : null,
+        BackgroundPath = BackgroundKind is BackgroundKind.Image or BackgroundKind.Video ? BackgroundPath : null,
+        StretchVideo = StretchVideo,
         Shadow = (SelectedTheme?.Shadow ?? new TextShadow()) with { Enabled = ShadowEnabled, Color = FromColor(ShadowColor) },
         Position = Position,
         Alignment = Alignment,
@@ -167,6 +174,17 @@ public sealed partial class ThemesViewModel : ViewModelBase
         {
             BackgroundPath = path;
             BackgroundKind = BackgroundKind.Image;
+        }
+    }
+
+    [RelayCommand]
+    private async Task ChooseVideoAsync()
+    {
+        var path = await _dialogs.OpenFileAsync(Loc.T("Background video"), new FileFilter(Loc.T("Videos"), "*.mp4", "*.m4v", "*.mov", "*.mkv", "*.webm", "*.avi", "*.wmv", "*.mpg", "*.mpeg"));
+        if (path is not null)
+        {
+            BackgroundPath = path;
+            BackgroundKind = BackgroundKind.Video;
         }
     }
 

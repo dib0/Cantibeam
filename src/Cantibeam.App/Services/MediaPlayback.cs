@@ -62,6 +62,9 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
     [ObservableProperty]
     public partial bool Loop { get; set; }
 
+    /// <summary>Picture only: the sound track is not decoded (theme video backgrounds).</summary>
+    public bool NoAudio { get; init; }
+
     [ObservableProperty]
     public partial double Volume { get; set; } = 100;
 
@@ -115,6 +118,11 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
         }
 
         using var media = new Media(_libVlc, path, FromType.FromPath);
+        if (NoAudio)
+        {
+            media.AddOption(":no-audio");
+        }
+
         _player.Media = media;
         _player.Volume = (int)Math.Clamp(Volume, 0, 100);
         _player.Play();

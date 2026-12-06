@@ -4,6 +4,7 @@ using Cantibeam.App.Services;
 using Cantibeam.Core.Lyrics;
 using Cantibeam.Core.Schedules;
 using Cantibeam.Core.Songs;
+using Cantibeam.Core.Themes;
 using Cantibeam.Import.Quelea;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -57,7 +58,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             {
                 OnPropertyChanged(nameof(LiveStatus));
             }
-            else if (e.PropertyName == nameof(SlideDeckViewModel.CurrentSlide))
+            else if (e.PropertyName is nameof(SlideDeckViewModel.CurrentSlide) or nameof(SlideDeckViewModel.Theme))
             {
                 SyncPlayback();
             }
@@ -134,12 +135,30 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     /// <summary>Plays the live video or audio.</summary>
     public MediaPlayback Playback { get; } = new();
 
+    /// <summary>Plays the live theme's background video, silent and looping.</summary>
+    public MediaPlayback BackgroundPlayback { get; } = new() { Loop = true, NoAudio = true };
+
     /// <summary>True while the live slide is a video or audio item: shows the playback controls.</summary>
     public bool IsLiveMedia => Live.CurrentSlide?.MediaPath is not null;
 
     /// <summary>Starts, switches or stops playback to match the live slide.</summary>
     private void SyncPlayback()
     {
+        // The theme's video background plays behind text slides; pictures and videos cover it.
+        if (Live.Theme is { BackgroundKind: BackgroundKind.Video, BackgroundPath: { } background }
+            && Live.CurrentSlide is { ImagePath: null, VideoPath: null })
+        {
+            BackgroundPlayback.Play(background);
+            if (BackgroundPlayback.UnavailableReason is { } problem)
+            {
+                StatusText = problem;
+            }
+        }
+        else
+        {
+            BackgroundPlayback.Stop();
+        }
+
         if (Live.CurrentSlide?.MediaPath is { } path)
         {
             Playback.Play(path);
@@ -1053,6 +1072,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     {
         Library.Dispose();
         Playback.Dispose();
+        BackgroundPlayback.Dispose();
         _remoteTimer?.Stop();
         _remote?.DisposeAsync().AsTask().GetAwaiter().GetResult();
     }

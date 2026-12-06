@@ -37,6 +37,9 @@ public sealed class SlideView : Control
     /// <summary>The live player; when its file is this slide's video, its frames are drawn.</summary>
     public static readonly StyledProperty<MediaPlayback?> PlaybackProperty = AvaloniaProperty.Register<SlideView, MediaPlayback?>(nameof(Playback));
 
+    /// <summary>The theme background player; when its file is the theme's background video, its frames are the background.</summary>
+    public static readonly StyledProperty<MediaPlayback?> BackgroundPlaybackProperty = AvaloniaProperty.Register<SlideView, MediaPlayback?>(nameof(BackgroundPlayback));
+
     /// <summary>Show "video"/"audio" captions where there is no picture; off on the projector.</summary>
     public static readonly StyledProperty<bool> ShowMediaLabelsProperty = AvaloniaProperty.Register<SlideView, bool>(nameof(ShowMediaLabels), true);
 
@@ -78,6 +81,7 @@ public sealed class SlideView : Control
     public bool ShowChords { get => GetValue(ShowChordsProperty); set => SetValue(ShowChordsProperty, value); }
     public DateTime? TimerStart { get => GetValue(TimerStartProperty); set => SetValue(TimerStartProperty, value); }
     public MediaPlayback? Playback { get => GetValue(PlaybackProperty); set => SetValue(PlaybackProperty, value); }
+    public MediaPlayback? BackgroundPlayback { get => GetValue(BackgroundPlaybackProperty); set => SetValue(BackgroundPlaybackProperty, value); }
     public bool ShowMediaLabels { get => GetValue(ShowMediaLabelsProperty); set => SetValue(ShowMediaLabelsProperty, value); }
     public bool ShowLogo { get => GetValue(ShowLogoProperty); set => SetValue(ShowLogoProperty, value); }
     public string? LogoPath { get => GetValue(LogoPathProperty); set => SetValue(LogoPathProperty, value); }
@@ -93,6 +97,11 @@ public sealed class SlideView : Control
             playback.FrameReady -= OnFrameReady;
         }
 
+        if (BackgroundPlayback is { } background)
+        {
+            background.FrameReady -= OnBackgroundFrameReady;
+        }
+
         base.OnDetachedFromVisualTree(e);
     }
 
@@ -106,6 +115,12 @@ public sealed class SlideView : Control
         {
             playback.FrameReady -= OnFrameReady;
             playback.FrameReady += OnFrameReady;
+        }
+
+        if (BackgroundPlayback is { } background)
+        {
+            background.FrameReady -= OnBackgroundFrameReady;
+            background.FrameReady += OnBackgroundFrameReady;
         }
     }
 
@@ -139,6 +154,18 @@ public sealed class SlideView : Control
             if (change.NewValue is MediaPlayback playback && VisualRoot is not null)
             {
                 playback.FrameReady += OnFrameReady;
+            }
+        }
+        else if (change.Property == BackgroundPlaybackProperty)
+        {
+            if (change.OldValue is MediaPlayback old)
+            {
+                old.FrameReady -= OnBackgroundFrameReady;
+            }
+
+            if (change.NewValue is MediaPlayback background && VisualRoot is not null)
+            {
+                background.FrameReady += OnBackgroundFrameReady;
             }
         }
         else if (change.Property == TimerStartProperty)
@@ -294,12 +321,26 @@ public sealed class SlideView : Control
         }
     }
 
-    private static void DrawBackground(DrawingContext context, Rect bounds, Theme theme)
+    private void DrawBackground(DrawingContext context, Rect bounds, Theme theme)
     {
         context.FillRectangle(new SolidColorBrush(ToColor(theme.BackgroundColor)), bounds);
         if (theme.BackgroundKind == BackgroundKind.Image && ImageCache.TryGet(theme.BackgroundPath) is { } bitmap)
         {
             context.DrawImage(bitmap, Fit(bitmap.Size, bounds, cover: true));
+        }
+        else if (theme.BackgroundKind == BackgroundKind.Video && BackgroundPlayback is { } player
+            && string.Equals(player.CurrentPath, theme.BackgroundPath, StringComparison.Ordinal) && player.Frame is { } frame)
+        {
+            // A stretched video fills the screen (cropping the edges); otherwise it is fitted inside it.
+            context.DrawImage(frame, Fit(frame.Size, bounds, cover: theme.StretchVideo));
+        }
+    }
+
+    private void OnBackgroundFrameReady(object? sender, EventArgs e)
+    {
+        if (SlideTheme?.BackgroundKind == BackgroundKind.Video || _previous?.Theme?.BackgroundKind == BackgroundKind.Video)
+        {
+            InvalidateVisual();
         }
     }
 
