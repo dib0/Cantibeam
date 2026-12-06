@@ -1,0 +1,166 @@
+using System.Collections.ObjectModel;
+using Avalonia.Media;
+using Cantibeam.App.Services;
+using Cantibeam.Core.Schedules;
+using Cantibeam.Core.Themes;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+
+namespace Cantibeam.App.ViewModels;
+
+/// <summary>Create, edit and delete projection themes with a live preview.</summary>
+public sealed partial class ThemesViewModel : ViewModelBase
+{
+    private readonly AppServices _services;
+    private readonly IDialogService _dialogs;
+    private bool _loading;
+
+    public ThemesViewModel(AppServices services, IDialogService dialogs)
+    {
+        _services = services;
+        _dialogs = dialogs;
+        Fonts = [.. FontManager.Current.SystemFonts.Select(f => f.Name).Order(StringComparer.CurrentCultureIgnoreCase)];
+        SelectedTheme = Themes.FirstOrDefault();
+    }
+
+    public ObservableCollection<Theme> Themes => _services.Themes;
+
+    public IReadOnlyList<string> Fonts { get; }
+
+    public IReadOnlyList<TextPosition> Positions { get; } = Enum.GetValues<TextPosition>();
+
+    public IReadOnlyList<TextAlign> Alignments { get; } = Enum.GetValues<TextAlign>();
+
+    public IReadOnlyList<BackgroundKind> BackgroundKinds { get; } = [BackgroundKind.Color, BackgroundKind.Image];
+
+    public Slide SampleSlide { get; } = new()
+    {
+        Label = "Sample",
+        Lines = ["Amazing grace, how sweet the sound", "That saved a wretch like me"],
+        TranslationLines = ["Genade zo oneindig groot"],
+        FooterLines = ["Amazing Grace", "John Newton"],
+    };
+
+    [ObservableProperty] public partial Theme? SelectedTheme { get; set; }
+    [ObservableProperty] public partial Theme? PreviewTheme { get; private set; }
+    [ObservableProperty] public partial string Name { get; set; } = string.Empty;
+    [ObservableProperty] public partial string FontFamily { get; set; } = "Noto Sans";
+    [ObservableProperty] public partial Color FontColor { get; set; }
+    [ObservableProperty] public partial bool Bold { get; set; }
+    [ObservableProperty] public partial bool Italic { get; set; }
+    [ObservableProperty] public partial Color TranslateColor { get; set; }
+    [ObservableProperty] public partial BackgroundKind BackgroundKind { get; set; }
+    [ObservableProperty] public partial Color BackgroundColor { get; set; }
+    [ObservableProperty] public partial string? BackgroundPath { get; set; }
+    [ObservableProperty] public partial bool ShadowEnabled { get; set; }
+    [ObservableProperty] public partial Color ShadowColor { get; set; }
+    [ObservableProperty] public partial TextPosition Position { get; set; }
+    [ObservableProperty] public partial TextAlign Alignment { get; set; }
+
+    partial void OnSelectedThemeChanged(Theme? value)
+    {
+        if (value is null)
+        {
+            return;
+        }
+
+        _loading = true;
+        Name = value.Name;
+        FontFamily = value.FontFamily;
+        FontColor = ToColor(value.FontColor);
+        Bold = value.Bold;
+        Italic = value.Italic;
+        TranslateColor = ToColor(value.TranslateFontColor);
+        BackgroundKind = value.BackgroundKind == BackgroundKind.Video ? BackgroundKind.Color : value.BackgroundKind;
+        BackgroundColor = ToColor(value.BackgroundColor);
+        BackgroundPath = value.BackgroundPath;
+        ShadowEnabled = value.Shadow.Enabled;
+        ShadowColor = ToColor(value.Shadow.Color);
+        Position = value.Position;
+        Alignment = value.Alignment;
+        _loading = false;
+        PreviewTheme = Build();
+    }
+
+    protected override void OnPropertyChanged(System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if (!_loading && e.PropertyName is not (nameof(PreviewTheme) or nameof(SelectedTheme)))
+        {
+            PreviewTheme = Build();
+        }
+    }
+
+    private Theme Build() => (SelectedTheme ?? Theme.Default) with
+    {
+        Name = string.IsNullOrWhiteSpace(Name) ? "Untitled" : Name.Trim(),
+        FontFamily = FontFamily,
+        FontColor = FromColor(FontColor),
+        Bold = Bold,
+        Italic = Italic,
+        TranslateFontFamily = FontFamily,
+        TranslateFontColor = FromColor(TranslateColor),
+        BackgroundKind = BackgroundKind,
+        BackgroundColor = FromColor(BackgroundColor),
+        BackgroundPath = BackgroundKind == BackgroundKind.Image ? BackgroundPath : null,
+        Shadow = (SelectedTheme?.Shadow ?? new TextShadow()) with { Enabled = ShadowEnabled, Color = FromColor(ShadowColor) },
+        Position = Position,
+        Alignment = Alignment,
+    };
+
+    [RelayCommand]
+    private async Task SaveAsync()
+    {
+        var theme = Build();
+        var renamedFrom = SelectedTheme is { } old && !string.Equals(old.Name, theme.Name, StringComparison.OrdinalIgnoreCase) ? old.Name : null;
+        await _services.Songs.SaveThemeAsync(theme);
+        if (renamedFrom is not null && await _dialogs.ConfirmAsync("Theme renamed", $"Keep the old theme \"{renamedFrom}\" as well?", "Keep") is false)
+        {
+            await _services.Songs.DeleteThemeAsync(renamedFrom);
+        }
+
+        await _services.ReloadThemesAsync();
+        SelectedTheme = Themes.FirstOrDefault(t => t.Name == theme.Name);
+    }
+
+    [RelayCommand]
+    private void New()
+    {
+        SelectedTheme = null;
+        _loading = true;
+        Name = "New theme";
+        _loading = false;
+        OnSelectedThemeChanged(Theme.Default with { Name = "New theme" });
+    }
+
+    [RelayCommand]
+    private async Task DeleteAsync()
+    {
+        if (SelectedTheme is not { } theme || Themes.Count <= 1)
+        {
+            return;
+        }
+
+        if (await _dialogs.ConfirmAsync("Delete theme", $"Delete the theme \"{theme.Name}\"?", "Delete"))
+        {
+            await _services.Songs.DeleteThemeAsync(theme.Name);
+            await _services.ReloadThemesAsync();
+            SelectedTheme = Themes.FirstOrDefault();
+        }
+    }
+
+    [RelayCommand]
+    private async Task ChooseImageAsync()
+    {
+        var path = await _dialogs.OpenFileAsync("Background image", new FileFilter("Images", "*.png", "*.jpg", "*.jpeg", "*.bmp", "*.webp"));
+        if (path is not null)
+        {
+            BackgroundPath = path;
+            BackgroundKind = BackgroundKind.Image;
+        }
+    }
+
+    private static Color ToColor(ThemeColor c) => Color.FromArgb(c.A, c.R, c.G, c.B);
+
+    private static ThemeColor FromColor(Color c) => new(c.R, c.G, c.B, c.A);
+}

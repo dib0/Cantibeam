@@ -101,7 +101,7 @@ public static partial class LyricsParser
         return ordered.Count > 0 ? ordered : sections;
     }
 
-    internal static string SequenceKey(string title)
+    public static string SequenceKey(string title)
     {
         if (string.IsNullOrWhiteSpace(title))
         {
