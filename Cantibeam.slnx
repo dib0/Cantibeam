@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Cantibeam.App/Cantibeam.App.csproj" />
     <Project Path="src/Cantibeam.Core/Cantibeam.Core.csproj" />
     <Project Path="src/Cantibeam.Import.Quelea/Cantibeam.Import.Quelea.csproj" />
   </Folder>

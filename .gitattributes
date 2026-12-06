@@ -5,3 +5,5 @@
 *.nsi text eol=crlf
 *.png binary
 *.ico binary
+*.lobs binary
+*.script text eol=lf
