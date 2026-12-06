@@ -80,7 +80,7 @@ Set the `CANTIBEAM_HOME` environment variable, or place an empty file named `por
 
 ## Not yet ported
 
-Cantibeam covers the core of Quelea. These Quelea features are not in Cantibeam yet: video and audio playback (videos can be scheduled but are not played), PowerPoint and PDF presentations, the mobile lyrics and remote control web servers, timers and countdowns, notices over live content, chord display and printing, song import from other programs (OpenLP, EasyWorship, SongPro and others), the online song database, and user interface translations. Contributions are welcome.
+Cantibeam covers the core of Quelea. How each of Quelea's open issues and pull requests relates to Cantibeam is listed in [docs/quelea-issues.md](docs/quelea-issues.md). These Quelea features are not in Cantibeam yet: video and audio playback (videos can be scheduled but are not played), PowerPoint and PDF presentations, the mobile lyrics and remote control web servers, timers and countdowns, notices over live content, chord display and printing, song import from other programs (OpenLP, EasyWorship, SongPro and others), the online song database, and user interface translations. Contributions are welcome.
 
 ## Building from source
 
