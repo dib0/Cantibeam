@@ -1,0 +1,560 @@
+using System.Collections.ObjectModel;
+using Cantibeam.App.Services;
+using Cantibeam.Core.Schedules;
+using Cantibeam.Core.Songs;
+using Cantibeam.Import.Quelea;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+
+namespace Cantibeam.App.ViewModels;
+
+public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
+{
+    private static readonly FileFilter ScheduleFilter = new("Cantibeam schedule", "*" + ScheduleFile.Extension);
+    private static readonly FileFilter QueleaScheduleFilter = new("Quelea schedule", "*.qsch");
+    private static readonly FileFilter ImageFilter = new("Images", "*.png", "*.jpg", "*.jpeg", "*.bmp", "*.gif", "*.webp");
+    private static readonly FileFilter VideoFilter = new("Videos", "*.mp4", "*.mkv", "*.mov", "*.avi", "*.webm", "*.wmv");
+
+    private readonly AppServices _services;
+    private readonly IDialogService _dialogs;
+    private IProjectorHost? _projector;
+    private Schedule _schedule = new();
+
+    public MainWindowViewModel(AppServices services, IDialogService dialogs)
+    {
+        _services = services;
+        _dialogs = dialogs;
+        Library = new SongLibraryViewModel(services.Songs);
+        _services.Bibles.Changed += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            Bible.SetBibles(_services.Bibles.Bibles, _services.Settings.DefaultBible));
+        Live.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(SlideDeckViewModel.SelectedIndex))
+            {
+                OnPropertyChanged(nameof(LiveStatus));
+            }
+        };
+    }
+
+    public AppServices Services => _services;
+
+    public SongLibraryViewModel Library { get; }
+
+    public BibleViewModel Bible { get; } = new();
+
+    public ObservableCollection<ScheduleItem> ScheduleItems => _schedule.Items;
+
+    public SlideDeckViewModel Preview { get; } = new();
+
+    public SlideDeckViewModel Live { get; } = new();
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(RemoveFromScheduleCommand), nameof(MoveUpCommand), nameof(MoveDownCommand), nameof(GoLiveCommand))]
+    public partial ScheduleItem? SelectedScheduleItem { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LiveStatus))]
+    public partial bool IsBlack { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LiveStatus))]
+    public partial bool IsTextHidden { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsProjectorOpen { get; set; }
+
+    [ObservableProperty]
+    public partial string StatusText { get; set; } = "Starting...";
+
+    [ObservableProperty]
+    public partial string WindowTitle { get; private set; } = "Cantibeam";
+
+    public string LiveStatus =>
+        IsBlack ? "Screen is black" :
+        IsTextHidden ? "Text hidden" :
+        Live.Item is null ? "Nothing live" :
+        $"Live: {Live.Title}  ({Live.SelectedIndex + 1}/{Live.Slides.Count})";
+
+    public int FadeMilliseconds => _services.Settings.FadeMilliseconds;
+
+    public double MinFontSize => _services.Settings.MinFontSize;
+
+    public double MaxFontSize => _services.Settings.MaxFontSize;
+
+    public void AttachProjector(IProjectorHost projector) => _projector = projector;
+
+    public async Task InitialiseAsync()
+    {
+        await Library.RefreshAsync();
+        var count = await _services.Songs.CountAsync();
+        StatusText = $"{count} songs. Loading Bibles...";
+        var errors = await _services.LoadBiblesAsync();
+        Bible.SetBibles(_services.Bibles.Bibles, _services.Settings.DefaultBible);
+        StatusText = $"{count} songs, {_services.Bibles.Bibles.Count} Bibles" + (errors.Count > 0 ? $" ({errors.Count} Bible files could not be read)" : string.Empty);
+
+        if (count == 0 && !_services.Settings.QueleaImportOffered && QueleaInstallation.Discover().Count > 0)
+        {
+            _services.Settings.QueleaImportOffered = true;
+            await _services.SaveSettingsAsync();
+            if (await _dialogs.ConfirmAsync("Quelea found", "A Quelea installation was found on this computer. Import its songs, themes, Bibles and settings now?", "Import"))
+            {
+                await ImportQueleaAsync();
+            }
+        }
+    }
+
+    partial void OnSelectedScheduleItemChanged(ScheduleItem? value) => RefreshPreview();
+
+    private void RefreshPreview(int index = 0)
+    {
+        var item = SelectedScheduleItem;
+        Preview.Load(item, item?.BuildSlides(_services.Settings.ToSlideOptions()) ?? [], ThemeFor(item), index);
+    }
+
+    private Core.Themes.Theme ThemeFor(ScheduleItem? item) =>
+        _services.ResolveTheme(item?.ThemeName, (item as SongItem)?.Song.ThemeName);
+
+    // ---- Library ----
+
+    [RelayCommand]
+    private async Task AddSelectedSongAsync()
+    {
+        if (Library.SelectedSong is not { } summary || await _services.Songs.GetAsync(summary.Id) is not { } song)
+        {
+            return;
+        }
+
+        AddItem(new SongItem(song));
+    }
+
+    [RelayCommand]
+    private async Task NewSongAsync()
+    {
+        var song = await _dialogs.EditSongAsync(new Song { Title = Library.SearchText.Trim() });
+        if (song is not null)
+        {
+            await _services.Songs.SaveAsync(song);
+            StatusText = $"Saved \"{song.Title}\".";
+        }
+    }
+
+    [RelayCommand]
+    private async Task EditSelectedSongAsync()
+    {
+        if (Library.SelectedSong is not { } summary || await _services.Songs.GetAsync(summary.Id) is not { } song)
+        {
+            return;
+        }
+
+        await EditSongAsync(song);
+    }
+
+    [RelayCommand]
+    private async Task EditScheduleSongAsync()
+    {
+        if (SelectedScheduleItem is not SongItem item)
+        {
+            return;
+        }
+
+        var stored = item.Song.Id > 0 ? await _services.Songs.GetAsync(item.Song.Id) : null;
+        await EditSongAsync(stored ?? item.Song.Clone());
+    }
+
+    private async Task EditSongAsync(Song song)
+    {
+        var edited = await _dialogs.EditSongAsync(song);
+        if (edited is null)
+        {
+            return;
+        }
+
+        await _services.Songs.SaveAsync(edited);
+        foreach (var item in ScheduleItems.OfType<SongItem>().Where(i => i.Song.Id == edited.Id))
+        {
+            item.Update(edited.Clone());
+        }
+
+        if (SelectedScheduleItem is SongItem selected && selected.Song.Id == edited.Id)
+        {
+            RefreshPreview(Preview.SelectedIndex);
+        }
+
+        if (Live.Item is SongItem live && live.Song.Id == edited.Id)
+        {
+            Live.Load(live, live.BuildSlides(_services.Settings.ToSlideOptions()), ThemeFor(live), Live.SelectedIndex);
+        }
+
+        StatusText = $"Saved \"{edited.Title}\".";
+    }
+
+    [RelayCommand]
+    private async Task DeleteSelectedSongAsync()
+    {
+        if (Library.SelectedSong is not { } summary)
+        {
+            return;
+        }
+
+        if (await _dialogs.ConfirmAsync("Delete song", $"Delete \"{summary.Title}\" from the library? This cannot be undone.", "Delete"))
+        {
+            await _services.Songs.DeleteAsync(summary.Id);
+            StatusText = $"Deleted \"{summary.Title}\".";
+        }
+    }
+
+    [RelayCommand]
+    private void AddPassage()
+    {
+        if (Bible.Passage is { } passage)
+        {
+            AddItem(new BiblePassageItem(passage.Reference, passage.BibleName, passage.Verses));
+        }
+    }
+
+    [RelayCommand]
+    private async Task AddImagesAsync()
+    {
+        foreach (var file in await _dialogs.OpenFilesAsync("Add images", ImageFilter))
+        {
+            AddItem(new ImageItem(file));
+        }
+    }
+
+    [RelayCommand]
+    private async Task AddVideoAsync()
+    {
+        foreach (var file in await _dialogs.OpenFilesAsync("Add videos", VideoFilter))
+        {
+            AddItem(new VideoItem(file));
+        }
+    }
+
+    [RelayCommand]
+    private void AddNotice()
+    {
+        AddItem(new TextItem("Announcement", "Welcome!"));
+    }
+
+    private void AddItem(ScheduleItem item)
+    {
+        var index = SelectedScheduleItem is null ? ScheduleItems.Count : ScheduleItems.IndexOf(SelectedScheduleItem) + 1;
+        ScheduleItems.Insert(index, item);
+        SelectedScheduleItem = item;
+        MarkModified();
+    }
+
+    // ---- Schedule ----
+
+    private bool HasSelection() => SelectedScheduleItem is not null;
+
+    [RelayCommand(CanExecute = nameof(HasSelection))]
+    private void RemoveFromSchedule()
+    {
+        if (SelectedScheduleItem is not { } item)
+        {
+            return;
+        }
+
+        var index = ScheduleItems.IndexOf(item);
+        ScheduleItems.Remove(item);
+        if (ReferenceEquals(Live.Item, item) && _services.Settings.ClearLiveOnRemove)
+        {
+            Live.Clear();
+            OnPropertyChanged(nameof(LiveStatus));
+        }
+
+        SelectedScheduleItem = ScheduleItems.Count == 0 ? null : ScheduleItems[Math.Min(index, ScheduleItems.Count - 1)];
+        MarkModified();
+    }
+
+    [RelayCommand(CanExecute = nameof(HasSelection))]
+    private void MoveUp() => Move(-1);
+
+    [RelayCommand(CanExecute = nameof(HasSelection))]
+    private void MoveDown() => Move(1);
+
+    private void Move(int delta)
+    {
+        if (SelectedScheduleItem is not { } item)
+        {
+            return;
+        }
+
+        var index = ScheduleItems.IndexOf(item);
+        var target = index + delta;
+        if (target < 0 || target >= ScheduleItems.Count)
+        {
+            return;
+        }
+
+        ScheduleItems.Move(index, target);
+        SelectedScheduleItem = item;
+        MarkModified();
+    }
+
+    public void MoveItem(ScheduleItem item, int newIndex)
+    {
+        var index = ScheduleItems.IndexOf(item);
+        if (index < 0 || newIndex < 0 || newIndex >= ScheduleItems.Count || index == newIndex)
+        {
+            return;
+        }
+
+        ScheduleItems.Move(index, newIndex);
+        SelectedScheduleItem = item;
+        MarkModified();
+    }
+
+    [RelayCommand]
+    private async Task NewScheduleAsync()
+    {
+        if (!await ConfirmDiscardAsync())
+        {
+            return;
+        }
+
+        SetSchedule(new Schedule());
+    }
+
+    [RelayCommand]
+    private async Task OpenScheduleAsync()
+    {
+        if (!await ConfirmDiscardAsync())
+        {
+            return;
+        }
+
+        var path = await _dialogs.OpenFileAsync("Open schedule", ScheduleFilter, QueleaScheduleFilter);
+        if (path is not null)
+        {
+            await OpenScheduleFileAsync(path);
+        }
+    }
+
+    public async Task OpenScheduleFileAsync(string path)
+    {
+        try
+        {
+            if (path.EndsWith(".qsch", StringComparison.OrdinalIgnoreCase))
+            {
+                var (schedule, warnings) = await QueleaScheduleReader.ReadAsync(path, _services.Paths.MediaDirectory);
+                SetSchedule(schedule);
+                StatusText = $"Imported Quelea schedule with {schedule.Items.Count} items." + (warnings.Count > 0 ? $" {warnings.Count} items skipped." : string.Empty);
+            }
+            else
+            {
+                SetSchedule(await ScheduleFile.LoadAsync(path, _services.Paths.MediaDirectory));
+                StatusText = $"Opened {Path.GetFileName(path)}.";
+            }
+
+            _services.Settings.LastScheduleDirectory = Path.GetDirectoryName(path);
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or System.Text.Json.JsonException or System.Xml.XmlException)
+        {
+            await _dialogs.ShowMessageAsync("Could not open schedule", ex.Message);
+        }
+    }
+
+    [RelayCommand]
+    private async Task SaveScheduleAsync()
+    {
+        if (_schedule.FilePath is { } path && path.EndsWith(ScheduleFile.Extension, StringComparison.OrdinalIgnoreCase))
+        {
+            await SaveToAsync(path);
+        }
+        else
+        {
+            await SaveScheduleAsAsync();
+        }
+    }
+
+    [RelayCommand]
+    private async Task SaveScheduleAsAsync()
+    {
+        var path = await _dialogs.SaveFileAsync("Save schedule", $"Service {DateTime.Today:yyyy-MM-dd}{ScheduleFile.Extension}", ScheduleFilter);
+        if (path is not null)
+        {
+            await SaveToAsync(path);
+        }
+    }
+
+    private async Task SaveToAsync(string path)
+    {
+        try
+        {
+            await ScheduleFile.SaveAsync(_schedule, path, embedMedia: true);
+            UpdateTitle();
+            StatusText = $"Saved {Path.GetFileName(path)}.";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            await _dialogs.ShowMessageAsync("Could not save schedule", ex.Message);
+        }
+    }
+
+    public async Task<bool> ConfirmDiscardAsync() =>
+        !_schedule.IsModified || ScheduleItems.Count == 0
+        || await _dialogs.ConfirmAsync("Unsaved schedule", "The current schedule has unsaved changes. Discard them?", "Discard");
+
+    private void SetSchedule(Schedule schedule)
+    {
+        _schedule = schedule;
+        OnPropertyChanged(nameof(ScheduleItems));
+        SelectedScheduleItem = ScheduleItems.FirstOrDefault();
+        UpdateTitle();
+    }
+
+    private void MarkModified()
+    {
+        _schedule.IsModified = true;
+        UpdateTitle();
+    }
+
+    private void UpdateTitle() =>
+        WindowTitle = "Cantibeam - " + (_schedule.FilePath is { } p ? Path.GetFileNameWithoutExtension(p) : "Untitled schedule") + (_schedule.IsModified ? " *" : string.Empty);
+
+    // ---- Live ----
+
+    [RelayCommand(CanExecute = nameof(HasSelection))]
+    private void GoLive()
+    {
+        if (SelectedScheduleItem is not { } item)
+        {
+            return;
+        }
+
+        Live.Load(item, Preview.Slides.ToArray(), Preview.Theme, Math.Max(0, Preview.SelectedIndex));
+        IsBlack = false;
+        OnPropertyChanged(nameof(LiveStatus));
+        if (!IsProjectorOpen)
+        {
+            _projector?.ShowProjector();
+            IsProjectorOpen = _projector?.IsProjectorOpen ?? false;
+        }
+    }
+
+    [RelayCommand]
+    private void NextSlide()
+    {
+        if (Live.MoveNext())
+        {
+            return;
+        }
+
+        // At the end of an item, optionally continue with the next schedule item.
+        if (_services.Settings.AdvanceToNextItem && Live.Item is { } item)
+        {
+            var index = ScheduleItems.IndexOf(item);
+            if (index >= 0 && index + 1 < ScheduleItems.Count)
+            {
+                SelectedScheduleItem = ScheduleItems[index + 1];
+                GoLive();
+            }
+        }
+    }
+
+    [RelayCommand]
+    private void PreviousSlide()
+    {
+        if (Live.MovePrevious())
+        {
+            return;
+        }
+
+        if (_services.Settings.AdvanceToNextItem && Live.Item is { } item)
+        {
+            var index = ScheduleItems.IndexOf(item);
+            if (index > 0)
+            {
+                SelectedScheduleItem = ScheduleItems[index - 1];
+                Live.Load(SelectedScheduleItem, Preview.Slides.ToArray(), Preview.Theme, Preview.Slides.Count - 1);
+                OnPropertyChanged(nameof(LiveStatus));
+            }
+        }
+    }
+
+    [RelayCommand]
+    private void ToggleBlack() => IsBlack = !IsBlack;
+
+    [RelayCommand]
+    private void ToggleHideText() => IsTextHidden = !IsTextHidden;
+
+    [RelayCommand]
+    private void ClearLive()
+    {
+        Live.Clear();
+        OnPropertyChanged(nameof(LiveStatus));
+    }
+
+    [RelayCommand]
+    private void ToggleProjector()
+    {
+        if (_projector is null)
+        {
+            return;
+        }
+
+        if (_projector.IsProjectorOpen)
+        {
+            _projector.HideProjector();
+        }
+        else
+        {
+            _projector.ShowProjector();
+        }
+
+        IsProjectorOpen = _projector.IsProjectorOpen;
+    }
+
+    // ---- Tools ----
+
+    [RelayCommand]
+    private async Task ShowOptionsAsync()
+    {
+        if (await _dialogs.ShowOptionsAsync())
+        {
+            await _services.SaveSettingsAsync();
+            OnPropertyChanged(nameof(FadeMilliseconds));
+            OnPropertyChanged(nameof(MinFontSize));
+            OnPropertyChanged(nameof(MaxFontSize));
+            RefreshPreview(Preview.SelectedIndex);
+            _projector?.ApplyScreenSettings();
+            IsProjectorOpen = _projector?.IsProjectorOpen ?? false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task ShowThemesAsync()
+    {
+        await _dialogs.ShowThemesAsync();
+        RefreshPreview(Preview.SelectedIndex);
+    }
+
+    [RelayCommand]
+    private async Task ImportQueleaAsync()
+    {
+        await _dialogs.ShowQueleaImportAsync();
+        await Library.RefreshAsync();
+        await _services.LoadBiblesAsync();
+        Bible.SetBibles(_services.Bibles.Bibles, _services.Settings.DefaultBible);
+        RefreshPreview(Preview.SelectedIndex);
+    }
+
+    [RelayCommand]
+    private async Task ImportQueleaScheduleAsync()
+    {
+        if (!await ConfirmDiscardAsync())
+        {
+            return;
+        }
+
+        var path = await _dialogs.OpenFileAsync("Import Quelea schedule", QueleaScheduleFilter);
+        if (path is not null)
+        {
+            await OpenScheduleFileAsync(path);
+        }
+    }
+
+    public void Dispose() => Library.Dispose();
+}
