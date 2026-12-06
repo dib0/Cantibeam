@@ -1,0 +1,67 @@
+using System.Text.Json.Serialization;
+
+namespace Cantibeam.Core.Settings;
+
+public enum UiTheme
+{
+    System,
+    Light,
+    Dark,
+}
+
+/// <summary>User preferences. Persisted as JSON in <see cref="Storage.AppPaths.SettingsFile"/>.</summary>
+public sealed class AppSettings
+{
+    public UiTheme UiTheme { get; set; } = UiTheme.System;
+
+    /// <summary>Index of the screen used for projection; -1 picks the first non-primary screen.</summary>
+    public int ProjectorScreen { get; set; } = -1;
+
+    /// <summary>Index of the screen used for the stage (confidence) view; -2 disables it.</summary>
+    public int StageScreen { get; set; } = -2;
+
+    public string DefaultThemeName { get; set; } = "White on Black";
+
+    public string? DefaultBible { get; set; }
+
+    public int MaxLinesPerSlide { get; set; } = 8;
+
+    public int MaxVersesPerSlide { get; set; } = 2;
+
+    public bool ShowSongFooter { get; set; } = true;
+
+    public bool CapitaliseFirstLetter { get; set; }
+
+    public string ChurchCcliNumber { get; set; } = string.Empty;
+
+    /// <summary>Fade duration in milliseconds when changing slides; 0 disables.</summary>
+    public int FadeMilliseconds { get; set; } = 250;
+
+    /// <summary>Minimum and maximum font sizes used when auto-fitting lyrics, in points at 1080p.</summary>
+    public double MinFontSize { get; set; } = 24;
+
+    public double MaxFontSize { get; set; } = 96;
+
+    /// <summary>Clear the live screen when the live item is removed from the schedule.</summary>
+    public bool ClearLiveOnRemove { get; set; } = true;
+
+    /// <summary>Go to the next schedule item after the last slide of the current one.</summary>
+    public bool AdvanceToNextItem { get; set; } = true;
+
+    public string? LastScheduleDirectory { get; set; }
+
+    public bool QueleaImportOffered { get; set; }
+
+    public Schedules.SlideOptions ToSlideOptions() => new()
+    {
+        MaxLinesPerSlide = MaxLinesPerSlide,
+        MaxVersesPerSlide = MaxVersesPerSlide,
+        ShowSongFooter = ShowSongFooter,
+        ChurchCcliNumber = ChurchCcliNumber,
+        CapitaliseFirstLetter = CapitaliseFirstLetter,
+    };
+}
+
+[JsonSourceGenerationOptions(WriteIndented = true, UseStringEnumConverter = true, PropertyNameCaseInsensitive = true)]
+[JsonSerializable(typeof(AppSettings))]
+internal sealed partial class SettingsJsonContext : JsonSerializerContext;

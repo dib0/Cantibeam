@@ -1,0 +1,462 @@
+using System.Globalization;
+using System.Text;
+using System.Text.Json;
+using Cantibeam.Core.Songs;
+using Cantibeam.Core.Themes;
+using Microsoft.Data.Sqlite;
+
+namespace Cantibeam.Core.Storage;
+
+/// <summary>
+/// Song and theme storage on SQLite, with an FTS5 index over title, author and lyrics.
+/// All SQL is parameterised. Microsoft.Data.Sqlite performs I/O synchronously, so work is
+/// moved off the calling thread to keep the UI responsive.
+/// </summary>
+public sealed class SongRepository : IDisposable
+{
+    private const int SchemaVersion = 1;
+    private readonly string _connectionString;
+    private readonly SemaphoreSlim _writeGate = new(1, 1);
+
+    public SongRepository(string databaseFile)
+    {
+        _connectionString = new SqliteConnectionStringBuilder
+        {
+            DataSource = databaseFile,
+            Mode = SqliteOpenMode.ReadWriteCreate,
+            Cache = SqliteCacheMode.Private,
+            Pooling = true,
+            ForeignKeys = true,
+        }.ToString();
+    }
+
+    /// <summary>Raised after any change to the song table.</summary>
+    public event EventHandler? SongsChanged;
+
+    public Task InitialiseAsync(CancellationToken cancellationToken = default) => Task.Run(() =>
+    {
+        using var connection = Open();
+        using var tx = connection.BeginTransaction();
+        var version = Convert.ToInt32(Scalar(connection, "PRAGMA user_version;"), CultureInfo.InvariantCulture);
+        if (version < 1)
+        {
+            Execute(connection, """
+                CREATE TABLE IF NOT EXISTS songs (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    title TEXT NOT NULL,
+                    author TEXT NOT NULL DEFAULT '',
+                    lyrics TEXT NOT NULL DEFAULT '',
+                    ccli TEXT NOT NULL DEFAULT '',
+                    copyright TEXT NOT NULL DEFAULT '',
+                    year TEXT NOT NULL DEFAULT '',
+                    publisher TEXT NOT NULL DEFAULT '',
+                    song_key TEXT NOT NULL DEFAULT '',
+                    capo TEXT NOT NULL DEFAULT '',
+                    notes TEXT NOT NULL DEFAULT '',
+                    sequence TEXT NOT NULL DEFAULT '',
+                    theme_name TEXT NULL,
+                    translations TEXT NOT NULL DEFAULT '{}',
+                    modified TEXT NOT NULL,
+                    source TEXT NULL,
+                    source_id TEXT NULL
+                );
+                CREATE INDEX IF NOT EXISTS ix_songs_title ON songs(title COLLATE NOCASE);
+                CREATE UNIQUE INDEX IF NOT EXISTS ix_songs_source ON songs(source, source_id) WHERE source IS NOT NULL;
+                CREATE VIRTUAL TABLE IF NOT EXISTS songs_fts USING fts5(
+                    title, author, lyrics, content='songs', content_rowid='id',
+                    tokenize='unicode61 remove_diacritics 2', prefix='2 3');
+                CREATE TRIGGER IF NOT EXISTS songs_ai AFTER INSERT ON songs BEGIN
+                    INSERT INTO songs_fts(rowid, title, author, lyrics) VALUES (new.id, new.title, new.author, new.lyrics);
+                END;
+                CREATE TRIGGER IF NOT EXISTS songs_ad AFTER DELETE ON songs BEGIN
+                    INSERT INTO songs_fts(songs_fts, rowid, title, author, lyrics) VALUES ('delete', old.id, old.title, old.author, old.lyrics);
+                END;
+                CREATE TRIGGER IF NOT EXISTS songs_au AFTER UPDATE ON songs BEGIN
+                    INSERT INTO songs_fts(songs_fts, rowid, title, author, lyrics) VALUES ('delete', old.id, old.title, old.author, old.lyrics);
+                    INSERT INTO songs_fts(rowid, title, author, lyrics) VALUES (new.id, new.title, new.author, new.lyrics);
+                END;
+                CREATE TABLE IF NOT EXISTS themes (
+                    name TEXT PRIMARY KEY COLLATE NOCASE,
+                    data TEXT NOT NULL
+                );
+                """);
+        }
+
+        Execute(connection, $"PRAGMA user_version = {SchemaVersion};");
+        tx.Commit();
+    }, cancellationToken);
+
+    public Task<IReadOnlyList<SongSummary>> GetAllSummariesAsync(CancellationToken cancellationToken = default) => Task.Run<IReadOnlyList<SongSummary>>(() =>
+    {
+        using var connection = Open();
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = "SELECT id, title, author FROM songs ORDER BY title COLLATE NOCASE, author COLLATE NOCASE;";
+        return ReadSummaries(cmd, cancellationToken);
+    }, cancellationToken);
+
+    /// <summary>
+    /// Full-text search. Every word must match the start of a word in title, author or lyrics;
+    /// title matches rank first. User input never reaches FTS syntax unescaped.
+    /// </summary>
+    public Task<IReadOnlyList<SongSummary>> SearchAsync(string query, int limit = 500, CancellationToken cancellationToken = default) => Task.Run<IReadOnlyList<SongSummary>>(() =>
+    {
+        var match = BuildMatchExpression(query);
+        if (match is null)
+        {
+            return [];
+        }
+
+        using var connection = Open();
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = """
+            SELECT s.id, s.title, s.author
+            FROM songs_fts f JOIN songs s ON s.id = f.rowid
+            WHERE songs_fts MATCH $match
+            ORDER BY bm25(songs_fts, 10.0, 3.0, 1.0), s.title COLLATE NOCASE
+            LIMIT $limit;
+            """;
+        cmd.Parameters.AddWithValue("$match", match);
+        cmd.Parameters.AddWithValue("$limit", limit);
+        return ReadSummaries(cmd, cancellationToken);
+    }, cancellationToken);
+
+    public Task<Song?> GetAsync(long id, CancellationToken cancellationToken = default) => Task.Run(() =>
+    {
+        using var connection = Open();
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = "SELECT * FROM songs WHERE id = $id;";
+        cmd.Parameters.AddWithValue("$id", id);
+        using var reader = cmd.ExecuteReader();
+        return reader.Read() ? ReadSong(reader) : null;
+    }, cancellationToken);
+
+    public Task<int> CountAsync(CancellationToken cancellationToken = default) => Task.Run(() =>
+    {
+        using var connection = Open();
+        return Convert.ToInt32(Scalar(connection, "SELECT COUNT(*) FROM songs;"), CultureInfo.InvariantCulture);
+    }, cancellationToken);
+
+    /// <summary>Inserts the song when Id is 0, otherwise updates it. Returns the id.</summary>
+    public async Task<long> SaveAsync(Song song, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(song);
+        await _writeGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            var id = await Task.Run(() =>
+            {
+                using var connection = Open();
+                return Upsert(connection, null, song, null, null);
+            }, cancellationToken).ConfigureAwait(false);
+            song.Id = id;
+        }
+        finally
+        {
+            _writeGate.Release();
+        }
+
+        SongsChanged?.Invoke(this, EventArgs.Empty);
+        return song.Id;
+    }
+
+    /// <summary>
+    /// Imports many songs in one transaction. Songs with a (source, sourceId) already present
+    /// are updated in place, so re-running an import does not create duplicates.
+    /// </summary>
+    public async Task<int> ImportAsync(IEnumerable<(Song Song, string Source, string SourceId)> songs, IProgress<int>? progress = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(songs);
+        await _writeGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        int count;
+        try
+        {
+            count = await Task.Run(() =>
+            {
+                using var connection = Open();
+                using var tx = connection.BeginTransaction();
+                var n = 0;
+                foreach (var (song, source, sourceId) in songs)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    song.Id = FindBySource(connection, tx, source, sourceId) ?? 0;
+                    song.Id = Upsert(connection, tx, song, source, sourceId);
+                    if (++n % 50 == 0)
+                    {
+                        progress?.Report(n);
+                    }
+                }
+
+                tx.Commit();
+                progress?.Report(n);
+                return n;
+            }, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            _writeGate.Release();
+        }
+
+        SongsChanged?.Invoke(this, EventArgs.Empty);
+        return count;
+    }
+
+    public async Task DeleteAsync(long id, CancellationToken cancellationToken = default)
+    {
+        await _writeGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await Task.Run(() =>
+            {
+                using var connection = Open();
+                using var cmd = connection.CreateCommand();
+                cmd.CommandText = "DELETE FROM songs WHERE id = $id;";
+                cmd.Parameters.AddWithValue("$id", id);
+                cmd.ExecuteNonQuery();
+            }, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            _writeGate.Release();
+        }
+
+        SongsChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    public Task<IReadOnlyList<Theme>> GetThemesAsync(CancellationToken cancellationToken = default) => Task.Run<IReadOnlyList<Theme>>(() =>
+    {
+        using var connection = Open();
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = "SELECT name, data FROM themes ORDER BY name COLLATE NOCASE;";
+        using var reader = cmd.ExecuteReader();
+        var themes = new List<Theme>();
+        while (reader.Read())
+        {
+            themes.Add(QueleaThemeFormat.Parse(reader.GetString(1)) with { Name = reader.GetString(0) });
+        }
+
+        return themes;
+    }, cancellationToken);
+
+    public async Task SaveThemeAsync(Theme theme, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(theme);
+        await _writeGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await Task.Run(() =>
+            {
+                using var connection = Open();
+                using var cmd = connection.CreateCommand();
+                cmd.CommandText = "INSERT INTO themes(name, data) VALUES ($name, $data) ON CONFLICT(name) DO UPDATE SET data = excluded.data;";
+                cmd.Parameters.AddWithValue("$name", theme.Name);
+                cmd.Parameters.AddWithValue("$data", QueleaThemeFormat.Format(theme));
+                cmd.ExecuteNonQuery();
+            }, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            _writeGate.Release();
+        }
+    }
+
+    public async Task DeleteThemeAsync(string name, CancellationToken cancellationToken = default)
+    {
+        await _writeGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await Task.Run(() =>
+            {
+                using var connection = Open();
+                using var cmd = connection.CreateCommand();
+                cmd.CommandText = "DELETE FROM themes WHERE name = $name;";
+                cmd.Parameters.AddWithValue("$name", name);
+                cmd.ExecuteNonQuery();
+            }, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            _writeGate.Release();
+        }
+    }
+
+    /// <summary>Turns free text into a safe FTS5 expression: each word becomes a quoted prefix term.</summary>
+    internal static string? BuildMatchExpression(string? query)
+    {
+        if (string.IsNullOrWhiteSpace(query))
+        {
+            return null;
+        }
+
+        var terms = new StringBuilder();
+        var word = new StringBuilder();
+        foreach (var c in query.Normalize(NormalizationForm.FormC))
+        {
+            if (char.IsLetterOrDigit(c) || c == '\'' || c == '’')
+            {
+                word.Append(c);
+            }
+            else
+            {
+                AppendTerm();
+            }
+
+            if (terms.Length > 1000)
+            {
+                break;
+            }
+        }
+
+        AppendTerm();
+        return terms.Length == 0 ? null : terms.ToString();
+
+        void AppendTerm()
+        {
+            if (word.Length == 0)
+            {
+                return;
+            }
+
+            if (terms.Length > 0)
+            {
+                terms.Append(' ');
+            }
+
+            // Double quotes are the only special character inside an FTS5 string; we never let one through.
+            terms.Append('"').Append(word.Replace("\"", string.Empty)).Append("\"*");
+            word.Clear();
+        }
+    }
+
+    private SqliteConnection Open()
+    {
+        var connection = new SqliteConnection(_connectionString);
+        connection.Open();
+        Execute(connection, "PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA busy_timeout = 5000;");
+        return connection;
+    }
+
+    private static long? FindBySource(SqliteConnection connection, SqliteTransaction tx, string source, string sourceId)
+    {
+        using var cmd = connection.CreateCommand();
+        cmd.Transaction = tx;
+        cmd.CommandText = "SELECT id FROM songs WHERE source = $source AND source_id = $sid;";
+        cmd.Parameters.AddWithValue("$source", source);
+        cmd.Parameters.AddWithValue("$sid", sourceId);
+        var result = cmd.ExecuteScalar();
+        return result is null or DBNull ? null : Convert.ToInt64(result, CultureInfo.InvariantCulture);
+    }
+
+    private static long Upsert(SqliteConnection connection, SqliteTransaction? tx, Song song, string? source, string? sourceId)
+    {
+        song.Modified = DateTimeOffset.UtcNow;
+        using var cmd = connection.CreateCommand();
+        cmd.Transaction = tx;
+        if (song.Id == 0)
+        {
+            cmd.CommandText = """
+                INSERT INTO songs(title, author, lyrics, ccli, copyright, year, publisher, song_key, capo, notes, sequence, theme_name, translations, modified, source, source_id)
+                VALUES ($title, $author, $lyrics, $ccli, $copyright, $year, $publisher, $key, $capo, $notes, $sequence, $theme, $translations, $modified, $source, $sid)
+                RETURNING id;
+                """;
+            cmd.Parameters.AddWithValue("$source", (object?)source ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("$sid", (object?)sourceId ?? DBNull.Value);
+        }
+        else
+        {
+            cmd.CommandText = """
+                UPDATE songs SET title=$title, author=$author, lyrics=$lyrics, ccli=$ccli, copyright=$copyright, year=$year,
+                    publisher=$publisher, song_key=$key, capo=$capo, notes=$notes, sequence=$sequence, theme_name=$theme,
+                    translations=$translations, modified=$modified
+                WHERE id = $id
+                RETURNING id;
+                """;
+            cmd.Parameters.AddWithValue("$id", song.Id);
+        }
+
+        cmd.Parameters.AddWithValue("$title", song.Title.Trim());
+        cmd.Parameters.AddWithValue("$author", song.Author.Trim());
+        cmd.Parameters.AddWithValue("$lyrics", song.Lyrics);
+        cmd.Parameters.AddWithValue("$ccli", song.Ccli);
+        cmd.Parameters.AddWithValue("$copyright", song.Copyright);
+        cmd.Parameters.AddWithValue("$year", song.Year);
+        cmd.Parameters.AddWithValue("$publisher", song.Publisher);
+        cmd.Parameters.AddWithValue("$key", song.Key);
+        cmd.Parameters.AddWithValue("$capo", song.Capo);
+        cmd.Parameters.AddWithValue("$notes", song.Notes);
+        cmd.Parameters.AddWithValue("$sequence", song.Sequence);
+        cmd.Parameters.AddWithValue("$theme", (object?)song.ThemeName ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("$translations", JsonSerializer.Serialize(song.Translations, StorageJsonContext.Default.DictionaryStringString));
+        cmd.Parameters.AddWithValue("$modified", song.Modified.ToString("O", CultureInfo.InvariantCulture));
+        var result = cmd.ExecuteScalar();
+        if (result is null)
+        {
+            throw new InvalidOperationException($"Song {song.Id} no longer exists.");
+        }
+
+        return Convert.ToInt64(result, CultureInfo.InvariantCulture);
+    }
+
+    private static List<SongSummary> ReadSummaries(SqliteCommand cmd, CancellationToken cancellationToken)
+    {
+        var list = new List<SongSummary>();
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            list.Add(new SongSummary(reader.GetInt64(0), reader.GetString(1), reader.GetString(2)));
+        }
+
+        return list;
+    }
+
+    private static Song ReadSong(SqliteDataReader r)
+    {
+        var translations = JsonSerializer.Deserialize(r.GetString(r.GetOrdinal("translations")), StorageJsonContext.Default.DictionaryStringString);
+        return new Song
+        {
+            Id = r.GetInt64(r.GetOrdinal("id")),
+            Title = r.GetString(r.GetOrdinal("title")),
+            Author = r.GetString(r.GetOrdinal("author")),
+            Lyrics = r.GetString(r.GetOrdinal("lyrics")),
+            Ccli = r.GetString(r.GetOrdinal("ccli")),
+            Copyright = r.GetString(r.GetOrdinal("copyright")),
+            Year = r.GetString(r.GetOrdinal("year")),
+            Publisher = r.GetString(r.GetOrdinal("publisher")),
+            Key = r.GetString(r.GetOrdinal("song_key")),
+            Capo = r.GetString(r.GetOrdinal("capo")),
+            Notes = r.GetString(r.GetOrdinal("notes")),
+            Sequence = r.GetString(r.GetOrdinal("sequence")),
+            ThemeName = r.IsDBNull(r.GetOrdinal("theme_name")) ? null : r.GetString(r.GetOrdinal("theme_name")),
+            Translations = translations is null ? new(StringComparer.Ordinal) : new(translations, StringComparer.Ordinal),
+            Modified = DateTimeOffset.Parse(r.GetString(r.GetOrdinal("modified")), CultureInfo.InvariantCulture),
+        };
+    }
+
+    private static void Execute(SqliteConnection connection, string sql)
+    {
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = sql;
+        cmd.ExecuteNonQuery();
+    }
+
+    private static object? Scalar(SqliteConnection connection, string sql)
+    {
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = sql;
+        return cmd.ExecuteScalar();
+    }
+
+    public void Dispose()
+    {
+        _writeGate.Dispose();
+        SqliteConnection.ClearAllPools();
+    }
+}
+
+public sealed record SongSummary(long Id, string Title, string Author)
+{
+    public override string ToString() => string.IsNullOrEmpty(Author) ? Title : $"{Title} - {Author}";
+}
+
+[System.Text.Json.Serialization.JsonSerializable(typeof(Dictionary<string, string>))]
+internal sealed partial class StorageJsonContext : System.Text.Json.Serialization.JsonSerializerContext;

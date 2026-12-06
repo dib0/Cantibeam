@@ -1,0 +1,56 @@
+namespace Cantibeam.Core.Storage;
+
+/// <summary>
+/// Locations of user data. Defaults to the per-user application data folder
+/// (%APPDATA%\Cantibeam on Windows, ~/.config/Cantibeam on Linux). Set CANTIBEAM_HOME, or place
+/// a file named "portable" next to the executable, to keep data elsewhere.
+/// </summary>
+public sealed class AppPaths
+{
+    public AppPaths(string root)
+    {
+        Root = Path.GetFullPath(root);
+    }
+
+    public string Root { get; }
+    public string DatabaseFile => Path.Combine(Root, "cantibeam.db");
+    public string SettingsFile => Path.Combine(Root, "settings.json");
+    public string BiblesDirectory => Path.Combine(Root, "bibles");
+    public string MediaDirectory => Path.Combine(Root, "media");
+    public string ImagesDirectory => Path.Combine(MediaDirectory, "images");
+    public string VideosDirectory => Path.Combine(MediaDirectory, "videos");
+    public string SchedulesDirectory => Path.Combine(Root, "schedules");
+    public string LogsDirectory => Path.Combine(Root, "logs");
+
+    public static AppPaths Resolve()
+    {
+        var env = Environment.GetEnvironmentVariable("CANTIBEAM_HOME");
+        if (!string.IsNullOrWhiteSpace(env))
+        {
+            return new AppPaths(env);
+        }
+
+        var baseDir = AppContext.BaseDirectory;
+        if (File.Exists(Path.Combine(baseDir, "portable")))
+        {
+            return new AppPaths(Path.Combine(baseDir, "data"));
+        }
+
+        var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.Create);
+        return new AppPaths(Path.Combine(appData, "Cantibeam"));
+    }
+
+    public void EnsureCreated()
+    {
+        foreach (var dir in (string[])[Root, BiblesDirectory, ImagesDirectory, VideosDirectory, SchedulesDirectory, LogsDirectory])
+        {
+            Directory.CreateDirectory(dir);
+        }
+
+        // Data folders hold the song database; keep them private to the user on Unix.
+        if (!OperatingSystem.IsWindows())
+        {
+            File.SetUnixFileMode(Root, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
+    }
+}
