@@ -1044,6 +1044,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         await _services.LoadBiblesAsync();
         Bible.SetBibles(_services.Bibles.Bibles, _services.Settings.DefaultBible);
         RefreshPreview(Preview.SelectedIndex);
+        await RefreshMediaAsync();
     }
 
     [RelayCommand]

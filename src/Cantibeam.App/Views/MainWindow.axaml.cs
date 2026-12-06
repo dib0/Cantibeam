@@ -8,6 +8,8 @@ using Cantibeam.App.Services;
 using Cantibeam.App.ViewModels;
 using Cantibeam.Core.Schedules;
 using Cantibeam.Core.Settings;
+using Cantibeam.Core.Storage;
+using Avalonia.VisualTree;
 
 namespace Cantibeam.App.Views;
 
@@ -30,6 +32,21 @@ public partial class MainWindow : Window
         Opened += async (_, _) => await StartAsync();
         AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
         ScheduleList.AddHandler(DragDrop.DropEvent, OnScheduleDrop);
+        ScheduleList.AddHandler(DragDrop.DragOverEvent, OnScheduleDragOver);
+        ScheduleList.AddHandler(DragDrop.DragLeaveEvent, (_, _) => DropLine.IsVisible = false);
+
+        // Songs, the Bible passage, media files and schedule items can be dragged onto the schedule.
+        EnableDrag(SongList, e => ItemUnder(e) as SongSummary);
+        EnableDrag(MediaList, e => ItemUnder(e) as MediaFile);
+        EnableDrag(ScheduleList, e => ItemUnder(e) as ScheduleItem);
+        EnableDrag(BiblePreview, _ => ViewModel?.PassageItem());
+        LibraryTabs.SelectionChanged += async (_, _) =>
+        {
+            if (LibraryTabs.SelectedIndex == 2 && ViewModel is { } vm)
+            {
+                await vm.RefreshMediaAsync();
+            }
+        };
 
         // Keep the selected entry visible when it changes from code: the live slide moving on during a
         // song, or the song list following a search (Quelea #487).
@@ -217,9 +234,132 @@ public partial class MainWindow : Window
         }
     }
 
+    private static readonly DataFormat<LibraryDrag> DragFormat = DataFormat.CreateInProcessFormat<LibraryDrag>("cantibeam-schedule-item");
+
+    /// <summary>What is being dragged: a song summary, a media file, a new or an existing schedule item.</summary>
+    private sealed record LibraryDrag(object Payload);
+
+    private PointerPressedEventArgs? _dragPress;
+    private Control? _dragSource;
+    private object? _dragPayload;
+    private Point _dragOrigin;
+
+    private static object? ItemUnder(PointerEventArgs e) =>
+        (e.Source as Visual)?.FindAncestorOfType<ListBoxItem>(includeSelf: true)?.DataContext;
+
+    /// <summary>Starts a drag once the pointer moves a few pixels with the left button held on <paramref name="source"/>.</summary>
+    private void EnableDrag(Control source, Func<PointerEventArgs, object?> payloadAt)
+    {
+        source.AddHandler(PointerPressedEvent, (_, e) =>
+        {
+            _dragPress = null;
+            if (e.GetCurrentPoint(source).Properties.IsLeftButtonPressed && payloadAt(e) is { } payload)
+            {
+                _dragPress = e;
+                _dragSource = source;
+                _dragPayload = payload;
+                _dragOrigin = e.GetPosition(this);
+            }
+        }, RoutingStrategies.Tunnel, handledEventsToo: true);
+
+        source.AddHandler(PointerMovedEvent, async (_, e) =>
+        {
+            if (_dragPress is not { } press || !ReferenceEquals(_dragSource, source) || _dragPayload is not { } payload)
+            {
+                return;
+            }
+
+            var moved = e.GetPosition(this) - _dragOrigin;
+            if (Math.Abs(moved.X) + Math.Abs(moved.Y) < 8)
+            {
+                return;
+            }
+
+            _dragPress = null;
+            var data = new DataTransfer();
+            data.Add(DataTransferItem.Create(DragFormat, new LibraryDrag(payload)));
+            await DragDrop.DoDragDropAsync(press, data, payload is ScheduleItem item && ViewModel?.ScheduleItems.Contains(item) == true ? DragDropEffects.Move : DragDropEffects.Copy);
+            DropLine.IsVisible = false;
+        }, RoutingStrategies.Tunnel, handledEventsToo: true);
+
+        source.AddHandler(PointerReleasedEvent, (_, _) => _dragPress = null, RoutingStrategies.Tunnel, handledEventsToo: true);
+    }
+
+    /// <summary>Where a drop would land: the index of the item the pointer is above the middle of.</summary>
+    private int DropIndex(DragEventArgs e, out double lineY)
+    {
+        var count = ScheduleList.ItemCount;
+        lineY = 0;
+        for (var i = 0; i < count; i++)
+        {
+            if (ScheduleList.ContainerFromIndex(i) is not Control container)
+            {
+                continue;
+            }
+
+            var top = container.TranslatePoint(default, DropLayer) ?? default;
+            lineY = top.Y + container.Bounds.Height;
+            if (e.GetPosition(container).Y < container.Bounds.Height / 2)
+            {
+                lineY = top.Y;
+                return i;
+            }
+        }
+
+        return count;
+    }
+
+    private void OnScheduleDragOver(object? sender, DragEventArgs e)
+    {
+        var drag = e.DataTransfer.TryGetValue(DragFormat);
+        if (drag is null && !e.DataTransfer.Contains(DataFormat.File))
+        {
+            e.DragEffects = DragDropEffects.None;
+            DropLine.IsVisible = false;
+            return;
+        }
+
+        e.DragEffects = drag?.Payload is ScheduleItem item && ViewModel?.ScheduleItems.Contains(item) == true
+            ? DragDropEffects.Move
+            : DragDropEffects.Copy;
+        DropIndex(e, out var y);
+        DropLine.Width = Math.Max(0, ScheduleList.Bounds.Width - 8);
+        Canvas.SetLeft(DropLine, 4);
+        Canvas.SetTop(DropLine, Math.Max(0, y - 1.5));
+        DropLine.IsVisible = true;
+    }
+
     private async void OnScheduleDrop(object? sender, DragEventArgs e)
     {
-        if (ViewModel is not { } vm || e.DataTransfer.TryGetFiles() is not { } files)
+        DropLine.IsVisible = false;
+        if (ViewModel is not { } vm)
+        {
+            return;
+        }
+
+        var index = DropIndex(e, out _);
+        if (e.DataTransfer.TryGetValue(DragFormat) is { } drag)
+        {
+            switch (drag.Payload)
+            {
+                case ScheduleItem item when vm.ScheduleItems.Contains(item):
+                    vm.MoveItemBefore(item, index);
+                    break;
+                case ScheduleItem item:
+                    vm.InsertItem(item, index);
+                    break;
+                case SongSummary song when await vm.SongItemAsync(song) is { } songItem:
+                    vm.InsertItem(songItem, index);
+                    break;
+                case MediaFile file when MainWindowViewModel.ItemForFile(file.Path) is { } media:
+                    vm.InsertItem(media, index);
+                    break;
+            }
+
+            return;
+        }
+
+        if (e.DataTransfer.TryGetFiles() is not { } files)
         {
             return;
         }
@@ -232,28 +372,49 @@ public partial class MainWindow : Window
             }
 
             var ext = Path.GetExtension(path).ToLowerInvariant();
-            if (ext is ".png" or ".jpg" or ".jpeg" or ".bmp" or ".gif" or ".webp")
+            if (ext is ScheduleFile.Extension or ".qsch")
             {
-                vm.ScheduleItems.Add(new ImageItem(path));
-            }
-            else if (ext is ".mp4" or ".mkv" or ".mov" or ".avi" or ".webm" or ".wmv" or ".m4v" or ".mpg" or ".mpeg")
-            {
-                vm.ScheduleItems.Add(new VideoItem(path));
-            }
-            else if (PresentationRenderer.IsPresentation(path))
-            {
-                vm.ScheduleItems.Add(new PresentationItem(path));
-            }
-            else if (ext is ".mp3" or ".wav" or ".ogg" or ".flac" or ".m4a" or ".aac" or ".wma" or ".opus")
-            {
-                vm.ScheduleItems.Add(new AudioItem(path));
-            }
-            else if (ext is ScheduleFile.Extension or ".qsch" && await vm.ConfirmDiscardAsync())
-            {
-                await vm.OpenScheduleFileAsync(path);
+                if (await vm.ConfirmDiscardAsync())
+                {
+                    await vm.OpenScheduleFileAsync(path);
+                }
+
                 return;
             }
+
+            if (MainWindowViewModel.ItemForFile(path) is { } item)
+            {
+                vm.InsertItem(item, index++);
+            }
         }
+    }
+
+    private void OnMediaDoubleTapped(object? sender, TappedEventArgs e)
+    {
+        if (MediaList.SelectedItem is MediaFile file)
+        {
+            ViewModel?.AddMediaFile(file);
+        }
+    }
+
+    private void OnMediaListKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter && MediaList.SelectedItem is MediaFile file)
+        {
+            ViewModel?.AddMediaFile(file);
+            e.Handled = true;
+        }
+    }
+
+    private async void OnOpenMediaFolder(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel is not { } vm)
+        {
+            return;
+        }
+
+        Directory.CreateDirectory(vm.MediaDirectory);
+        await Launcher.LaunchDirectoryInfoAsync(new DirectoryInfo(vm.MediaDirectory));
     }
 
     private void OnExit(object? sender, RoutedEventArgs e) => Close();
@@ -266,24 +427,5 @@ public partial class MainWindow : Window
             Loc.T("Thank you to Michael Berry and all Quelea contributors for the years of work it builds on.") + "\n\n" +
             Loc.T("Licensed under the GNU General Public License v3."));
 
-    private async void OnShortcuts(object? sender, RoutedEventArgs e) =>
-        await MessageWindow.ShowAsync(this, Loc.T("Keyboard shortcuts"), string.Join("\n", Shortcuts.Select(s => s.Keys + "\t" + Loc.T(s.Action))));
-
-    private static readonly (string Keys, string Action)[] Shortcuts =
-    [
-        ("Ctrl+F", "Search songs"),
-        ("Enter", "Add selected song / passage to schedule"),
-        ("F5, Ctrl+Enter", "Go live with the previewed item"),
-        ("PageDown, Space, Ctrl+Right", "Next slide"),
-        ("PageUp, Ctrl+Left", "Previous slide"),
-        ("B, ., Ctrl+B", "Black screen"),
-        ("Ctrl+T", "Hide text (background only)"),
-        ("Ctrl+L", "Show the logo"),
-        ("Esc", "Clear live"),
-        ("Ctrl+P", "Show/hide projector"),
-        ("Alt+Up/Down", "Move schedule item"),
-        ("Delete", "Remove schedule item"),
-        ("Ctrl+N", "New song"),
-        ("Ctrl+O / Ctrl+S", "Open / save schedule"),
-    ];
+    private async void OnShortcuts(object? sender, RoutedEventArgs e) => await new ShortcutsWindow().ShowDialog(this);
 }
