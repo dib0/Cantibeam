@@ -22,6 +22,9 @@ public sealed class AppPaths
     public string SchedulesDirectory => Path.Combine(Root, "schedules");
     public string LogsDirectory => Path.Combine(Root, "logs");
 
+    /// <summary>Files that can be made again, such as presentation pages rendered to pictures.</summary>
+    public string CacheDirectory => Path.Combine(Root, "cache");
+
     public static AppPaths Resolve()
     {
         var env = Environment.GetEnvironmentVariable("CANTIBEAM_HOME");

@@ -184,11 +184,12 @@
               <StackPanel Margin="0,6,0,0" Spacing="6">
                 <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding AddImagesCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Image}" /><TextBlock Text="Add images..." /></StackPanel></Button>
                 <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding AddVideoCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Video}" /><TextBlock Text="Add video..." /></StackPanel></Button>
+                <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding AddPresentationCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Presentation}" /><TextBlock Text="Add presentation..." /></StackPanel></Button>
                 <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding AddAudioCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Audio}" /><TextBlock Text="Add audio..." /></StackPanel></Button>
                 <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding AddAnnouncementCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Announcement}" /><TextBlock Text="Add announcement..." /></StackPanel></Button>
                 <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding AddCountdownCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Timer}" /><TextBlock Text="Add countdown..." /></StackPanel></Button>
                 <TextBlock TextWrapping="Wrap" Classes="subtle"
-                           Text="Tip: drop image files onto the schedule to add them." />
+                           Text="Tip: drop pictures, videos, music or presentations onto the schedule to add them." />
               </StackPanel>
             </TabItem>
           </TabControl>

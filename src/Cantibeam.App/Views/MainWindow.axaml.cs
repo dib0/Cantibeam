@@ -239,6 +239,10 @@ public partial class MainWindow : Window
             {
                 vm.ScheduleItems.Add(new VideoItem(path));
             }
+            else if (PresentationRenderer.IsPresentation(path))
+            {
+                vm.ScheduleItems.Add(new PresentationItem(path));
+            }
             else if (ext is ".mp3" or ".wav" or ".ogg" or ".flac" or ".m4a" or ".aac" or ".wma" or ".opus")
             {
                 vm.ScheduleItems.Add(new AudioItem(path));

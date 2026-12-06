@@ -1,0 +1,402 @@
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using System.Text;
+using Avalonia;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform;
+
+namespace Cantibeam.App.Services;
+
+/// <summary>
+/// Turns a PDF or PowerPoint file into one picture per page, cached under the data folder so a
+/// presentation is rendered once. PowerPoint files are first saved as PDF by Microsoft PowerPoint
+/// (Windows, when installed) or LibreOffice.
+/// </summary>
+public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
+{
+    public static readonly string[] PdfExtensions = [".pdf"];
+    public static readonly string[] SlideShowExtensions = [".pptx", ".ppt", ".pps", ".ppsx", ".odp"];
+
+    private const int MaxWidth = 1920;
+    private const int MaxHeight = 1080;
+    private const long MaxPdfBytes = 512L * 1024 * 1024;
+    private static readonly TimeSpan ConversionTimeout = TimeSpan.FromMinutes(3);
+    private static readonly TimeSpan KeepUnused = TimeSpan.FromDays(60);
+
+    private readonly string _root = Path.Combine(cacheDirectory, "presentations");
+    private readonly SemaphoreSlim _gate = new(1, 1);
+    private bool _pruned;
+
+    public void Dispose() => _gate.Dispose();
+
+    public static bool IsPresentation(string path)
+    {
+        var ext = Path.GetExtension(path).ToLowerInvariant();
+        return PdfExtensions.Contains(ext) || SlideShowExtensions.Contains(ext);
+    }
+
+    /// <summary>Returns the page pictures, rendering them if they are not cached yet.</summary>
+    /// <exception cref="PresentationException">With a message for the user when the file cannot be shown.</exception>
+    public async Task<IReadOnlyList<string>> PrepareAsync(string path, CancellationToken cancellationToken = default)
+    {
+        var file = new FileInfo(path);
+        if (!file.Exists)
+        {
+            throw new PresentationException($"The file {file.Name} was not found.");
+        }
+
+        await _gate.WaitAsync(cancellationToken);
+        try
+        {
+            return await Task.Run(() => Prepare(file, cancellationToken), cancellationToken);
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    private List<string> Prepare(FileInfo file, CancellationToken cancellationToken)
+    {
+        PruneOnce();
+        var folder = Path.Combine(_root, CacheKey(file));
+        var done = Path.Combine(folder, "pages.txt");
+        if (File.Exists(done))
+        {
+            var cached = File.ReadAllLines(done).Select(name => Path.Combine(folder, name)).ToList();
+            if (cached.Count > 0 && cached.All(File.Exists))
+            {
+                Directory.SetLastWriteTimeUtc(folder, DateTime.UtcNow);
+                return cached;
+            }
+        }
+
+        if (Directory.Exists(folder))
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+
+        Directory.CreateDirectory(folder);
+        try
+        {
+            var pdf = file.FullName;
+            if (!PdfExtensions.Contains(file.Extension.ToLowerInvariant()))
+            {
+                pdf = ConvertToPdf(file, folder, cancellationToken);
+            }
+
+            var pages = RenderPdf(pdf, folder, cancellationToken);
+            if (!string.Equals(pdf, file.FullName, StringComparison.Ordinal))
+            {
+                File.Delete(pdf);
+            }
+
+            File.WriteAllLines(done, pages.Select(Path.GetFileName)!);
+            return pages;
+        }
+        catch
+        {
+            TryDelete(folder);
+            throw;
+        }
+    }
+
+    private static string CacheKey(FileInfo file)
+    {
+        var id = $"{file.FullName}|{file.Length}|{file.LastWriteTimeUtc.Ticks}|{MaxWidth}x{MaxHeight}";
+        return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(id)))[..20];
+    }
+
+    // ---- PDF ----
+
+    private static List<string> RenderPdf(string pdfPath, string folder, CancellationToken cancellationToken)
+    {
+        var bytes = new FileInfo(pdfPath).Length;
+        if (bytes > MaxPdfBytes)
+        {
+            throw new PresentationException("The presentation is too large (more than 512 MB).");
+        }
+
+        var data = File.ReadAllBytes(pdfPath);
+        var pages = new List<string>();
+        var handle = GCHandle.Alloc(data, GCHandleType.Pinned);
+        try
+        {
+            lock (Pdfium.Gate)
+            {
+                try
+                {
+                    Pdfium.EnsureInitialised();
+                }
+                catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException or BadImageFormatException)
+                {
+                    throw new PresentationException("PDF support is missing from this installation (pdfium could not be loaded).");
+                }
+
+                var document = Pdfium.FPDF_LoadMemDocument64(handle.AddrOfPinnedObject(), (nuint)data.Length, IntPtr.Zero);
+                if (document == IntPtr.Zero)
+                {
+                    throw new PresentationException(Pdfium.FPDF_GetLastError() == 4
+                        ? "The PDF is protected with a password."
+                        : "The file is not a PDF that can be read.");
+                }
+
+                try
+                {
+                    var count = Pdfium.FPDF_GetPageCount(document);
+                    for (var i = 0; i < count; i++)
+                    {
+                        cancellationToken.ThrowIfCancellationRequested();
+                        var target = Path.Combine(folder, $"{i + 1:D3}.png");
+                        RenderPage(document, i, target);
+                        pages.Add(target);
+                    }
+                }
+                finally
+                {
+                    Pdfium.FPDF_CloseDocument(document);
+                }
+            }
+        }
+        finally
+        {
+            handle.Free();
+        }
+
+        if (pages.Count == 0)
+        {
+            throw new PresentationException("The presentation has no pages.");
+        }
+
+        return pages;
+    }
+
+    private static void RenderPage(IntPtr document, int index, string target)
+    {
+        var page = Pdfium.FPDF_LoadPage(document, index);
+        if (page == IntPtr.Zero)
+        {
+            throw new PresentationException($"Page {index + 1} could not be read.");
+        }
+
+        try
+        {
+            var width = Math.Max(1, Pdfium.FPDF_GetPageWidthF(page));
+            var height = Math.Max(1, Pdfium.FPDF_GetPageHeightF(page));
+            var scale = Math.Min(MaxWidth / width, MaxHeight / height);
+            var w = Math.Max(1, (int)Math.Round(width * scale));
+            var h = Math.Max(1, (int)Math.Round(height * scale));
+
+            var bitmap = Pdfium.FPDFBitmap_Create(w, h, 0);
+            if (bitmap == IntPtr.Zero)
+            {
+                throw new PresentationException("Not enough memory to render the presentation.");
+            }
+
+            try
+            {
+                _ = Pdfium.FPDFBitmap_FillRect(bitmap, 0, 0, w, h, 0xFFFFFFFF);
+                Pdfium.FPDF_RenderPageBitmap(bitmap, page, 0, 0, w, h, 0, Pdfium.RenderAnnotations);
+                using var image = new Bitmap(PixelFormat.Bgra8888, AlphaFormat.Opaque, Pdfium.FPDFBitmap_GetBuffer(bitmap),
+                    new PixelSize(w, h), new Vector(96, 96), Pdfium.FPDFBitmap_GetStride(bitmap));
+                image.Save(target, PngBitmapEncoderOptions.Default);
+            }
+            finally
+            {
+                Pdfium.FPDFBitmap_Destroy(bitmap);
+            }
+        }
+        finally
+        {
+            Pdfium.FPDF_ClosePage(page);
+        }
+    }
+
+    // ---- PowerPoint ----
+
+    private string ConvertToPdf(FileInfo file, string folder, CancellationToken cancellationToken)
+    {
+        var pdf = Path.Combine(folder, "presentation.pdf");
+        if (OperatingSystem.IsWindows() && TryPowerPoint(file.FullName, pdf))
+        {
+            return pdf;
+        }
+
+        if (FindLibreOffice() is { } soffice)
+        {
+            ConvertWithLibreOffice(soffice, file, folder, pdf, cancellationToken);
+            return pdf;
+        }
+
+        throw new PresentationException(OperatingSystem.IsWindows()
+            ? "To show PowerPoint files, install Microsoft PowerPoint or the free LibreOffice, or save the presentation as PDF."
+            : "To show PowerPoint files, install the free LibreOffice (for example: sudo apt install libreoffice-impress), or save the presentation as PDF.");
+    }
+
+    /// <summary>Asks an installed Microsoft PowerPoint to save the presentation as PDF.</summary>
+    private static bool TryPowerPoint(string source, string pdf)
+    {
+        if (!OperatingSystem.IsWindows() || Type.GetTypeFromProgID("PowerPoint.Application") is not { } type)
+        {
+            return false;
+        }
+
+        Exception? failure = null;
+        var thread = new Thread(() =>
+        {
+            dynamic? app = null;
+            try
+            {
+                app = Activator.CreateInstance(type)!;
+                const int msoTrue = -1, msoFalse = 0, ppSaveAsPdf = 32;
+                dynamic presentation = app.Presentations.Open(source, msoTrue, msoFalse, msoFalse);
+                try
+                {
+                    presentation.SaveAs(pdf, ppSaveAsPdf);
+                }
+                finally
+                {
+                    presentation.Close();
+                }
+
+                // Leave PowerPoint running if someone is using it.
+                if ((int)app.Presentations.Count == 0)
+                {
+                    app.Quit();
+                }
+            }
+            catch (Exception ex)
+            {
+                failure = ex;
+            }
+            finally
+            {
+                if (app is not null)
+                {
+                    Marshal.FinalReleaseComObject(app);
+                }
+            }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.IsBackground = true;
+        thread.Start();
+        if (!thread.Join(ConversionTimeout))
+        {
+            return false;
+        }
+
+        return failure is null && File.Exists(pdf);
+    }
+
+    private static string? FindLibreOffice()
+    {
+        var candidates = new List<string>();
+        if (OperatingSystem.IsWindows())
+        {
+            foreach (var root in new[] { Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86) })
+            {
+                if (!string.IsNullOrEmpty(root))
+                {
+                    candidates.Add(Path.Combine(root, "LibreOffice", "program", "soffice.exe"));
+                }
+            }
+        }
+        else if (OperatingSystem.IsMacOS())
+        {
+            candidates.Add("/Applications/LibreOffice.app/Contents/MacOS/soffice");
+        }
+
+        var pathDirs = (Environment.GetEnvironmentVariable("PATH") ?? string.Empty).Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries);
+        foreach (var name in OperatingSystem.IsWindows() ? ["soffice.exe"] : new[] { "soffice", "libreoffice" })
+        {
+            candidates.AddRange(pathDirs.Select(dir => Path.Combine(dir, name)));
+        }
+
+        return candidates.FirstOrDefault(File.Exists);
+    }
+
+    private void ConvertWithLibreOffice(string soffice, FileInfo file, string folder, string pdf, CancellationToken cancellationToken)
+    {
+        // A copy with a plain name, so the output name is known; and a private profile, so a running LibreOffice does not interfere.
+        var work = Path.Combine(folder, "convert");
+        Directory.CreateDirectory(work);
+        var input = Path.Combine(work, "presentation" + file.Extension.ToLowerInvariant());
+        File.Copy(file.FullName, input, overwrite: true);
+        var profile = new Uri(Path.Combine(_root, "libreoffice-profile")).AbsoluteUri;
+
+        var start = new ProcessStartInfo(soffice)
+        {
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+        };
+        foreach (var arg in new[] { "--headless", "--norestore", "--nologo", $"-env:UserInstallation={profile}", "--convert-to", "pdf", "--outdir", work, input })
+        {
+            start.ArgumentList.Add(arg);
+        }
+
+        using var process = Process.Start(start) ?? throw new PresentationException("LibreOffice could not be started.");
+        process.StandardOutput.ReadToEndAsync(cancellationToken);
+        process.StandardError.ReadToEndAsync(cancellationToken);
+        if (!process.WaitForExit(ConversionTimeout))
+        {
+            process.Kill(entireProcessTree: true);
+            throw new PresentationException("LibreOffice took too long to convert the presentation.");
+        }
+
+        var output = Path.Combine(work, "presentation.pdf");
+        if (!File.Exists(output))
+        {
+            throw new PresentationException("LibreOffice could not convert the presentation.");
+        }
+
+        File.Move(output, pdf, overwrite: true);
+        TryDelete(work);
+    }
+
+    // ---- Cache housekeeping ----
+
+    private void PruneOnce()
+    {
+        if (_pruned)
+        {
+            return;
+        }
+
+        _pruned = true;
+        if (!Directory.Exists(_root))
+        {
+            return;
+        }
+
+        foreach (var dir in Directory.EnumerateDirectories(_root))
+        {
+            if (!Path.GetFileName(dir).StartsWith("libreoffice", StringComparison.Ordinal) && DateTime.UtcNow - Directory.GetLastWriteTimeUtc(dir) > KeepUnused)
+            {
+                TryDelete(dir);
+            }
+        }
+    }
+
+    private static void TryDelete(string dir)
+    {
+        try
+        {
+            if (Directory.Exists(dir))
+            {
+                Directory.Delete(dir, recursive: true);
+            }
+        }
+        catch (IOException)
+        {
+        }
+        catch (UnauthorizedAccessException)
+        {
+        }
+    }
+}
+
+/// <summary>A presentation that cannot be shown, with a message for the user.</summary>
+public sealed class PresentationException(string message) : Exception(message);

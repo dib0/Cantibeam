@@ -27,6 +27,7 @@ public static class Converters
             ScheduleItemKind.Video => "Icon.Video",
             ScheduleItemKind.Countdown => "Icon.Timer",
             ScheduleItemKind.Audio => "Icon.Audio",
+            ScheduleItemKind.Presentation => "Icon.Presentation",
             _ => "Icon.Announcement",
         };
         object? value = null;

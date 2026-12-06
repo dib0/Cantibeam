@@ -37,6 +37,35 @@ public sealed class AudioItem(string path) : ScheduleItem
         [new Slide { Label = Title, AudioPath = Path }];
 }
 
+/// <summary>
+/// A PDF or PowerPoint presentation. The program renders its pages to pictures (<see cref="Pages"/>)
+/// after it is added or opened; until then, or when that fails, one slide says so.
+/// </summary>
+public sealed class PresentationItem(string path) : ScheduleItem
+{
+    public string Path { get; } = path;
+
+    public override ScheduleItemKind Kind => ScheduleItemKind.Presentation;
+
+    public override string Title => System.IO.Path.GetFileName(Path);
+
+    /// <summary>One picture per page, in order; empty until rendered.</summary>
+    public IReadOnlyList<string> Pages { get; set; } = [];
+
+    /// <summary>Why the pages could not be made, or null.</summary>
+    public string? Problem { get; set; }
+
+    public override IReadOnlyList<Slide> BuildSlides(SlideOptions options)
+    {
+        if (Pages.Count == 0)
+        {
+            return [new Slide { Label = Title, Lines = [Title, Problem ?? "Preparing the slides..."], IsProse = true }];
+        }
+
+        return [.. Pages.Select((page, i) => new Slide { Label = $"Slide {i + 1}", ImagePath = page })];
+    }
+}
+
 /// <summary>Free text, for announcements or a custom slide. Blank lines separate slides.</summary>
 public sealed class TextItem(string title, string text) : ScheduleItem
 {

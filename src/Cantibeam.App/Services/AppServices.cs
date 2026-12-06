@@ -24,6 +24,11 @@ public sealed class AppServices : IDisposable
     public BibleLibrary Bibles { get; } = new();
     public ObservableCollection<Theme> Themes { get; } = [];
 
+    /// <summary>Renders PDF and PowerPoint pages to pictures.</summary>
+    public PresentationRenderer Presentations => _presentations ??= new PresentationRenderer(Paths.CacheDirectory);
+
+    private PresentationRenderer? _presentations;
+
     public static async Task<AppServices> StartAsync(CancellationToken cancellationToken = default)
     {
         var paths = AppPaths.Resolve();
@@ -80,6 +85,7 @@ public sealed class AppServices : IDisposable
     public void Dispose()
     {
         Songs.Dispose();
+        _presentations?.Dispose();
         SettingsStore.Dispose();
     }
 }

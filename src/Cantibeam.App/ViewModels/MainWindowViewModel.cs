@@ -16,6 +16,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     private static readonly FileFilter ImageFilter = new("Images", "*.png", "*.jpg", "*.jpeg", "*.bmp", "*.gif", "*.webp");
     private static readonly FileFilter HtmlFilter = new("Web page", "*.html");
     private static readonly FileFilter VideoFilter = new("Videos", "*.mp4", "*.mkv", "*.mov", "*.avi", "*.webm", "*.wmv", "*.m4v", "*.mpg", "*.mpeg");
+    private static readonly FileFilter PresentationFilter = new("Presentations", "*.pdf", "*.pptx", "*.ppt", "*.pps", "*.ppsx", "*.odp");
     private static readonly FileFilter AudioFilter = new("Audio", "*.mp3", "*.wav", "*.ogg", "*.flac", "*.m4a", "*.aac", "*.wma", "*.opus");
 
     private readonly AppServices _services;
@@ -406,6 +407,15 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     }
 
     [RelayCommand]
+    private async Task AddPresentationAsync()
+    {
+        foreach (var file in await _dialogs.OpenFilesAsync("Add presentations", PresentationFilter))
+        {
+            AddItem(new PresentationItem(file));
+        }
+    }
+
+    [RelayCommand]
     private async Task AddAudioAsync()
     {
         foreach (var file in await _dialogs.OpenFilesAsync("Add audio", AudioFilter))
@@ -466,6 +476,58 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         SaveScheduleAsCommand.NotifyCanExecuteChanged();
         PrintScheduleSongsCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(IsScheduleEmpty));
+        PreparePresentations();
+    }
+
+    private readonly HashSet<PresentationItem> _preparing = [];
+
+    /// <summary>Renders the pages of presentations that were added or opened, in the background.</summary>
+    private void PreparePresentations()
+    {
+        foreach (var item in ScheduleItems.OfType<PresentationItem>())
+        {
+            if (item.Pages.Count == 0 && item.Problem is null && _preparing.Add(item))
+            {
+                _ = PreparePresentationAsync(item);
+            }
+        }
+    }
+
+    private async Task PreparePresentationAsync(PresentationItem item)
+    {
+        try
+        {
+            item.Pages = await _services.Presentations.PrepareAsync(item.Path);
+        }
+        catch (PresentationException ex)
+        {
+            item.Problem = ex.Message;
+        }
+        catch (Exception ex)
+        {
+            // Runs unobserved in the background: any failure must end in a message, never in "Preparing" forever.
+            item.Problem = $"The presentation could not be opened ({ex.GetType().Name}: {ex.Message}).";
+        }
+        finally
+        {
+            _preparing.Remove(item);
+        }
+
+        if (item.Problem is { } problem)
+        {
+            StatusText = $"{item.Title}: {problem}";
+        }
+
+        // Show the pages wherever the item is already on screen.
+        if (ReferenceEquals(SelectedScheduleItem, item))
+        {
+            RefreshPreview(0);
+        }
+
+        if (ReferenceEquals(Live.Item, item))
+        {
+            Live.Load(item, item.BuildSlides(_services.Settings.ToSlideOptions()), ThemeFor(item), 0);
+        }
     }
 
     [RelayCommand(CanExecute = nameof(HasSelection))]
