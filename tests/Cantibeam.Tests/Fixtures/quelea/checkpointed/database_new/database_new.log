@@ -1,0 +1,9 @@
+/*C2*/SET SCHEMA PUBLIC
+DELETE FROM SONGS WHERE ID=2
+INSERT INTO SONGS VALUES(2,'Judson W. Van DeVenter','2','','','','D','Verse 1\u000aAll to Jesus, I surrender\u000a\u000aChorus\u000aI surrender all\u000aI surrender all','','','I Surrender All (updated)',NULL,'1896',NULL)
+COMMIT
+DELETE FROM SONGS WHERE ID=3
+COMMIT
+INSERT INTO SONGS VALUES(5,'Late Author',NULL,NULL,NULL,NULL,NULL,'Chorus\u000aAdded after checkpoint',NULL,NULL,'Late Song',NULL,NULL,NULL)
+COMMIT
+DISCONNECT
