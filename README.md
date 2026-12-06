@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/dib0/Cantibeam/actions/workflows/ci.yml/badge.svg)](https://github.com/dib0/Cantibeam/actions/workflows/ci.yml)
 
-Cantibeam is free, open-source projection software for churches. It displays song lyrics, Bible passages, images and announcements on a projector or second screen during worship services.
+Cantibeam is free, open-source projection software for churches. It displays song lyrics, Bible passages, images, videos, presentations, announcements and countdowns on a projector or second screen during worship services.
 
 Cantibeam is a .NET 10 port of [Quelea](https://github.com/quelea-projection/Quelea), rebuilt for speed, security and a cleaner interface, and it runs on Windows and Linux.
 
@@ -11,7 +11,7 @@ Cantibeam is a .NET 10 port of [Quelea](https://github.com/quelea-projection/Que
 - **Windows x64:** `cantibeam-<version>-win-x64-setup.exe` (installer) from the releases page
 - **Linux x64:** `cantibeam-<version>-linux-x64.tar.gz` (a single binary, plus `install.sh` for a per-user install)
 
-No Java or .NET runtime is needed: each download contains everything in one executable.
+No Java or .NET runtime is needed. The Windows installer includes everything; on Linux, install VLC for video and audio, and LibreOffice to show PowerPoint files.
 
 **Problems or suggestions?** Please open an issue. We don't bite!
 
@@ -62,6 +62,36 @@ Lyrics use the same plain-text format as Quelea: sections are separated by a bla
 
 Cantibeam reads Zefania XML Bibles (the format Quelea uses) and simple OSIS files. Put them in the `bibles` folder of the data directory, or import them from Quelea. Type references naturally: `John 3:16`, `jn 3:16-18`, `1 Cor 13`, `Ps 23:1-4`.
 
+### Songs from other programs
+
+**File > Import songs from other programs...** reads OpenLyrics (OpenLP exports, OpenSong via OpenLyrics and others), OpenLP databases, EasyWorship 6 and 7, ProPresenter 4 to 6, ChordPro, SongBeamer, Quelea song packs and plain text. The original files are only read. Importing the same files again updates the songs instead of adding copies.
+
+### Chords and song sheets
+
+Chord lines above the lyrics are kept with the song. The stage view can show them (Options > Show chords on the stage view). **Library > Print song sheet...** and **File > Print song sheets for schedule...** make a printable page with or without chords, optionally transposed; print it from your browser or save it as PDF.
+
+### Media, presentations and timers
+
+The **Media** tab adds pictures, videos, music, PDF and PowerPoint presentations, announcements and countdowns. You can also drop files on the schedule.
+
+- **Video and audio** play when they go live, with play/pause, stop, seek, repeat and volume under the live panel. Playback uses VLC: it is included in the Windows installer; on Linux install the `vlc` package.
+- **Presentations** show one slide per page. PDF works everywhere. PowerPoint files are converted by Microsoft PowerPoint when it is installed, otherwise by LibreOffice; the pages are cached, so this happens once.
+- **Countdowns** count down a number of minutes from going live, or to a time of day, with your own text such as "The service starts in {time}".
+- **Notices** (Projection > Notices...) scroll along the bottom of the projector over whatever is live, a set number of times or until removed.
+
+### Phones and tablets
+
+Turn on **Options > Phones and tablets** to serve two pages on the local network; the addresses appear in the status bar:
+
+- `http://<address>:1111/` shows the live lyrics, optionally with chords. No password is needed.
+- `http://<address>:1111/remote` is a remote control: next and previous, black screen, hide text, and a tap on any slide or schedule item. It needs the password set in Options.
+
+The connection is plain HTTP on your own network, so use a password you use nowhere else. Windows may ask to allow Cantibeam through the firewall the first time.
+
+### Languages
+
+The interface is available in English, Dutch, German, French and Spanish. Cantibeam follows the system language; choose another under Options > Language (it applies after a restart). Translations live in `src/Cantibeam.App/Languages/*.json`, one file per language, keyed by the English text; a test checks that every text is translated.
+
 ### Where data is stored
 
 | Platform | Location |
@@ -80,7 +110,7 @@ Set the `CANTIBEAM_HOME` environment variable, or place an empty file named `por
 
 ## Not yet ported
 
-Cantibeam covers the core of Quelea. How each of Quelea's open issues and pull requests relates to Cantibeam is listed in [docs/quelea-issues.md](docs/quelea-issues.md). These Quelea features are not in Cantibeam yet: video and audio playback (videos can be scheduled but are not played), PowerPoint and PDF presentations, the mobile lyrics and remote control web servers, timers and countdowns, notices over live content, chord display and printing, song import from other programs (OpenLP, EasyWorship, SongPro and others), the online song database, and user interface translations. Contributions are welcome.
+Cantibeam covers nearly all of Quelea. How each of Quelea's open issues and pull requests relates to Cantibeam is listed in [docs/quelea-issues.md](docs/quelea-issues.md). These Quelea features are not in Cantibeam yet: video backgrounds in themes, the logo screen, image groups, the online song database, Planning Center, NDI output, and importers for EasyWorship 2007/2009, ZionWorx, VideoPsalm, SongPro and a few other programs. Contributions are welcome.
 
 ## Building from source
 
@@ -115,3 +145,5 @@ Cantibeam would not exist without [Quelea](https://github.com/quelea-projection/
 ## License
 
 Cantibeam is licensed under the [GNU General Public License v3.0](LICENSE), the same license as Quelea.
+
+The Windows build includes VLC's libraries for video and audio (libvlc, LGPL 2.1 or later; plugins under LGPL and GPL), used through LibVLCSharp (LGPL 2.1 or later). PDF pages are rendered with PDFium (BSD and Apache 2.0).
