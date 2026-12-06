@@ -1,5 +1,7 @@
 # Cantibeam
 
+[![CI](https://github.com/dib0/Cantibeam/actions/workflows/ci.yml/badge.svg)](https://github.com/dib0/Cantibeam/actions/workflows/ci.yml)
+
 Cantibeam is free, open-source projection software for churches. It displays song lyrics, Bible passages, images and announcements on a projector or second screen during worship services.
 
 Cantibeam is a .NET 10 port of [Quelea](https://github.com/quelea-projection/Quelea), rebuilt for speed, security and a cleaner interface, and it runs on Windows and Linux.
