@@ -14,7 +14,7 @@
   <ScrollViewer HorizontalScrollBarVisibility="Disabled">
   <StackPanel Margin="16,16,16,0" Spacing="14">
     <TextBlock Classes="h2" Text="DISPLAY" />
-    <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8">
+    <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
       <TextBlock Text="Projector screen" VerticalAlignment="Center" />
       <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding ProjectorScreens}" SelectedItem="{Binding ProjectorScreen}" />
       <TextBlock Grid.Row="1" Text="Stage view screen" VerticalAlignment="Center" />
@@ -23,6 +23,7 @@
       <ComboBox Grid.Row="2" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding UiThemes}" SelectedItem="{Binding UiTheme}" />
       <TextBlock Grid.Row="3" Text="Fade (ms)" VerticalAlignment="Center" />
       <NumericUpDown Grid.Row="3" Grid.Column="1" Minimum="0" Maximum="3000" Increment="50" Value="{Binding FadeMilliseconds}" FormatString="0" />
+      <CheckBox Grid.Row="4" Grid.Column="1" Content="Show chords on the stage view" IsChecked="{Binding StageShowChords}" />
     </Grid>
 
     <TextBlock Classes="h2" Text="TEXT" />

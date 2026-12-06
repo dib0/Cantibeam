@@ -106,6 +106,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
 
     public double MaxFontSize => _services.Settings.MaxFontSize;
 
+    public bool StageShowChords => _services.Settings.StageShowChords;
+
     public void AttachProjector(IProjectorHost projector) => _projector = projector;
 
     public async Task InitialiseAsync()
@@ -586,6 +588,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             OnPropertyChanged(nameof(FadeMilliseconds));
             OnPropertyChanged(nameof(MinFontSize));
             OnPropertyChanged(nameof(MaxFontSize));
+            OnPropertyChanged(nameof(StageShowChords));
             RefreshPreview(Preview.SelectedIndex);
             _projector?.ApplyScreenSettings();
             IsProjectorOpen = _projector?.IsProjectorOpen ?? false;

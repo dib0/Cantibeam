@@ -27,6 +27,11 @@ public sealed class SlideView : Control
     public static readonly StyledProperty<bool> StageModeProperty = AvaloniaProperty.Register<SlideView, bool>(nameof(StageMode));
     public static readonly StyledProperty<Slide?> NextSlideProperty = AvaloniaProperty.Register<SlideView, Slide?>(nameof(NextSlide));
 
+    /// <summary>Stage mode only: show each lyric line's chords above it, in a monospaced font so they line up.</summary>
+    public static readonly StyledProperty<bool> ShowChordsProperty = AvaloniaProperty.Register<SlideView, bool>(nameof(ShowChords));
+
+    private const string MonospaceFonts = "Cascadia Mono, Consolas, DejaVu Sans Mono, Liberation Mono, Noto Sans Mono, Courier New";
+
     private const double DesignHeight = 1080;
     private Frame? _previous;
     private DateTime _fadeStart;
@@ -35,7 +40,7 @@ public sealed class SlideView : Control
 
     static SlideView()
     {
-        AffectsRender<SlideView>(SlideProperty, SlideThemeProperty, IsBlackProperty, HideTextProperty, StageModeProperty, NextSlideProperty, MinFontSizeProperty, MaxFontSizeProperty);
+        AffectsRender<SlideView>(SlideProperty, SlideThemeProperty, IsBlackProperty, HideTextProperty, StageModeProperty, NextSlideProperty, ShowChordsProperty, MinFontSizeProperty, MaxFontSizeProperty);
         ClipToBoundsProperty.OverrideDefaultValue<SlideView>(true);
     }
 
@@ -53,6 +58,7 @@ public sealed class SlideView : Control
     public double MaxFontSize { get => GetValue(MaxFontSizeProperty); set => SetValue(MaxFontSizeProperty, value); }
     public bool StageMode { get => GetValue(StageModeProperty); set => SetValue(StageModeProperty, value); }
     public Slide? NextSlide { get => GetValue(NextSlideProperty); set => SetValue(NextSlideProperty, value); }
+    public bool ShowChords { get => GetValue(ShowChordsProperty); set => SetValue(ShowChordsProperty, value); }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
@@ -85,7 +91,7 @@ public sealed class SlideView : Control
 
             _layoutCache = null;
         }
-        else if (change.Property == MinFontSizeProperty || change.Property == MaxFontSizeProperty || change.Property == StageModeProperty)
+        else if (change.Property == MinFontSizeProperty || change.Property == MaxFontSizeProperty || change.Property == StageModeProperty || change.Property == ShowChordsProperty || change.Property == NextSlideProperty)
         {
             _layoutCache = null;
         }
@@ -243,6 +249,33 @@ public sealed class SlideView : Control
         }
 
         var mainText = string.Join(Environment.NewLine, slide.Lines);
+        var mainFont = theme.FontFamily;
+        List<(int Start, int Length)>? chordRanges = null;
+        if (stage && ShowChords && slide.ChordLines.Count == slide.Lines.Count)
+        {
+            // Chord lines go above their lyric line; a monospaced font keeps each chord over its syllable.
+            var builder = new System.Text.StringBuilder();
+            chordRanges = [];
+            for (var i = 0; i < slide.Lines.Count; i++)
+            {
+                if (builder.Length > 0)
+                {
+                    builder.Append(Environment.NewLine);
+                }
+
+                if (slide.ChordLines[i].Length > 0)
+                {
+                    chordRanges.Add((builder.Length, slide.ChordLines[i].Length));
+                    builder.Append(slide.ChordLines[i]).Append(Environment.NewLine);
+                }
+
+                builder.Append(slide.Lines[i]);
+            }
+
+            mainText = builder.ToString();
+            mainFont = MonospaceFonts;
+        }
+
         var translation = slide.TranslationLines.Count > 0 ? string.Join(Environment.NewLine, slide.TranslationLines) : null;
         if (theme.Uppercase && !stage)
         {
@@ -268,7 +301,7 @@ public sealed class SlideView : Control
         var slack = area.Width * 0.01;
         bool Fits(double size)
         {
-            var m = Text(mainText, theme.FontFamily, size, weight, style, brush, measureWidth, align);
+            var m = Text(mainText, mainFont, size, weight, style, brush, measureWidth, align);
             var height = m.Height;
             var width = m.WidthIncludingTrailingWhitespace;
             if (translation is not null)
@@ -304,7 +337,15 @@ public sealed class SlideView : Control
             mainSize = lo;
         }
 
-        var main = Text(mainText, theme.FontFamily, mainSize, weight, style, brush, area.Width, align);
+        var main = Text(mainText, mainFont, mainSize, weight, style, brush, area.Width, align);
+        if (chordRanges is not null)
+        {
+            foreach (var (start, length) in chordRanges)
+            {
+                main.SetForegroundBrush(Brushes.Orange, start, length);
+            }
+        }
+
         var trans = translation is null ? null : Text(translation, theme.TranslateFontFamily, mainSize * 0.75, transWeight, transStyle, tBrush, area.Width, align);
 
         var gap = trans is null ? 0 : main.Height * 0.08 + 10 * scale;

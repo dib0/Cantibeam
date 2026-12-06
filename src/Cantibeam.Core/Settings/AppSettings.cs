@@ -61,6 +61,9 @@ public sealed class AppSettings
     /// <summary>Go to the next schedule item after the last slide of the current one.</summary>
     public bool AdvanceToNextItem { get; set; } = true;
 
+    /// <summary>Show chords above the lyrics on the stage view.</summary>
+    public bool StageShowChords { get; set; } = true;
+
     public string? LastScheduleDirectory { get; set; }
 
     public bool QueleaImportOffered { get; set; }

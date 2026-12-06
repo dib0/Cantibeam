@@ -39,6 +39,7 @@ public sealed partial class OptionsViewModel : ViewModelBase
         MaxFontSize = (decimal)settings.MaxFontSize;
         ClearLiveOnRemove = settings.ClearLiveOnRemove;
         AdvanceToNextItem = settings.AdvanceToNextItem;
+        StageShowChords = settings.StageShowChords;
     }
 
     public IReadOnlyList<ScreenChoice> ProjectorScreens { get; }
@@ -67,6 +68,7 @@ public sealed partial class OptionsViewModel : ViewModelBase
     [ObservableProperty] public partial decimal? MaxFontSize { get; set; }
     [ObservableProperty] public partial bool ClearLiveOnRemove { get; set; }
     [ObservableProperty] public partial bool AdvanceToNextItem { get; set; }
+    [ObservableProperty] public partial bool StageShowChords { get; set; }
 
     public void Apply()
     {
@@ -89,5 +91,6 @@ public sealed partial class OptionsViewModel : ViewModelBase
         _settings.MaxFontSize = Math.Max(min, max);
         _settings.ClearLiveOnRemove = ClearLiveOnRemove;
         _settings.AdvanceToNextItem = AdvanceToNextItem;
+        _settings.StageShowChords = StageShowChords;
     }
 }
