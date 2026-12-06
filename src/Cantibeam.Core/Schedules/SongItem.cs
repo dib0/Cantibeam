@@ -57,23 +57,33 @@ public sealed class SongItem(Song song) : ScheduleItem
         return slides;
     }
 
+    /// <summary>
+    /// Title, author, copyright and CCLI numbers, as CCLI's licence terms ask (Quelea #222). With a church
+    /// licence number the reporting format "Title" by Author / © ... / CCLI song # · CCLI licence # is used.
+    /// </summary>
     private string[] BuildFooter(SlideOptions options)
     {
+        var copyright = Song.Copyright.Trim();
+        if (copyright.Length > 0 && !copyright.StartsWith('©'))
+        {
+            copyright = "© " + copyright;
+        }
+
+        var songNumber = Song.Ccli.Trim();
         if (string.IsNullOrWhiteSpace(options.ChurchCcliNumber))
         {
-            var author = Song.Author + (string.IsNullOrWhiteSpace(Song.Ccli) ? string.Empty : $" ({Song.Ccli})");
-            return [Song.Title, author.Trim()];
+            var author = Song.Author + (songNumber.Length == 0 ? string.Empty : $" ({songNumber})");
+            return [.. new[] { Song.Title, author.Trim(), copyright }.Where(l => l.Length > 0)];
         }
 
         var first = $"\"{Song.Title}\"" + (string.IsNullOrWhiteSpace(Song.Author) ? string.Empty : $" by {Song.Author}");
         var lines = new List<string> { first };
-        var copyright = Song.Copyright.Trim();
         if (copyright.Length > 0)
         {
-            lines.Add(copyright.StartsWith('©') ? copyright : "©" + copyright);
+            lines.Add(copyright);
         }
 
-        lines.Add($"CCLI licence #{options.ChurchCcliNumber}");
+        lines.Add((songNumber.Length > 0 ? $"CCLI song #{songNumber} · " : string.Empty) + $"CCLI licence #{options.ChurchCcliNumber.Trim()}");
         return [.. lines];
     }
 
