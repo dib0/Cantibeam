@@ -182,11 +182,25 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             return;
         }
 
+        // A schedule file keeps the song's database id, but a schedule from another computer refers to
+        // another database: only trust the id when the stored song is the same song, otherwise an edit
+        // could overwrite an unrelated song. An unknown song is saved as a new one and linked to the item.
         var stored = item.Song.Id > 0 ? await _services.Songs.GetAsync(item.Song.Id) : null;
-        await EditSongAsync(stored ?? item.Song.Clone());
+        if (stored is not null && !string.Equals(stored.Title.Trim(), item.Song.Title.Trim(), StringComparison.OrdinalIgnoreCase))
+        {
+            stored = null;
+        }
+
+        var song = stored ?? item.Song.Clone();
+        if (stored is null)
+        {
+            song.Id = 0;
+        }
+
+        await EditSongAsync(song, item);
     }
 
-    private async Task EditSongAsync(Song song)
+    private async Task EditSongAsync(Song song, SongItem? origin = null)
     {
         var edited = await _dialogs.EditSongAsync(song);
         if (edited is null)
@@ -195,6 +209,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         }
 
         await _services.Songs.SaveAsync(edited);
+        origin?.Update(edited.Clone());
         foreach (var item in ScheduleItems.OfType<SongItem>().Where(i => i.Song.Id == edited.Id))
         {
             item.Update(edited.Clone());
