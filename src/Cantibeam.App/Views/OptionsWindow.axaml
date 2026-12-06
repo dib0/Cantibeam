@@ -3,9 +3,16 @@
         xmlns:vm="using:Cantibeam.App.ViewModels"
         x:Class="Cantibeam.App.Views.OptionsWindow"
         x:DataType="vm:OptionsViewModel"
-        Title="Options" Width="640" SizeToContent="Height" CanResize="False"
+        Title="Options" Width="640" MinWidth="480" MinHeight="300" SizeToContent="Height"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
-  <StackPanel Margin="16" Spacing="14">
+  <!-- Scrolls when the screen is too small for all options; the buttons always stay visible (Quelea #256). -->
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="16,8,16,16">
+      <Button Classes="accent" IsDefault="True" Click="OnOk"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Check}" /><TextBlock Text="OK" /></StackPanel></Button>
+      <Button IsCancel="True" Click="OnCancel"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Close}" /><TextBlock Text="Cancel" /></StackPanel></Button>
+    </StackPanel>
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+  <StackPanel Margin="16,16,16,0" Spacing="14">
     <TextBlock Classes="h2" Text="DISPLAY" />
     <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8">
       <TextBlock Text="Projector screen" VerticalAlignment="Center" />
@@ -57,9 +64,7 @@
       <CheckBox Content="Clear the live screen when its item is removed from the schedule" IsChecked="{Binding ClearLiveOnRemove}" />
     </StackPanel>
 
-    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-      <Button Classes="accent" IsDefault="True" Click="OnOk"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Check}" /><TextBlock Text="OK" /></StackPanel></Button>
-      <Button IsCancel="True" Click="OnCancel"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Close}" /><TextBlock Text="Cancel" /></StackPanel></Button>
-    </StackPanel>
   </StackPanel>
+  </ScrollViewer>
+  </DockPanel>
 </Window>
