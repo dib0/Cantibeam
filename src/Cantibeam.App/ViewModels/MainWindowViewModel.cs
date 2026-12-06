@@ -28,10 +28,34 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         _services.Bibles.Changed += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
             Bible.SetBibles(_services.Bibles.Bibles, _services.Settings.DefaultBible));
         UpdateTitle();
+        _schedule.Items.CollectionChanged += (_, _) => OnScheduleChanged();
+        Library.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(SongLibraryViewModel.SelectedSong))
+            {
+                AddSelectedSongCommand.NotifyCanExecuteChanged();
+                EditSelectedSongCommand.NotifyCanExecuteChanged();
+                DeleteSelectedSongCommand.NotifyCanExecuteChanged();
+            }
+        };
+        Bible.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(BibleViewModel.Passage))
+            {
+                AddPassageCommand.NotifyCanExecuteChanged();
+            }
+        };
         Live.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(SlideDeckViewModel.SelectedIndex))
             {
+                OnPropertyChanged(nameof(LiveStatus));
+            }
+            else if (e.PropertyName == nameof(SlideDeckViewModel.Item))
+            {
+                NextSlideCommand.NotifyCanExecuteChanged();
+                PreviousSlideCommand.NotifyCanExecuteChanged();
+                ClearLiveCommand.NotifyCanExecuteChanged();
                 OnPropertyChanged(nameof(LiveStatus));
             }
         };
@@ -50,7 +74,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     public SlideDeckViewModel Live { get; } = new();
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(RemoveFromScheduleCommand), nameof(MoveUpCommand), nameof(MoveDownCommand), nameof(GoLiveCommand))]
+    [NotifyCanExecuteChangedFor(nameof(RemoveFromScheduleCommand), nameof(MoveUpCommand), nameof(MoveDownCommand), nameof(GoLiveCommand), nameof(EditScheduleSongCommand))]
     public partial ScheduleItem? SelectedScheduleItem { get; set; }
 
     [ObservableProperty]
@@ -117,7 +141,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
 
     // ---- Library ----
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(HasSongSelection))]
     private async Task AddSelectedSongAsync()
     {
         if (Library.SelectedSong is not { } summary || await _services.Songs.GetAsync(summary.Id) is not { } song)
@@ -139,7 +163,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         }
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(HasSongSelection))]
     private async Task EditSelectedSongAsync()
     {
         if (Library.SelectedSong is not { } summary || await _services.Songs.GetAsync(summary.Id) is not { } song)
@@ -150,7 +174,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         await EditSongAsync(song);
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(IsSongSelectedInSchedule))]
     private async Task EditScheduleSongAsync()
     {
         if (SelectedScheduleItem is not SongItem item)
@@ -189,7 +213,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         StatusText = $"Saved \"{edited.Title}\".";
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(HasSongSelection))]
     private async Task DeleteSelectedSongAsync()
     {
         if (Library.SelectedSong is not { } summary)
@@ -204,7 +228,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         }
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(HasPassage))]
     private void AddPassage()
     {
         if (Bible.Passage is { } passage)
@@ -249,6 +273,28 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
 
     private bool HasSelection() => SelectedScheduleItem is not null;
 
+    private bool HasSongSelection() => Library.SelectedSong is not null;
+
+    private bool IsSongSelectedInSchedule() => SelectedScheduleItem is SongItem;
+
+    private bool HasPassage() => Bible.Passage is not null;
+
+    private bool HasScheduleItems() => ScheduleItems.Count > 0;
+
+    private bool IsLive() => Live.Item is not null;
+
+    public bool IsScheduleEmpty => ScheduleItems.Count == 0;
+
+    /// <summary>Re-evaluates commands whose availability depends on the schedule contents or order.</summary>
+    private void OnScheduleChanged()
+    {
+        MoveUpCommand.NotifyCanExecuteChanged();
+        MoveDownCommand.NotifyCanExecuteChanged();
+        SaveScheduleCommand.NotifyCanExecuteChanged();
+        SaveScheduleAsCommand.NotifyCanExecuteChanged();
+        OnPropertyChanged(nameof(IsScheduleEmpty));
+    }
+
     [RelayCommand(CanExecute = nameof(HasSelection))]
     private void RemoveFromSchedule()
     {
@@ -269,11 +315,15 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         MarkModified();
     }
 
-    [RelayCommand(CanExecute = nameof(HasSelection))]
+    [RelayCommand(CanExecute = nameof(CanMoveUp))]
     private void MoveUp() => Move(-1);
 
-    [RelayCommand(CanExecute = nameof(HasSelection))]
+    [RelayCommand(CanExecute = nameof(CanMoveDown))]
     private void MoveDown() => Move(1);
+
+    private bool CanMoveUp() => SelectedScheduleItem is { } item && ScheduleItems.IndexOf(item) > 0;
+
+    private bool CanMoveDown() => SelectedScheduleItem is { } item && ScheduleItems.IndexOf(item) is var i && i >= 0 && i < ScheduleItems.Count - 1;
 
     private void Move(int delta)
     {
@@ -357,7 +407,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         }
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(HasScheduleItems))]
     private async Task SaveScheduleAsync()
     {
         if (_schedule.FilePath is { } path && path.EndsWith(ScheduleFile.Extension, StringComparison.OrdinalIgnoreCase))
@@ -370,7 +420,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         }
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(HasScheduleItems))]
     private async Task SaveScheduleAsAsync()
     {
         var path = await _dialogs.SaveFileAsync("Save schedule", $"Service {DateTime.Today:yyyy-MM-dd}{ScheduleFile.Extension}", ScheduleFilter);
@@ -401,7 +451,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     private void SetSchedule(Schedule schedule)
     {
         _schedule = schedule;
+        _schedule.Items.CollectionChanged += (_, _) => OnScheduleChanged();
         OnPropertyChanged(nameof(ScheduleItems));
+        OnScheduleChanged();
         SelectedScheduleItem = ScheduleItems.FirstOrDefault();
         UpdateTitle();
     }
@@ -435,7 +487,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         }
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(IsLive))]
     private void NextSlide()
     {
         if (Live.MoveNext())
@@ -455,7 +507,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         }
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(IsLive))]
     private void PreviousSlide()
     {
         if (Live.MovePrevious())
@@ -481,7 +533,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private void ToggleHideText() => IsTextHidden = !IsTextHidden;
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(IsLive))]
     private void ClearLive()
     {
         Live.Clear();

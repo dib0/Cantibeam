@@ -41,7 +41,9 @@ public sealed partial class ThemesViewModel : ViewModelBase
         FooterLines = ["Amazing Grace", "John Newton"],
     };
 
-    [ObservableProperty] public partial Theme? SelectedTheme { get; set; }
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(DeleteCommand))]
+    public partial Theme? SelectedTheme { get; set; }
     [ObservableProperty] public partial Theme? PreviewTheme { get; private set; }
     [ObservableProperty] public partial string Name { get; set; } = string.Empty;
     [ObservableProperty] public partial string FontFamily { get; set; } = "Noto Sans";
@@ -133,7 +135,9 @@ public sealed partial class ThemesViewModel : ViewModelBase
         OnSelectedThemeChanged(Theme.Default with { Name = "New theme" });
     }
 
-    [RelayCommand]
+    private bool CanDelete() => SelectedTheme is not null && Themes.Count > 1;
+
+    [RelayCommand(CanExecute = nameof(CanDelete))]
     private async Task DeleteAsync()
     {
         if (SelectedTheme is not { } theme || Themes.Count <= 1)
