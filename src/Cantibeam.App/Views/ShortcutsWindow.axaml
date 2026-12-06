@@ -1,0 +1,38 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="using:Cantibeam.App.Views"
+        x:Class="Cantibeam.App.Views.ShortcutsWindow"
+        Title="Keyboard shortcuts" Width="600" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <StackPanel Margin="20" Spacing="16">
+    <!-- A two-column table: one outline, a line between the columns and between the rows. -->
+    <Border BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1" CornerRadius="6" ClipToBounds="True"
+            Background="{DynamicResource PanelBackgroundBrush}" Grid.IsSharedSizeScope="True">
+      <StackPanel>
+        <Grid Background="{DynamicResource AppBackgroundBrush}">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="220" SharedSizeGroup="Keys" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+          <Border BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="0,0,1,0" Padding="12,8">
+            <TextBlock Text="Keys" FontWeight="SemiBold" />
+          </Border>
+          <TextBlock Grid.Column="1" Margin="12,8" Text="Action" FontWeight="SemiBold" />
+        </Grid>
+        <ItemsControl x:Name="Rows">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="views:ShortcutRow">
+              <Border BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="0,1,0,0">
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="220" SharedSizeGroup="Keys" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                  <Border BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="0,0,1,0" Padding="12,7">
+                    <TextBlock Text="{Binding Keys}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                  </Border>
+                  <TextBlock Grid.Column="1" Margin="12,7" Text="{Binding Action}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </Border>
+    <Button HorizontalAlignment="Right" IsDefault="True" IsCancel="True" Click="OnClose" Classes="accent"><TextBlock Text="Close" /></Button>
+  </StackPanel>
+</Window>

@@ -3,107 +3,130 @@
         xmlns:vm="using:Cantibeam.App.ViewModels"
         x:Class="Cantibeam.App.Views.OptionsWindow"
         x:DataType="vm:OptionsViewModel"
-        Title="Options" Width="700" MinWidth="480" MinHeight="300" SizeToContent="Height"
+        Title="Options" Width="720" Height="560" MinWidth="480" MinHeight="360"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
-  <!-- Scrolls when the screen is too small for all options; the buttons always stay visible (Quelea #256). -->
+  <!-- Grouped in tabs; each tab scrolls on small screens and the buttons always stay visible (Quelea #256). -->
   <DockPanel>
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="16,8,16,16">
       <Button Classes="accent" IsDefault="True" Click="OnOk"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Check}" /><TextBlock Text="OK" /></StackPanel></Button>
       <Button IsCancel="True" Click="OnCancel"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Close}" /><TextBlock Text="Cancel" /></StackPanel></Button>
     </StackPanel>
-  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-  <StackPanel Margin="16,16,16,0" Spacing="14" Grid.IsSharedSizeScope="True">
-    <TextBlock Classes="h2" Text="DISPLAY" />
-    <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
-      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="188" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-      <TextBlock Grid.Row="6" Text="Logo" VerticalAlignment="Center" />
-      <DockPanel Grid.Row="6" Grid.Column="1">
-        <Button DockPanel.Dock="Right" Margin="6,0,0,0" Classes="square" AutomationProperties.Name="Remove logo" ToolTip.Tip="Remove logo" Command="{Binding RemoveLogoCommand}"><PathIcon Data="{StaticResource Icon.Close}" /></Button>
-        <Button DockPanel.Dock="Right" Margin="6,0,0,0" Content="Choose..." Command="{Binding ChooseLogoCommand}" />
-        <TextBox Text="{Binding LogoPath}" IsReadOnly="True" PlaceholderText="No logo chosen" />
-      </DockPanel>
-      <TextBlock Grid.Row="7" Text="Logo size (% of screen)" VerticalAlignment="Center" />
-      <NumericUpDown Grid.Row="7" Grid.Column="1" Minimum="5" Maximum="100" Increment="5" Value="{Binding LogoSizePercent}" FormatString="0" />
-      <TextBlock Grid.Row="5" Text="Language" VerticalAlignment="Center" />
-      <StackPanel Grid.Row="5" Grid.Column="1" Spacing="4">
-        <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" />
-        <TextBlock Classes="subtle" Text="The new language is used after restarting Cantibeam." IsVisible="{Binding LanguageChanged}" />
-      </StackPanel>
-      <TextBlock Text="Projector screen" VerticalAlignment="Center" />
-      <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding ProjectorScreens}" SelectedItem="{Binding ProjectorScreen}" />
-      <TextBlock Grid.Row="1" Text="Stage view screen" VerticalAlignment="Center" />
-      <ComboBox Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding StageScreens}" SelectedItem="{Binding StageScreen}" />
-      <TextBlock Grid.Row="2" Text="Application theme" VerticalAlignment="Center" />
-      <ComboBox Grid.Row="2" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding UiThemes}" SelectedItem="{Binding UiThemeChoice}" />
-      <TextBlock Grid.Row="3" Text="Fade (ms)" VerticalAlignment="Center" />
-      <NumericUpDown Grid.Row="3" Grid.Column="1" Minimum="0" Maximum="3000" Increment="50" Value="{Binding FadeMilliseconds}" FormatString="0" />
-      <CheckBox Grid.Row="4" Grid.Column="1" Content="Show chords on the stage view" IsChecked="{Binding StageShowChords}" />
-    </Grid>
-
-    <TextBlock Classes="h2" Text="TEXT" />
-    <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
-      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="188" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-      <TextBlock Text="Default song theme" VerticalAlignment="Center" />
-      <StackPanel Grid.Column="1" Spacing="4">
-        <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding ThemeNames}" SelectedItem="{Binding DefaultThemeName}" />
-        <CheckBox Content="A theme chosen for a song overrides the default" IsChecked="{Binding ItemThemesOverrideDefault}" />
-      </StackPanel>
-      <TextBlock Grid.Row="1" Text="Default Bible theme" VerticalAlignment="Center" />
-      <ComboBox Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding BibleThemeNames}" SelectedItem="{Binding DefaultBibleThemeName}" />
-      <TextBlock Grid.Row="2" Text="Font size range (pt @1080p)" VerticalAlignment="Center" />
-      <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Spacing="8">
-        <NumericUpDown Width="130" Minimum="8" Maximum="200" Value="{Binding MinFontSize}" FormatString="0" />
-        <TextBlock Text="to" VerticalAlignment="Center" />
-        <NumericUpDown Width="130" Minimum="8" Maximum="400" Value="{Binding MaxFontSize}" FormatString="0" />
-      </StackPanel>
-      <TextBlock Grid.Row="3" Text="Max lines per slide" VerticalAlignment="Center" />
-      <NumericUpDown Grid.Row="3" Grid.Column="1" Minimum="0" Maximum="40" Value="{Binding MaxLinesPerSlide}" FormatString="0" />
-      <TextBlock Grid.Row="4" Text="Church CCLI licence" VerticalAlignment="Center" />
-      <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding ChurchCcliNumber}" />
-      <StackPanel Grid.Row="5" Grid.Column="1" Spacing="4">
-        <CheckBox Content="Show song title and author on slides" IsChecked="{Binding ShowSongFooter}" />
-        <CheckBox Content="Capitalise the first letter of each line" IsChecked="{Binding CapitaliseFirstLetter}" />
-      </StackPanel>
-    </Grid>
-
-    <TextBlock Classes="h2" Text="BIBLE" />
-    <Grid RowDefinitions="Auto,Auto" RowSpacing="8" ColumnSpacing="12">
-      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="188" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-      <TextBlock Text="Default Bible" VerticalAlignment="Center" />
-      <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding BibleNames}" SelectedItem="{Binding DefaultBible}" />
-      <TextBlock Grid.Row="1" Text="Max verses per slide" VerticalAlignment="Center" />
-      <NumericUpDown Grid.Row="1" Grid.Column="1" Minimum="1" Maximum="20" Value="{Binding MaxVersesPerSlide}" FormatString="0" />
-    </Grid>
-
-    <TextBlock Classes="h2" Text="BEHAVIOUR" />
-    <StackPanel Spacing="4">
-      <CheckBox Content="Continue to the next schedule item after the last slide" IsChecked="{Binding AdvanceToNextItem}" />
-      <CheckBox Content="Clear the live screen when its item is removed from the schedule" IsChecked="{Binding ClearLiveOnRemove}" />
-    </StackPanel>
-
-    <TextBlock Classes="h2" Text="NDI OUTPUT" />
-    <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
-      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="188" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-      <CheckBox Grid.ColumnSpan="2" Content="Send the projector picture over the network as an NDI source" IsChecked="{Binding NdiEnabled}" />
-      <TextBlock Grid.Row="1" Text="Source name" VerticalAlignment="Center" />
-      <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding NdiName}" IsEnabled="{Binding NdiEnabled}" MaxLength="60" />
-      <TextBlock Grid.Row="2" Grid.Column="1" Classes="subtle" TextWrapping="Wrap"
-                 Text="For OBS, vMix, streaming computers and NDI monitors on the same network. Needs NDI Tools or the free NDI Runtime from ndi.video." />
-    </Grid>
-
-    <TextBlock Classes="h2" Text="PHONES AND TABLETS" />
-    <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
-      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="188" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-      <CheckBox Grid.ColumnSpan="2" Content="Show the lyrics and a remote control on phones and tablets on this network" IsChecked="{Binding RemoteEnabled}" />
-      <TextBlock Grid.Row="1" Text="Port" VerticalAlignment="Center" />
-      <NumericUpDown Grid.Row="1" Grid.Column="1" Minimum="1024" Maximum="65535" Value="{Binding RemotePort}" FormatString="0" IsEnabled="{Binding RemoteEnabled}" />
-      <TextBlock Grid.Row="2" Text="Remote control password" VerticalAlignment="Center" />
-      <TextBox Grid.Row="2" Grid.Column="1" PasswordChar="•" Text="{Binding NewRemotePassword}" PlaceholderText="{Binding RemotePasswordHint}" IsEnabled="{Binding RemoteEnabled}" />
-      <TextBlock Grid.Row="3" Grid.Column="1" Classes="subtle" TextWrapping="Wrap"
-                 Text="The addresses are shown in the status bar. The lyrics page needs no password; the remote control (address + /remote) does. The network connection is not encrypted, so use a password you use nowhere else." />
-    </Grid>
-
-  </StackPanel>
-  </ScrollViewer>
+    <TabControl Margin="12,8,12,0" Grid.IsSharedSizeScope="True">
+      <TabItem Header="General">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Margin="4,12,12,12" Spacing="14">
+          <TextBlock Classes="h2" Text="APPEARANCE" />
+          <Grid RowDefinitions="Auto,Auto" RowSpacing="8" ColumnSpacing="12">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="188" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+            <TextBlock Text="Application theme" VerticalAlignment="Center" />
+            <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding UiThemes}" SelectedItem="{Binding UiThemeChoice}" />
+            <TextBlock Grid.Row="1" Text="Language" VerticalAlignment="Center" />
+            <StackPanel Grid.Row="1" Grid.Column="1" Spacing="4">
+              <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" />
+              <TextBlock Classes="subtle" Text="The new language is used after restarting Cantibeam." IsVisible="{Binding LanguageChanged}" />
+            </StackPanel>
+          </Grid>
+          <TextBlock Classes="h2" Text="BEHAVIOUR" />
+          <StackPanel Spacing="4">
+            <CheckBox Content="Continue to the next schedule item after the last slide" IsChecked="{Binding AdvanceToNextItem}" />
+            <CheckBox Content="Clear the live screen when its item is removed from the schedule" IsChecked="{Binding ClearLiveOnRemove}" />
+          </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="Display">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Margin="4,12,12,12" Spacing="14">
+          <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="188" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+            <TextBlock Grid.Row="4" Text="Logo" VerticalAlignment="Center" />
+            <DockPanel Grid.Row="4" Grid.Column="1">
+              <Button DockPanel.Dock="Right" Margin="6,0,0,0" Classes="square" AutomationProperties.Name="Remove logo" ToolTip.Tip="Remove logo" Command="{Binding RemoveLogoCommand}"><PathIcon Data="{StaticResource Icon.Close}" /></Button>
+              <Button DockPanel.Dock="Right" Margin="6,0,0,0" Content="Choose..." Command="{Binding ChooseLogoCommand}" />
+              <TextBox Text="{Binding LogoPath}" IsReadOnly="True" PlaceholderText="No logo chosen" />
+            </DockPanel>
+            <TextBlock Grid.Row="5" Text="Logo size (% of screen)" VerticalAlignment="Center" />
+            <NumericUpDown Grid.Row="5" Grid.Column="1" Minimum="5" Maximum="100" Increment="5" Value="{Binding LogoSizePercent}" FormatString="0" />
+            <TextBlock Text="Projector screen" VerticalAlignment="Center" />
+            <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding ProjectorScreens}" SelectedItem="{Binding ProjectorScreen}" />
+            <TextBlock Grid.Row="1" Text="Stage view screen" VerticalAlignment="Center" />
+            <ComboBox Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding StageScreens}" SelectedItem="{Binding StageScreen}" />
+            <TextBlock Grid.Row="2" Text="Fade (ms)" VerticalAlignment="Center" />
+            <NumericUpDown Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="3000" Increment="50" Value="{Binding FadeMilliseconds}" FormatString="0" />
+            <CheckBox Grid.Row="3" Grid.Column="1" Content="Show chords on the stage view" IsChecked="{Binding StageShowChords}" />
+          </Grid>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="Text">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Margin="4,12,12,12" Spacing="14">
+          <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="188" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+            <TextBlock Text="Default song theme" VerticalAlignment="Center" />
+            <StackPanel Grid.Column="1" Spacing="4">
+              <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding ThemeNames}" SelectedItem="{Binding DefaultThemeName}" />
+              <CheckBox Content="A theme chosen for a song overrides the default" IsChecked="{Binding ItemThemesOverrideDefault}" />
+            </StackPanel>
+            <TextBlock Grid.Row="1" Text="Default Bible theme" VerticalAlignment="Center" />
+            <ComboBox Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding BibleThemeNames}" SelectedItem="{Binding DefaultBibleThemeName}" />
+            <TextBlock Grid.Row="2" Text="Font size range (pt @1080p)" VerticalAlignment="Center" />
+            <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Spacing="8">
+              <NumericUpDown Width="130" Minimum="8" Maximum="200" Value="{Binding MinFontSize}" FormatString="0" />
+              <TextBlock Text="to" VerticalAlignment="Center" />
+              <NumericUpDown Width="130" Minimum="8" Maximum="400" Value="{Binding MaxFontSize}" FormatString="0" />
+            </StackPanel>
+            <TextBlock Grid.Row="3" Text="Max lines per slide" VerticalAlignment="Center" />
+            <NumericUpDown Grid.Row="3" Grid.Column="1" Minimum="0" Maximum="40" Value="{Binding MaxLinesPerSlide}" FormatString="0" />
+            <TextBlock Grid.Row="4" Text="Church CCLI licence" VerticalAlignment="Center" />
+            <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding ChurchCcliNumber}" />
+            <StackPanel Grid.Row="5" Grid.Column="1" Spacing="4">
+              <CheckBox Content="Show song title and author on slides" IsChecked="{Binding ShowSongFooter}" />
+              <CheckBox Content="Capitalise the first letter of each line" IsChecked="{Binding CapitaliseFirstLetter}" />
+            </StackPanel>
+          </Grid>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="Bible">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Margin="4,12,12,12" Spacing="14">
+          <Grid RowDefinitions="Auto,Auto" RowSpacing="8" ColumnSpacing="12">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="188" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+            <TextBlock Text="Default Bible" VerticalAlignment="Center" />
+            <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding BibleNames}" SelectedItem="{Binding DefaultBible}" />
+            <TextBlock Grid.Row="1" Text="Max verses per slide" VerticalAlignment="Center" />
+            <NumericUpDown Grid.Row="1" Grid.Column="1" Minimum="1" Maximum="20" Value="{Binding MaxVersesPerSlide}" FormatString="0" />
+          </Grid>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="Network">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Margin="4,12,12,12" Spacing="14">
+          <TextBlock Classes="h2" Text="NDI OUTPUT" />
+          <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="188" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+            <CheckBox Grid.ColumnSpan="2" Content="Send the projector picture over the network as an NDI source" IsChecked="{Binding NdiEnabled}" />
+            <TextBlock Grid.Row="1" Text="Source name" VerticalAlignment="Center" />
+            <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding NdiName}" IsEnabled="{Binding NdiEnabled}" MaxLength="60" />
+            <TextBlock Grid.Row="2" Grid.Column="1" Classes="subtle" TextWrapping="Wrap"
+                       Text="For OBS, vMix, streaming computers and NDI monitors on the same network. Needs NDI Tools or the free NDI Runtime from ndi.video." />
+          </Grid>
+          <TextBlock Classes="h2" Text="PHONES AND TABLETS" />
+          <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="188" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+            <CheckBox Grid.ColumnSpan="2" Content="Show the lyrics and a remote control on phones and tablets on this network" IsChecked="{Binding RemoteEnabled}" />
+            <TextBlock Grid.Row="1" Text="Port" VerticalAlignment="Center" />
+            <NumericUpDown Grid.Row="1" Grid.Column="1" Minimum="1024" Maximum="65535" Value="{Binding RemotePort}" FormatString="0" IsEnabled="{Binding RemoteEnabled}" />
+            <TextBlock Grid.Row="2" Text="Remote control password" VerticalAlignment="Center" />
+            <TextBox Grid.Row="2" Grid.Column="1" PasswordChar="•" Text="{Binding NewRemotePassword}" PlaceholderText="{Binding RemotePasswordHint}" IsEnabled="{Binding RemoteEnabled}" />
+            <TextBlock Grid.Row="3" Grid.Column="1" Classes="subtle" TextWrapping="Wrap"
+                       Text="The addresses are shown in the status bar. The lyrics page needs no password; the remote control (address + /remote) does. The network connection is not encrypted, so use a password you use nowhere else." />
+          </Grid>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+    </TabControl>
   </DockPanel>
 </Window>

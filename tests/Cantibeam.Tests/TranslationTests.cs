@@ -93,7 +93,7 @@ public sealed partial class TranslationTests
                 Add(m.Groups[1].Value);
             }
 
-            if (Path.GetFileName(file) == "MainWindow.axaml.cs")
+            if (Path.GetFileName(file) == "ShortcutsWindow.axaml.cs")
             {
                 foreach (Match m in ShortcutRegex().Matches(source))
                 {

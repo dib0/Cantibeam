@@ -1,0 +1,39 @@
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Cantibeam.App.Services;
+
+namespace Cantibeam.App.Views;
+
+/// <summary>One line of the keyboard shortcut table.</summary>
+public sealed record ShortcutRow(string Keys, string Action);
+
+/// <summary>Help > Keyboard shortcuts: every shortcut in a two-column table.</summary>
+public partial class ShortcutsWindow : Window
+{
+    // The actions are translated; the translation test reads them from the pairs below.
+    private static readonly (string Keys, string Action)[] Shortcuts =
+    [
+        ("Ctrl+F", "Search songs"),
+        ("Enter", "Add selected song / passage to schedule"),
+        ("F5, Ctrl+Enter", "Go live with the previewed item"),
+        ("Page Down, Space, Ctrl+Right", "Next slide"),
+        ("Page Up, Ctrl+Left", "Previous slide"),
+        ("B, ., Ctrl+B", "Black screen"),
+        ("Ctrl+T", "Hide text (background only)"),
+        ("Ctrl+L", "Show the logo"),
+        ("Esc", "Clear live"),
+        ("Ctrl+P", "Show/hide projector"),
+        ("Alt+Up, Alt+Down", "Move schedule item"),
+        ("Delete", "Remove schedule item"),
+        ("Ctrl+N", "New song"),
+        ("Ctrl+O, Ctrl+S", "Open / save schedule"),
+    ];
+
+    public ShortcutsWindow()
+    {
+        InitializeComponent();
+        Rows.ItemsSource = Shortcuts.Select(s => new ShortcutRow(s.Keys, Loc.T(s.Action))).ToList();
+    }
+
+    private void OnClose(object? sender, RoutedEventArgs e) => Close();
+}
