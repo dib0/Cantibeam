@@ -154,6 +154,8 @@ public static class ScheduleFile
             ImageItem image => new ImageItemDto(image.ThemeName, Media(image.Path)),
             VideoItem video => new VideoItemDto(video.ThemeName, Media(video.Path)),
             TextItem text => new TextItemDto(text.ThemeName, text.Title, text.Text),
+            CountdownItem countdown => new CountdownItemDto(countdown.ThemeName, countdown.Title, countdown.Spec.Duration?.TotalSeconds,
+                countdown.Spec.Until?.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture), countdown.Spec.Text, countdown.Spec.FinishedText),
             _ => throw new NotSupportedException(item.GetType().Name),
         };
     }
@@ -168,6 +170,13 @@ public static class ScheduleFile
             ImageItemDto i => new ImageItem(Media(i.Path)),
             VideoItemDto v => new VideoItem(Media(v.Path)),
             TextItemDto t => new TextItem(t.Title, t.Text),
+            CountdownItemDto c => new CountdownItem(c.Title, new CountdownSpec
+            {
+                Duration = c.Seconds is > 0 and < 86400 ? TimeSpan.FromSeconds(c.Seconds.Value) : null,
+                Until = TimeOnly.TryParseExact(c.Until, "HH:mm", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var until) ? until : null,
+                Text = c.Text ?? string.Empty,
+                FinishedText = c.FinishedText ?? string.Empty,
+            }),
             _ => null,
         };
         if (item is not null)
@@ -187,6 +196,7 @@ internal sealed record ScheduleDto(int Version, List<ScheduleItemDto> Items);
 [JsonDerivedType(typeof(ImageItemDto), "image")]
 [JsonDerivedType(typeof(VideoItemDto), "video")]
 [JsonDerivedType(typeof(TextItemDto), "text")]
+[JsonDerivedType(typeof(CountdownItemDto), "countdown")]
 internal abstract record ScheduleItemDto(string? Theme);
 
 internal sealed record SongItemDto(string? Theme, SongDto? Song, string? Translation) : ScheduleItemDto(Theme);
@@ -198,6 +208,8 @@ internal sealed record ImageItemDto(string? Theme, string Path) : ScheduleItemDt
 internal sealed record VideoItemDto(string? Theme, string Path) : ScheduleItemDto(Theme);
 
 internal sealed record TextItemDto(string? Theme, string Title, string Text) : ScheduleItemDto(Theme);
+
+internal sealed record CountdownItemDto(string? Theme, string Title, double? Seconds, string? Until, string? Text, string? FinishedText) : ScheduleItemDto(Theme);
 
 internal sealed record SongDto(
     long Id, string Title, string Author, string Lyrics, string Ccli, string Copyright, string Year,

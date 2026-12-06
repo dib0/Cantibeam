@@ -29,5 +29,8 @@ public sealed record Slide
     /// <summary>For video items, the video to play full-screen.</summary>
     public string? VideoPath { get; init; }
 
+    /// <summary>For countdowns: the text is recomputed every second from this while the slide is shown.</summary>
+    public CountdownSpec? Countdown { get; init; }
+
     public string PreviewText => Lines.Count > 0 ? string.Join(Environment.NewLine, Lines) : Label;
 }

@@ -27,13 +27,13 @@ public sealed class VideoItem(string path) : ScheduleItem
 /// <summary>Free text, for announcements or a custom slide. Blank lines separate slides.</summary>
 public sealed class TextItem(string title, string text) : ScheduleItem
 {
-    private readonly string _title = title;
+    public string Name { get; set; } = title;
 
     public string Text { get; set; } = text;
 
     public override ScheduleItemKind Kind => ScheduleItemKind.Text;
 
-    public override string Title => _title;
+    public override string Title => Name;
 
     public override IReadOnlyList<Slide> BuildSlides(SlideOptions options) =>
         Lyrics.LyricsParser.Parse(Text)
