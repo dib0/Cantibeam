@@ -33,6 +33,8 @@ Cantibeam looks for Quelea in `~/.quelea` (Windows and Linux), and in the Snap a
 
 ## Using Cantibeam
 
+The full user manual, with every option explained, is in [docs/manual](docs/manual) as a [Word document](docs/manual/Cantibeam-User-Manual.docx) and a [PDF](docs/manual/Cantibeam-User-Manual.pdf).
+
 The main window has four panels, left to right: **library** (songs, Bible, media), **schedule**, **preview** and **live**.
 
 - Search songs by title, author or any words of the lyrics. Search is full-text, accent-insensitive and matches word prefixes.
@@ -65,9 +67,9 @@ Cantibeam reads Zefania XML Bibles (the format Quelea uses) and simple OSIS file
 
 ### Songs from other programs
 
-**File > Import songs from other programs...** reads OpenLyrics (OpenLP exports, OpenSong via OpenLyrics and others), OpenLP databases, EasyWorship 6 and 7, ProPresenter 4 to 6, ChordPro, SongBeamer, Quelea song packs and plain text. The original files are only read.
+**File > Import songs from other programs...** reads OpenLyrics (OpenLP exports, OpenSong via OpenLyrics and others), OpenLP databases, EasyWorship 6 and 7, ProPresenter 4 to 6, ChordPro, SongBeamer, Quelea song packs and plain text. The original files are only read. Importing the same files again updates the songs instead of adding copies.
 
-**Planning Center:** choose Planning Center in the same dialog to bring in your church's song library from Planning Center Services: title, author, copyright, CCLI number, lyrics with chords, key and section order. Sign in with a personal access token made at <https://api.planningcenteronline.com/oauth/applications>; the secret is used for that import only and never saved. Importing the same files again updates the songs instead of adding copies.
+**Planning Center:** choose Planning Center in the same dialog to bring in your church's song library from Planning Center Services: title, author, copyright, CCLI number, lyrics with chords, key and section order. Sign in with a personal access token made at <https://api.planningcenteronline.com/oauth/applications>; the secret is used for that import only and never saved. Importing again updates the songs instead of adding copies.
 
 ### Chords and song sheets
 
