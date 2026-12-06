@@ -1,0 +1,34 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Cantibeam.App.ViewModels"
+        x:Class="Cantibeam.App.Views.QueleaImportWindow"
+        x:DataType="vm:QueleaImportViewModel"
+        Title="Import from Quelea" Width="640" Height="520"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <DockPanel Margin="16">
+    <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Margin="0,0,0,12"
+               Text="Copies songs, themes, Bibles, images, videos and settings from Quelea. Quelea's own files are only read, never changed. Importing again updates songs imported earlier instead of duplicating them." />
+    <DockPanel DockPanel.Dock="Top">
+      <Button DockPanel.Dock="Right" Content="Browse..." Margin="8,0,0,0" Click="OnBrowse" />
+      <AutoCompleteBox Text="{Binding Folder}" ItemsSource="{Binding Found}" PlaceholderText="Quelea data folder (.quelea)" FilterMode="None" />
+    </DockPanel>
+    <WrapPanel DockPanel.Dock="Top" Margin="0,12,0,0" ItemSpacing="16">
+      <CheckBox Content="Songs" IsChecked="{Binding Songs}" />
+      <CheckBox Content="Themes" IsChecked="{Binding Themes}" />
+      <CheckBox Content="Bibles" IsChecked="{Binding Bibles}" />
+      <CheckBox Content="Images and videos" IsChecked="{Binding Media}" />
+      <CheckBox Content="Settings" IsChecked="{Binding Settings}" />
+    </WrapPanel>
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
+      <Button Content="Import" Classes="accent" Command="{Binding ImportCommand}" />
+      <Button Content="Cancel import" Command="{Binding CancelCommand}" IsVisible="{Binding IsRunning}" />
+      <Button Content="Close" IsCancel="True" Click="OnClose" IsEnabled="{Binding !IsRunning}" />
+    </StackPanel>
+    <ProgressBar DockPanel.Dock="Bottom" Margin="0,12,0,0" Value="{Binding Progress}" IsIndeterminate="{Binding IsIndeterminate}" />
+    <Border Classes="panel" Margin="0,12,0,0">
+      <ScrollViewer>
+        <SelectableTextBlock Text="{Binding Log}" TextWrapping="Wrap" />
+      </ScrollViewer>
+    </Border>
+  </DockPanel>
+</Window>

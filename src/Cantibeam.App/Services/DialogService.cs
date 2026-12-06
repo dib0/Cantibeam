@@ -1,0 +1,90 @@
+using Avalonia.Controls;
+using Avalonia.Platform.Storage;
+using Cantibeam.App.ViewModels;
+using Cantibeam.App.Views;
+using Cantibeam.Core.Songs;
+
+namespace Cantibeam.App.Services;
+
+public sealed class DialogService(Window owner, AppServices services) : IDialogService
+{
+    public async Task<string?> OpenFileAsync(string title, params FileFilter[] filters)
+    {
+        var files = await PickAsync(title, filters, multiple: false);
+        return files.Count > 0 ? files[0] : null;
+    }
+
+    public Task<IReadOnlyList<string>> OpenFilesAsync(string title, params FileFilter[] filters) =>
+        PickAsync(title, filters, multiple: true);
+
+    public async Task<string?> SaveFileAsync(string title, string suggestedName, params FileFilter[] filters)
+    {
+        var file = await owner.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = title,
+            SuggestedFileName = suggestedName,
+            FileTypeChoices = ToFileTypes(filters),
+            DefaultExtension = filters.FirstOrDefault()?.Patterns.FirstOrDefault()?.TrimStart('*'),
+            SuggestedStartLocation = await StartFolderAsync(),
+        });
+        return file?.TryGetLocalPath();
+    }
+
+    public Task ShowMessageAsync(string title, string message) => MessageWindow.ShowAsync(owner, title, message);
+
+    public Task<bool> ConfirmAsync(string title, string message, string confirmText = "OK") =>
+        MessageWindow.ConfirmAsync(owner, title, message, confirmText);
+
+    public async Task<Song?> EditSongAsync(Song song)
+    {
+        var vm = new SongEditorViewModel(song, services.Themes);
+        var ok = await new SongEditorWindow { DataContext = vm }.ShowDialog<bool>(owner);
+        return ok ? vm.ToSong() : null;
+    }
+
+    public async Task<bool> ShowOptionsAsync()
+    {
+        var screens = owner.Screens.All.Select((s, i) => $"Screen {i + 1}: {s.Bounds.Width}x{s.Bounds.Height}{(s.IsPrimary ? " (primary)" : string.Empty)}").ToArray();
+        var vm = new OptionsViewModel(services.Settings, screens, services.Themes.Select(t => t.Name), services.Bibles.Bibles.Select(b => b.Name));
+        var ok = await new OptionsWindow { DataContext = vm }.ShowDialog<bool>(owner);
+        if (ok)
+        {
+            vm.Apply();
+            MainWindow.ApplyUiTheme(services.Settings.UiTheme);
+        }
+
+        return ok;
+    }
+
+    public async Task ShowQueleaImportAsync()
+    {
+        using var vm = new QueleaImportViewModel(services);
+        await new QueleaImportWindow { DataContext = vm }.ShowDialog<bool>(owner);
+    }
+
+    public async Task ShowThemesAsync() =>
+        await new ThemesWindow { DataContext = new ThemesViewModel(services, this) }.ShowDialog<bool>(owner);
+
+    private async Task<IReadOnlyList<string>> PickAsync(string title, FileFilter[] filters, bool multiple)
+    {
+        var files = await owner.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = title,
+            AllowMultiple = multiple,
+            FileTypeFilter = ToFileTypes(filters),
+            SuggestedStartLocation = await StartFolderAsync(),
+        });
+        return [.. files.Select(f => f.TryGetLocalPath()).OfType<string>()];
+    }
+
+    private async Task<IStorageFolder?> StartFolderAsync() =>
+        services.Settings.LastScheduleDirectory is { } dir && Directory.Exists(dir)
+            ? await owner.StorageProvider.TryGetFolderFromPathAsync(dir)
+            : null;
+
+    private static List<FilePickerFileType> ToFileTypes(FileFilter[] filters) =>
+    [
+        .. filters.Select(f => new FilePickerFileType(f.Name) { Patterns = f.Patterns }),
+        FilePickerFileTypes.All,
+    ];
+}

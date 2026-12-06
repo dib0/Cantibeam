@@ -1,0 +1,92 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Cantibeam.App.ViewModels"
+        xmlns:core="using:Cantibeam.Core.Schedules"
+        x:Class="Cantibeam.App.Views.SongEditorWindow"
+        x:DataType="vm:SongEditorViewModel"
+        Title="Edit song" Width="1100" Height="760" MinWidth="800" MinHeight="500"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <DockPanel Margin="12">
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
+      <Button Content="Save" Classes="accent" IsDefault="True" IsEnabled="{Binding CanSave}" Click="OnSave" />
+      <Button Content="Cancel" IsCancel="True" Click="OnCancel" />
+    </StackPanel>
+    <Grid ColumnDefinitions="*,12,320">
+      <TabControl>
+        <TabItem Header="Lyrics">
+          <DockPanel Margin="0,8,0,0">
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,8,*" RowDefinitions="Auto,Auto">
+              <TextBlock Text="Title" Classes="h2" />
+              <TextBlock Grid.Column="2" Text="Author" Classes="h2" />
+              <TextBox x:Name="TitleBox" Grid.Row="1" Text="{Binding Title}" />
+              <TextBox Grid.Row="1" Grid.Column="2" Text="{Binding Author}" />
+            </Grid>
+            <TextBlock DockPanel.Dock="Top" Margin="0,10,0,4" TextWrapping="Wrap" Opacity="0.65" FontSize="12"
+                       Text="Separate sections with a blank line. Start a section with a title such as 'Verse 1' or 'Chorus'. Chord lines are kept but not projected." />
+            <TextBox Text="{Binding Lyrics}" AcceptsReturn="True" AcceptsTab="False" TextWrapping="NoWrap"
+                     FontFamily="Cascadia Mono, Consolas, DejaVu Sans Mono, monospace"
+                     ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollBarVisibility="Auto" />
+          </DockPanel>
+        </TabItem>
+        <TabItem Header="Details">
+          <ScrollViewer>
+            <Grid Margin="0,8,0,0" ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
+              <TextBlock Text="Sequence" VerticalAlignment="Center" />
+              <TextBox Grid.Column="1" Text="{Binding Sequence}" PlaceholderText="e.g. V1 C V2 C B C" />
+              <TextBlock Grid.Row="1" Text="Theme" VerticalAlignment="Center" />
+              <ComboBox Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding ThemeNames}" SelectedItem="{Binding ThemeName}" />
+              <TextBlock Grid.Row="2" Text="CCLI number" VerticalAlignment="Center" />
+              <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Ccli}" />
+              <TextBlock Grid.Row="3" Text="Copyright" VerticalAlignment="Center" />
+              <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Copyright}" />
+              <TextBlock Grid.Row="4" Text="Year" VerticalAlignment="Center" />
+              <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding Year}" />
+              <TextBlock Grid.Row="5" Text="Publisher" VerticalAlignment="Center" />
+              <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding Publisher}" />
+              <TextBlock Grid.Row="6" Text="Key / capo" VerticalAlignment="Center" />
+              <StackPanel Grid.Row="6" Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                <TextBox Width="100" Text="{Binding Key}" PlaceholderText="Key" />
+                <TextBox Width="100" Text="{Binding Capo}" PlaceholderText="Capo" />
+              </StackPanel>
+              <TextBlock Grid.Row="7" Text="Notes" VerticalAlignment="Top" />
+              <TextBox Grid.Row="7" Grid.Column="1" Text="{Binding Notes}" AcceptsReturn="True" Height="120" TextWrapping="Wrap" />
+            </Grid>
+          </ScrollViewer>
+        </TabItem>
+        <TabItem Header="Translations">
+          <DockPanel Margin="0,8,0,0">
+            <Button DockPanel.Dock="Top" Content="Add translation" Click="OnAddTranslation" Margin="0,0,0,8" />
+            <ScrollViewer>
+              <ItemsControl ItemsSource="{Binding Translations}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:TranslationEntry">
+                    <Border Classes="panel" Margin="0,0,0,8">
+                      <StackPanel Spacing="6">
+                        <TextBox Text="{Binding Language}" PlaceholderText="Language, e.g. Nederlands" />
+                        <TextBox Text="{Binding Lyrics}" AcceptsReturn="True" Height="200" PlaceholderText="Translated lyrics, with the same sections as the original" />
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </DockPanel>
+        </TabItem>
+      </TabControl>
+      <DockPanel Grid.Column="2">
+        <TextBlock DockPanel.Dock="Top" Classes="h2" Text="SLIDES" />
+        <TextBlock DockPanel.Dock="Top" Text="{Binding SectionSummary}" FontSize="12" Opacity="0.65" TextWrapping="Wrap" Margin="0,0,0,6" />
+        <ListBox ItemsSource="{Binding PreviewSlides}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="core:Slide">
+              <StackPanel>
+                <TextBlock Text="{Binding Label}" FontWeight="SemiBold" FontSize="12" Opacity="0.7" />
+                <TextBlock Text="{Binding PreviewText}" TextWrapping="Wrap" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+    </Grid>
+  </DockPanel>
+</Window>

@@ -1,0 +1,70 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Cantibeam.App.ViewModels"
+        xmlns:c="using:Cantibeam.App.Controls"
+        xmlns:th="using:Cantibeam.Core.Themes"
+        x:Class="Cantibeam.App.Views.ThemesWindow"
+        x:DataType="vm:ThemesViewModel"
+        Title="Themes" Width="1100" Height="720"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <Grid Margin="12" ColumnDefinitions="220,12,340,12,*">
+    <DockPanel>
+      <UniformGrid DockPanel.Dock="Bottom" Columns="2" Margin="0,8,0,0">
+        <Button Content="New" Command="{Binding NewCommand}" HorizontalAlignment="Stretch" />
+        <Button Content="Delete" Command="{Binding DeleteCommand}" HorizontalAlignment="Stretch" Margin="4,0,0,0" />
+      </UniformGrid>
+      <ListBox ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="th:Theme">
+            <TextBlock Text="{Binding Name}" />
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </DockPanel>
+    <ScrollViewer Grid.Column="2">
+      <StackPanel Spacing="8">
+        <TextBlock Classes="h2" Text="NAME" />
+        <TextBox Text="{Binding Name}" />
+        <TextBlock Classes="h2" Text="TEXT" Margin="0,6,0,0" />
+        <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Fonts}" SelectedItem="{Binding FontFamily}" />
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <CheckBox Content="Bold" IsChecked="{Binding Bold}" />
+          <CheckBox Content="Italic" IsChecked="{Binding Italic}" />
+          <CheckBox Content="Shadow" IsChecked="{Binding ShadowEnabled}" />
+        </StackPanel>
+        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="8">
+          <TextBlock Text="Text colour" FontSize="12" />
+          <TextBlock Grid.Column="1" Text="Translation colour" FontSize="12" />
+          <ColorPicker Grid.Row="1" HorizontalAlignment="Stretch" Color="{Binding FontColor}" />
+          <ColorPicker Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" Color="{Binding TranslateColor}" />
+        </Grid>
+        <TextBlock Text="Shadow colour" FontSize="12" />
+        <ColorPicker HorizontalAlignment="Left" Color="{Binding ShadowColor}" />
+        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="8">
+          <TextBlock Text="Position" FontSize="12" />
+          <TextBlock Grid.Column="1" Text="Alignment" FontSize="12" />
+          <ComboBox Grid.Row="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Positions}" SelectedItem="{Binding Position}" />
+          <ComboBox Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Alignments}" SelectedItem="{Binding Alignment}" />
+        </Grid>
+        <TextBlock Classes="h2" Text="BACKGROUND" Margin="0,6,0,0" />
+        <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding BackgroundKinds}" SelectedItem="{Binding BackgroundKind}" />
+        <ColorPicker HorizontalAlignment="Left" Color="{Binding BackgroundColor}" />
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Content="Image..." Margin="8,0,0,0" Command="{Binding ChooseImageCommand}" />
+          <TextBox Text="{Binding BackgroundPath}" IsReadOnly="True" PlaceholderText="No image" />
+        </DockPanel>
+      </StackPanel>
+    </ScrollViewer>
+    <DockPanel Grid.Column="4">
+      <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
+        <Button Content="Save theme" Classes="accent" Command="{Binding SaveCommand}" />
+        <Button Content="Close" IsCancel="True" Click="OnClose" />
+      </StackPanel>
+      <Border CornerRadius="4" ClipToBounds="True" Background="Black" VerticalAlignment="Top">
+        <Viewbox Stretch="Uniform">
+          <c:SlideView Width="1920" Height="1080" Slide="{Binding SampleSlide}" SlideTheme="{Binding PreviewTheme}" />
+        </Viewbox>
+      </Border>
+    </DockPanel>
+  </Grid>
+</Window>

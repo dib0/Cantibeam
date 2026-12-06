@@ -1,0 +1,13 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Cantibeam.App.ViewModels"
+        xmlns:c="using:Cantibeam.App.Controls"
+        x:Class="Cantibeam.App.Views.ProjectorWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Cantibeam Projector" Background="Black"
+        ShowInTaskbar="False" ShowActivated="False" Icon="/Assets/cantibeam.ico">
+  <c:SlideView x:Name="View" Slide="{Binding Live.CurrentSlide}" SlideTheme="{Binding Live.Theme}"
+               IsBlack="{Binding IsBlack}" HideText="{Binding IsTextHidden}"
+               FadeMilliseconds="{Binding FadeMilliseconds}"
+               MinFontSize="{Binding MinFontSize}" MaxFontSize="{Binding MaxFontSize}" />
+</Window>

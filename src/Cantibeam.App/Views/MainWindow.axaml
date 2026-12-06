@@ -1,6 +1,234 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Cantibeam.App.ViewModels"
+        xmlns:views="using:Cantibeam.App.Views"
+        xmlns:c="using:Cantibeam.App.Controls"
+        xmlns:core="using:Cantibeam.Core.Schedules"
+        xmlns:st="using:Cantibeam.Core.Storage"
+        xmlns:bible="using:Cantibeam.Core.Bible"
         x:Class="Cantibeam.App.Views.MainWindow"
-        Title="Cantibeam" Width="1400" Height="860" Icon="/Assets/cantibeam.ico">
-  <TextBlock Text="Cantibeam" />
+        x:DataType="vm:MainWindowViewModel"
+        Title="{Binding WindowTitle, FallbackValue=Cantibeam}"
+        Width="1500" Height="900" MinWidth="1000" MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        Icon="/Assets/cantibeam.ico">
+
+  <Window.KeyBindings>
+    <KeyBinding Gesture="F5" Command="{Binding GoLiveCommand}" />
+    <KeyBinding Gesture="Ctrl+Enter" Command="{Binding GoLiveCommand}" />
+    <KeyBinding Gesture="PageDown" Command="{Binding NextSlideCommand}" />
+    <KeyBinding Gesture="PageUp" Command="{Binding PreviousSlideCommand}" />
+    <KeyBinding Gesture="Ctrl+Right" Command="{Binding NextSlideCommand}" />
+    <KeyBinding Gesture="Ctrl+Left" Command="{Binding PreviousSlideCommand}" />
+    <KeyBinding Gesture="Ctrl+B" Command="{Binding ToggleBlackCommand}" />
+    <KeyBinding Gesture="Ctrl+T" Command="{Binding ToggleHideTextCommand}" />
+    <KeyBinding Gesture="Ctrl+P" Command="{Binding ToggleProjectorCommand}" />
+    <KeyBinding Gesture="Ctrl+N" Command="{Binding NewSongCommand}" />
+    <KeyBinding Gesture="Ctrl+O" Command="{Binding OpenScheduleCommand}" />
+    <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveScheduleCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+S" Command="{Binding SaveScheduleAsCommand}" />
+  </Window.KeyBindings>
+
+  <Panel>
+    <DockPanel x:Name="Root" IsVisible="False">
+      <Menu DockPanel.Dock="Top">
+        <MenuItem Header="_File">
+          <MenuItem Header="_New schedule" Command="{Binding NewScheduleCommand}" />
+          <MenuItem Header="_Open schedule..." Command="{Binding OpenScheduleCommand}" InputGesture="Ctrl+O" />
+          <MenuItem Header="_Save schedule" Command="{Binding SaveScheduleCommand}" InputGesture="Ctrl+S" />
+          <MenuItem Header="Save schedule _as..." Command="{Binding SaveScheduleAsCommand}" InputGesture="Ctrl+Shift+S" />
+          <Separator />
+          <MenuItem Header="Import from _Quelea..." Command="{Binding ImportQueleaCommand}" />
+          <MenuItem Header="Import Quelea sc_hedule..." Command="{Binding ImportQueleaScheduleCommand}" />
+          <Separator />
+          <MenuItem Header="E_xit" Click="OnExit" />
+        </MenuItem>
+        <MenuItem Header="_Library">
+          <MenuItem Header="_New song..." Command="{Binding NewSongCommand}" InputGesture="Ctrl+N" />
+          <MenuItem Header="_Edit song..." Command="{Binding EditSelectedSongCommand}" />
+          <MenuItem Header="_Delete song" Command="{Binding DeleteSelectedSongCommand}" />
+        </MenuItem>
+        <MenuItem Header="_Projection">
+          <MenuItem Header="Go _live" Command="{Binding GoLiveCommand}" InputGesture="F5" />
+          <MenuItem Header="_Next slide" Command="{Binding NextSlideCommand}" InputGesture="PageDown" />
+          <MenuItem Header="_Previous slide" Command="{Binding PreviousSlideCommand}" InputGesture="PageUp" />
+          <MenuItem Header="_Black screen" Command="{Binding ToggleBlackCommand}" InputGesture="Ctrl+B" />
+          <MenuItem Header="_Hide text" Command="{Binding ToggleHideTextCommand}" InputGesture="Ctrl+T" />
+          <MenuItem Header="_Clear live" Command="{Binding ClearLiveCommand}" />
+          <Separator />
+          <MenuItem Header="Show/hide _projector" Command="{Binding ToggleProjectorCommand}" InputGesture="Ctrl+P" />
+        </MenuItem>
+        <MenuItem Header="_Tools">
+          <MenuItem Header="_Themes..." Command="{Binding ShowThemesCommand}" />
+          <MenuItem Header="_Options..." Command="{Binding ShowOptionsCommand}" />
+        </MenuItem>
+        <MenuItem Header="_Help">
+          <MenuItem Header="_Keyboard shortcuts" Click="OnShortcuts" />
+          <MenuItem Header="_About Cantibeam" Click="OnAbout" />
+        </MenuItem>
+      </Menu>
+
+      <Border DockPanel.Dock="Bottom" Padding="10,4" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Right" Text="{Binding LiveStatus}" FontWeight="SemiBold" />
+          <TextBlock Text="{Binding StatusText}" TextTrimming="CharacterEllipsis" />
+        </DockPanel>
+      </Border>
+
+      <Grid ColumnDefinitions="330,4,280,4,*,4,*" Margin="6">
+        <!-- Library -->
+        <Border Classes="panel" Grid.Column="0">
+          <TabControl Padding="0">
+            <TabItem Header="Songs">
+              <DockPanel Margin="0,6,0,0">
+                <TextBox x:Name="SearchBox" DockPanel.Dock="Top" Text="{Binding Library.SearchText}"
+                         PlaceholderText="Search title, author or lyrics (Ctrl+F)" KeyDown="OnSearchKeyDown" />
+                <TextBlock DockPanel.Dock="Top" Text="{Binding Library.ResultSummary}" Opacity="0.6" FontSize="12" Margin="2,4" />
+                <UniformGrid DockPanel.Dock="Bottom" Columns="4" Margin="0,6,0,0">
+                  <Button Content="Add" ToolTip.Tip="Add to schedule (Enter)" Command="{Binding AddSelectedSongCommand}" HorizontalAlignment="Stretch" />
+                  <Button Content="New" Command="{Binding NewSongCommand}" HorizontalAlignment="Stretch" Margin="4,0,0,0" />
+                  <Button Content="Edit" Command="{Binding EditSelectedSongCommand}" HorizontalAlignment="Stretch" Margin="4,0,0,0" />
+                  <Button Content="Delete" Command="{Binding DeleteSelectedSongCommand}" HorizontalAlignment="Stretch" Margin="4,0,0,0" />
+                </UniformGrid>
+                <ListBox x:Name="SongList" ItemsSource="{Binding Library.Results}" SelectedItem="{Binding Library.SelectedSong}"
+                         DoubleTapped="OnSongDoubleTapped" KeyDown="OnSongListKeyDown">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="st:SongSummary">
+                      <StackPanel>
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Author}" Opacity="0.6" FontSize="12" TextTrimming="CharacterEllipsis"
+                                   IsVisible="{Binding Author, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </DockPanel>
+            </TabItem>
+            <TabItem Header="Bible">
+              <DockPanel Margin="0,6,0,0">
+                <ComboBox DockPanel.Dock="Top" HorizontalAlignment="Stretch" ItemsSource="{Binding Bible.Bibles}" SelectedItem="{Binding Bible.SelectedBible}" />
+                <TextBox DockPanel.Dock="Top" Margin="0,6,0,0" Text="{Binding Bible.ReferenceText}" PlaceholderText="Reference, e.g. John 3:16-18" KeyDown="OnReferenceKeyDown" />
+                <Grid DockPanel.Dock="Top" ColumnDefinitions="*,80" Margin="0,6,0,0">
+                  <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Bible.Books}" SelectedItem="{Binding Bible.SelectedBook}" PlaceholderText="Book" />
+                  <ComboBox Grid.Column="1" Margin="4,0,0,0" HorizontalAlignment="Stretch" ItemsSource="{Binding Bible.Chapters}" SelectedItem="{Binding Bible.SelectedChapter}" PlaceholderText="Ch." />
+                </Grid>
+                <Button DockPanel.Dock="Bottom" Margin="0,6,0,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                        Content="Add passage to schedule" Command="{Binding AddPassageCommand}" />
+                <ScrollViewer Margin="0,6,0,0">
+                  <SelectableTextBlock Text="{Binding Bible.PreviewText}" TextWrapping="Wrap" />
+                </ScrollViewer>
+              </DockPanel>
+            </TabItem>
+            <TabItem Header="Media">
+              <StackPanel Margin="0,6,0,0" Spacing="6">
+                <Button HorizontalAlignment="Stretch" Content="Add images..." Command="{Binding AddImagesCommand}" />
+                <Button HorizontalAlignment="Stretch" Content="Add video..." Command="{Binding AddVideoCommand}" />
+                <Button HorizontalAlignment="Stretch" Content="Add announcement" Command="{Binding AddNoticeCommand}" />
+                <TextBlock TextWrapping="Wrap" Opacity="0.6" FontSize="12"
+                           Text="Tip: drop image files onto the schedule to add them." />
+              </StackPanel>
+            </TabItem>
+          </TabControl>
+        </Border>
+
+        <GridSplitter Grid.Column="1" Background="Transparent" ResizeDirection="Columns" />
+
+        <!-- Schedule -->
+        <Border Classes="panel" Grid.Column="2">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Classes="h2" Text="SCHEDULE" />
+            <UniformGrid DockPanel.Dock="Bottom" Columns="4" Margin="0,6,0,0">
+              <Button Content="&#x25B2;" ToolTip.Tip="Move up (Alt+Up)" Command="{Binding MoveUpCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+              <Button Content="&#x25BC;" ToolTip.Tip="Move down (Alt+Down)" Command="{Binding MoveDownCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="4,0,0,0" />
+              <Button Content="Edit" ToolTip.Tip="Edit song" Command="{Binding EditScheduleSongCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="4,0,0,0" />
+              <Button Content="&#x2715;" ToolTip.Tip="Remove (Delete)" Command="{Binding RemoveFromScheduleCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="4,0,0,0" />
+            </UniformGrid>
+            <ListBox x:Name="ScheduleList" ItemsSource="{Binding ScheduleItems}" SelectedItem="{Binding SelectedScheduleItem}"
+                     DoubleTapped="OnScheduleDoubleTapped" KeyDown="OnScheduleKeyDown" DragDrop.AllowDrop="True">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="core:ScheduleItem">
+                  <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Width="22" Opacity="0.7" Text="{Binding Kind, Converter={x:Static views:Converters.KindGlyph}}" />
+                    <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                  </DockPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </DockPanel>
+        </Border>
+
+        <GridSplitter Grid.Column="3" Background="Transparent" ResizeDirection="Columns" />
+
+        <!-- Preview -->
+        <Border Classes="panel" Grid.Column="4">
+          <DockPanel>
+            <DockPanel DockPanel.Dock="Top">
+              <Button DockPanel.Dock="Right" Classes="accent" Content="Go live  &#x25B6;" ToolTip.Tip="F5" Command="{Binding GoLiveCommand}" />
+              <TextBlock Classes="h2" VerticalAlignment="Center" Text="PREVIEW" />
+            </DockPanel>
+            <Border DockPanel.Dock="Top" Margin="0,6" CornerRadius="4" ClipToBounds="True" Background="Black">
+              <Viewbox Stretch="Uniform">
+                <c:SlideView Width="1920" Height="1080" Slide="{Binding Preview.CurrentSlide}" SlideTheme="{Binding Preview.Theme}"
+                             MinFontSize="{Binding MinFontSize}" MaxFontSize="{Binding MaxFontSize}" />
+              </Viewbox>
+            </Border>
+            <ListBox Classes="slides" ItemsSource="{Binding Preview.Slides}" SelectedIndex="{Binding Preview.SelectedIndex}" DoubleTapped="OnPreviewDoubleTapped">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="core:Slide">
+                  <StackPanel>
+                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold" FontSize="12" Opacity="0.7" />
+                    <TextBlock Text="{Binding PreviewText}" TextWrapping="Wrap" MaxLines="4" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </DockPanel>
+        </Border>
+
+        <GridSplitter Grid.Column="5" Background="Transparent" ResizeDirection="Columns" />
+
+        <!-- Live -->
+        <Border Classes="panel" Grid.Column="6">
+          <DockPanel>
+            <DockPanel DockPanel.Dock="Top">
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4">
+                <ToggleButton Classes="danger" Content="Black" ToolTip.Tip="Black screen (Ctrl+B)" IsChecked="{Binding IsBlack}" />
+                <ToggleButton Classes="danger" Content="Hide text" ToolTip.Tip="Show background only (Ctrl+T)" IsChecked="{Binding IsTextHidden}" />
+                <Button Content="Clear" Command="{Binding ClearLiveCommand}" />
+                <ToggleButton Content="Projector" ToolTip.Tip="Show or hide the projector window (Ctrl+P)" IsChecked="{Binding IsProjectorOpen, Mode=OneWay}" Command="{Binding ToggleProjectorCommand}" />
+              </StackPanel>
+              <TextBlock Classes="h2" VerticalAlignment="Center" Text="LIVE" Foreground="#E53935" />
+            </DockPanel>
+            <Border DockPanel.Dock="Top" Margin="0,6" CornerRadius="4" ClipToBounds="True" Background="Black" BorderBrush="#C62828" BorderThickness="2">
+              <Viewbox Stretch="Uniform">
+                <c:SlideView Width="1920" Height="1080" Slide="{Binding Live.CurrentSlide}" SlideTheme="{Binding Live.Theme}"
+                             IsBlack="{Binding IsBlack}" HideText="{Binding IsTextHidden}"
+                             MinFontSize="{Binding MinFontSize}" MaxFontSize="{Binding MaxFontSize}" />
+              </Viewbox>
+            </Border>
+            <UniformGrid DockPanel.Dock="Bottom" Columns="2" Margin="0,6,0,0">
+              <Button Content="&#x25C0;  Previous" ToolTip.Tip="Page Up" Command="{Binding PreviousSlideCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+              <Button Content="Next  &#x25B6;" ToolTip.Tip="Page Down" Command="{Binding NextSlideCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="4,0,0,0" />
+            </UniformGrid>
+            <ListBox x:Name="LiveList" Classes="slides" ItemsSource="{Binding Live.Slides}" SelectedIndex="{Binding Live.SelectedIndex}">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="core:Slide">
+                  <StackPanel>
+                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold" FontSize="12" Opacity="0.7" />
+                    <TextBlock Text="{Binding PreviewText}" TextWrapping="Wrap" MaxLines="4" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </DockPanel>
+        </Border>
+      </Grid>
+    </DockPanel>
+
+    <StackPanel x:Name="Loading" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
+      <Image Source="/Assets/cantibeam.png" Width="96" Height="96" />
+      <TextBlock x:Name="LoadingText" Text="Starting Cantibeam..." HorizontalAlignment="Center" />
+      <ProgressBar IsIndeterminate="True" Width="200" />
+    </StackPanel>
+  </Panel>
 </Window>
