@@ -184,6 +184,10 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     public partial string RemoteStatus { get; private set; } = string.Empty;
 
+    /// <summary>The NDI source name while the projector picture is sent over NDI.</summary>
+    [ObservableProperty]
+    public partial string NdiStatus { get; set; } = string.Empty;
+
     /// <summary>Starts, restarts or stops the web server to match the settings.</summary>
     public async Task ApplyRemoteSettingsAsync()
     {

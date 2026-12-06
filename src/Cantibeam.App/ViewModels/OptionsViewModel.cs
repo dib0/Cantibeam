@@ -51,6 +51,8 @@ public sealed partial class OptionsViewModel : ViewModelBase
         AdvanceToNextItem = settings.AdvanceToNextItem;
         StageShowChords = settings.StageShowChords;
         LogoPath = settings.LogoPath;
+        NdiEnabled = settings.NdiEnabled;
+        NdiName = settings.NdiName;
         LogoSizePercent = settings.LogoSizePercent;
         RemoteEnabled = settings.RemoteEnabled;
         RemotePort = settings.RemotePort;
@@ -96,6 +98,8 @@ public sealed partial class OptionsViewModel : ViewModelBase
     [ObservableProperty] public partial bool AdvanceToNextItem { get; set; }
     [ObservableProperty] public partial bool StageShowChords { get; set; }
     [ObservableProperty] public partial string? LogoPath { get; set; }
+    [ObservableProperty] public partial bool NdiEnabled { get; set; }
+    [ObservableProperty] public partial string NdiName { get; set; } = "Cantibeam";
     [ObservableProperty] public partial decimal? LogoSizePercent { get; set; }
 
     /// <summary>Asks for a picture file; set by the dialog service.</summary>
@@ -148,6 +152,8 @@ public sealed partial class OptionsViewModel : ViewModelBase
         _settings.StageShowChords = StageShowChords;
         _settings.LogoPath = string.IsNullOrWhiteSpace(LogoPath) ? null : LogoPath;
         _settings.LogoSizePercent = (int)Math.Clamp(LogoSizePercent ?? 50, 5, 100);
+        _settings.NdiEnabled = NdiEnabled;
+        _settings.NdiName = string.IsNullOrWhiteSpace(NdiName) ? "Cantibeam" : NdiName.Trim();
         _settings.RemoteEnabled = RemoteEnabled;
         _settings.RemotePort = (int)Math.Clamp(RemotePort ?? 1111, 1024, 65535);
         if (!string.IsNullOrEmpty(NewRemotePassword))

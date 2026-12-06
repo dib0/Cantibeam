@@ -74,6 +74,11 @@ public sealed class AppSettings
     /// <summary>Size of the logo as a percentage of the screen height (and at most of its width).</summary>
     public int LogoSizePercent { get; set; } = 50;
 
+    /// <summary>Send the projector picture over the network as an NDI source.</summary>
+    public bool NdiEnabled { get; set; }
+
+    public string NdiName { get; set; } = "Cantibeam";
+
     public bool RemoteEnabled { get; set; }
 
     public int RemotePort { get; set; } = 1111;

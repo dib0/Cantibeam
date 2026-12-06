@@ -415,5 +415,15 @@
   "Bottom right": "Abajo a la derecha",
   "Left": "Izquierda",
   "Centre": "Centrado",
-  "Right": "Derecha"
+  "Right": "Derecha",
+  "The projector picture is sent over the network as this NDI source": "La imagen del proyector se envía por la red como esta fuente NDI",
+  "NDI OUTPUT": "SALIDA NDI",
+  "Send the projector picture over the network as an NDI source": "Enviar la imagen del proyector por la red como fuente NDI",
+  "Source name": "Nombre de la fuente",
+  "For OBS, vMix, streaming computers and NDI monitors on the same network. Needs NDI Tools or the free NDI Runtime from ndi.video.": "Para OBS, vMix, ordenadores de streaming y monitores NDI de la misma red. Necesita NDI Tools o el NDI Runtime gratuito de ndi.video.",
+  "The NDI runtime was not found. Install NDI Tools or the NDI Runtime from ndi.video, then restart Cantibeam.": "No se encontró el NDI Runtime. Instale NDI Tools o el NDI Runtime desde ndi.video y reinicie Cantibeam.",
+  "The installed NDI runtime is too old. Install the current NDI Runtime from ndi.video.": "El NDI Runtime instalado es demasiado antiguo. Instale el NDI Runtime actual desde ndi.video.",
+  "NDI could not start: this processor is not supported.": "NDI no pudo iniciarse: este procesador no es compatible.",
+  "NDI could not create the source.": "NDI no pudo crear la fuente.",
+  "NDI: {0}": "NDI: {0}"
 }

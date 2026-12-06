@@ -61,13 +61,14 @@ public partial class MainWindow : Window
 
         ApplyUiTheme(_services.Settings.UiTheme);
         var vm = new MainWindowViewModel(_services, new DialogService(this, _services));
-        _projector = new ProjectorHost(this, vm, _services.Settings);
+        _projector = new ProjectorHost(this, vm, _services.Settings, NdiHost);
         vm.AttachProjector(_projector);
         DataContext = vm;
         Loading.IsVisible = false;
         Root.IsVisible = true;
         SearchBox.Focus();
         await vm.InitialiseAsync();
+        _projector.ApplyNdiSettings();
 
         // Opened through a file association: "Cantibeam.exe schedule.cbschedule".
         var file = _args.FirstOrDefault(a => a.EndsWith(ScheduleFile.Extension, StringComparison.OrdinalIgnoreCase) || a.EndsWith(".qsch", StringComparison.OrdinalIgnoreCase));

@@ -35,6 +35,8 @@
   </Window.KeyBindings>
 
   <Panel>
+    <!-- The NDI picture is drawn here: attached to the window, but zero-sized and clipped, so never seen. -->
+    <Canvas x:Name="NdiHost" Width="0" Height="0" ClipToBounds="True" IsHitTestVisible="False" HorizontalAlignment="Left" VerticalAlignment="Top" />
     <DockPanel x:Name="Root" IsVisible="False">
       <Menu DockPanel.Dock="Top">
         <MenuItem Header="_File">
@@ -124,6 +126,8 @@
       <Border DockPanel.Dock="Bottom" Classes="statusbar">
         <DockPanel>
           <TextBlock DockPanel.Dock="Right" Text="{Binding LiveStatus}" FontWeight="SemiBold" Foreground="{DynamicResource LiveBrush}" />
+          <TextBlock DockPanel.Dock="Right" Text="{Binding NdiStatus}" Classes="subtle" FontSize="13" Margin="0,0,16,0" VerticalAlignment="Center"
+                     ToolTip.Tip="The projector picture is sent over the network as this NDI source" />
           <TextBlock DockPanel.Dock="Right" Text="{Binding RemoteStatus}" Classes="subtle" FontSize="13" Margin="0,0,16,0" VerticalAlignment="Center"
                      ToolTip.Tip="Open on a phone or tablet on the same network: the address shows the lyrics, add /remote for the remote control" />
           <TextBlock Text="{Binding StatusText}" Classes="subtle" FontSize="13" TextTrimming="CharacterEllipsis" />

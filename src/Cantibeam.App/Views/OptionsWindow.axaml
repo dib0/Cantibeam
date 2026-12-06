@@ -81,6 +81,16 @@
       <CheckBox Content="Clear the live screen when its item is removed from the schedule" IsChecked="{Binding ClearLiveOnRemove}" />
     </StackPanel>
 
+    <TextBlock Classes="h2" Text="NDI OUTPUT" />
+    <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="188" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+      <CheckBox Grid.ColumnSpan="2" Content="Send the projector picture over the network as an NDI source" IsChecked="{Binding NdiEnabled}" />
+      <TextBlock Grid.Row="1" Text="Source name" VerticalAlignment="Center" />
+      <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding NdiName}" IsEnabled="{Binding NdiEnabled}" MaxLength="60" />
+      <TextBlock Grid.Row="2" Grid.Column="1" Classes="subtle" TextWrapping="Wrap"
+                 Text="For OBS, vMix, streaming computers and NDI monitors on the same network. Needs NDI Tools or the free NDI Runtime from ndi.video." />
+    </Grid>
+
     <TextBlock Classes="h2" Text="PHONES AND TABLETS" />
     <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
       <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="188" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>

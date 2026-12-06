@@ -11,10 +11,44 @@ namespace Cantibeam.App.Services;
 /// Places the projector and stage windows full-screen on their configured screens. With a single
 /// screen the projector opens as a normal window, so Cantibeam can be tried on a laptop.
 /// </summary>
-public sealed class ProjectorHost(Window owner, MainWindowViewModel viewModel, AppSettings settings) : IProjectorHost
+public sealed class ProjectorHost(Window owner, MainWindowViewModel viewModel, AppSettings settings, Panel ndiHost) : IProjectorHost
 {
     private ProjectorWindow? _projector;
     private ProjectorWindow? _stage;
+    private NdiOutput? _ndi;
+    private string? _ndiName;
+
+    /// <summary>Starts, renames or stops the NDI source to match the settings.</summary>
+    public void ApplyNdiSettings()
+    {
+        if (!settings.NdiEnabled)
+        {
+            StopNdi();
+            viewModel.NdiStatus = string.Empty;
+            return;
+        }
+
+        if (_ndi is not null && _ndiName == settings.NdiName)
+        {
+            return;
+        }
+
+        StopNdi();
+        var (output, problem) = NdiOutput.Start(ndiHost, viewModel, settings.NdiName);
+        _ndi = output;
+        _ndiName = settings.NdiName;
+        viewModel.NdiStatus = output is null ? string.Empty : Loc.F("NDI: {0}", settings.NdiName);
+        if (problem is not null)
+        {
+            viewModel.StatusText = problem;
+        }
+    }
+
+    private void StopNdi()
+    {
+        _ndi?.Dispose();
+        _ndi = null;
+    }
 
     public bool IsProjectorOpen => _projector is { IsVisible: true };
 
@@ -42,15 +76,23 @@ public sealed class ProjectorHost(Window owner, MainWindowViewModel viewModel, A
 
     public void ApplyScreenSettings()
     {
+        ApplyNdiSettings();
         var wasOpen = IsProjectorOpen;
-        CloseAll();
+        CloseWindows();
         if (wasOpen)
         {
             ShowProjector();
         }
     }
 
+    /// <summary>Closes the projector and stage windows and stops NDI, when Cantibeam closes.</summary>
     public void CloseAll()
+    {
+        StopNdi();
+        CloseWindows();
+    }
+
+    private void CloseWindows()
     {
         _projector?.Close();
         _stage?.Close();
