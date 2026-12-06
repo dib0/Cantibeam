@@ -117,7 +117,7 @@
         <!-- Library -->
         <Border Classes="panel" Grid.Column="0">
           <TabControl Padding="0">
-            <TabItem>
+            <TabItem AutomationProperties.Name="Songs">
               <TabItem.Header><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Music}" Width="14" Height="14" /><TextBlock Text="Songs" /></StackPanel></TabItem.Header>
               <DockPanel Margin="0,6,0,0">
                 <TextBox x:Name="SearchBox" DockPanel.Dock="Top" Text="{Binding Library.SearchText}" InnerLeftContent="{StaticResource SearchIcon}"
@@ -152,7 +152,7 @@
                 </Panel>
               </DockPanel>
             </TabItem>
-            <TabItem>
+            <TabItem AutomationProperties.Name="Bible">
               <TabItem.Header><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Book}" Width="14" Height="14" /><TextBlock Text="Bible" /></StackPanel></TabItem.Header>
               <DockPanel Margin="0,6,0,0">
                 <ComboBox DockPanel.Dock="Top" HorizontalAlignment="Stretch" ItemsSource="{Binding Bible.Bibles}" SelectedItem="{Binding Bible.SelectedBible}" />
@@ -167,7 +167,7 @@
                 </ScrollViewer>
               </DockPanel>
             </TabItem>
-            <TabItem>
+            <TabItem AutomationProperties.Name="Media">
               <TabItem.Header><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Image}" Width="14" Height="14" /><TextBlock Text="Media" /></StackPanel></TabItem.Header>
               <StackPanel Margin="0,6,0,0" Spacing="6">
                 <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding AddImagesCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Image}" /><TextBlock Text="Add images..." /></StackPanel></Button>
@@ -234,7 +234,7 @@
                              MinFontSize="{Binding MinFontSize}" MaxFontSize="{Binding MaxFontSize}" />
               </Viewbox>
             </Border>
-            <ListBox Classes="slides" AutomationProperties.Name="Preview slides" ItemsSource="{Binding Preview.Slides}" SelectedIndex="{Binding Preview.SelectedIndex}" DoubleTapped="OnPreviewDoubleTapped">
+            <ListBox x:Name="PreviewList" Classes="slides" AutomationProperties.Name="Preview slides" ItemsSource="{Binding Preview.Slides}" SelectedIndex="{Binding Preview.SelectedIndex}" DoubleTapped="OnPreviewDoubleTapped">
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="core:Slide">
                   <StackPanel>

@@ -30,6 +30,19 @@ public partial class MainWindow : Window
         Opened += async (_, _) => await StartAsync();
         AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
         ScheduleList.AddHandler(DragDrop.DropEvent, OnScheduleDrop);
+
+        // Keep the selected entry visible when it changes from code: the live slide moving on during a
+        // song, or the song list following a search (Quelea #487).
+        foreach (var list in new[] { LiveList, PreviewList, SongList, ScheduleList })
+        {
+            list.SelectionChanged += (_, _) =>
+            {
+                if (list.SelectedIndex >= 0)
+                {
+                    list.ScrollIntoView(list.SelectedIndex);
+                }
+            };
+        }
     }
 
     private MainWindowViewModel? ViewModel => DataContext as MainWindowViewModel;
