@@ -62,6 +62,7 @@ public static class QueleaScheduleReader
                     "passage" => ReadPassage(element),
                     "fileimage" => new ImageItem(Resolve(element.Value.Trim(), resources)),
                     "filevideo" => new VideoItem(Resolve(element.Value.Trim(), resources)),
+                    "fileimagegroup" => ReadImageGroup(element, resources),
                     _ => null,
                 };
                 if (item is null)
@@ -109,6 +110,16 @@ public static class QueleaScheduleReader
             .Where(v => v.Text.Length > 0)
             .ToArray();
         return verses.Length == 0 ? null : new BiblePassageItem(summary.Trim(), bible.Trim(), verses);
+    }
+
+    /// <summary>Quelea image group: a title and the files separated by semicolons.</summary>
+    private static ImageGroupItem? ReadImageGroup(XElement element, Dictionary<string, string> resources)
+    {
+        var files = (element.Element("files")?.Value ?? string.Empty)
+            .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(f => Resolve(f, resources))
+            .ToList();
+        return files.Count == 0 ? null : new ImageGroupItem(element.Element("title")?.Value.Trim() is { Length: > 0 } title ? title : ImageGroupItem.TitleFor(files), files);
     }
 
     private static string Resolve(string path, Dictionary<string, string> resources)

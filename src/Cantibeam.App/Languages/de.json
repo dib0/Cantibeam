@@ -389,5 +389,13 @@
   "Logo size (% of screen)": "Logogröße (% des Bildschirms)",
   "Choose the logo": "Logo wählen",
   "Logo shown": "Logo wird gezeigt",
-  "Show the logo": "Logo zeigen"
+  "Show the logo": "Logo zeigen",
+  "Several pictures as one item, one slide per picture": "Mehrere Bilder als ein Element, eine Folie pro Bild",
+  "Add image group...": "Bildergruppe hinzufügen...",
+  "Song": "Lied",
+  "Picture": "Bild",
+  "Pictures": "Bilder",
+  "Video": "Video",
+  "Presentation": "Präsentation",
+  "Add an image group": "Bildergruppe hinzufügen"
 }

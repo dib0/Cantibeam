@@ -227,9 +227,22 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
                 chords = s.ChordLines,
                 translation = s.TranslationLines,
             }),
-            schedule = ScheduleItems.Select(i => new { title = i.Title, kind = i.Kind.ToString() }),
+            schedule = ScheduleItems.Select(i => new { title = i.Title, kind = KindName(i.Kind) }),
         });
     }
+
+    private static string KindName(ScheduleItemKind kind) => kind switch
+    {
+        ScheduleItemKind.Song => Loc.T("Song"),
+        ScheduleItemKind.BiblePassage => Loc.T("Bible"),
+        ScheduleItemKind.Image => Loc.T("Picture"),
+        ScheduleItemKind.ImageGroup => Loc.T("Pictures"),
+        ScheduleItemKind.Video => Loc.T("Video"),
+        ScheduleItemKind.Audio => Loc.T("Audio"),
+        ScheduleItemKind.Presentation => Loc.T("Presentation"),
+        ScheduleItemKind.Countdown => Loc.T("Countdown"),
+        _ => Loc.T("Announcement"),
+    };
 
     private void ExecuteRemote(RemoteCommand command)
     {
@@ -531,6 +544,17 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         foreach (var file in await _dialogs.OpenFilesAsync(Loc.T("Add images"), ImageFilter))
         {
             AddItem(new ImageItem(file));
+        }
+    }
+
+    /// <summary>Pictures picked together become one item with a slide per picture.</summary>
+    [RelayCommand]
+    private async Task AddImageGroupAsync()
+    {
+        var files = (await _dialogs.OpenFilesAsync(Loc.T("Add an image group"), ImageFilter)).Order(StringComparer.OrdinalIgnoreCase).ToList();
+        if (files.Count > 0)
+        {
+            AddItem(new ImageGroupItem(ImageGroupItem.TitleFor(files), files));
         }
     }
 

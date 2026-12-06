@@ -12,6 +12,7 @@ public enum ScheduleItemKind
     Countdown,
     Audio,
     Presentation,
+    ImageGroup,
 }
 
 /// <summary>Options that affect how items are split into slides.</summary>

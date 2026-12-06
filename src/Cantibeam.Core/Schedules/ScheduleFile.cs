@@ -28,7 +28,7 @@ public static class ScheduleFile
         {
             if (embedMedia)
             {
-                foreach (var media in schedule.Items.Select(MediaPath).OfType<string>().Distinct(StringComparer.Ordinal))
+                foreach (var media in schedule.Items.SelectMany(MediaPaths).Distinct(StringComparer.Ordinal))
                 {
                     if (!File.Exists(media))
                     {
@@ -137,13 +137,14 @@ public static class ScheduleFile
         return extension.Skip(1).All(char.IsAsciiLetterOrDigit) ? extension.ToLowerInvariant() : ".bin";
     }
 
-    private static string? MediaPath(ScheduleItem item) => item switch
+    private static IEnumerable<string> MediaPaths(ScheduleItem item) => item switch
     {
-        ImageItem image => image.Path,
-        VideoItem video => video.Path,
-        AudioItem audio => audio.Path,
-        PresentationItem presentation => presentation.Path,
-        _ => null,
+        ImageItem image => [image.Path],
+        ImageGroupItem group => group.Paths,
+        VideoItem video => [video.Path],
+        AudioItem audio => [audio.Path],
+        PresentationItem presentation => [presentation.Path],
+        _ => [],
     };
 
     private static ScheduleItemDto ToDto(ScheduleItem item, Dictionary<string, string> mediaMap)
@@ -154,6 +155,7 @@ public static class ScheduleFile
             SongItem song => new SongItemDto(song.ThemeName, SongDto.From(song.Song), song.Translation),
             BiblePassageItem passage => new PassageItemDto(passage.ThemeName, passage.Reference, passage.BibleName, [.. passage.Verses]),
             ImageItem image => new ImageItemDto(image.ThemeName, Media(image.Path)),
+            ImageGroupItem group => new ImageGroupItemDto(group.ThemeName, group.Title, [.. group.Paths.Select(Media)]),
             VideoItem video => new VideoItemDto(video.ThemeName, Media(video.Path)),
             AudioItem audio => new AudioItemDto(audio.ThemeName, Media(audio.Path)),
             PresentationItem presentation => new PresentationItemDto(presentation.ThemeName, Media(presentation.Path)),
@@ -172,6 +174,7 @@ public static class ScheduleFile
             SongItemDto s when s.Song is not null => new SongItem(s.Song.ToSong()) { Translation = s.Translation },
             PassageItemDto p => new BiblePassageItem(p.Reference, p.Bible, p.Verses ?? []),
             ImageItemDto i => new ImageItem(Media(i.Path)),
+            ImageGroupItemDto g when g.Paths is { Count: > 0 } => new ImageGroupItem(g.Title ?? string.Empty, [.. g.Paths.Select(Media)]),
             VideoItemDto v => new VideoItem(Media(v.Path)),
             AudioItemDto a => new AudioItem(Media(a.Path)),
             PresentationItemDto p => new PresentationItem(Media(p.Path)),
@@ -200,6 +203,7 @@ internal sealed record ScheduleDto(int Version, List<ScheduleItemDto> Items);
 [JsonDerivedType(typeof(SongItemDto), "song")]
 [JsonDerivedType(typeof(PassageItemDto), "passage")]
 [JsonDerivedType(typeof(ImageItemDto), "image")]
+[JsonDerivedType(typeof(ImageGroupItemDto), "imagegroup")]
 [JsonDerivedType(typeof(VideoItemDto), "video")]
 [JsonDerivedType(typeof(AudioItemDto), "audio")]
 [JsonDerivedType(typeof(PresentationItemDto), "presentation")]
@@ -212,6 +216,8 @@ internal sealed record SongItemDto(string? Theme, SongDto? Song, string? Transla
 internal sealed record PassageItemDto(string? Theme, string Reference, string Bible, List<PassageVerse>? Verses) : ScheduleItemDto(Theme);
 
 internal sealed record ImageItemDto(string? Theme, string Path) : ScheduleItemDto(Theme);
+
+internal sealed record ImageGroupItemDto(string? Theme, string? Title, List<string>? Paths) : ScheduleItemDto(Theme);
 
 internal sealed record VideoItemDto(string? Theme, string Path) : ScheduleItemDto(Theme);
 

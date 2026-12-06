@@ -389,5 +389,13 @@
   "Logo size (% of screen)": "Grootte van het logo (% van het scherm)",
   "Choose the logo": "Kies het logo",
   "Logo shown": "Logo zichtbaar",
-  "Show the logo": "Logo tonen"
+  "Show the logo": "Logo tonen",
+  "Several pictures as one item, one slide per picture": "Meerdere afbeeldingen als één onderdeel, een dia per afbeelding",
+  "Add image group...": "Afbeeldingengroep toevoegen...",
+  "Song": "Lied",
+  "Picture": "Afbeelding",
+  "Pictures": "Afbeeldingen",
+  "Video": "Video",
+  "Presentation": "Presentatie",
+  "Add an image group": "Afbeeldingengroep toevoegen"
 }

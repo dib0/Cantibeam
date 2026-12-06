@@ -148,6 +148,7 @@ public sealed class QueleaImportTests : IDisposable
                       </song>
                       <passage summary="John 3:16" bible="KJV"><vers cnumber="3" vnumber="16">For God so loved</vers></passage>
                       <fileimage>C:\Users\x\.quelea\img\pic.png</fileimage>
+                      <fileimagegroup><title>Holiday</title><files>C:\Users\x\.quelea\img\pic.png;C:\Users\x\.quelea\img\other.png;</files></fileimagegroup>
                       <timer>ignored</timer>
                     </schedule>
                     """);
@@ -170,7 +171,7 @@ public sealed class QueleaImportTests : IDisposable
         Assert.All(Directory.EnumerateFiles(_dir, "*", SearchOption.AllDirectories).Where(f => f != qsch),
             f => Assert.StartsWith(media, f, StringComparison.Ordinal));
 
-        Assert.Equal(3, schedule.Items.Count);
+        Assert.Equal(4, schedule.Items.Count);
         var song = Assert.IsType<SongItem>(schedule.Items[0]);
         Assert.Equal("Verse 1\nLine 1\nLine 2\n\nChorus\nRefrain", song.Song.Lyrics);
         Assert.Equal("NL", song.Translation);
@@ -178,6 +179,10 @@ public sealed class QueleaImportTests : IDisposable
         Assert.Equal("Couplet 1\nRegel", song.Song.Translations["NL"]);
         var image = Assert.IsType<ImageItem>(schedule.Items[2]);
         Assert.Equal([1, 2, 3], await File.ReadAllBytesAsync(image.Path, ct));
+        var group = Assert.IsType<ImageGroupItem>(schedule.Items[3]);
+        Assert.Equal("Holiday", group.Title);
+        Assert.Equal(2, group.Paths.Count);
+        Assert.Equal(image.Path, group.Paths[0]);
         Assert.Contains(warnings, w => w.Contains("timer", StringComparison.Ordinal));
     }
 

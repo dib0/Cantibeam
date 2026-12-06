@@ -11,7 +11,7 @@ public static class Converters
     {
         ScheduleItemKind.Song => "♫",
         ScheduleItemKind.BiblePassage => "✝",
-        ScheduleItemKind.Image => "▣",
+        ScheduleItemKind.Image or ScheduleItemKind.ImageGroup => "▣",
         ScheduleItemKind.Video => "▶",
         _ => "≡",
     });
@@ -23,7 +23,7 @@ public static class Converters
         {
             ScheduleItemKind.Song => "Icon.Music",
             ScheduleItemKind.BiblePassage => "Icon.Book",
-            ScheduleItemKind.Image => "Icon.Image",
+            ScheduleItemKind.Image or ScheduleItemKind.ImageGroup => "Icon.Image",
             ScheduleItemKind.Video => "Icon.Video",
             ScheduleItemKind.Countdown => "Icon.Timer",
             ScheduleItemKind.Audio => "Icon.Audio",

@@ -12,6 +12,25 @@ public sealed class ImageItem(string path) : ScheduleItem
         [new Slide { Label = Title, ImagePath = Path }];
 }
 
+/// <summary>Several pictures in one schedule item, one slide each (Quelea's image group).</summary>
+public sealed class ImageGroupItem(string title, IReadOnlyList<string> paths) : ScheduleItem
+{
+    public IReadOnlyList<string> Paths { get; } = paths;
+
+    public override ScheduleItemKind Kind => ScheduleItemKind.ImageGroup;
+
+    public override string Title { get; } = title;
+
+    /// <summary>A title for pictures picked together: the name of their folder.</summary>
+    public static string TitleFor(IReadOnlyList<string> paths) =>
+        paths.Count > 0 && System.IO.Path.GetFileName(System.IO.Path.GetDirectoryName(paths[0])) is { Length: > 0 } folder
+            ? folder
+            : CoreText.T("Pictures");
+
+    public override IReadOnlyList<Slide> BuildSlides(SlideOptions options) =>
+        [.. Paths.Select(p => new Slide { Label = System.IO.Path.GetFileName(p), ImagePath = p })];
+}
+
 public sealed class VideoItem(string path) : ScheduleItem
 {
     public string Path { get; } = path;
