@@ -19,12 +19,15 @@ public sealed partial class OptionsViewModel : ViewModelBase
         ProjectorScreens = [new ScreenChoice(-1, "Automatic (first non-primary screen)"), new ScreenChoice(-2, "None"), .. screens.Select((s, i) => new ScreenChoice(i, s))];
         StageScreens = [new ScreenChoice(-2, "None"), .. screens.Select((s, i) => new ScreenChoice(i, s))];
         ThemeNames = [.. themeNames];
+        BibleThemeNames = [SameAsSongs, .. ThemeNames];
         BibleNames = [.. bibleNames];
 
         ProjectorScreen = ProjectorScreens.FirstOrDefault(s => s.Index == settings.ProjectorScreen) ?? ProjectorScreens[0];
         StageScreen = StageScreens.FirstOrDefault(s => s.Index == settings.StageScreen) ?? StageScreens[0];
         UiTheme = settings.UiTheme;
         DefaultThemeName = settings.DefaultThemeName;
+        DefaultBibleThemeName = string.IsNullOrWhiteSpace(settings.DefaultBibleThemeName) ? SameAsSongs : settings.DefaultBibleThemeName;
+        ItemThemesOverrideDefault = settings.ItemThemesOverrideDefault;
         DefaultBible = settings.DefaultBible;
         MaxLinesPerSlide = settings.MaxLinesPerSlide;
         MaxVersesPerSlide = settings.MaxVersesPerSlide;
@@ -40,7 +43,10 @@ public sealed partial class OptionsViewModel : ViewModelBase
 
     public IReadOnlyList<ScreenChoice> ProjectorScreens { get; }
     public IReadOnlyList<ScreenChoice> StageScreens { get; }
+    public const string SameAsSongs = "(same as songs)";
+
     public IReadOnlyList<string> ThemeNames { get; }
+    public IReadOnlyList<string> BibleThemeNames { get; }
     public IReadOnlyList<string> BibleNames { get; }
     public IReadOnlyList<UiTheme> UiThemes { get; } = Enum.GetValues<UiTheme>();
 
@@ -48,6 +54,8 @@ public sealed partial class OptionsViewModel : ViewModelBase
     [ObservableProperty] public partial ScreenChoice StageScreen { get; set; }
     [ObservableProperty] public partial UiTheme UiTheme { get; set; }
     [ObservableProperty] public partial string DefaultThemeName { get; set; }
+    [ObservableProperty] public partial string DefaultBibleThemeName { get; set; }
+    [ObservableProperty] public partial bool ItemThemesOverrideDefault { get; set; }
     [ObservableProperty] public partial string? DefaultBible { get; set; }
     [ObservableProperty] public partial decimal? MaxLinesPerSlide { get; set; }
     [ObservableProperty] public partial decimal? MaxVersesPerSlide { get; set; }
@@ -66,6 +74,8 @@ public sealed partial class OptionsViewModel : ViewModelBase
         _settings.StageScreen = StageScreen.Index;
         _settings.UiTheme = UiTheme;
         _settings.DefaultThemeName = DefaultThemeName;
+        _settings.DefaultBibleThemeName = DefaultBibleThemeName == SameAsSongs ? null : DefaultBibleThemeName;
+        _settings.ItemThemesOverrideDefault = ItemThemesOverrideDefault;
         _settings.DefaultBible = DefaultBible;
         _settings.MaxLinesPerSlide = (int)Math.Clamp(MaxLinesPerSlide ?? 8, 0, 40);
         _settings.MaxVersesPerSlide = (int)Math.Clamp(MaxVersesPerSlide ?? 2, 1, 20);

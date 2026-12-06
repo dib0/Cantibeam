@@ -36,4 +36,39 @@ public class ThemeTests
     [InlineData("0x11223344", 0x11, 0x22, 0x33, 0x44)]
     public void Parses_colour_formats(string text, int r, int g, int b, int a) =>
         Assert.Equal(new ThemeColor((byte)r, (byte)g, (byte)b, (byte)a), ThemeColor.Parse(text, default));
+
+    private static readonly Theme[] ResolverThemes =
+    [
+        new() { Name = "Song Default" }, new() { Name = "Bible Default" }, new() { Name = "Per Song" },
+    ];
+
+    [Theory]
+    [InlineData(true, false, "Per Song", "Per Song")]
+    [InlineData(false, false, "Per Song", "Song Default")]
+    [InlineData(true, false, null, "Song Default")]
+    [InlineData(true, true, null, "Bible Default")]
+    [InlineData(false, true, "Per Song", "Bible Default")]
+    [InlineData(true, false, "Missing", "Song Default")]
+    public void Resolver_applies_defaults_and_override_rule(bool itemsOverride, bool isBible, string? itemTheme, string expected)
+    {
+        var settings = new Cantibeam.Core.Settings.AppSettings
+        {
+            DefaultThemeName = "Song Default",
+            DefaultBibleThemeName = "Bible Default",
+            ItemThemesOverrideDefault = itemsOverride,
+        };
+        Assert.Equal(expected, ThemeResolver.Resolve(ResolverThemes, settings, isBible, itemTheme).Name);
+    }
+
+    [Fact]
+    public void Resolver_falls_back_to_song_default_and_then_to_item_theme()
+    {
+        var settings = new Cantibeam.Core.Settings.AppSettings { DefaultThemeName = "Song Default", DefaultBibleThemeName = null };
+        Assert.Equal("Song Default", ThemeResolver.Resolve(ResolverThemes, settings, isBiblePassage: true).Name);
+
+        // A default that no longer exists must not hide a theme chosen for the song.
+        settings.DefaultThemeName = "Deleted";
+        settings.ItemThemesOverrideDefault = false;
+        Assert.Equal("Per Song", ThemeResolver.Resolve(ResolverThemes, settings, false, "Per Song").Name);
+    }
 }

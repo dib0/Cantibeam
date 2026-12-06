@@ -137,7 +137,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     }
 
     private Core.Themes.Theme ThemeFor(ScheduleItem? item) =>
-        _services.ResolveTheme(item?.ThemeName, (item as SongItem)?.Song.ThemeName);
+        _services.ResolveTheme(item is BiblePassageItem, item?.ThemeName, (item as SongItem)?.Song.ThemeName);
 
     // ---- Library ----
 

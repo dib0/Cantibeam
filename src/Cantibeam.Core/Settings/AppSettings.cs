@@ -23,7 +23,17 @@ public sealed class AppSettings
     /// <summary>Index of the screen used for the stage (confidence) view; -2 disables it.</summary>
     public int StageScreen { get; set; } = -2;
 
+    /// <summary>Default theme for songs and for anything without a more specific default.</summary>
     public string DefaultThemeName { get; set; } = "White on Black";
+
+    /// <summary>Default theme for Bible passages; null or empty uses <see cref="DefaultThemeName"/>.</summary>
+    public string? DefaultBibleThemeName { get; set; }
+
+    /// <summary>
+    /// When true, a theme chosen for a song or schedule item wins over the default theme. When false the
+    /// default always applies, as in Quelea when "item themes can override the global theme" is off.
+    /// </summary>
+    public bool ItemThemesOverrideDefault { get; set; } = true;
 
     public string? DefaultBible { get; set; }
 

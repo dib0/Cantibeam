@@ -64,18 +64,8 @@ public sealed class AppServices : IDisposable
         });
     }
 
-    public Theme ResolveTheme(params string?[] names)
-    {
-        foreach (var name in names.Append(Settings.DefaultThemeName))
-        {
-            if (!string.IsNullOrWhiteSpace(name) && Themes.FirstOrDefault(t => string.Equals(t.Name, name, StringComparison.OrdinalIgnoreCase)) is { } theme)
-            {
-                return theme;
-            }
-        }
-
-        return Themes.FirstOrDefault() ?? Theme.Default;
-    }
+    public Theme ResolveTheme(bool isBiblePassage, params string?[] itemThemeNames) =>
+        ThemeResolver.Resolve([.. Themes], Settings, isBiblePassage, itemThemeNames);
 
     public Task SaveSettingsAsync() => SettingsStore.SaveAsync(Settings);
 
