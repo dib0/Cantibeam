@@ -16,6 +16,14 @@ public static partial class LineTypeChecker
         "intro", "outro", "interlude", "ending",
     ];
 
+    // Beyond Quelea: section words in other languages, so translations split too.
+    // Matched as whole words only, so lyric lines like "Coronation day" stay lyrics.
+    private static readonly string[] LocalisedTitleWords =
+    [
+        "couplet", "refrein", "brug", "strophe", "refrain", "vers", "estrofa", "coro", "puente",
+        "strofa", "ritornello", "ponte",
+    ];
+
     [GeneratedRegex(@"^(\s*(((([a-hA-H](#|b|♯|♭?)[0-9]*)|\/)*((sus|dim|º|ø|\+|maj|dom|min|m|M|aug|add)?[0-9]*){3}(#|b|♯|♭)?[0-9]*)\s*)+)$")]
     private static partial Regex ChordPattern();
 
@@ -56,6 +64,15 @@ public static partial class LineTypeChecker
         foreach (var prefix in TitlePrefixes)
         {
             if (processed.StartsWith(prefix, StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+
+        foreach (var word in LocalisedTitleWords)
+        {
+            if (processed.StartsWith(word, StringComparison.Ordinal)
+                && (processed.Length == word.Length || processed[word.Length] == ' ' || char.IsDigit(processed[word.Length])))
             {
                 return true;
             }
