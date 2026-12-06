@@ -65,6 +65,17 @@
       <CheckBox Content="Clear the live screen when its item is removed from the schedule" IsChecked="{Binding ClearLiveOnRemove}" />
     </StackPanel>
 
+    <TextBlock Classes="h2" Text="PHONES AND TABLETS" />
+    <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8">
+      <CheckBox Grid.ColumnSpan="2" Content="Show the lyrics and a remote control on phones and tablets on this network" IsChecked="{Binding RemoteEnabled}" />
+      <TextBlock Grid.Row="1" Text="Port" VerticalAlignment="Center" />
+      <NumericUpDown Grid.Row="1" Grid.Column="1" Minimum="1024" Maximum="65535" Value="{Binding RemotePort}" FormatString="0" IsEnabled="{Binding RemoteEnabled}" />
+      <TextBlock Grid.Row="2" Text="Remote control password" VerticalAlignment="Center" />
+      <TextBox Grid.Row="2" Grid.Column="1" PasswordChar="•" Text="{Binding NewRemotePassword}" PlaceholderText="{Binding RemotePasswordHint}" IsEnabled="{Binding RemoteEnabled}" />
+      <TextBlock Grid.Row="3" Grid.Column="1" Classes="subtle" TextWrapping="Wrap"
+                 Text="The addresses are shown in the status bar. The lyrics page needs no password; the remote control (address + /remote) does. The network connection is not encrypted, so use a password you use nowhere else." />
+    </Grid>
+
   </StackPanel>
   </ScrollViewer>
   </DockPanel>

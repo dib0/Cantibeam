@@ -120,6 +120,8 @@
       <Border DockPanel.Dock="Bottom" Classes="statusbar">
         <DockPanel>
           <TextBlock DockPanel.Dock="Right" Text="{Binding LiveStatus}" FontWeight="SemiBold" Foreground="{DynamicResource LiveBrush}" />
+          <TextBlock DockPanel.Dock="Right" Text="{Binding RemoteStatus}" Classes="subtle" FontSize="13" Margin="0,0,16,0" VerticalAlignment="Center"
+                     ToolTip.Tip="Open on a phone or tablet on the same network: the address shows the lyrics, add /remote for the remote control" />
           <TextBlock Text="{Binding StatusText}" Classes="subtle" FontSize="13" TextTrimming="CharacterEllipsis" />
         </DockPanel>
       </Border>

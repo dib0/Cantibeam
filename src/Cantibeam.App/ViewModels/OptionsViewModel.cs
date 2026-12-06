@@ -40,6 +40,9 @@ public sealed partial class OptionsViewModel : ViewModelBase
         ClearLiveOnRemove = settings.ClearLiveOnRemove;
         AdvanceToNextItem = settings.AdvanceToNextItem;
         StageShowChords = settings.StageShowChords;
+        RemoteEnabled = settings.RemoteEnabled;
+        RemotePort = settings.RemotePort;
+        HasRemotePassword = settings.RemotePasswordHash is not null;
     }
 
     public IReadOnlyList<ScreenChoice> ProjectorScreens { get; }
@@ -69,6 +72,15 @@ public sealed partial class OptionsViewModel : ViewModelBase
     [ObservableProperty] public partial bool ClearLiveOnRemove { get; set; }
     [ObservableProperty] public partial bool AdvanceToNextItem { get; set; }
     [ObservableProperty] public partial bool StageShowChords { get; set; }
+    [ObservableProperty] public partial bool RemoteEnabled { get; set; }
+    [ObservableProperty] public partial decimal? RemotePort { get; set; }
+
+    /// <summary>A new remote control password; empty keeps the current one.</summary>
+    [ObservableProperty] public partial string NewRemotePassword { get; set; } = string.Empty;
+
+    public bool HasRemotePassword { get; }
+
+    public string RemotePasswordHint => HasRemotePassword ? "Leave empty to keep the current password" : "Needed for the remote control";
 
     public void Apply()
     {
@@ -92,5 +104,11 @@ public sealed partial class OptionsViewModel : ViewModelBase
         _settings.ClearLiveOnRemove = ClearLiveOnRemove;
         _settings.AdvanceToNextItem = AdvanceToNextItem;
         _settings.StageShowChords = StageShowChords;
+        _settings.RemoteEnabled = RemoteEnabled;
+        _settings.RemotePort = (int)Math.Clamp(RemotePort ?? 1111, 1024, 65535);
+        if (!string.IsNullOrEmpty(NewRemotePassword))
+        {
+            _settings.RemotePasswordHash = Core.Settings.RemotePassword.Hash(NewRemotePassword);
+        }
     }
 }

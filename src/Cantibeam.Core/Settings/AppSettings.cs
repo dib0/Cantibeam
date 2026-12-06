@@ -64,6 +64,14 @@ public sealed class AppSettings
     /// <summary>Show chords above the lyrics on the stage view.</summary>
     public bool StageShowChords { get; set; } = true;
 
+    /// <summary>Serve the lyrics page and the remote control on the local network.</summary>
+    public bool RemoteEnabled { get; set; }
+
+    public int RemotePort { get; set; } = 1111;
+
+    /// <summary>The remote control password, hashed by <see cref="RemotePassword"/>; null leaves only the lyrics page.</summary>
+    public string? RemotePasswordHash { get; set; }
+
     public string? LastScheduleDirectory { get; set; }
 
     public bool QueleaImportOffered { get; set; }

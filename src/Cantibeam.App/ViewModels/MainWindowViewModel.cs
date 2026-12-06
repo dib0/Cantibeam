@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using Avalonia.Threading;
 using Cantibeam.App.Services;
 using Cantibeam.Core.Lyrics;
 using Cantibeam.Core.Schedules;
@@ -130,6 +131,111 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         OnPropertyChanged(nameof(IsLiveMedia));
     }
 
+    // ---- Lyrics page and remote control ----
+
+    private RemoteServer? _remote;
+    private DispatcherTimer? _remoteTimer;
+
+    /// <summary>Where phones and tablets can open the lyrics page and remote; empty when off.</summary>
+    [ObservableProperty]
+    public partial string RemoteStatus { get; private set; } = string.Empty;
+
+    /// <summary>Starts, restarts or stops the web server to match the settings.</summary>
+    public async Task ApplyRemoteSettingsAsync()
+    {
+        var settings = _services.Settings;
+        if (!settings.RemoteEnabled)
+        {
+            _remoteTimer?.Stop();
+            if (_remote is not null)
+            {
+                await _remote.StopAsync();
+            }
+
+            RemoteStatus = string.Empty;
+            return;
+        }
+
+        _remote ??= new RemoteServer(command => Dispatcher.UIThread.InvokeAsync(() => ExecuteRemote(command)).GetTask());
+        try
+        {
+            await _remote.StartAsync(settings.RemotePort, settings.RemotePasswordHash);
+        }
+        catch (IOException ex)
+        {
+            RemoteStatus = string.Empty;
+            StatusText = $"The lyrics page and remote could not start on port {settings.RemotePort}: {ex.Message}";
+            return;
+        }
+
+        RemoteStatus = "Remote: " + string.Join("  ", _remote.Addresses);
+        PublishRemoteState();
+        if (_remoteTimer is null)
+        {
+            // Cheap to build; the server only wakes the pages when something actually changed.
+            _remoteTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
+            _remoteTimer.Tick += (_, _) => PublishRemoteState();
+        }
+
+        _remoteTimer.Start();
+    }
+
+    private void PublishRemoteState()
+    {
+        if (_remote is not { IsRunning: true } remote)
+        {
+            return;
+        }
+
+        remote.Publish(new
+        {
+            title = Live.Item?.Title,
+            index = Live.SelectedIndex,
+            isBlack = IsBlack,
+            isTextHidden = IsTextHidden,
+            liveItem = Live.Item is { } live ? ScheduleItems.IndexOf(live) : -1,
+            slides = Live.Slides.Select(s => new
+            {
+                label = s.Label,
+                lines = s.Lines,
+                chords = s.ChordLines,
+                translation = s.TranslationLines,
+            }),
+            schedule = ScheduleItems.Select(i => new { title = i.Title, kind = i.Kind.ToString() }),
+        });
+    }
+
+    private void ExecuteRemote(RemoteCommand command)
+    {
+        switch (command.Action)
+        {
+            case "next" when IsLive():
+                NextSlide();
+                break;
+            case "previous" when IsLive():
+                PreviousSlide();
+                break;
+            case "black":
+                ToggleBlack();
+                break;
+            case "hide":
+                ToggleHideText();
+                break;
+            case "clear" when IsLive():
+                ClearLive();
+                break;
+            case "slide" when command.Index >= 0 && command.Index < Live.Slides.Count:
+                Live.SelectedIndex = command.Index;
+                break;
+            case "item" when command.Index >= 0 && command.Index < ScheduleItems.Count:
+                SelectedScheduleItem = ScheduleItems[command.Index];
+                GoLive();
+                break;
+        }
+
+        PublishRemoteState();
+    }
+
     [RelayCommand]
     private void PlayPause() => Playback.TogglePause();
 
@@ -166,6 +272,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         var errors = await _services.LoadBiblesAsync();
         Bible.SetBibles(_services.Bibles.Bibles, _services.Settings.DefaultBible);
         StatusText = $"{count} songs, {_services.Bibles.Bibles.Count} Bibles" + (errors.Count > 0 ? $" ({errors.Count} Bible files could not be read)" : string.Empty);
+        await ApplyRemoteSettingsAsync();
 
         if (count == 0 && !_services.Settings.QueleaImportOffered && QueleaInstallation.Discover().Count > 0)
         {
@@ -807,6 +914,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             OnPropertyChanged(nameof(MinFontSize));
             OnPropertyChanged(nameof(MaxFontSize));
             OnPropertyChanged(nameof(StageShowChords));
+            await ApplyRemoteSettingsAsync();
             RefreshPreview(Preview.SelectedIndex);
             _projector?.ApplyScreenSettings();
             IsProjectorOpen = _projector?.IsProjectorOpen ?? false;
@@ -860,5 +968,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     {
         Library.Dispose();
         Playback.Dispose();
+        _remoteTimer?.Stop();
+        _remote?.DisposeAsync().AsTask().GetAwaiter().GetResult();
     }
 }

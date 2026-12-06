@@ -47,10 +47,16 @@
     <!-- Video and audio playback. Windows ships VLC's libraries next to the program (libvlc folder);
          Linux uses the system's libvlc (the vlc or libvlc5 package). -->
     <PackageReference Include="LibVLCSharp" />
+    <!-- Kestrel, for the lyrics page and the remote control on the local network. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <!-- PDFium (Apache-2.0) renders PDF presentations. -->
     <PackageReference Include="bblanchon.PDFium.Win32" />
     <PackageReference Include="bblanchon.PDFium.Linux" />
     <PackageReference Include="VideoLAN.LibVLC.Windows" Condition="'$(RuntimeIdentifier)' == '' Or $(RuntimeIdentifier.StartsWith('win'))" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Remote/*.*" LogicalName="Cantibeam.App.Remote.%(Filename)%(Extension)" />
   </ItemGroup>
 
   <!-- Ship only the VLC parts needed to play files: no streaming output, muxers, network discovery,

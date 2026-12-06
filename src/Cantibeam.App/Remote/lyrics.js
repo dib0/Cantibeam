@@ -1,0 +1,59 @@
+'use strict';
+// Shows the live slide's text. Updates arrive by long polling /api/state.
+const slideEl = document.getElementById('slide');
+const titleEl = document.getElementById('title');
+const chordsBox = document.getElementById('showChords');
+chordsBox.checked = localStorage.getItem('cantibeam.chords') === '1';
+let last = null;
+
+chordsBox.addEventListener('change', () => {
+  localStorage.setItem('cantibeam.chords', chordsBox.checked ? '1' : '0');
+  render(last);
+});
+
+function div(cls, text) {
+  const el = document.createElement('div');
+  el.className = cls;
+  el.textContent = text;
+  return el;
+}
+
+function render(state) {
+  last = state;
+  slideEl.replaceChildren();
+  if (!state) return;
+  const slide = state.slides && state.index >= 0 ? state.slides[state.index] : null;
+  titleEl.textContent = state.title || '';
+  if (!slide || state.isBlack || state.isTextHidden) return;
+
+  const chords = slide.chords || [];
+  const withChords = chordsBox.checked && chords.some(c => c && c.trim());
+  if (withChords) {
+    // Chords sit above their lyric line in columns, so this block uses a fixed-width font.
+    const block = document.createElement('div');
+    block.className = 'block';
+    slide.lines.forEach((line, i) => {
+      if (chords[i] && chords[i].trim()) block.append(div('chords', chords[i]));
+      block.append(div('mono', line));
+    });
+    slideEl.append(block);
+  } else {
+    for (const line of slide.lines) slideEl.append(div('line', line));
+  }
+  for (const line of slide.translation || []) slideEl.append(div('translation', line));
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+(async function poll() {
+  let version = 0;
+  for (;;) {
+    try {
+      const response = await fetch('/api/state?v=' + version, { cache: 'no-store' });
+      if (!response.ok) { await sleep(2000); continue; }
+      const data = await response.json();
+      if (data.version !== version) { version = data.version; render(data.state); }
+    } catch {
+      await sleep(2000);
+    }
+  }
+})();
