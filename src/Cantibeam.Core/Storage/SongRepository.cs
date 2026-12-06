@@ -100,6 +100,13 @@ public sealed class SongRepository : IDisposable
     /// </summary>
     public Task<IReadOnlyList<SongSummary>> SearchAsync(string query, int limit = 500, CancellationToken cancellationToken = default) => Task.Run<IReadOnlyList<SongSummary>>(() =>
     {
+        // Chinese, Japanese and Korean are written without spaces, so the word index sees a whole line as
+        // one word and part of a title is never found (Quelea #323). Search those by substring instead.
+        if (!string.IsNullOrEmpty(query) && Schedules.BiblePassageItem.DisplayLength(query) != query.Length)
+        {
+            return SubstringSearch(query, limit, cancellationToken);
+        }
+
         var match = BuildMatchExpression(query);
         if (match is null)
         {
@@ -325,6 +332,35 @@ public sealed class SongRepository : IDisposable
             terms.Append('"').Append(word.Replace("\"", string.Empty)).Append("\"*");
             word.Clear();
         }
+    }
+
+    private List<SongSummary> SubstringSearch(string query, int limit, CancellationToken cancellationToken)
+    {
+        var terms = query.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Take(10).ToArray();
+        using var connection = Open();
+        using var cmd = connection.CreateCommand();
+        var where = new StringBuilder();
+        for (var i = 0; i < terms.Length; i++)
+        {
+            if (i > 0)
+            {
+                where.Append(" AND ");
+            }
+
+            // LIKE wildcards in user input are escaped; the value itself is always a parameter.
+            where.Append(CultureInfo.InvariantCulture, $"(title LIKE $t{i} ESCAPE '!' OR author LIKE $t{i} ESCAPE '!' OR lyrics LIKE $t{i} ESCAPE '!')");
+            var escaped = terms[i].Replace("!", "!!").Replace("%", "!%").Replace("_", "!_");
+            cmd.Parameters.AddWithValue($"$t{i}", $"%{escaped}%");
+        }
+
+        cmd.CommandText = $"""
+            SELECT id, title, author FROM songs
+            WHERE {where}
+            ORDER BY (title LIKE $t0 ESCAPE '!') DESC, title COLLATE NOCASE
+            LIMIT $limit;
+            """;
+        cmd.Parameters.AddWithValue("$limit", limit);
+        return ReadSummaries(cmd, cancellationToken);
     }
 
     private SqliteConnection Open()
