@@ -85,44 +85,8 @@ public static class QueleaScheduleReader
 
     private static SongItem ReadSong(XElement e, Dictionary<string, string> resources)
     {
-        var song = new Song
-        {
-            Title = Text(e, "title"),
-            Author = Text(e, "author"),
-            Ccli = Text(e, "ccli"),
-            Copyright = Text(e, "copyright"),
-            Year = Text(e, "year"),
-            Publisher = Text(e, "publisher"),
-            Key = Text(e, "key"),
-            Capo = Text(e, "capo"),
-            Notes = Text(e, "notes"),
-            Sequence = Text(e, "sequence"),
-        };
-
-        // Lyrics are stored as sections: <section title=".."><theme>..</theme><lyrics>lines</lyrics></section>.
-        var sections = new List<string>();
-        string? themeString = null;
-        foreach (var section in e.Element("lyrics")?.Elements("section") ?? [])
-        {
-            var title = (string?)section.Attribute("title") ?? string.Empty;
-            var lines = (section.Element("lyrics")?.Value ?? string.Empty).Replace("\r\n", "\n", StringComparison.Ordinal).TrimEnd('\n');
-            sections.Add(string.IsNullOrWhiteSpace(title) ? lines : $"{title}\n{lines}");
-            themeString ??= section.Element("theme")?.Value;
-        }
-
-        song.Lyrics = string.Join("\n\n", sections);
-
-        var options = e.Element("translationoptions");
-        if (options is not null)
-        {
-            var langs = options.Elements("lang").ToArray();
-            var lyrics = options.Elements("lyrics").ToArray();
-            for (var i = 0; i < Math.Min(langs.Length, lyrics.Length); i++)
-            {
-                song.Translations[langs[i].Value] = lyrics[i].Value;
-            }
-        }
-
+        var song = QueleaSongXml.Parse(e);
+        var themeString = e.Element("lyrics")?.Elements("section").Select(s => s.Element("theme")?.Value).FirstOrDefault(t => t is not null);
         var item = new SongItem(song) { Translation = e.Element("translation")?.Element("name")?.Value };
         if (!string.IsNullOrWhiteSpace(themeString))
         {
