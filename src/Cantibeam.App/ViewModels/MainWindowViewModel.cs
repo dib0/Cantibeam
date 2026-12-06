@@ -1079,6 +1079,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         Playback.Dispose();
         BackgroundPlayback.Dispose();
         _remoteTimer?.Stop();
+        _remote?.StopAsync();
         _remote?.DisposeAsync().AsTask().GetAwaiter().GetResult();
     }
 }
