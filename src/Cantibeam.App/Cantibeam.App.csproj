@@ -24,6 +24,13 @@
     <DebugType>embedded</DebugType>
   </PropertyGroup>
 
+  <!-- Ship only the binary: symbols are embedded, native package symbols are dropped. -->
+  <Target Name="RemoveSymbolsFromPublish" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.pdb'" />
+    </ItemGroup>
+  </Target>
+
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />
   </ItemGroup>
