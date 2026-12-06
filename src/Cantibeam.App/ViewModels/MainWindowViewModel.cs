@@ -27,6 +27,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         Library = new SongLibraryViewModel(services.Songs);
         _services.Bibles.Changed += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
             Bible.SetBibles(_services.Bibles.Bibles, _services.Settings.DefaultBible));
+        UpdateTitle();
         Live.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(SlideDeckViewModel.SelectedIndex))

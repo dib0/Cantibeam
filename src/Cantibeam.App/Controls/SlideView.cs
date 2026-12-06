@@ -219,7 +219,7 @@ public sealed class SlideView : Control
         var footerHeight = 0.0;
         if (footerText.Length > 0)
         {
-            footer = Text(footerText, theme.FontFamily, 22 * scale, FontWeight.Normal, FontStyle.Normal, new SolidColorBrush(ToColor(theme.FontColor)), bounds.Width - 2 * margin);
+            footer = Text(footerText, theme.FontFamily, 28 * scale, FontWeight.Normal, FontStyle.Normal, new SolidColorBrush(ToColor(theme.FontColor)), bounds.Width - 2 * margin);
             footerHeight = footer.Height + margin * 0.4;
         }
 
@@ -241,41 +241,51 @@ public sealed class SlideView : Control
         var tBrush = new SolidColorBrush(ToColor(theme.TranslateFontColor));
         var shadowBrush = new SolidColorBrush(ToColor(theme.Shadow.Color));
 
-        // Binary search the largest size that fits, between the configured min and max.
+        // Binary search the largest size at which every line fits unwrapped (lyric lines stay whole,
+        // as in Quelea). Only when even the minimum size is too wide do lines wrap.
+        var transWeight = theme.TranslateBold ? FontWeight.Bold : FontWeight.Normal;
+        var transStyle = theme.TranslateItalic ? FontStyle.Italic : FontStyle.Normal;
         double lo = MinFontSize * scale, hi = (stage ? MaxFontSize * 1.2 : MaxFontSize) * scale;
-        FormattedText main = null!;
-        FormattedText? trans = null;
-        var mainSize = lo;
-        for (var i = 0; i < 12; i++)
+        bool Fits(double size)
         {
-            var size = i == 0 ? hi : (lo + hi) / 2;
-            mainSize = size;
-            main = Text(mainText, theme.FontFamily, size, weight, style, brush, area.Width, align);
-            trans = translation is null ? null : Text(translation, theme.TranslateFontFamily, size * 0.75,
-                theme.TranslateBold ? FontWeight.Bold : FontWeight.Normal, theme.TranslateItalic ? FontStyle.Italic : FontStyle.Normal, tBrush, area.Width, align);
-            var fits = main.Height + (trans is null ? 0 : trans.Height + size * 0.4) <= area.Height && main.WidthIncludingTrailingWhitespace <= area.Width + 1;
-            if (i == 0 && fits)
+            var m = Text(mainText, theme.FontFamily, size, weight, style, brush, double.PositiveInfinity, align);
+            var height = m.Height;
+            var width = m.WidthIncludingTrailingWhitespace;
+            if (translation is not null)
             {
-                break;
+                var t = Text(translation, theme.TranslateFontFamily, size * 0.75, transWeight, transStyle, tBrush, double.PositiveInfinity, align);
+                height += t.Height + size * 0.4;
+                width = Math.Max(width, t.WidthIncludingTrailingWhitespace);
             }
 
-            if (fits)
-            {
-                lo = size;
-            }
-            else
-            {
-                hi = size;
-            }
-
-            if (i == 11)
-            {
-                mainSize = lo;
-                main = Text(mainText, theme.FontFamily, lo, weight, style, brush, area.Width, align);
-                trans = translation is null ? null : Text(translation, theme.TranslateFontFamily, lo * 0.75,
-                    theme.TranslateBold ? FontWeight.Bold : FontWeight.Normal, theme.TranslateItalic ? FontStyle.Italic : FontStyle.Normal, tBrush, area.Width, align);
-            }
+            return width <= area.Width && height <= area.Height;
         }
+
+        double mainSize;
+        if (Fits(hi))
+        {
+            mainSize = hi;
+        }
+        else
+        {
+            for (var i = 0; i < 10 && hi - lo > 0.5; i++)
+            {
+                var mid = (lo + hi) / 2;
+                if (Fits(mid))
+                {
+                    lo = mid;
+                }
+                else
+                {
+                    hi = mid;
+                }
+            }
+
+            mainSize = lo;
+        }
+
+        var main = Text(mainText, theme.FontFamily, mainSize, weight, style, brush, area.Width, align);
+        var trans = translation is null ? null : Text(translation, theme.TranslateFontFamily, mainSize * 0.75, transWeight, transStyle, tBrush, area.Width, align);
 
         var gap = trans is null ? 0 : main.Height * 0.08 + 10 * scale;
         var blockHeight = main.Height + gap + (trans?.Height ?? 0);
@@ -304,8 +314,8 @@ public sealed class SlideView : Control
             shadow = [(Text(mainText, theme.FontFamily, mainSize, weight, style, shadowBrush, area.Width, align), new Point(area.Left, top))];
             if (trans is not null)
             {
-                shadow.Add((Text(translation!, theme.TranslateFontFamily, mainSize * 0.75, theme.TranslateBold ? FontWeight.Bold : FontWeight.Normal,
-                    theme.TranslateItalic ? FontStyle.Italic : FontStyle.Normal, shadowBrush, area.Width, align), new Point(area.Left, top + main.Height + gap)));
+                shadow.Add((Text(translation!, theme.TranslateFontFamily, mainSize * 0.75, transWeight, transStyle, shadowBrush, area.Width, align),
+                    new Point(area.Left, top + main.Height + gap)));
             }
         }
 
@@ -322,7 +332,7 @@ public sealed class SlideView : Control
         var ft = new FormattedText(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
             new Typeface(new FontFamily(string.IsNullOrWhiteSpace(font) ? "Inter" : font + ", Inter"), style, weight), Math.Max(1, size), brush)
         {
-            MaxTextWidth = Math.Max(1, maxWidth),
+            MaxTextWidth = double.IsPositiveInfinity(maxWidth) ? 0 : Math.Max(1, maxWidth),
             TextAlignment = align,
         };
         return ft;

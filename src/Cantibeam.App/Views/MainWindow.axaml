@@ -82,7 +82,7 @@
             <TabItem Header="Songs">
               <DockPanel Margin="0,6,0,0">
                 <TextBox x:Name="SearchBox" DockPanel.Dock="Top" Text="{Binding Library.SearchText}"
-                         PlaceholderText="Search title, author or lyrics (Ctrl+F)" KeyDown="OnSearchKeyDown" />
+                         PlaceholderText="Search title, author or lyrics (Ctrl+F)" AutomationProperties.Name="Search songs" KeyDown="OnSearchKeyDown" />
                 <TextBlock DockPanel.Dock="Top" Text="{Binding Library.ResultSummary}" Opacity="0.6" FontSize="12" Margin="2,4" />
                 <UniformGrid DockPanel.Dock="Bottom" Columns="4" Margin="0,6,0,0">
                   <Button Content="Add" ToolTip.Tip="Add to schedule (Enter)" Command="{Binding AddSelectedSongCommand}" HorizontalAlignment="Stretch" />
@@ -90,7 +90,7 @@
                   <Button Content="Edit" Command="{Binding EditSelectedSongCommand}" HorizontalAlignment="Stretch" Margin="4,0,0,0" />
                   <Button Content="Delete" Command="{Binding DeleteSelectedSongCommand}" HorizontalAlignment="Stretch" Margin="4,0,0,0" />
                 </UniformGrid>
-                <ListBox x:Name="SongList" ItemsSource="{Binding Library.Results}" SelectedItem="{Binding Library.SelectedSong}"
+                <ListBox x:Name="SongList" AutomationProperties.Name="Songs" ItemsSource="{Binding Library.Results}" SelectedItem="{Binding Library.SelectedSong}"
                          DoubleTapped="OnSongDoubleTapped" KeyDown="OnSongListKeyDown">
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="st:SongSummary">
@@ -107,7 +107,7 @@
             <TabItem Header="Bible">
               <DockPanel Margin="0,6,0,0">
                 <ComboBox DockPanel.Dock="Top" HorizontalAlignment="Stretch" ItemsSource="{Binding Bible.Bibles}" SelectedItem="{Binding Bible.SelectedBible}" />
-                <TextBox DockPanel.Dock="Top" Margin="0,6,0,0" Text="{Binding Bible.ReferenceText}" PlaceholderText="Reference, e.g. John 3:16-18" KeyDown="OnReferenceKeyDown" />
+                <TextBox DockPanel.Dock="Top" Margin="0,6,0,0" Text="{Binding Bible.ReferenceText}" PlaceholderText="Reference, e.g. John 3:16-18" AutomationProperties.Name="Bible reference" KeyDown="OnReferenceKeyDown" />
                 <Grid DockPanel.Dock="Top" ColumnDefinitions="*,80" Margin="0,6,0,0">
                   <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Bible.Books}" SelectedItem="{Binding Bible.SelectedBook}" PlaceholderText="Book" />
                   <ComboBox Grid.Column="1" Margin="4,0,0,0" HorizontalAlignment="Stretch" ItemsSource="{Binding Bible.Chapters}" SelectedItem="{Binding Bible.SelectedChapter}" PlaceholderText="Ch." />
@@ -138,12 +138,12 @@
           <DockPanel>
             <TextBlock DockPanel.Dock="Top" Classes="h2" Text="SCHEDULE" />
             <UniformGrid DockPanel.Dock="Bottom" Columns="4" Margin="0,6,0,0">
-              <Button Content="&#x25B2;" ToolTip.Tip="Move up (Alt+Up)" Command="{Binding MoveUpCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
-              <Button Content="&#x25BC;" ToolTip.Tip="Move down (Alt+Down)" Command="{Binding MoveDownCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="4,0,0,0" />
+              <Button Content="&#x25B2;" AutomationProperties.Name="Move up" ToolTip.Tip="Move up (Alt+Up)" Command="{Binding MoveUpCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+              <Button Content="&#x25BC;" AutomationProperties.Name="Move down" ToolTip.Tip="Move down (Alt+Down)" Command="{Binding MoveDownCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="4,0,0,0" />
               <Button Content="Edit" ToolTip.Tip="Edit song" Command="{Binding EditScheduleSongCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="4,0,0,0" />
-              <Button Content="&#x2715;" ToolTip.Tip="Remove (Delete)" Command="{Binding RemoveFromScheduleCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="4,0,0,0" />
+              <Button Content="&#x2715;" AutomationProperties.Name="Remove from schedule" ToolTip.Tip="Remove (Delete)" Command="{Binding RemoveFromScheduleCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="4,0,0,0" />
             </UniformGrid>
-            <ListBox x:Name="ScheduleList" ItemsSource="{Binding ScheduleItems}" SelectedItem="{Binding SelectedScheduleItem}"
+            <ListBox x:Name="ScheduleList" AutomationProperties.Name="Schedule" ItemsSource="{Binding ScheduleItems}" SelectedItem="{Binding SelectedScheduleItem}"
                      DoubleTapped="OnScheduleDoubleTapped" KeyDown="OnScheduleKeyDown" DragDrop.AllowDrop="True">
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="core:ScheduleItem">
@@ -163,7 +163,7 @@
         <Border Classes="panel" Grid.Column="4">
           <DockPanel>
             <DockPanel DockPanel.Dock="Top">
-              <Button DockPanel.Dock="Right" Classes="accent" Content="Go live  &#x25B6;" ToolTip.Tip="F5" Command="{Binding GoLiveCommand}" />
+              <Button DockPanel.Dock="Right" Classes="accent" Content="Go live  &#x25B6;" AutomationProperties.Name="Go live" ToolTip.Tip="F5" Command="{Binding GoLiveCommand}" />
               <TextBlock Classes="h2" VerticalAlignment="Center" Text="PREVIEW" />
             </DockPanel>
             <Border DockPanel.Dock="Top" Margin="0,6" CornerRadius="4" ClipToBounds="True" Background="Black">
@@ -172,7 +172,7 @@
                              MinFontSize="{Binding MinFontSize}" MaxFontSize="{Binding MaxFontSize}" />
               </Viewbox>
             </Border>
-            <ListBox Classes="slides" ItemsSource="{Binding Preview.Slides}" SelectedIndex="{Binding Preview.SelectedIndex}" DoubleTapped="OnPreviewDoubleTapped">
+            <ListBox Classes="slides" AutomationProperties.Name="Preview slides" ItemsSource="{Binding Preview.Slides}" SelectedIndex="{Binding Preview.SelectedIndex}" DoubleTapped="OnPreviewDoubleTapped">
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="core:Slide">
                   <StackPanel>
@@ -207,10 +207,10 @@
               </Viewbox>
             </Border>
             <UniformGrid DockPanel.Dock="Bottom" Columns="2" Margin="0,6,0,0">
-              <Button Content="&#x25C0;  Previous" ToolTip.Tip="Page Up" Command="{Binding PreviousSlideCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
-              <Button Content="Next  &#x25B6;" ToolTip.Tip="Page Down" Command="{Binding NextSlideCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="4,0,0,0" />
+              <Button Content="&#x25C0;  Previous" AutomationProperties.Name="Previous slide" ToolTip.Tip="Page Up" Command="{Binding PreviousSlideCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+              <Button Content="Next  &#x25B6;" AutomationProperties.Name="Next slide" ToolTip.Tip="Page Down" Command="{Binding NextSlideCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="4,0,0,0" />
             </UniformGrid>
-            <ListBox x:Name="LiveList" Classes="slides" ItemsSource="{Binding Live.Slides}" SelectedIndex="{Binding Live.SelectedIndex}">
+            <ListBox x:Name="LiveList" AutomationProperties.Name="Live slides" Classes="slides" ItemsSource="{Binding Live.Slides}" SelectedIndex="{Binding Live.SelectedIndex}">
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="core:Slide">
                   <StackPanel>
