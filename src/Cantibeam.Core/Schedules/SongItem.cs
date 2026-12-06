@@ -35,6 +35,8 @@ public sealed class SongItem(Song song) : ScheduleItem
             var lines = options.CapitaliseFirstLetter ? section.Lines.Select(Capitalise).ToArray() : section.Lines;
             var translationLines = translated is not null && s < translated.Count ? translated[s].Lines : [];
             var chunks = SplitEvenly(lines, options.MaxLinesPerSlide).ToArray();
+            var chords = section.LineChords.Count == lines.Count ? section.LineChords : [.. lines.Select(_ => string.Empty)];
+            var chordChunks = SplitEvenly(chords, options.MaxLinesPerSlide).ToArray();
             var tChunks = SplitEvenly(translationLines, chunks.Length == 1 ? 0 : (int)Math.Ceiling(translationLines.Count / (double)chunks.Length)).ToArray();
             for (var c = 0; c < chunks.Length; c++)
             {
@@ -48,6 +50,7 @@ public sealed class SongItem(Song song) : ScheduleItem
                 {
                     Label = label,
                     Lines = chunks[c],
+                    ChordLines = chordChunks[c].Any(l => l.Length > 0) ? chordChunks[c] : [],
                     TranslationLines = c < tChunks.Length ? tChunks[c] : [],
                     FooterLines = footer,
                 });

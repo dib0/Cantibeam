@@ -14,6 +14,9 @@ public sealed record Slide
     /// </summary>
     public bool IsProse { get; init; }
 
+    /// <summary>For songs, the chord line above each entry of <see cref="Lines"/> (empty when none). Shown on the stage view.</summary>
+    public IReadOnlyList<string> ChordLines { get; init; } = [];
+
     /// <summary>Optional second-language lines shown under the main text.</summary>
     public IReadOnlyList<string> TranslationLines { get; init; } = [];
 

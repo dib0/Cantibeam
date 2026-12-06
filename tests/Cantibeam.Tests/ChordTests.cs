@@ -1,0 +1,84 @@
+using Cantibeam.Core.Lyrics;
+using Cantibeam.Core.Schedules;
+using Cantibeam.Core.Songs;
+
+namespace Cantibeam.Tests;
+
+public class ChordTests
+{
+    [Theory]
+    [InlineData("G", 2, null, "A")]
+    [InlineData("Am7", 3, null, "Cm7")]
+    [InlineData("D/F#", 2, null, "E/G#")]
+    [InlineData("Bb", 2, null, "C")]
+    [InlineData("Bb", 1, null, "B")]
+    [InlineData("Eb", 1, null, "E")]
+    [InlineData("C", 1, null, "C#")]
+    [InlineData("C", 1, true, "Db")]
+    [InlineData("Am7b5", 2, null, "Bm7b5")]
+    [InlineData("Cadd9", -1, null, "Badd9")]
+    [InlineData("(G)", 5, null, "(C)")]
+    [InlineData("H7", 1, null, "C7")]
+    [InlineData("Gsus4", 12, null, "Gsus4")]
+    public void Transposes_chords(string chord, int semitones, bool? flats, string expected) =>
+        Assert.Equal(expected, ChordTransposer.TransposeChord(chord, semitones, flats));
+
+    [Fact]
+    public void Keeps_chords_above_their_syllables_and_makes_room_when_they_grow()
+    {
+        Assert.Equal("A       E/G#   F#m", ChordTransposer.TransposeLine("G       D/F#   Em", 2));
+        // C -> C#: one column longer, the next chord still has a space before it.
+        Assert.Equal("C# D#", ChordTransposer.TransposeLine("C D", 1));
+        Assert.Equal("Am x2", ChordTransposer.TransposeLine("Gm x2", 2));
+    }
+
+    [Theory]
+    [InlineData("G", 3, "Bb")]
+    [InlineData("G", 2, "A")]
+    [InlineData("Em", 1, "Fm")]
+    [InlineData("D", -1, "Db")]
+    [InlineData("E", -1, "Eb")]
+    [InlineData("A", 1, "Bb")]
+    [InlineData("Am", 2, "Bm")]
+    [InlineData("F", 0, "F")]
+    [InlineData("", 4, "")]
+    public void Transposes_keys_with_conventional_spelling(string key, int semitones, string expected) =>
+        Assert.Equal(expected, ChordTransposer.TransposeKey(key, semitones));
+
+    [Fact]
+    public void Song_sheet_pairs_chords_with_lyrics_and_transposes()
+    {
+        var song = new Song
+        {
+            Title = "Test",
+            Key = "G",
+            Lyrics = "Verse 1\nG       C\nAmazing grace\nD\n\nChorus\nOnly words",
+        };
+
+        var sheet = SongSheet.Create(song, semitones: 3);
+        Assert.Equal("Bb", sheet.Key);
+        Assert.True(sheet.HasChords);
+        var verse = sheet.Sections[0];
+        Assert.Equal("Verse 1", verse.Title);
+        Assert.Equal(new SheetLine("Bb      Eb", "Amazing grace"), verse.Lines[0]);
+        Assert.Equal(new SheetLine("F", string.Empty), verse.Lines[1]);
+        Assert.Equal(new SheetLine(string.Empty, "Only words"), sheet.Sections[1].Lines[0]);
+
+        var lyricsOnly = SongSheet.Create(song, includeChords: false);
+        Assert.False(lyricsOnly.HasChords);
+        Assert.Single(lyricsOnly.Sections[0].Lines);
+        Assert.Contains("Bb      Eb\nAmazing grace", sheet.ToText().ReplaceLineEndings("\n"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Song_slides_carry_the_chords_of_each_line_for_the_stage_view()
+    {
+        var song = new Song { Title = "S", Lyrics = "Verse 1\nG\nLine one\nLine two\nC  D\nLine three" };
+        var slide = Assert.Single(new SongItem(song).BuildSlides(new SlideOptions()));
+        Assert.Equal(["Line one", "Line two", "Line three"], slide.Lines);
+        Assert.Equal(["G", string.Empty, "C  D"], slide.ChordLines);
+
+        var plain = Assert.Single(new SongItem(new Song { Title = "P", Lyrics = "Verse 1\nNo chords" }).BuildSlides(new SlideOptions()));
+        Assert.Empty(plain.ChordLines);
+    }
+}

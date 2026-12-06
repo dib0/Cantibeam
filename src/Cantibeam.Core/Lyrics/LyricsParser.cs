@@ -39,6 +39,8 @@ public static partial class LyricsParser
 
             var text = new List<string>(lines.Length);
             var chords = new List<string>();
+            var lineChords = new List<string>(lines.Length);
+            string? pending = null;
             for (var i = start; i < lines.Length; i++)
             {
                 var line = lines[i];
@@ -46,12 +48,17 @@ public static partial class LyricsParser
                 {
                     case LineType.Chords:
                         chords.Add(LineTypeChecker.StripMarkers(line));
+                        pending = chords[^1].TrimEnd();
                         break;
                     case LineType.NonBreak:
                         text.Add(" ");
+                        lineChords.Add(pending ?? string.Empty);
+                        pending = null;
                         break;
                     default:
                         text.Add(LineTypeChecker.StripMarkers(line).TrimEnd());
+                        lineChords.Add(pending ?? string.Empty);
+                        pending = null;
                         break;
                 }
             }
@@ -61,7 +68,7 @@ public static partial class LyricsParser
                 continue;
             }
 
-            sections.Add(new SongSection(title, text, chords));
+            sections.Add(new SongSection(title, text, chords) { LineChords = lineChords });
         }
 
         return sections;
