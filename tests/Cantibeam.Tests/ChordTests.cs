@@ -82,3 +82,37 @@ public class ChordTests
         Assert.Empty(plain.ChordLines);
     }
 }
+
+public class SongSheetHtmlTests
+{
+    [Fact]
+    public void Puts_each_chord_above_the_text_that_follows_it()
+    {
+        var html = new System.Text.StringBuilder();
+        SongSheetHtml.AppendLine(html, new SheetLine("G     D/F#", "Amazing grace"));
+        Assert.Equal(
+            "<span class=\"seg\"><span class=\"chord\">G</span>Amazin</span>" +
+            "<span class=\"seg\"><span class=\"chord\">D/F#</span>g grace</span>",
+            html.ToString());
+    }
+
+    [Fact]
+    public void Chords_past_the_end_of_the_lyric_and_before_it_keep_their_place()
+    {
+        var html = new System.Text.StringBuilder();
+        SongSheetHtml.AppendLine(html, new SheetLine("  C      G", "Oh Lord"));
+        Assert.StartsWith("<span class=\"seg\"><span class=\"chord\"></span>Oh</span>", html.ToString(), StringComparison.Ordinal);
+        Assert.EndsWith("<span class=\"chord\">G</span> </span>", html.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Encodes_song_text()
+    {
+        var song = new Song { Title = "<script>alert(1)</script>", Author = "A & B", Lyrics = "Verse 1\n<b>bold</b>" };
+        var html = SongSheetHtml.Render([SongSheet.Create(song)]);
+        Assert.DoesNotContain("<script>", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("<b>", html, StringComparison.Ordinal);
+        Assert.Contains("&lt;b&gt;bold&lt;/b&gt;", html, StringComparison.Ordinal);
+        Assert.Contains("A &amp; B", html, StringComparison.Ordinal);
+    }
+}

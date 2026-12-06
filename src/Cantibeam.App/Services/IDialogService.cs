@@ -24,6 +24,12 @@ public interface IDialogService
     Task ShowQueleaImportAsync();
 
     Task ShowThemesAsync();
+
+    /// <summary>Asks how to print song sheets; null when cancelled.</summary>
+    Task<ViewModels.SongSheetViewModel?> ShowSongSheetOptionsAsync(IReadOnlyList<Song> songs);
+
+    /// <summary>Opens a file in the program the system associates with it (a PDF viewer, for example).</summary>
+    Task OpenExternallyAsync(string path);
 }
 
 /// <summary>Shows and hides the projector and stage windows.</summary>

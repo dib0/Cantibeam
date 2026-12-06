@@ -65,6 +65,15 @@ public sealed class DialogService(Window owner, AppServices services) : IDialogS
     public async Task ShowThemesAsync() =>
         await new ThemesWindow { DataContext = new ThemesViewModel(services, this) }.ShowDialog<bool>(owner);
 
+    public async Task<SongSheetViewModel?> ShowSongSheetOptionsAsync(IReadOnlyList<Song> songs)
+    {
+        var vm = new SongSheetViewModel(songs);
+        return await new SongSheetWindow { DataContext = vm }.ShowDialog<bool>(owner) ? vm : null;
+    }
+
+    public async Task OpenExternallyAsync(string path) =>
+        await owner.Launcher.LaunchFileInfoAsync(new FileInfo(path));
+
     private async Task<IReadOnlyList<string>> PickAsync(string title, FileFilter[] filters, bool multiple)
     {
         var files = await owner.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions

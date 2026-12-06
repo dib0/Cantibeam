@@ -1,0 +1,24 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Cantibeam.App.ViewModels"
+        x:Class="Cantibeam.App.Views.SongSheetWindow"
+        x:DataType="vm:SongSheetViewModel"
+        Title="Print song sheet" Width="420" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <StackPanel Margin="16" Spacing="12">
+    <TextBlock Text="{Binding Heading}" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+    <CheckBox Content="Include chords" IsChecked="{Binding IncludeChords}" IsEnabled="{Binding HasChords}" />
+    <TextBlock Classes="subtle" Text="These lyrics have no chord lines." IsVisible="{Binding !HasChords}" />
+    <Grid ColumnDefinitions="Auto,130,*" ColumnSpacing="10" IsVisible="{Binding CanTranspose}">
+      <TextBlock Text="Transpose (semitones)" VerticalAlignment="Center" />
+      <NumericUpDown Grid.Column="1" Minimum="-11" Maximum="11" Increment="1" FormatString="+0;-0;0" Value="{Binding Transpose}" IsEnabled="{Binding IncludeChords}" />
+      <TextBlock Grid.Column="2" Text="{Binding KeyText}" VerticalAlignment="Center" Classes="subtle" />
+    </Grid>
+    <TextBlock Classes="subtle" TextWrapping="Wrap"
+               Text="The sheet is saved as a web page and opened in your browser, where you can print it or save it as a PDF." />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Classes="accent" IsDefault="True" Click="OnOk"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Print}" /><TextBlock Text="Save and print..." /></StackPanel></Button>
+      <Button IsCancel="True" Click="OnCancel"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Close}" /><TextBlock Text="Cancel" /></StackPanel></Button>
+    </StackPanel>
+  </StackPanel>
+</Window>

@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using Cantibeam.App.Services;
+using Cantibeam.Core.Lyrics;
 using Cantibeam.Core.Schedules;
 using Cantibeam.Core.Songs;
 using Cantibeam.Import.Quelea;
@@ -13,6 +14,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     private static readonly FileFilter ScheduleFilter = new("Cantibeam schedule", "*" + ScheduleFile.Extension);
     private static readonly FileFilter QueleaScheduleFilter = new("Quelea schedule", "*.qsch");
     private static readonly FileFilter ImageFilter = new("Images", "*.png", "*.jpg", "*.jpeg", "*.bmp", "*.gif", "*.webp");
+    private static readonly FileFilter HtmlFilter = new("Web page", "*.html");
     private static readonly FileFilter VideoFilter = new("Videos", "*.mp4", "*.mkv", "*.mov", "*.avi", "*.webm", "*.wmv");
 
     private readonly AppServices _services;
@@ -36,6 +38,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
                 AddSelectedSongCommand.NotifyCanExecuteChanged();
                 EditSelectedSongCommand.NotifyCanExecuteChanged();
                 DeleteSelectedSongCommand.NotifyCanExecuteChanged();
+                PrintSelectedSongCommand.NotifyCanExecuteChanged();
             }
         };
         Bible.PropertyChanged += (_, e) =>
@@ -245,6 +248,55 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         }
     }
 
+    [RelayCommand(CanExecute = nameof(HasSongSelection))]
+    private async Task PrintSelectedSongAsync()
+    {
+        if (Library.SelectedSong is { } summary && await _services.Songs.GetAsync(summary.Id) is { } song)
+        {
+            await PrintSongsAsync([song], song.Title);
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(HasScheduleSongs))]
+    private Task PrintScheduleSongsAsync() =>
+        PrintSongsAsync([.. ScheduleItems.OfType<SongItem>().Select(i => i.Song)], $"Songs {DateTime.Today:yyyy-MM-dd}");
+
+    private bool HasScheduleSongs() => ScheduleItems.OfType<SongItem>().Any();
+
+    /// <summary>
+    /// Saves song sheets (lyrics, optionally with chords) as a web page and opens it in the browser, which
+    /// prints any script well and can save a PDF. Avalonia has no printing API of its own.
+    /// </summary>
+    private async Task PrintSongsAsync(IReadOnlyList<Song> songs, string name)
+    {
+        if (await _dialogs.ShowSongSheetOptionsAsync(songs) is not { } options)
+        {
+            return;
+        }
+
+        var invalid = Path.GetInvalidFileNameChars();
+        var safeName = new string([.. name.Select(c => invalid.Contains(c) ? '_' : c)]);
+        if (await _dialogs.SaveFileAsync("Save song sheet", safeName + ".html", HtmlFilter) is not { } path)
+        {
+            return;
+        }
+
+        try
+        {
+            await File.WriteAllTextAsync(path, SongSheetHtml.Render(options.BuildSheets(), name));
+            StatusText = $"Saved {Path.GetFileName(path)}.";
+            await _dialogs.OpenExternallyAsync(path);
+        }
+        catch (IOException ex)
+        {
+            await _dialogs.ShowMessageAsync("Could not save the song sheet", ex.Message);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            await _dialogs.ShowMessageAsync("Could not save the song sheet", ex.Message);
+        }
+    }
+
     [RelayCommand(CanExecute = nameof(HasPassage))]
     private void AddPassage()
     {
@@ -309,6 +361,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         MoveDownCommand.NotifyCanExecuteChanged();
         SaveScheduleCommand.NotifyCanExecuteChanged();
         SaveScheduleAsCommand.NotifyCanExecuteChanged();
+        PrintScheduleSongsCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(IsScheduleEmpty));
     }
 
