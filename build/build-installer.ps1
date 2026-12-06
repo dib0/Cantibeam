@@ -2,7 +2,7 @@
 .SYNOPSIS
   Publishes Cantibeam for win-x64 as a single file and builds the NSIS installer.
 .PARAMETER Version
-  Version number, e.g. 0.1.0. Defaults to the <Version> in Directory.Build.props.
+  Version number, e.g. 2026.0. Defaults to the <Version> in Directory.Build.props.
 .PARAMETER MakeNsis
   Path to makensis.exe. Defaults to makensis on PATH or the standard install location.
 #>
@@ -29,7 +29,11 @@ New-Item -ItemType Directory -Force $output | Out-Null
 dotnet publish "$root\src\Cantibeam.App\Cantibeam.App.csproj" -c Release -r win-x64 -o $publish -p:Version=$Version
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed" }
 
-& $MakeNsis /V3 "/DVERSION=$Version" "/DSOURCE_DIR=$publish" "/DOUTPUT_DIR=$output" "$root\installer\cantibeam.nsi"
+$parts = @($Version.Split('-')[0].Split('.') | ForEach-Object { [int]$_ })
+while ($parts.Count -lt 4) { $parts += 0 }
+$fileVersion = ($parts[0..3] -join '.')
+
+& $MakeNsis /V3 "/DVERSION=$Version" "/DFILE_VERSION=$fileVersion" "/DSOURCE_DIR=$publish" "/DOUTPUT_DIR=$output" "$root\installer\cantibeam.nsi"
 if ($LASTEXITCODE -ne 0) { throw "makensis failed" }
 
 Get-ChildItem $output -Filter *.exe | ForEach-Object {

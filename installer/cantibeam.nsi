@@ -1,13 +1,17 @@
 ; Cantibeam Windows installer (NSIS 3).
 ; Build with build/build-installer.ps1, or:
-;   makensis /DVERSION=0.1.0 /DSOURCE_DIR=..\artifacts\publish\win-x64 installer\cantibeam.nsi
+;   makensis /DVERSION=2026.0 /DFILE_VERSION=2026.0.0.0 /DSOURCE_DIR=..\artifacts\publish\win-x64 installer\cantibeam.nsi
 
 Unicode true
 SetCompressor /SOLID lzma
 ManifestDPIAware true
 
 !ifndef VERSION
-  !define VERSION "0.1.0"
+  !define VERSION "2026.0"
+!endif
+; Windows version resources need exactly four numbers.
+!ifndef FILE_VERSION
+  !define FILE_VERSION "2026.0.0.0"
 !endif
 !ifndef SOURCE_DIR
   !define SOURCE_DIR "..\artifacts\publish\win-x64"
@@ -34,10 +38,10 @@ InstallDirRegKey HKLM "Software\${APP_NAME}" "InstallDir"
 RequestExecutionLevel admin
 BrandingText "${APP_NAME} ${VERSION}"
 
-VIProductVersion "${VERSION}.0"
+VIProductVersion "${FILE_VERSION}"
 VIAddVersionKey "ProductName" "${APP_NAME}"
 VIAddVersionKey "ProductVersion" "${VERSION}"
-VIAddVersionKey "FileVersion" "${VERSION}"
+VIAddVersionKey "FileVersion" "${FILE_VERSION}"
 VIAddVersionKey "FileDescription" "${APP_NAME} installer"
 VIAddVersionKey "LegalCopyright" "GPL-3.0. Based on Quelea."
 VIAddVersionKey "CompanyName" "${PUBLISHER}"
