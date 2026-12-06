@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.Threading;
 using Cantibeam.App.Services;
 using Cantibeam.Core.Schedules;
 using Cantibeam.Core.Themes;
@@ -30,6 +31,9 @@ public sealed class SlideView : Control
     /// <summary>Stage mode only: show each lyric line's chords above it, in a monospaced font so they line up.</summary>
     public static readonly StyledProperty<bool> ShowChordsProperty = AvaloniaProperty.Register<SlideView, bool>(nameof(ShowChords));
 
+    /// <summary>When the live item went live; countdowns count from here. Null shows a countdown's full duration.</summary>
+    public static readonly StyledProperty<DateTime?> TimerStartProperty = AvaloniaProperty.Register<SlideView, DateTime?>(nameof(TimerStart));
+
     private const string MonospaceFonts = "Cascadia Mono, Consolas, DejaVu Sans Mono, Liberation Mono, Noto Sans Mono, Courier New";
 
     private const double DesignHeight = 1080;
@@ -37,6 +41,8 @@ public sealed class SlideView : Control
     private DateTime _fadeStart;
     private LayoutCache? _layoutCache;
     private LayoutCache? _previousLayoutCache;
+    private DispatcherTimer? _countdownTimer;
+    private string? _countdownText;
 
     static SlideView()
     {
@@ -59,10 +65,13 @@ public sealed class SlideView : Control
     public bool StageMode { get => GetValue(StageModeProperty); set => SetValue(StageModeProperty, value); }
     public Slide? NextSlide { get => GetValue(NextSlideProperty); set => SetValue(NextSlideProperty, value); }
     public bool ShowChords { get => GetValue(ShowChordsProperty); set => SetValue(ShowChordsProperty, value); }
+    public DateTime? TimerStart { get => GetValue(TimerStartProperty); set => SetValue(TimerStartProperty, value); }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         ImageCache.ImageLoaded -= OnImageLoaded;
+        _countdownTimer?.Stop();
+        _countdownTimer = null;
         base.OnDetachedFromVisualTree(e);
     }
 
@@ -71,6 +80,7 @@ public sealed class SlideView : Control
         ImageCache.ImageLoaded -= OnImageLoaded;
         ImageCache.ImageLoaded += OnImageLoaded;
         base.OnAttachedToVisualTree(e);
+        UpdateCountdownTimer();
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -90,6 +100,12 @@ public sealed class SlideView : Control
             }
 
             _layoutCache = null;
+            UpdateCountdownTimer();
+        }
+        else if (change.Property == TimerStartProperty)
+        {
+            _layoutCache = null;
+            InvalidateVisual();
         }
         else if (change.Property == MinFontSizeProperty || change.Property == MaxFontSizeProperty || change.Property == StageModeProperty || change.Property == ShowChordsProperty || change.Property == NextSlideProperty)
         {
@@ -150,7 +166,9 @@ public sealed class SlideView : Control
             context.FillRectangle(Brushes.Black, bounds);
             if (frame.Slide is { } s && !frame.HideText)
             {
-                cache ??= Layout(bounds, s, Core.Themes.Theme.Default with { FontFamily = "Inter", Alignment = TextAlign.Left, Position = TextPosition.TopLeft, Shadow = new TextShadow { Enabled = false } }, scale, stage: true);
+                var (stageSlide, stageFit) = WithCountdownText(s);
+                s = stageSlide;
+                cache ??= Layout(bounds, s, stageFit, Core.Themes.Theme.Default with { FontFamily = "Inter", Alignment = TextAlign.Left, Position = TextPosition.TopLeft, Shadow = new TextShadow { Enabled = false } }, scale, stage: true);
                 DrawText(context, cache, Core.Themes.Theme.Default with { Shadow = new TextShadow { Enabled = false } }, scale);
             }
 
@@ -187,7 +205,8 @@ public sealed class SlideView : Control
             return;
         }
 
-        cache ??= Layout(bounds, slide, theme, scale, stage: false);
+        var (shown, fit) = WithCountdownText(slide);
+        cache ??= Layout(bounds, shown, fit, theme, scale, stage: false);
         DrawText(context, cache, theme, scale);
     }
 
@@ -217,7 +236,54 @@ public sealed class SlideView : Control
         }
     }
 
-    private LayoutCache Layout(Rect bounds, Slide slide, Theme theme, double scale, bool stage)
+    /// <summary>
+    /// For a countdown, the slide with the current remaining time, and the lines to size the font by:
+    /// every digit as 0, so the text keeps its size while the digits change.
+    /// </summary>
+    private (Slide Slide, IReadOnlyList<string>? FitLines) WithCountdownText(Slide slide)
+    {
+        if (slide.Countdown is not { } spec)
+        {
+            return (slide, null);
+        }
+
+        var lines = spec.Lines(spec.Remaining(TimerStart, DateTime.Now));
+        _countdownText = string.Join('|', lines);
+        var fit = lines.Select(l => new string([.. l.Select(c => char.IsAsciiDigit(c) ? '0' : c)])).ToArray();
+        return (slide with { Lines = lines }, fit);
+    }
+
+    private void UpdateCountdownTimer()
+    {
+        var needed = Slide?.Countdown is not null && VisualRoot is not null;
+        if (needed && _countdownTimer is null)
+        {
+            _countdownTimer = new DispatcherTimer(TimeSpan.FromMilliseconds(250), DispatcherPriority.Render, (_, _) => OnCountdownTick());
+            _countdownTimer.Start();
+        }
+        else if (!needed && _countdownTimer is not null)
+        {
+            _countdownTimer.Stop();
+            _countdownTimer = null;
+        }
+    }
+
+    private void OnCountdownTick()
+    {
+        if (Slide?.Countdown is not { } spec)
+        {
+            return;
+        }
+
+        // Only lay out again when the shown text changes, about once a second.
+        if (string.Join('|', spec.Lines(spec.Remaining(TimerStart, DateTime.Now))) != _countdownText)
+        {
+            _layoutCache = null;
+            InvalidateVisual();
+        }
+    }
+
+    private LayoutCache Layout(Rect bounds, Slide slide, IReadOnlyList<string>? fitLines, Theme theme, double scale, bool stage)
     {
         // The theme margin is extra space on top of the standard 5% border.
         var margin = bounds.Width * (0.05 + Math.Clamp(theme.MarginPercent, 0, 30) / 100);
@@ -296,12 +362,13 @@ public sealed class SlideView : Control
         double lo = MinFontSize * scale, hi = (stage ? MaxFontSize * 1.2 : MaxFontSize) * scale;
         // Prose is measured wrapped at the text width (CJK text has no spaces, so it must wrap per
         // character); lyrics are measured unwrapped, with a little slack so rounding never breaks a line.
+        var fitText = fitLines is null || chordRanges is not null ? mainText : string.Join(Environment.NewLine, fitLines);
         var prose = slide.IsProse;
         var measureWidth = prose ? area.Width : double.PositiveInfinity;
         var slack = area.Width * 0.01;
         bool Fits(double size)
         {
-            var m = Text(mainText, mainFont, size, weight, style, brush, measureWidth, align);
+            var m = Text(fitText, mainFont, size, weight, style, brush, measureWidth, align);
             var height = m.Height;
             var width = m.WidthIncludingTrailingWhitespace;
             if (translation is not null)

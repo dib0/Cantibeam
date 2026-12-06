@@ -56,6 +56,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             }
             else if (e.PropertyName == nameof(SlideDeckViewModel.Item))
             {
+                LiveStartedAt = Live.Item is null ? null : DateTime.Now;
                 NextSlideCommand.NotifyCanExecuteChanged();
                 PreviousSlideCommand.NotifyCanExecuteChanged();
                 ClearLiveCommand.NotifyCanExecuteChanged();
@@ -77,7 +78,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     public SlideDeckViewModel Live { get; } = new();
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(RemoveFromScheduleCommand), nameof(MoveUpCommand), nameof(MoveDownCommand), nameof(GoLiveCommand), nameof(EditScheduleSongCommand))]
+    [NotifyCanExecuteChangedFor(nameof(RemoveFromScheduleCommand), nameof(MoveUpCommand), nameof(MoveDownCommand), nameof(GoLiveCommand), nameof(EditScheduleItemCommand))]
     public partial ScheduleItem? SelectedScheduleItem { get; set; }
 
     [ObservableProperty]
@@ -90,6 +91,13 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
 
     [ObservableProperty]
     public partial bool IsProjectorOpen { get; set; }
+
+    /// <summary>When the live item went live; countdowns count from here.</summary>
+    [ObservableProperty]
+    public partial DateTime? LiveStartedAt { get; private set; }
+
+    /// <summary>Notices scrolling over the projector.</summary>
+    public NoticeBoard Notices { get; } = new();
 
     [ObservableProperty]
     public partial string StatusText { get; set; } = "Starting...";
@@ -179,14 +187,51 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         await EditSongAsync(song);
     }
 
-    [RelayCommand(CanExecute = nameof(IsSongSelectedInSchedule))]
-    private async Task EditScheduleSongAsync()
+    [RelayCommand(CanExecute = nameof(IsEditableSelected))]
+    private async Task EditScheduleItemAsync()
     {
-        if (SelectedScheduleItem is not SongItem item)
+        switch (SelectedScheduleItem)
         {
-            return;
+            case SongItem song:
+                await EditScheduleSongAsync(song);
+                break;
+            case TextItem text when await _dialogs.EditAnnouncementAsync(text.Title, text.Text) is { } edited:
+                text.Name = string.IsNullOrWhiteSpace(edited.Title) ? "Announcement" : edited.Title.Trim();
+                text.Text = edited.Text;
+                OnItemEdited(text);
+                break;
+            case CountdownItem countdown when await _dialogs.EditCountdownAsync(countdown.Title, countdown.Spec) is { } edited:
+                countdown.Name = edited.ResolvedTitle;
+                countdown.Spec = edited.ToSpec();
+                OnItemEdited(countdown);
+                break;
+        }
+    }
+
+    private bool IsEditableSelected() => SelectedScheduleItem is SongItem or TextItem or CountdownItem;
+
+    /// <summary>Shows an edit in the schedule list, the preview and, when it is live, on screen.</summary>
+    private void OnItemEdited(ScheduleItem item)
+    {
+        var index = ScheduleItems.IndexOf(item);
+        if (index >= 0)
+        {
+            // Replace in place so the list shows the new title.
+            ScheduleItems[index] = item;
+            SelectedScheduleItem = item;
         }
 
+        RefreshPreview(Preview.SelectedIndex);
+        if (ReferenceEquals(Live.Item, item))
+        {
+            Live.Load(item, item.BuildSlides(_services.Settings.ToSlideOptions()), ThemeFor(item), Live.SelectedIndex);
+        }
+
+        MarkModified();
+    }
+
+    private async Task EditScheduleSongAsync(SongItem item)
+    {
         // A schedule file keeps the song's database id, but a schedule from another computer refers to
         // another database: only trust the id when the stored song is the same song, otherwise an edit
         // could overwrite an unrelated song. An unknown song is saved as a new one and linked to the item.
@@ -325,10 +370,25 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     }
 
     [RelayCommand]
-    private void AddNotice()
+    private async Task AddAnnouncementAsync()
     {
-        AddItem(new TextItem("Announcement", "Welcome!"));
+        if (await _dialogs.EditAnnouncementAsync("Announcement", string.Empty) is { } edited)
+        {
+            AddItem(new TextItem(string.IsNullOrWhiteSpace(edited.Title) ? "Announcement" : edited.Title.Trim(), edited.Text));
+        }
     }
+
+    [RelayCommand]
+    private async Task AddCountdownAsync()
+    {
+        if (await _dialogs.EditCountdownAsync("Countdown", new CountdownSpec()) is { } edited)
+        {
+            AddItem(new CountdownItem(edited.ResolvedTitle, edited.ToSpec()));
+        }
+    }
+
+    [RelayCommand]
+    private Task ShowNoticesAsync() => _dialogs.ShowNoticesAsync(Notices);
 
     private void AddItem(ScheduleItem item)
     {
@@ -343,8 +403,6 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     private bool HasSelection() => SelectedScheduleItem is not null;
 
     private bool HasSongSelection() => Library.SelectedSong is not null;
-
-    private bool IsSongSelectedInSchedule() => SelectedScheduleItem is SongItem;
 
     private bool HasPassage() => Bible.Passage is not null;
 

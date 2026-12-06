@@ -17,6 +17,7 @@ public partial class ProjectorWindow : Window
         {
             Title = "Cantibeam Stage";
             View.StageMode = true;
+            Notices.IsVisible = false;
             View.FadeMilliseconds = 0;
             View.Bind(Controls.SlideView.NextSlideProperty, new Avalonia.Data.Binding("Live.NextSlide"));
             View.Bind(Controls.SlideView.ShowChordsProperty, new Avalonia.Data.Binding(nameof(ViewModels.MainWindowViewModel.StageShowChords)));

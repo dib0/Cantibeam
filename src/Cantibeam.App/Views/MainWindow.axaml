@@ -93,6 +93,9 @@
           <MenuItem Header="_Clear live" Command="{Binding ClearLiveCommand}" >
             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Clear}" /></MenuItem.Icon>
           </MenuItem>
+          <MenuItem Header="N_otices..." Command="{Binding ShowNoticesCommand}" >
+            <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Notice}" /></MenuItem.Icon>
+          </MenuItem>
           <Separator />
           <MenuItem Header="Show/hide _projector" Command="{Binding ToggleProjectorCommand}" InputGesture="Ctrl+P" >
             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Monitor}" /></MenuItem.Icon>
@@ -181,7 +184,8 @@
               <StackPanel Margin="0,6,0,0" Spacing="6">
                 <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding AddImagesCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Image}" /><TextBlock Text="Add images..." /></StackPanel></Button>
                 <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding AddVideoCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Video}" /><TextBlock Text="Add video..." /></StackPanel></Button>
-                <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding AddNoticeCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Announcement}" /><TextBlock Text="Add announcement" /></StackPanel></Button>
+                <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding AddAnnouncementCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Announcement}" /><TextBlock Text="Add announcement..." /></StackPanel></Button>
+                <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding AddCountdownCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Timer}" /><TextBlock Text="Add countdown..." /></StackPanel></Button>
                 <TextBlock TextWrapping="Wrap" Classes="subtle"
                            Text="Tip: drop image files onto the schedule to add them." />
               </StackPanel>
@@ -201,7 +205,7 @@
             <UniformGrid DockPanel.Dock="Bottom" Columns="4" Margin="0,8,0,0">
               <Button Classes="square" AutomationProperties.Name="Move up" ToolTip.Tip="Move up (Alt+Up)" Command="{Binding MoveUpCommand}" HorizontalAlignment="Stretch"><PathIcon Data="{StaticResource Icon.Up}" /></Button>
               <Button Classes="square" AutomationProperties.Name="Move down" ToolTip.Tip="Move down (Alt+Down)" Command="{Binding MoveDownCommand}" HorizontalAlignment="Stretch" Margin="4,0,0,0"><PathIcon Data="{StaticResource Icon.Down}" /></Button>
-              <Button Classes="square" AutomationProperties.Name="Edit song" ToolTip.Tip="Edit song" Command="{Binding EditScheduleSongCommand}" HorizontalAlignment="Stretch" Margin="4,0,0,0"><PathIcon Data="{StaticResource Icon.Edit}" /></Button>
+              <Button Classes="square" AutomationProperties.Name="Edit item" ToolTip.Tip="Edit the song, announcement or countdown" Command="{Binding EditScheduleItemCommand}" HorizontalAlignment="Stretch" Margin="4,0,0,0"><PathIcon Data="{StaticResource Icon.Edit}" /></Button>
               <Button Classes="square" AutomationProperties.Name="Remove from schedule" ToolTip.Tip="Remove (Delete)" Command="{Binding RemoveFromScheduleCommand}" HorizontalAlignment="Stretch" Margin="4,0,0,0"><PathIcon Data="{StaticResource Icon.Delete}" /></Button>
             </UniformGrid>
             <Panel>
@@ -266,6 +270,7 @@
                 <ToggleButton Classes="danger square" AutomationProperties.Name="Black screen" ToolTip.Tip="Black screen (Ctrl+B)" IsChecked="{Binding IsBlack}"><PathIcon Data="{StaticResource Icon.Black}" /></ToggleButton>
                 <ToggleButton Classes="danger square" AutomationProperties.Name="Hide text" ToolTip.Tip="Show background only (Ctrl+T)" IsChecked="{Binding IsTextHidden}"><PathIcon Data="{StaticResource Icon.HideText}" /></ToggleButton>
                 <Button Classes="square" AutomationProperties.Name="Clear live" ToolTip.Tip="Clear the live screen (Esc)" Command="{Binding ClearLiveCommand}"><PathIcon Data="{StaticResource Icon.Clear}" /></Button>
+                <Button Classes="square" AutomationProperties.Name="Notices" ToolTip.Tip="Notices scrolling over the projector" Command="{Binding ShowNoticesCommand}"><PathIcon Data="{StaticResource Icon.Notice}" /></Button>
                 <ToggleButton Classes="square" AutomationProperties.Name="Projector" ToolTip.Tip="Show or hide the projector window (Ctrl+P)" IsChecked="{Binding IsProjectorOpen, Mode=OneWay}" Command="{Binding ToggleProjectorCommand}"><PathIcon Data="{StaticResource Icon.Monitor}" /></ToggleButton>
               </StackPanel>
               <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
@@ -276,7 +281,7 @@
             <Border DockPanel.Dock="Top" Classes="screen live">
               <Viewbox Stretch="Uniform">
                 <c:SlideView Width="1920" Height="1080" Slide="{Binding Live.CurrentSlide}" SlideTheme="{Binding Live.Theme}"
-                             IsBlack="{Binding IsBlack}" HideText="{Binding IsTextHidden}"
+                             IsBlack="{Binding IsBlack}" HideText="{Binding IsTextHidden}" TimerStart="{Binding LiveStartedAt}"
                              MinFontSize="{Binding MinFontSize}" MaxFontSize="{Binding MaxFontSize}" />
               </Viewbox>
             </Border>

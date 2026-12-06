@@ -25,6 +25,7 @@ public static class Converters
             ScheduleItemKind.BiblePassage => "Icon.Book",
             ScheduleItemKind.Image => "Icon.Image",
             ScheduleItemKind.Video => "Icon.Video",
+            ScheduleItemKind.Countdown => "Icon.Timer",
             _ => "Icon.Announcement",
         };
         object? value = null;

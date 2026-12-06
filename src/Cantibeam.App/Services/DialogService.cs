@@ -62,6 +62,24 @@ public sealed class DialogService(Window owner, AppServices services) : IDialogS
         await new QueleaImportWindow { DataContext = vm }.ShowDialog<bool>(owner);
     }
 
+    public async Task<AnnouncementViewModel?> EditAnnouncementAsync(string title, string text)
+    {
+        var vm = new AnnouncementViewModel(title, text);
+        return await new AnnouncementWindow { DataContext = vm }.ShowDialog<bool>(owner) && vm.IsValid ? vm : null;
+    }
+
+    public async Task<CountdownViewModel?> EditCountdownAsync(string title, Core.Schedules.CountdownSpec spec)
+    {
+        var vm = new CountdownViewModel(title, spec);
+        return await new CountdownWindow { DataContext = vm }.ShowDialog<bool>(owner) ? vm : null;
+    }
+
+    public async Task ShowNoticesAsync(Core.Schedules.NoticeBoard board)
+    {
+        using var vm = new NoticesViewModel(board);
+        await new NoticesWindow { DataContext = vm }.ShowDialog<bool>(owner);
+    }
+
     public async Task<int> ShowSongImportAsync()
     {
         using var vm = new SongImportViewModel(services);

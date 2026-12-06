@@ -23,6 +23,12 @@ public interface IDialogService
 
     Task ShowQueleaImportAsync();
 
+    Task<ViewModels.AnnouncementViewModel?> EditAnnouncementAsync(string title, string text);
+
+    Task<ViewModels.CountdownViewModel?> EditCountdownAsync(string title, Core.Schedules.CountdownSpec spec);
+
+    Task ShowNoticesAsync(Core.Schedules.NoticeBoard board);
+
     /// <summary>Shows the song import dialog; returns the number of songs imported.</summary>
     Task<int> ShowSongImportAsync();
 

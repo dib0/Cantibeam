@@ -1,0 +1,36 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Cantibeam.App.ViewModels"
+        x:Class="Cantibeam.App.Views.CountdownWindow"
+        x:DataType="vm:CountdownViewModel"
+        Title="Countdown" Width="520" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <StackPanel Margin="16" Spacing="10">
+    <Grid ColumnDefinitions="160,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="10">
+      <TextBlock Text="Name in the schedule" VerticalAlignment="Center" />
+      <TextBox Grid.Column="1" Text="{Binding Title}" />
+
+      <RadioButton Grid.Row="1" Content="Count down for" GroupName="Mode" IsChecked="{Binding UseDuration}" VerticalAlignment="Center" />
+      <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="8" IsEnabled="{Binding UseDuration}">
+        <NumericUpDown Width="130" Minimum="0.25" Maximum="600" Increment="1" FormatString="0.##" Value="{Binding Minutes}" />
+        <TextBlock Text="minutes, from going live" VerticalAlignment="Center" />
+      </StackPanel>
+
+      <RadioButton Grid.Row="2" Content="Count down to" GroupName="Mode" IsChecked="{Binding UseTimeOfDay}" VerticalAlignment="Center" />
+      <TimePicker Grid.Row="2" Grid.Column="1" ClockIdentifier="24HourClock" SelectedTime="{Binding TimeOfDay}" IsEnabled="{Binding UseTimeOfDay}" />
+
+      <TextBlock Grid.Row="3" Text="Text" VerticalAlignment="Top" Margin="0,6,0,0" />
+      <StackPanel Grid.Row="3" Grid.Column="1" Spacing="4">
+        <TextBox Text="{Binding Text}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60" />
+        <TextBlock Classes="subtle" TextWrapping="Wrap" Text="{Binding PlaceholderHelp}" />
+      </StackPanel>
+
+      <TextBlock Grid.Row="4" Text="When it reaches zero" VerticalAlignment="Center" />
+      <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding FinishedText}" PlaceholderText="Leave empty to show 0:00" />
+    </Grid>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Classes="accent" IsDefault="True" Click="OnOk"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Check}" /><TextBlock Text="OK" /></StackPanel></Button>
+      <Button IsCancel="True" Click="OnCancel"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Close}" /><TextBlock Text="Cancel" /></StackPanel></Button>
+    </StackPanel>
+  </StackPanel>
+</Window>
