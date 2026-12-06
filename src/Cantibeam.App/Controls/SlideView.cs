@@ -1,0 +1,355 @@
+using System.Globalization;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using Cantibeam.App.Services;
+using Cantibeam.Core.Schedules;
+using Cantibeam.Core.Themes;
+
+namespace Cantibeam.App.Controls;
+
+/// <summary>
+/// Renders a slide with its theme directly to the drawing context. Used for the projector,
+/// the stage view and the preview/live thumbnails, so what you preview is what is projected.
+/// </summary>
+public sealed class SlideView : Control
+{
+    public static readonly StyledProperty<Slide?> SlideProperty = AvaloniaProperty.Register<SlideView, Slide?>(nameof(Slide));
+    public static readonly StyledProperty<Theme?> SlideThemeProperty = AvaloniaProperty.Register<SlideView, Theme?>(nameof(SlideTheme));
+    public static readonly StyledProperty<bool> IsBlackProperty = AvaloniaProperty.Register<SlideView, bool>(nameof(IsBlack));
+    public static readonly StyledProperty<bool> HideTextProperty = AvaloniaProperty.Register<SlideView, bool>(nameof(HideText));
+    public static readonly StyledProperty<int> FadeMillisecondsProperty = AvaloniaProperty.Register<SlideView, int>(nameof(FadeMilliseconds));
+    public static readonly StyledProperty<double> MinFontSizeProperty = AvaloniaProperty.Register<SlideView, double>(nameof(MinFontSize), 24);
+    public static readonly StyledProperty<double> MaxFontSizeProperty = AvaloniaProperty.Register<SlideView, double>(nameof(MaxFontSize), 96);
+
+    /// <summary>Stage mode: plain large text on black with the next slide's first line, for musicians.</summary>
+    public static readonly StyledProperty<bool> StageModeProperty = AvaloniaProperty.Register<SlideView, bool>(nameof(StageMode));
+    public static readonly StyledProperty<Slide?> NextSlideProperty = AvaloniaProperty.Register<SlideView, Slide?>(nameof(NextSlide));
+
+    private const double DesignHeight = 1080;
+    private Frame? _previous;
+    private DateTime _fadeStart;
+    private LayoutCache? _layoutCache;
+    private LayoutCache? _previousLayoutCache;
+
+    static SlideView()
+    {
+        AffectsRender<SlideView>(SlideProperty, SlideThemeProperty, IsBlackProperty, HideTextProperty, StageModeProperty, NextSlideProperty, MinFontSizeProperty, MaxFontSizeProperty);
+        ClipToBoundsProperty.OverrideDefaultValue<SlideView>(true);
+    }
+
+    public SlideView()
+    {
+        ImageCache.ImageLoaded += OnImageLoaded;
+    }
+
+    public Slide? Slide { get => GetValue(SlideProperty); set => SetValue(SlideProperty, value); }
+    public Theme? SlideTheme { get => GetValue(SlideThemeProperty); set => SetValue(SlideThemeProperty, value); }
+    public bool IsBlack { get => GetValue(IsBlackProperty); set => SetValue(IsBlackProperty, value); }
+    public bool HideText { get => GetValue(HideTextProperty); set => SetValue(HideTextProperty, value); }
+    public int FadeMilliseconds { get => GetValue(FadeMillisecondsProperty); set => SetValue(FadeMillisecondsProperty, value); }
+    public double MinFontSize { get => GetValue(MinFontSizeProperty); set => SetValue(MinFontSizeProperty, value); }
+    public double MaxFontSize { get => GetValue(MaxFontSizeProperty); set => SetValue(MaxFontSizeProperty, value); }
+    public bool StageMode { get => GetValue(StageModeProperty); set => SetValue(StageModeProperty, value); }
+    public Slide? NextSlide { get => GetValue(NextSlideProperty); set => SetValue(NextSlideProperty, value); }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        ImageCache.ImageLoaded -= OnImageLoaded;
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        ImageCache.ImageLoaded -= OnImageLoaded;
+        ImageCache.ImageLoaded += OnImageLoaded;
+        base.OnAttachedToVisualTree(e);
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == SlideProperty || change.Property == SlideThemeProperty || change.Property == IsBlackProperty || change.Property == HideTextProperty)
+        {
+            if (FadeMilliseconds > 0 && IsEffectivelyVisible && Bounds.Width > 0)
+            {
+                _previous = new Frame(
+                    change.Property == SlideProperty ? (Slide?)change.OldValue : Slide,
+                    change.Property == SlideThemeProperty ? (Theme?)change.OldValue : SlideTheme,
+                    change.Property == IsBlackProperty ? (bool)change.OldValue! : IsBlack,
+                    change.Property == HideTextProperty ? (bool)change.OldValue! : HideText);
+                _previousLayoutCache = _layoutCache;
+                _fadeStart = DateTime.UtcNow;
+            }
+
+            _layoutCache = null;
+        }
+        else if (change.Property == MinFontSizeProperty || change.Property == MaxFontSizeProperty || change.Property == StageModeProperty)
+        {
+            _layoutCache = null;
+        }
+    }
+
+    public override void Render(DrawingContext context)
+    {
+        var bounds = new Rect(Bounds.Size);
+        if (bounds.Width < 1 || bounds.Height < 1)
+        {
+            return;
+        }
+
+        var current = new Frame(Slide, SlideTheme, IsBlack, HideText);
+        var progress = 1.0;
+        if (_previous is not null)
+        {
+            progress = Math.Clamp((DateTime.UtcNow - _fadeStart).TotalMilliseconds / Math.Max(1, FadeMilliseconds), 0, 1);
+            if (progress >= 1)
+            {
+                _previous = null;
+                _previousLayoutCache = null;
+            }
+        }
+
+        context.FillRectangle(Brushes.Black, bounds);
+        if (_previous is { } previous)
+        {
+            DrawFrame(context, bounds, previous, ref _previousLayoutCache);
+            using (context.PushOpacity(progress))
+            {
+                DrawFrame(context, bounds, current, ref _layoutCache);
+            }
+
+            TopLevel.GetTopLevel(this)?.RequestAnimationFrame(_ => InvalidateVisual());
+        }
+        else
+        {
+            DrawFrame(context, bounds, current, ref _layoutCache);
+        }
+    }
+
+    private void DrawFrame(DrawingContext context, Rect bounds, Frame frame, ref LayoutCache? cache)
+    {
+        if (frame.IsBlack)
+        {
+            context.FillRectangle(Brushes.Black, bounds);
+            return;
+        }
+
+        var theme = frame.Theme ?? Core.Themes.Theme.Default;
+        var scale = bounds.Height / DesignHeight;
+
+        if (StageMode)
+        {
+            context.FillRectangle(Brushes.Black, bounds);
+            if (frame.Slide is { } s && !frame.HideText)
+            {
+                cache ??= Layout(bounds, s, Core.Themes.Theme.Default with { FontFamily = "Inter", Alignment = TextAlign.Left, Position = TextPosition.TopLeft, Shadow = new TextShadow { Enabled = false } }, scale, stage: true);
+                DrawText(context, cache, Core.Themes.Theme.Default with { Shadow = new TextShadow { Enabled = false } }, scale);
+            }
+
+            return;
+        }
+
+        DrawBackground(context, bounds, theme);
+        if (frame.Slide is not { } slide)
+        {
+            return;
+        }
+
+        if (slide.ImagePath is { } image)
+        {
+            context.FillRectangle(Brushes.Black, bounds);
+            if (ImageCache.TryGet(image) is { } bitmap)
+            {
+                context.DrawImage(bitmap, Fit(bitmap.Size, bounds, cover: false));
+            }
+
+            return;
+        }
+
+        if (slide.VideoPath is { } video)
+        {
+            context.FillRectangle(Brushes.Black, bounds);
+            var label = Text($"▶  {Path.GetFileName(video)}", "Inter", 28 * scale, FontWeight.Normal, FontStyle.Normal, Brushes.Gray, bounds.Width);
+            context.DrawText(label, new Point((bounds.Width - label.Width) / 2, (bounds.Height - label.Height) / 2));
+            return;
+        }
+
+        if (frame.HideText)
+        {
+            return;
+        }
+
+        cache ??= Layout(bounds, slide, theme, scale, stage: false);
+        DrawText(context, cache, theme, scale);
+    }
+
+    private static void DrawBackground(DrawingContext context, Rect bounds, Theme theme)
+    {
+        context.FillRectangle(new SolidColorBrush(ToColor(theme.BackgroundColor)), bounds);
+        if (theme.BackgroundKind == BackgroundKind.Image && ImageCache.TryGet(theme.BackgroundPath) is { } bitmap)
+        {
+            context.DrawImage(bitmap, Fit(bitmap.Size, bounds, cover: true));
+        }
+    }
+
+    private void DrawText(DrawingContext context, LayoutCache layout, Theme theme, double scale)
+    {
+        if (theme.Shadow.Enabled && layout.Shadow is not null)
+        {
+            var offset = new Vector(theme.Shadow.OffsetX * scale, theme.Shadow.OffsetY * scale);
+            foreach (var (text, origin) in layout.Shadow)
+            {
+                context.DrawText(text, origin + offset);
+            }
+        }
+
+        foreach (var (text, origin) in layout.Items)
+        {
+            context.DrawText(text, origin);
+        }
+    }
+
+    private LayoutCache Layout(Rect bounds, Slide slide, Theme theme, double scale, bool stage)
+    {
+        var margin = bounds.Width * 0.05;
+        var footerText = !stage && slide.FooterLines.Count > 0 ? string.Join(Environment.NewLine, slide.FooterLines.Where(l => !string.IsNullOrWhiteSpace(l))) : string.Empty;
+        FormattedText? footer = null;
+        var footerHeight = 0.0;
+        if (footerText.Length > 0)
+        {
+            footer = Text(footerText, theme.FontFamily, 22 * scale, FontWeight.Normal, FontStyle.Normal, new SolidColorBrush(ToColor(theme.FontColor)), bounds.Width - 2 * margin);
+            footerHeight = footer.Height + margin * 0.4;
+        }
+
+        var area = new Rect(margin, margin * 0.8, bounds.Width - 2 * margin, bounds.Height - 1.6 * margin - footerHeight);
+        var nextText = stage && NextSlide is { Lines.Count: > 0 } n ? "→ " + n.Lines[0] : null;
+        FormattedText? next = null;
+        if (nextText is not null)
+        {
+            next = Text(nextText, "Inter", 40 * scale, FontWeight.Normal, FontStyle.Italic, Brushes.Gold, area.Width);
+            area = area.WithHeight(area.Height - next.Height - 20 * scale);
+        }
+
+        var mainText = string.Join(Environment.NewLine, slide.Lines);
+        var translation = slide.TranslationLines.Count > 0 ? string.Join(Environment.NewLine, slide.TranslationLines) : null;
+        var align = theme.Alignment switch { TextAlign.Left => TextAlignment.Left, TextAlign.Right => TextAlignment.Right, _ => TextAlignment.Center };
+        var weight = theme.Bold ? FontWeight.Bold : FontWeight.Normal;
+        var style = theme.Italic ? FontStyle.Italic : FontStyle.Normal;
+        var brush = new SolidColorBrush(stage ? Colors.White : ToColor(theme.FontColor));
+        var tBrush = new SolidColorBrush(ToColor(theme.TranslateFontColor));
+        var shadowBrush = new SolidColorBrush(ToColor(theme.Shadow.Color));
+
+        // Binary search the largest size that fits, between the configured min and max.
+        double lo = MinFontSize * scale, hi = (stage ? MaxFontSize * 1.2 : MaxFontSize) * scale;
+        FormattedText main = null!;
+        FormattedText? trans = null;
+        var mainSize = lo;
+        for (var i = 0; i < 12; i++)
+        {
+            var size = i == 0 ? hi : (lo + hi) / 2;
+            mainSize = size;
+            main = Text(mainText, theme.FontFamily, size, weight, style, brush, area.Width, align);
+            trans = translation is null ? null : Text(translation, theme.TranslateFontFamily, size * 0.75,
+                theme.TranslateBold ? FontWeight.Bold : FontWeight.Normal, theme.TranslateItalic ? FontStyle.Italic : FontStyle.Normal, tBrush, area.Width, align);
+            var fits = main.Height + (trans is null ? 0 : trans.Height + size * 0.4) <= area.Height && main.WidthIncludingTrailingWhitespace <= area.Width + 1;
+            if (i == 0 && fits)
+            {
+                break;
+            }
+
+            if (fits)
+            {
+                lo = size;
+            }
+            else
+            {
+                hi = size;
+            }
+
+            if (i == 11)
+            {
+                mainSize = lo;
+                main = Text(mainText, theme.FontFamily, lo, weight, style, brush, area.Width, align);
+                trans = translation is null ? null : Text(translation, theme.TranslateFontFamily, lo * 0.75,
+                    theme.TranslateBold ? FontWeight.Bold : FontWeight.Normal, theme.TranslateItalic ? FontStyle.Italic : FontStyle.Normal, tBrush, area.Width, align);
+            }
+        }
+
+        var gap = trans is null ? 0 : main.Height * 0.08 + 10 * scale;
+        var blockHeight = main.Height + gap + (trans?.Height ?? 0);
+        var position = theme.Position == TextPosition.Default ? TextPosition.Middle : theme.Position;
+        var top = (int)position switch
+        {
+            0 or 1 or 2 => area.Top,
+            6 or 7 or 8 => area.Bottom - blockHeight,
+            _ => area.Top + (area.Height - blockHeight) / 2,
+        };
+
+        var items = new List<(FormattedText, Point)> { (main, new Point(area.Left, top)) };
+        if (trans is not null)
+        {
+            items.Add((trans, new Point(area.Left, top + main.Height + gap)));
+        }
+
+        if (next is not null)
+        {
+            items.Add((next, new Point(area.Left, area.Bottom + 20 * scale)));
+        }
+
+        List<(FormattedText, Point)>? shadow = null;
+        if (!stage && theme.Shadow.Enabled)
+        {
+            shadow = [(Text(mainText, theme.FontFamily, mainSize, weight, style, shadowBrush, area.Width, align), new Point(area.Left, top))];
+            if (trans is not null)
+            {
+                shadow.Add((Text(translation!, theme.TranslateFontFamily, mainSize * 0.75, theme.TranslateBold ? FontWeight.Bold : FontWeight.Normal,
+                    theme.TranslateItalic ? FontStyle.Italic : FontStyle.Normal, shadowBrush, area.Width, align), new Point(area.Left, top + main.Height + gap)));
+            }
+        }
+
+        if (footer is not null)
+        {
+            items.Add((footer, new Point(margin, bounds.Height - margin * 0.6 - footer.Height)));
+        }
+
+        return new LayoutCache(items, shadow);
+    }
+
+    private static FormattedText Text(string text, string font, double size, FontWeight weight, FontStyle style, IBrush brush, double maxWidth, TextAlignment align = TextAlignment.Left)
+    {
+        var ft = new FormattedText(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
+            new Typeface(new FontFamily(string.IsNullOrWhiteSpace(font) ? "Inter" : font + ", Inter"), style, weight), Math.Max(1, size), brush)
+        {
+            MaxTextWidth = Math.Max(1, maxWidth),
+            TextAlignment = align,
+        };
+        return ft;
+    }
+
+    private static Rect Fit(Size image, Rect bounds, bool cover)
+    {
+        var scale = cover
+            ? Math.Max(bounds.Width / image.Width, bounds.Height / image.Height)
+            : Math.Min(bounds.Width / image.Width, bounds.Height / image.Height);
+        var w = image.Width * scale;
+        var h = image.Height * scale;
+        return new Rect(bounds.X + (bounds.Width - w) / 2, bounds.Y + (bounds.Height - h) / 2, w, h);
+    }
+
+    private static Color ToColor(ThemeColor c) => Color.FromArgb(c.A, c.R, c.G, c.B);
+
+    private void OnImageLoaded(object? sender, string path)
+    {
+        var theme = SlideTheme;
+        if (Slide?.ImagePath == path || theme?.BackgroundPath == path || _previous?.Theme?.BackgroundPath == path || _previous?.Slide?.ImagePath == path)
+        {
+            InvalidateVisual();
+        }
+    }
+
+    private sealed record Frame(Slide? Slide, Theme? Theme, bool IsBlack, bool HideText);
+
+    private sealed record LayoutCache(List<(FormattedText Text, Point Origin)> Items, List<(FormattedText Text, Point Origin)>? Shadow);
+}
