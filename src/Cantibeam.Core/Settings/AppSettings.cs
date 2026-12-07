@@ -95,6 +95,17 @@ public sealed class AppSettings
     /// </summary>
     public string? LyricsPageCustomHtml { get; set; }
 
+    /// <summary>Let AI assistants on this computer (Claude Code, Codex, ...) build schedules over MCP.</summary>
+    public bool McpEnabled { get; set; }
+
+    public int McpPort { get; set; } = 1112;
+
+    /// <summary>
+    /// The token assistants must send. Kept in plain text so it can be shown and copied again; it only
+    /// guards a server that listens on this computer.
+    /// </summary>
+    public string? McpToken { get; set; }
+
     public string? LastScheduleDirectory { get; set; }
 
     public bool QueleaImportOffered { get; set; }

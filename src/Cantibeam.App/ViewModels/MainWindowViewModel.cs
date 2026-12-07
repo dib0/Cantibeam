@@ -6,6 +6,7 @@ using Cantibeam.Core.Schedules;
 using Cantibeam.Core.Songs;
 using Cantibeam.Core.Themes;
 using Cantibeam.Import.Quelea;
+using Cantibeam.Mcp;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -175,6 +176,36 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         OnPropertyChanged(nameof(IsLiveMedia));
     }
 
+    // ---- AI assistants (MCP) ----
+
+    private McpServerHost? _mcp;
+
+    /// <summary>Starts, restarts or stops the MCP server for AI assistants to match the settings.</summary>
+    public async Task ApplyMcpSettingsAsync()
+    {
+        var settings = _services.Settings;
+        if (!settings.McpEnabled || string.IsNullOrWhiteSpace(settings.McpToken))
+        {
+            if (_mcp is not null)
+            {
+                await _mcp.StopAsync();
+            }
+
+            return;
+        }
+
+        _mcp ??= new McpServerHost();
+        var library = new CantibeamLibrary(_services.Paths, _services.Songs, () => Task.FromResult(_services.Bibles), () => _services.Settings);
+        try
+        {
+            await _mcp.StartAsync(settings.McpPort, settings.McpToken, library);
+        }
+        catch (Exception ex) when (ex is IOException or ArgumentException)
+        {
+            StatusText = Loc.F("The connection for AI assistants could not start on port {0}: {1}", settings.McpPort, ex.Message);
+        }
+    }
+
     // ---- Lyrics page and remote control ----
 
     private RemoteServer? _remote;
@@ -340,6 +371,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         Bible.SetBibles(_services.Bibles.Bibles, _services.Settings.DefaultBible);
         StatusText = Loc.F("{0} songs, {1} Bibles", count, _services.Bibles.Bibles.Count) + (errors.Count > 0 ? " " + Loc.F("({0} Bible files could not be read)", errors.Count) : string.Empty);
         await ApplyRemoteSettingsAsync();
+        await ApplyMcpSettingsAsync();
 
         if (count == 0 && !_services.Settings.QueleaImportOffered && QueleaInstallation.Discover().Count > 0)
         {
@@ -1024,6 +1056,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             }
 
             await ApplyRemoteSettingsAsync();
+            await ApplyMcpSettingsAsync();
             RefreshPreview(Preview.SelectedIndex);
             _projector?.ApplyScreenSettings();
             IsProjectorOpen = _projector?.IsProjectorOpen ?? false;
@@ -1082,5 +1115,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         _remoteTimer?.Stop();
         _remote?.StopAsync();
         _remote?.DisposeAsync().AsTask().GetAwaiter().GetResult();
+        _mcp?.StopAsync();
+        _mcp?.DisposeAsync().AsTask().GetAwaiter().GetResult();
     }
 }

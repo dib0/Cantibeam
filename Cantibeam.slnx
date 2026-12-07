@@ -4,6 +4,7 @@
     <Project Path="src/Cantibeam.Core/Cantibeam.Core.csproj" />
     <Project Path="src/Cantibeam.Import.Quelea/Cantibeam.Import.Quelea.csproj" />
     <Project Path="src/Cantibeam.Import.Songs/Cantibeam.Import.Songs.csproj" />
+    <Project Path="src/Cantibeam.Mcp/Cantibeam.Mcp.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Cantibeam.Tests/Cantibeam.Tests.csproj" />

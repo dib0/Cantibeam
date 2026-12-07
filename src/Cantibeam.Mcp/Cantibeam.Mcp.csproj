@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Cantibeam.Mcp</RootNamespace>
+    <NoWarn>$(NoWarn);CA1515;CA1822;CA2007</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Kestrel, for the MCP endpoint on this computer. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <!-- The official C# SDK for the Model Context Protocol (Apache-2.0). -->
+    <PackageReference Include="ModelContextProtocol.AspNetCore" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Cantibeam.Core\Cantibeam.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Cantibeam.Tests" />
+  </ItemGroup>
+</Project>

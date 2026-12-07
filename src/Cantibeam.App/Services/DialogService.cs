@@ -48,6 +48,7 @@ public sealed class DialogService(Window owner, AppServices services) : IDialogS
         var vm = new OptionsViewModel(services.Settings, screens, services.Themes.Select(t => t.Name), services.Bibles.Bibles.Select(b => b.Name))
         {
             PickImage = () => OpenFileAsync(Loc.T("Choose the logo"), new FileFilter(Loc.T("Images"), "*.png", "*.jpg", "*.jpeg", "*.bmp", "*.gif", "*.webp")),
+            CopyText = text => owner.Clipboard is { } clipboard ? Avalonia.Input.Platform.ClipboardExtensions.SetTextAsync(clipboard, text) : Task.CompletedTask,
         };
         var ok = await new OptionsWindow { DataContext = vm }.ShowDialog<bool>(owner);
         if (ok)

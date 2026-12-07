@@ -130,6 +130,32 @@
             <TextBlock Grid.Row="5" Grid.Column="1" Classes="subtle" TextWrapping="Wrap"
                        Text="Added at the end of the lyrics page, as written. When it is filled in, the lyrics page may run scripts from other sites; only add code you trust, as it can also use the remote control on phones that are signed in to it." />
           </Grid>
+          <TextBlock Classes="h2" Text="AI ASSISTANTS" />
+          <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="188" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+            <CheckBox Grid.ColumnSpan="2" Content="Let AI assistants on this computer, such as Claude Code or Codex, build schedules" IsChecked="{Binding McpEnabled}" />
+            <TextBlock Grid.Row="1" Text="Port" VerticalAlignment="Center" />
+            <NumericUpDown Grid.Row="1" Grid.Column="1" Minimum="1024" Maximum="65535" Value="{Binding McpPort}" FormatString="0" IsEnabled="{Binding McpEnabled}" />
+            <TextBlock Grid.Row="2" Text="Address" VerticalAlignment="Center" />
+            <SelectableTextBlock Grid.Row="2" Grid.Column="1" Text="{Binding McpEndpoint}" VerticalAlignment="Center" />
+            <TextBlock Grid.Row="3" Text="Token" VerticalAlignment="Center" />
+            <DockPanel Grid.Row="3" Grid.Column="1" IsEnabled="{Binding McpEnabled}">
+              <Button DockPanel.Dock="Right" Margin="6,0,0,0" Content="New token" Command="{Binding NewMcpTokenCommand}" />
+              <Button DockPanel.Dock="Right" Margin="6,0,0,0" Content="Copy" Command="{Binding CopyMcpTokenCommand}" IsEnabled="{Binding HasMcpToken}" />
+              <TextBox Text="{Binding McpToken}" IsReadOnly="True" FontFamily="Consolas,Menlo,DejaVu Sans Mono,monospace" />
+            </DockPanel>
+            <TextBlock Grid.Row="4" Text="Set up an assistant" VerticalAlignment="Center" />
+            <WrapPanel Grid.Row="4" Grid.Column="1" IsEnabled="{Binding McpEnabled}">
+              <Button Margin="0,0,6,0" Content="Copy for Claude Code" Command="{Binding CopyClaudeCodeSetupCommand}" />
+              <Button Margin="0,0,6,0" Content="Copy for Codex" Command="{Binding CopyCodexSetupCommand}" />
+              <Button Margin="0,0,6,0" Content="Copy for OpenCode" Command="{Binding CopyOpenCodeSetupCommand}" />
+              <TextBlock Text="{Binding McpCopyStatus}" VerticalAlignment="Center" TextWrapping="Wrap" Classes="subtle" />
+            </WrapPanel>
+            <TextBlock Grid.Row="5" Grid.Column="1" Classes="subtle" TextWrapping="Wrap"
+                       Text="Claude Code: paste the copied command in a terminal, once. Codex: add the copied lines to config.toml in the .codex folder in your home folder. OpenCode: save the copied text as opencode.json in the .config/opencode folder in your home folder, or add its cantibeam part to the file that is there. Then ask the assistant, for example: make a Cantibeam schedule from the order of service in Sunday.docx in my Documents folder." />
+            <TextBlock Grid.Row="6" Grid.Column="1" Classes="subtle" TextWrapping="Wrap"
+                       Text="Only programs on this computer can connect, and only with the token. The assistant can read Word documents, search songs and Bibles, add songs and save schedules; it cannot change the live screen. Cantibeam must be running." />
+          </Grid>
           </StackPanel>
         </ScrollViewer>
       </TabItem>

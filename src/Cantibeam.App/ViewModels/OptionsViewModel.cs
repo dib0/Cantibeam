@@ -1,5 +1,6 @@
 using Cantibeam.App.Services;
 using Cantibeam.Core.Settings;
+using Cantibeam.Mcp;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -58,6 +59,9 @@ public sealed partial class OptionsViewModel : ViewModelBase
         RemotePort = settings.RemotePort;
         HasRemotePassword = settings.RemotePasswordHash is not null;
         LyricsPageCustomHtml = settings.LyricsPageCustomHtml ?? string.Empty;
+        McpPort = settings.McpPort;
+        McpToken = settings.McpToken ?? string.Empty;
+        McpEnabled = settings.McpEnabled;
     }
 
     public IReadOnlyList<ScreenChoice> ProjectorScreens { get; }
@@ -118,6 +122,68 @@ public sealed partial class OptionsViewModel : ViewModelBase
     [RelayCommand]
     private void RemoveLogo() => LogoPath = null;
 
+    // ---- AI assistants (MCP) ----
+
+    /// <summary>Copies text to the clipboard; set by the dialog service.</summary>
+    public Func<string, Task>? CopyText { get; init; }
+
+    [ObservableProperty] public partial bool McpEnabled { get; set; }
+    [ObservableProperty] public partial decimal? McpPort { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasMcpToken))]
+    public partial string McpToken { get; set; } = string.Empty;
+
+    public bool HasMcpToken => !string.IsNullOrEmpty(McpToken);
+
+    /// <summary>"Copied." after a copy button, so it is clear something happened.</summary>
+    [ObservableProperty] public partial string McpCopyStatus { get; set; } = string.Empty;
+
+    public string McpEndpoint => McpServerHost.Endpoint(McpPortValue);
+
+    private int McpPortValue => (int)Math.Clamp(McpPort ?? McpServerHost.DefaultPort, 1024, 65535);
+
+    // Switching on needs no technical steps: a token is made at once.
+    partial void OnMcpEnabledChanged(bool value)
+    {
+        if (value && string.IsNullOrEmpty(McpToken))
+        {
+            McpToken = BearerToken.Generate();
+        }
+    }
+
+    partial void OnMcpPortChanged(decimal? value) => OnPropertyChanged(nameof(McpEndpoint));
+
+    [RelayCommand]
+    private void NewMcpToken()
+    {
+        McpToken = BearerToken.Generate();
+        McpCopyStatus = Loc.T("A new token was made. Assistants set up with the old one need the new setup.");
+    }
+
+    [RelayCommand]
+    private Task CopyMcpTokenAsync() => CopyAsync(McpToken);
+
+    [RelayCommand]
+    private Task CopyClaudeCodeSetupAsync() => CopyAsync(McpServerHost.ClaudeCodeCommand(McpPortValue, McpToken));
+
+    [RelayCommand]
+    private Task CopyCodexSetupAsync() => CopyAsync(McpServerHost.CodexConfig(McpPortValue, McpToken));
+
+    [RelayCommand]
+    private Task CopyOpenCodeSetupAsync() => CopyAsync(McpServerHost.OpenCodeConfig(McpPortValue, McpToken));
+
+    private async Task CopyAsync(string text)
+    {
+        if (CopyText is null || string.IsNullOrEmpty(McpToken))
+        {
+            return;
+        }
+
+        await CopyText(text);
+        McpCopyStatus = Loc.T("Copied.");
+    }
+
     [ObservableProperty] public partial bool RemoteEnabled { get; set; }
     [ObservableProperty] public partial decimal? RemotePort { get; set; }
 
@@ -166,5 +232,8 @@ public sealed partial class OptionsViewModel : ViewModelBase
         }
 
         _settings.LyricsPageCustomHtml = string.IsNullOrWhiteSpace(LyricsPageCustomHtml) ? null : LyricsPageCustomHtml.Trim();
+        _settings.McpEnabled = McpEnabled;
+        _settings.McpPort = McpPortValue;
+        _settings.McpToken = string.IsNullOrEmpty(McpToken) ? null : McpToken;
     }
 }

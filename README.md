@@ -103,6 +103,14 @@ The connection is plain HTTP on your own network, so use a password you use nowh
 
 To add your own content to the lyrics page, such as a statistics script (Plausible, Matomo, Google Analytics) or a notice, fill in **Extra HTML for the lyrics page** in the same section. It is added unchanged before the end of the page body. While it is filled in, the lyrics page may run inline scripts and load scripts, styles and images from other sites; the remote control page keeps its strict policy. Only add code you trust: a script on the lyrics page can also send remote commands from a phone that is signed in to the remote.
 
+### AI assistants
+
+Cantibeam can let an AI assistant on the same computer, such as Claude Code, Codex or OpenCode, build a schedule for you, for example from an order of service in a Word document. Turn it on under **Options > Network > AI assistants**: Cantibeam makes a token and starts an [MCP](https://modelcontextprotocol.io) server at `http://localhost:1112/mcp` whenever it runs.
+
+To connect an assistant, press **Copy for Claude Code** and paste the command into a terminal once, press **Copy for Codex** and add the lines to `config.toml` in the `.codex` folder in your home folder, or press **Copy for OpenCode** and save the text as `opencode.json` in the `.config/opencode` folder in your home folder (or add its `cantibeam` part to the file already there). Then ask, for example: *make a Cantibeam schedule from the order of service in Sunday.docx in my Documents folder*. The assistant saves the schedule in Cantibeam's schedules folder; open it with **File > Open schedule**.
+
+The assistant can read Word documents, search the song library and Bibles, add songs that are missing, list themes and save schedules (songs, Bible passages, text slides, countdowns, pictures, videos, audio and presentations). It cannot change what is on the live screen. The server only accepts connections from this computer, and only with the token; **New token** replaces it, after which assistants need the new setup.
+
 ### Languages
 
 The interface, the lyrics page and the remote are available in English, Dutch, German, French and Spanish. Cantibeam follows the system language; choose another under Options > General > Language (it applies after a restart). Translations live in `src/Cantibeam.App/Languages/*.json`, one file per language, keyed by the English text; a test checks that every text is translated.
@@ -147,7 +155,7 @@ pwsh build/build-installer.ps1
 build/publish-linux.sh
 ```
 
-The solution has three projects: `Cantibeam.Core` (songs, lyrics parsing, Bibles, schedules, themes, storage), `Cantibeam.Import.Quelea` (reads Quelea's HSQLDB database, themes, settings and schedules directly) and `Cantibeam.App` (the Avalonia user interface).
+The main projects are `Cantibeam.Core` (songs, lyrics parsing, Bibles, schedules, themes, storage), `Cantibeam.Import.Quelea` (reads Quelea's HSQLDB database, themes, settings and schedules directly), `Cantibeam.Import.Songs` (other song formats and Planning Center), `Cantibeam.Mcp` (the MCP server and tools for AI assistants, built on the official C# MCP SDK) and `Cantibeam.App` (the Avalonia user interface).
 
 ## I've found a bug!
 
