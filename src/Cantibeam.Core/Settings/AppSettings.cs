@@ -89,6 +89,12 @@ public sealed class AppSettings
     /// <summary>The remote control password, hashed by <see cref="RemotePassword"/>; null leaves only the lyrics page.</summary>
     public string? RemotePasswordHash { get; set; }
 
+    /// <summary>
+    /// HTML added to the end of the lyrics page body, such as a statistics script or a church notice.
+    /// It is the church's own content: it may load scripts from other sites.
+    /// </summary>
+    public string? LyricsPageCustomHtml { get; set; }
+
     public string? LastScheduleDirectory { get; set; }
 
     public bool QueleaImportOffered { get; set; }

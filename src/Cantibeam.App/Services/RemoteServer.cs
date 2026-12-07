@@ -47,6 +47,15 @@ public sealed partial class RemoteServer : IAsyncDisposable
 
     public int Port { get; private set; }
 
+    /// <summary>HTML added before the end of the lyrics page body (statistics, notices); null adds nothing.</summary>
+    public string? LyricsCustomHtml { get; set; }
+
+    // With custom HTML the lyrics page may run inline scripts and load from other sites (for statistics
+    // services); it still cannot be framed. The remote control page keeps the strict policy.
+    private const string CustomContentPolicy =
+        "default-src 'self' http: https:; script-src 'self' 'unsafe-inline' http: https:; style-src 'self' 'unsafe-inline' http: https:; " +
+        "img-src 'self' data: http: https:; font-src 'self' data: http: https:; frame-ancestors 'none'; form-action 'self'";
+
     /// <summary>Addresses other devices on the network can open.</summary>
     public IReadOnlyList<string> Addresses => IsRunning ? LocalAddresses().Select(ip => $"http://{ip}:{Port}/").ToList() : [];
 
@@ -119,7 +128,17 @@ public sealed partial class RemoteServer : IAsyncDisposable
 
     private void MapRoutes(WebApplication app)
     {
-        app.MapGet("/", () => Page("lyrics.html"));
+        app.MapGet("/", (HttpContext context) =>
+        {
+            var custom = LyricsCustomHtml;
+            if (string.IsNullOrWhiteSpace(custom))
+            {
+                return Page("lyrics.html");
+            }
+
+            context.Response.Headers.ContentSecurityPolicy = CustomContentPolicy;
+            return Page("lyrics.html", custom);
+        });
         app.MapGet("/remote", () => Page("remote.html"));
         app.MapGet("/style.css", () => Page("style.css"));
         app.MapGet("/lyrics.js", () => Page("lyrics.js"));
@@ -249,7 +268,7 @@ public sealed partial class RemoteServer : IAsyncDisposable
     private void RecordFailure(IPAddress ip) =>
         _failures.AddOrUpdate(ip, _ => (1, DateTime.UtcNow), (_, f) => DateTime.UtcNow - f.Since > LockoutWindow ? (1, DateTime.UtcNow) : (f.Count + 1, f.Since));
 
-    private static IResult Page(string name)
+    private static IResult Page(string name, string? customHtml = null)
     {
         var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("Cantibeam.App.Remote." + name);
         if (stream is null)
@@ -261,6 +280,13 @@ public sealed partial class RemoteServer : IAsyncDisposable
         {
             using var reader = new StreamReader(stream);
             var html = PageTextRegex().Replace(reader.ReadToEnd(), m => WebUtility.HtmlEncode(m.Groups[1].Value == "lang" ? Loc.Current : Loc.T(m.Groups[1].Value)));
+            if (customHtml is not null)
+            {
+                // Inserted after the [[text]] replacement, so the church's own HTML is left exactly as written.
+                var end = html.LastIndexOf("</body>", StringComparison.OrdinalIgnoreCase);
+                html = end < 0 ? html + customHtml : html.Insert(end, customHtml + "\n");
+            }
+
             return Results.Content(html, "text/html; charset=utf-8");
         }
 

@@ -101,6 +101,8 @@ Turn on phones and tablets under **Options > Network** to serve two pages on the
 
 The connection is plain HTTP on your own network, so use a password you use nowhere else. Windows may ask to allow Cantibeam through the firewall the first time.
 
+To add your own content to the lyrics page, such as a statistics script (Plausible, Matomo, Google Analytics) or a notice, fill in **Extra HTML for the lyrics page** in the same section. It is added unchanged before the end of the page body. While it is filled in, the lyrics page may run inline scripts and load scripts, styles and images from other sites; the remote control page keeps its strict policy. Only add code you trust: a script on the lyrics page can also send remote commands from a phone that is signed in to the remote.
+
 ### Languages
 
 The interface, the lyrics page and the remote are available in English, Dutch, German, French and Spanish. Cantibeam follows the system language; choose another under Options > General > Language (it applies after a restart). Translations live in `src/Cantibeam.App/Languages/*.json`, one file per language, keyed by the English text; a test checks that every text is translated.

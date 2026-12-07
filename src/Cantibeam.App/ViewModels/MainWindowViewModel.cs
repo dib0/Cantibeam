@@ -205,6 +205,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         }
 
         _remote ??= new RemoteServer(command => Dispatcher.UIThread.InvokeAsync(() => ExecuteRemote(command)).GetTask());
+        _remote.LyricsCustomHtml = settings.LyricsPageCustomHtml;
         try
         {
             await _remote.StartAsync(settings.RemotePort, settings.RemotePasswordHash);

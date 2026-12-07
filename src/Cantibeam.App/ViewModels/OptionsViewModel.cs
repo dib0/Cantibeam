@@ -57,6 +57,7 @@ public sealed partial class OptionsViewModel : ViewModelBase
         RemoteEnabled = settings.RemoteEnabled;
         RemotePort = settings.RemotePort;
         HasRemotePassword = settings.RemotePasswordHash is not null;
+        LyricsPageCustomHtml = settings.LyricsPageCustomHtml ?? string.Empty;
     }
 
     public IReadOnlyList<ScreenChoice> ProjectorScreens { get; }
@@ -125,6 +126,9 @@ public sealed partial class OptionsViewModel : ViewModelBase
 
     public bool HasRemotePassword { get; }
 
+    /// <summary>HTML added to the lyrics page, such as a statistics script.</summary>
+    [ObservableProperty] public partial string LyricsPageCustomHtml { get; set; } = string.Empty;
+
     public string RemotePasswordHint => HasRemotePassword ? Loc.T("Leave empty to keep the current password") : Loc.T("Needed for the remote control");
 
     public void Apply()
@@ -160,5 +164,7 @@ public sealed partial class OptionsViewModel : ViewModelBase
         {
             _settings.RemotePasswordHash = Core.Settings.RemotePassword.Hash(NewRemotePassword);
         }
+
+        _settings.LyricsPageCustomHtml = string.IsNullOrWhiteSpace(LyricsPageCustomHtml) ? null : LyricsPageCustomHtml.Trim();
     }
 }
