@@ -218,7 +218,8 @@ public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
     private string ConvertToPdf(FileInfo file, string folder, CancellationToken cancellationToken)
     {
         var pdf = Path.Combine(folder, "presentation.pdf");
-        if (OperatingSystem.IsWindows() && TryPowerPoint(file.FullName, pdf))
+        string? powerPointProblem = null;
+        if (OperatingSystem.IsWindows() && TryPowerPoint(file.FullName, pdf, out powerPointProblem))
         {
             return pdf;
         }
@@ -229,19 +230,32 @@ public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
             return pdf;
         }
 
+        // PowerPoint is there but failed (a damaged or password-protected file, for example): say so,
+        // instead of asking the user to install a program they already have.
+        if (powerPointProblem is not null)
+        {
+            throw new PresentationException(Loc.F("Microsoft PowerPoint could not convert the presentation: {0}", powerPointProblem));
+        }
+
         throw new PresentationException(OperatingSystem.IsWindows()
             ? Loc.T("To show PowerPoint files, install Microsoft PowerPoint or the free LibreOffice, or save the presentation as PDF.")
             : Loc.T("To show PowerPoint files, install the free LibreOffice (for example: sudo apt install libreoffice-impress), or save the presentation as PDF."));
     }
 
     /// <summary>Asks an installed Microsoft PowerPoint to save the presentation as PDF.</summary>
-    private static bool TryPowerPoint(string source, string pdf)
+    /// <param name="problem">Why PowerPoint failed; null when it is not installed or it worked.</param>
+    private static bool TryPowerPoint(string source, string pdf, out string? problem)
     {
+        problem = null;
         if (!OperatingSystem.IsWindows() || Type.GetTypeFromProgID("PowerPoint.Application") is not { } type)
         {
             return false;
         }
 
+        // PowerPoint refuses paths with forward slashes ("Cannot save ^0 to ^1"), which can come from
+        // CANTIBEAM_HOME, a schedule file or an AI assistant: give it ordinary Windows paths.
+        source = Path.GetFullPath(source);
+        pdf = Path.GetFullPath(pdf);
         Exception? failure = null;
         var thread = new Thread(() =>
         {
@@ -283,10 +297,17 @@ public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
         thread.Start();
         if (!thread.Join(ConversionTimeout))
         {
+            problem = Loc.T("PowerPoint took too long to convert the presentation.");
             return false;
         }
 
-        return failure is null && File.Exists(pdf);
+        if (failure is null && File.Exists(pdf))
+        {
+            return true;
+        }
+
+        problem = failure?.Message is { Length: > 0 } message ? message.Trim() : Loc.T("PowerPoint did not save a PDF.");
+        return false;
     }
 
     private static string? FindLibreOffice()
