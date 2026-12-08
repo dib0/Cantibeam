@@ -27,11 +27,33 @@ public static class SectionDetector
         "start" is the number of the first line of the section. The first section starts at line 1, and sections are in line order.
         """;
 
-    /// <summary>The lines that are sent, numbered: lyric and chord lines, without blank lines and old section titles.</summary>
-    public static IReadOnlyList<string> ContentLines(string lyrics) =>
-        [.. lyrics.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n').Split('\n')
-            .Where(l => l.Trim().Length > 0 && !LineTypeChecker.IsTitle(l))
-            .Select(l => l.TrimEnd())];
+    /// <summary>
+    /// The lines that are sent, numbered: lyric and chord lines, without blank lines and old section titles.
+    /// Only a line that opens a block and holds nothing but a title is dropped, so a lyric line that
+    /// starts with a section word ("Ending all our sorrow") is kept.
+    /// </summary>
+    public static IReadOnlyList<string> ContentLines(string lyrics)
+    {
+        var result = new List<string>();
+        var blockStart = true;
+        foreach (var line in lyrics.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n').Split('\n'))
+        {
+            if (line.Trim().Length == 0)
+            {
+                blockStart = true;
+                continue;
+            }
+
+            if (!(blockStart && LineTypeChecker.IsBareTitle(line)))
+            {
+                result.Add(line.TrimEnd());
+            }
+
+            blockStart = false;
+        }
+
+        return result;
+    }
 
     public static string NumberedText(IReadOnlyList<string> lines)
     {
@@ -89,6 +111,12 @@ public static class SectionDetector
         if (starts.Count == 0)
         {
             throw new AiException(CoreText.T("The AI service's answer could not be read."));
+        }
+
+        if (!starts.ContainsKey(0) && LineTypeChecker.IsTitle(lines[0]))
+        {
+            // Untitled lines before the first section would open with a line the parser takes for a title.
+            starts[0] = "Verse";
         }
 
         var builder = new StringBuilder();

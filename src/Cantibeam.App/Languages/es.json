@@ -500,11 +500,9 @@
   "The file {0} could not be read as a picture.": "El archivo {0} no se pudo leer como imagen.",
   "No AI service": "Sin servicio de IA",
   "Choose an AI service and enter its API key in Tools > Options > AI first.": "Elija primero un servicio de IA e indique su clave de API en Herramientas > Opciones > IA.",
-  "Choose photos, scans or a PDF of the song": "Elija fotos, escaneos o un PDF del canto",
   "Pictures and PDF files": "Imágenes y archivos PDF",
   "Reading the song": "Leyendo el canto",
   "Preparing the pictures...": "Preparando las imágenes...",
-  "Sending {0} pictures to the AI service and waiting for the answer...": "Enviando {0} imágenes al servicio de IA y esperando la respuesta...",
   "The song could not be read": "No se pudo leer el canto",
   "Choose the order of service": "Elija el orden del culto",
   "Word documents and text files": "Documentos de Word y archivos de texto",
@@ -524,8 +522,6 @@
   "Listing the themes": "Listando los temas",
   "Making the schedule with {0} items": "Creando el programa con {0} elementos",
   "Detecting sections...": "Detectando secciones...",
-  "Found {0} sections; the sequence is now {1}. Check them before you save.": "Se encontraron {0} secciones; la secuencia es ahora {1}. Revíselas antes de guardar.",
-  "Found {0} sections. Check them before you save.": "Se encontraron {0} secciones. Revíselas antes de guardar.",
   "Stopped.": "Detenido.",
   "The lyrics are back as they were.": "La letra ha vuelto a como estaba.",
   "No AI service is set in the options.": "No hay ningún servicio de IA configurado en las opciones.",
@@ -543,5 +539,11 @@
   "Choose at least one picture or PDF.": "Elija al menos una imagen o un PDF.",
   "No song was found in the pictures: {0}": "No se encontró ningún canto en las imágenes: {0}",
   "No song was found in the pictures.": "No se encontró ningún canto en las imágenes.",
-  "The order of service is empty.": "El orden del culto está vacío."
+  "The order of service is empty.": "El orden del culto está vacío.",
+  "Sections found: {0}. The sequence is now {1}. Check them before you save.": "Secciones encontradas: {0}. La secuencia es ahora {1}. Revíselas antes de guardar.",
+  "Sections found: {0}. Check them before you save.": "Secciones encontradas: {0}. Revíselas antes de guardar.",
+  "Choose photos, scans or a PDF of the song (the first {0} pages are read)": "Elija fotos, escaneos o un PDF del canto (se leen las primeras {0} páginas)",
+  "Pictures sent to the AI service: {0}. Waiting for the answer...": "Imágenes enviadas al servicio de IA: {0}. Esperando la respuesta...",
+  "The translation lost the song's sections (such as Verse 1 and Chorus), so it was not added. Try again.": "La traducción perdió las secciones del canto (como Verse 1 y Chorus), así que no se añadió. Inténtelo de nuevo.",
+  "The server did not answer like an AI service. Check the server address in Options, AI.": "El servidor no respondió como un servicio de IA. Revise la dirección del servidor en Opciones, IA."
 }

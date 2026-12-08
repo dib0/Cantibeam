@@ -1104,7 +1104,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             return;
         }
 
-        var paths = await _dialogs.OpenFilesAsync(Loc.T("Choose photos, scans or a PDF of the song"),
+        var paths = await _dialogs.OpenFilesAsync(Loc.F("Choose photos, scans or a PDF of the song (the first {0} pages are read)", Core.Ai.SongReader.MaxImages),
             new FileFilter(Loc.T("Pictures and PDF files"), [.. Cantibeam.App.Services.AiImages.PictureExtensions, "*.pdf"]));
         if (paths.Count == 0)
         {
@@ -1117,7 +1117,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             read = await _dialogs.RunWithProgressAsync(Loc.T("Reading the song"), Loc.T("Preparing the pictures..."), async (step, token) =>
             {
                 var images = await Cantibeam.App.Services.AiImages.LoadAsync(paths, token);
-                step(Loc.F("Sending {0} pictures to the AI service and waiting for the answer...", images.Count));
+                step(Loc.F("Pictures sent to the AI service: {0}. Waiting for the answer...", images.Count));
                 return await Core.Ai.SongReader.ReadAsync(ai, images, token);
             });
         }

@@ -65,8 +65,8 @@
             <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
               <Button Click="OnAddTranslation" Margin="0,0,16,0"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Translate}" /><TextBlock Text="Add translation" /></StackPanel></Button>
               <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding CanUseAi}">
-                <AutoCompleteBox Width="180" ItemsSource="{Binding AutoTranslateLanguages}" Text="{Binding AutoTranslateLanguage}"
-                                 FilterMode="StartsWith" MinimumPrefixLength="0" Watermark="{Binding AutoTranslateLanguageHint}" IsEnabled="{Binding !AutoTranslateCommand.IsRunning}" />
+                <AutoCompleteBox x:Name="AutoTranslateLanguageBox" Width="180" ItemsSource="{Binding AutoTranslateLanguages}" Text="{Binding AutoTranslateLanguage}"
+                                 FilterMode="StartsWith" MinimumPrefixLength="0" PlaceholderText="{Binding AutoTranslateLanguageHint}" IsEnabled="{Binding !AutoTranslateCommand.IsRunning}" />
                 <Button Command="{Binding AutoTranslateCommand}" IsVisible="{Binding !AutoTranslateCommand.IsRunning}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Translate}" /><TextBlock Text="Auto translate" /></StackPanel></Button>
                 <Button Command="{Binding AutoTranslateCancelCommand}" IsVisible="{Binding AutoTranslateCommand.IsRunning}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Close}" /><TextBlock Text="Stop" /></StackPanel></Button>
               </StackPanel>

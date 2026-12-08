@@ -49,6 +49,38 @@ public static partial class LineTypeChecker
         return IsNonBreak(line) ? LineType.NonBreak : LineType.Normal;
     }
 
+    /// <summary>
+    /// True for a line that is only a section title, such as "Verse 1", "[Chorus 2]" or "Pre-Chorus x2",
+    /// and not a lyric line that starts with a section word, such as "Ending all our sorrow".
+    /// </summary>
+    public static bool IsBareTitle(string line)
+    {
+        var processed = line.Trim().ToLowerInvariant()
+            .Replace("{", "", StringComparison.Ordinal).Replace("}", "", StringComparison.Ordinal)
+            .Replace("[", "", StringComparison.Ordinal).Replace("]", "", StringComparison.Ordinal)
+            .Replace("<", "", StringComparison.Ordinal).Replace(">", "", StringComparison.Ordinal)
+            .Replace("(", "", StringComparison.Ordinal).Replace(")", "", StringComparison.Ordinal)
+            .Trim().TrimEnd(':').Trim();
+        if (processed.EndsWith("//title", StringComparison.Ordinal))
+        {
+            return true;
+        }
+
+        foreach (var word in TitlePrefixes.Concat(LocalisedTitleWords))
+        {
+            if (processed.StartsWith(word, StringComparison.Ordinal) && BareTitleRest().IsMatch(processed[word.Length..]))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // What may follow the section word: a number such as "1" or "2a", and a repeat such as "x2".
+    [GeneratedRegex(@"^\s*([0-9]+[a-z]?)?\s*([x×]\s*[0-9]+)?$")]
+    private static partial Regex BareTitleRest();
+
     public static bool IsTitle(string line)
     {
         var processed = line.Trim().ToLowerInvariant()

@@ -71,6 +71,7 @@ public sealed partial class OptionsViewModel : ViewModelBase
         _aiKeys = new Dictionary<string, string>(settings.AiApiKeys, StringComparer.Ordinal);
         AiProviderChoice = AiProviderChoices.FirstOrDefault(p => p.Value == settings.AiProvider) ?? AiProviderChoices[0];
         AiModel = settings.AiModel ?? string.Empty;
+        _aiModelProvider = AiProviderChoice.Value;
         AiBaseUrl = settings.AiBaseUrl ?? string.Empty;
         TranslationPrompt = settings.TranslationPrompt ?? LyricsTranslator.DefaultPrompt;
         _loaded = true;
@@ -201,6 +202,11 @@ public sealed partial class OptionsViewModel : ViewModelBase
     private readonly Dictionary<string, string> _aiKeys;
     private readonly bool _loaded;
 
+    // Models typed in this window, per provider, so switching away and back keeps them.
+    private readonly Dictionary<AiProvider, string> _aiModels = [];
+
+    private AiProvider _aiModelProvider;
+
     public IReadOnlyList<ProviderChoice> AiProviderChoices { get; } =
     [
         new(AiProvider.None, Loc.T("Off")),
@@ -256,7 +262,9 @@ public sealed partial class OptionsViewModel : ViewModelBase
     {
         if (_loaded)
         {
-            AiModel = string.Empty;
+            _aiModels[_aiModelProvider] = AiModel;
+            _aiModelProvider = value.Value;
+            AiModel = _aiModels.GetValueOrDefault(value.Value, string.Empty);
             NewAiApiKey = string.Empty;
         }
     }

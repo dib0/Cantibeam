@@ -500,11 +500,9 @@
   "The file {0} could not be read as a picture.": "Die Datei {0} konnte nicht als Bild gelesen werden.",
   "No AI service": "Kein KI-Dienst",
   "Choose an AI service and enter its API key in Tools > Options > AI first.": "Wählen Sie zuerst unter Extras > Optionen > KI einen KI-Dienst und geben Sie den API-Schlüssel ein.",
-  "Choose photos, scans or a PDF of the song": "Fotos, Scans oder ein PDF des Liedes wählen",
   "Pictures and PDF files": "Bilder und PDF-Dateien",
   "Reading the song": "Lied wird gelesen",
   "Preparing the pictures...": "Bilder werden vorbereitet...",
-  "Sending {0} pictures to the AI service and waiting for the answer...": "{0} Bilder werden an den KI-Dienst gesendet, warte auf die Antwort...",
   "The song could not be read": "Das Lied konnte nicht gelesen werden",
   "Choose the order of service": "Gottesdienstordnung wählen",
   "Word documents and text files": "Word-Dokumente und Textdateien",
@@ -524,8 +522,6 @@
   "Listing the themes": "Themen werden aufgelistet",
   "Making the schedule with {0} items": "Ablauf mit {0} Elementen wird erstellt",
   "Detecting sections...": "Abschnitte werden erkannt...",
-  "Found {0} sections; the sequence is now {1}. Check them before you save.": "{0} Abschnitte gefunden; die Reihenfolge ist jetzt {1}. Prüfen Sie sie vor dem Speichern.",
-  "Found {0} sections. Check them before you save.": "{0} Abschnitte gefunden. Prüfen Sie sie vor dem Speichern.",
   "Stopped.": "Abgebrochen.",
   "The lyrics are back as they were.": "Der Text ist wieder wie vorher.",
   "No AI service is set in the options.": "In den Optionen ist kein KI-Dienst eingestellt.",
@@ -543,5 +539,11 @@
   "Choose at least one picture or PDF.": "Wählen Sie mindestens ein Bild oder PDF.",
   "No song was found in the pictures: {0}": "In den Bildern wurde kein Lied gefunden: {0}",
   "No song was found in the pictures.": "In den Bildern wurde kein Lied gefunden.",
-  "The order of service is empty.": "Die Gottesdienstordnung ist leer."
+  "The order of service is empty.": "Die Gottesdienstordnung ist leer.",
+  "Sections found: {0}. The sequence is now {1}. Check them before you save.": "Gefundene Abschnitte: {0}. Die Reihenfolge ist jetzt {1}. Prüfen Sie sie vor dem Speichern.",
+  "Sections found: {0}. Check them before you save.": "Gefundene Abschnitte: {0}. Prüfen Sie sie vor dem Speichern.",
+  "Choose photos, scans or a PDF of the song (the first {0} pages are read)": "Fotos, Scans oder ein PDF des Liedes wählen (die ersten {0} Seiten werden gelesen)",
+  "Pictures sent to the AI service: {0}. Waiting for the answer...": "An den KI-Dienst gesendete Bilder: {0}. Warte auf die Antwort...",
+  "The translation lost the song's sections (such as Verse 1 and Chorus), so it was not added. Try again.": "Die Übersetzung hat die Abschnitte des Liedes (wie Verse 1 und Chorus) verloren und wurde daher nicht hinzugefügt. Versuchen Sie es erneut.",
+  "The server did not answer like an AI service. Check the server address in Options, AI.": "Der Server hat nicht wie ein KI-Dienst geantwortet. Prüfen Sie die Serveradresse unter Optionen, KI."
 }

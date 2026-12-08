@@ -76,6 +76,27 @@ public static class LyricsTranslator
 
         var reply = await AiClient.CompleteAsync(config, BuildPrompt(promptTemplate, language, title, author), text, cancellationToken: cancellationToken).ConfigureAwait(false);
         var cleaned = CleanReply(reply);
-        return cleaned.Length > 0 ? cleaned : throw new AiException(CoreText.T("The AI service sent back no text."));
+        if (cleaned.Length == 0)
+        {
+            throw new AiException(CoreText.T("The AI service sent back no text."));
+        }
+
+        return KeepsSections(text, cleaned)
+            ? cleaned
+            : throw new AiException(CoreText.T("The translation lost the song's sections (such as Verse 1 and Chorus), so it was not added. Try again."));
+    }
+
+    /// <summary>
+    /// True when every section title of the original is in the translation: the sequence finds a
+    /// translation's sections by title, so a reply without them (or a chatty answer) would not project.
+    /// </summary>
+    public static bool KeepsSections(string original, string translation)
+    {
+        var translated = LyricsParser.Parse(translation)
+            .Select(s => LyricsParser.SequenceKey(s.Title))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return LyricsParser.Parse(original)
+            .Where(s => s.Title.Length > 0)
+            .All(s => translated.Contains(LyricsParser.SequenceKey(s.Title)));
     }
 }

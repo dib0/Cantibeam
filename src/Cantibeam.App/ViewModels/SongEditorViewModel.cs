@@ -203,8 +203,8 @@ public sealed partial class SongEditorViewModel : ViewModelBase
 
             CanUndoDetectSections = true;
             DetectSectionsStatus = result.Sequence.Length > 0
-                ? Loc.F("Found {0} sections; the sequence is now {1}. Check them before you save.", result.SectionCount, result.Sequence)
-                : Loc.F("Found {0} sections. Check them before you save.", result.SectionCount);
+                ? Loc.F("Sections found: {0}. The sequence is now {1}. Check them before you save.", result.SectionCount, result.Sequence)
+                : Loc.F("Sections found: {0}. Check them before you save.", result.SectionCount);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {

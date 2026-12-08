@@ -364,7 +364,12 @@ public static class AiClient
         }
         catch (JsonException ex)
         {
-            throw new AiException(CoreText.F("The AI service reported an error: {0}", $"HTTP {(int)status}"), ex);
+            // A success code with something other than JSON is usually a wrong server address (a web page).
+            throw new AiException(
+                (int)status < 400
+                    ? CoreText.T("The server did not answer like an AI service. Check the server address in Options, AI.")
+                    : CoreText.F("The AI service reported an error: {0}", $"HTTP {(int)status}"),
+                ex);
         }
 
         if ((int)status >= 400 || root is null)

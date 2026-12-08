@@ -146,6 +146,44 @@ public sealed class AiFeatureTests : IDisposable
     }
 
     [Fact]
+    public void Lyric_lines_that_start_with_a_section_word_are_never_dropped()
+    {
+        const string lyrics = "Verses of praise we bring to You\nEnding all our sorrow\nTag along the narrow way\nWe will sing forever\n\n[Chorus 2]\nRefrain words we sing";
+        var lines = SectionDetector.ContentLines(lyrics);
+        Assert.Equal(["Verses of praise we bring to You", "Ending all our sorrow", "Tag along the narrow way", "We will sing forever", "Refrain words we sing"], lines);
+
+        // The AI starts its first section after a line the parser would take for a title: that line gets a title too.
+        var result = SectionDetector.Apply(lines, Json("""{"sections":[{"title":"Chorus","start":5}]}"""));
+        Assert.Equal("Verse\nVerses of praise we bring to You\nEnding all our sorrow\nTag along the narrow way\nWe will sing forever\n\nChorus\nRefrain words we sing", result.Lyrics);
+        Assert.Equal(lines.Count, Core.Lyrics.LyricsParser.Parse(result.Lyrics).Sum(s => s.Lines.Count));
+    }
+
+    [Theory]
+    [InlineData("Verse 1", true)]
+    [InlineData("[Chorus 2]", true)]
+    [InlineData("Pre-Chorus x2", true)]
+    [InlineData("Bridge:", true)]
+    [InlineData("Refrein", true)]
+    [InlineData("Verse 2b", true)]
+    [InlineData("Verses of praise", false)]
+    [InlineData("Ending all our sorrow", false)]
+    [InlineData("Coronation day", false)]
+    public void Bare_titles_are_told_apart_from_lyrics(string line, bool expected) =>
+        Assert.Equal(expected, Core.Lyrics.LineTypeChecker.IsBareTitle(line));
+
+    [Fact]
+    public async Task A_translation_without_the_sections_is_refused()
+    {
+        Assert.True(LyricsTranslator.KeepsSections("Verse 1\nA\n\nChorus\nB", "Verse 1\nX\n\nChorus\nY"));
+        Assert.False(LyricsTranslator.KeepsSections("Verse 1\nA\n\nChorus\nB", "Sure! Here you go."));
+        Assert.True(LyricsTranslator.KeepsSections("A\nB", "X\nY"));
+
+        using var server = new FakeAiServer(FakeAiServer.OpenAiText("Sure! Here you go, no sections at all."));
+        var config = new AiConfig(AiProvider.Custom, null, "test", server.OpenAiBase);
+        await Assert.ThrowsAsync<AiException>(() => LyricsTranslator.TranslateAsync(config, "Into {language}.", "Verse 1\nA\n\nChorus\nB", "Deutsch", "T", "", TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
     public void An_answer_without_usable_sections_is_refused()
     {
         Assert.Throws<AiException>(() => SectionDetector.Apply(["One"], Json("""{"sections":[{"title":"Verse 1","start":5}]}""")));
