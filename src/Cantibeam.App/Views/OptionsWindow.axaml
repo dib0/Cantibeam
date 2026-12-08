@@ -81,7 +81,7 @@
             <TextBlock Grid.Row="4" Text="Church CCLI licence" VerticalAlignment="Center" />
             <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding ChurchCcliNumber}" />
             <StackPanel Grid.Row="5" Grid.Column="1" Spacing="4">
-              <CheckBox Content="Show song title and author on slides" IsChecked="{Binding ShowSongFooter}" />
+              <CheckBox Content="Show song title, author and copyright on slides" IsChecked="{Binding ShowSongFooter}" />
               <CheckBox Content="Capitalise the first letter of each line" IsChecked="{Binding CapitaliseFirstLetter}" />
             </StackPanel>
           </Grid>
