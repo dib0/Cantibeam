@@ -1,0 +1,91 @@
+using Cantibeam.App.Services;
+
+namespace Cantibeam.App.Tests.Services;
+
+/// <summary>Plays real files with the VLC libraries the program ships on Windows.</summary>
+public sealed class MediaPlaybackTests : IDisposable
+{
+    private readonly string _dir = Directory.CreateTempSubdirectory("cantibeam-media-").FullName;
+
+    public void Dispose()
+    {
+        try
+        {
+            Directory.Delete(_dir, recursive: true);
+        }
+        catch (IOException)
+        {
+            // VLC may hold a file for a moment after stopping; the temp folder is cleaned up eventually.
+        }
+    }
+
+    [Fact]
+    public Task A_missing_file_says_so_and_nothing_plays() => UI.Run(() =>
+    {
+        using var playback = new MediaPlayback();
+        playback.TogglePause();
+        playback.Play(Path.Combine(_dir, "gone.mp4"));
+        Assert.Equal("The file gone.mp4 was not found.", playback.UnavailableReason);
+        Assert.False(playback.IsPlaying);
+        Assert.Null(playback.Frame);
+        playback.Position = 0.5;
+        playback.Volume = 50;
+        playback.Stop();
+        Assert.Null(playback.CurrentPath);
+        Assert.Equal("0:00 / 0:00", playback.TimeText);
+    });
+
+    [Fact]
+    public Task A_picture_plays_as_video_frames_and_can_be_paused_and_stopped() => UI.Run(async () =>
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "VLC ships with Cantibeam only on Windows; elsewhere it comes from the system.");
+        var picture = TestFiles.Png(Path.Combine(_dir, "picture.png"), 2400, 200);
+        using var playback = new MediaPlayback { NoAudio = true };
+        var frames = 0;
+        playback.FrameReady += (_, _) => frames++;
+        playback.Volume = 30;
+        playback.Play(picture);
+        Assert.Null(playback.UnavailableReason);
+        Assert.Equal(picture, playback.CurrentPath);
+        playback.Play(picture); // Already playing: nothing happens.
+
+        await UI.WaitFor(() => playback.Frame is not null && frames > 0, 20000, "the first video frame");
+        Assert.Equal(1920, playback.Frame!.PixelSize.Width);
+        await UI.WaitFor(() => playback.IsPlaying, 20000, "playing");
+
+        playback.TogglePause();
+        await UI.WaitFor(() => !playback.IsPlaying, 10000, "paused");
+        playback.TogglePause();
+        await UI.WaitFor(() => playback.IsPlaying, 10000, "playing again");
+        playback.Position = 0.5;
+        playback.Position = 0.5;
+
+        playback.Stop();
+        Assert.Null(playback.Frame);
+        Assert.False(playback.IsPlaying);
+        playback.Dispose();
+        playback.Dispose();
+    });
+
+    [Fact]
+    public Task Sound_reports_its_time_reaches_the_end_and_can_loop() => UI.Run(async () =>
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "VLC ships with Cantibeam only on Windows; elsewhere it comes from the system.");
+        var sound = TestFiles.Wav(Path.Combine(_dir, "tone.wav"));
+        using var playback = new MediaPlayback { Volume = 0 };
+        playback.Play(sound);
+        await UI.WaitFor(() => playback.IsPlaying, 20000, "playing");
+        await UI.WaitFor(() => !playback.IsPlaying, 20000, "the end of the sound");
+        Assert.Matches(@"^\d:\d\d / \d:\d\d$", playback.TimeText);
+
+        // At the end, play starts again from the beginning.
+        playback.TogglePause();
+        await UI.WaitFor(() => playback.IsPlaying, 20000, "playing again");
+
+        playback.Loop = true;
+        await Task.Delay(2500, TestContext.Current.CancellationToken);
+        UI.Pump();
+        Assert.Equal(sound, playback.CurrentPath);
+        playback.Stop();
+    });
+}

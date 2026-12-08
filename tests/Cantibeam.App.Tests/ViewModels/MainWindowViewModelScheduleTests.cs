@@ -1,0 +1,269 @@
+using Cantibeam.Core.Recovery;
+using Cantibeam.Core.Schedules;
+using Cantibeam.Core.Songs;
+
+namespace Cantibeam.App.Tests.ViewModels;
+
+public sealed class MainWindowViewModelScheduleTests
+{
+    private static Task<MainHarness> WithItemsAsync(params string[] titles) => WithItemsCoreAsync(titles);
+
+    private static async Task<MainHarness> WithItemsCoreAsync(string[] titles)
+    {
+        var h = await MainHarness.CreateAsync();
+        foreach (var title in titles)
+        {
+            h.Vm.InsertItem(new TextItem(title, title + " text"), h.Vm.ScheduleItems.Count);
+        }
+
+        return h;
+    }
+
+    [Fact]
+    public Task Items_move_up_and_down_and_are_removed() => UI.Run(async () =>
+    {
+        using var h = await WithItemsAsync("A", "B", "C");
+        var vm = h.Vm;
+        vm.SelectedScheduleItem = vm.ScheduleItems[0];
+        Assert.False(vm.MoveUpCommand.CanExecute(null));
+        Assert.True(vm.MoveDownCommand.CanExecute(null));
+        vm.MoveDownCommand.Execute(null);
+        Assert.Equal(["B", "A", "C"], vm.ScheduleItems.Select(i => i.Title));
+        Assert.Equal("A", vm.SelectedScheduleItem?.Title);
+        vm.MoveUpCommand.Execute(null);
+        Assert.Equal(["A", "B", "C"], vm.ScheduleItems.Select(i => i.Title));
+
+        vm.MoveItem(vm.ScheduleItems[0], 2);
+        Assert.Equal(["B", "C", "A"], vm.ScheduleItems.Select(i => i.Title));
+        vm.MoveItem(vm.ScheduleItems[0], 9);
+        vm.MoveItem(new TextItem("X", "x"), 0);
+        vm.MoveItem(vm.ScheduleItems[1], 1);
+        Assert.Equal(["B", "C", "A"], vm.ScheduleItems.Select(i => i.Title));
+
+        // Removing the live item clears the screen, and the next item is selected.
+        vm.SelectedScheduleItem = vm.ScheduleItems[1];
+        vm.GoLiveCommand.Execute(null);
+        vm.RemoveFromScheduleCommand.Execute(null);
+        Assert.Equal(["B", "A"], vm.ScheduleItems.Select(i => i.Title));
+        Assert.Equal("A", vm.SelectedScheduleItem?.Title);
+        Assert.Null(vm.Live.Item);
+
+        vm.RemoveFromScheduleCommand.Execute(null);
+        vm.RemoveFromScheduleCommand.Execute(null);
+        Assert.Empty(vm.ScheduleItems);
+        Assert.Null(vm.SelectedScheduleItem);
+        Assert.False(vm.RemoveFromScheduleCommand.CanExecute(null));
+    });
+
+    [Fact]
+    public Task The_live_item_can_stay_on_screen_when_removed() => UI.Run(async () =>
+    {
+        using var h = await WithItemsAsync("A", "B");
+        h.Settings.ClearLiveOnRemove = false;
+        h.Vm.GoLiveCommand.Execute(null);
+        h.Vm.RemoveFromScheduleCommand.Execute(null);
+        Assert.Equal("B", h.Vm.Live.Item?.Title);
+    });
+
+    [Fact]
+    public Task A_new_schedule_asks_before_discarding_changes() => UI.Run(async () =>
+    {
+        using var h = await WithItemsAsync("A");
+        h.Dialogs.ConfirmResults.Enqueue(false);
+        await h.Vm.NewScheduleCommand.ExecuteAsync(null);
+        Assert.Single(h.Vm.ScheduleItems);
+        Assert.Equal("Unsaved schedule", h.Dialogs.Confirms.Single().Title);
+
+        h.Vm.GoLiveCommand.Execute(null);
+        h.Dialogs.ConfirmResults.Enqueue(true);
+        await h.Vm.NewScheduleCommand.ExecuteAsync(null);
+        Assert.Empty(h.Vm.ScheduleItems);
+        Assert.Null(h.Vm.Live.Item);
+        Assert.Equal("Cantibeam - Untitled schedule", h.Vm.WindowTitle);
+
+        // An empty schedule is discarded without asking.
+        await h.Vm.NewScheduleCommand.ExecuteAsync(null);
+        Assert.Equal(2, h.Dialogs.Confirms.Count);
+        Assert.True(await h.Vm.ConfirmDiscardAsync());
+    });
+
+    [Fact]
+    public Task Schedules_are_saved_and_opened_again() => UI.Run(async () =>
+    {
+        using var h = await WithItemsAsync("Welcome", "Notices");
+        var vm = h.Vm;
+        var path = h.Data.File("Sunday.cbschedule");
+
+        // Save asks for a name the first time.
+        h.Dialogs.SaveFileResults.Enqueue(path);
+        await vm.SaveScheduleCommand.ExecuteAsync(null);
+        Assert.StartsWith("Service ", h.Dialogs.SaveSuggestions.Single(), StringComparison.Ordinal);
+        Assert.True(File.Exists(path));
+        Assert.Equal("Saved Sunday.cbschedule.", vm.StatusText);
+
+        // A cancelled save leaves things as they are.
+        await vm.SaveScheduleAsCommand.ExecuteAsync(null);
+        Assert.Equal("Saved Sunday.cbschedule.", vm.StatusText);
+
+        // Opening: the changed schedule must be confirmed away first.
+        h.Dialogs.ConfirmResults.Enqueue(true);
+        h.Dialogs.OpenFileResults.Enqueue(path);
+        await vm.OpenScheduleCommand.ExecuteAsync(null);
+        Assert.Equal(["Welcome", "Notices"], vm.ScheduleItems.Select(i => i.Title));
+        Assert.Equal("Cantibeam - Sunday", vm.WindowTitle);
+        Assert.Equal("Opened Sunday.cbschedule.", vm.StatusText);
+        Assert.Equal(Path.GetDirectoryName(path), h.Settings.LastScheduleDirectory);
+        Assert.Equal("Welcome", vm.SelectedScheduleItem?.Title);
+
+        // Saving again goes straight to the same file.
+        vm.InsertItem(new TextItem("Third", "t"), 2);
+        Assert.Equal("Cantibeam - Sunday *", vm.WindowTitle);
+        var saves = h.Dialogs.SaveSuggestions.Count;
+        await vm.SaveScheduleCommand.ExecuteAsync(null);
+        Assert.Equal(saves, h.Dialogs.SaveSuggestions.Count);
+        Assert.Equal(3, (await ScheduleFile.LoadAsync(path, h.Data.Paths.MediaDirectory, TestContext.Current.CancellationToken)).Items.Count);
+
+        // Cancelling the open dialog keeps the schedule.
+        h.Dialogs.ConfirmResults.Enqueue(true);
+        await vm.OpenScheduleCommand.ExecuteAsync(null);
+        Assert.Equal(3, vm.ScheduleItems.Count);
+
+        // Saving into a folder that does not exist is reported.
+        h.Dialogs.SaveFileResults.Enqueue(Path.Combine(h.Data.Root, "nowhere", "x.cbschedule"));
+        await vm.SaveScheduleAsCommand.ExecuteAsync(null);
+        Assert.Equal("Could not save schedule", h.Dialogs.Messages.Single().Title);
+    });
+
+    [Fact]
+    public Task Damaged_or_missing_schedules_are_reported_in_plain_words() => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        var damaged = h.Data.File("damaged.cbschedule");
+        await File.WriteAllTextAsync(damaged, "this is no zip", TestContext.Current.CancellationToken);
+        await h.Vm.OpenScheduleFileAsync(damaged);
+        Assert.Equal(("Could not open schedule", "damaged.cbschedule is not a Cantibeam or Quelea schedule, or it is damaged."), h.Dialogs.Messages[0]);
+
+        await h.Vm.OpenScheduleFileAsync(h.Data.File("missing.cbschedule"));
+        Assert.Equal("Could not open schedule", h.Dialogs.Messages[1].Title);
+        Assert.Contains("missing.cbschedule", h.Dialogs.Messages[1].Message, StringComparison.Ordinal);
+    });
+
+    [Fact]
+    public Task Quelea_schedules_are_imported() => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        var vm = h.Vm;
+        var qsch = TestFiles.QueleaSchedule(h.Data.File("old.qsch"));
+        h.Dialogs.OpenFileResults.Enqueue(qsch);
+        await vm.ImportQueleaScheduleCommand.ExecuteAsync(null);
+        Assert.Equal("Quelea Song", Assert.Single(vm.ScheduleItems).Title);
+        Assert.Equal("Imported a Quelea schedule with 1 item.", vm.StatusText);
+        Assert.Equal("Quelea schedule", h.Dialogs.FileRequests[^1].Filters.Single().Name);
+
+        // Saving a Quelea schedule asks for a new Cantibeam file.
+        await vm.SaveScheduleCommand.ExecuteAsync(null);
+        Assert.Single(h.Dialogs.SaveSuggestions);
+
+        var skipped = TestFiles.QueleaSchedule(h.Data.File("skips.qsch"), withUnknownItem: true);
+        await vm.OpenScheduleFileAsync(skipped);
+        Assert.EndsWith("skipped.", vm.StatusText, StringComparison.Ordinal);
+
+        // An imported Quelea schedule counts as unsaved. Nothing chosen: nothing changes.
+        var count = vm.ScheduleItems.Count;
+        h.Dialogs.ConfirmResults.Enqueue(true);
+        await vm.ImportQueleaScheduleCommand.ExecuteAsync(null);
+        Assert.Equal(count, vm.ScheduleItems.Count);
+    });
+
+    [Fact]
+    public Task Commands_that_replace_the_schedule_stop_when_changes_are_kept() => UI.Run(async () =>
+    {
+        using var h = await WithItemsAsync("Keep me");
+        h.Dialogs.ConfirmResults.Enqueue(false);
+        await h.Vm.OpenScheduleCommand.ExecuteAsync(null);
+        h.Dialogs.ConfirmResults.Enqueue(false);
+        await h.Vm.ImportQueleaScheduleCommand.ExecuteAsync(null);
+        Assert.Empty(h.Dialogs.FileRequests);
+        Assert.Equal("Keep me", Assert.Single(h.Vm.ScheduleItems).Title);
+    });
+
+    [Fact]
+    public Task Unsaved_changes_are_copied_for_crash_recovery() => UI.Run(async () =>
+    {
+        using var h = await WithItemsAsync("Precious");
+        var recovery = h.Data.Paths.RecoveryDirectory;
+        await UI.WaitFor(() => Directory.EnumerateFiles(recovery, "*.schedule").Any(), what: "the recovery copy");
+
+        // Saved: the copy is no longer needed.
+        h.Dialogs.SaveFileResults.Enqueue(h.Data.File("saved.cbschedule"));
+        await h.Vm.SaveScheduleCommand.ExecuteAsync(null);
+        await UI.WaitFor(() => !Directory.EnumerateFiles(recovery, "*.schedule").Any(), what: "the recovery copy to go");
+    });
+
+    [Fact]
+    public Task After_a_crash_the_schedule_and_song_draft_are_offered() => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        await LeaveCrashedSessionAsync(h, withSchedule: true, songTitle: "Half done");
+        h.Dialogs.ConfirmResults.Enqueue(true);
+        h.Dialogs.ConfirmResults.Enqueue(true);
+        h.Dialogs.EditSong = song => song;
+
+        await h.Vm.InitialiseAsync();
+
+        Assert.Equal("Restore unsaved work", h.Dialogs.Confirms[0].Title);
+        Assert.Contains("“Crashed”", h.Dialogs.Confirms[0].Message, StringComparison.Ordinal);
+        Assert.Equal(["Lost item"], h.Vm.ScheduleItems.Select(i => i.Title));
+        Assert.EndsWith(" *", h.Vm.WindowTitle, StringComparison.Ordinal);
+        Assert.Contains("“Half done”", h.Dialogs.Confirms[1].Message, StringComparison.Ordinal);
+        Assert.Equal("Half done", h.Dialogs.EditedSongs.Single().Title);
+        Assert.Equal(1, await h.Data.Services.Songs.CountAsync(TestContext.Current.CancellationToken));
+
+        // Offered once only.
+        Assert.Empty(h.Data.Services.Recovery.FindLeftovers());
+    });
+
+    [Fact]
+    public Task Declined_recovery_is_discarded_and_an_untitled_draft_is_named() => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        await LeaveCrashedSessionAsync(h, withSchedule: true, songTitle: string.Empty);
+        h.Dialogs.ConfirmResults.Enqueue(false);
+        h.Dialogs.ConfirmResults.Enqueue(false);
+        await h.Vm.InitialiseAsync();
+        Assert.Empty(h.Vm.ScheduleItems);
+        Assert.Contains("“Untitled”", h.Dialogs.Confirms[1].Message, StringComparison.Ordinal);
+        Assert.Empty(h.Dialogs.EditedSongs);
+        Assert.Empty(h.Data.Services.Recovery.FindLeftovers());
+    });
+
+    [Fact]
+    public Task A_damaged_recovery_copy_is_reported() => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        await LeaveCrashedSessionAsync(h, withSchedule: true, songTitle: null);
+        var copy = Directory.EnumerateFiles(h.Data.Paths.RecoveryDirectory, "*.schedule").Single();
+        await File.WriteAllTextAsync(copy, "damaged", TestContext.Current.CancellationToken);
+        h.Dialogs.ConfirmResults.Enqueue(true);
+        await h.Vm.InitialiseAsync();
+        Assert.Equal("Restore unsaved work", h.Dialogs.Messages.Single().Title);
+        Assert.StartsWith("The unsaved work could not be restored", h.Dialogs.Messages.Single().Message, StringComparison.Ordinal);
+    });
+
+    /// <summary>Leaves copies behind as a Cantibeam that stopped without closing would.</summary>
+    private static async Task LeaveCrashedSessionAsync(MainHarness h, bool withSchedule, string? songTitle)
+    {
+        using var crashed = new RecoveryStore(h.Data.Paths.RecoveryDirectory, "999999-20000101000000", _ => false);
+        if (withSchedule)
+        {
+            var schedule = new Schedule { FilePath = Path.Combine(h.Data.Root, "Crashed.cbschedule"), IsModified = true };
+            schedule.Items.Add(new TextItem("Lost item", "text"));
+            await crashed.SaveScheduleAsync(schedule, TestContext.Current.CancellationToken);
+        }
+
+        if (songTitle is not null)
+        {
+            await crashed.SaveSongDraftAsync(new Song { Title = songTitle, Lyrics = "Verse 1\nUnfinished" }, TestContext.Current.CancellationToken);
+        }
+    }
+}

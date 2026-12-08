@@ -262,6 +262,8 @@
             </Canvas>
             <ListBox x:Name="ScheduleList" AutomationProperties.Name="Schedule" ItemsSource="{Binding ScheduleItems}" SelectedItem="{Binding SelectedScheduleItem}"
                      DoubleTapped="OnScheduleDoubleTapped" KeyDown="OnScheduleKeyDown" DragDrop.AllowDrop="True">
+              <!-- Not virtualized: a schedule is short, and reused containers made screen readers read the items out of order. -->
+              <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel /></ItemsPanelTemplate></ListBox.ItemsPanel>
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="core:ScheduleItem">
                   <DockPanel>

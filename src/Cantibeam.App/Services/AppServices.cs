@@ -24,20 +24,30 @@ public sealed class AppServices : IDisposable
     public BibleLibrary Bibles { get; } = new();
     public ObservableCollection<Theme> Themes { get; } = [];
 
+    /// <summary>Copies of unsaved work, for restoring after a crash.</summary>
+    public Core.Recovery.RecoveryStore Recovery { get; private init; } = null!;
+
     /// <summary>Renders PDF and PowerPoint pages to pictures.</summary>
     public PresentationRenderer Presentations => _presentations ??= new PresentationRenderer(Paths.CacheDirectory);
 
     private PresentationRenderer? _presentations;
 
-    public static async Task<AppServices> StartAsync(CancellationToken cancellationToken = default)
+    public static Task<AppServices> StartAsync(CancellationToken cancellationToken = default) =>
+        StartAsync(AppPaths.Resolve(), cancellationToken);
+
+    /// <summary>Starts with the data in <paramref name="paths"/> (tests use a temporary folder).</summary>
+    public static async Task<AppServices> StartAsync(AppPaths paths, CancellationToken cancellationToken = default)
     {
-        var paths = AppPaths.Resolve();
+        ArgumentNullException.ThrowIfNull(paths);
         paths.EnsureCreated();
         var store = new SettingsStore(paths.SettingsFile);
         var settingsTask = store.LoadAsync(cancellationToken);
         var songs = new SongRepository(paths.DatabaseFile);
         await songs.InitialiseAsync(cancellationToken).ConfigureAwait(false);
-        var services = new AppServices(paths, store, await settingsTask.ConfigureAwait(false), songs);
+        var services = new AppServices(paths, store, await settingsTask.ConfigureAwait(false), songs)
+        {
+            Recovery = new Core.Recovery.RecoveryStore(paths.RecoveryDirectory),
+        };
         await services.ReloadThemesAsync(cancellationToken).ConfigureAwait(false);
         return services;
     }
@@ -85,6 +95,7 @@ public sealed class AppServices : IDisposable
     public void Dispose()
     {
         Songs.Dispose();
+        Recovery.Dispose();
         _presentations?.Dispose();
         SettingsStore.Dispose();
     }

@@ -341,7 +341,7 @@ internal sealed class HsqlDatabase
             return a.IsNull && b.IsNull;
         }
 
-        if (a.AsLong() is long la && b.AsLong() is long lb)
+        if (a.Value is long la && b.Value is long lb)
         {
             return la == lb;
         }

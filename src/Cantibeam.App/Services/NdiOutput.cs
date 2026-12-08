@@ -37,6 +37,8 @@ public sealed unsafe class NdiOutput : IDisposable
     private DateTime _busyUntil;
     private DateTime _lastSent;
 
+    // Not covered: runs only with the NDI runtime installed, which tests and CI do not have.
+    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
     private NdiOutput(Panel host, MainWindowViewModel viewModel, string name)
     {
         _host = host;
@@ -85,6 +87,8 @@ public sealed unsafe class NdiOutput : IDisposable
         }
     }
 
+    // Not covered: runs only with the NDI runtime installed, which tests and CI do not have.
+    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
     public void Dispose()
     {
         _timer.Stop();
@@ -110,6 +114,8 @@ public sealed unsafe class NdiOutput : IDisposable
         _bitmap.Dispose();
     }
 
+    // Not covered: runs only with the NDI runtime installed, which tests and CI do not have.
+    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
     private static Panel BuildPicture(MainWindowViewModel viewModel)
     {
         var slide = new SlideView { ShowMediaLabels = false };
@@ -142,19 +148,31 @@ public sealed unsafe class NdiOutput : IDisposable
         };
     }
 
+    // Not covered: runs only with the NDI runtime installed, which tests and CI do not have.
+    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
     private static void Bind(AvaloniaObject target, AvaloniaProperty property, string path) =>
         target.Bind(property, new Binding(path) { Mode = BindingMode.OneWay });
 
+    // Not covered: runs only with the NDI runtime installed, which tests and CI do not have.
+    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
     private void OnChanged(object? sender, PropertyChangedEventArgs e) => MarkBusy();
 
+    // Not covered: runs only with the NDI runtime installed, which tests and CI do not have.
+    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
     private void OnImageLoaded(object? sender, string path) => MarkBusy();
 
     // Video frames arrive on VLC's thread; the next tick picks them up.
+    // Not covered: runs only with the NDI runtime installed, which tests and CI do not have.
+    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
     private void OnFrame(object? sender, EventArgs e) => _busyUntil = DateTime.UtcNow.AddMilliseconds(200);
 
     /// <summary>Something changed: send every frame until any crossfade has finished.</summary>
+    // Not covered: runs only with the NDI runtime installed, which tests and CI do not have.
+    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
     private void MarkBusy() => _busyUntil = DateTime.UtcNow.AddMilliseconds(_viewModel.FadeMilliseconds + 300);
 
+    // Not covered: runs only with the NDI runtime installed, which tests and CI do not have.
+    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
     private void Tick()
     {
         if (_sender == 0)

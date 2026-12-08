@@ -1,0 +1,49 @@
+using Cantibeam.App.ViewModels;
+
+namespace Cantibeam.App.Tests.ViewModels;
+
+/// <summary>A main window view model on temporary data, with scripted dialogs and a fake projector.</summary>
+internal sealed class MainHarness : IDisposable
+{
+    private MainHarness(TestData data)
+    {
+        Data = data;
+        Vm = new MainWindowViewModel(data.Services, Dialogs);
+        Vm.AttachProjector(Projector);
+    }
+
+    public TestData Data { get; }
+
+    public FakeDialogs Dialogs { get; } = new();
+
+    public FakeProjector Projector { get; } = new();
+
+    public MainWindowViewModel Vm { get; }
+
+    public Core.Settings.AppSettings Settings => Data.Services.Settings;
+
+    public static async Task<MainHarness> CreateAsync() => new(await TestData.CreateAsync());
+
+    /// <summary>Adds a song to the library and selects it in the library list.</summary>
+    public async Task SelectLibrarySongAsync(string title)
+    {
+        await Vm.Library.RefreshAsync();
+        Vm.Library.SelectedSong = Vm.Library.Results.Single(s => s.Title == title);
+    }
+
+    public async Task<Core.Songs.Song> AddSongToScheduleAsync(string title, string? lyrics = null)
+    {
+        var song = lyrics is null ? await Data.AddSongAsync(title) : await Data.AddSongAsync(title, lyrics);
+        await SelectLibrarySongAsync(title);
+        await Vm.AddSelectedSongCommand.ExecuteAsync(null);
+        return song;
+    }
+
+    public void Dispose()
+    {
+        // As when the window closes: no more crash-recovery copies are written into the folder being deleted.
+        Data.Services.Recovery.Close();
+        Vm.Dispose();
+        Data.Dispose();
+    }
+}

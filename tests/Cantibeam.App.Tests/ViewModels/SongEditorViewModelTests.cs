@@ -1,0 +1,156 @@
+using Cantibeam.App.ViewModels;
+using Cantibeam.Core.Ai;
+using Cantibeam.Core.Songs;
+using Cantibeam.Core.Themes;
+
+namespace Cantibeam.App.Tests.ViewModels;
+
+public sealed class SongEditorViewModelTests
+{
+    private static readonly Theme[] Themes = [Theme.Default with { Name = "Dark" }, Theme.Default with { Name = "Light" }];
+
+    private static Song Sample() => new()
+    {
+        Id = 7,
+        Title = "Grace",
+        Author = "John",
+        Lyrics = "Verse 1\nAmazing grace\nHow sweet\n\nChorus\nMy chains are gone",
+        Ccli = "1",
+        ThemeName = "Light",
+        Translations = new Dictionary<string, string>(StringComparer.Ordinal) { ["Nederlands"] = "Vers 1\nGenade" },
+    };
+
+    private static AiConfig Ai(FakeAiServer server) => new(AiProvider.Custom, null, "test", server.OpenAiBase);
+
+    [Fact]
+    public Task Editing_shows_a_preview_and_gives_back_a_trimmed_copy() => UI.Run(() =>
+    {
+        var song = Sample();
+        var vm = new SongEditorViewModel(song, Themes);
+        Assert.Equal(["(default)", "Dark", "Light"], vm.ThemeNames);
+        Assert.Equal("Light", vm.ThemeName);
+        Assert.Equal(2, vm.PreviewSlides.Count);
+        Assert.Equal("Sections: 2, slides: 2. Sequence keys: V1 C", vm.SectionSummary);
+        Assert.Equal("Nederlands", Assert.Single(vm.Translations).Language);
+        Assert.False(vm.CanUseAi);
+        Assert.False(vm.AutoTranslateCommand.CanExecute(null));
+        Assert.False(vm.DetectSectionsCommand.CanExecute(null));
+        Assert.Equal("Language", vm.AutoTranslateLanguageHint);
+        Assert.Contains("Nederlands", vm.AutoTranslateLanguages);
+
+        vm.Title = " ";
+        Assert.False(vm.CanSave);
+        vm.Title = " New title ";
+        Assert.True(vm.CanSave);
+        vm.Author = " Me ";
+        vm.Lyrics = "Verse 1\r\nOne\r\n\r\nVerse 2\r\nTwo";
+        vm.Sequence = " V2 V1 V2 ";
+        Assert.Equal(3, vm.PreviewSlides.Count);
+        vm.Ccli = " 22 ";
+        vm.Copyright = " c ";
+        vm.Year = " 1779 ";
+        vm.Publisher = " p ";
+        vm.Key = " G ";
+        vm.Capo = " 2 ";
+        vm.Notes = " notes ";
+        vm.ThemeName = "(default)";
+        vm.Translations.Add(new TranslationEntry { Language = " ", Lyrics = "dropped" });
+        vm.Translations.Add(new TranslationEntry { Language = "Nederlands ", Lyrics = "second wins nothing" });
+
+        var result = vm.ToSong();
+        Assert.Equal(7, result.Id);
+        Assert.Equal("New title", result.Title);
+        Assert.Equal("Me", result.Author);
+        Assert.Equal("Verse 1\nOne\n\nVerse 2\nTwo", result.Lyrics);
+        Assert.Equal("V2 V1 V2", result.Sequence);
+        Assert.Equal(("22", "c", "1779", "p", "G", "2", " notes "), (result.Ccli, result.Copyright, result.Year, result.Publisher, result.Key, result.Capo, result.Notes));
+        Assert.Null(result.ThemeName);
+        Assert.Equal("Vers 1\nGenade", Assert.Single(result.Translations).Value);
+        Assert.Equal("Grace", song.Title);
+
+        vm.Lyrics = "Just words";
+        Assert.Equal("Sections: 1, slides: 1", vm.SectionSummary);
+    });
+
+    [Fact]
+    public Task Auto_translate_adds_or_replaces_a_translation() => UI.Run(async () =>
+    {
+        using var server = new FakeAiServer(
+            FakeAiServer.OpenAiText("```\nVerse 1\nGracia\n\nChorus\nCadenas\n```"),
+            FakeAiServer.OpenAiText("Vers 1\nGenade nieuw\n\nChorus\nKetenen"),
+            FakeAiServer.OpenAiText("Sorry, I cannot do that."));
+        var vm = new SongEditorViewModel(Sample(), Themes, Ai(server), "Into {language}: {title} by {author}");
+        Assert.True(vm.CanUseAi);
+        Assert.False(vm.AutoTranslateCommand.CanExecute(null));
+
+        vm.AutoTranslateLanguage = " Español ";
+        await vm.AutoTranslateCommand.ExecuteAsync(null);
+        Assert.Equal("Verse 1\nGracia\n\nChorus\nCadenas", vm.Translations.Single(t => t.Language == "Español").Lyrics);
+        Assert.Equal("Translated into Español. Check the translation before you use it.", vm.AutoTranslateStatus);
+        Assert.False(vm.AutoTranslateFailed);
+        Assert.Contains(": Grace by John", server.Requests[0].Body, StringComparison.Ordinal);
+
+        vm.AutoTranslateLanguage = "nederlands";
+        await vm.AutoTranslateCommand.ExecuteAsync(null);
+        Assert.Equal(2, vm.Translations.Count);
+        Assert.Equal("Vers 1\nGenade nieuw\n\nChorus\nKetenen", vm.Translations[0].Lyrics);
+
+        await vm.AutoTranslateCommand.ExecuteAsync(null);
+        Assert.True(vm.AutoTranslateFailed);
+        Assert.StartsWith("The translation lost the song's sections", vm.AutoTranslateStatus, StringComparison.Ordinal);
+    });
+
+    [Fact]
+    public Task Auto_translate_and_detect_sections_can_be_stopped() => UI.Run(async () =>
+    {
+        // Nobody answers on this port in time: the request waits until cancelled.
+        using var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+        listener.Start();
+        var port = ((System.Net.IPEndPoint)listener.LocalEndpoint).Port;
+        var vm = new SongEditorViewModel(Sample(), Themes, new AiConfig(AiProvider.Custom, null, "test", new Uri($"http://127.0.0.1:{port}/v1")));
+        vm.AutoTranslateLanguage = "Deutsch";
+        var translating = vm.AutoTranslateCommand.ExecuteAsync(null);
+        Assert.Equal("Translating into Deutsch...", vm.AutoTranslateStatus);
+        vm.AutoTranslateCancelCommand.Execute(null);
+        await translating;
+        Assert.Equal("Translation stopped.", vm.AutoTranslateStatus);
+
+        var detecting = vm.DetectSectionsCommand.ExecuteAsync(null);
+        Assert.Equal("Detecting sections...", vm.DetectSectionsStatus);
+        vm.DetectSectionsCancelCommand.Execute(null);
+        await detecting;
+        Assert.Equal("Stopped.", vm.DetectSectionsStatus);
+        Assert.False(vm.CanUndoDetectSections);
+    });
+
+    [Fact]
+    public Task Detected_sections_can_be_undone() => UI.Run(async () =>
+    {
+        using var server = new FakeAiServer(
+            FakeAiServer.OpenAiText("""{"sections":[{"start":1,"title":"Verse 1"},{"start":3,"title":"Chorus"}],"sequence":"V1 C V1 X"}"""),
+            FakeAiServer.OpenAiText("""{"sections":[{"start":1,"title":"Verse 1"}]}"""),
+            FakeAiServer.OpenAiText("not json"));
+        var song = Sample();
+        song.Lyrics = "Amazing grace\nHow sweet\n\nMy chains are gone";
+        var vm = new SongEditorViewModel(song, Themes, Ai(server));
+        Assert.False(vm.UndoDetectSectionsCommand.CanExecute(null));
+
+        await vm.DetectSectionsCommand.ExecuteAsync(null);
+        Assert.Equal("Verse 1\nAmazing grace\nHow sweet\n\nChorus\nMy chains are gone", vm.Lyrics);
+        Assert.Equal("V1 C V1", vm.Sequence);
+        Assert.Equal("Sections found: 2. The sequence is now V1 C V1. Check them before you save.", vm.DetectSectionsStatus);
+        Assert.True(vm.UndoDetectSectionsCommand.CanExecute(null));
+
+        vm.UndoDetectSectionsCommand.Execute(null);
+        Assert.Equal("Amazing grace\nHow sweet\n\nMy chains are gone", vm.Lyrics);
+        Assert.Equal(string.Empty, vm.Sequence);
+        Assert.Equal("The lyrics are back as they were.", vm.DetectSectionsStatus);
+        Assert.False(vm.CanUndoDetectSections);
+
+        await vm.DetectSectionsCommand.ExecuteAsync(null);
+        Assert.Equal("Sections found: 1. Check them before you save.", vm.DetectSectionsStatus);
+
+        await vm.DetectSectionsCommand.ExecuteAsync(null);
+        Assert.Equal("The AI service's answer could not be read.", vm.DetectSectionsStatus);
+    });
+}

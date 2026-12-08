@@ -19,6 +19,9 @@ namespace Cantibeam.Import.Songs.Formats;
 /// </summary>
 public sealed partial class PlanningCenterFormat(Func<HttpMessageHandler>? handlerFactory = null) : ISongFormat
 {
+    /// <summary>What lists and screen readers show for this format.</summary>
+    public override string ToString() => Name;
+
     /// <summary>Where personal access tokens are made.</summary>
     public const string TokenPage = "https://api.planningcenteronline.com/oauth/applications";
 

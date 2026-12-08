@@ -133,6 +133,10 @@ The interface, the lyrics page and the remote are available in English, Dutch, G
 
 Set the `CANTIBEAM_HOME` environment variable, or place an empty file named `portable` next to the executable, to keep data elsewhere (for example on a USB stick). Uninstalling never deletes this data.
 
+### If Cantibeam stops unexpectedly
+
+While a schedule has unsaved changes, Cantibeam keeps a copy of it in the `recovery` folder of the data folder, about a second after each change. A song open in the song editor is copied every few seconds while it changes. When Cantibeam closes normally, the copies are removed. After a crash or power cut, the next start offers to restore the schedule (unsaved, still linked to its file) and to reopen the song in the editor with its changes. Work that is not restored then is not offered again.
+
 ## What is different from Quelea
 
 - **Fast:** songs live in SQLite with an FTS5 full-text index; searching thousands of songs is instant. Bibles load in parallel in the background, and all disk and database work runs off the UI thread.
@@ -151,7 +155,15 @@ Requirements: the .NET 10 SDK (or later). For the Windows installer also [NSIS 3
 ```sh
 dotnet build Cantibeam.slnx
 dotnet test --project tests/Cantibeam.Tests
+dotnet test --project tests/Cantibeam.App.Tests
 dotnet run --project src/Cantibeam.App
+```
+
+`Cantibeam.App.Tests` runs the interface headless (no window appears) on temporary data folders. Code coverage (Cobertura reports in `TestResults/`):
+
+```sh
+dotnet test --project tests/Cantibeam.Tests --coverage --coverage-output-format cobertura --coverage-output coverage.cobertura.xml
+dotnet test --project tests/Cantibeam.App.Tests --coverage --coverage-output-format cobertura --coverage-output app.cobertura.xml
 ```
 
 Release builds:

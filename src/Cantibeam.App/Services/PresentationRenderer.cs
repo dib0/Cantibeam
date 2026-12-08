@@ -244,6 +244,8 @@ public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
 
     // ---- PowerPoint ----
 
+    // Not covered: drives Microsoft PowerPoint or LibreOffice, which tests must not start.
+    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
     private string ConvertToPdf(FileInfo file, string folder, CancellationToken cancellationToken)
     {
         var pdf = Path.Combine(folder, "presentation.pdf");
@@ -273,6 +275,8 @@ public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
 
     /// <summary>Asks an installed Microsoft PowerPoint to save the presentation as PDF.</summary>
     /// <param name="problem">Why PowerPoint failed; null when it is not installed or it worked.</param>
+    // Not covered: drives Microsoft PowerPoint or LibreOffice, which tests must not start.
+    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
     private static bool TryPowerPoint(string source, string pdf, out string? problem)
     {
         problem = null;
@@ -339,6 +343,8 @@ public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
         return false;
     }
 
+    // Not covered: drives Microsoft PowerPoint or LibreOffice, which tests must not start.
+    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
     private static string? FindLibreOffice()
     {
         var candidates = new List<string>();
@@ -366,6 +372,8 @@ public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
         return candidates.FirstOrDefault(File.Exists);
     }
 
+    // Not covered: drives Microsoft PowerPoint or LibreOffice, which tests must not start.
+    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
     private void ConvertWithLibreOffice(string soffice, FileInfo file, string folder, string pdf, CancellationToken cancellationToken)
     {
         // A copy with a plain name, so the output name is known; and a private profile, so a running LibreOffice does not interfere.

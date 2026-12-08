@@ -2,6 +2,8 @@ using Avalonia;
 
 namespace Cantibeam.App;
 
+// Not covered: starts the real desktop application.
+[System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 internal static class Program
 {
     [STAThread]

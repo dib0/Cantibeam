@@ -25,6 +25,9 @@ public sealed class AppPaths
     /// <summary>Files that can be made again, such as presentation pages rendered to pictures.</summary>
     public string CacheDirectory => Path.Combine(Root, "cache");
 
+    /// <summary>Copies of unsaved work, so it can be restored after a crash.</summary>
+    public string RecoveryDirectory => Path.Combine(Root, "recovery");
+
     public static AppPaths Resolve()
     {
         var env = Environment.GetEnvironmentVariable("CANTIBEAM_HOME");
@@ -45,7 +48,7 @@ public sealed class AppPaths
 
     public void EnsureCreated()
     {
-        foreach (var dir in (string[])[Root, BiblesDirectory, ImagesDirectory, VideosDirectory, SchedulesDirectory, LogsDirectory])
+        foreach (var dir in (string[])[Root, BiblesDirectory, ImagesDirectory, VideosDirectory, SchedulesDirectory, LogsDirectory, RecoveryDirectory])
         {
             Directory.CreateDirectory(dir);
         }

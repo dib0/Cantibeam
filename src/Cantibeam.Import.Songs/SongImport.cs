@@ -61,6 +61,9 @@ public static class SongFormats
 /// <summary>Base for formats that read one song per file.</summary>
 public abstract class FileSongFormat : ISongFormat
 {
+    /// <summary>What lists and screen readers show for this format.</summary>
+    public override string ToString() => Name;
+
     /// <summary>Song files larger than this are skipped: no real song comes near it.</summary>
     protected const long MaxFileBytes = 4 * 1024 * 1024;
 

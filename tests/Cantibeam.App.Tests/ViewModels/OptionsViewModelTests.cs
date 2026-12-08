@@ -1,0 +1,257 @@
+using Cantibeam.App.ViewModels;
+using Cantibeam.Core.Ai;
+using Cantibeam.Core.Settings;
+using Cantibeam.Mcp;
+
+namespace Cantibeam.App.Tests.ViewModels;
+
+public sealed class OptionsViewModelTests
+{
+    private static OptionsViewModel Create(AppSettings settings) =>
+        new(settings, ["Screen 1: 1920x1080 (primary)", "Screen 2: 1280x720"], ["White on Black", "Lower Third"], ["KJV", "NBV"]);
+
+    [Fact]
+    public void Defaults_show_sensible_choices()
+    {
+        var vm = Create(new AppSettings());
+        Assert.Equal(-1, vm.ProjectorScreen.Index);
+        Assert.Equal(["Automatic (first non-primary screen)", "None", "Screen 1: 1920x1080 (primary)", "Screen 2: 1280x720"], vm.ProjectorScreens.Select(s => s.ToString()));
+        Assert.Equal(-2, vm.StageScreen.Index);
+        Assert.Equal(UiTheme.Light, vm.UiThemeChoice.Value);
+        Assert.Equal("Light", vm.UiThemeChoice.ToString());
+        Assert.Equal(string.Empty, vm.Language.Code);
+        Assert.False(vm.LanguageChanged);
+        Assert.Equal(OptionsViewModel.SameAsSongs, vm.DefaultBibleThemeName);
+        Assert.Equal([OptionsViewModel.SameAsSongs, "White on Black", "Lower Third"], vm.BibleThemeNames);
+        Assert.Equal("KJV", vm.DefaultBible);
+        Assert.False(vm.AiEnabled);
+        Assert.Equal("Off", vm.AiProviderChoice.ToString());
+        Assert.Equal(LyricsTranslator.DefaultPrompt, vm.TranslationPrompt);
+        Assert.Contains("{language}", vm.TranslationPromptHelp, StringComparison.Ordinal);
+        Assert.Equal("http://localhost:11434/v1", vm.CustomServerExample);
+        Assert.False(vm.HasRemotePassword);
+        Assert.Equal("Needed for the remote control", vm.RemotePasswordHint);
+        Assert.False(vm.HasMcpToken);
+        Assert.Equal(McpServerHost.Endpoint(1112), vm.McpEndpoint);
+        Assert.Equal(OperatingSystem.IsWindows() ? "The key is stored encrypted for your Windows account." : "On this system the key is not encrypted, only encoded in the settings file. Keep your user folder private.", vm.AiKeyStorageNote);
+
+        // With no Bibles the default stays empty.
+        Assert.Null(new OptionsViewModel(new AppSettings(), [], [], []).DefaultBible);
+    }
+
+    [Fact]
+    public void Apply_round_trips_every_choice_and_clamps_numbers()
+    {
+        var settings = new AppSettings();
+        var vm = Create(settings);
+        vm.ProjectorScreen = vm.ProjectorScreens[3];
+        vm.StageScreen = vm.StageScreens[1];
+        vm.UiThemeChoice = vm.UiThemes[2];
+        vm.Language = vm.Languages.First(l => l.Code == "nl");
+        Assert.True(vm.LanguageChanged);
+        vm.DefaultThemeName = "Lower Third";
+        vm.DefaultBibleThemeName = "White on Black";
+        vm.ItemThemesOverrideDefault = false;
+        vm.DefaultBible = "NBV";
+        vm.MaxLinesPerSlide = 99;
+        vm.MaxVersesPerSlide = null;
+        vm.ShowSongFooter = false;
+        vm.CapitaliseFirstLetter = true;
+        vm.ChurchCcliNumber = " 123 ";
+        vm.FadeMilliseconds = 5000;
+        vm.MinFontSize = 120;
+        vm.MaxFontSize = 60;
+        vm.ClearLiveOnRemove = false;
+        vm.AdvanceToNextItem = false;
+        vm.StageShowChords = false;
+        vm.LogoPath = "logo.png";
+        vm.LogoSizePercent = 1;
+        vm.NdiEnabled = true;
+        vm.NdiName = "  Church  ";
+        vm.RemoteEnabled = true;
+        vm.RemotePort = 80;
+        vm.NewRemotePassword = "secret";
+        vm.LyricsPageCustomHtml = "  <b>hi</b>  ";
+        vm.McpPort = 99999;
+        vm.TranslationPrompt = "Translate into {language}.\r\nCarefully.";
+
+        vm.Apply();
+
+        Assert.Equal(1, settings.ProjectorScreen);
+        Assert.Equal(0, settings.StageScreen);
+        Assert.Equal(UiTheme.Dark, settings.UiTheme);
+        Assert.Equal("nl", settings.Language);
+        Assert.Equal("Lower Third", settings.DefaultThemeName);
+        Assert.Equal("White on Black", settings.DefaultBibleThemeName);
+        Assert.False(settings.ItemThemesOverrideDefault);
+        Assert.Equal("NBV", settings.DefaultBible);
+        Assert.Equal(40, settings.MaxLinesPerSlide);
+        Assert.Equal(2, settings.MaxVersesPerSlide);
+        Assert.False(settings.ShowSongFooter);
+        Assert.True(settings.CapitaliseFirstLetter);
+        Assert.Equal("123", settings.ChurchCcliNumber);
+        Assert.Equal(3000, settings.FadeMilliseconds);
+        Assert.Equal(60, settings.MinFontSize);
+        Assert.Equal(120, settings.MaxFontSize);
+        Assert.False(settings.ClearLiveOnRemove);
+        Assert.False(settings.AdvanceToNextItem);
+        Assert.False(settings.StageShowChords);
+        Assert.Equal("logo.png", settings.LogoPath);
+        Assert.Equal(5, settings.LogoSizePercent);
+        Assert.True(settings.NdiEnabled);
+        Assert.Equal("Church", settings.NdiName);
+        Assert.True(settings.RemoteEnabled);
+        Assert.Equal(1024, settings.RemotePort);
+        Assert.True(RemotePassword.Verify("secret", settings.RemotePasswordHash));
+        Assert.Equal("<b>hi</b>", settings.LyricsPageCustomHtml);
+        Assert.Equal(65535, settings.McpPort);
+        Assert.Equal("Translate into {language}.\nCarefully.", settings.TranslationPrompt);
+
+        // Opened again, the stored values show, and blanks fall back to defaults.
+        var again = Create(settings);
+        Assert.True(again.HasRemotePassword);
+        Assert.Equal("Leave empty to keep the current password", again.RemotePasswordHint);
+        Assert.Equal("White on Black", again.DefaultBibleThemeName);
+        Assert.Equal("NBV", again.DefaultBible);
+        again.DefaultBibleThemeName = OptionsViewModel.SameAsSongs;
+        again.Language = again.Languages[0];
+        again.LogoPath = " ";
+        again.NdiName = " ";
+        again.LyricsPageCustomHtml = " ";
+        again.TranslationPrompt = LyricsTranslator.DefaultPrompt.Replace("\n", "\r\n", StringComparison.Ordinal);
+        again.MaxLinesPerSlide = null;
+        again.FadeMilliseconds = null;
+        again.MinFontSize = null;
+        again.MaxFontSize = null;
+        again.LogoSizePercent = null;
+        again.RemotePort = null;
+        again.Apply();
+        Assert.Null(settings.DefaultBibleThemeName);
+        Assert.Null(settings.Language);
+        Assert.Null(settings.LogoPath);
+        Assert.Equal("Cantibeam", settings.NdiName);
+        Assert.Null(settings.LyricsPageCustomHtml);
+        Assert.Null(settings.TranslationPrompt);
+        Assert.Equal(8, settings.MaxLinesPerSlide);
+        Assert.Equal(250, settings.FadeMilliseconds);
+        Assert.Equal(24, settings.MinFontSize);
+        Assert.Equal(96, settings.MaxFontSize);
+        Assert.Equal(50, settings.LogoSizePercent);
+        Assert.Equal(1111, settings.RemotePort);
+        Assert.True(RemotePassword.Verify("secret", settings.RemotePasswordHash));
+    }
+
+    [Fact]
+    public async Task Logo_is_chosen_through_the_dialog_and_can_be_removed()
+    {
+        var vm = new OptionsViewModel(new AppSettings(), [], [], []) { PickImage = () => Task.FromResult<string?>("church.png") };
+        await vm.ChooseLogoCommand.ExecuteAsync(null);
+        Assert.Equal("church.png", vm.LogoPath);
+        vm.RemoveLogoCommand.Execute(null);
+        Assert.Null(vm.LogoPath);
+
+        var cancelled = new OptionsViewModel(new AppSettings { LogoPath = "kept.png" }, [], [], []) { PickImage = () => Task.FromResult<string?>(null) };
+        await cancelled.ChooseLogoCommand.ExecuteAsync(null);
+        Assert.Equal("kept.png", cancelled.LogoPath);
+        var noDialog = new OptionsViewModel(new AppSettings(), [], [], []);
+        await noDialog.ChooseLogoCommand.ExecuteAsync(null);
+        Assert.Null(noDialog.LogoPath);
+    }
+
+    [Fact]
+    public async Task Switching_on_the_MCP_server_makes_a_token_and_setups_can_be_copied()
+    {
+        var copied = new List<string>();
+        var settings = new AppSettings();
+        var vm = new OptionsViewModel(settings, [], [], []) { CopyText = text => { copied.Add(text); return Task.CompletedTask; } };
+
+        // Nothing to copy without a token.
+        await vm.CopyMcpTokenCommand.ExecuteAsync(null);
+        Assert.Empty(copied);
+
+        vm.McpEnabled = true;
+        Assert.True(vm.HasMcpToken);
+        var token = vm.McpToken;
+        Assert.True(token.Length >= BearerToken.MinimumLength);
+        vm.McpEnabled = false;
+        vm.McpEnabled = true;
+        Assert.Equal(token, vm.McpToken);
+
+        vm.McpPort = 2000;
+        Assert.Equal(McpServerHost.Endpoint(2000), vm.McpEndpoint);
+        await vm.CopyMcpTokenCommand.ExecuteAsync(null);
+        await vm.CopyClaudeCodeSetupCommand.ExecuteAsync(null);
+        await vm.CopyCodexSetupCommand.ExecuteAsync(null);
+        await vm.CopyOpenCodeSetupCommand.ExecuteAsync(null);
+        Assert.Equal(token, copied[0]);
+        Assert.Equal(McpServerHost.ClaudeCodeCommand(2000, token), copied[1]);
+        Assert.Equal(McpServerHost.CodexConfig(2000, token), copied[2]);
+        Assert.Equal(McpServerHost.OpenCodeConfig(2000, token), copied[3]);
+        Assert.Equal("Copied.", vm.McpCopyStatus);
+
+        vm.NewMcpTokenCommand.Execute(null);
+        Assert.NotEqual(token, vm.McpToken);
+        Assert.StartsWith("A new token was made.", vm.McpCopyStatus, StringComparison.Ordinal);
+
+        vm.Apply();
+        Assert.True(settings.McpEnabled);
+        Assert.Equal(2000, settings.McpPort);
+        Assert.Equal(vm.McpToken, settings.McpTokenValue);
+        Assert.Equal(vm.McpToken, new OptionsViewModel(settings, [], [], []).McpToken);
+
+        // Without a clipboard nothing happens.
+        await new OptionsViewModel(settings, [], [], []).CopyMcpTokenCommand.ExecuteAsync(null);
+    }
+
+    [Fact]
+    public void AI_service_keys_and_models_are_kept_per_provider()
+    {
+        var settings = new AppSettings();
+        var vm = Create(settings);
+        vm.AiProviderChoice = vm.AiProviderChoices.First(p => p.Value == AiProvider.Claude);
+        Assert.True(vm.AiEnabled);
+        Assert.False(vm.AiIsCustom);
+        Assert.Equal("Empty uses claude-opus-5-5", vm.AiModelHint);
+        Assert.False(vm.HasAiKey);
+        Assert.Equal("Needed for this service", vm.AiKeyHint);
+        Assert.True(vm.HasAiKeyPage);
+        Assert.Equal(new Uri(vm.AiKeyPage!), vm.AiKeyPageUri);
+        vm.AiModel = "claude-model";
+        vm.NewAiApiKey = " sk-ant-key ";
+
+        vm.AiProviderChoice = vm.AiProviderChoices.First(p => p.Value == AiProvider.Custom);
+        Assert.Equal(string.Empty, vm.AiModel);
+        Assert.Equal(string.Empty, vm.NewAiApiKey);
+        Assert.True(vm.AiIsCustom);
+        Assert.Equal("Needed, for example llama3.1", vm.AiModelHint);
+        Assert.Equal("Only if the server asks for one", vm.AiKeyHint);
+        Assert.False(vm.HasAiKeyPage);
+        Assert.Null(vm.AiKeyPageUri);
+
+        // Back to Claude: the model typed earlier returns.
+        vm.AiProviderChoice = vm.AiProviderChoices.First(p => p.Value == AiProvider.Claude);
+        Assert.Equal("claude-model", vm.AiModel);
+        vm.NewAiApiKey = " sk-ant-key ";
+        vm.AiBaseUrl = " ";
+        vm.Apply();
+
+        Assert.Equal(AiProvider.Claude, settings.AiProvider);
+        Assert.Equal("claude-model", settings.AiModel);
+        Assert.Null(settings.AiBaseUrl);
+        Assert.Equal("sk-ant-key", settings.ToAiConfig()?.ApiKey);
+
+        var again = Create(settings);
+        Assert.True(again.HasAiKey);
+        Assert.Equal("Leave empty to keep the current key", again.AiKeyHint);
+        again.RemoveAiKeyCommand.Execute(null);
+        Assert.False(again.HasAiKey);
+        again.AiModel = " ";
+        again.AiBaseUrl = " http://localhost:1/v1 ";
+        again.ResetTranslationPromptCommand.Execute(null);
+        again.Apply();
+        Assert.Empty(settings.AiApiKeys);
+        Assert.Null(settings.AiModel);
+        Assert.Equal("http://localhost:1/v1", settings.AiBaseUrl);
+        Assert.Null(settings.ToAiConfig());
+    }
+}

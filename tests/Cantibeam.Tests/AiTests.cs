@@ -91,7 +91,7 @@ public sealed partial class AiTests
             context.Response.ContentType = "application/json";
             await context.Response.OutputStream.WriteAsync(reply);
             context.Response.Close();
-        });
+        }, TestContext.Current.CancellationToken);
 
         var config = new AiConfig(AiProvider.Custom, "local-key", "llama3.1", new Uri($"http://127.0.0.1:{port}/v1"));
         var result = await LyricsTranslator.TranslateAsync(config, "Into {language}.", "Verse 1\nG\nAmazing grace", "Nederlands", "Amazing Grace", "", TestContext.Current.CancellationToken);

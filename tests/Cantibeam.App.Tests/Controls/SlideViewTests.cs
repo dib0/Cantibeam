@@ -1,0 +1,242 @@
+using Avalonia.Media;
+using Cantibeam.App.Controls;
+using Cantibeam.App.Services;
+using Cantibeam.Core.Schedules;
+using Cantibeam.Core.Themes;
+
+namespace Cantibeam.App.Tests.Controls;
+
+public sealed class SlideViewTests : IDisposable
+{
+    private static readonly Color Blue = Color.FromRgb(0, 0, 200);
+    private static readonly Theme BlueTheme = Theme.Default with
+    {
+        Name = "Blue",
+        BackgroundKind = BackgroundKind.Color,
+        BackgroundColor = new ThemeColor(0, 0, 200, 255),
+        FontColor = new ThemeColor(255, 255, 255, 255),
+        Shadow = new TextShadow { Enabled = false },
+    };
+
+    private readonly string _dir = Directory.CreateTempSubdirectory("cantibeam-slideview-").FullName;
+
+    public void Dispose()
+    {
+        try
+        {
+            Directory.Delete(_dir, recursive: true);
+        }
+        catch (IOException)
+        {
+            // An image may still be open in the cache; the temp folder is cleaned up eventually.
+        }
+    }
+
+    private static Slide Words(params string[] lines) => new() { Label = "Verse 1", Lines = lines };
+
+    [Fact]
+    public Task Text_is_drawn_on_the_theme_background_and_can_be_hidden_or_blacked_out() => UI.Run(() =>
+    {
+        var view = new SlideView { Slide = Words("Amazing grace", "how sweet the sound"), SlideTheme = BlueTheme };
+        using var render = new Render(view);
+        var frame = render.Capture();
+        Assert.Equal(Blue, Render.Pixel(frame, 2, 2));
+        var withText = Render.CountNot(frame, Blue);
+        Assert.True(withText > 50, $"Only {withText} text pixels.");
+
+        view.HideText = true;
+        Assert.Equal(0, Render.CountNot(render.Capture(), Blue));
+
+        view.IsBlack = true;
+        var black = render.Capture();
+        Assert.Equal(Colors.Black, Render.Pixel(black, 160, 90));
+        Assert.Equal(0, Render.CountNot(black, Colors.Black));
+
+        // No theme: the default (black background), no slide: just the background.
+        view.IsBlack = false;
+        view.HideText = false;
+        view.SlideTheme = null;
+        view.Slide = null;
+        Assert.Equal(0, Render.CountNot(render.Capture(), Render.Pixel(render.Capture(), 1, 1)));
+    });
+
+    [Fact]
+    public Task Theme_options_change_the_drawing() => UI.Run(() =>
+    {
+        var slide = Words("Short", "A much longer line of lyrics that must shrink to fit the screen width") with
+        {
+            TranslationLines = ["Vertaling"],
+            FooterLines = ["Song title", " ", "Author"],
+        };
+        var view = new SlideView { Slide = slide, SlideTheme = BlueTheme, MinFontSize = 10, MaxFontSize = 200 };
+        using var render = new Render(view);
+        var plain = Render.CountNot(render.Capture(), Blue);
+
+        foreach (var theme in new[]
+        {
+            BlueTheme with { Uppercase = true, Bold = true, Italic = true, TranslateBold = true, TranslateItalic = true },
+            BlueTheme with { Shadow = new TextShadow { Enabled = true, Color = new ThemeColor(255, 0, 0, 255), OffsetX = 6, OffsetY = 6 }, Alignment = TextAlign.Left, Position = TextPosition.TopLeft },
+            BlueTheme with { Alignment = TextAlign.Right, Position = TextPosition.BottomRight, MarginPercent = 20 },
+        })
+        {
+            view.SlideTheme = theme;
+            Assert.True(Render.CountNot(render.Capture(), Blue) > 50);
+        }
+
+        // Prose wraps; lyrics too wide even at the minimum size wrap as well.
+        view.SlideTheme = BlueTheme;
+        view.Slide = new Slide { Lines = [string.Join(' ', Enumerable.Repeat("In the beginning was the Word.", 12))], IsProse = true };
+        Assert.True(Render.CountNot(render.Capture(), Blue) > 50);
+        view.MinFontSize = 90;
+        view.Slide = Words(string.Join(' ', Enumerable.Repeat("word", 40)));
+        Assert.True(Render.CountNot(render.Capture(), Blue) > 50);
+        Assert.True(plain > 50);
+    });
+
+    [Fact]
+    public Task Stage_mode_shows_the_section_chords_and_next_line_on_black() => UI.Run(() =>
+    {
+        var slide = new Slide { Label = "Chorus", Lines = ["My chains are gone", "I've been set free"], ChordLines = ["G      C", ""] };
+        var view = new SlideView
+        {
+            Slide = slide,
+            SlideTheme = BlueTheme,
+            StageMode = true,
+            ShowChords = true,
+            NextSlide = Words("Next words"),
+            ShowLogo = true, // Ignored on stage.
+        };
+        using var render = new Render(view);
+        var frame = render.Capture();
+        Assert.Equal(Colors.Black, Render.Pixel(frame, 1, 1));
+        var withChords = Render.CountNot(frame, Colors.Black);
+        Assert.True(withChords > 50);
+
+        // Orange chords are drawn.
+        var orange = false;
+        for (var y = 0; y < 180 && !orange; y++)
+        {
+            for (var x = 0; x < 320 && !orange; x++)
+            {
+                var c = Render.Pixel(frame, x, y);
+                orange = c.R > 200 && c.G is > 100 and < 200 && c.B < 80;
+            }
+        }
+
+        Assert.True(orange, "No chord colour on the stage view.");
+
+        view.ShowChords = false;
+        view.NextSlide = null;
+        view.HideText = true;
+        Assert.Equal(0, Render.CountNot(render.Capture(), Colors.Black));
+    });
+
+    [Fact]
+    public Task Countdowns_tick_and_stop_when_removed() => UI.Run(async () =>
+    {
+        var view = new SlideView
+        {
+            Slide = new Slide { Countdown = new CountdownSpec { Duration = TimeSpan.FromSeconds(3), FinishedText = "Welcome" } },
+            SlideTheme = BlueTheme,
+        };
+        using var render = new Render(view);
+        Assert.True(Render.CountNot(render.Capture(), Blue) > 20);
+
+        view.TimerStart = DateTime.Now;
+        Assert.True(Render.CountNot(render.Capture(), Blue) > 20);
+        await Task.Delay(1300, TestContext.Current.CancellationToken);
+        UI.Pump();
+        var later = render.Capture();
+        Assert.True(Render.CountNot(later, Blue) > 20);
+
+        view.StageMode = true;
+        Assert.True(Render.CountNot(render.Capture(), Colors.Black) > 20);
+        view.Slide = Words("No countdown");
+        render.Capture();
+    });
+
+    [Fact]
+    public Task Changes_fade_from_the_previous_slide() => UI.Run(async () =>
+    {
+        var view = new SlideView { Slide = Words("First"), SlideTheme = BlueTheme, FadeMilliseconds = 300 };
+        using var render = new Render(view);
+        render.Capture();
+        view.Slide = Words("Second");
+        view.SlideTheme = BlueTheme with { BackgroundColor = new ThemeColor(200, 0, 0, 255) };
+        view.IsBlack = true;
+        view.IsBlack = false;
+        view.HideText = true;
+        view.HideText = false;
+        view.ShowLogo = true;
+        view.ShowLogo = false;
+        var mid = render.Capture();
+        var c = Render.Pixel(mid, 2, 2);
+        Assert.True(c.B > 0 || c.R > 0);
+        await Task.Delay(400, TestContext.Current.CancellationToken);
+        Assert.Equal(Color.FromRgb(200, 0, 0), Render.Pixel(render.Capture(), 2, 2));
+    });
+
+    [Fact]
+    public Task Pictures_logos_and_media_captions_are_shown() => UI.Run(async () =>
+    {
+        var green = TestFiles.Png(Path.Combine(_dir, "green.png"), 160, 90, SkiaSharp.SKColors.Lime);
+        var red = TestFiles.Png(Path.Combine(_dir, "red.png"), 160, 90, SkiaSharp.SKColors.Red);
+        var view = new SlideView { Slide = new Slide { ImagePath = green }, SlideTheme = BlueTheme };
+        using var render = new Render(view);
+        await UI.WaitFor(() => ImageCache.TryGet(green) is not null, what: "the picture");
+        UI.Pump();
+        Assert.Equal(Colors.Lime, Render.Pixel(render.Capture(), 160, 90));
+
+        view.LogoPath = red;
+        view.LogoSizePercent = 50;
+        view.ShowLogo = true;
+        await UI.WaitFor(() => ImageCache.TryGet(red) is not null, what: "the logo");
+        UI.Pump();
+        var logo = render.Capture();
+        Assert.Equal(Colors.Red, Render.Pixel(logo, 160, 90));
+        Assert.Equal(Colors.Black, Render.Pixel(logo, 5, 5));
+        view.ShowLogo = false;
+
+        // A picture background covers the theme colour.
+        view.SlideTheme = BlueTheme with { BackgroundKind = BackgroundKind.Image, BackgroundPath = green };
+        view.Slide = Words("On a picture");
+        Assert.Equal(Colors.Lime, Render.Pixel(render.Capture(), 2, 2));
+
+        // Video and audio without a player show their file names; on the projector they do not.
+        view.SlideTheme = BlueTheme;
+        view.Slide = new Slide { VideoPath = Path.Combine(_dir, "film.mp4") };
+        Assert.True(Render.CountNot(render.Capture(), Colors.Black) > 20);
+        // ShowMediaLabels does not redraw by itself (it is set once, in XAML), so ask for a redraw.
+        view.ShowMediaLabels = false;
+        view.InvalidateVisual();
+        Assert.Equal(0, Render.CountNot(render.Capture(), Colors.Black));
+        view.Slide = new Slide { AudioPath = Path.Combine(_dir, "song.mp3") };
+        Assert.Equal(0, Render.CountNot(render.Capture(), Blue));
+        view.ShowMediaLabels = true;
+        view.InvalidateVisual();
+        Assert.True(Render.CountNot(render.Capture(), Blue) > 20);
+
+        // Players attached and detached keep the control consistent.
+        using var playback = new MediaPlayback();
+        using var background = new MediaPlayback();
+        view.Playback = playback;
+        view.BackgroundPlayback = background;
+        view.SlideTheme = BlueTheme with { BackgroundKind = BackgroundKind.Video, BackgroundPath = Path.Combine(_dir, "bg.mp4") };
+        render.Capture();
+        render.Window.Content = null;
+        render.Window.Content = view;
+        UI.Pump();
+        view.Playback = null;
+        view.BackgroundPlayback = null;
+        render.Capture();
+    });
+
+    [Fact]
+    public Task A_zero_size_view_draws_nothing() => UI.Run(() =>
+    {
+        var view = new SlideView { Slide = Words("x"), Width = 0, Height = 0 };
+        using var render = new Render(new Avalonia.Controls.StackPanel { Children = { view } });
+        render.Capture();
+        Assert.Equal(0, view.Bounds.Width);
+    });
+}

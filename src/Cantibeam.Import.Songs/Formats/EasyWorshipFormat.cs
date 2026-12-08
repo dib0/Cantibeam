@@ -12,6 +12,9 @@ namespace Cantibeam.Import.Songs.Formats;
 /// </summary>
 public sealed partial class EasyWorshipFormat : ISongFormat
 {
+    /// <summary>What lists and screen readers show for this format.</summary>
+    public override string ToString() => Name;
+
     public string Key => "easyworship";
 
     public string Name => "EasyWorship 6 / 7";

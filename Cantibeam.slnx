@@ -7,6 +7,7 @@
     <Project Path="src/Cantibeam.Mcp/Cantibeam.Mcp.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Cantibeam.App.Tests/Cantibeam.App.Tests.csproj" />
     <Project Path="tests/Cantibeam.Tests/Cantibeam.Tests.csproj" />
   </Folder>
 </Solution>

@@ -38,9 +38,44 @@ public sealed class DialogService(Window owner, AppServices services) : IDialogS
     public async Task<Song?> EditSongAsync(Song song)
     {
         var vm = new SongEditorViewModel(song, services.Themes, services.Settings.ToAiConfig(), services.Settings.TranslationPrompt);
-        var ok = await new SongEditorWindow { DataContext = vm }.ShowDialog<bool>(owner);
-        return ok ? vm.ToSong() : null;
+
+        // Keep a copy of the song while it is edited, so the changes survive a crash.
+        var last = SongFingerprint(vm.ToSong());
+        var timer = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+        timer.Tick += async (_, _) =>
+        {
+            var current = vm.ToSong();
+            var fingerprint = SongFingerprint(current);
+            if (fingerprint == last)
+            {
+                return;
+            }
+
+            last = fingerprint;
+            try
+            {
+                await services.Recovery.SaveSongDraftAsync(current);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+            }
+        };
+        timer.Start();
+        try
+        {
+            var ok = await new SongEditorWindow { DataContext = vm }.ShowDialog<bool>(owner);
+            return ok ? vm.ToSong() : null;
+        }
+        finally
+        {
+            timer.Stop();
+            await services.Recovery.ClearSongDraftAsync();
+        }
     }
+
+    private static string SongFingerprint(Song song) =>
+        string.Join('\u0001', song.Title, song.Author, song.Lyrics, song.Sequence, song.Copyright, song.Ccli, song.Year, song.Publisher, song.Key, song.Capo, song.Notes, song.ThemeName,
+            string.Join('\u0002', song.Translations.OrderBy(t => t.Key, StringComparer.Ordinal).Select(t => t.Key + "\u0003" + t.Value)));
 
     public Task<T?> RunWithProgressAsync<T>(string title, string firstStep, Func<Action<string>, CancellationToken, Task<T>> work)
         where T : class => ProgressWindow.RunAsync(owner, title, firstStep, work);

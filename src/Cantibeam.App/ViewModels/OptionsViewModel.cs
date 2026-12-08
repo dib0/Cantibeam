@@ -71,7 +71,15 @@ public sealed partial class OptionsViewModel : ViewModelBase
         McpEnabled = settings.McpEnabled;
         _aiKeys = new Dictionary<string, string>(settings.AiApiKeys, StringComparer.Ordinal);
         AiProviderChoice = AiProviderChoices.FirstOrDefault(p => p.Value == settings.AiProvider) ?? AiProviderChoices[0];
-        AiModel = settings.AiModel ?? string.Empty;
+        foreach (var (provider, model) in settings.AiModels)
+        {
+            if (Enum.TryParse<AiProvider>(provider, out var known))
+            {
+                _aiModels[known] = model;
+            }
+        }
+
+        AiModel = settings.AiModel ?? _aiModels.GetValueOrDefault(AiProviderChoice.Value, string.Empty);
         _aiModelProvider = AiProviderChoice.Value;
         AiBaseUrl = settings.AiBaseUrl ?? string.Empty;
         TranslationPrompt = settings.TranslationPrompt ?? LyricsTranslator.DefaultPrompt;
@@ -348,6 +356,10 @@ public sealed partial class OptionsViewModel : ViewModelBase
         _settings.AiProvider = AiProviderChoice.Value;
         _settings.AiApiKeys = _aiKeys;
         _settings.AiModel = string.IsNullOrWhiteSpace(AiModel) ? null : AiModel.Trim();
+        _aiModels[_aiModelProvider] = AiModel;
+        _settings.AiModels = _aiModels
+            .Where(m => m.Key != AiProvider.None && !string.IsNullOrWhiteSpace(m.Value))
+            .ToDictionary(m => m.Key.ToString(), m => m.Value.Trim(), StringComparer.Ordinal);
         _settings.AiBaseUrl = string.IsNullOrWhiteSpace(AiBaseUrl) ? null : AiBaseUrl.Trim();
         // Stored only when changed, so an improved default prompt in a later version reaches everyone else.
         var prompt = NormaliseNewlines(TranslationPrompt);

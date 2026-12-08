@@ -31,6 +31,12 @@ public partial class MainWindow : Window
         InitializeComponent();
         Opened += async (_, _) => await StartAsync();
         AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
+
+        // A ListBox takes Enter and the arrow keys itself, so its own KeyDown handler never saw them:
+        // handle the lists' keys on the way down instead. Keys they do not use still reach the list.
+        SongList.AddHandler(KeyDownEvent, OnSongListKeyDown, RoutingStrategies.Tunnel);
+        MediaList.AddHandler(KeyDownEvent, OnMediaListKeyDown, RoutingStrategies.Tunnel);
+        ScheduleList.AddHandler(KeyDownEvent, OnScheduleKeyDown, RoutingStrategies.Tunnel);
         ScheduleList.AddHandler(DragDrop.DropEvent, OnScheduleDrop);
         ScheduleList.AddHandler(DragDrop.DragOverEvent, OnScheduleDragOver);
         ScheduleList.AddHandler(DragDrop.DragLeaveEvent, (_, _) => DropLine.IsVisible = false);
@@ -40,9 +46,10 @@ public partial class MainWindow : Window
         EnableDrag(MediaList, e => ItemUnder(e) as MediaFile);
         EnableDrag(ScheduleList, e => ItemUnder(e) as ScheduleItem);
         EnableDrag(BiblePreview, _ => ViewModel?.PassageItem());
-        LibraryTabs.SelectionChanged += async (_, _) =>
+        LibraryTabs.SelectionChanged += async (_, e) =>
         {
-            if (LibraryTabs.SelectedIndex == 2 && ViewModel is { } vm)
+            // SelectionChanged bubbles up from the lists inside the tabs: only a tab change reads the folder again.
+            if (ReferenceEquals(e.Source, LibraryTabs) && LibraryTabs.SelectedIndex == 2 && ViewModel is { } vm)
             {
                 await vm.RefreshMediaAsync();
             }
@@ -62,13 +69,16 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>Where the data is kept; null finds it as usual (tests use a temporary folder).</summary>
+    public AppPaths? DataPaths { get; init; }
+
     private MainWindowViewModel? ViewModel => DataContext as MainWindowViewModel;
 
     private async Task StartAsync()
     {
         try
         {
-            _services = await Task.Run(() => AppServices.StartAsync());
+            _services = await Task.Run(() => DataPaths is { } paths ? AppServices.StartAsync(paths) : AppServices.StartAsync());
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Microsoft.Data.Sqlite.SqliteException)
         {
@@ -83,7 +93,8 @@ public partial class MainWindow : Window
         DataContext = vm;
         Loading.IsVisible = false;
         Root.IsVisible = true;
-        SearchBox.Focus();
+        // Once the library has been laid out: a box that is not shown yet cannot take focus.
+        Avalonia.Threading.Dispatcher.UIThread.Post(() => SearchBox.Focus(), Avalonia.Threading.DispatcherPriority.Loaded);
         await vm.InitialiseAsync();
         _projector.ApplyNdiSettings();
 
@@ -129,6 +140,9 @@ public partial class MainWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         base.OnClosed(e);
+
+        // Closed normally: the copies kept for crash recovery are no longer needed.
+        _services?.Recovery.Close();
         ViewModel?.Dispose();
         _services?.Dispose();
     }
@@ -176,7 +190,8 @@ public partial class MainWindow : Window
         }
         else if (e.Key == Key.Down)
         {
-            SongList.Focus();
+            // A ListBox cannot take focus itself; its selected (or first) song can.
+            (SongList.ContainerFromIndex(Math.Max(0, SongList.SelectedIndex)) as Control)?.Focus();
             e.Handled = true;
         }
     }
@@ -220,10 +235,12 @@ public partial class MainWindow : Window
                 break;
             case Key.Up when e.KeyModifiers == KeyModifiers.Alt:
                 vm.MoveUpCommand.Execute(null);
+                FocusSelectedScheduleItem();
                 e.Handled = true;
                 break;
             case Key.Down when e.KeyModifiers == KeyModifiers.Alt:
                 vm.MoveDownCommand.Execute(null);
+                FocusSelectedScheduleItem();
                 e.Handled = true;
                 break;
             case Key.Enter:
@@ -232,6 +249,10 @@ public partial class MainWindow : Window
                 break;
         }
     }
+
+    // Moving an item replaces its row, which takes the keyboard focus with it: give it back, so the item can be moved again.
+    private void FocusSelectedScheduleItem() =>
+        Avalonia.Threading.Dispatcher.UIThread.Post(() => (ScheduleList.ContainerFromIndex(ScheduleList.SelectedIndex) as Control)?.Focus(), Avalonia.Threading.DispatcherPriority.Loaded);
 
     private static readonly DataFormat<LibraryDrag> DragFormat = DataFormat.CreateInProcessFormat<LibraryDrag>("cantibeam-schedule-item");
 

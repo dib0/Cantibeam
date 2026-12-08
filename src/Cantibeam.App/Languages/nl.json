@@ -557,5 +557,11 @@
   "The key is stored encrypted for your Windows account.": "De sleutel wordt versleuteld bewaard voor uw Windows-account.",
   "On this system the key is not encrypted, only encoded in the settings file. Keep your user folder private.": "Op dit systeem wordt de sleutel niet versleuteld, alleen gecodeerd in het instellingenbestand. Houd uw gebruikersmap privé.",
   "Clear the live screen when its item is removed or another schedule is opened": "Het livescherm leegmaken als het onderdeel wordt verwijderd of een andere liturgie wordt geopend",
-  "Background colour": "Achtergrondkleur"
+  "Background colour": "Achtergrondkleur",
+  "Cantibeam did not close properly. The schedule “{0}” had changes that were not saved (last change {1:t} on {1:d}, items: {2}). Restore it?": "Cantibeam is niet goed afgesloten. De liturgie “{0}” had wijzigingen die niet waren opgeslagen (laatste wijziging {1:t} op {1:d}, onderdelen: {2}). Herstellen?",
+  "Restore unsaved work": "Niet-opgeslagen werk herstellen",
+  "Restore": "Herstellen",
+  "The unsaved schedule was restored. Save it to keep it.": "De niet-opgeslagen liturgie is hersteld. Sla die op om hem te bewaren.",
+  "The song “{0}” was being edited when Cantibeam stopped. Open it in the song editor with those changes?": "Het lied “{0}” werd bewerkt toen Cantibeam stopte. Openen in de liededitor met die wijzigingen?",
+  "The unsaved work could not be restored: {0}": "Het niet-opgeslagen werk kon niet worden hersteld: {0}"
 }

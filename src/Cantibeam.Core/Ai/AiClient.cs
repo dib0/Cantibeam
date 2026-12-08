@@ -263,7 +263,7 @@ public static class AiClient
             }
 
             var reply = await PostAsync(baseUrl, config.ApiKey, body, cancellationToken).ConfigureAwait(false);
-            var choice = reply["choices"]?[0];
+            var choice = reply["choices"] is JsonArray { Count: > 0 } choices ? choices[0] : null;
             var finish = choice?["finish_reason"]?.GetValue<string>();
             if (finish == "content_filter")
             {

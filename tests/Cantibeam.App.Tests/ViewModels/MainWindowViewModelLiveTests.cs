@@ -1,0 +1,263 @@
+using Cantibeam.Core.Schedules;
+using Cantibeam.Core.Themes;
+
+namespace Cantibeam.App.Tests.ViewModels;
+
+public sealed class MainWindowViewModelLiveTests
+{
+    private static async Task<MainHarness> WithAnnouncementsAsync(params string[] texts)
+    {
+        var h = await MainHarness.CreateAsync();
+        foreach (var (text, i) in texts.Select((t, i) => (t, i)))
+        {
+            h.Vm.InsertItem(new TextItem($"Item {i + 1}", text), i);
+        }
+
+        h.Vm.SelectedScheduleItem = h.Vm.ScheduleItems[0];
+        return h;
+    }
+
+    [Fact]
+    public Task Going_live_shows_the_preview_on_the_projector() => UI.Run(async () =>
+    {
+        using var h = await WithAnnouncementsAsync("Line one\n\nLine two", "Line three");
+        var vm = h.Vm;
+        Assert.False(vm.NextSlideCommand.CanExecute(null));
+        vm.Preview.SelectedIndex = 1;
+        vm.IsBlack = true;
+
+        vm.GoLiveCommand.Execute(null);
+
+        Assert.Same(vm.ScheduleItems[0], vm.Live.Item);
+        Assert.Equal(1, vm.Live.SelectedIndex);
+        Assert.False(vm.IsBlack);
+        Assert.Equal(1, h.Projector.Shown);
+        Assert.True(vm.IsProjectorOpen);
+        Assert.NotNull(vm.LiveStartedAt);
+        Assert.Equal("Live: Item 1  (2/2)", vm.LiveStatus);
+
+        // Already open: going live again does not reopen it.
+        vm.GoLiveCommand.Execute(null);
+        Assert.Equal(1, h.Projector.Shown);
+
+        vm.ClearLiveCommand.Execute(null);
+        Assert.Null(vm.Live.Item);
+        Assert.Null(vm.LiveStartedAt);
+        Assert.Equal("Nothing live", vm.LiveStatus);
+    });
+
+    [Fact]
+    public Task Next_and_previous_continue_into_neighbouring_items() => UI.Run(async () =>
+    {
+        using var h = await WithAnnouncementsAsync("First one\n\nFirst two", "Second one\n\nSecond two");
+        var vm = h.Vm;
+        vm.GoLiveCommand.Execute(null);
+        vm.NextSlideCommand.Execute(null);
+        Assert.Equal(1, vm.Live.SelectedIndex);
+
+        vm.NextSlideCommand.Execute(null);
+        Assert.Equal("Item 2", vm.Live.Item?.Title);
+        Assert.Equal(0, vm.Live.SelectedIndex);
+        Assert.Same(vm.ScheduleItems[1], vm.SelectedScheduleItem);
+
+        // At the very end nothing happens.
+        vm.NextSlideCommand.Execute(null);
+        vm.NextSlideCommand.Execute(null);
+        Assert.Equal("Item 2", vm.Live.Item?.Title);
+        Assert.Equal(1, vm.Live.SelectedIndex);
+
+        vm.PreviousSlideCommand.Execute(null);
+        vm.PreviousSlideCommand.Execute(null);
+        Assert.Equal("Item 1", vm.Live.Item?.Title);
+        Assert.Equal(1, vm.Live.SelectedIndex);
+        vm.PreviousSlideCommand.Execute(null);
+        vm.PreviousSlideCommand.Execute(null);
+        Assert.Equal("Item 1", vm.Live.Item?.Title);
+        Assert.Equal(0, vm.Live.SelectedIndex);
+
+        // Without advancing, the item ends where it ends.
+        h.Settings.AdvanceToNextItem = false;
+        vm.NextSlideCommand.Execute(null);
+        vm.NextSlideCommand.Execute(null);
+        Assert.Equal("Item 1", vm.Live.Item?.Title);
+        vm.PreviousSlideCommand.Execute(null);
+        vm.PreviousSlideCommand.Execute(null);
+        Assert.Equal(0, vm.Live.SelectedIndex);
+    });
+
+    [Fact]
+    public Task Black_hidden_text_and_logo_states() => UI.Run(async () =>
+    {
+        using var h = await WithAnnouncementsAsync("Some words");
+        var vm = h.Vm;
+        vm.GoLiveCommand.Execute(null);
+
+        vm.ToggleHideTextCommand.Execute(null);
+        Assert.Equal("Text hidden", vm.LiveStatus);
+        vm.ToggleHideTextCommand.Execute(null);
+
+        vm.ToggleBlackCommand.Execute(null);
+        Assert.Equal("Screen is black", vm.LiveStatus);
+
+        // The first time, the logo is chosen; a cancelled choice shows nothing.
+        await vm.ToggleLogoCommand.ExecuteAsync(null);
+        Assert.False(vm.IsLogoShown);
+        Assert.True(vm.IsBlack);
+
+        var logo = TestFiles.Png(h.Data.File("logo.png"));
+        h.Dialogs.OpenFileResults.Enqueue(logo);
+        await vm.ToggleLogoCommand.ExecuteAsync(null);
+        Assert.Equal(logo, vm.LogoPath);
+        Assert.True(vm.IsLogoShown);
+        Assert.False(vm.IsBlack);
+        Assert.Equal("Logo shown", vm.LiveStatus);
+        Assert.Equal(logo, (await h.Data.Services.SettingsStore.LoadAsync(TestContext.Current.CancellationToken)).LogoPath);
+
+        // Black and logo exclude each other.
+        vm.ToggleBlackCommand.Execute(null);
+        Assert.False(vm.IsLogoShown);
+        await vm.ToggleLogoCommand.ExecuteAsync(null);
+        Assert.True(vm.IsLogoShown);
+        Assert.False(vm.IsBlack);
+        await vm.ToggleLogoCommand.ExecuteAsync(null);
+        Assert.False(vm.IsLogoShown);
+        Assert.Equal(2, h.Dialogs.FileRequests.Count(r => r.Title == "Choose the logo"));
+    });
+
+    [Fact]
+    public Task The_projector_toggles_and_explains_a_screen_set_to_none() => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        var vm = h.Vm;
+        vm.ToggleProjectorCommand.Execute(null);
+        Assert.True(vm.IsProjectorOpen);
+        vm.ToggleProjectorCommand.Execute(null);
+        Assert.False(vm.IsProjectorOpen);
+        Assert.Equal(1, h.Projector.Hidden);
+
+        h.Settings.ProjectorScreen = -2;
+        vm.ToggleProjectorCommand.Execute(null);
+        Assert.False(vm.IsProjectorOpen);
+        Assert.StartsWith("The projector screen is set to None.", vm.StatusText, StringComparison.Ordinal);
+
+        // Without a projector host (before the window attaches one) nothing happens.
+        using var bare = await MainHarness.CreateAsync();
+        var detached = new Cantibeam.App.ViewModels.MainWindowViewModel(bare.Data.Services, bare.Dialogs);
+        detached.ToggleProjectorCommand.Execute(null);
+        detached.InsertItem(new TextItem("x", "y"), 0);
+        detached.GoLiveCommand.Execute(null);
+        Assert.False(detached.IsProjectorOpen);
+        detached.Dispose();
+    });
+
+    [Fact]
+    public Task Options_are_saved_and_applied() => UI.Run(async () =>
+    {
+        using var h = await WithAnnouncementsAsync("Some words");
+        var vm = h.Vm;
+        var changed = new List<string?>();
+        vm.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+        h.Dialogs.Options = () =>
+        {
+            h.Settings.FadeMilliseconds = 900;
+            h.Settings.LogoPath = Path.Combine(h.Data.Root, "gone.png");
+            return true;
+        };
+        vm.IsLogoShown = true;
+
+        await vm.ShowOptionsCommand.ExecuteAsync(null);
+
+        Assert.Equal(900, vm.FadeMilliseconds);
+        Assert.Contains(nameof(vm.FadeMilliseconds), changed);
+        Assert.False(vm.IsLogoShown);
+        Assert.Equal(1, h.Projector.ScreenSettingsApplied);
+        Assert.Equal(900, (await h.Data.Services.SettingsStore.LoadAsync(TestContext.Current.CancellationToken)).FadeMilliseconds);
+
+        // Cancelled: nothing is applied.
+        h.Dialogs.Options = () => false;
+        await vm.ShowOptionsCommand.ExecuteAsync(null);
+        Assert.Equal(1, h.Projector.ScreenSettingsApplied);
+    });
+
+    [Fact]
+    public Task Themes_imports_and_song_imports_refresh_what_they_change() => UI.Run(async () =>
+    {
+        using var h = await WithAnnouncementsAsync("Some words");
+        var vm = h.Vm;
+        await vm.ShowThemesCommand.ExecuteAsync(null);
+        Assert.Equal(1, h.Dialogs.ThemesShown);
+
+        TestFiles.Bible(Path.Combine(h.Data.Paths.BiblesDirectory, "imported.xml"), "Imported");
+        await vm.ImportQueleaCommand.ExecuteAsync(null);
+        Assert.Equal(1, h.Dialogs.QueleaImports);
+        Assert.Equal("Imported", vm.Bible.SelectedBible?.Name);
+
+        await vm.ImportSongsCommand.ExecuteAsync(null);
+        Assert.NotEqual("Imported 1 song.", vm.StatusText);
+        await h.Data.AddSongAsync("One");
+        h.Dialogs.SongImportResult = 1;
+        await vm.ImportSongsCommand.ExecuteAsync(null);
+        Assert.Equal("Imported 1 song.", vm.StatusText);
+        h.Dialogs.SongImportResult = 4;
+        await vm.ImportSongsCommand.ExecuteAsync(null);
+        Assert.Equal("Imported 4 songs.", vm.StatusText);
+        Assert.Single(vm.Library.Results);
+    });
+
+    [Fact]
+    public Task Presentations_are_prepared_in_the_background() => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        var vm = h.Vm;
+        var pdf = TestFiles.Pdf(h.Data.File("deck.pdf"), (400, 300), (300, 400));
+        h.Dialogs.OpenFilesResults.Enqueue([pdf, h.Data.File("missing.pdf")]);
+        await vm.AddPresentationCommand.ExecuteAsync(null);
+        vm.SelectedScheduleItem = vm.ScheduleItems[0];
+        vm.GoLiveCommand.Execute(null);
+        Assert.Equal(["deck.pdf", "Preparing the slides..."], vm.Live.Slides.Single().Lines);
+
+        var deck = (PresentationItem)vm.ScheduleItems[0];
+        var missing = (PresentationItem)vm.ScheduleItems[1];
+        await UI.WaitFor(() => vm.Live.Slides.Count == 2, what: "the rendered pages");
+        Assert.Equal(2, deck.Pages.Count);
+        Assert.Equal(2, vm.Preview.Slides.Count);
+        Assert.All(vm.Live.Slides, s => Assert.True(File.Exists(s.ImagePath)));
+
+        await UI.WaitFor(() => missing.Problem is not null);
+        Assert.Equal("The file missing.pdf was not found.", missing.Problem);
+        Assert.Equal("missing.pdf: The file missing.pdf was not found.", vm.StatusText);
+
+        // A path that cannot even be looked at still ends in a message, never in "Preparing" for ever.
+        vm.InsertItem(new PresentationItem("bad\0name.pdf"), 0);
+        var bad = (PresentationItem)vm.ScheduleItems[0];
+        await UI.WaitFor(() => bad.Problem is not null);
+        Assert.StartsWith("The presentation could not be opened (ArgumentException", bad.Problem, StringComparison.Ordinal);
+    });
+
+    [Fact]
+    public Task Media_slides_play_and_a_missing_file_is_reported() => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        var vm = h.Vm;
+        vm.InsertItem(new AudioItem(h.Data.File("gone.mp3")), 0);
+        vm.GoLiveCommand.Execute(null);
+        Assert.True(vm.IsLiveMedia);
+        Assert.Equal("The file gone.mp3 was not found.", vm.StatusText);
+        vm.PlayPauseCommand.Execute(null);
+        vm.StopPlaybackCommand.Execute(null);
+        Assert.Null(vm.Playback.CurrentPath);
+
+        // A theme with a video background plays it behind text slides.
+        var theme = Theme.Default with { Name = "Moving", BackgroundKind = BackgroundKind.Video, BackgroundPath = h.Data.File("waves.mp4") };
+        await h.Data.Services.Songs.SaveThemeAsync(theme, TestContext.Current.CancellationToken);
+        await h.Data.Services.ReloadThemesAsync(TestContext.Current.CancellationToken);
+        vm.InsertItem(new TextItem("Words", "text") { ThemeName = "Moving" }, 1);
+        vm.GoLiveCommand.Execute(null);
+        Assert.False(vm.IsLiveMedia);
+        Assert.Equal("The file waves.mp4 was not found.", vm.StatusText);
+        Assert.Equal(theme.BackgroundPath, vm.BackgroundPlayback.CurrentPath);
+
+        vm.ClearLiveCommand.Execute(null);
+        Assert.Null(vm.BackgroundPlayback.CurrentPath);
+    });
+}

@@ -57,6 +57,38 @@ public static class ScheduleFile
         schedule.IsModified = false;
     }
 
+    /// <summary>
+    /// Writes a copy for crash recovery: media stay where they are and the schedule's file path and
+    /// modified state are left alone. The items are read before this returns, on the caller's thread,
+    /// so the schedule may change while the copy is written.
+    /// </summary>
+    public static Task WriteRecoveryCopyAsync(Schedule schedule, string path, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(schedule);
+        return WriteManifestAsync(ToManifest(schedule), path, cancellationToken);
+    }
+
+    /// <summary>The schedule as stored, with media left where they are.</summary>
+    internal static ScheduleDto ToManifest(Schedule schedule)
+    {
+        var noMedia = new Dictionary<string, string>(StringComparer.Ordinal);
+        return new ScheduleDto(FormatVersion, [.. schedule.Items.Select(i => ToDto(i, noMedia))]);
+    }
+
+    internal static async Task WriteManifestAsync(ScheduleDto manifest, string path, CancellationToken cancellationToken)
+    {
+        var temp = path + ".tmp";
+        await using (var file = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None, 81920, useAsync: true))
+        await using (var zip = new ZipArchive(file, ZipArchiveMode.Create, leaveOpen: false))
+        {
+            var entry = zip.CreateEntry(ManifestName, CompressionLevel.Fastest);
+            await using var stream = await entry.OpenAsync(cancellationToken).ConfigureAwait(false);
+            await JsonSerializer.SerializeAsync(stream, manifest, ScheduleJsonContext.Default.ScheduleDto, cancellationToken).ConfigureAwait(false);
+        }
+
+        File.Move(temp, path, overwrite: true);
+    }
+
     /// <param name="mediaDirectory">Where embedded media is extracted. Files are named by content hash.</param>
     public static async Task<Schedule> LoadAsync(string path, string mediaDirectory, CancellationToken cancellationToken = default)
     {
@@ -89,7 +121,8 @@ public static class ScheduleFile
         }
 
         var schedule = new Schedule { FilePath = path };
-        foreach (var dto in manifest.Items)
+        // A manifest without an items list is as unusable as an empty file.
+        foreach (var dto in manifest.Items ?? throw new InvalidDataException("Schedule file is empty."))
         {
             var item = FromDto(dto, extracted);
             if (item is not null)

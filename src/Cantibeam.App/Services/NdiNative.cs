@@ -64,6 +64,8 @@ internal static unsafe class NdiNative
         }
     }
 
+    // Not covered: calls into the NDI runtime, which tests and CI do not have.
+    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
     public static nint CreateSender(string name)
     {
         var utf8 = Marshal.StringToCoTaskMemUTF8(name);
@@ -82,8 +84,12 @@ internal static unsafe class NdiNative
     /// Sends a frame without waiting. NDI keeps reading the buffer until the next call, so the
     /// caller alternates between two buffers; a null frame waits until NDI is done with the last one.
     /// </summary>
+    // Not covered: calls into the NDI runtime, which tests and CI do not have.
+    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
     public static void SendVideoAsync(nint sender, VideoFrame* frame) => _sendVideoAsync(sender, frame);
 
+    // Not covered: calls into the NDI runtime, which tests and CI do not have.
+    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
     public static void DestroySender(nint sender)
     {
         _sendVideoAsync(sender, null);

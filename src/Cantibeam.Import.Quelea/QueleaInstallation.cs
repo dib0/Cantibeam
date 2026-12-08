@@ -59,9 +59,12 @@ public sealed class QueleaInstallation
     }
 
     /// <summary>Looks in the standard places: home folder, Snap and Flatpak sandboxes.</summary>
-    public static IReadOnlyList<QueleaInstallation> Discover()
+    public static IReadOnlyList<QueleaInstallation> Discover() =>
+        Discover(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+
+    /// <summary>Looks in the standard places under the given home folder.</summary>
+    internal static IReadOnlyList<QueleaInstallation> Discover(string home)
     {
-        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         var candidates = new List<string>
         {
             Path.Combine(home, ".quelea"),

@@ -13,6 +13,9 @@ namespace Cantibeam.Import.Songs.Formats;
 /// </summary>
 public sealed partial class OpenLpFormat : ISongFormat
 {
+    /// <summary>What lists and screen readers show for this format.</summary>
+    public override string ToString() => Name;
+
     public string Key => "openlp";
 
     public string Name => CoreText.T("OpenLP song database");

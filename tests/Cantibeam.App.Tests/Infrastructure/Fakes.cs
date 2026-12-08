@@ -1,0 +1,159 @@
+using Cantibeam.App.Services;
+using Cantibeam.App.ViewModels;
+using Cantibeam.Core.Schedules;
+using Cantibeam.Core.Songs;
+
+namespace Cantibeam.App.Tests;
+
+/// <summary>Answers the view models' questions from scripts and records what was asked.</summary>
+internal sealed class FakeDialogs : IDialogService
+{
+    public Queue<string?> OpenFileResults { get; } = new();
+    public Queue<IReadOnlyList<string>> OpenFilesResults { get; } = new();
+    public Queue<string?> SaveFileResults { get; } = new();
+    public Queue<bool> ConfirmResults { get; } = new();
+
+    public List<(string Title, string Message)> Messages { get; } = [];
+    public List<(string Title, string Message, string ConfirmText)> Confirms { get; } = [];
+    public List<(string Title, FileFilter[] Filters)> FileRequests { get; } = [];
+    public List<string> SaveSuggestions { get; } = [];
+    public List<string> OpenedExternally { get; } = [];
+    public List<string> ProgressSteps { get; } = [];
+    public List<Song> EditedSongs { get; } = [];
+
+    public Func<Song, Song?> EditSong { get; set; } = _ => null;
+    public Func<string, string, AnnouncementViewModel?> EditAnnouncement { get; set; } = (_, _) => null;
+    public Func<string, CountdownSpec, CountdownViewModel?> EditCountdown { get; set; } = (_, _) => null;
+    public Func<IReadOnlyList<Song>, SongSheetViewModel?> SongSheet { get; set; } = songs => new SongSheetViewModel(songs);
+    public Func<bool> Options { get; set; } = () => false;
+    public int SongImportResult { get; set; }
+
+    /// <summary>Stops the next progress task, as the Stop button does.</summary>
+    public bool StopProgress { get; set; }
+
+    public int QueleaImports { get; private set; }
+    public int ThemesShown { get; private set; }
+    public NoticeBoard? NoticesShown { get; private set; }
+
+    public Task<string?> OpenFileAsync(string title, params FileFilter[] filters)
+    {
+        FileRequests.Add((title, filters));
+        return Task.FromResult(OpenFileResults.Count > 0 ? OpenFileResults.Dequeue() : null);
+    }
+
+    public Task<IReadOnlyList<string>> OpenFilesAsync(string title, params FileFilter[] filters)
+    {
+        FileRequests.Add((title, filters));
+        return Task.FromResult(OpenFilesResults.Count > 0 ? OpenFilesResults.Dequeue() : (IReadOnlyList<string>)[]);
+    }
+
+    public Task<string?> SaveFileAsync(string title, string suggestedName, params FileFilter[] filters)
+    {
+        FileRequests.Add((title, filters));
+        SaveSuggestions.Add(suggestedName);
+        return Task.FromResult(SaveFileResults.Count > 0 ? SaveFileResults.Dequeue() : null);
+    }
+
+    public Task ShowMessageAsync(string title, string message)
+    {
+        Messages.Add((title, message));
+        return Task.CompletedTask;
+    }
+
+    public Task<bool> ConfirmAsync(string title, string message, string confirmText = "OK")
+    {
+        Confirms.Add((title, message, confirmText));
+        if (ConfirmResults.Count == 0)
+        {
+            throw new InvalidOperationException($"Unexpected question: {title}: {message}");
+        }
+
+        return Task.FromResult(ConfirmResults.Dequeue());
+    }
+
+    public Task<Song?> EditSongAsync(Song song)
+    {
+        EditedSongs.Add(song);
+        return Task.FromResult(EditSong(song));
+    }
+
+    public Task<bool> ShowOptionsAsync() => Task.FromResult(Options());
+
+    public Task ShowQueleaImportAsync()
+    {
+        QueleaImports++;
+        return Task.CompletedTask;
+    }
+
+    public Task<AnnouncementViewModel?> EditAnnouncementAsync(string title, string text) => Task.FromResult(EditAnnouncement(title, text));
+
+    public Task<CountdownViewModel?> EditCountdownAsync(string title, CountdownSpec spec) => Task.FromResult(EditCountdown(title, spec));
+
+    public Task ShowNoticesAsync(NoticeBoard board)
+    {
+        NoticesShown = board;
+        return Task.CompletedTask;
+    }
+
+    public Task<int> ShowSongImportAsync() => Task.FromResult(SongImportResult);
+
+    public Task ShowThemesAsync()
+    {
+        ThemesShown++;
+        return Task.CompletedTask;
+    }
+
+    public Task<SongSheetViewModel?> ShowSongSheetOptionsAsync(IReadOnlyList<Song> songs) => Task.FromResult(SongSheet(songs));
+
+    public async Task<T?> RunWithProgressAsync<T>(string title, string firstStep, Func<Action<string>, CancellationToken, Task<T>> work)
+        where T : class
+    {
+        ProgressSteps.Add(firstStep);
+        using var cancel = new CancellationTokenSource();
+        if (StopProgress)
+        {
+            await cancel.CancelAsync();
+        }
+
+        try
+        {
+            return await work(step => { lock (ProgressSteps) { ProgressSteps.Add(step); } }, cancel.Token);
+        }
+        catch (OperationCanceledException) when (cancel.IsCancellationRequested)
+        {
+            return null;
+        }
+    }
+
+    public Task OpenExternallyAsync(string path)
+    {
+        OpenedExternally.Add(path);
+        return Task.CompletedTask;
+    }
+}
+
+/// <summary>A projector that opens and closes on request.</summary>
+internal sealed class FakeProjector : IProjectorHost
+{
+    public bool IsProjectorOpen { get; private set; }
+
+    public int Shown { get; private set; }
+
+    public int Hidden { get; private set; }
+
+    public int ScreenSettingsApplied { get; private set; }
+
+    public void ShowProjector()
+    {
+        Shown++;
+        IsProjectorOpen = true;
+    }
+
+    public void HideProjector()
+    {
+        Hidden++;
+        IsProjectorOpen = false;
+    }
+
+    public void ApplyScreenSettings() => ScreenSettingsApplied++;
+}

@@ -10,6 +10,8 @@ namespace Cantibeam.Tests;
 /// </summary>
 public sealed partial class TranslationTests
 {
+    private static readonly string[] LibraryProjects = ["Cantibeam.Core", "Cantibeam.Import.Quelea", "Cantibeam.Import.Songs"];
+
     public static TheoryData<string> Languages => ["nl", "de", "fr", "es"];
 
     [Theory]
@@ -82,7 +84,7 @@ public sealed partial class TranslationTests
         }
 
         var code = Directory.EnumerateFiles(app, "*.cs", SearchOption.AllDirectories)
-            .Concat(new[] { "Cantibeam.Core", "Cantibeam.Import.Quelea", "Cantibeam.Import.Songs" }
+            .Concat(LibraryProjects
                 .SelectMany(project => Directory.EnumerateFiles(Path.Combine(root, "src", project), "*.cs", SearchOption.AllDirectories)))
             .Where(NotBuildOutput);
         foreach (var file in code)

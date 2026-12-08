@@ -1,0 +1,501 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Input;
+using Avalonia.Input.Raw;
+using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
+using Cantibeam.App.Services;
+using Cantibeam.App.ViewModels;
+using Cantibeam.App.Views;
+using Cantibeam.Core.Schedules;
+using Cantibeam.Core.Storage;
+
+namespace Cantibeam.App.Tests.Views;
+
+/// <summary>
+/// The main window on a temporary data folder: start-up, keyboard, drag and drop, menus and closing. Keyboard focus
+/// is shared by all headless windows, so these run alone.
+/// </summary>
+[Collection(nameof(SerialTests))]
+public sealed class MainWindowTests
+{
+    private sealed class Harness : IAsyncDisposable
+    {
+        private Harness(string root, MainWindow window)
+        {
+            Root = root;
+            Window = window;
+        }
+
+        public string Root { get; }
+
+        public MainWindow Window { get; }
+
+        public MainWindowViewModel Vm => (MainWindowViewModel)Window.DataContext!;
+
+        public string Scratch(string name)
+        {
+            var dir = Directory.CreateDirectory(Path.Combine(Root, "scratch")).FullName;
+            return Path.Combine(dir, name);
+        }
+
+        /// <summary>A data folder with one song, and the Quelea import already offered, then the window on it.</summary>
+        public static async Task<Harness> OpenAsync(string[]? args = null, Action<string>? prepare = null)
+        {
+            var root = Directory.CreateTempSubdirectory("cantibeam-main-").FullName;
+            using (var services = await AppServices.StartAsync(new AppPaths(root), TestContext.Current.CancellationToken))
+            {
+                await services.Songs.SaveAsync(new Core.Songs.Song { Title = "Amazing Grace", Lyrics = "Verse 1\nAmazing grace\n\nVerse 2\nThrough many dangers" }, TestContext.Current.CancellationToken);
+                await services.Songs.SaveAsync(new Core.Songs.Song { Title = "Be Thou My Vision", Lyrics = "Verse 1\nBe thou my vision" }, TestContext.Current.CancellationToken);
+                services.Settings.QueleaImportOffered = true;
+                services.Settings.StageScreen = 0;
+                await services.SaveSettingsAsync();
+            }
+
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            prepare?.Invoke(root);
+            var window = new MainWindow(args ?? []) { DataPaths = new AppPaths(root), Width = 1400, Height = 900 };
+            window.Show();
+            window.Activate();
+            var harness = new Harness(root, window);
+            await UI.WaitFor(() => window.DataContext is MainWindowViewModel vm && (vm.StatusText.StartsWith("Songs:", StringComparison.Ordinal) || vm.ScheduleItems.Count > 0), 20000, "the main window to start");
+            UI.Pump();
+            return harness;
+        }
+
+        public async Task CloseAsync()
+        {
+            if (!Window.IsVisible)
+            {
+                return;
+            }
+
+            Window.Close();
+            UI.Pump();
+            if (Window.OwnedWindows.OfType<MessageWindow>().FirstOrDefault(w => w.IsVisible) is { } question)
+            {
+                Find.Click(question, "Discard");
+            }
+
+            await UI.WaitFor(() => !Window.IsVisible, what: "the window to close");
+        }
+
+        public async ValueTask DisposeAsync()
+        {
+            await CloseAsync();
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            for (var attempt = 0; attempt < 10; attempt++)
+            {
+                try
+                {
+                    Directory.Delete(Root, recursive: true);
+                    return;
+                }
+                catch (IOException)
+                {
+                    await Task.Delay(100);
+                }
+                catch (UnauthorizedAccessException)
+                {
+                    await Task.Delay(100);
+                }
+            }
+        }
+    }
+
+    private static void Press(Window window, Key key, RawInputModifiers modifiers = RawInputModifiers.None)
+    {
+        window.KeyPress(key, modifiers, PhysicalKey.None, null);
+        window.KeyRelease(key, modifiers, PhysicalKey.None, null);
+        UI.Pump();
+    }
+
+    private static IInputElement? Focused(Window window) => window.FocusManager?.GetFocusedElement();
+
+    private static T Control<T>(Window window, string name)
+        where T : Control => Find.Named<T>(window, name);
+
+    [Fact]
+    public Task The_window_starts_on_its_data_folder_and_finds_the_songs() => UI.Run(async () =>
+    {
+        await using var h = await Harness.OpenAsync();
+        Assert.False(Control<Panel>(h.Window, "Loading").IsVisible);
+        Assert.True(Control<Control>(h.Window, "Root").IsVisible);
+        Assert.Equal(2, h.Vm.Library.Results.Count);
+        Assert.Same(Control<TextBox>(h.Window, "SearchBox"), Focused(h.Window));
+    });
+
+    [Fact]
+    public Task A_data_folder_that_cannot_be_used_is_reported() => UI.Run(async () =>
+    {
+        var file = Path.GetTempFileName();
+        try
+        {
+            // A file where the data folder should be: the folders cannot be made.
+            var window = new MainWindow { DataPaths = new AppPaths(file) };
+            window.Show();
+            var text = Control<TextBlock>(window, "LoadingText");
+            await UI.WaitFor(() => text.Text?.StartsWith("Cantibeam could not start:", StringComparison.Ordinal) == true, what: "the start-up error");
+            Assert.Null(window.DataContext);
+            window.Close();
+            Assert.False(window.IsVisible);
+        }
+        finally
+        {
+            File.Delete(file);
+        }
+    });
+
+    [Fact]
+    public Task A_schedule_passed_on_the_command_line_is_opened() => UI.Run(async () =>
+    {
+        var dir = Directory.CreateTempSubdirectory("cantibeam-args-").FullName;
+        try
+        {
+            var schedule = Path.Combine(dir, "service" + ScheduleFile.Extension);
+            var s = new Schedule();
+            s.Items.Add(new TextItem("Welcome", "Good morning everyone"));
+            await ScheduleFile.SaveAsync(s, schedule, false, TestContext.Current.CancellationToken);
+
+            await using var h = await Harness.OpenAsync(args: ["--flag", schedule, Path.Combine(dir, "other.qsch")]);
+            await UI.WaitFor(() => h.Vm.ScheduleItems.Count == 1, what: "the schedule from the command line");
+            Assert.Equal("Welcome", h.Vm.ScheduleItems[0].Title);
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+    });
+
+    [Fact]
+    public Task Keyboard_shortcuts_drive_the_library_schedule_and_live_output() => UI.Run(async () =>
+    {
+        await using var h = await Harness.OpenAsync();
+        var vm = h.Vm;
+        var search = Control<TextBox>(h.Window, "SearchBox");
+        var songs = Control<ListBox>(h.Window, "SongList");
+        var schedule = Control<ListBox>(h.Window, "ScheduleList");
+        var tabs = Control<TabControl>(h.Window, "LibraryTabs");
+
+        // Enter in the search box adds the selected song; Down moves to the list.
+        vm.Library.SelectedSong = vm.Library.Results[0];
+        search.Focus();
+        Press(h.Window, Key.Enter);
+        Assert.Single(vm.ScheduleItems);
+        Press(h.Window, Key.Down);
+        Assert.Same(songs.ContainerFromIndex(0), Focused(h.Window));
+        Press(h.Window, Key.Enter);
+        Assert.Equal(2, vm.ScheduleItems.Count);
+        songs.RaiseEvent(new TappedEventArgs(InputElement.DoubleTappedEvent, null!));
+        await UI.WaitFor(() => vm.ScheduleItems.Count == 3, what: "the double-tapped song");
+
+        // In the schedule: Enter goes live, Alt+Up/Down move, Delete removes.
+        // A ListBox cannot take focus; a clicked item can, and its keys bubble up to the list.
+        vm.SelectedScheduleItem = vm.ScheduleItems[2];
+        UI.Pump();
+        schedule.ContainerFromIndex(2)!.Focus();
+        UI.Pump();
+        var moving = vm.ScheduleItems[2];
+        Press(h.Window, Key.Up, RawInputModifiers.Alt);
+        Assert.Same(moving, vm.ScheduleItems[1]);
+        Assert.Same(moving, (Focused(h.Window) as Control)?.DataContext); // Still focused, so it can move again.
+        Press(h.Window, Key.Down, RawInputModifiers.Alt);
+        Assert.Same(moving, vm.ScheduleItems[2]);
+        Press(h.Window, Key.Enter);
+        Assert.Equal(moving.Title, vm.Live.Item?.Title);
+        schedule.RaiseEvent(new TappedEventArgs(InputElement.DoubleTappedEvent, null!));
+        Control<ListBox>(h.Window, "PreviewList").RaiseEvent(new TappedEventArgs(InputElement.DoubleTappedEvent, null!));
+
+        // Clicker keys outside text boxes: B and period black out, Space moves on, Escape clears.
+        Press(h.Window, Key.B);
+        Assert.True(vm.IsBlack);
+        Press(h.Window, Key.OemPeriod);
+        Assert.False(vm.IsBlack);
+        var slide = vm.Live.SelectedIndex;
+        Press(h.Window, Key.Space);
+        Assert.Equal(slide + 1, vm.Live.SelectedIndex);
+        Press(h.Window, Key.Escape);
+        Assert.Null(vm.Live.Item);
+
+        Press(h.Window, Key.Delete);
+        Assert.Equal(2, vm.ScheduleItems.Count);
+        Assert.DoesNotContain(moving, vm.ScheduleItems);
+
+        // Ctrl+F searches where the user is.
+        Press(h.Window, Key.F, RawInputModifiers.Control);
+        Assert.Same(search, Focused(h.Window));
+        Press(h.Window, Key.B); // In a text box: typing, not black.
+        Assert.False(vm.IsBlack);
+        tabs.SelectedIndex = 1;
+        UI.Pump();
+        var reference = Control<TextBox>(h.Window, "BibleReferenceBox");
+        schedule.ContainerFromIndex(0)!.Focus();
+        Press(h.Window, Key.F, RawInputModifiers.Control);
+        Assert.Same(reference, Focused(h.Window));
+        Press(h.Window, Key.Enter); // No Bible here: nothing to add.
+        Assert.Equal(2, vm.ScheduleItems.Count);
+        tabs.SelectedIndex = 2;
+        UI.Pump();
+        schedule.ContainerFromIndex(0)!.Focus();
+        Press(h.Window, Key.F, RawInputModifiers.Control);
+        Assert.Equal(0, tabs.SelectedIndex);
+        Assert.Same(search, Focused(h.Window));
+        Press(h.Window, Key.A);
+    });
+
+    [Fact]
+    public Task Media_files_are_added_from_the_media_tab() => UI.Run(async () =>
+    {
+        await using var h = await Harness.OpenAsync();
+        var vm = h.Vm;
+        Directory.CreateDirectory(vm.MediaDirectory);
+        TestFiles.Png(Path.Combine(vm.MediaDirectory, "picture.png"));
+        var tabs = Control<TabControl>(h.Window, "LibraryTabs");
+        tabs.SelectedIndex = 2;
+        await UI.WaitFor(() => vm.MediaFiles.Count == 1, what: "the media list");
+        var media = Control<ListBox>(h.Window, "MediaList");
+        var item = (Control)media.ContainerFromIndex(0)!;
+        media.SelectedIndex = -1;
+        item.Focus();
+        Press(h.Window, Key.Enter); // Nothing selected yet.
+        Assert.Empty(vm.ScheduleItems);
+        // Selecting a file keeps it selected (the list is not read again on every click).
+        media.SelectedIndex = 0;
+        await Task.Delay(200, TestContext.Current.CancellationToken);
+        UI.Pump();
+        Assert.Equal(0, media.SelectedIndex);
+        Press(h.Window, Key.Enter);
+        Assert.Single(vm.ScheduleItems);
+        media.RaiseEvent(new TappedEventArgs(InputElement.DoubleTappedEvent, null!));
+        Assert.Equal(2, vm.ScheduleItems.Count);
+        Press(h.Window, Key.A);
+
+        // The headless platform opens nothing.
+        Find.Click(h.Window, "Open the media folder");
+    });
+
+    [Fact]
+    public Task Files_dropped_on_the_schedule_are_added_and_schedules_opened() => UI.Run(async () =>
+    {
+        await using var h = await Harness.OpenAsync();
+        var vm = h.Vm;
+        var list = Control<ListBox>(h.Window, "ScheduleList");
+        var picture = TestFiles.Png(h.Scratch("drop.png"));
+        var text = h.Scratch("notes.txt");
+        await File.WriteAllTextAsync(text, "not media", TestContext.Current.CancellationToken);
+        var point = list.TranslatePoint(new Point(20, 20), h.Window)!.Value;
+
+        async Task<DataTransfer> FilesAsync(params string[] paths)
+        {
+            var data = new DataTransfer();
+            foreach (var path in paths)
+            {
+                var file = await h.Window.StorageProvider.TryGetFileFromPathAsync(path);
+                data.Add(DataTransferItem.CreateFile(file!));
+            }
+
+            return data;
+        }
+
+        void Drop(IDataTransfer data, Point at)
+        {
+            h.Window.DragDrop(at, RawDragEventType.DragEnter, data, DragDropEffects.Copy, RawInputModifiers.None);
+            h.Window.DragDrop(at, RawDragEventType.DragOver, data, DragDropEffects.Copy, RawInputModifiers.None);
+            h.Window.DragDrop(at, RawDragEventType.Drop, data, DragDropEffects.Copy, RawInputModifiers.None);
+            UI.Pump();
+        }
+
+        Drop(await FilesAsync(picture, text, picture), point);
+        await UI.WaitFor(() => vm.ScheduleItems.Count == 2, what: "the dropped pictures");
+        Assert.All(vm.ScheduleItems, i => Assert.IsType<ImageItem>(i));
+
+        // Above the first item: inserted before it.
+        var first = list.ContainerFromIndex(0)!;
+        Drop(await FilesAsync(picture), first.TranslatePoint(new Point(10, 2), h.Window)!.Value);
+        await UI.WaitFor(() => vm.ScheduleItems.Count == 3, what: "the inserted picture");
+
+        // Dragging something else over the list shows no drop.
+        var other = new DataTransfer();
+        other.Add(DataTransferItem.CreateText("just text"));
+        h.Window.DragDrop(point, RawDragEventType.DragOver, other, DragDropEffects.Copy, RawInputModifiers.None);
+        h.Window.DragDrop(point, RawDragEventType.DragLeave, other, DragDropEffects.Copy, RawInputModifiers.None);
+        Drop(other, point);
+        Assert.Equal(3, vm.ScheduleItems.Count);
+
+        // A dropped schedule replaces this one once the unsaved changes may go.
+        var saved = new Schedule();
+        saved.Items.Add(new TextItem("Welcome", "Good morning everyone"));
+        var path = h.Scratch("other" + ScheduleFile.Extension);
+        await ScheduleFile.SaveAsync(saved, path, false, TestContext.Current.CancellationToken);
+        Drop(await FilesAsync(path), point);
+        var question = await Find.Dialog<MessageWindow>(h.Window);
+        Find.Click(question, "Cancel");
+        Assert.Equal(3, vm.ScheduleItems.Count);
+        Drop(await FilesAsync(path), point);
+        Find.Click(await Find.Dialog<MessageWindow>(h.Window), "Discard");
+        await UI.WaitFor(() => vm.ScheduleItems.Count == 1, what: "the dropped schedule");
+    });
+
+    [Fact]
+    public Task Help_menus_open_their_windows_and_Exit_closes() => UI.Run(async () =>
+    {
+        await using var h = await Harness.OpenAsync();
+        Find.ClickMenu(h.Window, "_Keyboard shortcuts");
+        var shortcuts = await Find.Dialog<ShortcutsWindow>(h.Window);
+        Assert.Contains(shortcuts.Find<ItemsControl>("Rows")!.Items.OfType<ShortcutRow>(), r => r.Keys == "Ctrl+F" && r.Action == "Search songs");
+        Find.Click(shortcuts, "Close");
+        Assert.False(shortcuts.IsVisible);
+
+        Find.ClickMenu(h.Window, "_About Cantibeam");
+        var about = await Find.Dialog<MessageWindow>(h.Window);
+        Assert.Equal("About Cantibeam", about.Title);
+        Find.Click(about, "OK");
+
+        // Unsaved changes: Exit asks first, and Cancel keeps the window.
+        h.Vm.Library.SelectedSong = h.Vm.Library.Results[0];
+        await h.Vm.AddSelectedSongCommand.ExecuteAsync(null);
+        Find.ClickMenu(h.Window, "E_xit");
+        Find.Click(await Find.Dialog<MessageWindow>(h.Window), "Cancel");
+        Assert.True(h.Window.IsVisible);
+
+        Find.ClickMenu(h.Window, "E_xit");
+        Find.Click(await Find.Dialog<MessageWindow>(h.Window), "Discard");
+        await UI.WaitFor(() => !h.Window.IsVisible, what: "the window to close");
+    });
+
+    [Fact]
+    public Task The_projector_and_stage_windows_open_and_close_with_the_main_window() => UI.Run(async () =>
+    {
+        await using var h = await Harness.OpenAsync();
+        var vm = h.Vm;
+        vm.ToggleProjectorCommand.Execute(null);
+        UI.Pump();
+        Assert.True(vm.IsProjectorOpen);
+        Assert.True(GetProjector(h.Window).IsProjectorOpen);
+
+        // Re-applying the screen settings re-opens what was open; NDI is not installed in a test run.
+        var services = (AppServices)typeof(MainWindow).GetField("_services", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(h.Window)!;
+        // With NDI installed this would announce a source on the network, so then NDI stays off.
+        services.Settings.NdiEnabled = !NdiInstalled();
+        services.Settings.NdiName = "Test";
+        vm.AttachProjector(GetProjector(h.Window));
+        GetProjector(h.Window).ApplyScreenSettings();
+        Assert.True(GetProjector(h.Window).IsProjectorOpen);
+        if (services.Settings.NdiEnabled)
+        {
+            Assert.StartsWith("The NDI runtime was not found.", vm.StatusText, StringComparison.Ordinal);
+            Assert.Equal(string.Empty, vm.NdiStatus);
+        }
+
+        services.Settings.NdiEnabled = false;
+        GetProjector(h.Window).ApplyNdiSettings();
+        Assert.Equal(string.Empty, vm.NdiStatus);
+
+        // The same NDI name again changes nothing.
+        GetProjector(h.Window).ApplyNdiSettings();
+
+        vm.ToggleProjectorCommand.Execute(null);
+        UI.Pump();
+        Assert.False(vm.IsProjectorOpen);
+
+        // A chosen screen is used full screen; "None" shows nothing.
+        services.Settings.ProjectorScreen = 0;
+        GetProjector(h.Window).ShowProjector();
+        Assert.True(GetProjector(h.Window).IsProjectorOpen);
+        GetProjector(h.Window).HideProjector();
+        services.Settings.ProjectorScreen = -2;
+        GetProjector(h.Window).ShowProjector();
+        Assert.False(GetProjector(h.Window).IsProjectorOpen);
+        services.Settings.ProjectorScreen = -1;
+        vm.ToggleProjectorCommand.Execute(null);
+        UI.Pump();
+        Assert.True(vm.IsProjectorOpen);
+    });
+
+    /// <summary>What the lists put on the clipboard when an entry is dragged with the mouse (private to the window).</summary>
+    private static DataTransfer InternalDrag(object payload)
+    {
+        const System.Reflection.BindingFlags Private = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static;
+        var format = typeof(MainWindow).GetField("DragFormat", Private)!.GetValue(null)!;
+        var dragType = typeof(MainWindow).GetNestedType("LibraryDrag", System.Reflection.BindingFlags.NonPublic)!;
+        var create = typeof(DataTransferItem).GetMethods().Single(m => m.Name == nameof(DataTransferItem.Create) && m.IsGenericMethodDefinition && m.GetParameters() is [var f, var v] && f.ParameterType.IsGenericType && f.ParameterType.GetGenericTypeDefinition() == typeof(DataFormat<>) && v.ParameterType.IsGenericParameter).MakeGenericMethod(dragType);
+        var data = new DataTransfer();
+        data.Add((DataTransferItem)create.Invoke(null, [format, Activator.CreateInstance(dragType, payload)])!);
+        return data;
+    }
+
+    [Fact]
+    public Task Entries_dragged_with_the_mouse_land_where_they_are_dropped() => UI.Run(async () =>
+    {
+        await using var h = await Harness.OpenAsync();
+        var vm = h.Vm;
+        var list = Control<ListBox>(h.Window, "ScheduleList");
+        var songs = Control<ListBox>(h.Window, "SongList");
+
+        // Pressing and moving over a song starts a drag (the headless platform has no drag source, so it ends at once).
+        var song = (Control)songs.ContainerFromIndex(0)!;
+        var start = song.TranslatePoint(new Point(10, 5), h.Window)!.Value;
+        h.Window.MouseDown(start, MouseButton.Left);
+        h.Window.MouseMove(start + new Point(2, 0));
+        h.Window.MouseMove(start + new Point(30, 0));
+        h.Window.MouseUp(start + new Point(30, 0), MouseButton.Left);
+        UI.Pump();
+        h.Window.MouseMove(start + new Point(60, 0));
+        Control<TextBox>(h.Window, "BibleReferenceBox");
+
+        void Drop(IDataTransfer data, Point at)
+        {
+            h.Window.DragDrop(at, RawDragEventType.DragEnter, data, DragDropEffects.Copy | DragDropEffects.Move, RawInputModifiers.None);
+            h.Window.DragDrop(at, RawDragEventType.DragOver, data, DragDropEffects.Copy | DragDropEffects.Move, RawInputModifiers.None);
+            h.Window.DragDrop(at, RawDragEventType.Drop, data, DragDropEffects.Copy | DragDropEffects.Move, RawInputModifiers.None);
+            UI.Pump();
+        }
+
+        var bottom = list.TranslatePoint(new Point(20, list.Bounds.Height - 5), h.Window)!.Value;
+        Drop(InternalDrag(vm.Library.Results[0]), bottom);
+        await UI.WaitFor(() => vm.ScheduleItems.Count == 1, what: "the dropped song");
+        Drop(InternalDrag(vm.Library.Results[1]), bottom);
+        await UI.WaitFor(() => vm.ScheduleItems.Count == 2, what: "the second song");
+
+        Directory.CreateDirectory(vm.MediaDirectory);
+        var picture = TestFiles.Png(Path.Combine(vm.MediaDirectory, "dragged.png"));
+        await vm.RefreshMediaAsync();
+        Drop(InternalDrag(vm.MediaFiles.Single()), bottom);
+        Assert.Equal(3, vm.ScheduleItems.Count);
+        Assert.IsType<ImageItem>(vm.ScheduleItems[2]);
+
+        // A new item (such as the Bible passage) goes in; an item already in the schedule moves.
+        Drop(InternalDrag(new TextItem("Dragged", "Some words")), bottom);
+        Assert.Equal(4, vm.ScheduleItems.Count);
+        var last = vm.ScheduleItems[3];
+        UI.Pump();
+        var top = ((Control)list.ContainerFromIndex(0)!).TranslatePoint(new Point(10, 2), h.Window)!.Value;
+        Drop(InternalDrag(last), top);
+        Assert.Same(last, vm.ScheduleItems[0]);
+        Assert.Equal(4, vm.ScheduleItems.Count);
+        Assert.True(File.Exists(picture));
+    });
+
+    private static bool NdiInstalled()
+    {
+        if (Environment.GetEnvironmentVariable("NDI_RUNTIME_DIR_V6") is { Length: > 0 } || Environment.GetEnvironmentVariable("NDI_RUNTIME_DIR_V5") is { Length: > 0 })
+        {
+            return true;
+        }
+
+        foreach (var name in OperatingSystem.IsWindows() ? ["Processing.NDI.Lib.x64.dll"] : new[] { "libndi.so.6", "libndi.so.5", "libndi.so" })
+        {
+            if (System.Runtime.InteropServices.NativeLibrary.TryLoad(name, out var handle))
+            {
+                System.Runtime.InteropServices.NativeLibrary.Free(handle);
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static ProjectorHost GetProjector(MainWindow window) =>
+        (ProjectorHost)typeof(MainWindow).GetField("_projector", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(window)!;
+}

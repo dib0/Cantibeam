@@ -557,5 +557,11 @@
   "The key is stored encrypted for your Windows account.": "Der Schlüssel wird für Ihr Windows-Konto verschlüsselt gespeichert.",
   "On this system the key is not encrypted, only encoded in the settings file. Keep your user folder private.": "Auf diesem System wird der Schlüssel nicht verschlüsselt, sondern nur kodiert in der Einstellungsdatei gespeichert. Halten Sie Ihren Benutzerordner privat.",
   "Clear the live screen when its item is removed or another schedule is opened": "Live-Bildschirm leeren, wenn sein Element entfernt oder ein anderer Ablauf geöffnet wird",
-  "Background colour": "Hintergrundfarbe"
+  "Background colour": "Hintergrundfarbe",
+  "Cantibeam did not close properly. The schedule “{0}” had changes that were not saved (last change {1:t} on {1:d}, items: {2}). Restore it?": "Cantibeam wurde nicht richtig beendet. Der Ablauf „{0}“ hatte nicht gespeicherte Änderungen (letzte Änderung {1:t} am {1:d}, Elemente: {2}). Wiederherstellen?",
+  "Restore unsaved work": "Nicht gespeicherte Arbeit wiederherstellen",
+  "Restore": "Wiederherstellen",
+  "The unsaved schedule was restored. Save it to keep it.": "Der nicht gespeicherte Ablauf wurde wiederhergestellt. Speichern Sie ihn, um ihn zu behalten.",
+  "The song “{0}” was being edited when Cantibeam stopped. Open it in the song editor with those changes?": "Das Lied „{0}“ wurde bearbeitet, als Cantibeam stoppte. Mit diesen Änderungen im Lied-Editor öffnen?",
+  "The unsaved work could not be restored: {0}": "Die nicht gespeicherte Arbeit konnte nicht wiederhergestellt werden: {0}"
 }

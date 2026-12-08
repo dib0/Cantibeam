@@ -49,11 +49,13 @@ public static class Loc
     }
 
     /// <summary>Reads only the language from the settings file, before the rest of the program starts.</summary>
-    public static string? ReadLanguageSetting()
+    public static string? ReadLanguageSetting() => ReadLanguageSetting(AppPaths.Resolve().SettingsFile);
+
+    /// <summary>Reads only the language from the given settings file.</summary>
+    public static string? ReadLanguageSetting(string file)
     {
         try
         {
-            var file = AppPaths.Resolve().SettingsFile;
             if (!File.Exists(file))
             {
                 return null;

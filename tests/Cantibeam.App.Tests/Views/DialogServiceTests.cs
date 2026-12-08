@@ -1,0 +1,316 @@
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.LogicalTree;
+using Avalonia.Headless;
+using Cantibeam.App.Services;
+using Cantibeam.App.ViewModels;
+using Cantibeam.App.Views;
+using Cantibeam.Core.Ai;
+using Cantibeam.Core.Schedules;
+using Cantibeam.Core.Settings;
+using Cantibeam.Core.Songs;
+
+namespace Cantibeam.App.Tests.Views;
+
+/// <summary>
+/// Every dialog the program opens, shown headless over an owner window and answered by its buttons. Some tests type
+/// keys, and keyboard focus is shared by all headless windows, so these run alone.
+/// </summary>
+[Collection(nameof(SerialTests))]
+public sealed class DialogServiceTests
+{
+    private sealed class Harness : IDisposable
+    {
+        private Harness(TestData data)
+        {
+            Data = data;
+            Owner = new Window { Width = 800, Height = 600 };
+            Owner.Show();
+            Dialogs = new DialogService(Owner, data.Services);
+        }
+
+        public TestData Data { get; }
+
+        public Window Owner { get; }
+
+        public DialogService Dialogs { get; }
+
+        public static async Task<Harness> CreateAsync() => new(await TestData.CreateAsync());
+
+        public void Dispose()
+        {
+            foreach (var window in Owner.OwnedWindows.ToList())
+            {
+                window.Close();
+            }
+
+            Owner.Close();
+            Data.Services.Recovery.Close();
+            Data.Dispose();
+        }
+    }
+
+    [Fact]
+    public Task Messages_and_questions_are_answered_with_their_buttons() => UI.Run(async () =>
+    {
+        using var h = await Harness.CreateAsync();
+        var message = h.Dialogs.ShowMessageAsync("Title", "Something happened.");
+        var window = await Find.Dialog<MessageWindow>(h.Owner);
+        Assert.Equal("Title", window.Title);
+        Find.Click(window, "OK");
+        await message;
+
+        var yes = h.Dialogs.ConfirmAsync("Delete", "Delete it?", "Delete");
+        Find.Click(await Find.Dialog<MessageWindow>(h.Owner), "Delete");
+        Assert.True(await yes);
+
+        var no = h.Dialogs.ConfirmAsync("Delete", "Delete it?");
+        Find.Click(await Find.Dialog<MessageWindow>(h.Owner), "Cancel");
+        Assert.False(await no);
+    });
+
+    [Fact]
+    public Task File_pickers_answer_nothing_without_a_desktop() => UI.Run(async () =>
+    {
+        using var h = await Harness.CreateAsync();
+        h.Data.Services.Settings.LastScheduleDirectory = h.Data.Root;
+        Assert.Null(await h.Dialogs.OpenFileAsync("Open", new FileFilter("Schedules", "*.cbschedule")));
+        Assert.Empty(await h.Dialogs.OpenFilesAsync("Open"));
+        h.Data.Services.Settings.LastScheduleDirectory = Path.Combine(h.Data.Root, "gone");
+        Assert.Null(await h.Dialogs.SaveFileAsync("Save", "service", new FileFilter("Schedules", "*.cbschedule")));
+        Assert.Null(await h.Dialogs.SaveFileAsync("Save", "service"));
+
+        // The headless platform has no launcher, so nothing opens on this computer.
+        await h.Dialogs.OpenExternallyAsync(Path.Combine(h.Data.Root, "file.pdf"));
+    });
+
+    [Fact]
+    public Task The_song_editor_keeps_a_draft_and_returns_the_edited_song() => UI.Run(async () =>
+    {
+        using var h = await Harness.CreateAsync();
+        using var server = new FakeAiServer(FakeAiServer.OpenAiText("Vers 1\nWoorden"));
+        h.Data.Services.Settings.AiProvider = AiProvider.Custom;
+        h.Data.Services.Settings.AiBaseUrl = server.OpenAiBase.ToString();
+        h.Data.Services.Settings.AiModel = "test";
+
+        var editing = h.Dialogs.EditSongAsync(new Song { Title = "Grace", Lyrics = "Verse 1\nWords" });
+        var window = await Find.Dialog<SongEditorWindow>(h.Owner);
+        var vm = (SongEditorViewModel)window.DataContext!;
+        Assert.True(vm.CanUseAi);
+        vm.Title = "Changed";
+
+        // A copy is written a few seconds after a change, for crash recovery.
+        var draft = Path.Combine(h.Data.Paths.RecoveryDirectory, h.Data.Services.Recovery.SessionId + ".song.json");
+        await UI.WaitFor(() => File.Exists(draft), 8000, "the song draft");
+
+        Find.Click(window, "Add translation");
+        Assert.Single(vm.Translations);
+
+        // Enter in the language box translates instead of pressing Save.
+        var box = Find.Named<AutoCompleteBox>(window, "AutoTranslateLanguageBox");
+        vm.AutoTranslateLanguage = "Nederlands";
+        var tabs = window.GetLogicalDescendants().OfType<TabControl>().First();
+        tabs.SelectedItem = tabs.Items.OfType<TabItem>().First(t => t.Header as string == "Translations");
+        UI.Pump();
+        box.Focus();
+        UI.Pump();
+        window.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, "\r");
+        await UI.WaitFor(() => vm.Translations.Any(t => t.Language == "Nederlands"), what: "the translation");
+        Assert.True(window.IsVisible);
+        window.KeyPress(Key.A, RawInputModifiers.None, PhysicalKey.A, "a");
+
+        Find.Click(window, "Save");
+        var song = await editing;
+        Assert.Equal("Changed", song!.Title);
+        Assert.Equal("Vers 1\nWoorden", song.Translations["Nederlands"]);
+        Assert.False(File.Exists(draft));
+
+        // Cancelled: nothing comes back. A title is needed to save.
+        var cancelled = h.Dialogs.EditSongAsync(new Song { Title = "Other" });
+        window = await Find.Dialog<SongEditorWindow>(h.Owner);
+        ((SongEditorViewModel)window.DataContext!).Title = " ";
+        Find.Button(window, "Save").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        Assert.True(window.IsVisible);
+        Find.Click(window, "Cancel");
+        Assert.Null(await cancelled);
+    });
+
+    [Fact]
+    public Task Progress_shows_steps_and_stops_when_closed() => UI.Run(async () =>
+    {
+        using var h = await Harness.CreateAsync();
+        var result = await h.Dialogs.RunWithProgressAsync("Reading", "Starting", async (step, token) =>
+        {
+            step("Second step");
+            await Task.Delay(300, token);
+            return "done";
+        });
+        Assert.Equal("done", result);
+
+        // Work that finishes before the window even opens closes it straight away.
+        Assert.Equal("quick", await ProgressWindow.RunAsync(h.Owner, "Quick", "Start", (_, _) => Task.FromResult("quick")));
+
+        var started = new TaskCompletionSource();
+        var stopped = h.Dialogs.RunWithProgressAsync<string>("Waiting", "Starting", async (_, token) =>
+        {
+            started.SetResult();
+            await Task.Delay(Timeout.Infinite, token);
+            return "never";
+        });
+        await started.Task;
+        var window = await Find.Dialog<ProgressWindow>(h.Owner);
+        Find.Click(window, "Stop");
+        Assert.Null(await stopped);
+
+        await Assert.ThrowsAsync<InvalidDataException>(() => h.Dialogs.RunWithProgressAsync<string>("Failing", "Starting", (_, _) => throw new InvalidDataException("bad")));
+    });
+
+    [Fact]
+    public Task Options_are_applied_only_with_OK() => UI.Run(async () =>
+    {
+        using var h = await Harness.CreateAsync();
+        var settings = h.Data.Services.Settings;
+
+        var cancelled = h.Dialogs.ShowOptionsAsync();
+        var window = await Find.Dialog<OptionsWindow>(h.Owner);
+        ((OptionsViewModel)window.DataContext!).ChurchCcliNumber = "999";
+        Find.Click(window, "Cancel");
+        Assert.False(await cancelled);
+        Assert.NotEqual("999", settings.ChurchCcliNumber);
+
+        var ok = h.Dialogs.ShowOptionsAsync();
+        window = await Find.Dialog<OptionsWindow>(h.Owner);
+        var vm = (OptionsViewModel)window.DataContext!;
+        Assert.Contains(vm.ProjectorScreens, s => s.ToString().Contains("(primary)", StringComparison.Ordinal));
+        vm.ChurchCcliNumber = "999";
+        vm.UiThemeChoice = vm.UiThemes.First(t => t.Value == UiTheme.Dark);
+        await vm.ChooseLogoCommand.ExecuteAsync(null); // No file picker here: nothing chosen.
+        vm.McpEnabled = true;
+        await vm.CopyMcpTokenCommand.ExecuteAsync(null);
+        Find.Click(window, "OK");
+        Assert.True(await ok);
+        Assert.Equal("999", settings.ChurchCcliNumber);
+        Assert.Equal(Avalonia.Styling.ThemeVariant.Dark, Avalonia.Application.Current!.RequestedThemeVariant);
+        MainWindow.ApplyUiTheme(UiTheme.System);
+        Assert.Equal(Avalonia.Styling.ThemeVariant.Default, Avalonia.Application.Current.RequestedThemeVariant);
+        MainWindow.ApplyUiTheme(UiTheme.Light);
+    });
+
+    [Fact]
+    public Task Announcements_countdowns_and_song_sheets_come_back_only_when_confirmed() => UI.Run(async () =>
+    {
+        using var h = await Harness.CreateAsync();
+        var announcement = h.Dialogs.EditAnnouncementAsync("Welcome", "Coffee after the service");
+        Find.Click(await Find.Dialog<AnnouncementWindow>(h.Owner), "OK");
+        Assert.Equal("Coffee after the service", (await announcement)!.Text);
+
+        var empty = h.Dialogs.EditAnnouncementAsync("Welcome", " ");
+        Find.Click(await Find.Dialog<AnnouncementWindow>(h.Owner), "OK");
+        Assert.Null(await empty);
+
+        var cancelled = h.Dialogs.EditAnnouncementAsync("Welcome", "Text");
+        Find.Click(await Find.Dialog<AnnouncementWindow>(h.Owner), "Cancel");
+        Assert.Null(await cancelled);
+
+        var countdown = h.Dialogs.EditCountdownAsync("Start", new CountdownSpec { Duration = TimeSpan.FromMinutes(5) });
+        Find.Click(await Find.Dialog<CountdownWindow>(h.Owner), "OK");
+        Assert.NotNull(await countdown);
+        var noCountdown = h.Dialogs.EditCountdownAsync("Start", new CountdownSpec());
+        Find.Click(await Find.Dialog<CountdownWindow>(h.Owner), "Cancel");
+        Assert.Null(await noCountdown);
+
+        var songs = new[] { new Song { Title = "Grace", Lyrics = "Verse 1\nWords" } };
+        var sheet = h.Dialogs.ShowSongSheetOptionsAsync(songs);
+        Find.Click(await Find.Dialog<SongSheetWindow>(h.Owner), "Save and print...");
+        Assert.NotNull(await sheet);
+        var noSheet = h.Dialogs.ShowSongSheetOptionsAsync(songs);
+        Find.Click(await Find.Dialog<SongSheetWindow>(h.Owner), "Cancel");
+        Assert.Null(await noSheet);
+    });
+
+    [Fact]
+    public Task Notices_are_added_with_Enter() => UI.Run(async () =>
+    {
+        using var h = await Harness.CreateAsync();
+        var board = new NoticeBoard();
+        var showing = h.Dialogs.ShowNoticesAsync(board);
+        var window = await Find.Dialog<NoticesWindow>(h.Owner);
+        var vm = (NoticesViewModel)window.DataContext!;
+        vm.NewText = "Car with lights on";
+        Find.Named<TextBox>(window, "NoticeText").Focus();
+        UI.Pump();
+        window.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, "\r");
+        Assert.Single(board.Notices);
+
+        // Without text, Enter does nothing.
+        window.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, "\r");
+        window.KeyPress(Key.A, RawInputModifiers.None, PhysicalKey.A, "a");
+        Assert.Single(board.Notices);
+        Find.Click(window, "Close");
+        await showing;
+    });
+
+    [Fact]
+    public Task Import_and_theme_windows_open_and_close() => UI.Run(async () =>
+    {
+        using var h = await Harness.CreateAsync();
+        var quelea = h.Dialogs.ShowQueleaImportAsync();
+        var queleaWindow = await Find.Dialog<QueleaImportWindow>(h.Owner);
+        Find.Click(queleaWindow, "Browse...");
+        Find.Click(queleaWindow, "Close");
+        await quelea;
+
+        var songs = h.Dialogs.ShowSongImportAsync();
+        var songWindow = await Find.Dialog<SongImportWindow>(h.Owner);
+        var vm = (SongImportViewModel)songWindow.DataContext!;
+        Find.Click(songWindow, vm.BrowseText);
+        vm.Format = Cantibeam.Import.Songs.SongFormats.All.First(f => f.Source == Cantibeam.Import.Songs.ImportSource.Folder);
+        Find.Click(songWindow, vm.BrowseText);
+        Find.Click(songWindow, "Close");
+        Assert.Equal(0, await songs);
+
+        var themes = h.Dialogs.ShowThemesAsync();
+        var themesWindow = await Find.Dialog<ThemesWindow>(h.Owner);
+        Assert.IsType<ThemesViewModel>(themesWindow.DataContext);
+        Find.Click(themesWindow, "Close");
+        await themes;
+    });
+
+    [Fact]
+    public Task Import_windows_stay_open_while_importing() => UI.Run(async () =>
+    {
+        using var h = await Harness.CreateAsync();
+        var data = h.Data;
+        var file = data.File("song.cho");
+        await File.WriteAllTextAsync(file, "{title: Imported}\n[G]Words\n", TestContext.Current.CancellationToken);
+        using var songVm = new SongImportViewModel(data.Services);
+        songVm.Format = Cantibeam.Import.Songs.SongFormats.All.First(f => f.Key.Contains("chordpro", StringComparison.OrdinalIgnoreCase));
+        songVm.Paths = [file];
+        var songWindow = new SongImportWindow { DataContext = songVm };
+        songWindow.Show();
+        UI.Pump();
+
+        // Closing is refused until the import has finished.
+        var running = songVm.ImportCommand.ExecuteAsync(null);
+        Assert.True(songVm.IsRunning);
+        songWindow.Close();
+        Assert.True(songWindow.IsVisible);
+        await running;
+        songWindow.Close();
+        Assert.False(songWindow.IsVisible);
+
+        using var queleaVm = new QueleaImportViewModel(data.Services) { Folder = data.Root };
+        var queleaWindow = new QueleaImportWindow { DataContext = queleaVm };
+        queleaWindow.Show();
+        var importing = queleaVm.ImportCommand.ExecuteAsync(null);
+        if (queleaVm.IsRunning)
+        {
+            queleaWindow.Close();
+            Assert.True(queleaWindow.IsVisible);
+        }
+
+        await importing;
+        queleaWindow.Close();
+        Assert.False(queleaWindow.IsVisible);
+    });
+}

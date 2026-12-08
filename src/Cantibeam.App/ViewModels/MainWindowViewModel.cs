@@ -373,6 +373,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         await ApplyRemoteSettingsAsync();
         await ApplyMcpSettingsAsync();
 
+        // After loading, so the status line it leaves is not overwritten and restored Bible items find their Bible.
+        await OfferRecoveryAsync();
+
         if (count == 0 && !_services.Settings.QueleaImportOffered && QueleaInstallation.Discover().Count > 0)
         {
             _services.Settings.QueleaImportOffered = true;
@@ -931,8 +934,91 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         UpdateTitle();
     }
 
-    private void UpdateTitle() =>
+    private void UpdateTitle()
+    {
         WindowTitle = "Cantibeam - " + (_schedule.FilePath is { } p ? Path.GetFileNameWithoutExtension(p) : Loc.T("Untitled schedule")) + (_schedule.IsModified ? " *" : string.Empty);
+        QueueRecoveryCopy();
+    }
+
+    // ---- Crash recovery ----
+
+    private static readonly TimeSpan RecoveryDelay = TimeSpan.FromSeconds(1);
+    private int _recoveryVersion;
+
+    /// <summary>
+    /// Keeps a copy of the schedule while it has unsaved changes, a moment after the last change, so a
+    /// burst of changes (a drag, an import) is written once.
+    /// </summary>
+    private void QueueRecoveryCopy()
+    {
+        var version = ++_recoveryVersion;
+        _ = WriteRecoveryCopyAsync(version);
+    }
+
+    private async Task WriteRecoveryCopyAsync(int version)
+    {
+        await Task.Delay(RecoveryDelay);
+        if (version != _recoveryVersion)
+        {
+            return;
+        }
+
+        try
+        {
+            await _services.Recovery.SaveScheduleAsync(_schedule);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // A copy that cannot be written must never get in the way of the service.
+        }
+    }
+
+    /// <summary>After a crash: offers the schedule and the song that were being worked on.</summary>
+    private async Task OfferRecoveryAsync()
+    {
+        var leftovers = _services.Recovery.FindLeftovers();
+        if (leftovers.Count == 0)
+        {
+            return;
+        }
+
+        var latest = leftovers[0];
+        try
+        {
+            if (latest.HasSchedule)
+            {
+                var name = latest.ScheduleName ?? Loc.T("Untitled schedule");
+                var message = Loc.F("Cantibeam did not close properly. The schedule “{0}” had changes that were not saved (last change {1:t} on {1:d}, items: {2}). Restore it?", name, latest.SavedAt.LocalDateTime, latest.ItemCount);
+                if (await _dialogs.ConfirmAsync(Loc.T("Restore unsaved work"), message, Loc.T("Restore"))
+                    && await _services.Recovery.LoadScheduleAsync(latest, _services.Paths.MediaDirectory) is { } schedule)
+                {
+                    SetSchedule(schedule);
+                    StatusText = Loc.T("The unsaved schedule was restored. Save it to keep it.");
+                }
+            }
+
+            if (latest.HasSongDraft && _services.Recovery.LoadSongDraft(latest) is { } draft)
+            {
+                var title = draft.Title.Length > 0 ? draft.Title : Loc.T("Untitled");
+                if (await _dialogs.ConfirmAsync(Loc.T("Restore unsaved work"), Loc.F("The song “{0}” was being edited when Cantibeam stopped. Open it in the song editor with those changes?", title), Loc.T("Restore")))
+                {
+                    await EditSongAsync(draft);
+                }
+            }
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or System.Text.Json.JsonException)
+        {
+            await _dialogs.ShowMessageAsync(Loc.T("Restore unsaved work"), Loc.F("The unsaved work could not be restored: {0}", ex.Message));
+        }
+        finally
+        {
+            // Offered once: whatever was not restored now, is not offered again.
+            foreach (var session in leftovers)
+            {
+                _services.Recovery.Discard(session.Id);
+            }
+        }
+    }
 
     // ---- Live ----
 
@@ -1021,6 +1107,12 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             OnPropertyChanged(nameof(LogoPath));
         }
 
+        if (!IsLogoShown && LogoPath is { } logo)
+        {
+            // Load the picture before showing it: otherwise the first time shows black until a repaint.
+            await ImageCache.GetAsync(logo);
+        }
+
         IsLogoShown = !IsLogoShown;
     }
 
@@ -1054,6 +1146,10 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         }
 
         IsProjectorOpen = _projector.IsProjectorOpen;
+
+        // The toggle button flips itself when pressed; when nothing changed (no projector screen), say so
+        // anyway, or the button would stay pressed with no projector showing.
+        OnPropertyChanged(nameof(IsProjectorOpen));
     }
 
     // ---- Tools ----

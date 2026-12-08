@@ -557,5 +557,11 @@
   "The key is stored encrypted for your Windows account.": "La clave se guarda cifrada para su cuenta de Windows.",
   "On this system the key is not encrypted, only encoded in the settings file. Keep your user folder private.": "En este sistema la clave no se cifra, solo se codifica en el archivo de configuración. Mantenga privada su carpeta de usuario.",
   "Clear the live screen when its item is removed or another schedule is opened": "Vaciar la pantalla en directo cuando se quita su elemento o se abre otro programa",
-  "Background colour": "Color de fondo"
+  "Background colour": "Color de fondo",
+  "Cantibeam did not close properly. The schedule “{0}” had changes that were not saved (last change {1:t} on {1:d}, items: {2}). Restore it?": "Cantibeam no se cerró correctamente. El programa «{0}» tenía cambios sin guardar (último cambio a las {1:t} del {1:d}, elementos: {2}). ¿Restaurarlo?",
+  "Restore unsaved work": "Restaurar el trabajo sin guardar",
+  "Restore": "Restaurar",
+  "The unsaved schedule was restored. Save it to keep it.": "Se restauró el programa sin guardar. Guárdelo para conservarlo.",
+  "The song “{0}” was being edited when Cantibeam stopped. Open it in the song editor with those changes?": "El canto «{0}» se estaba editando cuando Cantibeam se detuvo. ¿Abrirlo en el editor con esos cambios?",
+  "The unsaved work could not be restored: {0}": "No se pudo restaurar el trabajo sin guardar: {0}"
 }

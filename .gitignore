@@ -427,3 +427,6 @@ FodyWeavers.xsd
 
 # Test fixtures contain real HSQLDB .log files
 !tests/**/Fixtures/**/*.log
+
+# Code coverage output
+TestResults/

@@ -120,6 +120,9 @@ public sealed class AppSettings
     /// <summary>The model to ask; null or empty uses the provider's default.</summary>
     public string? AiModel { get; set; }
 
+    /// <summary>The model last chosen for each provider, so switching services (or turning AI off) loses none.</summary>
+    public Dictionary<string, string> AiModels { get; set; } = new(StringComparer.Ordinal);
+
     /// <summary>Address of an OpenAI-compatible server, for <see cref="Ai.AiProvider.Custom"/>.</summary>
     public string? AiBaseUrl { get; set; }
 

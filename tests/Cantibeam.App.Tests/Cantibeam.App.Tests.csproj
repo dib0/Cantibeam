@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);CA1707;CA1515;CA2007</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <!-- The headless Avalonia platform; tests run their bodies on its UI thread through UI.Run (see Infrastructure/UI.cs).
+         Avalonia.Headless.XUnit 12.2.1 ([AvaloniaFact]) is built against xUnit v3 3.x and fails discovery under xunit.v3 4.x. -->
+    <PackageReference Include="Avalonia.Headless" />
+    <!-- Code coverage: see README, Building from source. -->
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <!-- VLC's libraries next to the tests on Windows, as next to the program (the package's copy step does not flow through the project reference). -->
+    <PackageReference Include="VideoLAN.LibVLC.Windows" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Cantibeam.App\Cantibeam.App.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- A small Quelea database, shared with Cantibeam.Tests. -->
+    <None Include="..\Cantibeam.Tests\Fixtures\quelea\clean\**" LinkBase="Fixtures\quelea" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <VlcWindowsX64IncludeFiles Include="libvlc.dll;libvlccore.dll;plugins\%2A%2A" />
+    <VlcWindowsX64ExcludeFiles Include="plugins/access_output/%2A%2A;plugins/stream_out/%2A%2A;plugins/mux/%2A%2A;plugins/services_discovery/%2A%2A;plugins/visualization/%2A%2A;plugins/gui/%2A%2A;plugins/control/%2A%2A;plugins/lua/%2A%2A" />
+    <VlcWindowsX86ExcludeFiles Include="%2A%2A" />
+    <VlcWindowsArm64ExcludeFiles Include="%2A%2A" />
+  </ItemGroup>
+</Project>

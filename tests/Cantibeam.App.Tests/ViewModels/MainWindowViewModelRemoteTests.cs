@@ -1,0 +1,162 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using Cantibeam.App.Services;
+using Cantibeam.Core.Schedules;
+using Cantibeam.Core.Settings;
+
+namespace Cantibeam.App.Tests.ViewModels;
+
+/// <summary>The lyrics page and remote control, and the MCP server, as the main window starts and stops them.</summary>
+public sealed class MainWindowViewModelRemoteTests
+{
+    private static async Task<HttpClient> SignedInAsync(int port, string password)
+    {
+        var client = new HttpClient(new HttpClientHandler { CookieContainer = new CookieContainer() }) { BaseAddress = new Uri($"http://127.0.0.1:{port}/") };
+        client.DefaultRequestHeaders.Add("X-Cantibeam", "1");
+        var login = await client.PostAsJsonAsync("api/login", new { password }, TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.NoContent, login.StatusCode);
+        return client;
+    }
+
+    private static async Task<JsonElement> StateAsync(HttpClient client)
+    {
+        using var doc = JsonDocument.Parse(await client.GetStringAsync("api/state", TestContext.Current.CancellationToken));
+        return doc.RootElement.GetProperty("state").Clone();
+    }
+
+    private static Task<HttpResponseMessage> CommandAsync(HttpClient client, string action, int index = -1) =>
+        client.PostAsJsonAsync("api/command", new { action, index }, TestContext.Current.CancellationToken);
+
+    [Fact]
+    public Task The_remote_control_drives_the_live_screen() => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        var vm = h.Vm;
+        vm.InsertItem(new TextItem("First", "Words one\n\nWords two"), 0);
+        vm.InsertItem(new TextItem("Second", "Words three"), 1);
+        h.Settings.RemoteEnabled = true;
+        h.Settings.RemotePort = FakeAiServer.FreePort();
+        h.Settings.RemotePasswordHash = RemotePassword.Hash("secret");
+        await vm.ApplyRemoteSettingsAsync();
+        Assert.StartsWith("Remote: http://", vm.RemoteStatus, StringComparison.Ordinal);
+
+        using var client = await SignedInAsync(h.Settings.RemotePort, "secret");
+        var state = await StateAsync(client);
+        Assert.Equal(-1, state.GetProperty("liveItem").GetInt32());
+        Assert.Equal(["Announcement", "Announcement"], state.GetProperty("schedule").EnumerateArray().Select(i => i.GetProperty("kind").GetString()));
+
+        // Commands that need something live are ignored until something is.
+        await CommandAsync(client, "next");
+        Assert.Null(vm.Live.Item);
+
+        await CommandAsync(client, "item", 0);
+        Assert.Equal("First", vm.Live.Item?.Title);
+        await CommandAsync(client, "next");
+        Assert.Equal(1, vm.Live.SelectedIndex);
+        await CommandAsync(client, "previous");
+        Assert.Equal(0, vm.Live.SelectedIndex);
+        await CommandAsync(client, "slide", 1);
+        Assert.Equal(1, vm.Live.SelectedIndex);
+        await CommandAsync(client, "slide", 9);
+        Assert.Equal(1, vm.Live.SelectedIndex);
+        await CommandAsync(client, "black");
+        Assert.True(vm.IsBlack);
+        await CommandAsync(client, "hide");
+        Assert.True(vm.IsTextHidden);
+        await CommandAsync(client, "logo");
+        Assert.False(vm.IsLogoShown);
+        h.Settings.LogoPath = TestFiles.Png(h.Data.File("logo.png"));
+        await CommandAsync(client, "logo");
+        Assert.True(vm.IsLogoShown);
+        await CommandAsync(client, "item", 7);
+
+        // The pages see the state change.
+        state = await StateAsync(client);
+        Assert.Equal("First", state.GetProperty("title").GetString());
+        Assert.Equal(0, state.GetProperty("liveItem").GetInt32());
+        Assert.True(state.GetProperty("isLogoShown").GetBoolean());
+        Assert.Equal(["Words two"], state.GetProperty("slides")[1].GetProperty("lines").EnumerateArray().Select(l => l.GetString()));
+
+        await CommandAsync(client, "clear");
+        Assert.Null(vm.Live.Item);
+
+        // Switched off: the server stops and the status goes.
+        h.Settings.RemoteEnabled = false;
+        await vm.ApplyRemoteSettingsAsync();
+        Assert.Equal(string.Empty, vm.RemoteStatus);
+        await Assert.ThrowsAsync<HttpRequestException>(() => client.GetStringAsync("api/session", TestContext.Current.CancellationToken));
+    });
+
+    [Fact]
+    public Task The_remote_timer_publishes_changes_made_in_the_window() => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        var vm = h.Vm;
+        h.Settings.RemoteEnabled = true;
+        h.Settings.RemotePort = FakeAiServer.FreePort();
+        await vm.ApplyRemoteSettingsAsync();
+
+        // Applying twice restarts the same server and keeps one timer.
+        await vm.ApplyRemoteSettingsAsync();
+        using var client = new HttpClient { BaseAddress = new Uri($"http://127.0.0.1:{h.Settings.RemotePort}/") };
+        vm.InsertItem(new TextItem("Late", "x"), 0);
+        var deadline = DateTime.UtcNow.AddSeconds(10);
+        while (!(await client.GetStringAsync("api/state", TestContext.Current.CancellationToken)).Contains("Late", StringComparison.Ordinal))
+        {
+            Assert.True(DateTime.UtcNow < deadline, "The schedule change was not published.");
+            await Task.Delay(50, TestContext.Current.CancellationToken);
+        }
+    });
+
+    [Fact]
+    public Task A_port_in_use_is_reported() => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        // Another Cantibeam already serving on the port.
+        await using var blocker = new RemoteServer(_ => Task.CompletedTask);
+        var port = FakeAiServer.FreePort();
+        await blocker.StartAsync(port, null);
+        h.Settings.RemoteEnabled = true;
+        h.Settings.RemotePort = port;
+        await h.Vm.ApplyRemoteSettingsAsync();
+        Assert.Equal(string.Empty, h.Vm.RemoteStatus);
+        Assert.StartsWith($"The lyrics page and remote could not start on port {port}", h.Vm.StatusText, StringComparison.Ordinal);
+
+        // The same for the MCP server, which listens on this computer only.
+        await using var mcpBlocker = new Cantibeam.Mcp.McpServerHost();
+        var mcpPort = FakeAiServer.FreePort();
+        var library = new Cantibeam.Mcp.CantibeamLibrary(h.Data.Paths, h.Data.Services.Songs, () => Task.FromResult(h.Data.Services.Bibles), () => h.Settings);
+        await mcpBlocker.StartAsync(mcpPort, "0123456789abcdef0123456789abcdef", library);
+        h.Settings.McpEnabled = true;
+        h.Settings.McpTokenValue = "0123456789abcdef0123456789abcdef";
+        h.Settings.McpPort = mcpPort;
+        await h.Vm.ApplyMcpSettingsAsync();
+        Assert.StartsWith($"The connection for AI assistants could not start on port {mcpPort}", h.Vm.StatusText, StringComparison.Ordinal);
+    });
+
+    [Fact]
+    public Task The_MCP_server_starts_and_stops_with_the_settings() => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        var port = FakeAiServer.FreePort();
+        using var client = new HttpClient();
+        var endpoint = $"http://127.0.0.1:{port}/mcp";
+
+        // Off, or on without a token: nothing listens.
+        await h.Vm.ApplyMcpSettingsAsync();
+        h.Settings.McpEnabled = true;
+        h.Settings.McpPort = port;
+        await h.Vm.ApplyMcpSettingsAsync();
+        await Assert.ThrowsAsync<HttpRequestException>(() => client.GetAsync(endpoint, TestContext.Current.CancellationToken));
+
+        h.Settings.McpTokenValue = "0123456789abcdef0123456789abcdef";
+        await h.Vm.ApplyMcpSettingsAsync();
+        var response = await client.GetAsync(endpoint, TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+
+        h.Settings.McpEnabled = false;
+        await h.Vm.ApplyMcpSettingsAsync();
+        await Assert.ThrowsAsync<HttpRequestException>(() => client.GetAsync(endpoint, TestContext.Current.CancellationToken));
+    });
+}
