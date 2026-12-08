@@ -2,6 +2,7 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Threading;
 using Cantibeam.Core.Schedules;
 
 namespace Cantibeam.App.Controls;
@@ -20,6 +21,7 @@ public sealed class NoticeOverlay : Control
     private DateTime _passStart;
     private FormattedText? _text;
     private double _textScale;
+    private Notice? _pendingCompletion;
 
     public NoticeOverlay()
     {
@@ -67,7 +69,9 @@ public sealed class NoticeOverlay : Control
         base.OnDetachedFromVisualTree(e);
     }
 
-    private void OnBoardChanged(object? sender, EventArgs e) => InvalidateVisual();
+    // Posted rather than direct: Changed can be raised from another thread (remote, MCP) or while
+    // a render pass is running, and InvalidateVisual is allowed in neither.
+    private void OnBoardChanged(object? sender, EventArgs e) => Dispatcher.UIThread.Post(InvalidateVisual);
 
     public override void Render(DrawingContext context)
     {
@@ -103,10 +107,21 @@ public sealed class NoticeOverlay : Control
         if (x + _text.WidthIncludingTrailingWhitespace < 0)
         {
             // One pass done: the board removes the notice or moves to the next, then we start again.
-            var finished = notice;
-            _shown = null;
-            Board?.CompletePass(finished);
-            TopLevel.GetTopLevel(this)?.RequestAnimationFrame(_ => InvalidateVisual());
+            // CompletePass raises Board.Changed, which invalidates this control; that is not allowed
+            // during the render pass, so it runs on the dispatcher after this frame.
+            if (!ReferenceEquals(notice, _pendingCompletion))
+            {
+                _pendingCompletion = notice;
+                var board = Board;
+                Dispatcher.UIThread.Post(() =>
+                {
+                    _pendingCompletion = null;
+                    _shown = null;
+                    board?.CompletePass(notice);
+                    InvalidateVisual();
+                });
+            }
+
             return;
         }
 
