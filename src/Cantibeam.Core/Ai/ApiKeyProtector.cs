@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Cantibeam.Core.Translation;
+namespace Cantibeam.Core.Ai;
 
 /// <summary>
 /// Keeps API keys out of settings.json in plain text. On Windows they are encrypted with DPAPI for the

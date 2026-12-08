@@ -11,7 +11,14 @@ public partial class SongEditorWindow : Window
         InitializeComponent();
         Opened += (_, _) => TitleBox.Focus();
         // A translation still running when the window closes would land in a song nobody sees.
-        Closed += (_, _) => (DataContext as SongEditorViewModel)?.AutoTranslateCancelCommand.Execute(null);
+        Closed += (_, _) =>
+        {
+            if (DataContext is SongEditorViewModel vm)
+            {
+                vm.AutoTranslateCancelCommand.Execute(null);
+                vm.DetectSectionsCancelCommand.Execute(null);
+            }
+        };
     }
 
     private void OnSave(object? sender, RoutedEventArgs e)

@@ -37,6 +37,13 @@ public interface IDialogService
     /// <summary>Asks how to print song sheets; null when cancelled.</summary>
     Task<ViewModels.SongSheetViewModel?> ShowSongSheetOptionsAsync(IReadOnlyList<Song> songs);
 
+    /// <summary>
+    /// Runs a longer task while a window lists its steps, with a Stop button. Returns the result, or null when the
+    /// user stopped it; other exceptions are passed on.
+    /// </summary>
+    Task<T?> RunWithProgressAsync<T>(string title, string firstStep, Func<Action<string>, CancellationToken, Task<T>> work)
+        where T : class;
+
     /// <summary>Opens a file in the program the system associates with it (a PDF viewer, for example).</summary>
     Task OpenExternallyAsync(string path);
 }

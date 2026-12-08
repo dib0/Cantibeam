@@ -106,44 +106,44 @@ public sealed class AppSettings
     /// </summary>
     public string? McpToken { get; set; }
 
-    /// <summary>The AI service the song editor's Auto translate button uses; None hides the button.</summary>
-    public Translation.TranslationProvider TranslationProvider { get; set; }
+    /// <summary>The AI service for translating, detecting sections, reading songs and building schedules; None turns those off.</summary>
+    public Ai.AiProvider AiProvider { get; set; }
 
     /// <summary>The model to ask; null or empty uses the provider's default.</summary>
-    public string? TranslationModel { get; set; }
+    public string? AiModel { get; set; }
 
-    /// <summary>Address of an OpenAI-compatible server, for <see cref="Translation.TranslationProvider.Custom"/>.</summary>
-    public string? TranslationBaseUrl { get; set; }
+    /// <summary>Address of an OpenAI-compatible server, for <see cref="Ai.AiProvider.Custom"/>.</summary>
+    public string? AiBaseUrl { get; set; }
 
-    /// <summary>The instructions sent with the lyrics; null uses <see cref="Translation.LyricsTranslator.DefaultPrompt"/>.</summary>
+    /// <summary>API keys by provider name, protected by <see cref="Ai.ApiKeyProtector"/>; kept per provider so switching loses none.</summary>
+    public Dictionary<string, string> AiApiKeys { get; set; } = new(StringComparer.Ordinal);
+
+    /// <summary>The instructions sent with lyrics to translate; null uses <see cref="Ai.LyricsTranslator.DefaultPrompt"/>.</summary>
     public string? TranslationPrompt { get; set; }
 
-    /// <summary>API keys by provider name, protected by <see cref="Translation.ApiKeyProtector"/>; kept per provider so switching loses none.</summary>
-    public Dictionary<string, string> TranslationApiKeys { get; set; } = new(StringComparer.Ordinal);
-
-    /// <summary>The settings for <see cref="Translation.LyricsTranslator"/>, or null when translating is not set up.</summary>
-    public Translation.TranslationConfig? ToTranslationConfig()
+    /// <summary>How to reach the AI service, or null when none is set up completely.</summary>
+    public Ai.AiConfig? ToAiConfig()
     {
-        var provider = TranslationProvider;
-        if (provider == Translation.TranslationProvider.None)
+        var provider = AiProvider;
+        if (provider == Ai.AiProvider.None)
         {
             return null;
         }
 
-        var key = TranslationApiKeys.TryGetValue(provider.ToString(), out var stored) ? Translation.ApiKeyProtector.Unprotect(stored) : null;
-        if (Translation.TranslationProviders.NeedsKey(provider) && string.IsNullOrEmpty(key))
+        var key = AiApiKeys.TryGetValue(provider.ToString(), out var stored) ? Ai.ApiKeyProtector.Unprotect(stored) : null;
+        if (Ai.AiProviders.NeedsKey(provider) && string.IsNullOrEmpty(key))
         {
             return null;
         }
 
         Uri? baseUrl = null;
-        if (provider == Translation.TranslationProvider.Custom
-            && (!Uri.TryCreate(TranslationBaseUrl, UriKind.Absolute, out baseUrl) || string.IsNullOrWhiteSpace(TranslationModel)))
+        if (provider == Ai.AiProvider.Custom
+            && (!Uri.TryCreate(AiBaseUrl, UriKind.Absolute, out baseUrl) || string.IsNullOrWhiteSpace(AiModel)))
         {
             return null;
         }
 
-        return new Translation.TranslationConfig(provider, key, TranslationModel?.Trim() ?? string.Empty, baseUrl, TranslationPrompt ?? Translation.LyricsTranslator.DefaultPrompt);
+        return new Ai.AiConfig(provider, key, AiModel?.Trim() ?? string.Empty, baseUrl);
     }
 
     public string? LastScheduleDirectory { get; set; }

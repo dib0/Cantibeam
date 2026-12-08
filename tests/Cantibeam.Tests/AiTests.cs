@@ -1,9 +1,9 @@
 using Cantibeam.Core.Settings;
-using Cantibeam.Core.Translation;
+using Cantibeam.Core.Ai;
 
 namespace Cantibeam.Tests;
 
-public sealed class LyricsTranslatorTests
+public sealed partial class AiTests
 {
     [Fact]
     public void Prompt_fills_in_language_title_and_author()
@@ -47,26 +47,26 @@ public sealed class LyricsTranslatorTests
     }
 
     [Fact]
-    public void Translation_is_set_up_only_with_what_the_provider_needs()
+    public void Ai_is_set_up_only_with_what_the_provider_needs()
     {
         var settings = new AppSettings();
-        Assert.Null(settings.ToTranslationConfig());
+        Assert.Null(settings.ToAiConfig());
 
-        settings.TranslationProvider = TranslationProvider.Claude;
-        Assert.Null(settings.ToTranslationConfig());
+        settings.AiProvider = AiProvider.Claude;
+        Assert.Null(settings.ToAiConfig());
 
-        settings.TranslationApiKeys["Claude"] = ApiKeyProtector.Protect("sk-ant-test");
-        var config = settings.ToTranslationConfig();
+        settings.AiApiKeys["Claude"] = ApiKeyProtector.Protect("sk-ant-test");
+        var config = settings.ToAiConfig();
         Assert.NotNull(config);
         Assert.Equal("sk-ant-test", config.ApiKey);
-        Assert.Equal(LyricsTranslator.DefaultPrompt, config.Prompt);
+        Assert.Equal("claude-opus-5-5", config.EffectiveModel);
 
         // A local server needs an address and a model, but no key.
-        settings.TranslationProvider = TranslationProvider.Custom;
-        Assert.Null(settings.ToTranslationConfig());
-        settings.TranslationBaseUrl = "http://localhost:11434/v1";
-        settings.TranslationModel = "llama3.1";
-        Assert.NotNull(settings.ToTranslationConfig());
+        settings.AiProvider = AiProvider.Custom;
+        Assert.Null(settings.ToAiConfig());
+        settings.AiBaseUrl = "http://localhost:11434/v1";
+        settings.AiModel = "llama3.1";
+        Assert.NotNull(settings.ToAiConfig());
     }
 
     [Fact]
@@ -93,8 +93,8 @@ public sealed class LyricsTranslatorTests
             context.Response.Close();
         });
 
-        var config = new TranslationConfig(TranslationProvider.Custom, "local-key", "llama3.1", new Uri($"http://127.0.0.1:{port}/v1"), "Into {language}.");
-        var result = await LyricsTranslator.TranslateAsync(config, "Verse 1\nG\nAmazing grace", "Nederlands", "Amazing Grace", "", TestContext.Current.CancellationToken);
+        var config = new AiConfig(AiProvider.Custom, "local-key", "llama3.1", new Uri($"http://127.0.0.1:{port}/v1"));
+        var result = await LyricsTranslator.TranslateAsync(config, "Into {language}.", "Verse 1\nG\nAmazing grace", "Nederlands", "Amazing Grace", "", TestContext.Current.CancellationToken);
         await server;
 
         Assert.Equal("Verse 1\nWonderbare genade", result);
@@ -116,8 +116,8 @@ public sealed class LyricsTranslatorTests
     [Fact]
     public async Task Empty_lyrics_are_refused_before_anything_is_sent()
     {
-        var config = new TranslationConfig(TranslationProvider.OpenAI, "key", "", null, LyricsTranslator.DefaultPrompt);
-        await Assert.ThrowsAsync<LyricsTranslationException>(() =>
-            LyricsTranslator.TranslateAsync(config, "  \n ", "Nederlands", "Title", "Author", TestContext.Current.CancellationToken));
+        var config = new AiConfig(AiProvider.OpenAI, "key", "", null);
+        await Assert.ThrowsAsync<AiException>(() =>
+            LyricsTranslator.TranslateAsync(config, LyricsTranslator.DefaultPrompt, "  \n ", "Nederlands", "Title", "Author", TestContext.Current.CancellationToken));
     }
 }

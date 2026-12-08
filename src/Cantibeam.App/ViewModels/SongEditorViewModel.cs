@@ -4,7 +4,7 @@ using Cantibeam.Core.Lyrics;
 using Cantibeam.Core.Schedules;
 using Cantibeam.Core.Songs;
 using Cantibeam.Core.Themes;
-using Cantibeam.Core.Translation;
+using Cantibeam.Core.Ai;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -23,14 +23,17 @@ public sealed partial class TranslationEntry : ObservableObject
 public sealed partial class SongEditorViewModel : ViewModelBase
 {
     private readonly Song _original;
-    private readonly TranslationConfig? _translation;
+    private readonly AiConfig? _ai;
+    private readonly string _translationPrompt;
 
-    /// <param name="translation">The AI service for Auto translate; null hides the button.</param>
-    public SongEditorViewModel(Song song, IEnumerable<Theme> themes, TranslationConfig? translation = null)
+    /// <param name="ai">The AI service for Auto translate and Detect sections; null hides those buttons.</param>
+    /// <param name="translationPrompt">The instructions for translating; null uses the default.</param>
+    public SongEditorViewModel(Song song, IEnumerable<Theme> themes, AiConfig? ai = null, string? translationPrompt = null)
     {
         ArgumentNullException.ThrowIfNull(song);
         _original = song;
-        _translation = translation;
+        _ai = ai;
+        _translationPrompt = translationPrompt ?? LyricsTranslator.DefaultPrompt;
         Title = song.Title;
         Author = song.Author;
         Lyrics = song.Lyrics;
@@ -105,7 +108,7 @@ public sealed partial class SongEditorViewModel : ViewModelBase
     // ---- Auto translate ----
 
     /// <summary>True when an AI service is set up in the options.</summary>
-    public bool CanAutoTranslate => _translation is not null;
+    public bool CanUseAi => _ai is not null;
 
     /// <summary>The interface languages, in their own names; any other language can be typed.</summary>
     public IReadOnlyList<string> AutoTranslateLanguages { get; } = [.. Loc.Languages.Select(l => l.Name)];
@@ -120,7 +123,7 @@ public sealed partial class SongEditorViewModel : ViewModelBase
 
     [ObservableProperty] public partial bool AutoTranslateFailed { get; private set; }
 
-    private bool CanRunAutoTranslate() => _translation is not null && !string.IsNullOrWhiteSpace(AutoTranslateLanguage);
+    private bool CanRunAutoTranslate() => _ai is not null && !string.IsNullOrWhiteSpace(AutoTranslateLanguage);
 
     /// <summary>
     /// Translates the lyrics into <see cref="AutoTranslateLanguage"/>. The result replaces the lyrics of a
@@ -129,7 +132,7 @@ public sealed partial class SongEditorViewModel : ViewModelBase
     [RelayCommand(CanExecute = nameof(CanRunAutoTranslate), IncludeCancelCommand = true)]
     private async Task AutoTranslateAsync(CancellationToken cancellationToken)
     {
-        if (_translation is null)
+        if (_ai is null)
         {
             return;
         }
@@ -139,7 +142,7 @@ public sealed partial class SongEditorViewModel : ViewModelBase
         AutoTranslateStatus = Loc.F("Translating into {0}...", language);
         try
         {
-            var lyrics = await LyricsTranslator.TranslateAsync(_translation, Lyrics, language, Title, Author, cancellationToken);
+            var lyrics = await LyricsTranslator.TranslateAsync(_ai, _translationPrompt, Lyrics, language, Title, Author, cancellationToken);
             var entry = Translations.FirstOrDefault(t => string.Equals(t.Language.Trim(), language, StringComparison.OrdinalIgnoreCase));
             if (entry is null)
             {
@@ -156,11 +159,75 @@ public sealed partial class SongEditorViewModel : ViewModelBase
         {
             AutoTranslateStatus = Loc.T("Translation stopped.");
         }
-        catch (LyricsTranslationException ex)
+        catch (AiException ex)
         {
             AutoTranslateFailed = true;
             AutoTranslateStatus = ex.Message;
         }
+    }
+
+    // ---- Detect sections ----
+
+    private (string Lyrics, string Sequence)? _beforeDetect;
+
+    [ObservableProperty] public partial string DetectSectionsStatus { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(UndoDetectSectionsCommand))]
+    public partial bool CanUndoDetectSections { get; private set; }
+
+    private bool CanRunDetectSections() => _ai is not null;
+
+    /// <summary>
+    /// Asks the AI where the sections (verses, chorus, ...) start and what they are called, and suggests a
+    /// sequence. The words stay exactly as they are: only title lines and blank lines change.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanRunDetectSections), IncludeCancelCommand = true)]
+    private async Task DetectSectionsAsync(CancellationToken cancellationToken)
+    {
+        if (_ai is null)
+        {
+            return;
+        }
+
+        DetectSectionsStatus = Loc.T("Detecting sections...");
+        try
+        {
+            var result = await SectionDetector.DetectAsync(_ai, Lyrics, cancellationToken);
+            _beforeDetect = (Lyrics, Sequence);
+            Lyrics = result.Lyrics;
+            if (result.Sequence.Length > 0)
+            {
+                Sequence = result.Sequence;
+            }
+
+            CanUndoDetectSections = true;
+            DetectSectionsStatus = result.Sequence.Length > 0
+                ? Loc.F("Found {0} sections; the sequence is now {1}. Check them before you save.", result.SectionCount, result.Sequence)
+                : Loc.F("Found {0} sections. Check them before you save.", result.SectionCount);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            DetectSectionsStatus = Loc.T("Stopped.");
+        }
+        catch (AiException ex)
+        {
+            DetectSectionsStatus = ex.Message;
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanUndoDetectSections))]
+    private void UndoDetectSections()
+    {
+        if (_beforeDetect is { } before)
+        {
+            Lyrics = before.Lyrics;
+            Sequence = before.Sequence;
+        }
+
+        _beforeDetect = null;
+        CanUndoDetectSections = false;
+        DetectSectionsStatus = Loc.T("The lyrics are back as they were.");
     }
 
     partial void OnLyricsChanged(string value) => UpdatePreview();

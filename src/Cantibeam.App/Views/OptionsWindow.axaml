@@ -101,36 +101,36 @@
           </StackPanel>
         </ScrollViewer>
       </TabItem>
-      <TabItem Header="Translation">
+      <TabItem Header="AI">
         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
           <StackPanel Margin="4,12,12,12" Spacing="14">
-          <TextBlock Classes="h2" Text="TRANSLATE LYRICS WITH AI" />
+          <TextBlock Classes="h2" Text="AI SERVICE" />
           <TextBlock Classes="subtle" TextWrapping="Wrap"
-                     Text="With a service chosen, the song editor's Translations tab gets an Auto translate button. The lyrics, title and author are sent to that service, and it may charge your account for each translation. Always check a translation before projecting it." />
+                     Text="With a service chosen, Cantibeam can translate lyrics, divide lyrics into sections, read a song from a photo or PDF, and make a schedule from an order of service. What you ask it to work on (lyrics, pictures, the order of service, and song titles from your library) is sent to that service, and it may charge your account for each request. Always check the result." />
           <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="188" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
             <TextBlock Text="Service" VerticalAlignment="Center" />
-            <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding TranslationProviderChoices}" SelectedItem="{Binding TranslationProviderChoice}" />
-            <TextBlock Grid.Row="1" Text="Server address" VerticalAlignment="Center" IsVisible="{Binding TranslationIsCustom}" />
-            <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding TranslationBaseUrl}" IsVisible="{Binding TranslationIsCustom}" PlaceholderText="{Binding CustomServerExample}" />
-            <TextBlock Grid.Row="2" Text="API key" VerticalAlignment="Center" IsVisible="{Binding TranslationEnabled}" />
-            <DockPanel Grid.Row="2" Grid.Column="1" IsVisible="{Binding TranslationEnabled}">
-              <Button DockPanel.Dock="Right" Margin="6,0,0,0" Classes="square" AutomationProperties.Name="Remove the API key" ToolTip.Tip="Remove the API key" Command="{Binding RemoveTranslationKeyCommand}" IsEnabled="{Binding HasTranslationKey}"><PathIcon Data="{StaticResource Icon.Close}" /></Button>
-              <TextBox PasswordChar="•" Text="{Binding NewTranslationApiKey}" PlaceholderText="{Binding TranslationKeyHint}" />
+            <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding AiProviderChoices}" SelectedItem="{Binding AiProviderChoice}" />
+            <TextBlock Grid.Row="1" Text="Server address" VerticalAlignment="Center" IsVisible="{Binding AiIsCustom}" />
+            <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding AiBaseUrl}" IsVisible="{Binding AiIsCustom}" PlaceholderText="{Binding CustomServerExample}" />
+            <TextBlock Grid.Row="2" Text="API key" VerticalAlignment="Center" IsVisible="{Binding AiEnabled}" />
+            <DockPanel Grid.Row="2" Grid.Column="1" IsVisible="{Binding AiEnabled}">
+              <Button DockPanel.Dock="Right" Margin="6,0,0,0" Classes="square" AutomationProperties.Name="Remove the API key" ToolTip.Tip="Remove the API key" Command="{Binding RemoveAiKeyCommand}" IsEnabled="{Binding HasAiKey}"><PathIcon Data="{StaticResource Icon.Close}" /></Button>
+              <TextBox PasswordChar="•" Text="{Binding NewAiApiKey}" PlaceholderText="{Binding AiKeyHint}" />
             </DockPanel>
-            <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal" Spacing="4" IsVisible="{Binding HasTranslationKeyPage}">
+            <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal" Spacing="4" IsVisible="{Binding HasAiKeyPage}">
               <TextBlock Classes="subtle" Text="Get a key at" VerticalAlignment="Center" />
-              <HyperlinkButton Padding="0" NavigateUri="{Binding TranslationKeyPageUri}" Content="{Binding TranslationKeyPage}" />
+              <HyperlinkButton Padding="0" NavigateUri="{Binding AiKeyPageUri}" Content="{Binding AiKeyPage}" />
             </StackPanel>
-            <TextBlock Grid.Row="4" Text="Model" VerticalAlignment="Center" IsVisible="{Binding TranslationEnabled}" />
-            <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding TranslationModel}" PlaceholderText="{Binding TranslationModelHint}" IsVisible="{Binding TranslationEnabled}" />
-            <TextBlock Grid.Row="5" Grid.Column="1" Classes="subtle" TextWrapping="Wrap" IsVisible="{Binding TranslationEnabled}"
+            <TextBlock Grid.Row="4" Text="Model" VerticalAlignment="Center" IsVisible="{Binding AiEnabled}" />
+            <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding AiModel}" PlaceholderText="{Binding AiModelHint}" IsVisible="{Binding AiEnabled}" />
+            <TextBlock Grid.Row="5" Grid.Column="1" Classes="subtle" TextWrapping="Wrap" IsVisible="{Binding AiEnabled}"
                        Text="On Windows the key is stored encrypted for your Windows account." />
           </Grid>
-          <StackPanel Spacing="6" IsVisible="{Binding TranslationEnabled}">
+          <StackPanel Spacing="6" IsVisible="{Binding AiEnabled}">
             <DockPanel>
               <Button DockPanel.Dock="Right" Content="Reset to default" Command="{Binding ResetTranslationPromptCommand}" />
-              <TextBlock Classes="h2" Text="INSTRUCTIONS FOR THE AI" VerticalAlignment="Center" />
+              <TextBlock Classes="h2" Text="INSTRUCTIONS FOR TRANSLATING" VerticalAlignment="Center" />
             </DockPanel>
             <TextBox Text="{Binding TranslationPrompt}" AcceptsReturn="True" TextWrapping="Wrap" Height="200" />
             <TextBlock Classes="subtle" TextWrapping="Wrap"

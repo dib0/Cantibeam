@@ -1,6 +1,6 @@
 using Cantibeam.App.Services;
 using Cantibeam.Core.Settings;
-using Cantibeam.Core.Translation;
+using Cantibeam.Core.Ai;
 using Cantibeam.Mcp;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -12,7 +12,7 @@ public sealed record UiThemeOption(UiTheme Value, string Label)
     public override string ToString() => Label;
 }
 
-public sealed record ProviderChoice(TranslationProvider Value, string Label)
+public sealed record ProviderChoice(AiProvider Value, string Label)
 {
     public override string ToString() => Label;
 }
@@ -68,10 +68,10 @@ public sealed partial class OptionsViewModel : ViewModelBase
         McpPort = settings.McpPort;
         McpToken = settings.McpToken ?? string.Empty;
         McpEnabled = settings.McpEnabled;
-        _translationKeys = new Dictionary<string, string>(settings.TranslationApiKeys, StringComparer.Ordinal);
-        TranslationProviderChoice = TranslationProviderChoices.FirstOrDefault(p => p.Value == settings.TranslationProvider) ?? TranslationProviderChoices[0];
-        TranslationModel = settings.TranslationModel ?? string.Empty;
-        TranslationBaseUrl = settings.TranslationBaseUrl ?? string.Empty;
+        _aiKeys = new Dictionary<string, string>(settings.AiApiKeys, StringComparer.Ordinal);
+        AiProviderChoice = AiProviderChoices.FirstOrDefault(p => p.Value == settings.AiProvider) ?? AiProviderChoices[0];
+        AiModel = settings.AiModel ?? string.Empty;
+        AiBaseUrl = settings.AiBaseUrl ?? string.Empty;
         TranslationPrompt = settings.TranslationPrompt ?? LyricsTranslator.DefaultPrompt;
         _loaded = true;
     }
@@ -196,37 +196,37 @@ public sealed partial class OptionsViewModel : ViewModelBase
         McpCopyStatus = Loc.T("Copied.");
     }
 
-    // ---- Translating lyrics with an AI service ----
+    // ---- AI service (translating, sections, reading songs, schedules) ----
 
-    private readonly Dictionary<string, string> _translationKeys;
+    private readonly Dictionary<string, string> _aiKeys;
     private readonly bool _loaded;
 
-    public IReadOnlyList<ProviderChoice> TranslationProviderChoices { get; } =
+    public IReadOnlyList<ProviderChoice> AiProviderChoices { get; } =
     [
-        new(TranslationProvider.None, Loc.T("Off")),
-        new(TranslationProvider.Claude, "Claude (Anthropic)"),
-        new(TranslationProvider.OpenAI, "ChatGPT (OpenAI)"),
-        new(TranslationProvider.Gemini, "Gemini (Google)"),
-        new(TranslationProvider.DeepSeek, "DeepSeek"),
-        new(TranslationProvider.Mistral, "Mistral"),
-        new(TranslationProvider.OpenRouter, "OpenRouter"),
-        new(TranslationProvider.Custom, Loc.T("Other server (OpenAI-compatible, such as Ollama or LM Studio)")),
+        new(AiProvider.None, Loc.T("Off")),
+        new(AiProvider.Claude, "Claude (Anthropic)"),
+        new(AiProvider.OpenAI, "ChatGPT (OpenAI)"),
+        new(AiProvider.Gemini, "Gemini (Google)"),
+        new(AiProvider.DeepSeek, "DeepSeek"),
+        new(AiProvider.Mistral, "Mistral"),
+        new(AiProvider.OpenRouter, "OpenRouter"),
+        new(AiProvider.Custom, Loc.T("Other server (OpenAI-compatible, such as Ollama or LM Studio)")),
     ];
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(TranslationEnabled), nameof(TranslationIsCustom), nameof(TranslationModelHint), nameof(TranslationKeyHint), nameof(TranslationKeyPage), nameof(TranslationKeyPageUri), nameof(HasTranslationKeyPage), nameof(HasTranslationKey))]
-    public partial ProviderChoice TranslationProviderChoice { get; set; }
+    [NotifyPropertyChangedFor(nameof(AiEnabled), nameof(AiIsCustom), nameof(AiModelHint), nameof(AiKeyHint), nameof(AiKeyPage), nameof(AiKeyPageUri), nameof(HasAiKeyPage), nameof(HasAiKey))]
+    public partial ProviderChoice AiProviderChoice { get; set; }
 
-    public bool TranslationEnabled => TranslationProviderChoice.Value != TranslationProvider.None;
+    public bool AiEnabled => AiProviderChoice.Value != AiProvider.None;
 
-    public bool TranslationIsCustom => TranslationProviderChoice.Value == TranslationProvider.Custom;
+    public bool AiIsCustom => AiProviderChoice.Value == AiProvider.Custom;
 
-    [ObservableProperty] public partial string TranslationModel { get; set; } = string.Empty;
+    [ObservableProperty] public partial string AiModel { get; set; } = string.Empty;
 
-    [ObservableProperty] public partial string TranslationBaseUrl { get; set; } = string.Empty;
+    [ObservableProperty] public partial string AiBaseUrl { get; set; } = string.Empty;
 
     /// <summary>A new key for the chosen provider; empty keeps the stored one.</summary>
-    [ObservableProperty] public partial string NewTranslationApiKey { get; set; } = string.Empty;
+    [ObservableProperty] public partial string NewAiApiKey { get; set; } = string.Empty;
 
     [ObservableProperty] public partial string TranslationPrompt { get; set; } = string.Empty;
 
@@ -235,39 +235,39 @@ public sealed partial class OptionsViewModel : ViewModelBase
     // In code rather than the view: the placeholders' braces would be read as a binding there.
     public string TranslationPromptHelp => Loc.T("{language}, {title} and {author} are replaced by the language asked for and the song's title and author. The lyrics follow these instructions, without chord lines. Section titles such as Verse 1 must stay unchanged, or the translation will not follow the song's sequence.");
 
-    public string TranslationModelHint => TranslationIsCustom
+    public string AiModelHint => AiIsCustom
         ? Loc.T("Needed, for example llama3.1")
-        : Loc.F("Empty uses {0}", TranslationProviders.DefaultModel(TranslationProviderChoice.Value));
+        : Loc.F("Empty uses {0}", AiProviders.DefaultModel(AiProviderChoice.Value));
 
-    public bool HasTranslationKey => _translationKeys.ContainsKey(TranslationProviderChoice.Value.ToString());
+    public bool HasAiKey => _aiKeys.ContainsKey(AiProviderChoice.Value.ToString());
 
-    public string TranslationKeyHint => HasTranslationKey
+    public string AiKeyHint => HasAiKey
         ? Loc.T("Leave empty to keep the current key")
-        : TranslationIsCustom ? Loc.T("Only if the server asks for one") : Loc.T("Needed for this service");
+        : AiIsCustom ? Loc.T("Only if the server asks for one") : Loc.T("Needed for this service");
 
-    public string? TranslationKeyPage => TranslationProviders.KeyPage(TranslationProviderChoice.Value);
+    public string? AiKeyPage => AiProviders.KeyPage(AiProviderChoice.Value);
 
-    public bool HasTranslationKeyPage => TranslationKeyPage is not null;
+    public bool HasAiKeyPage => AiKeyPage is not null;
 
-    public Uri? TranslationKeyPageUri => TranslationKeyPage is null ? null : new Uri(TranslationKeyPage);
+    public Uri? AiKeyPageUri => AiKeyPage is null ? null : new Uri(AiKeyPage);
 
     // Each provider has its own model names: a model typed for one would fail on another.
-    partial void OnTranslationProviderChoiceChanged(ProviderChoice value)
+    partial void OnAiProviderChoiceChanged(ProviderChoice value)
     {
         if (_loaded)
         {
-            TranslationModel = string.Empty;
-            NewTranslationApiKey = string.Empty;
+            AiModel = string.Empty;
+            NewAiApiKey = string.Empty;
         }
     }
 
     [RelayCommand]
-    private void RemoveTranslationKey()
+    private void RemoveAiKey()
     {
-        _translationKeys.Remove(TranslationProviderChoice.Value.ToString());
-        NewTranslationApiKey = string.Empty;
-        OnPropertyChanged(nameof(HasTranslationKey));
-        OnPropertyChanged(nameof(TranslationKeyHint));
+        _aiKeys.Remove(AiProviderChoice.Value.ToString());
+        NewAiApiKey = string.Empty;
+        OnPropertyChanged(nameof(HasAiKey));
+        OnPropertyChanged(nameof(AiKeyHint));
     }
 
     [RelayCommand]
@@ -326,15 +326,15 @@ public sealed partial class OptionsViewModel : ViewModelBase
         _settings.McpEnabled = McpEnabled;
         _settings.McpPort = McpPortValue;
         _settings.McpToken = string.IsNullOrEmpty(McpToken) ? null : McpToken;
-        if (!string.IsNullOrWhiteSpace(NewTranslationApiKey))
+        if (!string.IsNullOrWhiteSpace(NewAiApiKey))
         {
-            _translationKeys[TranslationProviderChoice.Value.ToString()] = ApiKeyProtector.Protect(NewTranslationApiKey.Trim());
+            _aiKeys[AiProviderChoice.Value.ToString()] = ApiKeyProtector.Protect(NewAiApiKey.Trim());
         }
 
-        _settings.TranslationProvider = TranslationProviderChoice.Value;
-        _settings.TranslationApiKeys = _translationKeys;
-        _settings.TranslationModel = string.IsNullOrWhiteSpace(TranslationModel) ? null : TranslationModel.Trim();
-        _settings.TranslationBaseUrl = string.IsNullOrWhiteSpace(TranslationBaseUrl) ? null : TranslationBaseUrl.Trim();
+        _settings.AiProvider = AiProviderChoice.Value;
+        _settings.AiApiKeys = _aiKeys;
+        _settings.AiModel = string.IsNullOrWhiteSpace(AiModel) ? null : AiModel.Trim();
+        _settings.AiBaseUrl = string.IsNullOrWhiteSpace(AiBaseUrl) ? null : AiBaseUrl.Trim();
         // Stored only when changed, so an improved default prompt in a later version reaches everyone else.
         var prompt = NormaliseNewlines(TranslationPrompt);
         _settings.TranslationPrompt = prompt.Length == 0 || prompt == NormaliseNewlines(LyricsTranslator.DefaultPrompt) ? null : prompt;

@@ -111,11 +111,14 @@ To connect an assistant, press **Copy for Claude Code** and paste the command in
 
 The assistant can read Word documents, search the song library and Bibles, add songs that are missing, list themes and save schedules (songs, Bible passages, text slides, countdowns, pictures, videos, audio and presentations). It cannot change what is on the live screen. The server only accepts connections from this computer, and only with the token; **New token** replaces it, after which assistants need the new setup.
 
-### Translating lyrics with AI
+### AI features
 
-Cantibeam can ask an AI service to translate a song's lyrics. Choose a service under **Options > Translation**: Claude (Anthropic), ChatGPT (OpenAI), Gemini (Google), DeepSeek, Mistral, OpenRouter, or another server with an OpenAI-compatible API, such as Ollama or LM Studio on your own computer. Enter the service's API key (a local server usually needs none) and, if you want, a model other than the default. On Windows the key is stored encrypted for your Windows account.
+Cantibeam can use an AI service for four jobs. Choose a service under **Options > AI**: Claude (Anthropic), ChatGPT (OpenAI), Gemini (Google), DeepSeek, Mistral, OpenRouter, or another server with an OpenAI-compatible API, such as Ollama or LM Studio on your own computer. Enter the service's API key (a local server usually needs none) and, if you want, a model other than the default. On Windows the key is stored encrypted for your Windows account. The service may charge for each request; check every result before projecting it.
 
-The song editor's **Translations** tab then shows **Auto translate**: pick one of the interface languages or type any other, and the translation is added as a new translation, or replaces the lyrics of one with the same name. The lyrics are sent without chord lines, with the song's title and author. Section titles such as *Verse 1* stay as they are, so the translation follows the song's sequence. The instructions sent to the AI can be changed under **Instructions for the AI**; `{language}`, `{title}` and `{author}` are filled in. Check every translation before projecting it, and keep in mind that the service may charge for each one.
+- **Auto translate** (song editor, Translations tab): pick one of the interface languages or type any other. The lyrics are sent without chord lines, with the title and author; section titles such as *Verse 1* stay as they are, so the translation follows the song's sequence. The instructions for translating can be changed under **Options > AI**; `{language}`, `{title}` and `{author}` are filled in.
+- **Detect sections** (song editor, Lyrics tab): the AI says where the verses, chorus and bridge start and suggests a sequence. Cantibeam rebuilds the lyrics from your own lines, so no word changes; **Undo** puts the lyrics back.
+- **New song from picture or PDF** (Library menu): choose photos or scans of a songbook page, or a PDF (up to six pages). The song opens in the song editor to check before it is saved. Author, copyright and CCLI number are filled in only when they are printed.
+- **New schedule from order of service** (File menu): choose a Word document or a text file. The AI looks up the songs in your library and the Bible readings, and the schedule opens unsaved, with a report of what was added and what was left out. It cannot add songs to the library or change files.
 
 ### Languages
 

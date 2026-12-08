@@ -112,6 +112,37 @@ public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
 
     private static List<string> RenderPdf(string pdfPath, string folder, CancellationToken cancellationToken)
     {
+        var pages = new List<string>();
+        RenderPdfPages(pdfPath, int.MaxValue, MaxWidth, MaxHeight, (index, render) =>
+        {
+            var target = Path.Combine(folder, $"{index + 1:D3}.png");
+            using (var stream = File.Create(target))
+            {
+                render(stream);
+            }
+
+            pages.Add(target);
+        }, cancellationToken);
+        return pages;
+    }
+
+    /// <summary>The first pages of a PDF as PNG pictures, at most <paramref name="maxSize"/> pixels wide or high.</summary>
+    /// <exception cref="PresentationException">With a message for the user when the PDF cannot be read.</exception>
+    public static List<byte[]> RenderPdfToPng(string pdfPath, int maxPages, int maxSize, CancellationToken cancellationToken)
+    {
+        var pages = new List<byte[]>();
+        RenderPdfPages(pdfPath, maxPages, maxSize, maxSize, (_, render) =>
+        {
+            using var stream = new MemoryStream();
+            render(stream);
+            pages.Add(stream.ToArray());
+        }, cancellationToken);
+        return pages;
+    }
+
+    // Calls page(index, render) for each page; render(stream) writes that page as PNG.
+    private static void RenderPdfPages(string pdfPath, int maxPages, int maxWidth, int maxHeight, Action<int, Action<Stream>> page, CancellationToken cancellationToken)
+    {
         var bytes = new FileInfo(pdfPath).Length;
         if (bytes > MaxPdfBytes)
         {
@@ -119,7 +150,7 @@ public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
         }
 
         var data = File.ReadAllBytes(pdfPath);
-        var pages = new List<string>();
+        var rendered = 0;
         var handle = GCHandle.Alloc(data, GCHandleType.Pinned);
         try
         {
@@ -144,13 +175,13 @@ public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
 
                 try
                 {
-                    var count = Pdfium.FPDF_GetPageCount(document);
+                    var count = Math.Min(Pdfium.FPDF_GetPageCount(document), maxPages);
                     for (var i = 0; i < count; i++)
                     {
                         cancellationToken.ThrowIfCancellationRequested();
-                        var target = Path.Combine(folder, $"{i + 1:D3}.png");
-                        RenderPage(document, i, target);
-                        pages.Add(target);
+                        var index = i;
+                        page(index, stream => RenderPage(document, index, maxWidth, maxHeight, stream));
+                        rendered++;
                     }
                 }
                 finally
@@ -164,15 +195,13 @@ public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
             handle.Free();
         }
 
-        if (pages.Count == 0)
+        if (rendered == 0)
         {
             throw new PresentationException(Loc.T("The presentation has no pages."));
         }
-
-        return pages;
     }
 
-    private static void RenderPage(IntPtr document, int index, string target)
+    private static void RenderPage(IntPtr document, int index, int maxWidth, int maxHeight, Stream target)
     {
         var page = Pdfium.FPDF_LoadPage(document, index);
         if (page == IntPtr.Zero)
@@ -184,7 +213,7 @@ public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
         {
             var width = Math.Max(1, Pdfium.FPDF_GetPageWidthF(page));
             var height = Math.Max(1, Pdfium.FPDF_GetPageHeightF(page));
-            var scale = Math.Min(MaxWidth / width, MaxHeight / height);
+            var scale = Math.Min(maxWidth / width, maxHeight / height);
             var w = Math.Max(1, (int)Math.Round(width * scale));
             var h = Math.Max(1, (int)Math.Round(height * scale));
 

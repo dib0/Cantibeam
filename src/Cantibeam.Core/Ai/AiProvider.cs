@@ -1,0 +1,58 @@
+namespace Cantibeam.Core.Ai;
+
+/// <summary>The AI services Cantibeam can use (translating, detecting sections, reading songs, building schedules). Stored by name in settings.json.</summary>
+public enum AiProvider
+{
+    None,
+    Claude,
+    OpenAI,
+    Gemini,
+    DeepSeek,
+    Mistral,
+    OpenRouter,
+
+    /// <summary>Any server with an OpenAI-compatible chat completions endpoint, such as Ollama or LM Studio.</summary>
+    Custom,
+}
+
+/// <summary>Fixed facts about each <see cref="AiProvider"/>.</summary>
+public static class AiProviders
+{
+    /// <summary>The model used when none is set. The user can name any other model the service offers.</summary>
+    public static string DefaultModel(AiProvider provider) => provider switch
+    {
+        AiProvider.Claude => "claude-opus-5-5",
+        AiProvider.OpenAI => "gpt-5",
+        AiProvider.Gemini => "gemini-2.5-flash",
+        AiProvider.DeepSeek => "deepseek-chat",
+        AiProvider.Mistral => "mistral-large-latest",
+        AiProvider.OpenRouter => "openrouter/auto",
+        _ => string.Empty,
+    };
+
+    /// <summary>Base address of the OpenAI-compatible endpoint; null for Claude (own SDK) and Custom (set by the user).</summary>
+    public static Uri? OpenAiCompatibleBase(AiProvider provider) => provider switch
+    {
+        AiProvider.OpenAI => new Uri("https://api.openai.com/v1/"),
+        AiProvider.Gemini => new Uri("https://generativelanguage.googleapis.com/v1beta/openai/"),
+        AiProvider.DeepSeek => new Uri("https://api.deepseek.com/"),
+        AiProvider.Mistral => new Uri("https://api.mistral.ai/v1/"),
+        AiProvider.OpenRouter => new Uri("https://openrouter.ai/api/v1/"),
+        _ => null,
+    };
+
+    /// <summary>Where to get an API key; null when the service has no single place for it.</summary>
+    public static string? KeyPage(AiProvider provider) => provider switch
+    {
+        AiProvider.Claude => "https://console.anthropic.com/settings/keys",
+        AiProvider.OpenAI => "https://platform.openai.com/api-keys",
+        AiProvider.Gemini => "https://aistudio.google.com/apikey",
+        AiProvider.DeepSeek => "https://platform.deepseek.com/api_keys",
+        AiProvider.Mistral => "https://console.mistral.ai/api-keys",
+        AiProvider.OpenRouter => "https://openrouter.ai/keys",
+        _ => null,
+    };
+
+    /// <summary>A local server (Custom) often needs no key; every hosted service does.</summary>
+    public static bool NeedsKey(AiProvider provider) => provider is not (AiProvider.None or AiProvider.Custom);
+}

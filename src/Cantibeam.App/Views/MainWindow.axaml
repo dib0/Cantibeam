@@ -43,6 +43,7 @@
           <MenuItem Header="_New schedule" Command="{Binding NewScheduleCommand}" >
             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.NewSchedule}" /></MenuItem.Icon>
           </MenuItem>
+          <MenuItem Header="Ne_w schedule from order of service (AI)..." Command="{Binding NewScheduleFromOrderOfServiceCommand}" />
           <MenuItem Header="_Open schedule..." Command="{Binding OpenScheduleCommand}" InputGesture="Ctrl+O" >
             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Open}" /></MenuItem.Icon>
           </MenuItem>
@@ -66,6 +67,7 @@
           <MenuItem Header="_New song..." Command="{Binding NewSongCommand}" InputGesture="Ctrl+N" >
             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.NewSong}" /></MenuItem.Icon>
           </MenuItem>
+          <MenuItem Header="New song from p_icture or PDF (AI)..." Command="{Binding NewSongFromPicturesCommand}" />
           <MenuItem Header="_Edit song..." Command="{Binding EditSelectedSongCommand}" >
             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Edit}" /></MenuItem.Icon>
           </MenuItem>

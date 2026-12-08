@@ -37,10 +37,13 @@ public sealed class DialogService(Window owner, AppServices services) : IDialogS
 
     public async Task<Song?> EditSongAsync(Song song)
     {
-        var vm = new SongEditorViewModel(song, services.Themes, services.Settings.ToTranslationConfig());
+        var vm = new SongEditorViewModel(song, services.Themes, services.Settings.ToAiConfig(), services.Settings.TranslationPrompt);
         var ok = await new SongEditorWindow { DataContext = vm }.ShowDialog<bool>(owner);
         return ok ? vm.ToSong() : null;
     }
+
+    public Task<T?> RunWithProgressAsync<T>(string title, string firstStep, Func<Action<string>, CancellationToken, Task<T>> work)
+        where T : class => ProgressWindow.RunAsync(owner, title, firstStep, work);
 
     public async Task<bool> ShowOptionsAsync()
     {

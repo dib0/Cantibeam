@@ -23,6 +23,13 @@
             </Grid>
             <TextBlock DockPanel.Dock="Top" Margin="0,10,0,4" TextWrapping="Wrap" Opacity="0.65" FontSize="12"
                        Text="Separate sections with a blank line. Start a section with a title such as 'Verse 1' or 'Chorus'. Chord lines are kept but not projected." />
+            <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6" IsVisible="{Binding CanUseAi}">
+              <Button Margin="0,0,6,0" Command="{Binding DetectSectionsCommand}" IsVisible="{Binding !DetectSectionsCommand.IsRunning}"
+                      ToolTip.Tip="Let the AI service divide the lyrics into verses, chorus and bridge, and suggest a sequence. The words stay as they are."><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Edit}" /><TextBlock Text="Detect sections" /></StackPanel></Button>
+              <Button Margin="0,0,6,0" Command="{Binding DetectSectionsCancelCommand}" IsVisible="{Binding DetectSectionsCommand.IsRunning}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Close}" /><TextBlock Text="Stop" /></StackPanel></Button>
+              <Button Margin="0,0,10,0" Content="Undo" Command="{Binding UndoDetectSectionsCommand}" IsVisible="{Binding CanUndoDetectSections}" />
+              <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Classes="subtle" Text="{Binding DetectSectionsStatus}" />
+            </WrapPanel>
             <TextBox Text="{Binding Lyrics}" AcceptsReturn="True" AcceptsTab="False" TextWrapping="NoWrap"
                      FontFamily="Cascadia Mono, Consolas, DejaVu Sans Mono, monospace"
                      ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollBarVisibility="Auto" />
@@ -57,14 +64,14 @@
           <DockPanel Margin="0,8,0,0">
             <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
               <Button Click="OnAddTranslation" Margin="0,0,16,0"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Translate}" /><TextBlock Text="Add translation" /></StackPanel></Button>
-              <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding CanAutoTranslate}">
+              <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding CanUseAi}">
                 <AutoCompleteBox Width="180" ItemsSource="{Binding AutoTranslateLanguages}" Text="{Binding AutoTranslateLanguage}"
                                  FilterMode="StartsWith" MinimumPrefixLength="0" Watermark="{Binding AutoTranslateLanguageHint}" IsEnabled="{Binding !AutoTranslateCommand.IsRunning}" />
                 <Button Command="{Binding AutoTranslateCommand}" IsVisible="{Binding !AutoTranslateCommand.IsRunning}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Translate}" /><TextBlock Text="Auto translate" /></StackPanel></Button>
                 <Button Command="{Binding AutoTranslateCancelCommand}" IsVisible="{Binding AutoTranslateCommand.IsRunning}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Close}" /><TextBlock Text="Stop" /></StackPanel></Button>
               </StackPanel>
             </WrapPanel>
-            <TextBlock DockPanel.Dock="Top" Margin="0,0,0,8" TextWrapping="Wrap" Text="{Binding AutoTranslateStatus}" IsVisible="{Binding CanAutoTranslate}"
+            <TextBlock DockPanel.Dock="Top" Margin="0,0,0,8" TextWrapping="Wrap" Text="{Binding AutoTranslateStatus}" IsVisible="{Binding CanUseAi}"
                        Classes.subtle="{Binding !AutoTranslateFailed}" />
             <ScrollViewer>
               <ItemsControl ItemsSource="{Binding Translations}">
