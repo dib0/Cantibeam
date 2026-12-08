@@ -42,11 +42,11 @@
         <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="8">
           <TextBlock Text="Text colour" FontSize="12" />
           <TextBlock Grid.Column="1" Text="Translation colour" FontSize="12" />
-          <ColorPicker Grid.Row="1" HorizontalAlignment="Stretch" Color="{Binding FontColor}" />
-          <ColorPicker Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" Color="{Binding TranslateColor}" />
+          <ColorPicker Grid.Row="1" HorizontalAlignment="Stretch" Color="{Binding FontColor}" AutomationProperties.Name="Text colour" />
+          <ColorPicker Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" Color="{Binding TranslateColor}" AutomationProperties.Name="Translation colour" />
         </Grid>
         <TextBlock Text="Shadow colour" FontSize="12" />
-        <ColorPicker HorizontalAlignment="Left" Color="{Binding ShadowColor}" />
+        <ColorPicker HorizontalAlignment="Left" Color="{Binding ShadowColor}" AutomationProperties.Name="Shadow colour" />
         <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="8">
           <TextBlock Text="Position" FontSize="12" />
           <TextBlock Grid.Column="1" Text="Alignment" FontSize="12" />
@@ -57,7 +57,7 @@
         <NumericUpDown HorizontalAlignment="Left" Width="160" Minimum="0" Maximum="30" Increment="1" FormatString="0" Value="{Binding MarginPercent}" />
         <TextBlock Classes="h2" Text="BACKGROUND" Margin="0,6,0,0" />
         <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding BackgroundKinds}" SelectedItem="{Binding BackgroundKind}" ItemTemplate="{StaticResource EnumText}" />
-        <ColorPicker HorizontalAlignment="Left" Color="{Binding BackgroundColor}" />
+        <ColorPicker HorizontalAlignment="Left" Color="{Binding BackgroundColor}" AutomationProperties.Name="Background colour" />
         <DockPanel>
           <Button DockPanel.Dock="Right" Margin="8,0,0,0" Command="{Binding ChooseImageCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Image}" /><TextBlock Text="Image..." /></StackPanel></Button>
           <Button DockPanel.Dock="Right" Margin="8,0,0,0" Command="{Binding ChooseVideoCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Video}" /><TextBlock Text="Video..." /></StackPanel></Button>

@@ -29,7 +29,7 @@
           <TextBlock Classes="h2" Text="BEHAVIOUR" />
           <StackPanel Spacing="4">
             <CheckBox Content="Continue to the next schedule item after the last slide" IsChecked="{Binding AdvanceToNextItem}" />
-            <CheckBox Content="Clear the live screen when its item is removed from the schedule" IsChecked="{Binding ClearLiveOnRemove}" />
+            <CheckBox Content="Clear the live screen when its item is removed or another schedule is opened" IsChecked="{Binding ClearLiveOnRemove}" />
           </StackPanel>
           </StackPanel>
         </ScrollViewer>
@@ -125,7 +125,7 @@
             <TextBlock Grid.Row="4" Text="Model" VerticalAlignment="Center" IsVisible="{Binding AiEnabled}" />
             <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding AiModel}" PlaceholderText="{Binding AiModelHint}" IsVisible="{Binding AiEnabled}" />
             <TextBlock Grid.Row="5" Grid.Column="1" Classes="subtle" TextWrapping="Wrap" IsVisible="{Binding AiEnabled}"
-                       Text="On Windows the key is stored encrypted for your Windows account." />
+                       Text="{Binding AiKeyStorageNote}" />
           </Grid>
           <StackPanel Spacing="6" IsVisible="{Binding AiEnabled}">
             <DockPanel>

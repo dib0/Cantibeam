@@ -45,7 +45,8 @@ public sealed partial class OptionsViewModel : ViewModelBase
         DefaultThemeName = settings.DefaultThemeName;
         DefaultBibleThemeName = string.IsNullOrWhiteSpace(settings.DefaultBibleThemeName) ? SameAsSongs : settings.DefaultBibleThemeName;
         ItemThemesOverrideDefault = settings.ItemThemesOverrideDefault;
-        DefaultBible = settings.DefaultBible;
+        // With no choice saved, the Bible tab uses the first Bible: show that instead of an empty box.
+        DefaultBible = BibleNames.FirstOrDefault(n => string.Equals(n, settings.DefaultBible, StringComparison.OrdinalIgnoreCase)) ?? (BibleNames.Count > 0 ? BibleNames[0] : null);
         MaxLinesPerSlide = settings.MaxLinesPerSlide;
         MaxVersesPerSlide = settings.MaxVersesPerSlide;
         ShowSongFooter = settings.ShowSongFooter;
@@ -66,7 +67,7 @@ public sealed partial class OptionsViewModel : ViewModelBase
         HasRemotePassword = settings.RemotePasswordHash is not null;
         LyricsPageCustomHtml = settings.LyricsPageCustomHtml ?? string.Empty;
         McpPort = settings.McpPort;
-        McpToken = settings.McpToken ?? string.Empty;
+        McpToken = settings.McpTokenValue ?? string.Empty;
         McpEnabled = settings.McpEnabled;
         _aiKeys = new Dictionary<string, string>(settings.AiApiKeys, StringComparer.Ordinal);
         AiProviderChoice = AiProviderChoices.FirstOrDefault(p => p.Value == settings.AiProvider) ?? AiProviderChoices[0];
@@ -257,6 +258,11 @@ public sealed partial class OptionsViewModel : ViewModelBase
 
     public Uri? AiKeyPageUri => AiKeyPage is null ? null : new Uri(AiKeyPage);
 
+    // Only Windows has a built-in store to encrypt the key with; elsewhere the user must know it is not.
+    public string AiKeyStorageNote => OperatingSystem.IsWindows()
+        ? Loc.T("The key is stored encrypted for your Windows account.")
+        : Loc.T("On this system the key is not encrypted, only encoded in the settings file. Keep your user folder private.");
+
     // Each provider has its own model names: a model typed for one would fail on another.
     partial void OnAiProviderChoiceChanged(ProviderChoice value)
     {
@@ -333,7 +339,7 @@ public sealed partial class OptionsViewModel : ViewModelBase
         _settings.LyricsPageCustomHtml = string.IsNullOrWhiteSpace(LyricsPageCustomHtml) ? null : LyricsPageCustomHtml.Trim();
         _settings.McpEnabled = McpEnabled;
         _settings.McpPort = McpPortValue;
-        _settings.McpToken = string.IsNullOrEmpty(McpToken) ? null : McpToken;
+        _settings.McpTokenValue = McpToken;
         if (!string.IsNullOrWhiteSpace(NewAiApiKey))
         {
             _aiKeys[AiProviderChoice.Value.ToString()] = ApiKeyProtector.Protect(NewAiApiKey.Trim());

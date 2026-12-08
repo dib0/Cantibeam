@@ -117,7 +117,9 @@ public sealed partial class SongImportViewModel : ViewModelBase, IDisposable
                 Log = Loc.F("Saving songs: {0}/{1}", n, total);
             });
             Imported = await _services.Songs.ImportAsync(result.Songs.Select(s => (s.Song, format.Key, s.SourceId)), saved, _cts.Token);
-            lines.Insert(0, Loc.F("Imported {0} songs. Importing the same files again updates them instead of adding copies.", Imported));
+            lines.Insert(0, Imported == 1
+                ? Loc.T("Imported 1 song. Importing the same file again updates it instead of adding a copy.")
+                : Loc.F("Imported {0} songs. Importing the same files again updates them instead of adding copies.", Imported));
             Progress = 100;
         }
         catch (OperationCanceledException)

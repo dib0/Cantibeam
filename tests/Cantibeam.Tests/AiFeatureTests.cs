@@ -152,10 +152,15 @@ public sealed class AiFeatureTests : IDisposable
         var lines = SectionDetector.ContentLines(lyrics);
         Assert.Equal(["Verses of praise we bring to You", "Ending all our sorrow", "Tag along the narrow way", "We will sing forever", "Refrain words we sing"], lines);
 
-        // The AI starts its first section after a line the parser would take for a title: that line gets a title too.
         var result = SectionDetector.Apply(lines, Json("""{"sections":[{"title":"Chorus","start":5}]}"""));
-        Assert.Equal("Verse\nVerses of praise we bring to You\nEnding all our sorrow\nTag along the narrow way\nWe will sing forever\n\nChorus\nRefrain words we sing", result.Lyrics);
+        Assert.Equal("Verses of praise we bring to You\nEnding all our sorrow\nTag along the narrow way\nWe will sing forever\n\nChorus\nRefrain words we sing", result.Lyrics);
         Assert.Equal(lines.Count, Core.Lyrics.LyricsParser.Parse(result.Lyrics).Sum(s => s.Lines.Count));
+
+        // Untitled lines that open with a short line the parser takes for a title get a real title, or that line would vanish.
+        var tagged = SectionDetector.ContentLines("Tag along\nWe will sing\n\nRefrain words we sing");
+        var safe = SectionDetector.Apply(tagged, Json("""{"sections":[{"title":"Chorus","start":3}]}"""));
+        Assert.Equal("Verse\nTag along\nWe will sing\n\nChorus\nRefrain words we sing", safe.Lyrics);
+        Assert.Equal(tagged.Count, Core.Lyrics.LyricsParser.Parse(safe.Lyrics).Sum(s => s.Lines.Count));
     }
 
     [Theory]

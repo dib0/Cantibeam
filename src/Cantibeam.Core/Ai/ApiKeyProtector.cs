@@ -4,7 +4,7 @@ using System.Text;
 namespace Cantibeam.Core.Ai;
 
 /// <summary>
-/// Keeps API keys out of settings.json in plain text. On Windows they are encrypted with DPAPI for the
+/// Keeps API keys and the MCP token out of settings.json in plain text. On Windows they are encrypted with DPAPI for the
 /// current Windows user, so a copied settings file is useless elsewhere. Other systems have no such store
 /// built in; there the key is only encoded and relies on the settings folder being private to the user.
 /// </summary>

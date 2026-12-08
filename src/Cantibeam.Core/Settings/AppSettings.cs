@@ -101,10 +101,18 @@ public sealed class AppSettings
     public int McpPort { get; set; } = 1112;
 
     /// <summary>
-    /// The token assistants must send. Kept in plain text so it can be shown and copied again; it only
-    /// guards a server that listens on this computer.
+    /// The token assistants must send, as stored: protected by <see cref="Ai.ApiKeyProtector"/> (encrypted
+    /// with DPAPI on Windows). Use <see cref="McpTokenValue"/> to read or set the token itself.
     /// </summary>
     public string? McpToken { get; set; }
+
+    /// <summary>The token assistants must send, or null when there is none or it cannot be decrypted.</summary>
+    [JsonIgnore]
+    public string? McpTokenValue
+    {
+        get => Ai.ApiKeyProtector.Unprotect(McpToken);
+        set => McpToken = string.IsNullOrEmpty(value) ? null : Ai.ApiKeyProtector.Protect(value);
+    }
 
     /// <summary>The AI service for translating, detecting sections, reading songs and building schedules; None turns those off.</summary>
     public Ai.AiProvider AiProvider { get; set; }
@@ -150,7 +158,7 @@ public sealed class AppSettings
 
     public bool QueleaImportOffered { get; set; }
 
-    public const int CurrentVersion = 2;
+    public const int CurrentVersion = 3;
 
     /// <summary>Upgrades settings written by an older version. Returns true when anything changed.</summary>
     public bool Migrate()
@@ -164,6 +172,12 @@ public sealed class AppSettings
         if (SettingsVersion < 2 && UiTheme == UiTheme.System)
         {
             UiTheme = UiTheme.Light;
+        }
+
+        // Version 3: the MCP token is no longer kept in plain text.
+        if (SettingsVersion < 3 && !string.IsNullOrEmpty(McpToken) && Ai.ApiKeyProtector.Unprotect(McpToken) is null)
+        {
+            McpTokenValue = McpToken;
         }
 
         SettingsVersion = CurrentVersion;

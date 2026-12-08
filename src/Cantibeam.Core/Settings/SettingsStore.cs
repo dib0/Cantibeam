@@ -21,7 +21,13 @@ public sealed class SettingsStore(string path) : IDisposable
             await using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, useAsync: true);
             var settings = await JsonSerializer.DeserializeAsync(stream, SettingsJsonContext.Default.AppSettings, cancellationToken).ConfigureAwait(false)
                            ?? new AppSettings();
-            settings.Migrate();
+            if (settings.Migrate())
+            {
+                // Save at once, so an upgrade such as encrypting the MCP token does not wait for the next change.
+                await stream.DisposeAsync().ConfigureAwait(false);
+                await SaveAsync(settings, cancellationToken).ConfigureAwait(false);
+            }
+
             return settings;
         }
         catch (JsonException)

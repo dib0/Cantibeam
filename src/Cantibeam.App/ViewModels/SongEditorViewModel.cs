@@ -246,7 +246,7 @@ public sealed partial class SongEditorViewModel : ViewModelBase
 
         var sections = LyricsParser.Parse(Lyrics);
         var keys = sections.Select(s => LyricsParser.SequenceKey(s.Title)).Where(k => k.Length > 0).Distinct().ToArray();
-        SectionSummary = Loc.F("{0} sections, {1} slides", sections.Count, slides.Count) + (keys.Length > 0 ? Loc.F(". Sequence keys: {0}", string.Join(' ', keys)) : string.Empty);
+        SectionSummary = Loc.F("Sections: {0}, slides: {1}", sections.Count, slides.Count) + (keys.Length > 0 ? Loc.F(". Sequence keys: {0}", string.Join(' ', keys)) : string.Empty);
     }
 
     public Song ToSong()

@@ -184,7 +184,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     public async Task ApplyMcpSettingsAsync()
     {
         var settings = _services.Settings;
-        if (!settings.McpEnabled || string.IsNullOrWhiteSpace(settings.McpToken))
+        if (!settings.McpEnabled || string.IsNullOrWhiteSpace(settings.McpTokenValue))
         {
             if (_mcp is not null)
             {
@@ -198,7 +198,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         var library = new CantibeamLibrary(_services.Paths, _services.Songs, () => Task.FromResult(_services.Bibles), () => _services.Settings);
         try
         {
-            await _mcp.StartAsync(settings.McpPort, settings.McpToken, library);
+            await _mcp.StartAsync(settings.McpPort, settings.McpTokenValue, library);
         }
         catch (Exception ex) when (ex is IOException or ArgumentException)
         {
@@ -366,10 +366,10 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     {
         await Library.RefreshAsync();
         var count = await _services.Songs.CountAsync();
-        StatusText = Loc.F("{0} songs. Loading Bibles...", count);
+        StatusText = count == 1 ? Loc.T("1 song. Loading Bibles...") : Loc.F("{0} songs. Loading Bibles...", count);
         var errors = await _services.LoadBiblesAsync();
         Bible.SetBibles(_services.Bibles.Bibles, _services.Settings.DefaultBible);
-        StatusText = Loc.F("{0} songs, {1} Bibles", count, _services.Bibles.Bibles.Count) + (errors.Count > 0 ? " " + Loc.F("({0} Bible files could not be read)", errors.Count) : string.Empty);
+        StatusText = Loc.F("Songs: {0}, Bibles: {1}", count, _services.Bibles.Bibles.Count) + (errors.Count > 0 ? " " + Loc.F("(Bible files that could not be read: {0})", errors.Count) : string.Empty);
         await ApplyRemoteSettingsAsync();
         await ApplyMcpSettingsAsync();
 
@@ -843,7 +843,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             {
                 var (schedule, warnings) = await QueleaScheduleReader.ReadAsync(path, _services.Paths.MediaDirectory);
                 SetSchedule(schedule);
-                StatusText = Loc.F("Imported Quelea schedule with {0} items.", schedule.Items.Count) + (warnings.Count > 0 ? " " + Loc.F("{0} items skipped.", warnings.Count) : string.Empty);
+                StatusText = (schedule.Items.Count == 1 ? Loc.T("Imported a Quelea schedule with 1 item.") : Loc.F("Imported Quelea schedule with {0} items.", schedule.Items.Count))
+                    + (warnings.Count switch { 0 => string.Empty, 1 => " " + Loc.T("1 item skipped."), _ => " " + Loc.F("{0} items skipped.", warnings.Count) });
             }
             else
             {
@@ -853,7 +854,13 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
 
             _services.Settings.LastScheduleDirectory = Path.GetDirectoryName(path);
         }
-        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or System.Text.Json.JsonException or System.Xml.XmlException)
+        catch (Exception ex) when (ex is InvalidDataException or System.Text.Json.JsonException or System.Xml.XmlException)
+        {
+            // The parser's own words ("Central Directory corrupt") mean nothing to a user.
+            await _dialogs.ShowMessageAsync(Loc.T("Could not open schedule"),
+                Loc.F("{0} is not a Cantibeam or Quelea schedule, or it is damaged.", Path.GetFileName(path)));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             await _dialogs.ShowMessageAsync(Loc.T("Could not open schedule"), ex.Message);
         }
@@ -903,6 +910,14 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     private void SetSchedule(Schedule schedule)
     {
         _schedule = schedule;
+
+        // The live item went with the old schedule: treat it like a removed item.
+        if (Live.Item is { } live && !schedule.Items.Contains(live) && _services.Settings.ClearLiveOnRemove)
+        {
+            Live.Clear();
+            OnPropertyChanged(nameof(LiveStatus));
+        }
+
         _schedule.Items.CollectionChanged += (_, _) => OnScheduleChanged();
         OnPropertyChanged(nameof(ScheduleItems));
         OnScheduleChanged();
@@ -1027,6 +1042,11 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         if (_projector.IsProjectorOpen)
         {
             _projector.HideProjector();
+        }
+        else if (_services.Settings.ProjectorScreen == -2)
+        {
+            // Projector screen "None": showing it would do nothing, so say why.
+            StatusText = Loc.T("The projector screen is set to None. Choose a screen in Tools > Options > Display.");
         }
         else
         {
@@ -1198,7 +1218,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         {
             schedule.IsModified = true;
             SetSchedule(schedule);
-            StatusText = Loc.F("Made a schedule with {0} items. Check it, then save it.", schedule.Items.Count);
+            StatusText = schedule.Items.Count == 1 ? Loc.T("Made a schedule with 1 item. Check it, then save it.") : Loc.F("Made a schedule with {0} items. Check it, then save it.", schedule.Items.Count);
         }
 
         var report = result.Report.Length > 0 ? result.Report : Loc.T("The AI service gave no report.");
@@ -1212,7 +1232,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         "get_bible_passage" => Loc.F("Looking up {0}", step.Detail),
         "list_bibles" => Loc.T("Listing the Bibles"),
         "list_themes" => Loc.T("Listing the themes"),
-        "create_schedule" => Loc.F("Making the schedule with {0} items", step.Detail),
+        "create_schedule" => Loc.F("Making the schedule (items: {0})", step.Detail),
         _ => step.Tool,
     };
 
@@ -1223,7 +1243,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         if (count > 0)
         {
             await Library.RefreshAsync();
-            StatusText = Loc.F("Imported {0} songs.", count);
+            StatusText = count == 1 ? Loc.T("Imported 1 song.") : Loc.F("Imported {0} songs.", count);
         }
     }
 

@@ -6,7 +6,10 @@ public sealed class ImageItem(string path) : ScheduleItem
 
     public override ScheduleItemKind Kind => ScheduleItemKind.Image;
 
-    public override string Title => System.IO.Path.GetFileName(Path);
+    /// <summary>The name the file had when it was added; a schedule file stores media under made-up names.</summary>
+    public string FileName { get; init; } = System.IO.Path.GetFileName(path);
+
+    public override string Title => FileName;
 
     public override IReadOnlyList<Slide> BuildSlides(SlideOptions options) =>
         [new Slide { Label = Title, ImagePath = Path }];
@@ -16,6 +19,9 @@ public sealed class ImageItem(string path) : ScheduleItem
 public sealed class ImageGroupItem(string title, IReadOnlyList<string> paths) : ScheduleItem
 {
     public IReadOnlyList<string> Paths { get; } = paths;
+
+    /// <summary>The names the files had when they were added, for the slide labels.</summary>
+    public IReadOnlyList<string> FileNames { get; init; } = [.. paths.Select(System.IO.Path.GetFileName).OfType<string>()];
 
     public override ScheduleItemKind Kind => ScheduleItemKind.ImageGroup;
 
@@ -28,7 +34,7 @@ public sealed class ImageGroupItem(string title, IReadOnlyList<string> paths) : 
             : CoreText.T("Pictures");
 
     public override IReadOnlyList<Slide> BuildSlides(SlideOptions options) =>
-        [.. Paths.Select(p => new Slide { Label = System.IO.Path.GetFileName(p), ImagePath = p })];
+        [.. Paths.Select((p, i) => new Slide { Label = i < FileNames.Count ? FileNames[i] : System.IO.Path.GetFileName(p), ImagePath = p })];
 }
 
 public sealed class VideoItem(string path) : ScheduleItem
@@ -37,7 +43,10 @@ public sealed class VideoItem(string path) : ScheduleItem
 
     public override ScheduleItemKind Kind => ScheduleItemKind.Video;
 
-    public override string Title => System.IO.Path.GetFileName(Path);
+    /// <summary>The name the file had when it was added; a schedule file stores media under made-up names.</summary>
+    public string FileName { get; init; } = System.IO.Path.GetFileName(path);
+
+    public override string Title => FileName;
 
     public override IReadOnlyList<Slide> BuildSlides(SlideOptions options) =>
         [new Slide { Label = Title, VideoPath = Path }];
@@ -50,7 +59,10 @@ public sealed class AudioItem(string path) : ScheduleItem
 
     public override ScheduleItemKind Kind => ScheduleItemKind.Audio;
 
-    public override string Title => System.IO.Path.GetFileName(Path);
+    /// <summary>The name the file had when it was added; a schedule file stores media under made-up names.</summary>
+    public string FileName { get; init; } = System.IO.Path.GetFileName(path);
+
+    public override string Title => FileName;
 
     public override IReadOnlyList<Slide> BuildSlides(SlideOptions options) =>
         [new Slide { Label = Title, AudioPath = Path }];
@@ -66,7 +78,10 @@ public sealed class PresentationItem(string path) : ScheduleItem
 
     public override ScheduleItemKind Kind => ScheduleItemKind.Presentation;
 
-    public override string Title => System.IO.Path.GetFileName(Path);
+    /// <summary>The name the file had when it was added; a schedule file stores media under made-up names.</summary>
+    public string FileName { get; init; } = System.IO.Path.GetFileName(path);
+
+    public override string Title => FileName;
 
     /// <summary>One picture per page, in order; empty until rendered.</summary>
     public IReadOnlyList<string> Pages { get; set; } = [];

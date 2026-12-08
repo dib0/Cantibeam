@@ -93,24 +93,39 @@ public static partial class LineTypeChecker
             return true;
         }
 
-        foreach (var prefix in TitlePrefixes)
+        foreach (var word in TitlePrefixes.Concat(LocalisedTitleWords))
         {
-            if (processed.StartsWith(prefix, StringComparison.Ordinal))
-            {
-                return true;
-            }
-        }
-
-        foreach (var word in LocalisedTitleWords)
-        {
-            if (processed.StartsWith(word, StringComparison.Ordinal)
-                && (processed.Length == word.Length || processed[word.Length] == ' ' || char.IsDigit(processed[word.Length])))
+            if (processed.StartsWith(word, StringComparison.Ordinal) && IsTitleRest(processed, processed[word.Length..]))
             {
                 return true;
             }
         }
 
         return false;
+    }
+
+    // Quelea took any line starting with a section word for a title, which hid lyric lines such as
+    // "Verses of praise we bring" or "Ending all our sorrow". After the word may come nothing, a number
+    // or punctuation ("Verse 1 - key of G", "Bridge: softly"), or a short note ("Intro instrumental").
+    private static bool IsTitleRest(string line, string rest)
+    {
+        if (rest.Length == 0)
+        {
+            return true;
+        }
+
+        if (char.IsLetter(rest[0]))
+        {
+            return false; // "verses", "tagged", "endings": a longer word, not the section word.
+        }
+
+        var next = rest.TrimStart();
+        if (next.Length == 0 || !char.IsLetter(next[0]))
+        {
+            return true;
+        }
+
+        return line.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length <= 3;
     }
 
     public static bool IsChords(string line)

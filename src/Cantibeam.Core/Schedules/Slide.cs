@@ -39,4 +39,11 @@ public sealed record Slide
     public CountdownSpec? Countdown { get; init; }
 
     public string PreviewText => Lines.Count > 0 ? string.Join(Environment.NewLine, Lines) : Label;
+
+    /// <summary>
+    /// What screen readers say for a slide in a list: its label and text. The record's own ToString,
+    /// which lists every property, is what a ListBox would otherwise expose.
+    /// </summary>
+    public override string ToString() =>
+        Lines.Count > 0 && Label.Length > 0 ? $"{Label}: {string.Join(" / ", Lines)}" : PreviewText;
 }

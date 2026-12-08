@@ -156,8 +156,7 @@ public partial class MainWindow : Window
                 e.Handled = true;
                 break;
             case Key.F when e.KeyModifiers == KeyModifiers.Control:
-                SearchBox.Focus();
-                SearchBox.SelectAll();
+                FocusSearch();
                 e.Handled = true;
                 break;
         }
@@ -428,4 +427,21 @@ public partial class MainWindow : Window
             Loc.T("Licensed under the GNU General Public License v3."));
 
     private async void OnShortcuts(object? sender, RoutedEventArgs e) => await new ShortcutsWindow().ShowDialog(this);
+
+    // Ctrl+F searches where the user is: the Bible reference on the Bible tab, the songs anywhere else.
+    // A box on a hidden tab cannot take focus, so switch to the Songs tab first and focus once it shows.
+    private void FocusSearch()
+    {
+        var box = LibraryTabs.SelectedIndex == 1 ? BibleReferenceBox : SearchBox;
+        if (box == SearchBox && LibraryTabs.SelectedIndex != 0)
+        {
+            LibraryTabs.SelectedIndex = 0;
+        }
+
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            box.Focus();
+            box.SelectAll();
+        }, Avalonia.Threading.DispatcherPriority.Loaded);
+    }
 }

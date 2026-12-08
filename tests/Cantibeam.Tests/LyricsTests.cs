@@ -20,6 +20,14 @@ public class LyricsTests
     [InlineData("Couplet 2", LineType.Title)]
     [InlineData("Refrein", LineType.Title)]
     [InlineData("Coronation day is here", LineType.Normal)]
+    [InlineData("Verses of praise we bring to You", LineType.Normal)]
+    [InlineData("Ending all our sorrow", LineType.Normal)]
+    [InlineData("Tag along the narrow way", LineType.Normal)]
+    [InlineData("Verse 1 - key of G", LineType.Title)]
+    [InlineData("Bridge: softly and slowly", LineType.Title)]
+    [InlineData("Intro instrumental", LineType.Title)]
+    [InlineData("Chorus x2", LineType.Title)]
+    [InlineData("Verse1", LineType.Title)]
     public void Classifies_lines_like_Quelea(string line, LineType expected) =>
         Assert.Equal(expected, LineTypeChecker.GetLineType(line));
 

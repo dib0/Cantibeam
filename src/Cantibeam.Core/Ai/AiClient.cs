@@ -153,7 +153,7 @@ public static class AiClient
             List<BetaContentBlockParam> results = [];
             foreach (var use in toolUses)
             {
-                var input = JsonSerializer.SerializeToElement(use.Input);
+                var input = ToElement(use.Input);
                 var (text, isError) = await InvokeToolAsync(tools, use.Name, input, cancellationToken).ConfigureAwait(false);
                 results.Add(new BetaToolResultBlockParam { ToolUseID = use.ID, Content = text, IsError = isError });
             }
@@ -220,22 +220,20 @@ public static class AiClient
             var parts = new JsonArray();
             foreach (var image in images)
             {
-                parts.Add(new JsonObject
+                parts.Add((JsonNode)new JsonObject
                 {
                     ["type"] = "image_url",
                     ["image_url"] = new JsonObject { ["url"] = $"data:{image.MediaType};base64,{Convert.ToBase64String(image.Data)}" },
                 });
             }
 
-            parts.Add(new JsonObject { ["type"] = "text", ["text"] = message });
+            parts.Add((JsonNode)new JsonObject { ["type"] = "text", ["text"] = message });
             userContent = parts;
         }
 
-        var messages = new JsonArray
-        {
+        var messages = new JsonArray(
             new JsonObject { ["role"] = "system", ["content"] = instructions },
-            new JsonObject { ["role"] = "user", ["content"] = userContent },
-        };
+            new JsonObject { ["role"] = "user", ["content"] = userContent });
 
         JsonArray? toolDefinitions = null;
         if (tools.Count > 0)
@@ -243,7 +241,7 @@ public static class AiClient
             toolDefinitions = [];
             foreach (var tool in tools)
             {
-                toolDefinitions.Add(new JsonObject
+                toolDefinitions.Add((JsonNode)new JsonObject
                 {
                     ["type"] = "function",
                     ["function"] = new JsonObject
@@ -306,7 +304,7 @@ public static class AiClient
                     text = "Error: the arguments were not valid JSON.";
                 }
 
-                messages.Add(new JsonObject { ["role"] = "tool", ["tool_call_id"] = id, ["content"] = text });
+                messages.Add((JsonNode)new JsonObject { ["role"] = "tool", ["tool_call_id"] = id, ["content"] = text });
             }
         }
 
@@ -320,6 +318,26 @@ public static class AiClient
         JsonArray parts => string.Concat(parts.Select(p => p?["text"]?.GetValue<string>() ?? string.Empty)),
         _ => string.Empty,
     };
+
+    // Built by hand rather than with JsonSerializer, which is not safe when the app is trimmed.
+    private static JsonElement ToElement(IReadOnlyDictionary<string, JsonElement> input)
+    {
+        using var buffer = new MemoryStream();
+        using (var writer = new Utf8JsonWriter(buffer))
+        {
+            writer.WriteStartObject();
+            foreach (var (name, value) in input)
+            {
+                writer.WritePropertyName(name);
+                value.WriteTo(writer);
+            }
+
+            writer.WriteEndObject();
+        }
+
+        using var document = JsonDocument.Parse(buffer.ToArray());
+        return document.RootElement.Clone();
+    }
 
     private static async Task<JsonNode> PostAsync(Uri baseUrl, string? apiKey, JsonObject body, CancellationToken cancellationToken)
     {

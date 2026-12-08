@@ -54,6 +54,25 @@ public sealed class StorageTests : IDisposable
         Assert.Equal(Cantibeam.Core.Settings.UiTheme.System, (await store.LoadAsync(ct)).UiTheme);
     }
 
+    [Fact]
+    public async Task The_mcp_token_is_never_stored_in_plain_text()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var file = Path.Combine(_dir, "settings.json");
+        await File.WriteAllTextAsync(file, """{ "SettingsVersion": 2, "McpEnabled": true, "McpToken": "old-plain-token" }""", ct);
+        using var store = new Cantibeam.Core.Settings.SettingsStore(file);
+
+        // An older plain token keeps working and is protected in the file at once.
+        var settings = await store.LoadAsync(ct);
+        Assert.Equal("old-plain-token", settings.McpTokenValue);
+        Assert.DoesNotContain("old-plain-token", await File.ReadAllTextAsync(file, ct), StringComparison.Ordinal);
+
+        settings.McpTokenValue = "new-token";
+        await store.SaveAsync(settings, ct);
+        Assert.DoesNotContain("new-token", await File.ReadAllTextAsync(file, ct), StringComparison.Ordinal);
+        Assert.Equal("new-token", (await store.LoadAsync(ct)).McpTokenValue);
+    }
+
     [Theory]
     [InlineData("hello world", "\"hello\"* \"world\"*")]
     [InlineData("\"; DROP TABLE songs; --", "\"DROP\"* \"TABLE\"* \"songs\"*")]

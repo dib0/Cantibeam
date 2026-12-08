@@ -180,7 +180,7 @@
               <TabItem.Header><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Book}" Width="14" Height="14" /><TextBlock Text="Bible" /></StackPanel></TabItem.Header>
               <DockPanel Margin="0,6,0,0">
                 <ComboBox DockPanel.Dock="Top" HorizontalAlignment="Stretch" ItemsSource="{Binding Bible.Bibles}" SelectedItem="{Binding Bible.SelectedBible}" />
-                <TextBox DockPanel.Dock="Top" Margin="0,6,0,0" Text="{Binding Bible.ReferenceText}" PlaceholderText="Reference, e.g. John 3:16-18" AutomationProperties.Name="Bible reference" KeyDown="OnReferenceKeyDown" />
+                <TextBox x:Name="BibleReferenceBox" DockPanel.Dock="Top" Margin="0,6,0,0" Text="{Binding Bible.ReferenceText}" PlaceholderText="Reference, e.g. John 3:16-18" AutomationProperties.Name="Bible reference" KeyDown="OnReferenceKeyDown" />
                 <Grid DockPanel.Dock="Top" ColumnDefinitions="*,80" Margin="0,6,0,0">
                   <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Bible.Books}" SelectedItem="{Binding Bible.SelectedBook}" PlaceholderText="Book" />
                   <ComboBox Grid.Column="1" Margin="4,0,0,0" HorizontalAlignment="Stretch" ItemsSource="{Binding Bible.Chapters}" SelectedItem="{Binding Bible.SelectedChapter}" PlaceholderText="Ch." />

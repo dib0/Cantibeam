@@ -154,11 +154,11 @@ public static class ScheduleFile
         {
             SongItem song => new SongItemDto(song.ThemeName, SongDto.From(song.Song), song.Translation),
             BiblePassageItem passage => new PassageItemDto(passage.ThemeName, passage.Reference, passage.BibleName, [.. passage.Verses]),
-            ImageItem image => new ImageItemDto(image.ThemeName, Media(image.Path)),
-            ImageGroupItem group => new ImageGroupItemDto(group.ThemeName, group.Title, [.. group.Paths.Select(Media)]),
-            VideoItem video => new VideoItemDto(video.ThemeName, Media(video.Path)),
-            AudioItem audio => new AudioItemDto(audio.ThemeName, Media(audio.Path)),
-            PresentationItem presentation => new PresentationItemDto(presentation.ThemeName, Media(presentation.Path)),
+            ImageItem image => new ImageItemDto(image.ThemeName, Media(image.Path), image.FileName),
+            ImageGroupItem group => new ImageGroupItemDto(group.ThemeName, group.Title, [.. group.Paths.Select(Media)], [.. group.FileNames]),
+            VideoItem video => new VideoItemDto(video.ThemeName, Media(video.Path), video.FileName),
+            AudioItem audio => new AudioItemDto(audio.ThemeName, Media(audio.Path), audio.FileName),
+            PresentationItem presentation => new PresentationItemDto(presentation.ThemeName, Media(presentation.Path), presentation.FileName),
             TextItem text => new TextItemDto(text.ThemeName, text.Title, text.Text),
             CountdownItem countdown => new CountdownItemDto(countdown.ThemeName, countdown.Title, countdown.Spec.Duration?.TotalSeconds,
                 countdown.Spec.Until?.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture), countdown.Spec.Text, countdown.Spec.FinishedText),
@@ -169,15 +169,22 @@ public static class ScheduleFile
     private static ScheduleItem? FromDto(ScheduleItemDto dto, Dictionary<string, string> extracted)
     {
         string Media(string p) => extracted.TryGetValue(p, out var local) ? local : p;
+
+        // The stored name, kept to a bare file name; older files have none, so the media file's own name is used.
+        static string Name(string? stored, string path) =>
+            System.IO.Path.GetFileName(stored?.Trim()) is { Length: > 0 } name ? name : System.IO.Path.GetFileName(path);
         ScheduleItem? item = dto switch
         {
             SongItemDto s when s.Song is not null => new SongItem(s.Song.ToSong()) { Translation = s.Translation },
             PassageItemDto p => new BiblePassageItem(p.Reference, p.Bible, p.Verses ?? []),
-            ImageItemDto i => new ImageItem(Media(i.Path)),
-            ImageGroupItemDto g when g.Paths is { Count: > 0 } => new ImageGroupItem(g.Title ?? string.Empty, [.. g.Paths.Select(Media)]),
-            VideoItemDto v => new VideoItem(Media(v.Path)),
-            AudioItemDto a => new AudioItem(Media(a.Path)),
-            PresentationItemDto p => new PresentationItem(Media(p.Path)),
+            ImageItemDto i => new ImageItem(Media(i.Path)) { FileName = Name(i.Name, i.Path) },
+            ImageGroupItemDto g when g.Paths is { Count: > 0 } => new ImageGroupItem(g.Title ?? string.Empty, [.. g.Paths.Select(Media)])
+            {
+                FileNames = g.Names is { } names && names.Count == g.Paths.Count ? [.. names.Select((n, k) => Name(n, g.Paths[k]))] : [.. g.Paths.Select(p => Name(null, p))],
+            },
+            VideoItemDto v => new VideoItem(Media(v.Path)) { FileName = Name(v.Name, v.Path) },
+            AudioItemDto a => new AudioItem(Media(a.Path)) { FileName = Name(a.Name, a.Path) },
+            PresentationItemDto p => new PresentationItem(Media(p.Path)) { FileName = Name(p.Name, p.Path) },
             TextItemDto t => new TextItem(t.Title, t.Text),
             CountdownItemDto c => new CountdownItem(c.Title, new CountdownSpec
             {
@@ -215,15 +222,15 @@ internal sealed record SongItemDto(string? Theme, SongDto? Song, string? Transla
 
 internal sealed record PassageItemDto(string? Theme, string Reference, string Bible, List<PassageVerse>? Verses) : ScheduleItemDto(Theme);
 
-internal sealed record ImageItemDto(string? Theme, string Path) : ScheduleItemDto(Theme);
+internal sealed record ImageItemDto(string? Theme, string Path, string? Name = null) : ScheduleItemDto(Theme);
 
-internal sealed record ImageGroupItemDto(string? Theme, string? Title, List<string>? Paths) : ScheduleItemDto(Theme);
+internal sealed record ImageGroupItemDto(string? Theme, string? Title, List<string>? Paths, List<string>? Names = null) : ScheduleItemDto(Theme);
 
-internal sealed record VideoItemDto(string? Theme, string Path) : ScheduleItemDto(Theme);
+internal sealed record VideoItemDto(string? Theme, string Path, string? Name = null) : ScheduleItemDto(Theme);
 
-internal sealed record AudioItemDto(string? Theme, string Path) : ScheduleItemDto(Theme);
+internal sealed record AudioItemDto(string? Theme, string Path, string? Name = null) : ScheduleItemDto(Theme);
 
-internal sealed record PresentationItemDto(string? Theme, string Path) : ScheduleItemDto(Theme);
+internal sealed record PresentationItemDto(string? Theme, string Path, string? Name = null) : ScheduleItemDto(Theme);
 
 internal sealed record TextItemDto(string? Theme, string Title, string Text) : ScheduleItemDto(Theme);
 
