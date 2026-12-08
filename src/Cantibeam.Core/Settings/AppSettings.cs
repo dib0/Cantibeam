@@ -106,6 +106,46 @@ public sealed class AppSettings
     /// </summary>
     public string? McpToken { get; set; }
 
+    /// <summary>The AI service the song editor's Auto translate button uses; None hides the button.</summary>
+    public Translation.TranslationProvider TranslationProvider { get; set; }
+
+    /// <summary>The model to ask; null or empty uses the provider's default.</summary>
+    public string? TranslationModel { get; set; }
+
+    /// <summary>Address of an OpenAI-compatible server, for <see cref="Translation.TranslationProvider.Custom"/>.</summary>
+    public string? TranslationBaseUrl { get; set; }
+
+    /// <summary>The instructions sent with the lyrics; null uses <see cref="Translation.LyricsTranslator.DefaultPrompt"/>.</summary>
+    public string? TranslationPrompt { get; set; }
+
+    /// <summary>API keys by provider name, protected by <see cref="Translation.ApiKeyProtector"/>; kept per provider so switching loses none.</summary>
+    public Dictionary<string, string> TranslationApiKeys { get; set; } = new(StringComparer.Ordinal);
+
+    /// <summary>The settings for <see cref="Translation.LyricsTranslator"/>, or null when translating is not set up.</summary>
+    public Translation.TranslationConfig? ToTranslationConfig()
+    {
+        var provider = TranslationProvider;
+        if (provider == Translation.TranslationProvider.None)
+        {
+            return null;
+        }
+
+        var key = TranslationApiKeys.TryGetValue(provider.ToString(), out var stored) ? Translation.ApiKeyProtector.Unprotect(stored) : null;
+        if (Translation.TranslationProviders.NeedsKey(provider) && string.IsNullOrEmpty(key))
+        {
+            return null;
+        }
+
+        Uri? baseUrl = null;
+        if (provider == Translation.TranslationProvider.Custom
+            && (!Uri.TryCreate(TranslationBaseUrl, UriKind.Absolute, out baseUrl) || string.IsNullOrWhiteSpace(TranslationModel)))
+        {
+            return null;
+        }
+
+        return new Translation.TranslationConfig(provider, key, TranslationModel?.Trim() ?? string.Empty, baseUrl, TranslationPrompt ?? Translation.LyricsTranslator.DefaultPrompt);
+    }
+
     public string? LastScheduleDirectory { get; set; }
 
     public bool QueleaImportOffered { get; set; }

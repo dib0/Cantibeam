@@ -37,7 +37,7 @@ public sealed class DialogService(Window owner, AppServices services) : IDialogS
 
     public async Task<Song?> EditSongAsync(Song song)
     {
-        var vm = new SongEditorViewModel(song, services.Themes);
+        var vm = new SongEditorViewModel(song, services.Themes, services.Settings.ToTranslationConfig());
         var ok = await new SongEditorWindow { DataContext = vm }.ShowDialog<bool>(owner);
         return ok ? vm.ToSong() : null;
     }

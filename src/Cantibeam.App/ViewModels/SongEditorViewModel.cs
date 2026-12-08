@@ -4,7 +4,9 @@ using Cantibeam.Core.Lyrics;
 using Cantibeam.Core.Schedules;
 using Cantibeam.Core.Songs;
 using Cantibeam.Core.Themes;
+using Cantibeam.Core.Translation;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace Cantibeam.App.ViewModels;
 
@@ -21,11 +23,14 @@ public sealed partial class TranslationEntry : ObservableObject
 public sealed partial class SongEditorViewModel : ViewModelBase
 {
     private readonly Song _original;
+    private readonly TranslationConfig? _translation;
 
-    public SongEditorViewModel(Song song, IEnumerable<Theme> themes)
+    /// <param name="translation">The AI service for Auto translate; null hides the button.</param>
+    public SongEditorViewModel(Song song, IEnumerable<Theme> themes, TranslationConfig? translation = null)
     {
         ArgumentNullException.ThrowIfNull(song);
         _original = song;
+        _translation = translation;
         Title = song.Title;
         Author = song.Author;
         Lyrics = song.Lyrics;
@@ -96,6 +101,67 @@ public sealed partial class SongEditorViewModel : ViewModelBase
     public partial string SectionSummary { get; private set; } = string.Empty;
 
     public bool CanSave => !string.IsNullOrWhiteSpace(Title);
+
+    // ---- Auto translate ----
+
+    /// <summary>True when an AI service is set up in the options.</summary>
+    public bool CanAutoTranslate => _translation is not null;
+
+    /// <summary>The interface languages, in their own names; any other language can be typed.</summary>
+    public IReadOnlyList<string> AutoTranslateLanguages { get; } = [.. Loc.Languages.Select(l => l.Name)];
+
+    public string AutoTranslateLanguageHint { get; } = Loc.T("Language");
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(AutoTranslateCommand))]
+    public partial string AutoTranslateLanguage { get; set; } = string.Empty;
+
+    [ObservableProperty] public partial string AutoTranslateStatus { get; private set; } = string.Empty;
+
+    [ObservableProperty] public partial bool AutoTranslateFailed { get; private set; }
+
+    private bool CanRunAutoTranslate() => _translation is not null && !string.IsNullOrWhiteSpace(AutoTranslateLanguage);
+
+    /// <summary>
+    /// Translates the lyrics into <see cref="AutoTranslateLanguage"/>. The result replaces the lyrics of a
+    /// translation with that name, or is added as a new one.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanRunAutoTranslate), IncludeCancelCommand = true)]
+    private async Task AutoTranslateAsync(CancellationToken cancellationToken)
+    {
+        if (_translation is null)
+        {
+            return;
+        }
+
+        var language = AutoTranslateLanguage.Trim();
+        AutoTranslateFailed = false;
+        AutoTranslateStatus = Loc.F("Translating into {0}...", language);
+        try
+        {
+            var lyrics = await LyricsTranslator.TranslateAsync(_translation, Lyrics, language, Title, Author, cancellationToken);
+            var entry = Translations.FirstOrDefault(t => string.Equals(t.Language.Trim(), language, StringComparison.OrdinalIgnoreCase));
+            if (entry is null)
+            {
+                Translations.Add(new TranslationEntry { Language = language, Lyrics = lyrics });
+            }
+            else
+            {
+                entry.Lyrics = lyrics;
+            }
+
+            AutoTranslateStatus = Loc.F("Translated into {0}. Check the translation before you use it.", language);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            AutoTranslateStatus = Loc.T("Translation stopped.");
+        }
+        catch (LyricsTranslationException ex)
+        {
+            AutoTranslateFailed = true;
+            AutoTranslateStatus = ex.Message;
+        }
+    }
 
     partial void OnLyricsChanged(string value) => UpdatePreview();
 

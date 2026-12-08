@@ -55,7 +55,17 @@
         </TabItem>
         <TabItem Header="Translations">
           <DockPanel Margin="0,8,0,0">
-            <Button DockPanel.Dock="Top" Click="OnAddTranslation" Margin="0,0,0,8"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Translate}" /><TextBlock Text="Add translation" /></StackPanel></Button>
+            <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+              <Button Click="OnAddTranslation" Margin="0,0,16,0"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Translate}" /><TextBlock Text="Add translation" /></StackPanel></Button>
+              <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding CanAutoTranslate}">
+                <AutoCompleteBox Width="180" ItemsSource="{Binding AutoTranslateLanguages}" Text="{Binding AutoTranslateLanguage}"
+                                 FilterMode="StartsWith" MinimumPrefixLength="0" Watermark="{Binding AutoTranslateLanguageHint}" IsEnabled="{Binding !AutoTranslateCommand.IsRunning}" />
+                <Button Command="{Binding AutoTranslateCommand}" IsVisible="{Binding !AutoTranslateCommand.IsRunning}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Translate}" /><TextBlock Text="Auto translate" /></StackPanel></Button>
+                <Button Command="{Binding AutoTranslateCancelCommand}" IsVisible="{Binding AutoTranslateCommand.IsRunning}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Close}" /><TextBlock Text="Stop" /></StackPanel></Button>
+              </StackPanel>
+            </WrapPanel>
+            <TextBlock DockPanel.Dock="Top" Margin="0,0,0,8" TextWrapping="Wrap" Text="{Binding AutoTranslateStatus}" IsVisible="{Binding CanAutoTranslate}"
+                       Classes.subtle="{Binding !AutoTranslateFailed}" />
             <ScrollViewer>
               <ItemsControl ItemsSource="{Binding Translations}">
                 <ItemsControl.ItemTemplate>
