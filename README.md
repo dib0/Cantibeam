@@ -47,13 +47,15 @@ The main window has four panels, left to right: **library** (songs, Bible, media
 | Ctrl+F | Search songs |
 | Enter | Add selected song or passage to the schedule |
 | F5, Ctrl+Enter | Go live with the previewed item |
-| Page Down, Space, Ctrl+Right | Next slide |
+| Page Down, Ctrl+Right | Next slide (Space too, in the live panel) |
 | Page Up, Ctrl+Left | Previous slide |
 | B, period, Ctrl+B | Black screen |
 | Ctrl+T | Hide text, keep the background |
 | Ctrl+L | Show the logo |
-| Esc | Clear the live screen |
-| Ctrl+P | Show or hide the projector window |
+| Esc (in the live panel) | Clear the live screen |
+| Ctrl+Z | Undo clear live |
+| Ctrl+Shift+P | Show or hide the projector window |
+| Ctrl+P | Print the selected song's song sheet |
 | Alt+Up / Alt+Down, Delete | Reorder or remove schedule items |
 | Ctrl+N, Ctrl+O, Ctrl+S | New song, open schedule, save schedule |
 
@@ -107,7 +109,7 @@ To add your own content to the lyrics page, such as a statistics script (Plausib
 
 Cantibeam can let an AI assistant on the same computer, such as Claude Code, Codex or OpenCode, build a schedule for you, for example from an order of service in a Word document. Turn it on under **Options > Network > AI assistants**: Cantibeam makes a token and starts an [MCP](https://modelcontextprotocol.io) server at `http://localhost:1112/mcp` whenever it runs. On Windows the token is stored encrypted for your Windows account, like the AI service keys.
 
-To connect an assistant, press **Copy for Claude Code** and paste the command into a terminal once, press **Copy for Codex** and add the lines to `config.toml` in the `.codex` folder in your home folder, or press **Copy for OpenCode** and save the text as `opencode.json` in the `.config/opencode` folder in your home folder (or add its `cantibeam` part to the file already there). Then ask, for example: *make a Cantibeam schedule from the order of service in Sunday.docx in my Documents folder*. The assistant saves the schedule in Cantibeam's schedules folder; open it with **File > Open schedule**.
+To connect an assistant, press **Copy for Claude Code** and paste the command into a terminal once, press **Copy for Codex** and add the lines to `config.toml` in the `.codex` folder in your home folder, or press **Copy for OpenCode** and save the text as `opencode.json` in the `.config/opencode` folder in your home folder (or add its `cantibeam` part to the file already there). Then ask, for example: *make a Cantibeam schedule from the order of service in Sunday.docx in my Documents folder*. The assistant saves the schedule in Cantibeam's schedules folder; open it with **File > Open schedule**. Files on network shares cannot be added to a schedule this way.
 
 The assistant can read Word documents, search the song library and Bibles, add songs that are missing, list themes and save schedules (songs, Bible passages, text slides, countdowns, pictures, videos, audio and presentations). It cannot change what is on the live screen. The server only accepts connections from this computer, and only with the token; **New token** replaces it, after which assistants need the new setup.
 
@@ -118,7 +120,7 @@ Cantibeam can use an AI service for four jobs. Choose a service under **Options 
 - **Auto translate** (song editor, Translations tab): pick one of the interface languages or type any other. The lyrics are sent without chord lines, with the title and author; section titles such as *Verse 1* stay as they are, so the translation follows the song's sequence. The instructions for translating can be changed under **Options > AI**; `{language}`, `{title}` and `{author}` are filled in.
 - **Detect sections** (song editor, Lyrics tab): the AI says where the verses, chorus and bridge start and suggests a sequence. Cantibeam rebuilds the lyrics from your own lines, so no word changes; **Undo** puts the lyrics back.
 - **New song from picture or PDF** (Library menu): choose photos or scans of a songbook page, or a PDF (up to six pages). The song opens in the song editor to check before it is saved. Author, copyright and CCLI number are filled in only when they are printed.
-- **New schedule from order of service** (File menu): choose a Word document or a text file. The AI looks up the songs in your library and the Bible readings, and the schedule opens unsaved, with a report of what was added and what was left out. It cannot add songs to the library or change files.
+- **New schedule from order of service** (File menu): choose a Word document or a text file. The AI looks up the songs in your library and the Bible readings, and the schedule opens unsaved, with a report of what was added and what was left out. It adds only songs, Bible passages, text and countdowns: it cannot add pictures, videos or presentations, add songs to the library or change files.
 
 ### Languages
 
@@ -136,6 +138,8 @@ Set the `CANTIBEAM_HOME` environment variable, or place an empty file named `por
 ### If Cantibeam stops unexpectedly
 
 While a schedule has unsaved changes, Cantibeam keeps a copy of it in the `recovery` folder of the data folder, about a second after each change. A song open in the song editor is copied every few seconds while it changes. When Cantibeam closes normally, the copies are removed. After a crash or power cut, the next start offers to restore the schedule (unsaved, still linked to its file) and to reopen the song in the editor with its changes. Work that is not restored then is not offered again.
+
+An unexpected error does not close Cantibeam or the projector: it is shown in the status bar and written to a dated file in the `logs` folder (**Help > Open log folder**). Logs older than 30 days are removed.
 
 ## What is different from Quelea
 

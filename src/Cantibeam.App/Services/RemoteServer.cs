@@ -59,9 +59,18 @@ public sealed partial class RemoteServer : IAsyncDisposable
     /// <summary>Addresses other devices on the network can open.</summary>
     public IReadOnlyList<string> Addresses => IsRunning ? LocalAddresses().Select(ip => $"http://{ip}:{Port}/").ToList() : [];
 
-    /// <summary>Starts or restarts the server; throws <see cref="IOException"/> when the port is in use.</summary>
+    /// <summary>
+    /// Starts the server, or restarts it when the port or password changed; throws
+    /// <see cref="IOException"/> when the port is in use.
+    /// </summary>
     public async Task StartAsync(int port, string? passwordHash)
     {
+        // Same port and password: keep running, so phones stay logged in and pages keep their connection.
+        if (IsRunning && Port == port && string.Equals(_passwordHash, passwordHash, StringComparison.Ordinal))
+        {
+            return;
+        }
+
         await StopAsync();
         _passwordHash = passwordHash;
         _sessions.Clear();

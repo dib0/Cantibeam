@@ -93,7 +93,6 @@
   "Notices": "Laufschriften",
   "Notices scrolling over the projector": "Laufschriften über der Projektion",
   "Projector": "Projektor",
-  "Show or hide the projector window (Ctrl+P)": "Das Projektorfenster ein- oder ausblenden (Strg+P)",
   "LIVE": "LIVE",
   "Play or pause": "Abspielen oder pausieren",
   "Play / pause": "Abspielen / Pause",
@@ -563,5 +562,13 @@
   "Restore": "Wiederherstellen",
   "The unsaved schedule was restored. Save it to keep it.": "Der nicht gespeicherte Ablauf wurde wiederhergestellt. Speichern Sie ihn, um ihn zu behalten.",
   "The song “{0}” was being edited when Cantibeam stopped. Open it in the song editor with those changes?": "Das Lied „{0}“ wurde bearbeitet, als Cantibeam stoppte. Mit diesen Änderungen im Lied-Editor öffnen?",
-  "The unsaved work could not be restored: {0}": "Die nicht gespeicherte Arbeit konnte nicht wiederhergestellt werden: {0}"
+  "The unsaved work could not be restored: {0}": "Die nicht gespeicherte Arbeit konnte nicht wiederhergestellt werden: {0}",
+  "Show or hide the projector window (Ctrl+Shift+P)": "Das Projektorfenster ein- oder ausblenden (Strg+Umschalt+P)",
+  "_Undo clear live": "Live leeren _rückgängig machen",
+  "Undo clear live": "Live leeren rückgängig machen",
+  "Open _log folder": "_Protokollordner öffnen",
+  "Something went wrong: {0} Cantibeam kept running. Details are in the log (Help > Open log folder).": "Etwas ist schiefgegangen: {0} Cantibeam läuft weiter. Details stehen im Protokoll (Hilfe > Protokollordner öffnen).",
+  "Something went wrong: {0} Cantibeam kept running.": "Etwas ist schiefgegangen: {0} Cantibeam läuft weiter.",
+  "Live cleared. Press Ctrl+Z to put it back.": "Live geleert. Mit Strg+Z wiederherstellen.",
+  "In the Live panel: next slide, clear live": "Im Live-Bereich: nächste Folie, Live leeren"
 }

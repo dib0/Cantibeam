@@ -117,7 +117,8 @@ public sealed class RemoteServerTests : IAsyncDisposable
     [Fact]
     public async Task The_remote_needs_a_password_and_a_session()
     {
-        await _server.StartAsync(_port, RemotePassword.Hash("open sesame"));
+        var hash = RemotePassword.Hash("open sesame");
+        await _server.StartAsync(_port, hash);
         using var client = Client();
         using var session = JsonDocument.Parse(await client.GetStringAsync("api/session", Ct));
         Assert.True(session.RootElement.GetProperty("passwordSet").GetBoolean());
@@ -159,7 +160,11 @@ public sealed class RemoteServerTests : IAsyncDisposable
         forged.DefaultRequestHeaders.Add("Cookie", RemoteServer.CookieName + "=made-up");
         Assert.Equal(HttpStatusCode.Forbidden, (await Command(forged, "next")).StatusCode);
 
-        // Restarting signs everyone out.
+        // Starting again with the same port and password (Options closed with OK) keeps everyone signed in.
+        await _server.StartAsync(_port, hash);
+        Assert.Equal(HttpStatusCode.NoContent, (await Command(client, "next")).StatusCode);
+
+        // A new password restarts the server, which signs everyone out.
         await _server.StartAsync(_port, RemotePassword.Hash("open sesame"));
         Assert.Equal(HttpStatusCode.Forbidden, (await Command(client, "next")).StatusCode);
     }

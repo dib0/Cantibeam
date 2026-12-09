@@ -27,7 +27,9 @@
     <KeyBinding Gesture="Ctrl+B" Command="{Binding ToggleBlackCommand}" />
     <KeyBinding Gesture="Ctrl+T" Command="{Binding ToggleHideTextCommand}" />
     <KeyBinding Gesture="Ctrl+L" Command="{Binding ToggleLogoCommand}" />
-    <KeyBinding Gesture="Ctrl+P" Command="{Binding ToggleProjectorCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+P" Command="{Binding ToggleProjectorCommand}" />
+    <KeyBinding Gesture="Ctrl+P" Command="{Binding PrintSelectedSongCommand}" />
+    <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoClearLiveCommand}" />
     <KeyBinding Gesture="Ctrl+N" Command="{Binding NewSongCommand}" />
     <KeyBinding Gesture="Ctrl+O" Command="{Binding OpenScheduleCommand}" />
     <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveScheduleCommand}" />
@@ -75,7 +77,7 @@
             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Delete}" /></MenuItem.Icon>
           </MenuItem>
           <Separator />
-          <MenuItem Header="_Print song sheet..." Command="{Binding PrintSelectedSongCommand}" >
+          <MenuItem Header="_Print song sheet..." Command="{Binding PrintSelectedSongCommand}" InputGesture="Ctrl+P" >
             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Print}" /></MenuItem.Icon>
           </MenuItem>
         </MenuItem>
@@ -101,11 +103,12 @@
           <MenuItem Header="_Clear live" Command="{Binding ClearLiveCommand}" >
             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Clear}" /></MenuItem.Icon>
           </MenuItem>
+          <MenuItem Header="_Undo clear live" Command="{Binding UndoClearLiveCommand}" InputGesture="Ctrl+Z" />
           <MenuItem Header="N_otices..." Command="{Binding ShowNoticesCommand}" >
             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Notice}" /></MenuItem.Icon>
           </MenuItem>
           <Separator />
-          <MenuItem Header="Show/hide _projector" Command="{Binding ToggleProjectorCommand}" InputGesture="Ctrl+P" >
+          <MenuItem Header="Show/hide _projector" Command="{Binding ToggleProjectorCommand}" InputGesture="Ctrl+Shift+P" >
             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Monitor}" /></MenuItem.Icon>
           </MenuItem>
         </MenuItem>
@@ -119,6 +122,7 @@
         </MenuItem>
         <MenuItem Header="_Help">
           <MenuItem Header="_Keyboard shortcuts" Click="OnShortcuts" />
+          <MenuItem Header="Open _log folder" Click="OnOpenLogFolder" />
           <MenuItem Header="_About Cantibeam" Click="OnAbout" >
             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Help}" /></MenuItem.Icon>
           </MenuItem>
@@ -311,7 +315,7 @@
         <GridSplitter Grid.Column="5" Background="Transparent" ResizeDirection="Columns" />
 
         <!-- Live -->
-        <Border Classes="panel" Grid.Column="6">
+        <Border x:Name="LivePanel" Classes="panel" Grid.Column="6">
           <DockPanel>
             <DockPanel DockPanel.Dock="Top">
               <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4">
@@ -320,7 +324,7 @@
                 <ToggleButton Classes="square" AutomationProperties.Name="Logo" ToolTip.Tip="Show the logo (Ctrl+L)" IsChecked="{Binding IsLogoShown, Mode=OneWay}" Command="{Binding ToggleLogoCommand}"><PathIcon Data="{StaticResource Icon.Logo}" /></ToggleButton>
                 <Button Classes="square" AutomationProperties.Name="Clear live" ToolTip.Tip="Clear the live screen (Esc)" Command="{Binding ClearLiveCommand}"><PathIcon Data="{StaticResource Icon.Clear}" /></Button>
                 <Button Classes="square" AutomationProperties.Name="Notices" ToolTip.Tip="Notices scrolling over the projector" Command="{Binding ShowNoticesCommand}"><PathIcon Data="{StaticResource Icon.Notice}" /></Button>
-                <ToggleButton Classes="square" AutomationProperties.Name="Projector" ToolTip.Tip="Show or hide the projector window (Ctrl+P)" IsChecked="{Binding IsProjectorOpen, Mode=OneWay}" Command="{Binding ToggleProjectorCommand}"><PathIcon Data="{StaticResource Icon.Monitor}" /></ToggleButton>
+                <ToggleButton Classes="square" AutomationProperties.Name="Projector" ToolTip.Tip="Show or hide the projector window (Ctrl+Shift+P)" IsChecked="{Binding IsProjectorOpen, Mode=OneWay}" Command="{Binding ToggleProjectorCommand}"><PathIcon Data="{StaticResource Icon.Monitor}" /></ToggleButton>
               </StackPanel>
               <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                 <PathIcon Classes="header" Data="{StaticResource Icon.Live}" Foreground="{DynamicResource LiveBrush}" />

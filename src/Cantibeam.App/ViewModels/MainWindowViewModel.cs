@@ -32,6 +32,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         _services = services;
         _dialogs = dialogs;
         Library = new SongLibraryViewModel(services.Songs);
+        ErrorHandling.Reported += OnErrorReported;
         _services.Bibles.Changed += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
             Bible.SetBibles(_services.Bibles.Bibles, _services.Settings.DefaultBible));
         UpdateTitle();
@@ -69,6 +70,12 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
                 NextSlideCommand.NotifyCanExecuteChanged();
                 PreviousSlideCommand.NotifyCanExecuteChanged();
                 ClearLiveCommand.NotifyCanExecuteChanged();
+                if (Live.Item is not null)
+                {
+                    _clearedLive = null;
+                }
+
+                UndoClearLiveCommand.NotifyCanExecuteChanged();
                 OnPropertyChanged(nameof(LiveStatus));
             }
         };
@@ -498,6 +505,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
 
     private async Task EditSongAsync(Song song, SongItem? origin = null)
     {
+        var originalId = song.Id;
+        var originalTitle = song.Title.Trim();
         var edited = await _dialogs.EditSongAsync(song);
         if (edited is null)
         {
@@ -505,18 +514,29 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         }
 
         await _services.Songs.SaveAsync(edited);
-        origin?.Update(edited.Clone());
-        foreach (var item in ScheduleItems.OfType<SongItem>().Where(i => i.Song.Id == edited.Id))
+
+        // Other schedule items with this song follow the edit. A schedule from another computer refers to
+        // another database, so the id alone could name a different song (perhaps the live one): the item
+        // must also have the title the song had before this edit. A new song matches nothing.
+        var updated = ScheduleItems.OfType<SongItem>()
+            .Where(i => ReferenceEquals(i, origin) || (originalId > 0 && i.Song.Id == originalId && string.Equals(i.Song.Title.Trim(), originalTitle, StringComparison.OrdinalIgnoreCase)))
+            .ToHashSet();
+        if (origin is not null)
+        {
+            updated.Add(origin);
+        }
+
+        foreach (var item in updated)
         {
             item.Update(edited.Clone());
         }
 
-        if (SelectedScheduleItem is SongItem selected && selected.Song.Id == edited.Id)
+        if (SelectedScheduleItem is SongItem selected && updated.Contains(selected))
         {
             RefreshPreview(Preview.SelectedIndex);
         }
 
-        if (Live.Item is SongItem live && live.Song.Id == edited.Id)
+        if (Live.Item is SongItem live && updated.Contains(live))
         {
             Live.Load(live, live.BuildSlides(_services.Settings.ToSlideOptions()), ThemeFor(live), Live.SelectedIndex);
         }
@@ -1116,11 +1136,41 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         IsLogoShown = !IsLogoShown;
     }
 
+    // What was live before Clear live, so a clear by mistake can be undone.
+    private (ScheduleItem Item, Slide[] Slides, Theme? Theme, int Index)? _clearedLive;
+
     [RelayCommand(CanExecute = nameof(IsLive))]
     private void ClearLive()
     {
+        if (Live.Item is { } item)
+        {
+            _clearedLive = (item, Live.Slides.ToArray(), Live.Theme, Live.SelectedIndex);
+        }
+
         Live.Clear();
         OnPropertyChanged(nameof(LiveStatus));
+        UndoClearLiveCommand.NotifyCanExecuteChanged();
+        if (_clearedLive is not null)
+        {
+            StatusText = Loc.T("Live cleared. Press Ctrl+Z to put it back.");
+        }
+    }
+
+    private bool CanUndoClearLive() => _clearedLive is { } cleared && Live.Item is null && ScheduleItems.Contains(cleared.Item);
+
+    /// <summary>Puts back what Clear live took off, at the same slide, unless something else went live since.</summary>
+    [RelayCommand(CanExecute = nameof(CanUndoClearLive))]
+    private void UndoClearLive()
+    {
+        if (!CanUndoClearLive() || _clearedLive is not { } cleared)
+        {
+            return;
+        }
+
+        _clearedLive = null;
+        Live.Load(cleared.Item, cleared.Slides, cleared.Theme, cleared.Index);
+        OnPropertyChanged(nameof(LiveStatus));
+        UndoClearLiveCommand.NotifyCanExecuteChanged();
     }
 
     [RelayCommand]
@@ -1358,8 +1408,11 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         }
     }
 
+    private void OnErrorReported(string message) => StatusText = message;
+
     public void Dispose()
     {
+        ErrorHandling.Reported -= OnErrorReported;
         Library.Dispose();
         Playback.Dispose();
         BackgroundPlayback.Dispose();

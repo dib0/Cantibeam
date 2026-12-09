@@ -55,12 +55,23 @@ public sealed record ScheduleResult(string Path, IReadOnlyList<ScheduleItemResul
 /// <summary>Turns item descriptions into a schedule, checking every item first and reporting all problems at once.</summary>
 public static class ScheduleBuilder
 {
+    public static Task<(Schedule Schedule, IReadOnlyList<string> Errors)> BuildAsync(
+        IReadOnlyList<ScheduleItemSpec> specs,
+        SongRepository songs,
+        Func<Task<BibleLibrary>> bibles,
+        IReadOnlyList<Theme> themes,
+        AppSettings settings,
+        CancellationToken cancellationToken = default) =>
+        BuildAsync(specs, songs, bibles, themes, settings, allowFiles: true, cancellationToken);
+
+    /// <param name="allowFiles">False allows only items that need no file from this computer (see <see cref="IsTextType"/>).</param>
     public static async Task<(Schedule Schedule, IReadOnlyList<string> Errors)> BuildAsync(
         IReadOnlyList<ScheduleItemSpec> specs,
         SongRepository songs,
         Func<Task<BibleLibrary>> bibles,
         IReadOnlyList<Theme> themes,
         AppSettings settings,
+        bool allowFiles,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(specs);
@@ -77,6 +88,11 @@ public static class ScheduleBuilder
             var position = i + 1;
             try
             {
+                if (!allowFiles && !IsTextType(spec.Type))
+                {
+                    throw new ArgumentException("type must be song, bible, text or countdown.");
+                }
+
                 var item = await BuildItemAsync(spec, songs, bibles, settings, cancellationToken).ConfigureAwait(false);
                 if (!string.IsNullOrWhiteSpace(spec.Theme))
                 {
@@ -99,6 +115,10 @@ public static class ScheduleBuilder
 
         return (schedule, errors);
     }
+
+    /// <summary>Item types that need no file from this computer.</summary>
+    public static bool IsTextType(string? type) =>
+        (type ?? string.Empty).Trim().ToLowerInvariant() is "song" or "bible" or "passage" or "text" or "announcement" or "countdown";
 
     private static async Task<ScheduleItem> BuildItemAsync(ScheduleItemSpec spec, SongRepository songs, Func<Task<BibleLibrary>> bibles, AppSettings settings, CancellationToken cancellationToken)
     {
@@ -218,7 +238,40 @@ public static class ScheduleBuilder
             throw new ArgumentException("path must be the full path of a file.");
         }
 
+        // Checked before the file is touched: only looking at a file on a network share already sends the
+        // Windows login to that server, and the file would then be copied into the schedule.
+        if (IsNetworkPath(path))
+        {
+            throw new ArgumentException("files on a network share cannot be added; use a file on this computer.");
+        }
+
         return File.Exists(path) ? System.IO.Path.GetFullPath(path) : throw new ArgumentException($"the file '{path}' does not exist.");
+    }
+
+    /// <summary>True for UNC and device paths (two leading slashes or backslashes) and mapped network drives.</summary>
+    public static bool IsNetworkPath(string path)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        static bool IsSeparator(char c) => c is '/' or (char)92;
+        if (path.Length >= 2 && IsSeparator(path[0]) && IsSeparator(path[1]))
+        {
+            return true;
+        }
+
+        // Only a drive letter can be a mapped network drive.
+        if (!OperatingSystem.IsWindows() || System.IO.Path.GetPathRoot(path) is not { Length: >= 2 } root || root[1] != ':')
+        {
+            return false;
+        }
+
+        try
+        {
+            return new DriveInfo(root).DriveType == DriveType.Network;
+        }
+        catch (ArgumentException)
+        {
+            return true;
+        }
     }
 
     private static string FirstLine(string text)

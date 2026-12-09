@@ -93,7 +93,6 @@
   "Notices": "Messages défilants",
   "Notices scrolling over the projector": "Messages qui défilent sur la projection",
   "Projector": "Projecteur",
-  "Show or hide the projector window (Ctrl+P)": "Afficher ou masquer la fenêtre de projection (Ctrl+P)",
   "LIVE": "DIRECT",
   "Play or pause": "Lire ou mettre en pause",
   "Play / pause": "Lecture / pause",
@@ -563,5 +562,13 @@
   "Restore": "Restaurer",
   "The unsaved schedule was restored. Save it to keep it.": "Le déroulement non enregistré a été restauré. Enregistrez-le pour le garder.",
   "The song “{0}” was being edited when Cantibeam stopped. Open it in the song editor with those changes?": "Le chant « {0} » était en cours de modification quand Cantibeam s'est arrêté. L'ouvrir dans l'éditeur avec ces modifications ?",
-  "The unsaved work could not be restored: {0}": "Le travail non enregistré n'a pas pu être restauré : {0}"
+  "The unsaved work could not be restored: {0}": "Le travail non enregistré n'a pas pu être restauré : {0}",
+  "Show or hide the projector window (Ctrl+Shift+P)": "Afficher ou masquer la fenêtre de projection (Ctrl+Maj+P)",
+  "_Undo clear live": "_Annuler l’effacement du direct",
+  "Undo clear live": "Annuler l’effacement du direct",
+  "Open _log folder": "Ouvrir le dossier des _journaux",
+  "Something went wrong: {0} Cantibeam kept running. Details are in the log (Help > Open log folder).": "Une erreur s’est produite : {0} Cantibeam continue de fonctionner. Les détails sont dans le journal (Aide > Ouvrir le dossier des journaux).",
+  "Something went wrong: {0} Cantibeam kept running.": "Une erreur s’est produite : {0} Cantibeam continue de fonctionner.",
+  "Live cleared. Press Ctrl+Z to put it back.": "Direct effacé. Appuyez sur Ctrl+Z pour le rétablir.",
+  "In the Live panel: next slide, clear live": "Dans le panneau Direct : diapositive suivante, effacer le direct"
 }

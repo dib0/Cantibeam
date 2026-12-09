@@ -155,6 +155,14 @@ public partial class MainWindow : Window
             return;
         }
 
+        // Escape (also pressed to dismiss things) and Space (also presses the focused control) change the
+        // live screen only in the Live panel, or with nothing focused. B and period stay everywhere outside text
+        // boxes: presentation clickers send them for black, and pressing again undoes it.
+        if (e.Key is Key.Escape or Key.Space && !IsLiveFocus())
+        {
+            return;
+        }
+
         switch (e.Key)
         {
             case Key.B or Key.OemPeriod when e.KeyModifiers == KeyModifiers.None:
@@ -175,6 +183,9 @@ public partial class MainWindow : Window
                 break;
         }
     }
+
+    private bool IsLiveFocus() =>
+        FocusManager?.GetFocusedElement() is not Visual focused || ReferenceEquals(focused, this) || LivePanel.IsVisualAncestorOf(focused);
 
     private void OnSearchKeyDown(object? sender, KeyEventArgs e)
     {
@@ -446,6 +457,13 @@ public partial class MainWindow : Window
             Loc.T("Cantibeam is a .NET port of Quelea (https://github.com/quelea-projection/Quelea).") + " " +
             Loc.T("Thank you to Michael Berry and all Quelea contributors for the years of work it builds on.") + "\n\n" +
             Loc.T("Licensed under the GNU General Public License v3."));
+
+    private async void OnOpenLogFolder(object? sender, RoutedEventArgs e)
+    {
+        var folder = (_services?.Paths ?? DataPaths ?? AppPaths.Resolve()).LogsDirectory;
+        Directory.CreateDirectory(folder);
+        await Launcher.LaunchDirectoryInfoAsync(new DirectoryInfo(folder));
+    }
 
     private async void OnShortcuts(object? sender, RoutedEventArgs e) => await new ShortcutsWindow().ShowDialog(this);
 

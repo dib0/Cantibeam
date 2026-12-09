@@ -15,7 +15,8 @@ public sealed record AssistantResult(Schedule? Schedule, string Report);
 
 /// <summary>
 /// Builds a schedule from an order of service with the AI service chosen in the options, inside Cantibeam.
-/// It uses the same lookups as the MCP server, but cannot add songs or write files: the schedule comes back
+/// It uses the same lookups as the MCP server, but cannot add songs, write files or add files from this
+/// computer (an order of service from someone else must not pick files to embed): the schedule comes back
 /// to the program unsaved, for the user to check.
 /// </summary>
 public static class ScheduleAssistant
@@ -26,6 +27,7 @@ public static class ScheduleAssistant
         1. For each song in the order of service: search_songs by its title (or a line of its lyrics); when unsure whether a result is the song meant, check it with get_song. Songs are often listed with a number from a songbook; search by title.
         2. For each Bible reading: check the reference with get_bible_passage. list_bibles shows the translations; leave the Bible empty to use the default.
         3. Call create_schedule once with all items in the order of the service. Use text items for parts the congregation should see on screen, such as the welcome, a prayer, the creed or announcements, but only when the order of service gives their text. Leave out parts that need nothing on screen.
+        Only song, bible, text and countdown items can be added: no pictures, videos, audio or presentations, even when the order of service names a file.
         If create_schedule reports problems, fix the items and call it again.
         Do not add songs that are not in the library, and do not guess: leave such items out.
         Finally, reply with a short report for the user in {language}: which items you added, and which parts of the order of service you left out or could not find, and why. Plain text, no Markdown.
@@ -42,13 +44,13 @@ public static class ScheduleAssistant
         var tools = new CantibeamTools(library);
         Schedule? schedule = null;
 
-        [Description("Creates the schedule with the items in order. Every item is checked first; if any item is wrong, nothing is made and all problems are listed.")]
+        [Description("Creates the schedule with the items in order. Only song, bible, text and countdown items can be added here. Every item is checked first; if any item is wrong, nothing is made and all problems are listed.")]
         async Task<string> CreateSchedule(
             [Description("The items in the order of the service.")] IReadOnlyList<ScheduleItemSpec> items,
             CancellationToken token)
         {
             var themes = await library.GetThemesAsync(token);
-            var (built, errors) = await ScheduleBuilder.BuildAsync(items ?? [], library.Songs, library.GetBiblesAsync, themes, library.Settings, token);
+            var (built, errors) = await ScheduleBuilder.BuildAsync(items ?? [], library.Songs, library.GetBiblesAsync, themes, library.Settings, allowFiles: false, token);
             if (errors.Count > 0)
             {
                 throw new McpException("Nothing was made. Fix these items:\n" + string.Join("\n", errors));

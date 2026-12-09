@@ -18,6 +18,9 @@ public sealed class ProjectorHost(Window owner, MainWindowViewModel viewModel, A
     private NdiOutput? _ndi;
     private string? _ndiName;
 
+    // The screens the windows were last placed on, to tell whether new settings need them moved.
+    private (int Projector, int Stage)? _placedScreens;
+
     /// <summary>Starts, renames or stops the NDI source to match the settings.</summary>
     public void ApplyNdiSettings()
     {
@@ -59,6 +62,7 @@ public sealed class ProjectorHost(Window owner, MainWindowViewModel viewModel, A
             return;
         }
 
+        _placedScreens = (settings.ProjectorScreen, settings.StageScreen);
         _projector ??= Create(stage: false);
         Place(_projector, PickScreen(settings.ProjectorScreen, avoidPrimary: true));
         if (settings.StageScreen >= 0)
@@ -77,6 +81,12 @@ public sealed class ProjectorHost(Window owner, MainWindowViewModel viewModel, A
     public void ApplyScreenSettings()
     {
         ApplyNdiSettings();
+        // Reopening the windows makes the projector flash: only do it when the screens changed.
+        if (_placedScreens == (settings.ProjectorScreen, settings.StageScreen))
+        {
+            return;
+        }
+
         var wasOpen = IsProjectorOpen;
         CloseWindows();
         if (wasOpen)

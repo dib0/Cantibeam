@@ -207,7 +207,20 @@ public sealed class MainWindowTests
         schedule.RaiseEvent(new TappedEventArgs(InputElement.DoubleTappedEvent, null!));
         Control<ListBox>(h.Window, "PreviewList").RaiseEvent(new TappedEventArgs(InputElement.DoubleTappedEvent, null!));
 
-        // Clicker keys outside text boxes: B and period black out, Space moves on, Escape clears.
+        // In the schedule Escape and Space leave the live screen alone; B (sent by clickers) still blacks out.
+        Press(h.Window, Key.Escape);
+        Assert.NotNull(vm.Live.Item);
+        var before = vm.Live.SelectedIndex;
+        Press(h.Window, Key.Space);
+        Assert.Equal(before, vm.Live.SelectedIndex);
+        Press(h.Window, Key.B);
+        Assert.True(vm.IsBlack);
+        Press(h.Window, Key.B);
+        Assert.False(vm.IsBlack);
+
+        // In the Live panel: B and period black out, Space moves on, Escape clears and Ctrl+Z puts it back.
+        Control<ListBox>(h.Window, "LiveList").ContainerFromIndex(0)!.Focus();
+        UI.Pump();
         Press(h.Window, Key.B);
         Assert.True(vm.IsBlack);
         Press(h.Window, Key.OemPeriod);
@@ -217,6 +230,26 @@ public sealed class MainWindowTests
         Assert.Equal(slide + 1, vm.Live.SelectedIndex);
         Press(h.Window, Key.Escape);
         Assert.Null(vm.Live.Item);
+        Press(h.Window, Key.Z, RawInputModifiers.Control);
+        Assert.Same(moving, vm.Live.Item);
+        Assert.Equal(slide + 1, vm.Live.SelectedIndex);
+        Press(h.Window, Key.Escape);
+        Assert.Null(vm.Live.Item);
+
+        // Ctrl+B works anywhere; Ctrl+Shift+P is the projector, Ctrl+P prints.
+        schedule.ContainerFromIndex(0)!.Focus();
+        Press(h.Window, Key.B, RawInputModifiers.Control);
+        Assert.True(vm.IsBlack);
+        Press(h.Window, Key.B, RawInputModifiers.Control);
+        Assert.False(vm.IsBlack);
+        var projectorOpen = vm.IsProjectorOpen;
+        Press(h.Window, Key.P, RawInputModifiers.Control | RawInputModifiers.Shift);
+        Assert.NotEqual(projectorOpen, vm.IsProjectorOpen);
+        Press(h.Window, Key.P, RawInputModifiers.Control | RawInputModifiers.Shift);
+        Assert.Equal(projectorOpen, vm.IsProjectorOpen);
+        vm.SelectedScheduleItem = moving;
+        UI.Pump();
+        schedule.ContainerFromIndex(2)!.Focus();
 
         Press(h.Window, Key.Delete);
         Assert.Equal(2, vm.ScheduleItems.Count);

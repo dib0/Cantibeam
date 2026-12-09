@@ -23,6 +23,7 @@ public sealed class McpServerHost : IAsyncDisposable
     public const string ServerName = "cantibeam";
 
     private WebApplication? _app;
+    private string? _token;
 
     public bool IsRunning => _app is not null;
 
@@ -30,13 +31,21 @@ public sealed class McpServerHost : IAsyncDisposable
 
     public static string Endpoint(int port) => string.Create(CultureInfo.InvariantCulture, $"http://localhost:{port}{Path}");
 
-    /// <summary>Starts or restarts the server; throws <see cref="IOException"/> when the port is in use.</summary>
+    /// <summary>
+    /// Starts the server, or restarts it when the port or token changed (an assistant that is connected
+    /// keeps working when nothing changed); throws <see cref="IOException"/> when the port is in use.
+    /// </summary>
     public async Task StartAsync(int port, string token, CantibeamLibrary library)
     {
         ArgumentNullException.ThrowIfNull(library);
         if (string.IsNullOrWhiteSpace(token) || token.Trim().Length < BearerToken.MinimumLength)
         {
             throw new ArgumentException($"The token must be at least {BearerToken.MinimumLength} characters.", nameof(token));
+        }
+
+        if (IsRunning && Port == port && string.Equals(_token, token.Trim(), StringComparison.Ordinal))
+        {
+            return;
         }
 
         await StopAsync();
@@ -89,6 +98,7 @@ public sealed class McpServerHost : IAsyncDisposable
         }
 
         _app = app;
+        _token = token.Trim();
         Port = port;
     }
 
