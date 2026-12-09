@@ -581,7 +581,6 @@
   "Encrypt the remote control (HTTPS)": "De afstandsbediening versleutelen (HTTPS)",
   "Cantibeam makes its own certificate, so a phone warns the first time it opens the remote control; accept it once. The lyrics page stays plain HTTP. Without encryption the password can be read on the network.": "Cantibeam maakt een eigen certificaat, dus een telefoon waarschuwt de eerste keer dat hij de afstandsbediening opent; accepteer dat één keer. De liedtekstpagina blijft gewoon HTTP. Zonder versleuteling kan het wachtwoord op het netwerk worden meegelezen.",
   "Certificate fingerprint (SHA-256): {0}": "Vingerafdruk van het certificaat (SHA-256): {0}",
-  "Open on a phone or tablet on the same network: the lyrics address needs no password, the remote control address does": "Open op een telefoon of tablet op hetzelfde netwerk: het adres van de liedteksten heeft geen wachtwoord nodig, dat van de afstandsbediening wel",
   "Click a problem about a schedule item to select that item. Details are in the log (Help > Open log folder).": "Klik op een probleem met een item in de liturgie om dat item te selecteren. Details staan in het logboek (Help > Logmap openen).",
   "PROBLEMS": "PROBLEMEN",
   "Problems": "Problemen",
@@ -604,5 +603,9 @@
   "Add song...": "Lied toevoegen...",
   "Add Bible passage...": "Bijbelgedeelte toevoegen...",
   "SCREEN BLACK": "SCHERM ZWART",
-  "Press Ctrl+B or the black screen button to show the picture again": "Druk op Ctrl+B of de knop Zwart scherm om het beeld weer te tonen"
+  "Press Ctrl+B or the black screen button to show the picture again": "Druk op Ctrl+B of de knop Zwart scherm om het beeld weer te tonen",
+  "SCAN WITH A PHONE": "SCANNEN MET EEN TELEFOON",
+  "The phone or tablet must be on the same network as this computer.": "De telefoon of tablet moet op hetzelfde netwerk zitten als deze computer.",
+  "Show QR codes for phones": "QR-codes voor telefoons tonen",
+  "Open on a phone or tablet on the same network: the lyrics address needs no password, the remote control address does. Click for QR codes to scan.": "Open op een telefoon of tablet op hetzelfde netwerk: het adres voor de liedteksten heeft geen wachtwoord nodig, het adres voor de afstandsbediening wel. Klik voor QR-codes om te scannen."
 }

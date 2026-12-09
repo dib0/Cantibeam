@@ -1,3 +1,4 @@
+using Cantibeam.App.ViewModels;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using Avalonia.Threading;
@@ -29,6 +30,9 @@ public sealed class NetworkServers : IDisposable
         _execute = execute;
     }
 
+    /// <summary>The addresses phones can open now, for QR codes; empty while the lyrics page is off.</summary>
+    public IReadOnlyList<PhoneLink> PhoneLinks { get; private set; } = [];
+
     /// <summary>
     /// Starts, restarts or stops the lyrics page and remote. Returns where phones can open them (empty when
     /// off), and a problem to report when they could not start.
@@ -44,6 +48,7 @@ public sealed class NetworkServers : IDisposable
                 await _remote.StopAsync();
             }
 
+            PhoneLinks = [];
             return (string.Empty, null);
         }
 
@@ -59,6 +64,7 @@ public sealed class NetworkServers : IDisposable
         }
         catch (Exception ex) when (ex is IOException or ArgumentException or CryptographicException)
         {
+            PhoneLinks = [];
             return (string.Empty, Loc.F("The lyrics page and remote could not start on ports {0} and {1}: {2}", settings.RemotePort, settings.RemoteControlPort, ex.Message));
         }
 
@@ -71,6 +77,11 @@ public sealed class NetworkServers : IDisposable
         }
 
         _remoteTimer.Start();
+        PhoneLinks =
+        [
+            .. _remote.Addresses.Select(a => new PhoneLink(Loc.T("Lyrics:"), a)),
+            .. settings.RemotePasswordHash is null ? [] : _remote.RemoteAddresses.Select(a => new PhoneLink(Loc.T("Remote:"), a)),
+        ];
         var addresses = Loc.T("Lyrics:") + " " + string.Join("  ", _remote.Addresses)
             + (settings.RemotePasswordHash is null ? string.Empty : "   " + Loc.T("Remote:") + " " + string.Join("  ", _remote.RemoteAddresses));
         return (addresses, null);

@@ -47,6 +47,13 @@ public sealed class MainWindowViewModelRemoteTests
         Assert.True(File.Exists(h.Data.Paths.RemoteCertificateFile));
         Assert.Contains($":{h.Settings.RemoteControlPort}/remote", vm.RemoteStatus, StringComparison.Ordinal);
 
+        // The same addresses, as QR codes to scan.
+        Assert.Contains(vm.PhoneLinks, l => l.Label == "Lyrics:" && l.Address.EndsWith($":{h.Settings.RemotePort}/", StringComparison.Ordinal));
+        var remote = vm.PhoneLinks[^1];
+        Assert.Equal("Remote:", remote.Label);
+        Assert.StartsWith("https://", remote.Address, StringComparison.Ordinal);
+        Assert.True(remote.Qr.PixelSize.Width > 100);
+
         using var client = await SignedInAsync(h.Settings.RemoteControlPort, "secret");
         var state = await StateAsync(client);
         Assert.Equal(-1, state.GetProperty("liveItem").GetInt32());
@@ -91,6 +98,7 @@ public sealed class MainWindowViewModelRemoteTests
         h.Settings.RemoteEnabled = false;
         await vm.ApplyRemoteSettingsAsync();
         Assert.Equal(string.Empty, vm.RemoteStatus);
+        Assert.Empty(vm.PhoneLinks);
         await Assert.ThrowsAsync<HttpRequestException>(() => client.GetStringAsync("api/session", TestContext.Current.CancellationToken));
     });
 
@@ -104,6 +112,7 @@ public sealed class MainWindowViewModelRemoteTests
         h.Settings.RemoteControlPort = FakeAiServer.FreePort();
         await vm.ApplyRemoteSettingsAsync();
         Assert.DoesNotContain("Remote:", vm.RemoteStatus, StringComparison.Ordinal); // No password: no remote control.
+        Assert.All(vm.PhoneLinks, l => Assert.Equal("Lyrics:", l.Label));
 
         // Applying twice restarts the same server and keeps one timer.
         await vm.ApplyRemoteSettingsAsync();

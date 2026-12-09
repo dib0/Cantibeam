@@ -581,7 +581,6 @@
   "Encrypt the remote control (HTTPS)": "Die Fernbedienung verschlüsseln (HTTPS)",
   "Cantibeam makes its own certificate, so a phone warns the first time it opens the remote control; accept it once. The lyrics page stays plain HTTP. Without encryption the password can be read on the network.": "Cantibeam erstellt ein eigenes Zertifikat, daher warnt ein Telefon beim ersten Öffnen der Fernbedienung; einmal akzeptieren genügt. Die Liedtextseite bleibt einfaches HTTP. Ohne Verschlüsselung kann das Passwort im Netzwerk mitgelesen werden.",
   "Certificate fingerprint (SHA-256): {0}": "Fingerabdruck des Zertifikats (SHA-256): {0}",
-  "Open on a phone or tablet on the same network: the lyrics address needs no password, the remote control address does": "Auf einem Telefon oder Tablet im selben Netzwerk öffnen: Die Adresse der Liedtexte braucht kein Passwort, die der Fernbedienung schon",
   "Click a problem about a schedule item to select that item. Details are in the log (Help > Open log folder).": "Klicken Sie auf ein Problem zu einem Ablaufpunkt, um diesen auszuwählen. Details stehen im Protokoll (Hilfe > Protokollordner öffnen).",
   "PROBLEMS": "PROBLEME",
   "Problems": "Probleme",
@@ -604,5 +603,9 @@
   "Add song...": "Lied hinzufügen...",
   "Add Bible passage...": "Bibelstelle hinzufügen...",
   "SCREEN BLACK": "SCHWARZBILD",
-  "Press Ctrl+B or the black screen button to show the picture again": "Drücken Sie Strg+B oder die Schaltfläche Schwarzbild, um das Bild wieder zu zeigen"
+  "Press Ctrl+B or the black screen button to show the picture again": "Drücken Sie Strg+B oder die Schaltfläche Schwarzbild, um das Bild wieder zu zeigen",
+  "SCAN WITH A PHONE": "MIT DEM HANDY SCANNEN",
+  "The phone or tablet must be on the same network as this computer.": "Das Handy oder Tablet muss im selben Netzwerk sein wie dieser Computer.",
+  "Show QR codes for phones": "QR-Codes für Handys zeigen",
+  "Open on a phone or tablet on the same network: the lyrics address needs no password, the remote control address does. Click for QR codes to scan.": "Auf einem Handy oder Tablet im selben Netzwerk öffnen: Die Liedtext-Adresse braucht kein Passwort, die Fernbedienungs-Adresse schon. Klicken Sie für QR-Codes zum Scannen."
 }

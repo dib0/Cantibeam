@@ -175,6 +175,10 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     public partial string RemoteStatus { get; private set; } = string.Empty;
 
+    /// <summary>The lyrics and remote addresses, shown as QR codes when the status-bar address is clicked.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<PhoneLink> PhoneLinks { get; private set; } = [];
+
     /// <summary>The NDI source name while the projector picture is sent over NDI.</summary>
     [ObservableProperty]
     public partial string NdiStatus { get; set; } = string.Empty;
@@ -184,6 +188,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     {
         var (addresses, problem) = await _network.ApplyRemoteAsync();
         RemoteStatus = addresses;
+        PhoneLinks = _network.PhoneLinks;
         if (problem is not null)
         {
             ReportProblem(problem);

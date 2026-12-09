@@ -99,7 +99,7 @@ Turn on NDI output under **Options > Network** to send the projector picture (no
 
 ### Phones and tablets
 
-Turn on phones and tablets under **Options > Network** to serve two pages on the local network; the addresses appear in the status bar:
+Turn on phones and tablets under **Options > Network** to serve two pages on the local network; the addresses appear in the status bar, and clicking them shows a QR code for each to scan with the phone's camera:
 
 - `http://<address>:1111/` shows the live lyrics, optionally with chords. No password is needed.
 - `https://<address>:1113/remote` is a remote control: next and previous, black screen, hide text, and a tap on any slide or schedule item. It needs the password set in Options. It has a port of its own (a separate web origin), so nothing on the lyrics page can reach it; the old address `:1111/remote` forwards there. Both ports can be changed in Options.
@@ -214,4 +214,4 @@ Cantibeam would not exist without [Quelea](https://github.com/quelea-projection/
 
 Cantibeam is licensed under the [GNU General Public License v3.0](LICENSE), the same license as Quelea.
 
-The Windows build includes VLC's libraries for video and audio (libvlc, LGPL 2.1 or later; plugins under LGPL and GPL), used through LibVLCSharp (LGPL 2.1 or later). PDF pages are rendered with PDFium (BSD and Apache 2.0). NDI® is a registered trademark of Vizrt NDI AB; Cantibeam does not include NDI, it uses the NDI runtime when you have installed it.
+The Windows build includes VLC's libraries for video and audio (libvlc, LGPL 2.1 or later; plugins under LGPL and GPL), used through LibVLCSharp (LGPL 2.1 or later). PDF pages are rendered with PDFium (BSD and Apache 2.0). QR codes are made with QRCoder (MIT). NDI® is a registered trademark of Vizrt NDI AB; Cantibeam does not include NDI, it uses the NDI runtime when you have installed it.

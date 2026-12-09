@@ -44,6 +44,8 @@
     <PackageReference Include="Avalonia.Fonts.Inter" />
     <PackageReference Include="Avalonia.Controls.ColorPicker" />
     <PackageReference Include="CommunityToolkit.Mvvm" />
+    <!-- QR codes for the phone addresses (MIT); its PNG output needs no System.Drawing, so it also works on Linux. -->
+    <PackageReference Include="QRCoder" />
     <!-- Video and audio playback. Windows ships VLC's libraries next to the program (libvlc folder);
          Linux uses the system's libvlc (the vlc or libvlc5 package). -->
     <PackageReference Include="LibVLCSharp" />

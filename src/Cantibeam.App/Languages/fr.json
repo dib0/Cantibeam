@@ -581,7 +581,6 @@
   "Encrypt the remote control (HTTPS)": "Chiffrer la télécommande (HTTPS)",
   "Cantibeam makes its own certificate, so a phone warns the first time it opens the remote control; accept it once. The lyrics page stays plain HTTP. Without encryption the password can be read on the network.": "Cantibeam crée son propre certificat : un téléphone affiche un avertissement la première fois qu'il ouvre la télécommande ; acceptez-le une fois. La page des paroles reste en HTTP simple. Sans chiffrement, le mot de passe peut être lu sur le réseau.",
   "Certificate fingerprint (SHA-256): {0}": "Empreinte du certificat (SHA-256) : {0}",
-  "Open on a phone or tablet on the same network: the lyrics address needs no password, the remote control address does": "À ouvrir sur un téléphone ou une tablette du même réseau : l'adresse des paroles ne demande pas de mot de passe, celle de la télécommande oui",
   "Click a problem about a schedule item to select that item. Details are in the log (Help > Open log folder).": "Cliquez sur un problème concernant un élément du déroulement pour sélectionner cet élément. Les détails sont dans le journal (Aide > Ouvrir le dossier des journaux).",
   "PROBLEMS": "PROBLÈMES",
   "Problems": "Problèmes",
@@ -604,5 +603,9 @@
   "Add song...": "Ajouter un chant...",
   "Add Bible passage...": "Ajouter un passage biblique...",
   "SCREEN BLACK": "ÉCRAN NOIR",
-  "Press Ctrl+B or the black screen button to show the picture again": "Appuyez sur Ctrl+B ou sur le bouton Écran noir pour réafficher l'image"
+  "Press Ctrl+B or the black screen button to show the picture again": "Appuyez sur Ctrl+B ou sur le bouton Écran noir pour réafficher l'image",
+  "SCAN WITH A PHONE": "SCANNER AVEC UN TÉLÉPHONE",
+  "The phone or tablet must be on the same network as this computer.": "Le téléphone ou la tablette doit être sur le même réseau que cet ordinateur.",
+  "Show QR codes for phones": "Afficher les codes QR pour les téléphones",
+  "Open on a phone or tablet on the same network: the lyrics address needs no password, the remote control address does. Click for QR codes to scan.": "À ouvrir sur un téléphone ou une tablette du même réseau : l'adresse des paroles ne demande pas de mot de passe, celle de la télécommande oui. Cliquez pour afficher des codes QR à scanner."
 }

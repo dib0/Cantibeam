@@ -139,8 +139,34 @@
           <TextBlock DockPanel.Dock="Right" Text="{Binding LiveControl.LiveStatus}" FontWeight="SemiBold" Foreground="{DynamicResource LiveBrush}" />
           <TextBlock DockPanel.Dock="Right" Text="{Binding NdiStatus}" Classes="subtle" FontSize="13" Margin="0,0,16,0" VerticalAlignment="Center"
                      ToolTip.Tip="The projector picture is sent over the network as this NDI source" />
-          <TextBlock DockPanel.Dock="Right" Text="{Binding RemoteStatus}" Classes="subtle" FontSize="13" Margin="0,0,16,0" VerticalAlignment="Center"
-                     ToolTip.Tip="Open on a phone or tablet on the same network: the lyrics address needs no password, the remote control address does" />
+          <Button x:Name="PhoneLinksButton" DockPanel.Dock="Right" Background="Transparent" BorderThickness="0" Padding="4,0" Margin="0,0,12,0" VerticalAlignment="Center"
+                  IsVisible="{Binding !!PhoneLinks.Count}" AutomationProperties.Name="Show QR codes for phones"
+                  ToolTip.Tip="Open on a phone or tablet on the same network: the lyrics address needs no password, the remote control address does. Click for QR codes to scan.">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <PathIcon Data="{StaticResource Icon.QrCode}" Width="12" Height="12" Foreground="{DynamicResource SubtleTextBrush}" />
+              <TextBlock Text="{Binding RemoteStatus}" Classes="subtle" FontSize="13" />
+            </StackPanel>
+            <Button.Flyout>
+              <Flyout Placement="TopEdgeAlignedRight">
+                <StackPanel Spacing="8" MaxWidth="560">
+                  <TextBlock Classes="h2" Text="SCAN WITH A PHONE" />
+                  <TextBlock Classes="subtle" TextWrapping="Wrap" Text="The phone or tablet must be on the same network as this computer." />
+                  <ItemsControl ItemsSource="{Binding PhoneLinks}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:PhoneLink">
+                        <StackPanel Margin="0,0,12,8" Spacing="4" Width="170">
+                          <Image Source="{Binding Qr}" Width="170" Height="170" RenderOptions.BitmapInterpolationMode="None" />
+                          <TextBlock Text="{Binding Label}" FontWeight="SemiBold" />
+                          <SelectableTextBlock Text="{Binding Address}" FontSize="12" TextWrapping="Wrap" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
           <Button DockPanel.Dock="Left" Padding="6,1" Margin="0,0,10,0" VerticalAlignment="Center"
                   IsVisible="{Binding Problems.HasProblems}" AutomationProperties.Name="Problems" ToolTip.Tip="Problems this session">
             <StackPanel Orientation="Horizontal" Spacing="5">
