@@ -20,11 +20,17 @@ public sealed class AppSettings
     /// <summary>Interface language code (en, nl, de, fr, es); null follows the system.</summary>
     public string? Language { get; set; }
 
-    /// <summary>Index of the screen used for projection; -1 picks the first non-primary screen.</summary>
+    /// <summary>Index of the screen used for projection; -1 picks the first non-primary screen, -2 none.</summary>
     public int ProjectorScreen { get; set; } = -1;
+
+    /// <summary>The projector screen's name and resolution (<see cref="ScreenInfo.Key"/>), which stay when the screen order changes.</summary>
+    public string? ProjectorScreenKey { get; set; }
 
     /// <summary>Index of the screen used for the stage (confidence) view; -2 disables it.</summary>
     public int StageScreen { get; set; } = -2;
+
+    /// <summary>The stage screen's name and resolution (<see cref="ScreenInfo.Key"/>).</summary>
+    public string? StageScreenKey { get; set; }
 
     /// <summary>Default theme for songs and for anything without a more specific default.</summary>
     public string DefaultThemeName { get; set; } = "White on Black";

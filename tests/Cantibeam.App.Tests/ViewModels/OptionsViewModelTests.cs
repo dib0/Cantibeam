@@ -8,7 +8,7 @@ namespace Cantibeam.App.Tests.ViewModels;
 public sealed class OptionsViewModelTests
 {
     private static OptionsViewModel Create(AppSettings settings) =>
-        new(settings, ["Screen 1: 1920x1080 (primary)", "Screen 2: 1280x720"], ["White on Black", "Lower Third"], ["KJV", "NBV"]);
+        new(settings, [new ScreenInfo(null, 1920, 1080, true), new ScreenInfo(null, 1280, 720, false)], ["White on Black", "Lower Third"], ["KJV", "NBV"]);
 
     [Fact]
     public void Defaults_show_sensible_choices()
@@ -78,7 +78,9 @@ public sealed class OptionsViewModelTests
         vm.Apply();
 
         Assert.Equal(1, settings.ProjectorScreen);
+        Assert.Equal("?|1280x720", settings.ProjectorScreenKey);
         Assert.Equal(0, settings.StageScreen);
+        Assert.Equal("?|1920x1080", settings.StageScreenKey);
         Assert.Equal(UiTheme.Dark, settings.UiTheme);
         Assert.Equal("nl", settings.Language);
         Assert.Equal("Lower Third", settings.DefaultThemeName);
@@ -253,5 +255,35 @@ public sealed class OptionsViewModelTests
         Assert.Null(settings.AiModel);
         Assert.Equal("http://localhost:1/v1", settings.AiBaseUrl);
         Assert.Null(settings.ToAiConfig());
+    }
+
+    [Fact]
+    public void Screens_are_chosen_by_name_and_kept_when_not_connected()
+    {
+        ScreenInfo laptop = new("Built-in display", 1920, 1080, true);
+        ScreenInfo projector = new("EPSON PJ", 1280, 800, false);
+        ScreenInfo confidence = new("DELL P2419H", 1920, 1080, false);
+
+        // Chosen when the projector was the second screen; now a monitor is listed before it.
+        var settings = new AppSettings { ProjectorScreen = 1, ProjectorScreenKey = projector.Key, StageScreen = 2, StageScreenKey = confidence.Key };
+        var vm = new OptionsViewModel(settings, [laptop, confidence, projector], [], []);
+        Assert.Equal("Screen 3: EPSON PJ (1280x800)", vm.ProjectorScreen.Label);
+        Assert.Equal("Screen 2: DELL P2419H (1920x1080)", vm.StageScreen.Label);
+        Assert.Equal("Screen 1: Built-in display (1920x1080) (primary)", vm.ProjectorScreens[2].Label);
+
+        // The projector is not plugged in now: the choice stays, and OK keeps it.
+        vm = new OptionsViewModel(settings, [laptop, confidence], [], []);
+        Assert.Equal("EPSON PJ (1280x800, not connected)", vm.ProjectorScreen.Label);
+        vm.Apply();
+        Assert.Equal(projector.Key, settings.ProjectorScreenKey);
+        Assert.Equal(1, settings.ProjectorScreen);
+        Assert.Equal(1, vm.StageScreen.Index);
+
+        // Settings from before keys were stored use the number.
+        vm = new OptionsViewModel(new AppSettings { ProjectorScreen = 0 }, [laptop, confidence], [], []);
+        Assert.Equal(0, vm.ProjectorScreen.Index);
+        Assert.Equal(laptop.Key, vm.ProjectorScreen.Key);
+        var nameless = new OptionsViewModel(new AppSettings { ProjectorScreen = 4, ProjectorScreenKey = "?|800x600" }, [laptop], [], []);
+        Assert.Equal("Screen 5 (800x600, not connected)", nameless.ProjectorScreen.Label);
     }
 }

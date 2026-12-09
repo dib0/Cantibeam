@@ -573,5 +573,8 @@
   "In the Live panel: next slide, clear live": "Dans le panneau Direct : diapositive suivante, effacer le direct",
   "Its media are {0} in all, more than the {1} Cantibeam accepts.": "Ses médias font {0} au total, plus que les {1} acceptés par Cantibeam.",
   "There is not enough free disk space: its media need {0}, and {1} is free.": "Espace disque insuffisant : ses médias demandent {0} et {1} est libre.",
-  "{0} could not be opened.": "{0} n’a pas pu être ouvert."
+  "{0} could not be opened.": "{0} n’a pas pu être ouvert.",
+  "Screen {0}: {1} ({2}x{3})": "Écran {0} : {1} ({2}x{3})",
+  "Screen {0}": "Écran {0}",
+  "{0} ({1}, not connected)": "{0} ({1}, non connecté)"
 }

@@ -17,7 +17,8 @@ public sealed record ProviderChoice(AiProvider Value, string Label)
     public override string ToString() => Label;
 }
 
-public sealed record ScreenChoice(int Index, string Label)
+/// <summary>A screen in the Display list: its number now, and the key that finds it again (null for Automatic and None).</summary>
+public sealed record ScreenChoice(int Index, string Label, string? Key = null)
 {
     public override string ToString() => Label;
 }
@@ -27,17 +28,18 @@ public sealed partial class OptionsViewModel : ViewModelBase
 {
     private readonly AppSettings _settings;
 
-    public OptionsViewModel(AppSettings settings, IReadOnlyList<string> screens, IEnumerable<string> themeNames, IEnumerable<string> bibleNames)
+    public OptionsViewModel(AppSettings settings, IReadOnlyList<ScreenInfo> screens, IEnumerable<string> themeNames, IEnumerable<string> bibleNames)
     {
         _settings = settings;
-        ProjectorScreens = [new ScreenChoice(-1, Loc.T("Automatic (first non-primary screen)")), new ScreenChoice(-2, Loc.T("None")), .. screens.Select((s, i) => new ScreenChoice(i, s))];
-        StageScreens = [new ScreenChoice(-2, Loc.T("None")), .. screens.Select((s, i) => new ScreenChoice(i, s))];
+        ScreenChoice[] connected = [.. screens.Select((s, i) => new ScreenChoice(i, ScreenLabel(s, i), s.Key))];
+        ProjectorScreens = [new ScreenChoice(-1, Loc.T("Automatic (first non-primary screen)")), new ScreenChoice(-2, Loc.T("None")), .. connected, .. Missing(screens, settings.ProjectorScreen, settings.ProjectorScreenKey)];
+        StageScreens = [new ScreenChoice(-2, Loc.T("None")), .. connected, .. Missing(screens, settings.StageScreen, settings.StageScreenKey)];
         ThemeNames = [.. themeNames];
         BibleThemeNames = [SameAsSongs, .. ThemeNames];
         BibleNames = [.. bibleNames];
 
-        ProjectorScreen = ProjectorScreens.FirstOrDefault(s => s.Index == settings.ProjectorScreen) ?? ProjectorScreens[0];
-        StageScreen = StageScreens.FirstOrDefault(s => s.Index == settings.StageScreen) ?? StageScreens[0];
+        ProjectorScreen = Chosen(ProjectorScreens, screens, settings.ProjectorScreen, settings.ProjectorScreenKey);
+        StageScreen = Chosen(StageScreens, screens, settings.StageScreen, settings.StageScreenKey);
         UiThemeChoice = UiThemes.FirstOrDefault(t => t.Value == settings.UiTheme) ?? UiThemes[0];
         Languages = [new Loc.Language(string.Empty, Loc.T("Automatic (system language)")), .. Loc.Languages];
         Language = Languages.FirstOrDefault(l => l.Code == (settings.Language ?? string.Empty)) ?? Languages[0];
@@ -84,6 +86,35 @@ public sealed partial class OptionsViewModel : ViewModelBase
         AiBaseUrl = settings.AiBaseUrl ?? string.Empty;
         TranslationPrompt = settings.TranslationPrompt ?? LyricsTranslator.DefaultPrompt;
         _loaded = true;
+    }
+
+    private static string ScreenLabel(ScreenInfo screen, int index) =>
+        (string.IsNullOrWhiteSpace(screen.Name)
+            ? Loc.F("Screen {0}: {1}x{2}", index + 1, screen.Width, screen.Height)
+            : Loc.F("Screen {0}: {1} ({2}x{3})", index + 1, screen.Name.Trim(), screen.Width, screen.Height))
+        + (screen.IsPrimary ? " " + Loc.T("(primary)") : string.Empty);
+
+    /// <summary>A chosen screen that is not connected now stays in the list, so OK does not drop the choice.</summary>
+    private static IEnumerable<ScreenChoice> Missing(IReadOnlyList<ScreenInfo> screens, int index, string? key)
+    {
+        if (index >= 0 && !string.IsNullOrEmpty(key) && ScreenMatcher.Find(screens, key, index) is null)
+        {
+            var name = key[..key.LastIndexOf('|')];
+            var size = key[(key.LastIndexOf('|') + 1)..];
+            yield return new ScreenChoice(index, Loc.F("{0} ({1}, not connected)", name == "?" ? Loc.F("Screen {0}", index + 1) : name, size), key);
+        }
+    }
+
+    private static ScreenChoice Chosen(IReadOnlyList<ScreenChoice> choices, IReadOnlyList<ScreenInfo> screens, int index, string? key)
+    {
+        if (index < 0)
+        {
+            return choices.FirstOrDefault(c => c.Index == index) ?? choices[0];
+        }
+
+        return ScreenMatcher.Find(screens, key, index) is { } now
+            ? choices.First(c => c.Index == now && c.Key is not null)
+            : choices.FirstOrDefault(c => c.Key is not null && c.Key == key) ?? choices[0];
     }
 
     public IReadOnlyList<ScreenChoice> ProjectorScreens { get; }
@@ -313,7 +344,9 @@ public sealed partial class OptionsViewModel : ViewModelBase
     public void Apply()
     {
         _settings.ProjectorScreen = ProjectorScreen.Index;
+        _settings.ProjectorScreenKey = ProjectorScreen.Key;
         _settings.StageScreen = StageScreen.Index;
+        _settings.StageScreenKey = StageScreen.Key;
         _settings.UiTheme = UiThemeChoice.Value;
         _settings.Language = string.IsNullOrEmpty(Language.Code) ? null : Language.Code;
         _settings.DefaultThemeName = DefaultThemeName;

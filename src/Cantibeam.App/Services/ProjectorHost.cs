@@ -18,8 +18,15 @@ public sealed class ProjectorHost(Window owner, MainWindowViewModel viewModel, A
     private NdiOutput? _ndi;
     private string? _ndiName;
 
-    // The screens the windows were last placed on, to tell whether new settings need them moved.
-    private (int Projector, int Stage)? _placedScreens;
+    // The screen choices the windows were last placed for, to tell whether new settings need them moved.
+    private (int, string?, int, string?)? _placedScreens;
+    private bool _watchingScreens;
+
+    private (int, string?, int, string?) ScreenChoice => (settings.ProjectorScreen, settings.ProjectorScreenKey, settings.StageScreen, settings.StageScreenKey);
+
+    /// <summary>The connected screens, in the order the system lists them.</summary>
+    public static IReadOnlyList<ScreenInfo> Describe(IReadOnlyList<Screen> screens) =>
+        [.. screens.Select(s => new ScreenInfo(s.DisplayName, s.Bounds.Width, s.Bounds.Height, s.IsPrimary))];
 
     /// <summary>Starts, renames or stops the NDI source to match the settings.</summary>
     public void ApplyNdiSettings()
@@ -62,13 +69,51 @@ public sealed class ProjectorHost(Window owner, MainWindowViewModel viewModel, A
             return;
         }
 
-        _placedScreens = (settings.ProjectorScreen, settings.StageScreen);
+        _placedScreens = ScreenChoice;
+        if (!_watchingScreens)
+        {
+            // A projector plugged in (or out) during the service: move the windows to the screens chosen.
+            _watchingScreens = true;
+            owner.Screens.Changed += (_, _) => OnScreensChanged();
+        }
+
+        var screens = owner.Screens.All;
+        var infos = Describe(screens);
+        var main = owner.Screens.ScreenFromWindow(owner) is { } own ? IndexOf(screens, own) : (int?)null;
         _projector ??= Create(stage: false);
-        Place(_projector, PickScreen(settings.ProjectorScreen, avoidPrimary: true));
-        if (settings.StageScreen >= 0)
+        Place(_projector, ScreenMatcher.ForProjector(infos, settings, main) is { } projector ? screens[projector] : null);
+        if (ScreenMatcher.ForStage(infos, settings) is { } stage)
         {
             _stage ??= Create(stage: true);
-            Place(_stage, PickScreen(settings.StageScreen, avoidPrimary: false));
+            Place(_stage, screens[stage]);
+        }
+        else
+        {
+            // No stage screen chosen, or it is not connected: no stage window over another screen.
+            _stage?.Close();
+            _stage = null;
+        }
+    }
+
+    private static int? IndexOf(IReadOnlyList<Screen> screens, Screen screen)
+    {
+        for (var i = 0; i < screens.Count; i++)
+        {
+            if (screens[i].Bounds == screen.Bounds)
+            {
+                return i;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Places the open windows again after a screen was connected or disconnected.</summary>
+    public void OnScreensChanged()
+    {
+        if (IsProjectorOpen)
+        {
+            ShowProjector();
         }
     }
 
@@ -82,7 +127,7 @@ public sealed class ProjectorHost(Window owner, MainWindowViewModel viewModel, A
     {
         ApplyNdiSettings();
         // Reopening the windows makes the projector flash: only do it when the screens changed.
-        if (_placedScreens == (settings.ProjectorScreen, settings.StageScreen))
+        if (_placedScreens == ScreenChoice)
         {
             return;
         }
@@ -129,22 +174,6 @@ public sealed class ProjectorHost(Window owner, MainWindowViewModel viewModel, A
         return window;
     }
 
-    private Screen? PickScreen(int index, bool avoidPrimary)
-    {
-        var screens = owner.Screens.All;
-        if (index >= 0 && index < screens.Count)
-        {
-            return screens[index];
-        }
-
-        if (avoidPrimary)
-        {
-            return screens.FirstOrDefault(s => !s.IsPrimary && !ReferenceEquals(s, owner.Screens.ScreenFromWindow(owner)));
-        }
-
-        return null;
-    }
-
     private static void Place(Window window, Screen? screen)
     {
         if (screen is null)
@@ -157,6 +186,12 @@ public sealed class ProjectorHost(Window owner, MainWindowViewModel viewModel, A
             window.Topmost = false;
             window.Show();
             return;
+        }
+
+        // A full-screen window only moves to another screen after leaving full screen.
+        if (window.WindowState == WindowState.FullScreen && window.Position != screen.Bounds.Position)
+        {
+            window.WindowState = WindowState.Normal;
         }
 
         window.WindowDecorations = WindowDecorations.None;
