@@ -1353,6 +1353,43 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         ScheduleReport = report;
     }
 
+    /// <summary>Reads plans from Planning Center; tests give it a fake server.</summary>
+    public Import.Songs.PlanningCenterPlans PlanningCenter { get; set; } = new();
+
+    [RelayCommand]
+    private async Task NewScheduleFromPlanningCenterAsync()
+    {
+        if (!await ConfirmDiscardAsync()
+            || await _dialogs.ChoosePlanAsync(PlanningCenter, _services.Settings.PlanningCenterApplicationId ?? string.Empty) is not { Choice: { } choice })
+        {
+            return;
+        }
+
+        _services.Settings.PlanningCenterApplicationId = choice.ApplicationId;
+        await _services.SaveSettingsAsync();
+        Import.Songs.PlanScheduleResult? result;
+        try
+        {
+            result = await _dialogs.RunWithProgressAsync(Loc.T("New schedule from Planning Center"), Loc.T("Reading the plan..."), async (_, token) =>
+                await Import.Songs.PlanSchedule.BuildAsync(await PlanningCenter.GetItemsAsync(choice.ApplicationId, choice.Secret, choice.Plan, token), _services.Songs, token));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            await _dialogs.ShowMessageAsync(Loc.T("The plan could not be read"), ex.Message);
+            return;
+        }
+
+        if (result is null)
+        {
+            return;
+        }
+
+        result.Schedule.IsModified = true;
+        Document.Replace(result.Schedule);
+        StatusText = Loc.F("Made a schedule from “{0}” with {1} items. Check it, then save it.", choice.Plan.ToString(), result.Schedule.Items.Count);
+        ScheduleReport = result.Report.Count > 0 ? string.Join(Environment.NewLine, result.Report) : null;
+    }
+
     /// <summary>
     /// The AI's report on the schedule it made: what it added, guessed or left out. Shown above the schedule
     /// until it is closed or another schedule is opened.

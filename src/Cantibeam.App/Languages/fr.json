@@ -703,5 +703,20 @@
   "CCLI SongSelect (.usr or .txt)": "CCLI SongSelect (.usr ou .txt)",
   "Pick one or more files downloaded from SongSelect: the lyrics file (.usr) or the lyrics as text (.txt).": "Choisissez un ou plusieurs fichiers téléchargés depuis SongSelect : le fichier de paroles (.usr) ou les paroles en texte (.txt).",
   "Not a SongSelect lyrics file.": "Ce n'est pas un fichier de paroles SongSelect.",
-  "Not a SongSelect text file: it has no CCLI song number.": "Ce n'est pas un fichier texte SongSelect : il n'a pas de numéro de chant CCLI."
+  "Not a SongSelect text file: it has no CCLI song number.": "Ce n'est pas un fichier texte SongSelect : il n'a pas de numéro de chant CCLI.",
+  "New schedule from Planning _Center...": "Nouveau déroulement depuis Planning _Center...",
+  "New schedule from Planning Center": "Nouveau déroulement depuis Planning Center",
+  "Find plans": "Chercher les plans",
+  "Make schedule": "Créer le déroulement",
+  "Upcoming plans": "Plans à venir",
+  "Reading the plan...": "Lecture du plan...",
+  "The plan could not be read": "Le plan n'a pas pu être lu",
+  "Made a schedule from “{0}” with {1} items. Check it, then save it.": "Déroulement créé depuis « {0} » avec {1} éléments. Vérifiez-le, puis enregistrez-le.",
+  "Sign in with a personal access token: make one at {0} and enter its application ID and secret. The secret is used now only and not saved.": "Connectez-vous avec un jeton d'accès personnel : créez-en un sur {0} et saisissez son ID d'application et son secret. Le secret n'est utilisé que maintenant et n'est pas enregistré.",
+  "Looking for plans...": "Recherche des plans...",
+  "No upcoming plans were found.": "Aucun plan à venir n'a été trouvé.",
+  "Upcoming plans: {0}": "Plans à venir : {0}",
+  "“{0}” is not in the library; its lyrics come from Planning Center.": "« {0} » n'est pas dans la bibliothèque ; ses paroles viennent de Planning Center.",
+  "“{0}” is not in the library and Planning Center has no lyrics for it: it is a text slide with its title.": "« {0} » n'est pas dans la bibliothèque et Planning Center n'en a pas les paroles : c'est une diapositive de texte avec son titre.",
+  "The plan has no items to show.": "Le plan n'a aucun élément à afficher."
 }

@@ -101,7 +101,7 @@ Cantibeam started as a port of [Quelea](https://github.com/quelea-projection/Que
 | --- | --- | --- |
 | [#750](https://github.com/quelea-projection/Quelea/issues/750) | Latest CI release doesn't generate video thumbnails if the library is large | Cantibeam has no video library yet. |
 | [#749](https://github.com/quelea-projection/Quelea/issues/749) | Video library scrollbar becomes too small when video library is big (300 approx) | Cantibeam has no video library yet. |
-| [#708](https://github.com/quelea-projection/Quelea/issues/708) | quelea and planning centre | No Planning Center integration. |
+| [#708](https://github.com/quelea-projection/Quelea/issues/708) | quelea and planning centre | Done: songs import from Planning Center (File > Import songs from other programs), and File > New schedule from Planning Center makes a schedule from an upcoming plan. |
 | [#693](https://github.com/quelea-projection/Quelea/issues/693) | Kubuntu install unable to access config files | Java packaging issue. Cantibeam is one self-contained binary with a per-user install script. |
 | [#657](https://github.com/quelea-projection/Quelea/issues/657) | Can't find Quelea on Play Store | There is no Android app. |
 | [#652](https://github.com/quelea-projection/Quelea/issues/652) | official 2024 version for mac os doesn't even work, (m1 chip) | Cantibeam has no macOS build. |
@@ -109,7 +109,7 @@ Cantibeam started as a port of [Quelea](https://github.com/quelea-projection/Que
 | [#582](https://github.com/quelea-projection/Quelea/issues/582) | Improve import from VideoPsalm to include chords, song numbers and verse/chorus tags. | VideoPsalm is not among the song importers yet. |
 | [#554](https://github.com/quelea-projection/Quelea/issues/554) | Option to cast to Android TV box | Out of scope. |
 | [#533](https://github.com/quelea-projection/Quelea/issues/533) | Error adding Bible passage to the schedule with Mobile Remote via browser | The remote cannot add Bible passages to the schedule. |
-| [#525](https://github.com/quelea-projection/Quelea/issues/525) | Option to allow import all items from Planning Center, not only songs and media | No Planning Center integration. |
+| [#525](https://github.com/quelea-projection/Quelea/issues/525) | Option to allow import all items from Planning Center, not only songs and media | Done: File > New schedule from Planning Center brings in every item of a plan; songs come from the library or Planning Center, other items become text slides. |
 | [#521](https://github.com/quelea-projection/Quelea/issues/521) | Easyworship 2009 database import is runnning with unicode issues (Brazilian Portuguese) | EasyWorship 2009 keeps songs in a Paradox database, which the importer does not read; EasyWorship 6 and 7 are supported. |
 | [#515](https://github.com/quelea-projection/Quelea/issues/515) | Zionworx  2.6 database Garbled characters when importing Chinese lyrics | ZionWorx is not among the song importers yet. |
 | [#499](https://github.com/quelea-projection/Quelea/issues/499) | Notes or images on for preview for musicians in the remote app during live performance | The remote shows the slide texts and the lyrics page can show chords, but there are no notes for musicians. |

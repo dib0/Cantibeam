@@ -117,6 +117,12 @@ public sealed class DialogService(Window owner, AppServices services) : IDialogS
         return await new AnnouncementWindow { DataContext = vm }.ShowDialog<bool>(owner) && vm.IsValid ? vm : null;
     }
 
+    public async Task<PlanPickerViewModel?> ChoosePlanAsync(Import.Songs.PlanningCenterPlans client, string applicationId)
+    {
+        var vm = new PlanPickerViewModel(client, applicationId);
+        return await new PlanPickerWindow { DataContext = vm }.ShowDialog<PlanChoice?>(owner) is not null ? vm : null;
+    }
+
     public async Task<SlideshowViewModel?> EditSlideshowAsync(string title, int seconds, bool startAgain)
     {
         var vm = new SlideshowViewModel(title, seconds, startAgain);

@@ -50,6 +50,9 @@ public interface IDialogService
     /// <summary>Edits a group of pictures: its name, and whether it moves on by itself and starts again.</summary>
     Task<ViewModels.SlideshowViewModel?> EditSlideshowAsync(string title, int seconds, bool startAgain);
 
+    /// <summary>Asks for a Planning Center token and an upcoming plan; null when cancelled.</summary>
+    Task<ViewModels.PlanPickerViewModel?> ChoosePlanAsync(Import.Songs.PlanningCenterPlans client, string applicationId);
+
     /// <summary>Shows the song usage log, with the report for CCLI.</summary>
     Task ShowSongUsageAsync();
 

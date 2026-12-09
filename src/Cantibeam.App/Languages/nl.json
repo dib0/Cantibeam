@@ -703,5 +703,20 @@
   "CCLI SongSelect (.usr or .txt)": "CCLI SongSelect (.usr of .txt)",
   "Pick one or more files downloaded from SongSelect: the lyrics file (.usr) or the lyrics as text (.txt).": "Kies een of meer bestanden die u van SongSelect hebt gedownload: het tekstbestand (.usr) of de tekst als platte tekst (.txt).",
   "Not a SongSelect lyrics file.": "Geen SongSelect-tekstbestand.",
-  "Not a SongSelect text file: it has no CCLI song number.": "Geen SongSelect-tekst: er staat geen CCLI-liednummer in."
+  "Not a SongSelect text file: it has no CCLI song number.": "Geen SongSelect-tekst: er staat geen CCLI-liednummer in.",
+  "New schedule from Planning _Center...": "Nieuwe liturgie uit Planning _Center...",
+  "New schedule from Planning Center": "Nieuwe liturgie uit Planning Center",
+  "Find plans": "Plannen zoeken",
+  "Make schedule": "Liturgie maken",
+  "Upcoming plans": "Komende plannen",
+  "Reading the plan...": "Het plan lezen...",
+  "The plan could not be read": "Het plan kon niet worden gelezen",
+  "Made a schedule from “{0}” with {1} items. Check it, then save it.": "Liturgie gemaakt uit “{0}” met {1} onderdelen. Controleer en sla hem op.",
+  "Sign in with a personal access token: make one at {0} and enter its application ID and secret. The secret is used now only and not saved.": "Meld u aan met een persoonlijk toegangstoken: maak er een aan op {0} en vul de applicatie-ID en het geheim in. Het geheim wordt alleen nu gebruikt en niet bewaard.",
+  "Looking for plans...": "Plannen zoeken...",
+  "No upcoming plans were found.": "Er zijn geen komende plannen gevonden.",
+  "Upcoming plans: {0}": "Komende plannen: {0}",
+  "“{0}” is not in the library; its lyrics come from Planning Center.": "“{0}” staat niet in de bibliotheek; de tekst komt uit Planning Center.",
+  "“{0}” is not in the library and Planning Center has no lyrics for it: it is a text slide with its title.": "“{0}” staat niet in de bibliotheek en Planning Center heeft er geen tekst van: het is een tekstdia met de titel.",
+  "The plan has no items to show.": "Het plan heeft geen onderdelen om te tonen."
 }

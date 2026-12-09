@@ -47,14 +47,7 @@ public sealed partial class PlanningCenterFormat(Func<HttpMessageHandler>? handl
             throw new InvalidDataException(CoreText.T("Enter the application ID and the secret of a Planning Center personal access token."));
         }
 
-        using var http = new HttpClient(handlerFactory?.Invoke() ?? new HttpClientHandler(), disposeHandler: true)
-        {
-            BaseAddress = new Uri(ApiBase),
-            Timeout = TimeSpan.FromSeconds(60),
-        };
-        var token = Convert.ToBase64String(Encoding.UTF8.GetBytes(paths[0].Trim() + ":" + paths[1].Trim()));
-        http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", token);
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("Cantibeam");
+        using var http = CreateClient(handlerFactory, paths[0], paths[1]);
 
         var songs = new List<ImportedSong>();
         var warnings = new List<string>();
@@ -106,6 +99,43 @@ public sealed partial class PlanningCenterFormat(Func<HttpMessageHandler>? handl
         }
 
         return new SongReadResult(songs, warnings);
+    }
+
+    /// <summary>A client for the Services API that signs in with a personal access token.</summary>
+    internal static HttpClient CreateClient(Func<HttpMessageHandler>? handlerFactory, string applicationId, string secret)
+    {
+        var http = new HttpClient(handlerFactory?.Invoke() ?? new HttpClientHandler(), disposeHandler: true)
+        {
+            BaseAddress = new Uri(ApiBase),
+            Timeout = TimeSpan.FromSeconds(60),
+        };
+        var token = Convert.ToBase64String(Encoding.UTF8.GetBytes(applicationId.Trim() + ":" + secret.Trim()));
+        http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", token);
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("Cantibeam");
+        return http;
+    }
+
+    /// <summary>A song with its arrangement's chord chart or lyrics, key and sequence, as the song import makes it.</summary>
+    internal static Song? SongFrom(JsonElement songAttributes, JsonElement arrangementAttributes)
+    {
+        var song = new Song
+        {
+            Title = Text(songAttributes, "title"),
+            Author = Text(songAttributes, "author"),
+            Copyright = Text(songAttributes, "copyright"),
+            Ccli = Text(songAttributes, "ccli_number"),
+        };
+        if (arrangementAttributes.ValueKind != JsonValueKind.Object)
+        {
+            return song;
+        }
+
+        var chart = Text(arrangementAttributes, "chord_chart");
+        var (lyrics, titles) = ConvertChart(chart.Length > 0 ? chart : Text(arrangementAttributes, "lyrics"));
+        song.Lyrics = lyrics;
+        song.Key = Text(arrangementAttributes, "chord_chart_key");
+        song.Sequence = Sequence(arrangementAttributes, titles);
+        return song;
     }
 
     /// <summary>
@@ -190,7 +220,7 @@ public sealed partial class PlanningCenterFormat(Func<HttpMessageHandler>? handl
         return text.Any(char.IsLower) ? text : CultureInfo.InvariantCulture.TextInfo.ToTitleCase(text.ToLowerInvariant());
     }
 
-    private static string Sequence(JsonElement arrangement, IReadOnlyList<string> titles)
+    internal static string Sequence(JsonElement arrangement, IReadOnlyList<string> titles)
     {
         if (!arrangement.TryGetProperty("sequence", out var sequence) || sequence.ValueKind != JsonValueKind.Array)
         {
@@ -207,7 +237,7 @@ public sealed partial class PlanningCenterFormat(Func<HttpMessageHandler>? handl
         return keys.Count > 0 && keys.All(known.Contains) ? string.Join(' ', keys) : string.Empty;
     }
 
-    private static async Task<JsonDocument> GetJsonAsync(HttpClient http, string url, CancellationToken cancellationToken)
+    internal static async Task<JsonDocument> GetJsonAsync(HttpClient http, string url, CancellationToken cancellationToken)
     {
         for (var attempt = 0; ; attempt++)
         {
@@ -258,10 +288,10 @@ public sealed partial class PlanningCenterFormat(Func<HttpMessageHandler>? handl
         }
     }
 
-    private static JsonElement[] Data(JsonElement root) =>
+    internal static JsonElement[] Data(JsonElement root) =>
         root.TryGetProperty("data", out var data) && data.ValueKind == JsonValueKind.Array ? [.. data.EnumerateArray()] : [];
 
-    private static string Text(JsonElement element, string name) =>
+    internal static string Text(JsonElement element, string name) =>
         element.TryGetProperty(name, out var value) ? value.ValueKind switch
         {
             JsonValueKind.String => value.GetString()?.Trim() ?? string.Empty,

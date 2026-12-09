@@ -703,5 +703,20 @@
   "CCLI SongSelect (.usr or .txt)": "CCLI SongSelect (.usr oder .txt)",
   "Pick one or more files downloaded from SongSelect: the lyrics file (.usr) or the lyrics as text (.txt).": "Wählen Sie eine oder mehrere von SongSelect heruntergeladene Dateien: die Liedtextdatei (.usr) oder den Liedtext als Text (.txt).",
   "Not a SongSelect lyrics file.": "Keine SongSelect-Liedtextdatei.",
-  "Not a SongSelect text file: it has no CCLI song number.": "Keine SongSelect-Textdatei: Sie enthält keine CCLI-Liednummer."
+  "Not a SongSelect text file: it has no CCLI song number.": "Keine SongSelect-Textdatei: Sie enthält keine CCLI-Liednummer.",
+  "New schedule from Planning _Center...": "Neuer Ablauf aus Planning _Center...",
+  "New schedule from Planning Center": "Neuer Ablauf aus Planning Center",
+  "Find plans": "Pläne suchen",
+  "Make schedule": "Ablauf erstellen",
+  "Upcoming plans": "Kommende Pläne",
+  "Reading the plan...": "Der Plan wird gelesen...",
+  "The plan could not be read": "Der Plan konnte nicht gelesen werden",
+  "Made a schedule from “{0}” with {1} items. Check it, then save it.": "Ablauf aus „{0}“ mit {1} Punkten erstellt. Prüfen und dann speichern.",
+  "Sign in with a personal access token: make one at {0} and enter its application ID and secret. The secret is used now only and not saved.": "Melden Sie sich mit einem persönlichen Zugriffstoken an: Erstellen Sie eines unter {0} und geben Sie Anwendungs-ID und Geheimnis ein. Das Geheimnis wird nur jetzt verwendet und nicht gespeichert.",
+  "Looking for plans...": "Pläne werden gesucht...",
+  "No upcoming plans were found.": "Es wurden keine kommenden Pläne gefunden.",
+  "Upcoming plans: {0}": "Kommende Pläne: {0}",
+  "“{0}” is not in the library; its lyrics come from Planning Center.": "„{0}“ ist nicht in der Bibliothek; der Text kommt aus Planning Center.",
+  "“{0}” is not in the library and Planning Center has no lyrics for it: it is a text slide with its title.": "„{0}“ ist nicht in der Bibliothek und Planning Center hat keinen Text dafür: Es ist eine Textfolie mit dem Titel.",
+  "The plan has no items to show.": "Der Plan hat keine Punkte zum Zeigen."
 }

@@ -154,6 +154,32 @@ public sealed class SongRepository : IDisposable
         return reader.Read() ? ReadSong(reader) : null;
     }, cancellationToken);
 
+    /// <summary>
+    /// The library song with this CCLI number, or else with exactly this title (case ignored); null when there is none.
+    /// </summary>
+    public Task<Song?> FindAsync(string? ccli, string? title, CancellationToken cancellationToken = default) => Task.Run(() =>
+    {
+        using var connection = Open();
+        foreach (var (sql, value) in new[] { ("SELECT * FROM songs WHERE trim(ccli) = $v AND $v <> '' ORDER BY id LIMIT 1;", ccli), ("SELECT * FROM songs WHERE title = $v COLLATE NOCASE ORDER BY id LIMIT 1;", title) })
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                continue;
+            }
+
+            using var cmd = connection.CreateCommand();
+            cmd.CommandText = sql;
+            cmd.Parameters.AddWithValue("$v", value.Trim());
+            using var reader = cmd.ExecuteReader();
+            if (reader.Read())
+            {
+                return ReadSong(reader);
+            }
+        }
+
+        return (Song?)null;
+    }, cancellationToken);
+
     public Task<int> CountAsync(CancellationToken cancellationToken = default) => Task.Run(() =>
     {
         using var connection = Open();

@@ -69,6 +69,28 @@ public sealed class DialogServiceTests
     });
 
     [Fact]
+    public Task The_plan_picker_returns_the_chosen_plan() => UI.Run(async () =>
+    {
+        using var h = await Harness.CreateAsync();
+        var client = new Cantibeam.Import.Songs.PlanningCenterPlans(() => new ViewModels.PlanningCenterScheduleTests.FakeServer());
+        var shown = h.Dialogs.ChoosePlanAsync(client, "app");
+        var window = await Find.Dialog<PlanPickerWindow>(h.Owner);
+        Assert.False(Find.Named<Button>(window, "OkButton").IsEnabled);
+        Find.Named<TextBox>(window, "SecretBox").Text = "secret";
+        Find.Named<Button>(window, "FindButton").Command!.Execute(null);
+        var list = Find.Named<ListBox>(window, "PlanList");
+        await UI.WaitFor(() => list.ItemCount == 1, what: "the plans");
+        Find.Click(window, "Make schedule");
+        var picked = await shown;
+        Assert.Equal("5", picked!.Choice!.Plan.PlanId);
+
+        shown = h.Dialogs.ChoosePlanAsync(client, string.Empty);
+        window = await Find.Dialog<PlanPickerWindow>(h.Owner);
+        Find.Click(window, "Cancel");
+        Assert.Null(await shown);
+    });
+
+    [Fact]
     public Task The_song_usage_window_lists_the_songs_used() => UI.Run(async () =>
     {
         using var h = await Harness.CreateAsync();

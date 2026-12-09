@@ -703,5 +703,20 @@
   "CCLI SongSelect (.usr or .txt)": "CCLI SongSelect (.usr o .txt)",
   "Pick one or more files downloaded from SongSelect: the lyrics file (.usr) or the lyrics as text (.txt).": "Elija uno o más archivos descargados de SongSelect: el archivo de letra (.usr) o la letra como texto (.txt).",
   "Not a SongSelect lyrics file.": "No es un archivo de letra de SongSelect.",
-  "Not a SongSelect text file: it has no CCLI song number.": "No es un archivo de texto de SongSelect: no tiene número de canción CCLI."
+  "Not a SongSelect text file: it has no CCLI song number.": "No es un archivo de texto de SongSelect: no tiene número de canción CCLI.",
+  "New schedule from Planning _Center...": "Nuevo programa desde Planning _Center...",
+  "New schedule from Planning Center": "Nuevo programa desde Planning Center",
+  "Find plans": "Buscar planes",
+  "Make schedule": "Crear el programa",
+  "Upcoming plans": "Próximos planes",
+  "Reading the plan...": "Leyendo el plan...",
+  "The plan could not be read": "No se pudo leer el plan",
+  "Made a schedule from “{0}” with {1} items. Check it, then save it.": "Programa creado desde «{0}» con {1} elementos. Revíselo y guárdelo.",
+  "Sign in with a personal access token: make one at {0} and enter its application ID and secret. The secret is used now only and not saved.": "Inicie sesión con un token de acceso personal: cree uno en {0} e introduzca su ID de aplicación y su secreto. El secreto solo se usa ahora y no se guarda.",
+  "Looking for plans...": "Buscando planes...",
+  "No upcoming plans were found.": "No se encontraron próximos planes.",
+  "Upcoming plans: {0}": "Próximos planes: {0}",
+  "“{0}” is not in the library; its lyrics come from Planning Center.": "«{0}» no está en la biblioteca; la letra viene de Planning Center.",
+  "“{0}” is not in the library and Planning Center has no lyrics for it: it is a text slide with its title.": "«{0}» no está en la biblioteca y Planning Center no tiene su letra: es una diapositiva de texto con su título.",
+  "The plan has no items to show.": "El plan no tiene elementos que mostrar."
 }

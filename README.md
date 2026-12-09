@@ -80,6 +80,8 @@ Cantibeam reads Zefania XML Bibles (the format Quelea uses) and simple OSIS file
 
 **Planning Center:** choose Planning Center in the same dialog to bring in your church's song library from Planning Center Services: title, author, copyright, CCLI number, lyrics with chords, key and section order. Sign in with a personal access token made at <https://api.planningcenteronline.com/oauth/applications>; the secret is used for that import only and never saved. Importing again updates the songs instead of adding copies.
 
+**File > New schedule from Planning Center...** makes a schedule from an upcoming plan: sign in with the same kind of token, pick the plan, and Cantibeam takes each song from your library (found by CCLI number, else by title), uses Planning Center's lyrics for songs that are not in the library (without adding them), and makes text slides of the other items with their descriptions. A report above the schedule says which songs were not found. Nothing is written to Planning Center.
+
 ### Chords and song sheets
 
 Chord lines above the lyrics are kept with the song. The stage view can show them (Options > Display > Show chords on the stage view).
@@ -177,7 +179,7 @@ Problems are also kept in a list for the session: a warning sign with a count ap
 
 ## Not yet ported
 
-Cantibeam covers nearly all of Quelea. How each of Quelea's open issues and pull requests relates to Cantibeam is listed in [docs/quelea-issues.md](docs/quelea-issues.md). These Quelea features are not in Cantibeam yet: importing service plans (not only songs) from Planning Center, Elvanto integration, and the import from the Kingsway online song library, which Quelea's current version no longer has either. Contributions are welcome.
+Cantibeam covers nearly all of Quelea. How each of Quelea's open issues and pull requests relates to Cantibeam is listed in [docs/quelea-issues.md](docs/quelea-issues.md). These Quelea features are not in Cantibeam yet: Elvanto integration, and the import from the Kingsway online song library, which Quelea's current version no longer has either. Contributions are welcome.
 
 ## Building from source
 

@@ -102,6 +102,21 @@ internal sealed class FakeDialogs : IDialogService
 
     public int SongUsageShown { get; private set; }
 
+    /// <summary>What the plan picker does when shown: null is Cancel; otherwise it is run on the picker, which is returned.</summary>
+    public Func<PlanPickerViewModel, Task>? PlanPick { get; set; }
+
+    public async Task<PlanPickerViewModel?> ChoosePlanAsync(Cantibeam.Import.Songs.PlanningCenterPlans client, string applicationId)
+    {
+        if (PlanPick is not { } pick)
+        {
+            return null;
+        }
+
+        var vm = new PlanPickerViewModel(client, applicationId);
+        await pick(vm);
+        return vm;
+    }
+
     /// <summary>What the slideshow editor returns: null is Cancel; the values are applied to the shown editor.</summary>
     public Action<SlideshowViewModel>? SlideshowEdit { get; set; }
 
