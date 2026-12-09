@@ -47,6 +47,9 @@ public interface IDialogService
     Task<T?> RunWithProgressAsync<T>(string title, string firstStep, Func<Action<string>, CancellationToken, Task<T>> work)
         where T : class;
 
+    /// <summary>Edits a group of pictures: its name, and whether it moves on by itself and starts again.</summary>
+    Task<ViewModels.SlideshowViewModel?> EditSlideshowAsync(string title, int seconds, bool startAgain);
+
     /// <summary>Shows the song usage log, with the report for CCLI.</summary>
     Task ShowSongUsageAsync();
 

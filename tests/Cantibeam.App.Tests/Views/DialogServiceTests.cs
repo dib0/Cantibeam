@@ -50,6 +50,25 @@ public sealed class DialogServiceTests
     }
 
     [Fact]
+    public Task The_slideshow_window_returns_the_timing_on_OK_and_nothing_on_cancel() => UI.Run(async () =>
+    {
+        using var h = await Harness.CreateAsync();
+        var shown = h.Dialogs.EditSlideshowAsync("Photos", 0, false);
+        var window = await Find.Dialog<SlideshowWindow>(h.Owner);
+        Find.Named<CheckBox>(window, "TimedBox").IsChecked = true;
+        Find.Named<NumericUpDown>(window, "SecondsBox").Value = 6;
+        Find.Named<CheckBox>(window, "LoopBox").IsChecked = true;
+        Find.Click(window, "OK");
+        var edited = await shown;
+        Assert.Equal((6, true), (edited!.Seconds, edited.Loop));
+
+        shown = h.Dialogs.EditSlideshowAsync("Photos", 6, true);
+        window = await Find.Dialog<SlideshowWindow>(h.Owner);
+        Find.Click(window, "Cancel");
+        Assert.Null(await shown);
+    });
+
+    [Fact]
     public Task The_song_usage_window_lists_the_songs_used() => UI.Run(async () =>
     {
         using var h = await Harness.CreateAsync();

@@ -22,6 +22,7 @@ public sealed partial class LiveController : ViewModelBase, IDisposable
             if (e.PropertyName == nameof(SlideDeckViewModel.SelectedIndex))
             {
                 OnPropertyChanged(nameof(LiveStatus));
+                RestartSlideshow();
             }
             else if (e.PropertyName is nameof(SlideDeckViewModel.CurrentSlide) or nameof(SlideDeckViewModel.Theme))
             {
@@ -37,8 +38,67 @@ public sealed partial class LiveController : ViewModelBase, IDisposable
 
                 OnPropertyChanged(nameof(IsLive));
                 OnPropertyChanged(nameof(LiveStatus));
+                RestartSlideshow();
             }
         };
+    }
+
+    // ---- Slideshow ----
+
+    private Avalonia.Threading.DispatcherTimer? _slideshowTimer;
+
+    /// <summary>How long each picture of the live slideshow shows; null when nothing live moves on by itself.</summary>
+    public TimeSpan? SlideshowInterval => Deck.Item is ImageGroupItem { IsSlideshow: true } group && Deck.Slides.Count > 1
+        ? TimeSpan.FromSeconds(group.AdvanceSeconds)
+        : null;
+
+    /// <summary>Whether the live pictures are moving on by themselves now.</summary>
+    public bool IsSlideshowRunning => _slideshowTimer?.IsEnabled == true;
+
+    /// <summary>Starts the wait for the next picture again, as after each slide change; stops it when the live item is no slideshow.</summary>
+    public void RestartSlideshow()
+    {
+        _slideshowTimer?.Stop();
+        if (SlideshowInterval is { } interval)
+        {
+            if (_slideshowTimer is null)
+            {
+                _slideshowTimer = new Avalonia.Threading.DispatcherTimer();
+                _slideshowTimer.Tick += (_, _) => AdvanceSlideshow();
+            }
+
+            _slideshowTimer.Interval = interval;
+            _slideshowTimer.Start();
+        }
+
+        OnPropertyChanged(nameof(IsSlideshowRunning));
+    }
+
+    /// <summary>
+    /// Shows the next picture of the live slideshow, after the last one the first again when it loops. Black and
+    /// the logo hold it where it is. Returns whether it moved; at the end of a slideshow that does not loop, it stops.
+    /// </summary>
+    public bool AdvanceSlideshow()
+    {
+        if (Deck.Item is not ImageGroupItem { IsSlideshow: true } group || IsBlack || IsLogoShown)
+        {
+            return false;
+        }
+
+        if (Deck.MoveNext())
+        {
+            return true;
+        }
+
+        if (group.Loop && Deck.Slides.Count > 1)
+        {
+            Deck.SelectedIndex = 0;
+            return true;
+        }
+
+        _slideshowTimer?.Stop();
+        OnPropertyChanged(nameof(IsSlideshowRunning));
+        return false;
     }
 
     /// <summary>Something that cannot play, said in words for the status line.</summary>
@@ -111,6 +171,7 @@ public sealed partial class LiveController : ViewModelBase, IDisposable
         IsBlack = false;
         IsLogoShown = false;
         OnPropertyChanged(nameof(LiveStatus));
+        RestartSlideshow();
     }
 
     /// <summary>Replaces the live slides of the same item, as when its pages finish rendering, without changing black or logo.</summary>
@@ -118,6 +179,7 @@ public sealed partial class LiveController : ViewModelBase, IDisposable
     {
         Deck.Load(item, [.. slides], theme, index);
         OnPropertyChanged(nameof(LiveStatus));
+        RestartSlideshow();
     }
 
     /// <summary>Takes everything off; with <paramref name="remember"/>, so Undo can put it back.</summary>
@@ -180,6 +242,7 @@ public sealed partial class LiveController : ViewModelBase, IDisposable
 
     public void Dispose()
     {
+        _slideshowTimer?.Stop();
         Playback.Dispose();
         BackgroundPlayback.Dispose();
     }

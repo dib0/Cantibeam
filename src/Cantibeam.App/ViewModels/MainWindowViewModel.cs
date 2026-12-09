@@ -356,6 +356,14 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
                 break;
             }
 
+            case ImageGroupItem group when await _dialogs.EditSlideshowAsync(group.Title, group.AdvanceSeconds, group.Loop) is { } edited:
+            {
+                var before = (group.Name, group.AdvanceSeconds, group.Loop);
+                var after = (string.IsNullOrWhiteSpace(edited.Title) ? group.Name : edited.Title.Trim(), edited.Seconds, edited.Loop);
+                Document.Edit(group, () => (group.Name, group.AdvanceSeconds, group.Loop) = before, () => (group.Name, group.AdvanceSeconds, group.Loop) = after);
+                break;
+            }
+
             case CountdownItem countdown when await _dialogs.EditCountdownAsync(countdown.Title, countdown.Spec) is { } edited:
             {
                 var (oldName, oldSpec) = (countdown.Name, countdown.Spec);
@@ -366,7 +374,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         }
     }
 
-    private bool IsEditableSelected() => SelectedScheduleItem is SongItem or TextItem or CountdownItem;
+    private bool IsEditableSelected() => SelectedScheduleItem is SongItem or TextItem or CountdownItem or ImageGroupItem;
 
     /// <summary>Shows an edit in the schedule list, the preview and, when it is live, on screen.</summary>
     private void OnItemEdited(ScheduleItem item)
@@ -382,7 +390,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         RefreshPreview(Preview.SelectedIndex);
         if (ReferenceEquals(Live.Item, item))
         {
-            Live.Load(item, item.BuildSlides(_services.Settings.ToSlideOptions()), ThemeFor(item), Live.SelectedIndex);
+            LiveControl.Reload(item, item.BuildSlides(_services.Settings.ToSlideOptions()), ThemeFor(item), Live.SelectedIndex);
         }
     }
 

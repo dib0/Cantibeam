@@ -117,6 +117,12 @@ public sealed class DialogService(Window owner, AppServices services) : IDialogS
         return await new AnnouncementWindow { DataContext = vm }.ShowDialog<bool>(owner) && vm.IsValid ? vm : null;
     }
 
+    public async Task<SlideshowViewModel?> EditSlideshowAsync(string title, int seconds, bool startAgain)
+    {
+        var vm = new SlideshowViewModel(title, seconds, startAgain);
+        return await new SlideshowWindow { DataContext = vm }.ShowDialog<bool>(owner) ? vm : null;
+    }
+
     public async Task<CountdownViewModel?> EditCountdownAsync(string title, Core.Schedules.CountdownSpec spec)
     {
         var vm = new CountdownViewModel(title, spec);

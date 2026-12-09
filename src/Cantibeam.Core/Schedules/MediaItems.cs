@@ -29,7 +29,26 @@ public sealed class ImageGroupItem(string title, IReadOnlyList<string> paths) : 
 
     public override ScheduleItemKind Kind => ScheduleItemKind.ImageGroup;
 
-    public override string Title { get; } = title;
+    /// <summary>The name in the schedule.</summary>
+    public string Name { get; set; } = title;
+
+    public override string Title => Name;
+
+    /// <summary>The longest wait between pictures in a slideshow.</summary>
+    public const int MaxAdvanceSeconds = 3600;
+
+    /// <summary>Seconds each picture shows before the next one comes by itself; 0 waits for Next, as usual.</summary>
+    public int AdvanceSeconds
+    {
+        get;
+        set => field = Math.Clamp(value, 0, MaxAdvanceSeconds);
+    }
+
+    /// <summary>After the last picture, starts again from the first (a slideshow before the service).</summary>
+    public bool Loop { get; set; }
+
+    /// <summary>Whether the pictures move on by themselves.</summary>
+    public bool IsSlideshow => AdvanceSeconds > 0;
 
     /// <summary>A title for pictures picked together: the name of their folder.</summary>
     public static string TitleFor(IReadOnlyList<string> paths) =>

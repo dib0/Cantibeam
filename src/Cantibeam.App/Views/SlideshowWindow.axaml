@@ -1,0 +1,27 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Cantibeam.App.ViewModels"
+        x:Class="Cantibeam.App.Views.SlideshowWindow"
+        x:DataType="vm:SlideshowViewModel"
+        Title="Pictures" Width="500" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <StackPanel Margin="16" Spacing="10">
+    <Grid ColumnDefinitions="160,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="10">
+      <TextBlock Text="Name in the schedule" VerticalAlignment="Center" />
+      <TextBox x:Name="NameBox" Grid.Column="1" Text="{Binding Title}" />
+
+      <CheckBox x:Name="TimedBox" Grid.Row="1" Content="Next picture after" IsChecked="{Binding IsTimed}" VerticalAlignment="Center" />
+      <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="8" IsEnabled="{Binding IsTimed}">
+        <NumericUpDown x:Name="SecondsBox" Width="130" Minimum="1" Maximum="3600" Increment="1" FormatString="0" Value="{Binding SecondsValue}" AutomationProperties.Name="Seconds per picture" />
+        <TextBlock Text="seconds" VerticalAlignment="Center" />
+      </StackPanel>
+
+      <CheckBox x:Name="LoopBox" Grid.Row="2" Grid.Column="1" Content="Start again after the last picture" IsChecked="{Binding Loop}" IsEnabled="{Binding IsTimed}" />
+    </Grid>
+    <TextBlock Classes="subtle" TextWrapping="Wrap" Text="{Binding Summary}" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Classes="accent" IsDefault="True" Click="OnOk"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Check}" /><TextBlock Text="OK" /></StackPanel></Button>
+      <Button IsCancel="True" Click="OnCancel"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Close}" /><TextBlock Text="Cancel" /></StackPanel></Button>
+    </StackPanel>
+  </StackPanel>
+</Window>

@@ -92,6 +92,8 @@ Each song is noted when it goes live (using it again within six hours counts onc
 
 The **Media** tab adds pictures, image groups (several pictures as one item, one slide each), videos, music, PDF and PowerPoint presentations, announcements and countdowns. It also lists the files in Cantibeam's media folder, where pictures and videos imported from Quelea are kept.
 
+For a slideshow before the service, add an image group, then **Edit item** on it: turn on **Next picture after** a number of seconds and **Start again after the last picture**. When it goes live the pictures move on by themselves, round and round, until something else goes live; black or the logo holds it, and Next or Previous still work. The timing is saved with the schedule.
+
 **Drag and drop:** drag songs, the Bible passage shown in the Bible tab, media folder files and schedule items onto the schedule; a line shows where they will land. Files from your computer can be dropped there too.
 
 - **Video and audio** play when they go live, with play/pause, stop, seek, repeat and volume under the live panel. Playback uses VLC: it is included in the Windows installer; on Linux install the `vlc` package.

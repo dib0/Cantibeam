@@ -89,6 +89,15 @@ public static class ScheduleItemTypes
                 o["title"] = group.Title;
                 o["paths"] = new JsonArray([.. group.Paths.Select(p => (JsonNode?)JsonValue.Create(media(p)))]);
                 o["names"] = new JsonArray([.. group.FileNames.Select(n => (JsonNode?)JsonValue.Create(n))]);
+                if (group.AdvanceSeconds > 0)
+                {
+                    o["advanceSeconds"] = group.AdvanceSeconds;
+                }
+
+                if (group.Loop)
+                {
+                    o["loop"] = true;
+                }
             },
             Read = static (o, media) =>
             {
@@ -101,6 +110,8 @@ public static class ScheduleItemTypes
                 return new ImageGroupItem(Text(o, "title") ?? string.Empty, [.. paths.Select(media)])
                 {
                     FileNames = names is not null && names.Count == paths.Count ? [.. names.Select((n, k) => StoredName(n, paths[k]))] : [.. paths.Select(p => StoredName(null, p))],
+                    AdvanceSeconds = Number(o, "advanceSeconds"),
+                    Loop = Flag(o, "loop"),
                 };
             },
         },
@@ -224,6 +235,15 @@ public static class ScheduleItemTypes
             o[name] = value;
         }
     }
+
+    // A whole number from a file that may have been edited by hand: anything else counts as 0.
+    private static int Number(JsonObject o, string name) =>
+        o[name] is not JsonValue v ? 0
+        : v.TryGetValue<int>(out var whole) ? whole
+        : v.TryGetValue<double>(out var number) && double.IsFinite(number) ? (int)Math.Clamp(number, int.MinValue, int.MaxValue)
+        : 0;
+
+    private static bool Flag(JsonObject o, string name) => o[name] is JsonValue v && v.TryGetValue<bool>(out var flag) && flag;
 
     private static string? Text(JsonObject o, string name) => o[name] is JsonValue v && v.TryGetValue<string>(out var text) ? text : null;
 

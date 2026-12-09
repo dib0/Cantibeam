@@ -679,5 +679,12 @@
   "The songs could not be exported: {0}": "De liederen konden niet worden geëxporteerd: {0}",
   "Exported {0} of {1} songs": "{0} van {1} liederen geëxporteerd",
   "Save the backup outside the Cantibeam data folder.": "Sla de back-up op buiten de gegevensmap van Cantibeam.",
-  "Adding {0}": "{0} toevoegen"
+  "Adding {0}": "{0} toevoegen",
+  "Next picture after": "Volgende afbeelding na",
+  "Seconds per picture": "Seconden per afbeelding",
+  "seconds": "seconden",
+  "Start again after the last picture": "Opnieuw beginnen na de laatste afbeelding",
+  "The pictures wait for Next, as usual.": "De afbeeldingen wachten op Volgende, zoals gewoonlijk.",
+  "Each picture shows for {0} seconds; after the last one the first comes again, until something else goes live.": "Elke afbeelding staat {0} seconden in beeld; na de laatste komt de eerste weer, tot er iets anders live gaat.",
+  "Each picture shows for {0} seconds; the last one stays.": "Elke afbeelding staat {0} seconden in beeld; de laatste blijft staan."
 }
