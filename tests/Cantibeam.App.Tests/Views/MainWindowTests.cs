@@ -5,6 +5,7 @@ using Avalonia.Input;
 using Avalonia.Input.Raw;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
+using Avalonia.VisualTree;
 using Cantibeam.App.Services;
 using Cantibeam.App.ViewModels;
 using Cantibeam.App.Views;
@@ -541,6 +542,22 @@ public sealed class MainWindowTests
         Item(schedule, Loc.T("Remove from schedule")).Command!.Execute(null);
         Assert.Equal(["Be Thou My Vision"], vm.ScheduleItems.Select(i => i.Title));
         Assert.Equal(Loc.F("_Undo: {0}", Loc.F("Remove “{0}”", "Welcome")), schedule.ContextMenu!.Items.OfType<MenuItem>().Last().Header);
+    });
+
+    [Fact]
+    public Task A_black_screen_is_signalled_on_the_live_monitor() => UI.Run(async () =>
+    {
+        await using var h = await Harness.OpenAsync();
+        var sign = Control<Border>(h.Window, "BlackSign");
+        Assert.False(sign.IsEffectivelyVisible);
+        h.Vm.ToggleBlackCommand.Execute(null);
+        UI.Pump();
+        Assert.True(sign.IsEffectivelyVisible);
+        Assert.Contains(sign.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == Loc.T("SCREEN BLACK"));
+
+        h.Vm.ToggleBlackCommand.Execute(null);
+        UI.Pump();
+        Assert.False(sign.IsEffectivelyVisible);
     });
 
     [Fact]

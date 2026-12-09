@@ -439,9 +439,23 @@
             </DockPanel>
             <Border DockPanel.Dock="Top" Classes="screen live">
               <Viewbox Stretch="Uniform">
-                <c:SlideView Width="1920" Height="1080" Slide="{Binding Live.CurrentSlide}" SlideTheme="{Binding Live.Theme}"
-                             IsBlack="{Binding LiveControl.IsBlack}" HideText="{Binding LiveControl.IsTextHidden}" ShowLogo="{Binding LiveControl.IsLogoShown}" LogoPath="{Binding LogoPath}" LogoSizePercent="{Binding LogoSizePercent}" TimerStart="{Binding LiveControl.LiveStartedAt}" Playback="{Binding LiveControl.Playback}" BackgroundPlayback="{Binding LiveControl.BackgroundPlayback}"
-                             MinFontSize="{Binding MinFontSize}" MaxFontSize="{Binding MaxFontSize}" />
+                <Panel Width="1920" Height="1080">
+                  <c:SlideView Width="1920" Height="1080" Slide="{Binding Live.CurrentSlide}" SlideTheme="{Binding Live.Theme}"
+                               IsBlack="{Binding LiveControl.IsBlack}" HideText="{Binding LiveControl.IsTextHidden}" ShowLogo="{Binding LiveControl.IsLogoShown}" LogoPath="{Binding LogoPath}" LogoSizePercent="{Binding LogoSizePercent}" TimerStart="{Binding LiveControl.LiveStartedAt}" Playback="{Binding LiveControl.Playback}" BackgroundPlayback="{Binding LiveControl.BackgroundPlayback}"
+                               MinFontSize="{Binding MinFontSize}" MaxFontSize="{Binding MaxFontSize}" />
+                  <!-- Only on this monitor, not on the projector: makes a black screen impossible to miss. -->
+                  <Border x:Name="BlackSign" IsVisible="{Binding LiveControl.IsBlack}" IsHitTestVisible="False"
+                          BorderBrush="{DynamicResource LiveBrush}" BorderThickness="28">
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="24">
+                      <PathIcon Data="{StaticResource Icon.Black}" Width="160" Height="160" Foreground="{DynamicResource LiveBrush}" />
+                      <Viewbox StretchDirection="DownOnly" MaxWidth="1760">
+                        <TextBlock Text="SCREEN BLACK" FontSize="170" FontWeight="Bold" Foreground="{DynamicResource LiveBrush}" />
+                      </Viewbox>
+                      <TextBlock Text="Press Ctrl+B or the black screen button to show the picture again" FontSize="48" Foreground="White" Opacity="0.8"
+                                 MaxWidth="1600" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" />
+                    </StackPanel>
+                  </Border>
+                </Panel>
               </Viewbox>
             </Border>
             <Grid DockPanel.Dock="Bottom" ColumnDefinitions="Auto,Auto,*,Auto,Auto,90" ColumnSpacing="6" Margin="0,8,0,0" IsVisible="{Binding LiveControl.IsLiveMedia}">

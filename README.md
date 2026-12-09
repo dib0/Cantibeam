@@ -51,7 +51,7 @@ The main window has four panels, left to right: **library** (songs, Bible, media
 | F5, Ctrl+Enter | Go live with the previewed item |
 | Page Down, Ctrl+Right | Next slide (Space too, in the live panel) |
 | Page Up, Ctrl+Left | Previous slide |
-| B, period, Ctrl+B | Black screen |
+| B, period, Ctrl+B | Black screen (the live monitor then shows a large SCREEN BLACK sign; the projector shows only black) |
 | Ctrl+T | Hide text, keep the background |
 | Ctrl+L | Show the logo |
 | Esc (in the live panel) | Clear the live screen |
