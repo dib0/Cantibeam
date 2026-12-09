@@ -89,6 +89,10 @@ public sealed class SongUsageTests : IDisposable
         Assert.Equal("22025", summary[1].Ccli);
         Assert.Equal(Sunday, summary[1].FirstUsed);
         Assert.Equal(Sunday.AddDays(7), summary[1].LastUsed);
+        Assert.Equal(Sunday.AddDays(7).LocalDateTime, summary[1].LastUsedLocal);
+        var lastDate = Sunday.AddDays(7).LocalDateTime.ToString("d", System.Globalization.CultureInfo.CurrentCulture);
+        Assert.Equal($"Amazing Grace (My Chains), 22025, 2×, {lastDate}", summary[1].ToString());
+        Assert.DoesNotContain(", ,", summary[2].ToString(), StringComparison.Ordinal); // no CCLI number: left out
 
         var csv = SongUsageReport.ToCsv(summary).Split(Environment.NewLine);
         Assert.Equal("\"Title\",\"Author\",\"CCLI song number\",\"Copyright\",\"Times used\",\"First used\",\"Last used\"", csv[0]);

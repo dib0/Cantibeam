@@ -42,7 +42,7 @@
               </StackPanel>
               <TextBlock Grid.Column="1" Text="{Binding Ccli}" VerticalAlignment="Center" />
               <TextBlock Grid.Column="2" Text="{Binding Times}" VerticalAlignment="Center" />
-              <TextBlock Grid.Column="3" Text="{Binding LastUsed, StringFormat={}{0:d}}" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="3" Text="{Binding LastUsedLocal, StringFormat={}{0:d}}" VerticalAlignment="Center" />
             </Grid>
           </DataTemplate>
         </ListBox.ItemTemplate>

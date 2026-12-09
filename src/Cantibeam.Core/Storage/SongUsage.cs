@@ -7,7 +7,15 @@ namespace Cantibeam.Core.Storage;
 public sealed record SongUse(long? SongId, string Title, string Author, string Ccli, string Copyright, DateTimeOffset UsedAt);
 
 /// <summary>How often one song was used in a period, for the CCLI report.</summary>
-public sealed record SongUsageSummary(string Title, string Author, string Ccli, string Copyright, int Times, DateTimeOffset FirstUsed, DateTimeOffset LastUsed);
+public sealed record SongUsageSummary(string Title, string Author, string Ccli, string Copyright, int Times, DateTimeOffset FirstUsed, DateTimeOffset LastUsed)
+{
+    /// <summary>When the song was last used, on this computer's clock (the log keeps UTC).</summary>
+    public DateTime LastUsedLocal => LastUsed.LocalDateTime;
+
+    /// <summary>One line for screen readers and copying: title, CCLI number, times used and the last date.</summary>
+    public override string ToString() =>
+        string.Join(", ", new[] { Title, Ccli, $"{Times}×", LastUsedLocal.ToString("d", System.Globalization.CultureInfo.CurrentCulture) }.Where(p => p.Length > 0));
+}
 
 /// <summary>Turns the song usage log into a report and a CSV file to report to CCLI.</summary>
 public static class SongUsageReport
