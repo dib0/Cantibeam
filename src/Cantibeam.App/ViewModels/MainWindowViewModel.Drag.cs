@@ -25,9 +25,8 @@ public sealed partial class MainWindowViewModel
     /// <summary>Puts an item in the schedule at the given place (the end when out of range) and selects it.</summary>
     public void InsertItem(ScheduleItem item, int index)
     {
-        ScheduleItems.Insert(Math.Clamp(index, 0, ScheduleItems.Count), item);
+        Document.Insert(index, item);
         SelectedScheduleItem = item;
-        MarkModified();
     }
 
     /// <summary>Moves a schedule item to another place; <paramref name="index"/> counts before the move.</summary>
@@ -39,12 +38,7 @@ public sealed partial class MainWindowViewModel
             return;
         }
 
-        var to = Math.Clamp(index > from ? index - 1 : index, 0, ScheduleItems.Count - 1);
-        if (to != from)
-        {
-            ScheduleItems.Move(from, to);
-            MarkModified();
-        }
+        Document.Move(item, Math.Clamp(index > from ? index - 1 : index, 0, ScheduleItems.Count - 1));
 
         SelectedScheduleItem = item;
     }

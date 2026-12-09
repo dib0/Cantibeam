@@ -29,7 +29,9 @@
     <KeyBinding Gesture="Ctrl+L" Command="{Binding ToggleLogoCommand}" />
     <KeyBinding Gesture="Ctrl+Shift+P" Command="{Binding ToggleProjectorCommand}" />
     <KeyBinding Gesture="Ctrl+P" Command="{Binding PrintSelectedSongCommand}" />
-    <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoClearLiveCommand}" />
+    <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoCommand}" />
+    <KeyBinding Gesture="Ctrl+Y" Command="{Binding RedoCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+Z" Command="{Binding RedoCommand}" />
     <KeyBinding Gesture="Ctrl+N" Command="{Binding NewSongCommand}" />
     <KeyBinding Gesture="Ctrl+O" Command="{Binding OpenScheduleCommand}" />
     <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveScheduleCommand}" />
@@ -64,6 +66,10 @@
           <MenuItem Header="Import songs from _other programs..." Command="{Binding ImportSongsCommand}" />
           <Separator />
           <MenuItem Header="E_xit" Click="OnExit" />
+        </MenuItem>
+        <MenuItem Header="_Edit">
+          <MenuItem Header="{Binding UndoHeader}" Command="{Binding UndoCommand}" InputGesture="Ctrl+Z" />
+          <MenuItem Header="{Binding RedoHeader}" Command="{Binding RedoCommand}" InputGesture="Ctrl+Y" />
         </MenuItem>
         <MenuItem Header="_Library">
           <MenuItem Header="_New song..." Command="{Binding NewSongCommand}" InputGesture="Ctrl+N" >
@@ -103,7 +109,6 @@
           <MenuItem Header="_Clear live" Command="{Binding ClearLiveCommand}" >
             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Clear}" /></MenuItem.Icon>
           </MenuItem>
-          <MenuItem Header="_Undo clear live" Command="{Binding UndoClearLiveCommand}" InputGesture="Ctrl+Z" />
           <MenuItem Header="N_otices..." Command="{Binding ShowNoticesCommand}" >
             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Notice}" /></MenuItem.Icon>
           </MenuItem>

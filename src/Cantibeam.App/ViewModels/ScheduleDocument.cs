@@ -51,23 +51,23 @@ public sealed partial class ScheduleDocument : ObservableObject
         Schedule = schedule;
         Schedule.Items.CollectionChanged += OnItemsChanged;
         OnPropertyChanged(nameof(Items));
+        _undo.Clear();
+        _redo.Clear();
+        OnHistoryChanged();
         Replaced?.Invoke(this, EventArgs.Empty);
         Changed?.Invoke(this, EventArgs.Empty);
         UpdateTitle();
     }
 
-    /// <summary>Inserts an item at <paramref name="index"/> (clamped), as an unsaved change.</summary>
-    public void Insert(int index, ScheduleItem item)
-    {
-        Items.Insert(Math.Clamp(index, 0, Items.Count), item);
-        MarkModified();
-    }
+    /// <summary>Inserts an item at <paramref name="index"/> (clamped), as an unsaved change that can be undone.</summary>
+    public void Insert(int index, ScheduleItem item) =>
+        Record(Loc.F("Add “{0}”", item.Title), () => Items.Insert(Math.Clamp(index, 0, Items.Count), item));
 
     public void Remove(ScheduleItem item)
     {
-        if (Items.Remove(item))
+        if (Items.Contains(item))
         {
-            MarkModified();
+            Record(Loc.F("Remove “{0}”", item.Title), () => Items.Remove(item));
         }
     }
 
@@ -80,9 +80,150 @@ public sealed partial class ScheduleDocument : ObservableObject
             return false;
         }
 
-        Items.Move(index, newIndex);
-        MarkModified();
+        Record(Loc.F("Move “{0}”", item.Title), () => Items.Move(index, newIndex));
         return true;
+    }
+
+    /// <summary>
+    /// Records a change to an item's own fields (its title, text or timer), made by <paramref name="redo"/>,
+    /// with <paramref name="undo"/> to put the old values back. Runs <paramref name="redo"/> now.
+    /// </summary>
+    public void Edit(ScheduleItem item, Action undo, Action redo)
+    {
+        var description = Loc.F("Edit “{0}”", item.Title);
+        redo();
+        var items = Items.ToArray();
+        Push(_undo, new Change(description, items, items, undo, redo, item));
+        _redo.Clear();
+        MarkModified();
+        Edited?.Invoke(this, item);
+        OnHistoryChanged();
+    }
+
+    /// <summary>An item's own fields changed (by an edit, or undoing or redoing one).</summary>
+    public event EventHandler<ScheduleItem>? Edited;
+
+    /// <summary>A change was made that Undo can take back.</summary>
+    public event EventHandler? Recorded;
+
+    public bool CanUndo => _undo.Count > 0;
+
+    public bool CanRedo => _redo.Count > 0;
+
+    /// <summary>What Undo would take back, such as “Remove “Amazing Grace””; empty when nothing.</summary>
+    public string UndoDescription => _undo.Count > 0 ? _undo[^1].Description : string.Empty;
+
+    public string RedoDescription => _redo.Count > 0 ? _redo[^1].Description : string.Empty;
+
+    /// <summary>Takes back the last change; returns what it was, or null when there was none.</summary>
+    public string? Undo()
+    {
+        if (_undo.Count == 0)
+        {
+            return null;
+        }
+
+        var change = Pop(_undo);
+        Restore(change.Before);
+        change.Undo?.Invoke();
+        _redo.Add(change);
+        AfterHistoryStep(change);
+        return change.Description;
+    }
+
+    /// <summary>Makes the last undone change again; returns what it was, or null when there was none.</summary>
+    public string? Redo()
+    {
+        if (_redo.Count == 0)
+        {
+            return null;
+        }
+
+        var change = Pop(_redo);
+        Restore(change.After);
+        change.Redo?.Invoke();
+        _undo.Add(change);
+        AfterHistoryStep(change);
+        return change.Description;
+    }
+
+    /// <summary>How many changes Undo keeps.</summary>
+    public const int HistoryLength = 100;
+
+    private readonly List<Change> _undo = [];
+    private readonly List<Change> _redo = [];
+
+    private sealed record Change(string Description, ScheduleItem[] Before, ScheduleItem[] After, Action? Undo = null, Action? Redo = null, ScheduleItem? EditedItem = null);
+
+    private void Record(string description, Action change)
+    {
+        var before = Items.ToArray();
+        change();
+        Push(_undo, new Change(description, before, Items.ToArray()));
+        _redo.Clear();
+        MarkModified();
+        Recorded?.Invoke(this, EventArgs.Empty);
+        OnHistoryChanged();
+    }
+
+    private static void Push(List<Change> stack, Change change)
+    {
+        stack.Add(change);
+        if (stack.Count > HistoryLength)
+        {
+            stack.RemoveAt(0);
+        }
+    }
+
+    private static Change Pop(List<Change> stack)
+    {
+        var change = stack[^1];
+        stack.RemoveAt(stack.Count - 1);
+        return change;
+    }
+
+    // Puts the list back as it was with as few changes as possible, so the list keeps its place.
+    private void Restore(ScheduleItem[] items)
+    {
+        for (var i = Items.Count - 1; i >= 0; i--)
+        {
+            if (!items.Contains(Items[i]))
+            {
+                Items.RemoveAt(i);
+            }
+        }
+
+        for (var i = 0; i < items.Length; i++)
+        {
+            var at = Items.IndexOf(items[i]);
+            if (at < 0)
+            {
+                Items.Insert(i, items[i]);
+            }
+            else if (at != i)
+            {
+                Items.Move(at, i);
+            }
+        }
+    }
+
+    private void AfterHistoryStep(Change change)
+    {
+        MarkModified();
+        if (change.EditedItem is { } item && Items.Contains(item))
+        {
+            Edited?.Invoke(this, item);
+        }
+
+        OnHistoryChanged();
+    }
+
+    private void OnHistoryChanged()
+    {
+        OnPropertyChanged(nameof(CanUndo));
+        OnPropertyChanged(nameof(CanRedo));
+        OnPropertyChanged(nameof(UndoDescription));
+        OnPropertyChanged(nameof(RedoDescription));
     }
 
     public void MarkModified()

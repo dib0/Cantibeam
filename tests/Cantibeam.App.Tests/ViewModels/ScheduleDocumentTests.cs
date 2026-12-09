@@ -61,4 +61,74 @@ public sealed class ScheduleDocumentTests
         oldItems.Add(new TextItem("x", "y"));
         Assert.Equal(0, changes);
     });
+
+    [Fact]
+    public Task Changes_can_be_undone_and_redone_in_order() => UI.Run(async () =>
+    {
+        using var data = await TestData.CreateAsync();
+        var document = new ScheduleDocument(data.Services);
+        Assert.False(document.CanUndo);
+        Assert.Null(document.Undo());
+        Assert.Null(document.Redo());
+
+        var a = new TextItem("A", "a");
+        var b = new TextItem("B", "b");
+        document.Insert(0, a);
+        document.Insert(1, b);
+        document.Move(b, 0);
+        document.Remove(a);
+        Assert.Equal([b], document.Items);
+        Assert.Equal("Remove “A”", document.UndoDescription);
+
+        Assert.Equal("Remove “A”", document.Undo());
+        Assert.Equal([b, a], document.Items);
+        Assert.Equal("Move “B”", document.Undo());
+        Assert.Equal([a, b], document.Items);
+        Assert.True(document.CanRedo);
+        Assert.Equal("Move “B”", document.RedoDescription);
+        Assert.Equal("Move “B”", document.Redo());
+        Assert.Equal([b, a], document.Items);
+
+        // A new change after undoing ends the redo history.
+        document.Undo();
+        document.Insert(2, new TextItem("C", "c"));
+        Assert.False(document.CanRedo);
+
+        // Edits to an item's own fields come back too, and say which item changed.
+        var edited = new List<ScheduleItem>();
+        document.Edited += (_, item) => edited.Add(item);
+        document.Edit(a, () => a.Text = "a", () => a.Text = "changed");
+        Assert.Equal("changed", a.Text);
+        Assert.Equal("Edit “A”", document.Undo());
+        Assert.Equal("a", a.Text);
+        document.Redo();
+        Assert.Equal("changed", a.Text);
+        Assert.Equal([a, a, a], edited);
+        Assert.True(document.IsModified);
+
+        // Another schedule starts with no history.
+        document.Replace(new Schedule());
+        Assert.False(document.CanUndo);
+        Assert.False(document.CanRedo);
+    });
+
+    [Fact]
+    public Task The_history_keeps_the_last_changes() => UI.Run(async () =>
+    {
+        using var data = await TestData.CreateAsync();
+        var document = new ScheduleDocument(data.Services);
+        for (var i = 0; i < ScheduleDocument.HistoryLength + 10; i++)
+        {
+            document.Insert(i, new TextItem($"{i}", "x"));
+        }
+
+        var undone = 0;
+        while (document.Undo() is not null)
+        {
+            undone++;
+        }
+
+        Assert.Equal(ScheduleDocument.HistoryLength, undone);
+        Assert.Equal(10, document.Items.Count);
+    });
 }

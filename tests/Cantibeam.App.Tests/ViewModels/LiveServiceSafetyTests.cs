@@ -119,4 +119,52 @@ public sealed class LiveServiceSafetyTests
         Assert.Equal("Foreign song", foreign.Song.Title);
         Assert.Equal("Abroad", vm.Live.Slides.Single().PreviewText);
     });
+
+    [Fact]
+    public Task Undo_takes_back_schedule_changes_and_clear_live_in_the_order_they_happened() => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        var vm = h.Vm;
+        Assert.False(vm.UndoCommand.CanExecute(null));
+        Assert.Equal("_Undo", vm.UndoHeader);
+
+        var welcome = new TextItem("Welcome", "Good morning");
+        var notices = new TextItem("Notices", "Coffee after");
+        vm.InsertItem(welcome, 0);
+        vm.InsertItem(notices, 1);
+        vm.SelectedScheduleItem = welcome;
+        vm.GoLiveCommand.Execute(null);
+        vm.ClearLiveCommand.Execute(null);
+        Assert.Equal("_Undo: Clear live", vm.UndoHeader);
+
+        // Clear live came last: it comes back first.
+        vm.UndoCommand.Execute(null);
+        Assert.Same(welcome, vm.Live.Item);
+        Assert.Equal("Undone: Clear live", vm.StatusText);
+        Assert.Equal("_Undo: Add “Notices”", vm.UndoHeader);
+
+        // Then the schedule changes. Taking back the add of the live item clears it, as Remove does.
+        vm.UndoCommand.Execute(null);
+        Assert.Equal([welcome], vm.ScheduleItems);
+        vm.UndoCommand.Execute(null);
+        Assert.Empty(vm.ScheduleItems);
+        Assert.Null(vm.Live.Item);
+        Assert.Null(vm.SelectedScheduleItem);
+        Assert.False(vm.UndoCommand.CanExecute(null));
+
+        vm.RedoCommand.Execute(null);
+        Assert.Equal([welcome], vm.ScheduleItems);
+        Assert.Equal("Redone: Add “Welcome”", vm.StatusText);
+        Assert.Equal("_Redo: Add “Notices”", vm.RedoHeader);
+
+        // An edit made in the announcement editor is taken back, also in the preview.
+        vm.SelectedScheduleItem = welcome;
+        h.Dialogs.EditAnnouncement = (_, _) => new Cantibeam.App.ViewModels.AnnouncementViewModel("Welcome", "Good evening");
+        await vm.EditScheduleItemCommand.ExecuteAsync(null);
+        Assert.Equal("Good evening", welcome.Text);
+        Assert.False(vm.RedoCommand.CanExecute(null));
+        vm.UndoCommand.Execute(null);
+        Assert.Equal("Good morning", welcome.Text);
+        Assert.Contains("Good morning", vm.Preview.Slides[0].Lines);
+    });
 }

@@ -51,6 +51,15 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             Bible.SetBibles(_services.Bibles.Bibles, _services.Settings.DefaultBible));
         Document.Changed += (_, _) => OnScheduleChanged();
         Document.Replaced += (_, _) => OnScheduleReplaced();
+        Document.Edited += (_, item) => OnItemEdited(item);
+        Document.Recorded += (_, _) => _clearIsLatest = false;
+        Document.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(ScheduleDocument.CanUndo) or nameof(ScheduleDocument.CanRedo))
+            {
+                NotifyUndo();
+            }
+        };
         Document.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(ScheduleDocument.Title))
@@ -95,6 +104,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
                 PreviousSlideCommand.NotifyCanExecuteChanged();
                 ClearLiveCommand.NotifyCanExecuteChanged();
                 UndoClearLiveCommand.NotifyCanExecuteChanged();
+                NotifyUndo();
             }
         };
     }
@@ -334,15 +344,20 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
                 await EditScheduleSongAsync(song);
                 break;
             case TextItem text when await _dialogs.EditAnnouncementAsync(text.Title, text.Text) is { } edited:
-                text.Name = string.IsNullOrWhiteSpace(edited.Title) ? Loc.T("Announcement") : edited.Title.Trim();
-                text.Text = edited.Text;
-                OnItemEdited(text);
+            {
+                var (oldName, oldText) = (text.Name, text.Text);
+                var (newName, newText) = (string.IsNullOrWhiteSpace(edited.Title) ? Loc.T("Announcement") : edited.Title.Trim(), edited.Text);
+                Document.Edit(text, () => (text.Name, text.Text) = (oldName, oldText), () => (text.Name, text.Text) = (newName, newText));
                 break;
+            }
+
             case CountdownItem countdown when await _dialogs.EditCountdownAsync(countdown.Title, countdown.Spec) is { } edited:
-                countdown.Name = edited.ResolvedTitle;
-                countdown.Spec = edited.ToSpec();
-                OnItemEdited(countdown);
+            {
+                var (oldName, oldSpec) = (countdown.Name, countdown.Spec);
+                var (newName, newSpec) = (edited.ResolvedTitle, edited.ToSpec());
+                Document.Edit(countdown, () => (countdown.Name, countdown.Spec) = (oldName, oldSpec), () => (countdown.Name, countdown.Spec) = (newName, newSpec));
                 break;
+            }
         }
     }
 
@@ -364,8 +379,6 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         {
             Live.Load(item, item.BuildSlides(_services.Settings.ToSlideOptions()), ThemeFor(item), Live.SelectedIndex);
         }
-
-        MarkModified();
     }
 
     private async Task EditScheduleSongAsync(SongItem item)
@@ -832,7 +845,6 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         SelectedScheduleItem = ScheduleItems.FirstOrDefault();
     }
 
-    private void MarkModified() => Document.MarkModified();
 
     /// <summary>After a crash: offers the schedule and the song that were being worked on.</summary>
     private async Task OfferRecoveryAsync()
@@ -978,7 +990,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     {
         var remembered = Live.Item is not null;
         LiveControl.Clear(remember: true);
+        _clearIsLatest = remembered;
         UndoClearLiveCommand.NotifyCanExecuteChanged();
+        NotifyUndo();
         if (remembered)
         {
             StatusText = Loc.T("Live cleared. Press Ctrl+Z to put it back.");
@@ -992,7 +1006,74 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     private void UndoClearLive()
     {
         LiveControl.UndoClear(ScheduleItems);
+        _clearIsLatest = false;
         UndoClearLiveCommand.NotifyCanExecuteChanged();
+        NotifyUndo();
+    }
+
+    // Clear live happened after the last schedule change, so Undo takes it back first.
+    private bool _clearIsLatest;
+
+    private bool CanUndo() => Document.CanUndo || CanUndoClearLive();
+
+    private bool CanRedo() => Document.CanRedo;
+
+    /// <summary>The Edit menu's Undo, naming what it takes back.</summary>
+    public string UndoHeader =>
+        (_clearIsLatest && CanUndoClearLive()) || (!Document.CanUndo && CanUndoClearLive()) ? Loc.F("_Undo: {0}", Loc.T("Clear live"))
+        : Document.CanUndo ? Loc.F("_Undo: {0}", Document.UndoDescription)
+        : Loc.T("_Undo");
+
+    public string RedoHeader => Document.CanRedo ? Loc.F("_Redo: {0}", Document.RedoDescription) : Loc.T("_Redo");
+
+    /// <summary>Takes back the last schedule change or Clear live, whichever came last.</summary>
+    [RelayCommand(CanExecute = nameof(CanUndo))]
+    private void Undo()
+    {
+        if ((_clearIsLatest || !Document.CanUndo) && CanUndoClearLive())
+        {
+            UndoClearLive();
+            StatusText = Loc.F("Undone: {0}", Loc.T("Clear live"));
+            return;
+        }
+
+        if (Document.Undo() is { } what)
+        {
+            AfterHistoryStep();
+            StatusText = Loc.F("Undone: {0}", what);
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanRedo))]
+    private void Redo()
+    {
+        if (Document.Redo() is { } what)
+        {
+            AfterHistoryStep();
+            StatusText = Loc.F("Redone: {0}", what);
+        }
+    }
+
+    // An undone add can take away the live item, like Remove: clear it when the options say so.
+    private void AfterHistoryStep()
+    {
+        if (Live.Item is { } live && !ScheduleItems.Contains(live) && _services.Settings.ClearLiveOnRemove)
+        {
+            LiveControl.Clear(remember: false);
+        }
+
+        if (SelectedScheduleItem is { } selected && !ScheduleItems.Contains(selected))
+        {
+            SelectedScheduleItem = ScheduleItems.FirstOrDefault();
+        }
+    }
+
+    private void NotifyUndo()
+    {
+        UndoCommand.NotifyCanExecuteChanged();
+        RedoCommand.NotifyCanExecuteChanged();
+        OnPropertyChanged(nameof(UndoHeader));
+        OnPropertyChanged(nameof(RedoHeader));
     }
 
     [RelayCommand]

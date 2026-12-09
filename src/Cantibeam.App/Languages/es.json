@@ -560,7 +560,6 @@
   "The song “{0}” was being edited when Cantibeam stopped. Open it in the song editor with those changes?": "El canto «{0}» se estaba editando cuando Cantibeam se detuvo. ¿Abrirlo en el editor con esos cambios?",
   "The unsaved work could not be restored: {0}": "No se pudo restaurar el trabajo sin guardar: {0}",
   "Show or hide the projector window (Ctrl+Shift+P)": "Mostrar u ocultar la ventana del proyector (Ctrl+Mayús+P)",
-  "_Undo clear live": "_Deshacer borrar proyección",
   "Undo clear live": "Deshacer borrar proyección",
   "Open _log folder": "Abrir carpeta de _registros",
   "Something went wrong: {0} Cantibeam kept running. Details are in the log (Help > Open log folder).": "Algo salió mal: {0} Cantibeam sigue funcionando. Los detalles están en el registro (Ayuda > Abrir carpeta de registros).",
@@ -587,5 +586,16 @@
   "PROBLEMS": "PROBLEMAS",
   "Problems": "Problemas",
   "Problems this session": "Problemas de esta sesión",
-  "Source code, updates and bug reports: {0}": "Código fuente, actualizaciones e informes de errores: {0}"
+  "Source code, updates and bug reports: {0}": "Código fuente, actualizaciones e informes de errores: {0}",
+  "_Edit": "_Editar",
+  "_Undo": "_Deshacer",
+  "_Redo": "_Rehacer",
+  "_Undo: {0}": "_Deshacer: {0}",
+  "_Redo: {0}": "_Rehacer: {0}",
+  "Undone: {0}": "Deshecho: {0}",
+  "Redone: {0}": "Rehecho: {0}",
+  "Add “{0}”": "Añadir «{0}»",
+  "Remove “{0}”": "Quitar «{0}»",
+  "Move “{0}”": "Mover «{0}»",
+  "Edit “{0}”": "Editar «{0}»"
 }
