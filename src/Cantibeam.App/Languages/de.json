@@ -699,5 +699,9 @@
   "Show how long the item and the service have been going on the stage view": "Auf der Bühnenansicht zeigen, wie lange der Punkt und der Gottesdienst schon laufen",
   "On stage now: {0}": "Jetzt auf der Bühne: {0}",
   "The service timer starts when the first item goes live.": "Der Gottesdienst-Timer beginnt, wenn der erste Punkt live geht.",
-  "Service timer: {0}": "Gottesdienst-Timer: {0}"
+  "Service timer: {0}": "Gottesdienst-Timer: {0}",
+  "CCLI SongSelect (.usr or .txt)": "CCLI SongSelect (.usr oder .txt)",
+  "Pick one or more files downloaded from SongSelect: the lyrics file (.usr) or the lyrics as text (.txt).": "Wählen Sie eine oder mehrere von SongSelect heruntergeladene Dateien: die Liedtextdatei (.usr) oder den Liedtext als Text (.txt).",
+  "Not a SongSelect lyrics file.": "Keine SongSelect-Liedtextdatei.",
+  "Not a SongSelect text file: it has no CCLI song number.": "Keine SongSelect-Textdatei: Sie enthält keine CCLI-Liednummer."
 }

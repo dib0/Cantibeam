@@ -699,5 +699,9 @@
   "Show how long the item and the service have been going on the stage view": "Afficher sur l'écran de scène depuis combien de temps l'élément et le culte durent",
   "On stage now: {0}": "Sur scène maintenant : {0}",
   "The service timer starts when the first item goes live.": "Le minuteur du culte démarre quand le premier élément passe en direct.",
-  "Service timer: {0}": "Minuteur du culte : {0}"
+  "Service timer: {0}": "Minuteur du culte : {0}",
+  "CCLI SongSelect (.usr or .txt)": "CCLI SongSelect (.usr ou .txt)",
+  "Pick one or more files downloaded from SongSelect: the lyrics file (.usr) or the lyrics as text (.txt).": "Choisissez un ou plusieurs fichiers téléchargés depuis SongSelect : le fichier de paroles (.usr) ou les paroles en texte (.txt).",
+  "Not a SongSelect lyrics file.": "Ce n'est pas un fichier de paroles SongSelect.",
+  "Not a SongSelect text file: it has no CCLI song number.": "Ce n'est pas un fichier texte SongSelect : il n'a pas de numéro de chant CCLI."
 }

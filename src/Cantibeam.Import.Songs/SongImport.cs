@@ -51,6 +51,7 @@ public static class SongFormats
         new Formats.EasyWorshipFormat(),
         new Formats.ProPresenterFormat(),
         new Formats.ChordProFormat(),
+        new Formats.SongSelectFormat(),
         new Formats.SongBeamerFormat(),
         new Formats.QueleaSongPackFormat(),
         new Formats.PlanningCenterFormat(),

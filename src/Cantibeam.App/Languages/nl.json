@@ -699,5 +699,9 @@
   "Show how long the item and the service have been going on the stage view": "Op het podiumscherm tonen hoe lang het onderdeel en de dienst al duren",
   "On stage now: {0}": "Nu op het podium: {0}",
   "The service timer starts when the first item goes live.": "De dienst-timer begint wanneer het eerste onderdeel live gaat.",
-  "Service timer: {0}": "Dienst-timer: {0}"
+  "Service timer: {0}": "Dienst-timer: {0}",
+  "CCLI SongSelect (.usr or .txt)": "CCLI SongSelect (.usr of .txt)",
+  "Pick one or more files downloaded from SongSelect: the lyrics file (.usr) or the lyrics as text (.txt).": "Kies een of meer bestanden die u van SongSelect hebt gedownload: het tekstbestand (.usr) of de tekst als platte tekst (.txt).",
+  "Not a SongSelect lyrics file.": "Geen SongSelect-tekstbestand.",
+  "Not a SongSelect text file: it has no CCLI song number.": "Geen SongSelect-tekst: er staat geen CCLI-liednummer in."
 }

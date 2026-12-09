@@ -38,7 +38,7 @@ public sealed class SongFormatTests : IDisposable
     {
         var formats = SongFormats.All;
 
-        Assert.Equal(["openlyrics", "openlp", "easyworship", "propresenter", "chordpro", "songbeamer", "queleasongpack", "planningcenter", "text"], formats.Select(f => f.Key));
+        Assert.Equal(["openlyrics", "openlp", "easyworship", "propresenter", "chordpro", "songselect", "songbeamer", "queleasongpack", "planningcenter", "text"], formats.Select(f => f.Key));
         Assert.All(formats, f =>
         {
             Assert.False(string.IsNullOrWhiteSpace(f.Name), f.Key);
@@ -47,10 +47,10 @@ public sealed class SongFormatTests : IDisposable
             Assert.Equal(f.Source is ImportSource.Files or ImportSource.DatabaseFile, f.Patterns.Count > 0);
         });
         Assert.Equal(
-            [ImportSource.Files, ImportSource.DatabaseFile, ImportSource.Folder, ImportSource.Files, ImportSource.Files, ImportSource.Files, ImportSource.Files, ImportSource.Account, ImportSource.Files],
+            [ImportSource.Files, ImportSource.DatabaseFile, ImportSource.Folder, ImportSource.Files, ImportSource.Files, ImportSource.Files, ImportSource.Files, ImportSource.Files, ImportSource.Account, ImportSource.Files],
             formats.Select(f => f.Source));
         Assert.Contains(@"C:\Users\Public\Documents\Softouch\EasyWorship\Default", formats[2].Hint, StringComparison.Ordinal);
-        Assert.Contains(PlanningCenterFormat.TokenPage, formats[7].Hint, StringComparison.Ordinal);
+        Assert.Contains(PlanningCenterFormat.TokenPage, formats[8].Hint, StringComparison.Ordinal);
         Assert.Contains("*.cho", formats[4].Patterns);
     }
 
