@@ -570,5 +570,8 @@
   "Something went wrong: {0} Cantibeam kept running. Details are in the log (Help > Open log folder).": "Etwas ist schiefgegangen: {0} Cantibeam läuft weiter. Details stehen im Protokoll (Hilfe > Protokollordner öffnen).",
   "Something went wrong: {0} Cantibeam kept running.": "Etwas ist schiefgegangen: {0} Cantibeam läuft weiter.",
   "Live cleared. Press Ctrl+Z to put it back.": "Live geleert. Mit Strg+Z wiederherstellen.",
-  "In the Live panel: next slide, clear live": "Im Live-Bereich: nächste Folie, Live leeren"
+  "In the Live panel: next slide, clear live": "Im Live-Bereich: nächste Folie, Live leeren",
+  "Its media are {0} in all, more than the {1} Cantibeam accepts.": "Die Medien sind zusammen {0} groß, mehr als die {1}, die Cantibeam annimmt.",
+  "There is not enough free disk space: its media need {0}, and {1} is free.": "Nicht genug freier Speicherplatz: Die Medien brauchen {0}, frei sind {1}.",
+  "{0} could not be opened.": "{0} konnte nicht geöffnet werden."
 }

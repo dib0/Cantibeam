@@ -30,7 +30,9 @@ public static class QueleaScheduleReader
 
         // Resources are stored as resources/<original absolute path>; map that path to the extracted copy.
         var resources = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var entry in zip.Entries.Where(e => e.FullName.StartsWith("resources/", StringComparison.Ordinal) && e.Length > 0))
+        var resourceEntries = zip.Entries.Where(e => e.FullName.StartsWith("resources/", StringComparison.Ordinal) && e.Length > 0).ToList();
+        SafeArchive.EnsureRoomFor(resourceEntries, mediaDirectory, limits);
+        foreach (var entry in resourceEntries)
         {
             try
             {

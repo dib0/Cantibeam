@@ -1,5 +1,7 @@
 using Cantibeam.Core.Bible;
 using Cantibeam.Core.Diagnostics;
+using Cantibeam.Core.Schedules;
+using Cantibeam.Core.Security;
 using Cantibeam.Core.Settings;
 using Cantibeam.Core.Storage;
 using Cantibeam.Mcp;
@@ -143,4 +145,46 @@ public sealed class LiveServiceSafetyTests : IDisposable
         Assert.Empty(none);
         Assert.Equal(4, withFiles.Items.Count);
     }
+
+    private async Task<string> ScheduleWithMediaAsync(int bytes)
+    {
+        var picture = Path.Combine(_dir, "big.png");
+        await File.WriteAllBytesAsync(picture, new byte[bytes], Ct);
+        var schedule = new Schedule();
+        schedule.Items.Add(new ImageItem(picture));
+        var path = Path.Combine(_dir, "media.cbschedule");
+        await ScheduleFile.SaveAsync(schedule, path, embedMedia: true, Ct);
+        return path;
+    }
+
+    [Fact]
+    public async Task A_schedule_whose_media_are_too_large_in_all_is_refused_before_anything_is_unpacked()
+    {
+        var path = await ScheduleWithMediaAsync(4096);
+        var media = Path.Combine(_dir, "embedded");
+
+        var error = await Assert.ThrowsAsync<IOException>(() => ScheduleFile.LoadAsync(path, media, ArchiveLimits.Default with { MaxTotalBytes = 1024 }, Ct));
+
+        Assert.Equal("Its media are 4 KB in all, more than the 1 KB Cantibeam accepts.", error.Message);
+        Assert.False(Directory.Exists(media) && Directory.EnumerateFiles(media).Any());
+    }
+
+    [Fact]
+    public async Task A_schedule_that_would_fill_the_disk_is_refused()
+    {
+        var path = await ScheduleWithMediaAsync(2048);
+
+        var error = await Assert.ThrowsAsync<IOException>(() => ScheduleFile.LoadAsync(path, Path.Combine(_dir, "embedded"), ArchiveLimits.Default with { MinFreeBytes = long.MaxValue / 2 }, Ct));
+
+        Assert.StartsWith("There is not enough free disk space: its media need 2 KB, and ", error.Message, StringComparison.Ordinal);
+        var loaded = await ScheduleFile.LoadAsync(path, Path.Combine(_dir, "embedded"), Ct);
+        Assert.StartsWith(Path.Combine(_dir, "embedded"), ((ImageItem)Assert.Single(loaded.Items)).Path, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(1L, "1 KB")]
+    [InlineData(5L * 1024 * 1024, "5.0 MB")]
+    [InlineData(3L * 1024 * 1024 * 1024, "3.0 GB")]
+    public void Sizes_read_well(long bytes, string expected) =>
+        Assert.Equal(expected, SafeArchive.Size(bytes).Replace(',', '.'));
 }

@@ -570,5 +570,8 @@
   "Something went wrong: {0} Cantibeam kept running. Details are in the log (Help > Open log folder).": "Algo salió mal: {0} Cantibeam sigue funcionando. Los detalles están en el registro (Ayuda > Abrir carpeta de registros).",
   "Something went wrong: {0} Cantibeam kept running.": "Algo salió mal: {0} Cantibeam sigue funcionando.",
   "Live cleared. Press Ctrl+Z to put it back.": "Proyección borrada. Pulse Ctrl+Z para recuperarla.",
-  "In the Live panel: next slide, clear live": "En el panel de proyección: diapositiva siguiente, borrar proyección"
+  "In the Live panel: next slide, clear live": "En el panel de proyección: diapositiva siguiente, borrar proyección",
+  "Its media are {0} in all, more than the {1} Cantibeam accepts.": "Sus archivos multimedia ocupan {0} en total, más de los {1} que acepta Cantibeam.",
+  "There is not enough free disk space: its media need {0}, and {1} is free.": "No hay suficiente espacio libre en el disco: sus archivos necesitan {0} y hay {1} libres.",
+  "{0} could not be opened.": "No se pudo abrir {0}."
 }

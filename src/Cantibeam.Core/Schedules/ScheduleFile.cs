@@ -90,9 +90,12 @@ public static class ScheduleFile
     }
 
     /// <param name="mediaDirectory">Where embedded media is extracted. Files are named by content hash.</param>
-    public static async Task<Schedule> LoadAsync(string path, string mediaDirectory, CancellationToken cancellationToken = default)
+    public static Task<Schedule> LoadAsync(string path, string mediaDirectory, CancellationToken cancellationToken = default) =>
+        LoadAsync(path, mediaDirectory, ArchiveLimits.Default, cancellationToken);
+
+    public static async Task<Schedule> LoadAsync(string path, string mediaDirectory, ArchiveLimits limits, CancellationToken cancellationToken = default)
     {
-        var limits = ArchiveLimits.Default;
+        ArgumentNullException.ThrowIfNull(limits);
         await using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 81920, useAsync: true);
         await using var zip = await ZipArchive.CreateAsync(file, ZipArchiveMode.Read, leaveOpen: false, entryNameEncoding: null, cancellationToken).ConfigureAwait(false);
         if (zip.Entries.Count > limits.MaxEntries)
@@ -114,8 +117,10 @@ public static class ScheduleFile
             throw new InvalidDataException($"Schedule was saved by a newer Cantibeam (format {manifest.Version}).");
         }
 
+        var media = zip.Entries.Where(e => e.FullName.StartsWith("media/", StringComparison.Ordinal) && e.Length > 0).ToList();
+        SafeArchive.EnsureRoomFor(media, mediaDirectory, limits);
         var extracted = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var entry in zip.Entries.Where(e => e.FullName.StartsWith("media/", StringComparison.Ordinal) && e.Length > 0))
+        foreach (var entry in media)
         {
             extracted[entry.FullName] = await ExtractMediaAsync(entry, mediaDirectory, limits, cancellationToken).ConfigureAwait(false);
         }

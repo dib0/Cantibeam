@@ -12,6 +12,9 @@ public sealed record ArchiveLimits
     /// <summary>Rejects entries whose uncompressed size is far larger than their compressed size.</summary>
     public int MaxCompressionRatio { get; init; } = 200;
 
+    /// <summary>Disk space that must stay free after extracting, so the computer keeps working.</summary>
+    public long MinFreeBytes { get; init; } = 1L * 1024 * 1024 * 1024;
+
     public static ArchiveLimits Default { get; } = new();
 }
 
@@ -49,6 +52,51 @@ public static class SafeArchive
         var rootWithSep = root.EndsWith(Path.DirectorySeparatorChar) ? root : root + Path.DirectorySeparatorChar;
         return full.StartsWith(rootWithSep, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal) ? full : null;
     }
+
+    /// <summary>
+    /// Checks, before anything is extracted, that <paramref name="entries"/> together stay within
+    /// <see cref="ArchiveLimits.MaxTotalBytes"/> and fit on the disk of <paramref name="directory"/> with
+    /// <see cref="ArchiveLimits.MinFreeBytes"/> to spare; throws <see cref="IOException"/> with a message for the user.
+    /// </summary>
+    public static void EnsureRoomFor(IEnumerable<ZipArchiveEntry> entries, string directory, ArchiveLimits limits)
+    {
+        ArgumentNullException.ThrowIfNull(entries);
+        ArgumentNullException.ThrowIfNull(limits);
+        var total = entries.Sum(e => e.Length);
+        if (total > limits.MaxTotalBytes)
+        {
+            throw new IOException(CoreText.F("Its media are {0} in all, more than the {1} Cantibeam accepts.", Size(total), Size(limits.MaxTotalBytes)));
+        }
+
+        long free;
+        try
+        {
+            var root = Path.GetPathRoot(Path.GetFullPath(directory));
+            if (string.IsNullOrEmpty(root))
+            {
+                return;
+            }
+
+            free = new DriveInfo(root).AvailableFreeSpace;
+        }
+        catch (Exception ex) when (ex is ArgumentException or IOException or UnauthorizedAccessException)
+        {
+            return; // Unknown free space: the extraction itself reports a full disk.
+        }
+
+        if (free - total < limits.MinFreeBytes)
+        {
+            throw new IOException(CoreText.F("There is not enough free disk space: its media need {0}, and {1} is free.", Size(total), Size(free)));
+        }
+    }
+
+    /// <summary>A size for people: 12 KB, 3.4 MB, 1.2 GB.</summary>
+    public static string Size(long bytes) => bytes switch
+    {
+        < 1024 * 1024 => string.Format(System.Globalization.CultureInfo.CurrentCulture, "{0:0} KB", Math.Ceiling(bytes / 1024.0)),
+        < 1024L * 1024 * 1024 => string.Format(System.Globalization.CultureInfo.CurrentCulture, "{0:0.0} MB", bytes / (1024.0 * 1024)),
+        _ => string.Format(System.Globalization.CultureInfo.CurrentCulture, "{0:0.0} GB", bytes / (1024.0 * 1024 * 1024)),
+    };
 
     public static void ValidateEntry(ZipArchiveEntry entry, ArchiveLimits limits)
     {

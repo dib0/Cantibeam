@@ -309,7 +309,10 @@ public sealed class MainWindowViewModelLibraryTests
         var vm = h.Vm;
         var media = h.Data.Paths.MediaDirectory;
         Directory.CreateDirectory(Path.Combine(media, "quelea"));
-        foreach (var name in (string[])["images/b.PNG", "videos/a.mp4", "quelea/hymn.mp3", "quelea/deck.pdf", "notes.txt"])
+        // A copy unpacked from a schedule by an earlier version (named by its content hash) is left out;
+        // the same name in a subfolder is the user's own.
+        var hash = new string('a', 64);
+        foreach (var name in (string[])["images/b.PNG", "videos/a.mp4", "quelea/hymn.mp3", "quelea/deck.pdf", "notes.txt", hash + ".png"])
         {
             var path = Path.Combine(media, name);
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);

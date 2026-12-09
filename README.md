@@ -139,6 +139,8 @@ Set the `CANTIBEAM_HOME` environment variable, or place an empty file named `por
 
 While a schedule has unsaved changes, Cantibeam keeps a copy of it in the `recovery` folder of the data folder, about a second after each change. A song open in the song editor is copied every few seconds while it changes. When Cantibeam closes normally, the copies are removed. After a crash or power cut, the next start offers to restore the schedule (unsaved, still linked to its file) and to reopen the song in the editor with its changes. Work that is not restored then is not offered again.
 
+Pictures, videos and other media saved inside a schedule file are unpacked to the `embedded` folder of the data folder when the schedule is opened; they do not show in the Media tab. A schedule is not opened when its media together are over 8 GB, or would leave less than 1 GB of free disk space.
+
 An unexpected error does not close Cantibeam or the projector: it is shown in the status bar and written to a dated file in the `logs` folder (**Help > Open log folder**). Logs older than 30 days are removed.
 
 ## What is different from Quelea

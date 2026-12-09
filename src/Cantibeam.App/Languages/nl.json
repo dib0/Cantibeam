@@ -570,5 +570,8 @@
   "Something went wrong: {0} Cantibeam kept running. Details are in the log (Help > Open log folder).": "Er ging iets mis: {0} Cantibeam draait gewoon door. Details staan in het logboek (Help > Logmap openen).",
   "Something went wrong: {0} Cantibeam kept running.": "Er ging iets mis: {0} Cantibeam draait gewoon door.",
   "Live cleared. Press Ctrl+Z to put it back.": "Live gewist. Druk op Ctrl+Z om het terug te zetten.",
-  "In the Live panel: next slide, clear live": "In het Live-paneel: volgende dia, live wissen"
+  "In the Live panel: next slide, clear live": "In het Live-paneel: volgende dia, live wissen",
+  "Its media are {0} in all, more than the {1} Cantibeam accepts.": "De media zijn samen {0}, meer dan de {1} die Cantibeam accepteert.",
+  "There is not enough free disk space: its media need {0}, and {1} is free.": "Er is niet genoeg vrije schijfruimte: de media hebben {0} nodig en er is {1} vrij.",
+  "{0} could not be opened.": "{0} kon niet worden geopend."
 }

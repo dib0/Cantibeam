@@ -20,6 +20,12 @@ public sealed class AppPaths
     public string ImagesDirectory => Path.Combine(MediaDirectory, "images");
     public string VideosDirectory => Path.Combine(MediaDirectory, "videos");
     public string SchedulesDirectory => Path.Combine(Root, "schedules");
+
+    /// <summary>
+    /// Media unpacked from opened schedule files, named by content hash. Kept out of the media folder, so
+    /// those names do not show in the Media tab.
+    /// </summary>
+    public string EmbeddedMediaDirectory => Path.Combine(Root, "embedded");
     public string LogsDirectory => Path.Combine(Root, "logs");
 
     /// <summary>Files that can be made again, such as presentation pages rendered to pictures.</summary>

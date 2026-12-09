@@ -135,6 +135,26 @@ public sealed class MainWindowViewModelScheduleTests
     });
 
     [Fact]
+    public Task Media_from_an_opened_schedule_are_unpacked_outside_the_media_tab() => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        var vm = h.Vm;
+        var picture = TestFiles.Png(h.Data.File("photo.png"));
+        var schedule = new Schedule();
+        schedule.Items.Add(new ImageItem(picture));
+        var path = h.Data.File("pictures.cbschedule");
+        await ScheduleFile.SaveAsync(schedule, path, embedMedia: true, TestContext.Current.CancellationToken);
+
+        await vm.OpenScheduleFileAsync(path);
+
+        var item = Assert.IsType<ImageItem>(Assert.Single(vm.ScheduleItems));
+        Assert.StartsWith(h.Data.Paths.EmbeddedMediaDirectory, item.Path, StringComparison.Ordinal);
+        Assert.Equal("photo.png", item.FileName);
+        await vm.RefreshMediaCommand.ExecuteAsync(null);
+        Assert.Empty(vm.MediaFiles);
+    });
+
+    [Fact]
     public Task Damaged_or_missing_schedules_are_reported_in_plain_words() => UI.Run(async () =>
     {
         using var h = await MainHarness.CreateAsync();

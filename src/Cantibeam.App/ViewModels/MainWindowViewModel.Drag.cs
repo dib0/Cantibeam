@@ -100,6 +100,7 @@ public sealed partial class MainWindowViewModel
             }
 
             return Directory.EnumerateFiles(root, "*", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true })
+                .Where(path => !IsUnpackedCopy(root, path))
                 .Select(path => (path, kind: KindForFile(path)))
                 .Where(f => f.kind is not null)
                 .Select(f => new MediaFile(f.path, System.IO.Path.GetFileName(f.path), System.IO.Path.GetRelativePath(root, System.IO.Path.GetDirectoryName(f.path)!), f.kind!.Value))
@@ -114,6 +115,17 @@ public sealed partial class MainWindowViewModel
         {
             MediaFiles.Add(file);
         }
+    }
+
+    /// <summary>
+    /// Media from schedule files, unpacked under their content hash (a 64-character name) straight into the
+    /// media folder by earlier versions. They are not the user's own files, so the Media tab leaves them out.
+    /// </summary>
+    private static bool IsUnpackedCopy(string root, string path)
+    {
+        var name = System.IO.Path.GetFileNameWithoutExtension(path);
+        return name.Length == 64 && name.All(char.IsAsciiHexDigitLower)
+            && string.Equals(System.IO.Path.GetDirectoryName(path), root.TrimEnd(System.IO.Path.DirectorySeparatorChar), StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>Adds a media folder file after the selected schedule item.</summary>

@@ -864,14 +864,14 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         {
             if (path.EndsWith(".qsch", StringComparison.OrdinalIgnoreCase))
             {
-                var (schedule, warnings) = await QueleaScheduleReader.ReadAsync(path, _services.Paths.MediaDirectory);
+                var (schedule, warnings) = await QueleaScheduleReader.ReadAsync(path, _services.Paths.EmbeddedMediaDirectory);
                 SetSchedule(schedule);
                 StatusText = (schedule.Items.Count == 1 ? Loc.T("Imported a Quelea schedule with 1 item.") : Loc.F("Imported Quelea schedule with {0} items.", schedule.Items.Count))
                     + (warnings.Count switch { 0 => string.Empty, 1 => " " + Loc.T("1 item skipped."), _ => " " + Loc.F("{0} items skipped.", warnings.Count) });
             }
             else
             {
-                SetSchedule(await ScheduleFile.LoadAsync(path, _services.Paths.MediaDirectory));
+                SetSchedule(await ScheduleFile.LoadAsync(path, _services.Paths.EmbeddedMediaDirectory));
                 StatusText = Loc.F("Opened {0}.", Path.GetFileName(path));
             }
 
@@ -885,7 +885,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            await _dialogs.ShowMessageAsync(Loc.T("Could not open schedule"), ex.Message);
+            await _dialogs.ShowMessageAsync(Loc.T("Could not open schedule"), Loc.F("{0} could not be opened.", Path.GetFileName(path)) + " " + ex.Message);
         }
     }
 
@@ -1010,7 +1010,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
                 var name = latest.ScheduleName ?? Loc.T("Untitled schedule");
                 var message = Loc.F("Cantibeam did not close properly. The schedule “{0}” had changes that were not saved (last change {1:t} on {1:d}, items: {2}). Restore it?", name, latest.SavedAt.LocalDateTime, latest.ItemCount);
                 if (await _dialogs.ConfirmAsync(Loc.T("Restore unsaved work"), message, Loc.T("Restore"))
-                    && await _services.Recovery.LoadScheduleAsync(latest, _services.Paths.MediaDirectory) is { } schedule)
+                    && await _services.Recovery.LoadScheduleAsync(latest, _services.Paths.EmbeddedMediaDirectory) is { } schedule)
                 {
                     SetSchedule(schedule);
                     StatusText = Loc.T("The unsaved schedule was restored. Save it to keep it.");

@@ -570,5 +570,8 @@
   "Something went wrong: {0} Cantibeam kept running. Details are in the log (Help > Open log folder).": "Une erreur s’est produite : {0} Cantibeam continue de fonctionner. Les détails sont dans le journal (Aide > Ouvrir le dossier des journaux).",
   "Something went wrong: {0} Cantibeam kept running.": "Une erreur s’est produite : {0} Cantibeam continue de fonctionner.",
   "Live cleared. Press Ctrl+Z to put it back.": "Direct effacé. Appuyez sur Ctrl+Z pour le rétablir.",
-  "In the Live panel: next slide, clear live": "Dans le panneau Direct : diapositive suivante, effacer le direct"
+  "In the Live panel: next slide, clear live": "Dans le panneau Direct : diapositive suivante, effacer le direct",
+  "Its media are {0} in all, more than the {1} Cantibeam accepts.": "Ses médias font {0} au total, plus que les {1} acceptés par Cantibeam.",
+  "There is not enough free disk space: its media need {0}, and {1} is free.": "Espace disque insuffisant : ses médias demandent {0} et {1} est libre.",
+  "{0} could not be opened.": "{0} n’a pas pu être ouvert."
 }
