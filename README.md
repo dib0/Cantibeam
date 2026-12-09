@@ -141,6 +141,8 @@ While a schedule has unsaved changes, Cantibeam keeps a copy of it in the `recov
 
 Pictures, videos and other media saved inside a schedule file are unpacked to the `embedded` folder of the data folder when the schedule is opened; they do not show in the Media tab. A schedule is not opened when its media together are over 8 GB, or would leave less than 1 GB of free disk space.
 
+Only one Cantibeam runs per data folder. Starting it again, for example by double-clicking a schedule during a service, brings the running Cantibeam to the front instead; it opens that schedule after asking about unsaved changes. A copy with its own data folder (portable, or `CANTIBEAM_HOME`) runs separately.
+
 An unexpected error does not close Cantibeam or the projector: it is shown in the status bar and written to a dated file in the `logs` folder (**Help > Open log folder**). Logs older than 30 days are removed.
 
 ## What is different from Quelea

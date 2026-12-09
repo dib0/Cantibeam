@@ -169,6 +169,35 @@ public sealed class MainWindowTests
     });
 
     [Fact]
+    public Task Starting_Cantibeam_again_with_a_schedule_asks_before_replacing_unsaved_work() => UI.Run(async () =>
+    {
+        await using var h = await Harness.OpenAsync();
+        var vm = h.Vm;
+        vm.InsertItem(new TextItem("Unsaved", "words"), 0);
+        var saved = new Schedule();
+        saved.Items.Add(new TextItem("Welcome", "Good morning everyone"));
+        var path = h.Scratch("next" + ScheduleFile.Extension);
+        await ScheduleFile.SaveAsync(saved, path, false, TestContext.Current.CancellationToken);
+        h.Window.WindowState = WindowState.Minimized;
+
+        // Cancel keeps the schedule that is in use.
+        var opening = h.Window.OnStartedAgainAsync([path]);
+        Assert.Equal(WindowState.Normal, h.Window.WindowState);
+        Find.Click(await Find.Dialog<MessageWindow>(h.Window), "Cancel");
+        await opening;
+        Assert.Equal("Unsaved", Assert.Single(vm.ScheduleItems).Title);
+
+        opening = h.Window.OnStartedAgainAsync([path]);
+        Find.Click(await Find.Dialog<MessageWindow>(h.Window), "Discard");
+        await opening;
+        Assert.Equal("Welcome", Assert.Single(vm.ScheduleItems).Title);
+
+        // Without a file it only comes to the front.
+        await h.Window.OnStartedAgainAsync([]);
+        Assert.Equal("Welcome", Assert.Single(vm.ScheduleItems).Title);
+    });
+
+    [Fact]
     public Task Keyboard_shortcuts_drive_the_library_schedule_and_live_output() => UI.Run(async () =>
     {
         await using var h = await Harness.OpenAsync();

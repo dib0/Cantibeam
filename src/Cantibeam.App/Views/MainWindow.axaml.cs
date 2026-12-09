@@ -99,8 +99,35 @@ public partial class MainWindow : Window
         _projector.ApplyNdiSettings();
 
         // Opened through a file association: "Cantibeam.exe schedule.cbschedule".
-        var file = _args.FirstOrDefault(a => a.EndsWith(ScheduleFile.Extension, StringComparison.OrdinalIgnoreCase) || a.EndsWith(".qsch", StringComparison.OrdinalIgnoreCase));
-        if (file is not null && File.Exists(file))
+        await OpenFromArgumentsAsync(_args, confirm: false);
+        if (SingleInstance.Current is { } instance)
+        {
+            instance.Activated += args => Avalonia.Threading.Dispatcher.UIThread.Post(async () => await OnStartedAgainAsync(args));
+        }
+    }
+
+    /// <summary>Cantibeam was started again: come to the front, and open the schedule it was given.</summary>
+    public async Task OnStartedAgainAsync(string[] args)
+    {
+        if (WindowState == WindowState.Minimized)
+        {
+            WindowState = WindowState.Normal;
+        }
+
+        Activate();
+        await OpenFromArgumentsAsync(args, confirm: true);
+    }
+
+    private async Task OpenFromArgumentsAsync(string[] args, bool confirm)
+    {
+        var file = args.FirstOrDefault(a => a.EndsWith(ScheduleFile.Extension, StringComparison.OrdinalIgnoreCase) || a.EndsWith(".qsch", StringComparison.OrdinalIgnoreCase));
+        if (file is null || !File.Exists(file) || ViewModel is not { } vm)
+        {
+            return;
+        }
+
+        // During a service the open schedule may have unsaved changes: ask first, as File > Open does.
+        if (!confirm || await vm.ConfirmDiscardAsync())
         {
             await vm.OpenScheduleFileAsync(Path.GetFullPath(file));
         }
