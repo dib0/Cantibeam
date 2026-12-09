@@ -50,6 +50,19 @@ public sealed class DialogServiceTests
     }
 
     [Fact]
+    public Task The_song_usage_window_lists_the_songs_used() => UI.Run(async () =>
+    {
+        using var h = await Harness.CreateAsync();
+        await h.Data.Services.Songs.RecordUseAsync(new Song { Title = "Amazing Grace", Ccli = "22025" }, DateTimeOffset.Now, TestContext.Current.CancellationToken);
+        var shown = h.Dialogs.ShowSongUsageAsync();
+        var window = await Find.Dialog<SongUsageWindow>(h.Owner);
+        var list = Find.Named<ListBox>(window, "UsageList");
+        await UI.WaitFor(() => list.ItemCount == 1, what: "the usage to load");
+        Find.Click(window, "Close");
+        await shown;
+    });
+
+    [Fact]
     public Task The_service_check_window_lists_findings_and_returns_the_item_to_go_to() => UI.Run(async () =>
     {
         using var h = await Harness.CreateAsync();

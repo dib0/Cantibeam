@@ -122,6 +122,9 @@
           <MenuItem Header="_Check before the service..." Command="{Binding CheckServiceCommand}" InputGesture="F7">
             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Check}" /></MenuItem.Icon>
           </MenuItem>
+          <MenuItem Header="Song _usage and CCLI report..." Command="{Binding ShowSongUsageCommand}">
+            <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Music}" /></MenuItem.Icon>
+          </MenuItem>
           <Separator />
           <MenuItem Header="_Themes..." Command="{Binding ShowThemesCommand}" >
             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Palette}" /></MenuItem.Icon>

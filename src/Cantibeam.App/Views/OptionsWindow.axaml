@@ -83,6 +83,7 @@
             <StackPanel Grid.Row="5" Grid.Column="1" Spacing="4">
               <CheckBox Content="Show song title, author and copyright on slides" IsChecked="{Binding ShowSongFooter}" />
               <CheckBox Content="Capitalise the first letter of each line" IsChecked="{Binding CapitaliseFirstLetter}" />
+              <CheckBox Content="Keep a log of the songs shown, for CCLI reporting (Tools > Song usage)" IsChecked="{Binding LogSongUsage}" />
             </StackPanel>
           </Grid>
           </StackPanel>

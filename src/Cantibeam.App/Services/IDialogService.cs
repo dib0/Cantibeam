@@ -44,6 +44,9 @@ public interface IDialogService
     Task<T?> RunWithProgressAsync<T>(string title, string firstStep, Func<Action<string>, CancellationToken, Task<T>> work)
         where T : class;
 
+    /// <summary>Shows the song usage log, with the report for CCLI.</summary>
+    Task ShowSongUsageAsync();
+
     /// <summary>
     /// Shows the pre-service check, which runs <paramref name="check"/> when it opens and on Check again.
     /// Returns the schedule item the user chose to go to, or null.

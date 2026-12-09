@@ -82,6 +82,10 @@ Cantibeam reads Zefania XML Bibles (the format Quelea uses) and simple OSIS file
 
 Chord lines above the lyrics are kept with the song. The stage view can show them (Options > Display > Show chords on the stage view). **Library > Print song sheet...** and **File > Print song sheets for schedule...** make a printable page with or without chords, optionally transposed; print it from your browser or save it as PDF.
 
+### Song usage and CCLI reporting
+
+Each song is noted when it goes live (using it again within six hours counts once). **Tools > Song usage and CCLI report** shows how often each song was used in a period you choose (six months by default), with its CCLI number, and **Export for CCLI (CSV)** saves the list as a CSV file to enter in CCLI's reporting. The log keeps songs that were later deleted. Turn it off under **Options > Text**; **Clear the log** deletes it.
+
 ### Media, presentations and timers
 
 The **Media** tab adds pictures, image groups (several pictures as one item, one slide each), videos, music, PDF and PowerPoint presentations, announcements and countdowns. It also lists the files in Cantibeam's media folder, where pictures and videos imported from Quelea are kept.

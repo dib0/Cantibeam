@@ -56,6 +56,9 @@ public sealed class AppSettings
 
     public string ChurchCcliNumber { get; set; } = string.Empty;
 
+    /// <summary>Note each song when it goes live, for CCLI reporting (Tools > Song usage).</summary>
+    public bool LogSongUsage { get; set; } = true;
+
     /// <summary>Fade duration in milliseconds when changing slides; 0 disables.</summary>
     public int FadeMilliseconds { get; set; } = 250;
 

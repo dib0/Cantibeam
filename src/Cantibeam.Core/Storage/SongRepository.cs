@@ -14,7 +14,7 @@ namespace Cantibeam.Core.Storage;
 /// </summary>
 public sealed class SongRepository : IDisposable
 {
-    private const int SchemaVersion = 1;
+    private const int SchemaVersion = 2;
     private readonly string _connectionString;
     private readonly SemaphoreSlim _writeGate = new(1, 1);
 
@@ -79,6 +79,23 @@ public sealed class SongRepository : IDisposable
                     name TEXT PRIMARY KEY COLLATE NOCASE,
                     data TEXT NOT NULL
                 );
+                """);
+        }
+
+        if (version < 2)
+        {
+            // Version 2: the song usage log, for CCLI reporting. No foreign key: the log keeps deleted songs.
+            Execute(connection, """
+                CREATE TABLE IF NOT EXISTS song_usage (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    song_id INTEGER NULL,
+                    title TEXT NOT NULL,
+                    author TEXT NOT NULL DEFAULT '',
+                    ccli TEXT NOT NULL DEFAULT '',
+                    copyright TEXT NOT NULL DEFAULT '',
+                    used_at TEXT NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS ix_song_usage_used_at ON song_usage(used_at);
                 """);
         }
 
@@ -227,6 +244,97 @@ public sealed class SongRepository : IDisposable
         }
 
         SongsChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    // ---- Song usage log ----
+
+    // Sortable as text: always UTC, always the same length.
+    private static string UsageTime(DateTimeOffset time) => time.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// Notes that <paramref name="song"/> was put on the screen at <paramref name="at"/>. Returns false, and notes
+    /// nothing, when the same song was already noted within <see cref="SongUsageReport.SameService"/> before.
+    /// </summary>
+    public async Task<bool> RecordUseAsync(Song song, DateTimeOffset at, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(song);
+        await _writeGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            return await Task.Run(() =>
+            {
+                using var connection = Open();
+                using var seen = connection.CreateCommand();
+                seen.CommandText = """
+                    SELECT 1 FROM song_usage
+                    WHERE (($id > 0 AND song_id = $id) OR title = $title COLLATE NOCASE) AND used_at > $since AND used_at <= $at
+                    LIMIT 1;
+                    """;
+                seen.Parameters.AddWithValue("$id", song.Id);
+                seen.Parameters.AddWithValue("$title", song.Title);
+                seen.Parameters.AddWithValue("$since", UsageTime(at - SongUsageReport.SameService));
+                seen.Parameters.AddWithValue("$at", UsageTime(at));
+                if (seen.ExecuteScalar() is not null)
+                {
+                    return false;
+                }
+
+                using var cmd = connection.CreateCommand();
+                cmd.CommandText = "INSERT INTO song_usage (song_id, title, author, ccli, copyright, used_at) VALUES ($id, $title, $author, $ccli, $copyright, $at);";
+                cmd.Parameters.AddWithValue("$id", song.Id > 0 ? song.Id : DBNull.Value);
+                cmd.Parameters.AddWithValue("$title", song.Title);
+                cmd.Parameters.AddWithValue("$author", song.Author);
+                cmd.Parameters.AddWithValue("$ccli", song.Ccli);
+                cmd.Parameters.AddWithValue("$copyright", song.Copyright);
+                cmd.Parameters.AddWithValue("$at", UsageTime(at));
+                cmd.ExecuteNonQuery();
+                return true;
+            }, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            _writeGate.Release();
+        }
+    }
+
+    /// <summary>The songs used from <paramref name="from"/> up to (not including) <paramref name="to"/>, oldest first.</summary>
+    public Task<IReadOnlyList<SongUse>> GetUsesAsync(DateTimeOffset from, DateTimeOffset to, CancellationToken cancellationToken = default) => Task.Run<IReadOnlyList<SongUse>>(() =>
+    {
+        using var connection = Open();
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = "SELECT song_id, title, author, ccli, copyright, used_at FROM song_usage WHERE used_at >= $from AND used_at < $to ORDER BY used_at;";
+        cmd.Parameters.AddWithValue("$from", UsageTime(from));
+        cmd.Parameters.AddWithValue("$to", UsageTime(to));
+        using var reader = cmd.ExecuteReader();
+        var uses = new List<SongUse>();
+        while (reader.Read())
+        {
+            uses.Add(new SongUse(
+                reader.IsDBNull(0) ? null : reader.GetInt64(0), reader.GetString(1), reader.GetString(2), reader.GetString(3), reader.GetString(4),
+                DateTimeOffset.Parse(reader.GetString(5), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal)));
+        }
+
+        return uses;
+    }, cancellationToken);
+
+    /// <summary>Deletes the whole song usage log; returns how many uses were removed.</summary>
+    public async Task<int> ClearUsesAsync(CancellationToken cancellationToken = default)
+    {
+        await _writeGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            return await Task.Run(() =>
+            {
+                using var connection = Open();
+                using var cmd = connection.CreateCommand();
+                cmd.CommandText = "DELETE FROM song_usage;";
+                return cmd.ExecuteNonQuery();
+            }, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            _writeGate.Release();
+        }
     }
 
     public Task<IReadOnlyList<Theme>> GetThemesAsync(CancellationToken cancellationToken = default) => Task.Run<IReadOnlyList<Theme>>(() =>

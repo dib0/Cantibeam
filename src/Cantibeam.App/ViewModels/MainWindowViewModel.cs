@@ -952,12 +952,37 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
 
         CheckFiles([item]);
         LiveControl.Show(item, Preview.Slides, Preview.Theme, Math.Max(0, Preview.SelectedIndex));
+        if (item is SongItem song && _services.Settings.LogSongUsage)
+        {
+            _songUse = RecordSongUseAsync(song.Song);
+        }
         if (!IsProjectorOpen)
         {
             _projector?.ShowProjector();
             IsProjectorOpen = _projector?.IsProjectorOpen ?? false;
         }
     }
+
+    private Task _songUse = Task.CompletedTask;
+
+    /// <summary>The last noting of a song in the usage log (tests wait for it).</summary>
+    public Task SongUseRecorded => _songUse;
+
+    private async Task RecordSongUseAsync(Core.Songs.Song song)
+    {
+        try
+        {
+            await _services.Songs.RecordUseAsync(song, DateTimeOffset.Now);
+        }
+        catch (Exception ex) when (ex is Microsoft.Data.Sqlite.SqliteException or IOException or InvalidOperationException)
+        {
+            // The service goes on; only the log misses this song.
+            ReportProblem(Loc.F("The song usage log could not be written: {0}", ex.Message));
+        }
+    }
+
+    [RelayCommand]
+    private Task ShowSongUsageAsync() => _dialogs.ShowSongUsageAsync();
 
     [RelayCommand(CanExecute = nameof(IsLive))]
     private void NextSlide()

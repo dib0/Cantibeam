@@ -97,6 +97,14 @@ internal sealed class FakeDialogs : IDialogService
 
     public Task<int> ShowSongImportAsync() => Task.FromResult(SongImportResult);
 
+    public int SongUsageShown { get; private set; }
+
+    public Task ShowSongUsageAsync()
+    {
+        SongUsageShown++;
+        return Task.CompletedTask;
+    }
+
     /// <summary>What the pre-service check found when it was shown; <see cref="ServiceCheckChoice"/> picks the item to go to.</summary>
     public IReadOnlyList<CheckFinding>? ServiceCheckFindings { get; private set; }
 

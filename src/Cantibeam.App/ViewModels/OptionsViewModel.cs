@@ -55,6 +55,7 @@ public sealed partial class OptionsViewModel : ViewModelBase
         ShowSongFooter = settings.ShowSongFooter;
         CapitaliseFirstLetter = settings.CapitaliseFirstLetter;
         ChurchCcliNumber = settings.ChurchCcliNumber;
+        LogSongUsage = settings.LogSongUsage;
         FadeMilliseconds = settings.FadeMilliseconds;
         MinFontSize = (decimal)settings.MinFontSize;
         MaxFontSize = (decimal)settings.MaxFontSize;
@@ -152,6 +153,7 @@ public sealed partial class OptionsViewModel : ViewModelBase
     [ObservableProperty] public partial bool ShowSongFooter { get; set; }
     [ObservableProperty] public partial bool CapitaliseFirstLetter { get; set; }
     [ObservableProperty] public partial string ChurchCcliNumber { get; set; }
+    [ObservableProperty] public partial bool LogSongUsage { get; set; }
     [ObservableProperty] public partial decimal? FadeMilliseconds { get; set; }
     [ObservableProperty] public partial decimal? MinFontSize { get; set; }
     [ObservableProperty] public partial decimal? MaxFontSize { get; set; }
@@ -371,6 +373,7 @@ public sealed partial class OptionsViewModel : ViewModelBase
         _settings.ShowSongFooter = ShowSongFooter;
         _settings.CapitaliseFirstLetter = CapitaliseFirstLetter;
         _settings.ChurchCcliNumber = ChurchCcliNumber.Trim();
+        _settings.LogSongUsage = LogSongUsage;
         _settings.FadeMilliseconds = (int)Math.Clamp(FadeMilliseconds ?? 250, 0, 3000);
         var min = (double)Math.Clamp(MinFontSize ?? 24, 8, 200);
         var max = (double)Math.Clamp(MaxFontSize ?? 96, 8, 400);
