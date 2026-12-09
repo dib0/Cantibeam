@@ -90,7 +90,11 @@ public sealed class AppSettings
 
     public bool RemoteEnabled { get; set; }
 
+    /// <summary>The lyrics page's port.</summary>
     public int RemotePort { get; set; } = 1111;
+
+    /// <summary>The remote control's own port (another web origin than the lyrics page).</summary>
+    public int RemoteControlPort { get; set; } = 1113;
 
     /// <summary>The remote control password, hashed by <see cref="RemotePassword"/>; null leaves only the lyrics page.</summary>
     public string? RemotePasswordHash { get; set; }

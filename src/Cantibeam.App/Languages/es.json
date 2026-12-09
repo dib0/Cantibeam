@@ -143,10 +143,8 @@
   "Show the lyrics and a remote control on phones and tablets on this network": "Mostrar las letras y un control remoto en teléfonos y tabletas de esta red",
   "Port": "Puerto",
   "Remote control password": "Contraseña del control remoto",
-  "The addresses are shown in the status bar. The lyrics page needs no password; the remote control (address + /remote) does. The network connection is not encrypted, so use a password you use nowhere else.": "Las direcciones aparecen en la barra de estado. La página de letras no necesita contraseña; el control remoto (dirección + /remote) sí. La conexión de red no está cifrada, así que usa una contraseña que no uses en ningún otro sitio.",
   "Extra HTML for the lyrics page": "HTML adicional para la página de letras",
   "For example a statistics script (Plausible, Matomo, Google Analytics) or a notice": "Por ejemplo, un script de estadísticas (Plausible, Matomo, Google Analytics) o un aviso",
-  "Added at the end of the lyrics page, as written. When it is filled in, the lyrics page may run scripts from other sites; only add code you trust, as it can also use the remote control on phones that are signed in to it.": "Se añade tal cual al final de la página de letras. Si se rellena, la página de letras puede ejecutar scripts de otros sitios; añada solo código de confianza, ya que también puede usar el mando a distancia en los teléfonos que hayan iniciado sesión en él.",
   "AI ASSISTANTS": "ASISTENTES DE IA",
   "Let AI assistants on this computer, such as Claude Code or Codex, build schedules": "Permitir que los asistentes de IA de este equipo, como Claude Code o Codex, creen programas",
   "Address": "Dirección",
@@ -250,7 +248,6 @@
   "Videos": "Vídeos",
   "Presentations": "Presentaciones",
   "Audio": "Audio",
-  "The lyrics page and remote could not start on port {0}: {1}": "La página de letras y el control remoto no pudieron iniciarse en el puerto {0}: {1}",
   "Remote:": "Control remoto:",
   "Starting...": "Iniciando...",
   "Screen is black": "Pantalla en negro",
@@ -576,5 +573,11 @@
   "{0} could not be opened.": "No se pudo abrir {0}.",
   "Screen {0}: {1} ({2}x{3})": "Pantalla {0}: {1} ({2}x{3})",
   "Screen {0}": "Pantalla {0}",
-  "{0} ({1}, not connected)": "{0} ({1}, no conectada)"
+  "{0} ({1}, not connected)": "{0} ({1}, no conectada)",
+  "Lyrics page port": "Puerto de la página de letras",
+  "Remote control port": "Puerto del control remoto",
+  "The addresses are shown in the status bar. The lyrics page needs no password; the remote control, on its own port, does. The network connection is not encrypted, so use a password you use nowhere else.": "Las direcciones aparecen en la barra de estado. La página de letras no necesita contraseña; el control remoto, en su propio puerto, sí. La conexión de red no está cifrada, así que usa una contraseña que no uses en ningún otro sitio.",
+  "Added at the end of the lyrics page, as written. When it is filled in, the lyrics page may run scripts from other sites; only add code you trust. The remote control is on another port, out of their reach.": "Se añade tal cual al final de la página de letras. Si se rellena, la página de letras puede ejecutar scripts de otros sitios; añada solo código de confianza. El control remoto está en otro puerto, fuera de su alcance.",
+  "The lyrics page and remote could not start on ports {0} and {1}: {2}": "La página de letras y el control remoto no pudieron iniciarse en los puertos {0} y {1}: {2}",
+  "Lyrics:": "Letras:"
 }

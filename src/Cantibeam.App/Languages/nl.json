@@ -143,10 +143,8 @@
   "Show the lyrics and a remote control on phones and tablets on this network": "Liedteksten en een afstandsbediening tonen op telefoons en tablets in dit netwerk",
   "Port": "Poort",
   "Remote control password": "Wachtwoord voor de afstandsbediening",
-  "The addresses are shown in the status bar. The lyrics page needs no password; the remote control (address + /remote) does. The network connection is not encrypted, so use a password you use nowhere else.": "De adressen staan in de statusbalk. De pagina met liedteksten heeft geen wachtwoord nodig; de afstandsbediening (adres + /remote) wel. De netwerkverbinding is niet versleuteld, dus gebruik een wachtwoord dat je nergens anders gebruikt.",
   "Extra HTML for the lyrics page": "Extra HTML voor de pagina met liedteksten",
   "For example a statistics script (Plausible, Matomo, Google Analytics) or a notice": "Bijvoorbeeld een statistiekscript (Plausible, Matomo, Google Analytics) of een mededeling",
-  "Added at the end of the lyrics page, as written. When it is filled in, the lyrics page may run scripts from other sites; only add code you trust, as it can also use the remote control on phones that are signed in to it.": "Wordt ongewijzigd aan het einde van de pagina met liedteksten toegevoegd. Als dit is ingevuld, mag de pagina scripts van andere sites uitvoeren; voeg alleen code toe die je vertrouwt, want die kan ook de afstandsbediening gebruiken op telefoons die daarop zijn aangemeld.",
   "AI ASSISTANTS": "AI-ASSISTENTEN",
   "Let AI assistants on this computer, such as Claude Code or Codex, build schedules": "AI-assistenten op deze computer, zoals Claude Code of Codex, liturgieën laten maken",
   "Address": "Adres",
@@ -250,7 +248,6 @@
   "Videos": "Video's",
   "Presentations": "Presentaties",
   "Audio": "Audio",
-  "The lyrics page and remote could not start on port {0}: {1}": "De liedtekstpagina en afstandsbediening konden niet starten op poort {0}: {1}",
   "Remote:": "Afstandsbediening:",
   "Starting...": "Bezig met starten...",
   "Screen is black": "Scherm is zwart",
@@ -576,5 +573,11 @@
   "{0} could not be opened.": "{0} kon niet worden geopend.",
   "Screen {0}: {1} ({2}x{3})": "Scherm {0}: {1} ({2}x{3})",
   "Screen {0}": "Scherm {0}",
-  "{0} ({1}, not connected)": "{0} ({1}, niet aangesloten)"
+  "{0} ({1}, not connected)": "{0} ({1}, niet aangesloten)",
+  "Lyrics page port": "Poort liedtekstpagina",
+  "Remote control port": "Poort afstandsbediening",
+  "The addresses are shown in the status bar. The lyrics page needs no password; the remote control, on its own port, does. The network connection is not encrypted, so use a password you use nowhere else.": "De adressen staan in de statusbalk. De pagina met liedteksten heeft geen wachtwoord nodig; de afstandsbediening, op een eigen poort, wel. De netwerkverbinding is niet versleuteld, dus gebruik een wachtwoord dat je nergens anders gebruikt.",
+  "Added at the end of the lyrics page, as written. When it is filled in, the lyrics page may run scripts from other sites; only add code you trust. The remote control is on another port, out of their reach.": "Wordt ongewijzigd aan het einde van de pagina met liedteksten toegevoegd. Als dit is ingevuld, mag de pagina scripts van andere sites uitvoeren; voeg alleen code toe die je vertrouwt. De afstandsbediening staat op een andere poort, buiten hun bereik.",
+  "The lyrics page and remote could not start on ports {0} and {1}: {2}": "De liedtekstpagina en afstandsbediening konden niet starten op poort {0} en {1}: {2}",
+  "Lyrics:": "Liedteksten:"
 }

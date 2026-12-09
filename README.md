@@ -99,11 +99,11 @@ Turn on NDI output under **Options > Network** to send the projector picture (no
 Turn on phones and tablets under **Options > Network** to serve two pages on the local network; the addresses appear in the status bar:
 
 - `http://<address>:1111/` shows the live lyrics, optionally with chords. No password is needed.
-- `http://<address>:1111/remote` is a remote control: next and previous, black screen, hide text, and a tap on any slide or schedule item. It needs the password set in Options.
+- `http://<address>:1113/remote` is a remote control: next and previous, black screen, hide text, and a tap on any slide or schedule item. It needs the password set in Options. It has a port of its own (a separate web origin), so nothing on the lyrics page can reach it; the old address `:1111/remote` forwards there. Both ports can be changed in Options.
 
 The connection is plain HTTP on your own network, so use a password you use nowhere else. Windows may ask to allow Cantibeam through the firewall the first time.
 
-To add your own content to the lyrics page, such as a statistics script (Plausible, Matomo, Google Analytics) or a notice, fill in **Extra HTML for the lyrics page** in the same section. It is added unchanged before the end of the page body. While it is filled in, the lyrics page may run inline scripts and load scripts, styles and images from other sites; the remote control page keeps its strict policy. Only add code you trust: a script on the lyrics page can also send remote commands from a phone that is signed in to the remote.
+To add your own content to the lyrics page, such as a statistics script (Plausible, Matomo, Google Analytics) or a notice, fill in **Extra HTML for the lyrics page** in the same section. It is added unchanged before the end of the page body. While it is filled in, the lyrics page may run inline scripts and load scripts, styles and images from other sites; the remote control page keeps its strict policy. Only add code you trust. Because the remote control is on another port, a script on the lyrics page cannot sign in to it or send commands.
 
 ### AI assistants
 

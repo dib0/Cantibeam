@@ -143,10 +143,8 @@
   "Show the lyrics and a remote control on phones and tablets on this network": "Afficher les paroles et une télécommande sur les téléphones et tablettes de ce réseau",
   "Port": "Port",
   "Remote control password": "Mot de passe de la télécommande",
-  "The addresses are shown in the status bar. The lyrics page needs no password; the remote control (address + /remote) does. The network connection is not encrypted, so use a password you use nowhere else.": "Les adresses sont affichées dans la barre d'état. La page des paroles ne demande pas de mot de passe, la télécommande (adresse + /remote) oui. La connexion réseau n'est pas chiffrée : choisissez un mot de passe que vous n'utilisez nulle part ailleurs.",
   "Extra HTML for the lyrics page": "HTML supplémentaire pour la page des paroles",
   "For example a statistics script (Plausible, Matomo, Google Analytics) or a notice": "Par exemple un script de statistiques (Plausible, Matomo, Google Analytics) ou une annonce",
-  "Added at the end of the lyrics page, as written. When it is filled in, the lyrics page may run scripts from other sites; only add code you trust, as it can also use the remote control on phones that are signed in to it.": "Ajouté tel quel à la fin de la page des paroles. Lorsqu'il est rempli, la page des paroles peut exécuter des scripts d'autres sites ; n'ajoutez que du code de confiance, car il peut aussi utiliser la télécommande sur les téléphones qui y sont connectés.",
   "AI ASSISTANTS": "ASSISTANTS IA",
   "Let AI assistants on this computer, such as Claude Code or Codex, build schedules": "Permettre aux assistants IA de cet ordinateur, comme Claude Code ou Codex, de créer des déroulements",
   "Address": "Adresse",
@@ -250,7 +248,6 @@
   "Videos": "Vidéos",
   "Presentations": "Présentations",
   "Audio": "Audio",
-  "The lyrics page and remote could not start on port {0}: {1}": "La page des paroles et la télécommande n'ont pas pu démarrer sur le port {0} : {1}",
   "Remote:": "Télécommande :",
   "Starting...": "Démarrage...",
   "Screen is black": "Écran noir",
@@ -576,5 +573,11 @@
   "{0} could not be opened.": "{0} n’a pas pu être ouvert.",
   "Screen {0}: {1} ({2}x{3})": "Écran {0} : {1} ({2}x{3})",
   "Screen {0}": "Écran {0}",
-  "{0} ({1}, not connected)": "{0} ({1}, non connecté)"
+  "{0} ({1}, not connected)": "{0} ({1}, non connecté)",
+  "Lyrics page port": "Port de la page des paroles",
+  "Remote control port": "Port de la télécommande",
+  "The addresses are shown in the status bar. The lyrics page needs no password; the remote control, on its own port, does. The network connection is not encrypted, so use a password you use nowhere else.": "Les adresses sont affichées dans la barre d'état. La page des paroles ne demande pas de mot de passe, la télécommande, sur son propre port, oui. La connexion réseau n'est pas chiffrée : choisissez un mot de passe que vous n'utilisez nulle part ailleurs.",
+  "Added at the end of the lyrics page, as written. When it is filled in, the lyrics page may run scripts from other sites; only add code you trust. The remote control is on another port, out of their reach.": "Ajouté tel quel à la fin de la page des paroles. Lorsqu'il est rempli, la page des paroles peut exécuter des scripts d'autres sites ; n'ajoutez que du code de confiance. La télécommande est sur un autre port, hors de leur portée.",
+  "The lyrics page and remote could not start on ports {0} and {1}: {2}": "La page des paroles et la télécommande n'ont pas pu démarrer sur les ports {0} et {1} : {2}",
+  "Lyrics:": "Paroles :"
 }

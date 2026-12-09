@@ -37,11 +37,14 @@ public sealed class MainWindowViewModelRemoteTests
         vm.InsertItem(new TextItem("Second", "Words three"), 1);
         h.Settings.RemoteEnabled = true;
         h.Settings.RemotePort = FakeAiServer.FreePort();
+        h.Settings.RemoteControlPort = FakeAiServer.FreePort();
         h.Settings.RemotePasswordHash = RemotePassword.Hash("secret");
         await vm.ApplyRemoteSettingsAsync();
-        Assert.StartsWith("Remote: http://", vm.RemoteStatus, StringComparison.Ordinal);
+        Assert.StartsWith("Lyrics: http://", vm.RemoteStatus, StringComparison.Ordinal);
+        Assert.Contains($"Remote: http://", vm.RemoteStatus, StringComparison.Ordinal);
+        Assert.Contains($":{h.Settings.RemoteControlPort}/remote", vm.RemoteStatus, StringComparison.Ordinal);
 
-        using var client = await SignedInAsync(h.Settings.RemotePort, "secret");
+        using var client = await SignedInAsync(h.Settings.RemoteControlPort, "secret");
         var state = await StateAsync(client);
         Assert.Equal(-1, state.GetProperty("liveItem").GetInt32());
         Assert.Equal(["Announcement", "Announcement"], state.GetProperty("schedule").EnumerateArray().Select(i => i.GetProperty("kind").GetString()));
@@ -95,7 +98,9 @@ public sealed class MainWindowViewModelRemoteTests
         var vm = h.Vm;
         h.Settings.RemoteEnabled = true;
         h.Settings.RemotePort = FakeAiServer.FreePort();
+        h.Settings.RemoteControlPort = FakeAiServer.FreePort();
         await vm.ApplyRemoteSettingsAsync();
+        Assert.DoesNotContain("Remote:", vm.RemoteStatus, StringComparison.Ordinal); // No password: no remote control.
 
         // Applying twice restarts the same server and keeps one timer.
         await vm.ApplyRemoteSettingsAsync();
@@ -116,12 +121,14 @@ public sealed class MainWindowViewModelRemoteTests
         // Another Cantibeam already serving on the port.
         await using var blocker = new RemoteServer(_ => Task.CompletedTask);
         var port = FakeAiServer.FreePort();
-        await blocker.StartAsync(port, null);
+        var remotePort = FakeAiServer.FreePort();
+        await blocker.StartAsync(port, remotePort, null);
         h.Settings.RemoteEnabled = true;
         h.Settings.RemotePort = port;
+        h.Settings.RemoteControlPort = FakeAiServer.FreePort();
         await h.Vm.ApplyRemoteSettingsAsync();
         Assert.Equal(string.Empty, h.Vm.RemoteStatus);
-        Assert.StartsWith($"The lyrics page and remote could not start on port {port}", h.Vm.StatusText, StringComparison.Ordinal);
+        Assert.StartsWith($"The lyrics page and remote could not start on ports {port} and {h.Settings.RemoteControlPort}", h.Vm.StatusText, StringComparison.Ordinal);
 
         // The same for the MCP server, which listens on this computer only.
         await using var mcpBlocker = new Cantibeam.Mcp.McpServerHost();

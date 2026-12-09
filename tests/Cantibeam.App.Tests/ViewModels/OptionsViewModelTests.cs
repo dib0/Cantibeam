@@ -286,4 +286,27 @@ public sealed class OptionsViewModelTests
         var nameless = new OptionsViewModel(new AppSettings { ProjectorScreen = 4, ProjectorScreenKey = "?|800x600" }, [laptop], [], []);
         Assert.Equal("Screen 5 (800x600, not connected)", nameless.ProjectorScreen.Label);
     }
+
+    [Fact]
+    public void The_remote_control_keeps_a_port_of_its_own()
+    {
+        var settings = new AppSettings();
+        var vm = Create(settings);
+        Assert.Equal(1111m, vm.RemotePort);
+        Assert.Equal(1113m, vm.RemoteControlPort);
+
+        vm.RemoteControlPort = 1111;
+        vm.Apply();
+        Assert.Equal(1111, settings.RemotePort);
+        Assert.Equal(1112, settings.RemoteControlPort);
+
+        vm.RemotePort = 65535;
+        vm.RemoteControlPort = 65535;
+        vm.Apply();
+        Assert.Equal(65534, settings.RemoteControlPort);
+
+        vm.RemoteControlPort = null;
+        vm.Apply();
+        Assert.Equal(1113, settings.RemoteControlPort);
+    }
 }

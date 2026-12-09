@@ -143,10 +143,8 @@
   "Show the lyrics and a remote control on phones and tablets on this network": "Liedtexte und eine Fernbedienung auf Telefonen und Tablets in diesem Netzwerk anbieten",
   "Port": "Port",
   "Remote control password": "Passwort für die Fernbedienung",
-  "The addresses are shown in the status bar. The lyrics page needs no password; the remote control (address + /remote) does. The network connection is not encrypted, so use a password you use nowhere else.": "Die Adressen stehen in der Statusleiste. Die Seite mit den Liedtexten braucht kein Passwort, die Fernbedienung (Adresse + /remote) schon. Die Netzwerkverbindung ist nicht verschlüsselt, also verwende ein Passwort, das du sonst nirgends benutzt.",
   "Extra HTML for the lyrics page": "Zusätzliches HTML für die Liedtextseite",
   "For example a statistics script (Plausible, Matomo, Google Analytics) or a notice": "Zum Beispiel ein Statistikskript (Plausible, Matomo, Google Analytics) oder ein Hinweis",
-  "Added at the end of the lyrics page, as written. When it is filled in, the lyrics page may run scripts from other sites; only add code you trust, as it can also use the remote control on phones that are signed in to it.": "Wird unverändert am Ende der Liedtextseite eingefügt. Ist das Feld ausgefüllt, darf die Liedtextseite Skripte von anderen Websites ausführen; fügen Sie nur Code ein, dem Sie vertrauen, denn er kann auch die Fernbedienung auf Telefonen nutzen, die dort angemeldet sind.",
   "AI ASSISTANTS": "KI-ASSISTENTEN",
   "Let AI assistants on this computer, such as Claude Code or Codex, build schedules": "KI-Assistenten auf diesem Computer, etwa Claude Code oder Codex, Abläufe erstellen lassen",
   "Address": "Adresse",
@@ -250,7 +248,6 @@
   "Videos": "Videos",
   "Presentations": "Präsentationen",
   "Audio": "Audio",
-  "The lyrics page and remote could not start on port {0}: {1}": "Liedtextseite und Fernbedienung konnten auf Port {0} nicht starten: {1}",
   "Remote:": "Fernbedienung:",
   "Starting...": "Wird gestartet...",
   "Screen is black": "Bild ist schwarz",
@@ -576,5 +573,11 @@
   "{0} could not be opened.": "{0} konnte nicht geöffnet werden.",
   "Screen {0}: {1} ({2}x{3})": "Bildschirm {0}: {1} ({2}x{3})",
   "Screen {0}": "Bildschirm {0}",
-  "{0} ({1}, not connected)": "{0} ({1}, nicht angeschlossen)"
+  "{0} ({1}, not connected)": "{0} ({1}, nicht angeschlossen)",
+  "Lyrics page port": "Port der Liedtextseite",
+  "Remote control port": "Port der Fernbedienung",
+  "The addresses are shown in the status bar. The lyrics page needs no password; the remote control, on its own port, does. The network connection is not encrypted, so use a password you use nowhere else.": "Die Adressen stehen in der Statusleiste. Die Seite mit den Liedtexten braucht kein Passwort, die Fernbedienung auf ihrem eigenen Port schon. Die Netzwerkverbindung ist nicht verschlüsselt, also verwende ein Passwort, das du sonst nirgends benutzt.",
+  "Added at the end of the lyrics page, as written. When it is filled in, the lyrics page may run scripts from other sites; only add code you trust. The remote control is on another port, out of their reach.": "Wird unverändert am Ende der Liedtextseite eingefügt. Ist das Feld ausgefüllt, darf die Liedtextseite Skripte von anderen Websites ausführen; fügen Sie nur Code ein, dem Sie vertrauen. Die Fernbedienung liegt auf einem anderen Port, außerhalb ihrer Reichweite.",
+  "The lyrics page and remote could not start on ports {0} and {1}: {2}": "Liedtextseite und Fernbedienung konnten auf den Ports {0} und {1} nicht starten: {2}",
+  "Lyrics:": "Liedtexte:"
 }

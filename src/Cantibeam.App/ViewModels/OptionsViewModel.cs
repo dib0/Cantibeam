@@ -66,6 +66,7 @@ public sealed partial class OptionsViewModel : ViewModelBase
         LogoSizePercent = settings.LogoSizePercent;
         RemoteEnabled = settings.RemoteEnabled;
         RemotePort = settings.RemotePort;
+        RemoteControlPort = settings.RemoteControlPort;
         HasRemotePassword = settings.RemotePasswordHash is not null;
         LyricsPageCustomHtml = settings.LyricsPageCustomHtml ?? string.Empty;
         McpPort = settings.McpPort;
@@ -330,6 +331,7 @@ public sealed partial class OptionsViewModel : ViewModelBase
 
     [ObservableProperty] public partial bool RemoteEnabled { get; set; }
     [ObservableProperty] public partial decimal? RemotePort { get; set; }
+    [ObservableProperty] public partial decimal? RemoteControlPort { get; set; }
 
     /// <summary>A new remote control password; empty keeps the current one.</summary>
     [ObservableProperty] public partial string NewRemotePassword { get; set; } = string.Empty;
@@ -372,6 +374,12 @@ public sealed partial class OptionsViewModel : ViewModelBase
         _settings.NdiName = string.IsNullOrWhiteSpace(NdiName) ? "Cantibeam" : NdiName.Trim();
         _settings.RemoteEnabled = RemoteEnabled;
         _settings.RemotePort = (int)Math.Clamp(RemotePort ?? 1111, 1024, 65535);
+        _settings.RemoteControlPort = (int)Math.Clamp(RemoteControlPort ?? 1113, 1024, 65535);
+        if (_settings.RemoteControlPort == _settings.RemotePort)
+        {
+            // The two need their own ports; the remote control moves to the next one.
+            _settings.RemoteControlPort = _settings.RemotePort == 65535 ? 65534 : _settings.RemotePort + 1;
+        }
         if (!string.IsNullOrEmpty(NewRemotePassword))
         {
             _settings.RemotePasswordHash = Core.Settings.RemotePassword.Hash(NewRemotePassword);

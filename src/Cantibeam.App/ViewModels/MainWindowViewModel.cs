@@ -246,16 +246,17 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         _remote.LyricsCustomHtml = settings.LyricsPageCustomHtml;
         try
         {
-            await _remote.StartAsync(settings.RemotePort, settings.RemotePasswordHash);
+            await _remote.StartAsync(settings.RemotePort, settings.RemoteControlPort, settings.RemotePasswordHash);
         }
-        catch (IOException ex)
+        catch (Exception ex) when (ex is IOException or ArgumentException)
         {
             RemoteStatus = string.Empty;
-            StatusText = Loc.F("The lyrics page and remote could not start on port {0}: {1}", settings.RemotePort, ex.Message);
+            StatusText = Loc.F("The lyrics page and remote could not start on ports {0} and {1}: {2}", settings.RemotePort, settings.RemoteControlPort, ex.Message);
             return;
         }
 
-        RemoteStatus = Loc.T("Remote:") + " " + string.Join("  ", _remote.Addresses);
+        RemoteStatus = Loc.T("Lyrics:") + " " + string.Join("  ", _remote.Addresses)
+            + (settings.RemotePasswordHash is null ? string.Empty : "   " + Loc.T("Remote:") + " " + string.Join("  ", _remote.RemoteAddresses));
         PublishRemoteState();
         if (_remoteTimer is null)
         {

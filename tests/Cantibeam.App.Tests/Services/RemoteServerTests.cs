@@ -13,6 +13,7 @@ public sealed class RemoteServerTests : IAsyncDisposable
     private readonly List<RemoteCommand> _commands = [];
     private readonly RemoteServer _server;
     private readonly int _port = FakeAiServer.FreePort();
+    private readonly int _remotePort = OtherFreePort();
 
     public RemoteServerTests()
     {
@@ -31,9 +32,23 @@ public sealed class RemoteServerTests : IAsyncDisposable
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    private HttpClient Client(bool header = true)
+    private static int OtherFreePort()
     {
-        var client = new HttpClient(new HttpClientHandler { CookieContainer = new CookieContainer(), UseCookies = true }) { BaseAddress = new Uri($"http://127.0.0.1:{_port}/") };
+        // Two free ports that differ (each is found by asking the system for one).
+        var first = FakeAiServer.FreePort();
+        int second;
+        do
+        {
+            second = FakeAiServer.FreePort();
+        }
+        while (second == first);
+        return second;
+    }
+
+    /// <summary>A client for the lyrics page's port, or with <paramref name="remote"/> for the remote control's.</summary>
+    private HttpClient Client(bool header = true, bool remote = false)
+    {
+        var client = new HttpClient(new HttpClientHandler { CookieContainer = new CookieContainer(), UseCookies = true }) { BaseAddress = new Uri($"http://127.0.0.1:{(remote ? _remotePort : _port)}/") };
         if (header)
         {
             client.DefaultRequestHeaders.Add("X-Cantibeam", "1");
@@ -51,7 +66,7 @@ public sealed class RemoteServerTests : IAsyncDisposable
     [Fact]
     public async Task Pages_are_served_with_their_texts_and_strict_headers()
     {
-        await _server.StartAsync(_port, null);
+        await _server.StartAsync(_port, _remotePort, null);
         Assert.True(_server.IsRunning);
         Assert.Equal(_port, _server.Port);
         Assert.All(_server.Addresses, a => Assert.EndsWith($":{_port}/", a, StringComparison.Ordinal));
@@ -70,15 +85,46 @@ public sealed class RemoteServerTests : IAsyncDisposable
         var css = await client.GetAsync("style.css", Ct);
         Assert.Equal("text/css", css.Content.Headers.ContentType?.MediaType);
         Assert.Equal("text/javascript", (await client.GetAsync("lyrics.js", Ct)).Content.Headers.ContentType?.MediaType);
-        Assert.Equal("text/javascript", (await client.GetAsync("remote.js", Ct)).Content.Headers.ContentType?.MediaType);
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("other", Ct)).StatusCode);
+        using var remote = Client(remote: true);
+        Assert.Equal("text/javascript", (await remote.GetAsync("remote.js", Ct)).Content.Headers.ContentType?.MediaType);
+    }
+
+    [Fact]
+    public async Task The_remote_control_has_its_own_port_out_of_reach_of_the_lyrics_page()
+    {
+        await _server.StartAsync(_port, _remotePort, RemotePassword.Hash("pw"));
+        Assert.Equal(_remotePort, _server.RemotePort);
+        Assert.All(_server.RemoteAddresses, a => Assert.EndsWith($":{_remotePort}/remote", a, StringComparison.Ordinal));
+
+        // The lyrics page's origin (where custom scripts run) has no sign-in, session or commands.
+        using var lyrics = Client();
+        Assert.Equal(HttpStatusCode.NotFound, (await Login(lyrics, "pw")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await Command(lyrics, "next")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await lyrics.GetAsync("api/session", Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await lyrics.GetAsync("remote.js", Ct)).StatusCode);
+
+        // The old remote address on the lyrics port is sent on to the remote control's port.
+        using var noRedirect = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false }) { BaseAddress = new Uri($"http://127.0.0.1:{_port}/") };
+        var moved = await noRedirect.GetAsync("remote", Ct);
+        Assert.Equal(HttpStatusCode.Redirect, moved.StatusCode);
+        Assert.Equal($"http://127.0.0.1:{_remotePort}/remote", moved.Headers.Location?.ToString());
+
+        // The remote control's port has no lyrics page; its root opens the remote.
+        using var remoteNoRedirect = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false }) { BaseAddress = new Uri($"http://127.0.0.1:{_remotePort}/") };
+        Assert.Equal("/remote", (await remoteNoRedirect.GetAsync("", Ct)).Headers.Location?.ToString());
+        Assert.Equal(HttpStatusCode.NotFound, (await remoteNoRedirect.GetAsync("lyrics.js", Ct)).StatusCode);
+
+        // Both on one port would be one origin again.
+        await using var same = new RemoteServer(_ => Task.CompletedTask);
+        await Assert.ThrowsAsync<ArgumentException>(() => same.StartAsync(_port, _port, null));
     }
 
     [Fact]
     public async Task Custom_html_goes_into_the_lyrics_page_with_a_looser_policy()
     {
         _server.LyricsCustomHtml = "<script src=\"https://stats.example/s.js\"></script>";
-        await _server.StartAsync(_port, null);
+        await _server.StartAsync(_port, _remotePort, null);
         using var client = Client();
         var response = await client.GetAsync("", Ct);
         var html = await response.Content.ReadAsStringAsync(Ct);
@@ -94,7 +140,7 @@ public sealed class RemoteServerTests : IAsyncDisposable
     [Fact]
     public async Task State_is_long_polled_until_it_changes()
     {
-        await _server.StartAsync(_port, null);
+        await _server.StartAsync(_port, _remotePort, null);
         using var client = Client();
         _server.Publish(new { title = "First" });
         using var first = JsonDocument.Parse(await client.GetStringAsync("api/state", Ct));
@@ -118,8 +164,8 @@ public sealed class RemoteServerTests : IAsyncDisposable
     public async Task The_remote_needs_a_password_and_a_session()
     {
         var hash = RemotePassword.Hash("open sesame");
-        await _server.StartAsync(_port, hash);
-        using var client = Client();
+        await _server.StartAsync(_port, _remotePort, hash);
+        using var client = Client(remote: true);
         using var session = JsonDocument.Parse(await client.GetStringAsync("api/session", Ct));
         Assert.True(session.RootElement.GetProperty("passwordSet").GetBoolean());
         Assert.False(session.RootElement.GetProperty("signedIn").GetBoolean());
@@ -127,7 +173,7 @@ public sealed class RemoteServerTests : IAsyncDisposable
         Assert.Equal(HttpStatusCode.Forbidden, (await Command(client, "next")).StatusCode);
 
         // A form or link from another site cannot send the header.
-        using var crossSite = Client(header: false);
+        using var crossSite = Client(header: false, remote: true);
         Assert.Equal(HttpStatusCode.Forbidden, (await Login(crossSite, "open sesame")).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await Command(crossSite, "next")).StatusCode);
 
@@ -156,24 +202,24 @@ public sealed class RemoteServerTests : IAsyncDisposable
         Assert.Single(_commands);
 
         // A made-up session is not accepted.
-        using var forged = Client();
+        using var forged = Client(remote: true);
         forged.DefaultRequestHeaders.Add("Cookie", RemoteServer.CookieName + "=made-up");
         Assert.Equal(HttpStatusCode.Forbidden, (await Command(forged, "next")).StatusCode);
 
         // Starting again with the same port and password (Options closed with OK) keeps everyone signed in.
-        await _server.StartAsync(_port, hash);
+        await _server.StartAsync(_port, _remotePort, hash);
         Assert.Equal(HttpStatusCode.NoContent, (await Command(client, "next")).StatusCode);
 
         // A new password restarts the server, which signs everyone out.
-        await _server.StartAsync(_port, RemotePassword.Hash("open sesame"));
+        await _server.StartAsync(_port, _remotePort, RemotePassword.Hash("open sesame"));
         Assert.Equal(HttpStatusCode.Forbidden, (await Command(client, "next")).StatusCode);
     }
 
     [Fact]
     public async Task Without_a_password_nobody_can_sign_in()
     {
-        await _server.StartAsync(_port, null);
-        using var client = Client();
+        await _server.StartAsync(_port, _remotePort, null);
+        using var client = Client(remote: true);
         Assert.Equal(HttpStatusCode.Unauthorized, (await Login(client, string.Empty)).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await Command(client, "next")).StatusCode);
     }
@@ -181,8 +227,8 @@ public sealed class RemoteServerTests : IAsyncDisposable
     [Fact]
     public async Task Too_many_wrong_passwords_lock_the_address_out()
     {
-        await _server.StartAsync(_port, RemotePassword.Hash("right"));
-        using var client = Client();
+        await _server.StartAsync(_port, _remotePort, RemotePassword.Hash("right"));
+        using var client = Client(remote: true);
         for (var i = 0; i < 5; i++)
         {
             Assert.Equal(HttpStatusCode.Unauthorized, (await Login(client, "wrong")).StatusCode);
@@ -196,9 +242,9 @@ public sealed class RemoteServerTests : IAsyncDisposable
     [Fact]
     public async Task A_port_in_use_throws_an_IOException_and_stopping_twice_is_harmless()
     {
-        await _server.StartAsync(_port, null);
+        await _server.StartAsync(_port, _remotePort, null);
         await using var second = new RemoteServer(_ => Task.CompletedTask);
-        await Assert.ThrowsAnyAsync<IOException>(() => second.StartAsync(_port, null));
+        await Assert.ThrowsAnyAsync<IOException>(() => second.StartAsync(_port, _remotePort, null));
         Assert.False(second.IsRunning);
         Assert.Empty(second.Addresses);
 

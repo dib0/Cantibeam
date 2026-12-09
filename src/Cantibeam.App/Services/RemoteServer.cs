@@ -59,14 +59,30 @@ public sealed partial class RemoteServer : IAsyncDisposable
     /// <summary>Addresses other devices on the network can open.</summary>
     public IReadOnlyList<string> Addresses => IsRunning ? LocalAddresses().Select(ip => $"http://{ip}:{Port}/").ToList() : [];
 
+    /// <summary>The remote control's own port: another origin than the lyrics page.</summary>
+    public int RemotePort { get; private set; }
+
+    /// <summary>Addresses of the remote control.</summary>
+    public IReadOnlyList<string> RemoteAddresses => IsRunning ? LocalAddresses().Select(ip => $"http://{ip}:{RemotePort}/remote").ToList() : [];
+
+    // What each port serves. The lyrics page may carry the church's own scripts (custom HTML), so the remote
+    // control and its sign-in live on another port: another web origin, which those scripts cannot reach.
+    private static readonly HashSet<string> LyricsPaths = ["/", "/style.css", "/lyrics.js", "/api/state"];
+    private static readonly HashSet<string> RemotePaths = ["/remote", "/style.css", "/remote.js", "/api/state", "/api/session", "/api/login", "/api/command"];
+
     /// <summary>
-    /// Starts the server, or restarts it when the port or password changed; throws
-    /// <see cref="IOException"/> when the port is in use.
+    /// Starts the server, or restarts it when a port or the password changed; throws
+    /// <see cref="IOException"/> when a port is in use.
     /// </summary>
-    public async Task StartAsync(int port, string? passwordHash)
+    public async Task StartAsync(int port, int remotePort, string? passwordHash)
     {
-        // Same port and password: keep running, so phones stay logged in and pages keep their connection.
-        if (IsRunning && Port == port && string.Equals(_passwordHash, passwordHash, StringComparison.Ordinal))
+        if (port == remotePort)
+        {
+            throw new ArgumentException("The lyrics page and the remote control need different ports.", nameof(remotePort));
+        }
+
+        // Same ports and password: keep running, so phones stay logged in and pages keep their connection.
+        if (IsRunning && Port == port && RemotePort == remotePort && string.Equals(_passwordHash, passwordHash, StringComparison.Ordinal))
         {
             return;
         }
@@ -83,11 +99,34 @@ public sealed partial class RemoteServer : IAsyncDisposable
             options.Limits.MaxRequestBodySize = 4096;
             options.Limits.MaxRequestHeadersTotalSize = 16 * 1024;
             options.ListenAnyIP(port);
+            options.ListenAnyIP(remotePort);
         });
 
         var app = builder.Build();
         app.Use(async (context, next) =>
         {
+            // Each port serves only its own pages; the remote's old address on the lyrics port is sent on.
+            var path = context.Request.Path.Value ?? "/";
+            var onRemote = context.Connection.LocalPort == remotePort;
+            if (!onRemote && path == "/remote")
+            {
+                context.Response.Redirect($"http://{context.Request.Host.Host}:{remotePort}/remote");
+                return;
+            }
+
+            if (onRemote && path == "/")
+            {
+                context.Response.Redirect("/remote");
+                return;
+            }
+
+            if (!(onRemote ? RemotePaths : LyricsPaths).Contains(path))
+            {
+                context.Response.StatusCode = StatusCodes.Status404NotFound;
+                return;
+            }
+
+
             var headers = context.Response.Headers;
             headers.XContentTypeOptions = "nosniff";
             headers.CacheControl = "no-store";
@@ -100,6 +139,7 @@ public sealed partial class RemoteServer : IAsyncDisposable
         await app.StartAsync();
         _app = app;
         Port = port;
+        RemotePort = remotePort;
     }
 
     public async Task StopAsync()
