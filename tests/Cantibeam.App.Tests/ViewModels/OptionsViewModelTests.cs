@@ -308,5 +308,15 @@ public sealed class OptionsViewModelTests
         vm.RemoteControlPort = null;
         vm.Apply();
         Assert.Equal(1113, settings.RemoteControlPort);
+
+        // Encrypted by default; it can be turned off.
+        Assert.True(vm.RemoteHttps);
+        Assert.DoesNotContain("fingerprint", vm.RemoteHttpsHelp, StringComparison.Ordinal);
+        vm.RemoteHttps = false;
+        vm.Apply();
+        Assert.False(settings.RemoteHttps);
+        var withCertificate = new OptionsViewModel(settings, [], [], []) { RemoteCertificateFingerprint = "AB:CD" };
+        Assert.False(withCertificate.RemoteHttps);
+        Assert.EndsWith("Certificate fingerprint (SHA-256): AB:CD", withCertificate.RemoteHttpsHelp, StringComparison.Ordinal);
     }
 }

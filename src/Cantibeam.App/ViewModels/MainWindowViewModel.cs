@@ -226,6 +226,19 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     public partial string NdiStatus { get; set; } = string.Empty;
 
+    private System.Security.Cryptography.X509Certificates.X509Certificate2? _remoteCertificate;
+
+    /// <summary>The remote control's certificate when it is served over HTTPS (made the first time), or null.</summary>
+    private System.Security.Cryptography.X509Certificates.X509Certificate2? RemoteCertificateFor(Core.Settings.AppSettings settings)
+    {
+        if (!settings.RemoteHttps)
+        {
+            return null;
+        }
+
+        return _remoteCertificate ??= RemoteCertificate.LoadOrCreate(_services.Paths.RemoteCertificateFile);
+    }
+
     /// <summary>Starts, restarts or stops the web server to match the settings.</summary>
     public async Task ApplyRemoteSettingsAsync()
     {
@@ -246,9 +259,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         _remote.LyricsCustomHtml = settings.LyricsPageCustomHtml;
         try
         {
-            await _remote.StartAsync(settings.RemotePort, settings.RemoteControlPort, settings.RemotePasswordHash);
+            await _remote.StartAsync(settings.RemotePort, settings.RemoteControlPort, settings.RemotePasswordHash, RemoteCertificateFor(settings));
         }
-        catch (Exception ex) when (ex is IOException or ArgumentException)
+        catch (Exception ex) when (ex is IOException or ArgumentException or System.Security.Cryptography.CryptographicException)
         {
             RemoteStatus = string.Empty;
             StatusText = Loc.F("The lyrics page and remote could not start on ports {0} and {1}: {2}", settings.RemotePort, settings.RemoteControlPort, ex.Message);
@@ -1420,6 +1433,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         _remoteTimer?.Stop();
         _remote?.StopAsync();
         _remote?.DisposeAsync().AsTask().GetAwaiter().GetResult();
+        _remoteCertificate?.Dispose();
         _mcp?.StopAsync();
         _mcp?.DisposeAsync().AsTask().GetAwaiter().GetResult();
     }

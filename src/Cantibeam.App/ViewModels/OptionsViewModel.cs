@@ -67,6 +67,7 @@ public sealed partial class OptionsViewModel : ViewModelBase
         RemoteEnabled = settings.RemoteEnabled;
         RemotePort = settings.RemotePort;
         RemoteControlPort = settings.RemoteControlPort;
+        RemoteHttps = settings.RemoteHttps;
         HasRemotePassword = settings.RemotePasswordHash is not null;
         LyricsPageCustomHtml = settings.LyricsPageCustomHtml ?? string.Empty;
         McpPort = settings.McpPort;
@@ -332,6 +333,15 @@ public sealed partial class OptionsViewModel : ViewModelBase
     [ObservableProperty] public partial bool RemoteEnabled { get; set; }
     [ObservableProperty] public partial decimal? RemotePort { get; set; }
     [ObservableProperty] public partial decimal? RemoteControlPort { get; set; }
+    [ObservableProperty] public partial bool RemoteHttps { get; set; }
+
+    /// <summary>What HTTPS means for the phones, with the certificate's fingerprint once there is one.</summary>
+    public string RemoteHttpsHelp =>
+        Loc.T("Cantibeam makes its own certificate, so a phone warns the first time it opens the remote control; accept it once. The lyrics page stays plain HTTP. Without encryption the password can be read on the network.")
+        + (string.IsNullOrEmpty(RemoteCertificateFingerprint) ? string.Empty : " " + Loc.F("Certificate fingerprint (SHA-256): {0}", RemoteCertificateFingerprint));
+
+    /// <summary>The fingerprint of the remote control's certificate, to compare with what a phone shows; empty before it exists.</summary>
+    public string RemoteCertificateFingerprint { get; init; } = string.Empty;
 
     /// <summary>A new remote control password; empty keeps the current one.</summary>
     [ObservableProperty] public partial string NewRemotePassword { get; set; } = string.Empty;
@@ -375,6 +385,7 @@ public sealed partial class OptionsViewModel : ViewModelBase
         _settings.RemoteEnabled = RemoteEnabled;
         _settings.RemotePort = (int)Math.Clamp(RemotePort ?? 1111, 1024, 65535);
         _settings.RemoteControlPort = (int)Math.Clamp(RemoteControlPort ?? 1113, 1024, 65535);
+        _settings.RemoteHttps = RemoteHttps;
         if (_settings.RemoteControlPort == _settings.RemotePort)
         {
             // The two need their own ports; the remote control moves to the next one.

@@ -576,8 +576,11 @@
   "{0} ({1}, not connected)": "{0} ({1}, niet aangesloten)",
   "Lyrics page port": "Poort liedtekstpagina",
   "Remote control port": "Poort afstandsbediening",
-  "The addresses are shown in the status bar. The lyrics page needs no password; the remote control, on its own port, does. The network connection is not encrypted, so use a password you use nowhere else.": "De adressen staan in de statusbalk. De pagina met liedteksten heeft geen wachtwoord nodig; de afstandsbediening, op een eigen poort, wel. De netwerkverbinding is niet versleuteld, dus gebruik een wachtwoord dat je nergens anders gebruikt.",
   "Added at the end of the lyrics page, as written. When it is filled in, the lyrics page may run scripts from other sites; only add code you trust. The remote control is on another port, out of their reach.": "Wordt ongewijzigd aan het einde van de pagina met liedteksten toegevoegd. Als dit is ingevuld, mag de pagina scripts van andere sites uitvoeren; voeg alleen code toe die je vertrouwt. De afstandsbediening staat op een andere poort, buiten hun bereik.",
   "The lyrics page and remote could not start on ports {0} and {1}: {2}": "De liedtekstpagina en afstandsbediening konden niet starten op poort {0} en {1}: {2}",
-  "Lyrics:": "Liedteksten:"
+  "Lyrics:": "Liedteksten:",
+  "The addresses are shown in the status bar. The lyrics page needs no password; the remote control, on its own port, does. Use a password you use nowhere else.": "De adressen staan in de statusbalk. De pagina met liedteksten heeft geen wachtwoord nodig; de afstandsbediening, op een eigen poort, wel. Gebruik een wachtwoord dat je nergens anders gebruikt.",
+  "Encrypt the remote control (HTTPS)": "De afstandsbediening versleutelen (HTTPS)",
+  "Cantibeam makes its own certificate, so a phone warns the first time it opens the remote control; accept it once. The lyrics page stays plain HTTP. Without encryption the password can be read on the network.": "Cantibeam maakt een eigen certificaat, dus een telefoon waarschuwt de eerste keer dat hij de afstandsbediening opent; accepteer dat één keer. De liedtekstpagina blijft gewoon HTTP. Zonder versleuteling kan het wachtwoord op het netwerk worden meegelezen.",
+  "Certificate fingerprint (SHA-256): {0}": "Vingerafdruk van het certificaat (SHA-256): {0}"
 }

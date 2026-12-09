@@ -576,8 +576,11 @@
   "{0} ({1}, not connected)": "{0} ({1}, nicht angeschlossen)",
   "Lyrics page port": "Port der Liedtextseite",
   "Remote control port": "Port der Fernbedienung",
-  "The addresses are shown in the status bar. The lyrics page needs no password; the remote control, on its own port, does. The network connection is not encrypted, so use a password you use nowhere else.": "Die Adressen stehen in der Statusleiste. Die Seite mit den Liedtexten braucht kein Passwort, die Fernbedienung auf ihrem eigenen Port schon. Die Netzwerkverbindung ist nicht verschlüsselt, also verwende ein Passwort, das du sonst nirgends benutzt.",
   "Added at the end of the lyrics page, as written. When it is filled in, the lyrics page may run scripts from other sites; only add code you trust. The remote control is on another port, out of their reach.": "Wird unverändert am Ende der Liedtextseite eingefügt. Ist das Feld ausgefüllt, darf die Liedtextseite Skripte von anderen Websites ausführen; fügen Sie nur Code ein, dem Sie vertrauen. Die Fernbedienung liegt auf einem anderen Port, außerhalb ihrer Reichweite.",
   "The lyrics page and remote could not start on ports {0} and {1}: {2}": "Liedtextseite und Fernbedienung konnten auf den Ports {0} und {1} nicht starten: {2}",
-  "Lyrics:": "Liedtexte:"
+  "Lyrics:": "Liedtexte:",
+  "The addresses are shown in the status bar. The lyrics page needs no password; the remote control, on its own port, does. Use a password you use nowhere else.": "Die Adressen stehen in der Statusleiste. Die Seite mit den Liedtexten braucht kein Passwort, die Fernbedienung auf ihrem eigenen Port schon. Verwende ein Passwort, das du sonst nirgends benutzt.",
+  "Encrypt the remote control (HTTPS)": "Die Fernbedienung verschlüsseln (HTTPS)",
+  "Cantibeam makes its own certificate, so a phone warns the first time it opens the remote control; accept it once. The lyrics page stays plain HTTP. Without encryption the password can be read on the network.": "Cantibeam erstellt ein eigenes Zertifikat, daher warnt ein Telefon beim ersten Öffnen der Fernbedienung; einmal akzeptieren genügt. Die Liedtextseite bleibt einfaches HTTP. Ohne Verschlüsselung kann das Passwort im Netzwerk mitgelesen werden.",
+  "Certificate fingerprint (SHA-256): {0}": "Fingerabdruck des Zertifikats (SHA-256): {0}"
 }

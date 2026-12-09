@@ -85,6 +85,7 @@ public sealed class DialogService(Window owner, AppServices services) : IDialogS
         var screens = ProjectorHost.Describe(owner.Screens.All);
         var vm = new OptionsViewModel(services.Settings, screens, services.Themes.Select(t => t.Name), services.Bibles.Bibles.Select(b => b.Name))
         {
+            RemoteCertificateFingerprint = RemoteCertificate.TryFingerprint(services.Paths.RemoteCertificateFile) ?? string.Empty,
             PickImage = () => OpenFileAsync(Loc.T("Choose the logo"), new FileFilter(Loc.T("Images"), "*.png", "*.jpg", "*.jpeg", "*.bmp", "*.gif", "*.webp")),
             CopyText = text => owner.Clipboard is { } clipboard ? Avalonia.Input.Platform.ClipboardExtensions.SetTextAsync(clipboard, text) : Task.CompletedTask,
         };

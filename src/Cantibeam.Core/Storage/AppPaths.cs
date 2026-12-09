@@ -28,6 +28,9 @@ public sealed class AppPaths
     public string EmbeddedMediaDirectory => Path.Combine(Root, "embedded");
     public string LogsDirectory => Path.Combine(Root, "logs");
 
+    /// <summary>The certificate the remote control is served with over HTTPS.</summary>
+    public string RemoteCertificateFile => Path.Combine(Root, "remote-certificate.pfx.protected");
+
     /// <summary>Files that can be made again, such as presentation pages rendered to pictures.</summary>
     public string CacheDirectory => Path.Combine(Root, "cache");
 

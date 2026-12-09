@@ -12,7 +12,9 @@ public sealed class MainWindowViewModelRemoteTests
 {
     private static async Task<HttpClient> SignedInAsync(int port, string password)
     {
-        var client = new HttpClient(new HttpClientHandler { CookieContainer = new CookieContainer() }) { BaseAddress = new Uri($"http://127.0.0.1:{port}/") };
+        // The remote control is served over HTTPS with Cantibeam's own certificate, which a phone accepts once.
+        var handler = new HttpClientHandler { CookieContainer = new CookieContainer(), ServerCertificateCustomValidationCallback = (_, _, _, _) => true };
+        var client = new HttpClient(handler) { BaseAddress = new Uri($"https://127.0.0.1:{port}/") };
         client.DefaultRequestHeaders.Add("X-Cantibeam", "1");
         var login = await client.PostAsJsonAsync("api/login", new { password }, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.NoContent, login.StatusCode);
@@ -41,7 +43,8 @@ public sealed class MainWindowViewModelRemoteTests
         h.Settings.RemotePasswordHash = RemotePassword.Hash("secret");
         await vm.ApplyRemoteSettingsAsync();
         Assert.StartsWith("Lyrics: http://", vm.RemoteStatus, StringComparison.Ordinal);
-        Assert.Contains($"Remote: http://", vm.RemoteStatus, StringComparison.Ordinal);
+        Assert.Contains($"Remote: https://", vm.RemoteStatus, StringComparison.Ordinal);
+        Assert.True(File.Exists(h.Data.Paths.RemoteCertificateFile));
         Assert.Contains($":{h.Settings.RemoteControlPort}/remote", vm.RemoteStatus, StringComparison.Ordinal);
 
         using var client = await SignedInAsync(h.Settings.RemoteControlPort, "secret");

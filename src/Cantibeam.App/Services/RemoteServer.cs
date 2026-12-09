@@ -63,7 +63,12 @@ public sealed partial class RemoteServer : IAsyncDisposable
     public int RemotePort { get; private set; }
 
     /// <summary>Addresses of the remote control.</summary>
-    public IReadOnlyList<string> RemoteAddresses => IsRunning ? LocalAddresses().Select(ip => $"http://{ip}:{RemotePort}/remote").ToList() : [];
+    public IReadOnlyList<string> RemoteAddresses => IsRunning ? LocalAddresses().Select(ip => $"{RemoteScheme}://{ip}:{RemotePort}/remote").ToList() : [];
+
+    /// <summary>The certificate the remote control is served with; null serves it over plain HTTP.</summary>
+    public System.Security.Cryptography.X509Certificates.X509Certificate2? Certificate { get; private set; }
+
+    private string RemoteScheme => Certificate is null ? "http" : "https";
 
     // What each port serves. The lyrics page may carry the church's own scripts (custom HTML), so the remote
     // control and its sign-in live on another port: another web origin, which those scripts cannot reach.
@@ -74,7 +79,8 @@ public sealed partial class RemoteServer : IAsyncDisposable
     /// Starts the server, or restarts it when a port or the password changed; throws
     /// <see cref="IOException"/> when a port is in use.
     /// </summary>
-    public async Task StartAsync(int port, int remotePort, string? passwordHash)
+    /// <param name="certificate">Serves the remote control over HTTPS with this certificate; null for plain HTTP.</param>
+    public async Task StartAsync(int port, int remotePort, string? passwordHash, System.Security.Cryptography.X509Certificates.X509Certificate2? certificate = null)
     {
         if (port == remotePort)
         {
@@ -82,7 +88,8 @@ public sealed partial class RemoteServer : IAsyncDisposable
         }
 
         // Same ports and password: keep running, so phones stay logged in and pages keep their connection.
-        if (IsRunning && Port == port && RemotePort == remotePort && string.Equals(_passwordHash, passwordHash, StringComparison.Ordinal))
+        if (IsRunning && Port == port && RemotePort == remotePort && string.Equals(_passwordHash, passwordHash, StringComparison.Ordinal)
+            && string.Equals(Certificate?.Thumbprint, certificate?.Thumbprint, StringComparison.Ordinal))
         {
             return;
         }
@@ -99,7 +106,14 @@ public sealed partial class RemoteServer : IAsyncDisposable
             options.Limits.MaxRequestBodySize = 4096;
             options.Limits.MaxRequestHeadersTotalSize = 16 * 1024;
             options.ListenAnyIP(port);
-            options.ListenAnyIP(remotePort);
+            if (certificate is null)
+            {
+                options.ListenAnyIP(remotePort);
+            }
+            else
+            {
+                options.ListenAnyIP(remotePort, listen => listen.UseHttps(certificate));
+            }
         });
 
         var app = builder.Build();
@@ -110,7 +124,7 @@ public sealed partial class RemoteServer : IAsyncDisposable
             var onRemote = context.Connection.LocalPort == remotePort;
             if (!onRemote && path == "/remote")
             {
-                context.Response.Redirect($"http://{context.Request.Host.Host}:{remotePort}/remote");
+                context.Response.Redirect($"{(certificate is null ? "http" : "https")}://{context.Request.Host.Host}:{remotePort}/remote");
                 return;
             }
 
@@ -140,6 +154,7 @@ public sealed partial class RemoteServer : IAsyncDisposable
         _app = app;
         Port = port;
         RemotePort = remotePort;
+        Certificate = certificate;
     }
 
     public async Task StopAsync()
@@ -255,6 +270,7 @@ public sealed partial class RemoteServer : IAsyncDisposable
             {
                 HttpOnly = true,
                 SameSite = SameSiteMode.Strict,
+                Secure = context.Request.IsHttps,
                 Path = "/",
                 MaxAge = SessionLifetime,
             });

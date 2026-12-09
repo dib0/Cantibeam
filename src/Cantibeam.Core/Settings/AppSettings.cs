@@ -96,6 +96,9 @@ public sealed class AppSettings
     /// <summary>The remote control's own port (another web origin than the lyrics page).</summary>
     public int RemoteControlPort { get; set; } = 1113;
 
+    /// <summary>Serves the remote control over HTTPS with a certificate Cantibeam makes (phones warn about it once).</summary>
+    public bool RemoteHttps { get; set; } = true;
+
     /// <summary>The remote control password, hashed by <see cref="RemotePassword"/>; null leaves only the lyrics page.</summary>
     public string? RemotePasswordHash { get; set; }
 

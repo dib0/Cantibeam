@@ -252,4 +252,53 @@ public sealed class RemoteServerTests : IAsyncDisposable
         await _server.StopAsync();
         Assert.False(_server.IsRunning);
     }
+
+    [Fact]
+    public async Task The_remote_control_can_be_served_over_https_with_its_own_certificate()
+    {
+        var dir = Directory.CreateTempSubdirectory("cantibeam-https-").FullName;
+        try
+        {
+            using var certificate = RemoteCertificate.LoadOrCreate(Path.Combine(dir, "cert"));
+            await _server.StartAsync(_port, _remotePort, RemotePassword.Hash("pw"), certificate);
+            Assert.Same(certificate, _server.Certificate);
+            Assert.All(_server.RemoteAddresses, a => Assert.StartsWith("https://", a, StringComparison.Ordinal));
+
+            // A phone that accepted the certificate signs in; the session cookie is only sent over HTTPS.
+            string? seen = null;
+            var handler = new HttpClientHandler
+            {
+                CookieContainer = new CookieContainer(),
+                ServerCertificateCustomValidationCallback = (_, cert, _, _) =>
+                {
+                    seen = cert?.Thumbprint;
+                    return true;
+                },
+            };
+            using var phone = new HttpClient(handler) { BaseAddress = new Uri($"https://127.0.0.1:{_remotePort}/") };
+            phone.DefaultRequestHeaders.Add("X-Cantibeam", "1");
+            var login = await Login(phone, "pw");
+            Assert.Equal(HttpStatusCode.NoContent, login.StatusCode);
+            Assert.Equal(certificate.Thumbprint, seen);
+            Assert.Contains("secure", login.Headers.GetValues("Set-Cookie").Single(), StringComparison.OrdinalIgnoreCase);
+            Assert.Equal(HttpStatusCode.NoContent, (await Command(phone, "next")).StatusCode);
+
+            // Plain HTTP on the remote port gets no answer; the lyrics page stays plain HTTP.
+            using var plain = Client(remote: true);
+            await Assert.ThrowsAnyAsync<HttpRequestException>(() => plain.GetAsync("remote", Ct));
+            using var lyrics = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false }) { BaseAddress = new Uri($"http://127.0.0.1:{_port}/") };
+            Assert.Equal(HttpStatusCode.OK, (await lyrics.GetAsync("", Ct)).StatusCode);
+            Assert.Equal($"https://127.0.0.1:{_remotePort}/remote", (await lyrics.GetAsync("remote", Ct)).Headers.Location?.ToString());
+
+            // Turned off in Options: the remote control is served over plain HTTP again.
+            await _server.StartAsync(_port, _remotePort, null);
+            Assert.Null(_server.Certificate);
+            Assert.All(_server.RemoteAddresses, a => Assert.StartsWith("http://", a, StringComparison.Ordinal));
+        }
+        finally
+        {
+            await _server.StopAsync();
+            Directory.Delete(dir, recursive: true);
+        }
+    }
 }
