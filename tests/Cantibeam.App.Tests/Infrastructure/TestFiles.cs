@@ -18,10 +18,18 @@ internal static class TestFiles
     }
 
     /// <summary>A JPEG with an EXIF orientation tag (1 upright, 6 turned right, and so on), as phones write them.</summary>
-    public static string JpegWithOrientation(string path, int width, int height, ushort orientation)
+    public static string JpegWithOrientation(string path, int width, int height, ushort orientation, bool twoColours = false)
     {
         using var bitmap = new SKBitmap(width, height);
         bitmap.Erase(SKColors.OrangeRed);
+        if (twoColours)
+        {
+            // Red left half, blue right half: shows where the picture's left side ends up.
+            using var canvas = new SKCanvas(bitmap);
+            canvas.Clear(SKColors.Red);
+            canvas.DrawRect(width / 2, 0, width - width / 2, height, new SKPaint { Color = SKColors.Blue });
+        }
+
         using var data = bitmap.Encode(SKEncodedImageFormat.Jpeg, 90);
         var jpeg = data.ToArray();
 

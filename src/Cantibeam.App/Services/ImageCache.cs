@@ -15,7 +15,8 @@ public static class ImageCache
 {
     public const long MaxBytes = 160L * 1024 * 1024;
     private const int MaxEntries = 256;
-    private const int DecodeWidth = 1920;
+    /// <summary>Pictures are decoded no larger than this on either side: sharp on a full HD projector.</summary>
+    private const int DecodeSize = 1920;
     private static readonly ConcurrentDictionary<string, Entry> Cache = new(StringComparer.Ordinal);
     private static readonly Lock TrimGate = new();
     private static long _clock;
@@ -93,28 +94,46 @@ public static class ImageCache
     }
 
     /// <summary>
-    /// Photos from phones and cameras are stored sideways with an EXIF orientation tag (Quelea #74).
-    /// Returns the image turned upright, or null when it needs no turning (or is not decodable here).
+    /// Decodes the picture at <paramref name="path"/> with Skia: no larger than <see cref="DecodeSize"/> on either side,
+    /// turned upright when a phone or camera stored it sideways with an EXIF orientation tag (Quelea #74). The size
+    /// comes from the file header, and JPEGs are decoded straight at a reduced scale, so a 24-megapixel photo is
+    /// never decoded at full size. Returns null when Skia cannot read the file.
     /// </summary>
-    private static Bitmap? LoadRotated(string path)
+    internal static Bitmap? Decode(string path)
     {
         using var codec = SKCodec.Create(path);
-        if (codec is null || codec.EncodedOrigin is SKEncodedOrigin.TopLeft)
+        if (codec is null)
         {
             return null;
         }
 
-        using var source = SKBitmap.Decode(codec);
-        if (source is null)
+        var origin = codec.EncodedOrigin;
+        var swap = origin is SKEncodedOrigin.LeftTop or SKEncodedOrigin.RightTop or SKEncodedOrigin.RightBottom or SKEncodedOrigin.LeftBottom;
+        var full = codec.Info;
+        var scale = Math.Min(1.0, (double)DecodeSize / Math.Max(full.Width, full.Height));
+        var targetWidth = Math.Max(1, (int)Math.Round(full.Width * scale));
+        var targetHeight = Math.Max(1, (int)Math.Round(full.Height * scale));
+
+        using var decoded = DecodeAtLeast(codec, targetWidth, targetHeight);
+        if (decoded is null)
         {
             return null;
+        }
+
+        // Down to the exact size with good filtering (JPEG scaling only goes in steps of 1/2, 1/4 and 1/8).
+        using var sized = decoded.Width > targetWidth
+            ? decoded.Resize(new SKImageInfo(targetWidth, targetHeight, SKColorType.Bgra8888, SKAlphaType.Premul), new SKSamplingOptions(SKCubicResampler.Mitchell))
+            : null;
+        var source = sized ?? decoded;
+        if (origin is SKEncodedOrigin.TopLeft)
+        {
+            return ToAvalonia(source);
         }
 
         float w = source.Width, h = source.Height;
-        var swap = codec.EncodedOrigin is SKEncodedOrigin.LeftTop or SKEncodedOrigin.RightTop or SKEncodedOrigin.RightBottom or SKEncodedOrigin.LeftBottom;
 
         // Maps a source pixel (x, y) to its upright position: dst = (a*x + b*y + c, d*x + e*y + f).
-        var matrix = codec.EncodedOrigin switch
+        var matrix = origin switch
         {
             SKEncodedOrigin.TopRight => new SKMatrix(-1, 0, w, 0, 1, 0, 0, 0, 1),
             SKEncodedOrigin.BottomRight => new SKMatrix(-1, 0, w, 0, -1, h, 0, 0, 1),
@@ -126,20 +145,51 @@ public static class ImageCache
             _ => SKMatrix.Identity,
         };
 
-        using var upright = new SKBitmap(swap ? source.Height : source.Width, swap ? source.Width : source.Height);
+        using var upright = new SKBitmap(new SKImageInfo(swap ? source.Height : source.Width, swap ? source.Width : source.Height, SKColorType.Bgra8888, SKAlphaType.Premul));
         using (var canvas = new SKCanvas(upright))
         {
             canvas.SetMatrix(matrix);
             canvas.DrawBitmap(source, 0, 0);
         }
 
-        // Hand the pixels to Avalonia as a lossless PNG, downscaled like any other image.
-        using var data = upright.Encode(SKEncodedImageFormat.Png, 100);
-        using var png = data.AsStream();
-        return upright.Width > DecodeWidth
-            ? Bitmap.DecodeToWidth(png, DecodeWidth, BitmapInterpolationMode.HighQuality)
-            : new Bitmap(png);
+        return ToAvalonia(upright);
     }
+
+    // The smallest decode the codec offers that is still at least the target size: JPEGs decode at 1/8, 1/4 or 1/2
+    // scale for a fraction of the work; other formats decode at full size.
+    private static SKBitmap? DecodeAtLeast(SKCodec codec, int targetWidth, int targetHeight)
+    {
+        var full = codec.Info;
+        foreach (var step in (float[])[0.125f, 0.25f, 0.5f])
+        {
+            var dims = codec.GetScaledDimensions(step);
+            if (dims.Width >= targetWidth && dims.Height >= targetHeight && dims.Width < full.Width)
+            {
+                var bitmap = new SKBitmap(new SKImageInfo(dims.Width, dims.Height, SKColorType.Bgra8888, SKAlphaType.Premul));
+                if (codec.GetPixels(bitmap.Info, bitmap.GetPixels()) is SKCodecResult.Success or SKCodecResult.IncompleteInput)
+                {
+                    return bitmap;
+                }
+
+                bitmap.Dispose();
+                break;
+            }
+        }
+
+        var whole = new SKBitmap(new SKImageInfo(full.Width, full.Height, SKColorType.Bgra8888, SKAlphaType.Premul));
+        if (codec.GetPixels(whole.Info, whole.GetPixels()) is SKCodecResult.Success or SKCodecResult.IncompleteInput)
+        {
+            return whole;
+        }
+
+        whole.Dispose();
+        return null;
+    }
+
+    // Avalonia copies the pixels: no encoding to PNG and decoding again.
+    private static Bitmap ToAvalonia(SKBitmap bitmap) =>
+        new(Avalonia.Platform.PixelFormat.Bgra8888, Avalonia.Platform.AlphaFormat.Premul, bitmap.GetPixels(),
+            new Avalonia.PixelSize(bitmap.Width, bitmap.Height), new Avalonia.Vector(96, 96), bitmap.RowBytes);
 
     private static Task<Bitmap?> LoadAsync(string path)
     {
@@ -152,18 +202,19 @@ public static class ImageCache
                     return null;
                 }
 
-                if (LoadRotated(path) is { } rotated)
+                if (Decode(path) is { } decoded)
                 {
-                    return rotated;
+                    return decoded;
                 }
 
+                // A format Skia's codecs do not read: let Avalonia try, at projector width.
                 using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 81920);
                 Bitmap? bitmap = new Bitmap(stream);
-                if (bitmap.PixelSize.Width > DecodeWidth)
+                if (bitmap.PixelSize.Width > DecodeSize)
                 {
                     stream.Position = 0;
                     bitmap.Dispose();
-                    bitmap = Bitmap.DecodeToWidth(stream, DecodeWidth, BitmapInterpolationMode.HighQuality);
+                    bitmap = Bitmap.DecodeToWidth(stream, DecodeSize, BitmapInterpolationMode.HighQuality);
                 }
 
                 return bitmap;

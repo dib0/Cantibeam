@@ -79,6 +79,52 @@ public sealed class ImageCacheTests : IDisposable
         Assert.Equal(height, bitmap.PixelSize.Height);
     });
 
+    [Theory]
+    [InlineData(1, "left")]
+    [InlineData(2, "right")]
+    [InlineData(3, "right")]
+    [InlineData(4, "left")]
+    [InlineData(5, "top")]
+    [InlineData(6, "top")]
+    [InlineData(7, "bottom")]
+    [InlineData(8, "bottom")]
+    public Task The_left_of_a_phone_photo_ends_up_where_it_belongs(int orientation, string redSide) => UI.Run(async () =>
+    {
+        // Large enough to be scaled down while it is turned.
+        var path = TestFiles.JpegWithOrientation(PathFor($"sides{orientation}.jpg"), 4800, 1600, (ushort)orientation, twoColours: true);
+        var bitmap = (await ImageCache.GetAsync(path))!;
+        var size = bitmap.PixelSize;
+        Assert.Equal(1920, Math.Max(size.Width, size.Height));
+        var (x, y) = redSide switch
+        {
+            "left" => (size.Width / 8, size.Height / 2),
+            "right" => (size.Width * 7 / 8, size.Height / 2),
+            "top" => (size.Width / 2, size.Height / 8),
+            _ => (size.Width / 2, size.Height * 7 / 8),
+        };
+        var (ox, oy) = (size.Width - 1 - x, size.Height - 1 - y);
+        Assert.True(IsRed(Pixel(bitmap, x, y)), $"{redSide} is not red: {Pixel(bitmap, x, y)}");
+        Assert.False(IsRed(Pixel(bitmap, ox, oy)), "the other side is red too");
+    });
+
+    private static bool IsRed(Avalonia.Media.Color c) => c.R > 200 && c.B < 80;
+
+    private static Avalonia.Media.Color Pixel(Avalonia.Media.Imaging.Bitmap bitmap, int x, int y)
+    {
+        var buffer = new byte[4];
+        unsafe
+        {
+            fixed (byte* p = buffer)
+            {
+                bitmap.CopyPixels(new Avalonia.PixelRect(x, y, 1, 1), (nint)p, 4, 4);
+            }
+        }
+
+        return bitmap.Format == Avalonia.Platform.PixelFormat.Rgba8888
+            ? Avalonia.Media.Color.FromRgb(buffer[0], buffer[1], buffer[2])
+            : Avalonia.Media.Color.FromRgb(buffer[2], buffer[1], buffer[0]);
+    }
+
     [Fact]
     public Task A_large_turned_photo_is_scaled_too() => UI.Run(async () =>
     {
