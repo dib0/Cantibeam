@@ -47,6 +47,65 @@ public static class InlineChords
         return (chords.ToString(), lyric.ToString().TrimEnd());
     }
 
+    /// <summary>
+    /// The opposite of <see cref="Split"/>: puts each chord of <paramref name="chordLine"/> into <paramref name="lyric"/>
+    /// at its column, as [G]. Chords past the end of the lyric are added after it, a space apart.
+    /// </summary>
+    public static string Merge(string chordLine, string lyric)
+    {
+        ArgumentNullException.ThrowIfNull(chordLine);
+        ArgumentNullException.ThrowIfNull(lyric);
+        var chords = new List<(int Column, string Chord)>();
+        var i = 0;
+        while (i < chordLine.Length)
+        {
+            if (char.IsWhiteSpace(chordLine[i]))
+            {
+                i++;
+                continue;
+            }
+
+            var start = i;
+            while (i < chordLine.Length && !char.IsWhiteSpace(chordLine[i]))
+            {
+                i++;
+            }
+
+            chords.Add((start, chordLine[start..i]));
+        }
+
+        if (chords.Count == 0)
+        {
+            return lyric;
+        }
+
+        var merged = new StringBuilder(lyric.Length + (chords.Count * 4));
+        var at = 0;
+        foreach (var (column, chord) in chords)
+        {
+            if (column > at && at < lyric.Length)
+            {
+                var upTo = Math.Min(column, lyric.Length);
+                merged.Append(lyric, at, upTo - at);
+                at = upTo;
+            }
+
+            if (at >= lyric.Length && merged.Length > 0 && merged[^1] != ' ')
+            {
+                merged.Append(' ');
+            }
+
+            merged.Append('[').Append(chord).Append(']');
+        }
+
+        if (at < lyric.Length)
+        {
+            merged.Append(lyric, at, lyric.Length - at);
+        }
+
+        return merged.ToString();
+    }
+
     /// <summary>Converts every line of a block; lines with chords get a chord line above them.</summary>
     public static IEnumerable<string> ToChordLines(IEnumerable<string> lines, char open = '[', char close = ']')
     {

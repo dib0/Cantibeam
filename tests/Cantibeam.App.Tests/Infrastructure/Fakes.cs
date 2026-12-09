@@ -11,6 +11,9 @@ internal sealed class FakeDialogs : IDialogService
     public Queue<string?> OpenFileResults { get; } = new();
     public Queue<IReadOnlyList<string>> OpenFilesResults { get; } = new();
     public Queue<string?> SaveFileResults { get; } = new();
+    public Queue<string?> PickFolderResults { get; } = new();
+
+    public Task<string?> PickFolderAsync(string title) => Task.FromResult(PickFolderResults.Count > 0 ? PickFolderResults.Dequeue() : null);
     public Queue<bool> ConfirmResults { get; } = new();
 
     public List<(string Title, string Message)> Messages { get; } = [];

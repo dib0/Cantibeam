@@ -146,6 +146,12 @@ The interface, the lyrics page and the remote are available in English, Dutch, G
 
 Set the `CANTIBEAM_HOME` environment variable, or place an empty file named `portable` next to the executable, to keep data elsewhere (for example on a USB stick). Uninstalling never deletes this data.
 
+### Backups and exporting songs
+
+**File > Back up library...** saves a zip with the song library, settings, Bibles, media and schedules (the database is copied safely while Cantibeam runs). AI keys and the assistant token are left out, so enter them again after restoring. To restore, close Cantibeam and unzip the backup as the data folder above (rename the old folder first).
+
+**Library > Export songs** writes every song as a separate file, as OpenLyrics XML (read by OpenLP and other programs) or as ChordPro (chord apps and song books), with chords inline. Both can be imported again with File > Import songs from other programs.
+
 ### If Cantibeam stops unexpectedly
 
 While a schedule has unsaved changes, Cantibeam keeps a copy of it in the `recovery` folder of the data folder, about a second after each change. A song open in the song editor is copied every few seconds while it changes. When Cantibeam closes normally, the copies are removed. After a crash or power cut, the next start offers to restore the schedule (unsaved, still linked to its file) and to reopen the song in the editor with its changes. Work that is not restored then is not offered again.

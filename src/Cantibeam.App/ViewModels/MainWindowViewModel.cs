@@ -1026,6 +1026,26 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         return true;
     }
 
+    private LibraryExport LibraryFiles => new(_services, _dialogs);
+
+    [RelayCommand]
+    private async Task BackUpLibraryAsync()
+    {
+        if (await LibraryFiles.BackUpAsync() is { } status)
+        {
+            StatusText = status;
+        }
+    }
+
+    [RelayCommand]
+    private async Task ExportSongsAsync(Core.Songs.SongExportFormat format)
+    {
+        if (await LibraryFiles.ExportSongsAsync(format) is { } status)
+        {
+            StatusText = status;
+        }
+    }
+
     [RelayCommand]
     private Task ShowSongUsageAsync() => _dialogs.ShowSongUsageAsync();
 

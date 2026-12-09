@@ -5,6 +5,7 @@
         xmlns:c="using:Cantibeam.App.Controls"
         xmlns:core="using:Cantibeam.Core.Schedules"
         xmlns:st="using:Cantibeam.Core.Storage"
+        xmlns:songs="using:Cantibeam.Core.Songs"
         xmlns:bible="using:Cantibeam.Core.Bible"
         x:Class="Cantibeam.App.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
@@ -66,6 +67,8 @@
           <MenuItem Header="Import Quelea sc_hedule..." Command="{Binding ImportQueleaScheduleCommand}" />
           <MenuItem Header="Import songs from _other programs..." Command="{Binding ImportSongsCommand}" />
           <Separator />
+          <MenuItem Header="_Back up library..." Command="{Binding BackUpLibraryCommand}" />
+          <Separator />
           <MenuItem Header="E_xit" Click="OnExit" />
         </MenuItem>
         <MenuItem Header="_Edit">
@@ -84,6 +87,10 @@
             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Delete}" /></MenuItem.Icon>
           </MenuItem>
           <Separator />
+          <MenuItem Header="E_xport songs">
+            <MenuItem Header="As _OpenLyrics (OpenLP and others)..." Command="{Binding ExportSongsCommand}" CommandParameter="{x:Static songs:SongExportFormat.OpenLyrics}" />
+            <MenuItem Header="As _ChordPro..." Command="{Binding ExportSongsCommand}" CommandParameter="{x:Static songs:SongExportFormat.ChordPro}" />
+          </MenuItem>
           <MenuItem Header="_Print song sheet..." Command="{Binding PrintSelectedSongCommand}" InputGesture="Ctrl+P" >
             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Print}" /></MenuItem.Icon>
           </MenuItem>

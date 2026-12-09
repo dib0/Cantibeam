@@ -30,6 +30,12 @@ public sealed class DialogService(Window owner, AppServices services) : IDialogS
         return file?.TryGetLocalPath();
     }
 
+    public async Task<string?> PickFolderAsync(string title)
+    {
+        var folders = await owner.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = title, SuggestedStartLocation = await StartFolderAsync() });
+        return folders.Count > 0 ? folders[0].TryGetLocalPath() : null;
+    }
+
     public Task ShowMessageAsync(string title, string message) => MessageWindow.ShowAsync(owner, title, message);
 
     public Task<bool> ConfirmAsync(string title, string message, string confirmText = "OK") =>
