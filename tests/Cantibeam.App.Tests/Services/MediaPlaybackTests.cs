@@ -80,7 +80,8 @@ public sealed class MediaPlaybackTests : IDisposable
     {
         Assert.SkipUnless(OperatingSystem.IsWindows(), "VLC ships with Cantibeam only on Windows; elsewhere it comes from the system.");
         var sound = TestFiles.Wav(Path.Combine(_dir, "tone.wav"));
-        using var playback = new MediaPlayback { Volume = 0 };
+        // VLC's dummy sound output plays in real time without a sound device, which CI machines lack.
+        using var playback = new MediaPlayback { Volume = 0, AudioOutput = "adummy" };
         playback.Play(sound);
         await UI.WaitFor(() => playback.IsPlaying, 20000, "playing");
         await UI.WaitFor(() => !playback.IsPlaying, 20000, "the end of the sound");

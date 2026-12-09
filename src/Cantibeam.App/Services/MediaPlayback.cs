@@ -70,6 +70,9 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
     /// <summary>Picture only: the sound track is not decoded (theme video backgrounds).</summary>
     public bool NoAudio { get; init; }
 
+    /// <summary>VLC's audio output module, such as "adummy" on a machine without a sound device; null for VLC's choice.</summary>
+    public string? AudioOutput { get; init; }
+
     [ObservableProperty]
     public partial double Volume { get; set; } = 100;
 
@@ -228,7 +231,8 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
         try
         {
             LibVLCSharp.Shared.Core.Initialize();
-            _libVlc = new LibVLC("--no-video-title-show", "--no-osd", "--quiet");
+            string[] options = ["--no-video-title-show", "--no-osd", "--quiet"];
+            _libVlc = new LibVLC(AudioOutput is null ? options : [.. options, "--aout=" + AudioOutput]);
             _player = new MediaPlayer(_libVlc);
             _player.SetVideoFormatCallbacks(_formatCb, _cleanupCb);
             _player.SetVideoCallbacks(_lockCb, null, _displayCb);
