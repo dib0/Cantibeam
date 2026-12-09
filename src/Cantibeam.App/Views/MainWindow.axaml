@@ -148,15 +148,16 @@
             </StackPanel>
             <Button.Flyout>
               <Flyout Placement="TopEdgeAlignedRight">
-                <StackPanel Spacing="8" MaxWidth="560">
+                <!-- The Fluent flyout is at most 456 wide: two codes a row. -->
+                <StackPanel Spacing="8" Width="330">
                   <TextBlock Classes="h2" Text="SCAN WITH A PHONE" />
                   <TextBlock Classes="subtle" TextWrapping="Wrap" Text="The phone or tablet must be on the same network as this computer." />
                   <ItemsControl ItemsSource="{Binding PhoneLinks}">
                     <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="vm:PhoneLink">
-                        <StackPanel Margin="0,0,12,8" Spacing="4" Width="170">
-                          <Image Source="{Binding Qr}" Width="170" Height="170" RenderOptions.BitmapInterpolationMode="None" />
+                        <StackPanel Margin="0,0,10,10" Spacing="4" Width="155">
+                          <Image Source="{Binding Qr}" Width="155" Height="155" RenderOptions.BitmapInterpolationMode="None" />
                           <TextBlock Text="{Binding Label}" FontWeight="SemiBold" />
                           <SelectableTextBlock Text="{Binding Address}" FontSize="12" TextWrapping="Wrap" />
                         </StackPanel>
@@ -186,6 +187,7 @@
                     <ListBox.ItemTemplate>
                       <DataTemplate x:DataType="vm:ProblemEntry">
                         <Button Background="Transparent" BorderThickness="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="4"
+                                AutomationProperties.Name="{Binding Message}"
                                 Command="{Binding $parent[ListBox].((vm:MainWindowViewModel)DataContext).ShowProblemCommand}" CommandParameter="{Binding}">
                           <DockPanel>
                             <TextBlock DockPanel.Dock="Left" Text="{Binding TimeText}" Classes="subtle" FontSize="12" Margin="0,1,10,0" />
