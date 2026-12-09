@@ -24,6 +24,7 @@ public sealed class AppComposition : IDisposable
         var collection = new ServiceCollection();
         collection.AddSingleton(services);
         collection.AddSingleton(dialogs);
+        collection.AddSingleton<ProblemList>();
         collection.AddSingleton<ScheduleDocument>();
         collection.AddSingleton<LiveController>();
         collection.AddSingleton<NetworkServers>();

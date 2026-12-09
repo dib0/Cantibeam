@@ -4,6 +4,8 @@ public sealed class ImageItem(string path) : ScheduleItem
 {
     public string Path { get; } = path;
 
+    public override IReadOnlyList<string> Files => [Path];
+
     public override ScheduleItemKind Kind => ScheduleItemKind.Image;
 
     /// <summary>The name the file had when it was added; a schedule file stores media under made-up names.</summary>
@@ -19,6 +21,8 @@ public sealed class ImageItem(string path) : ScheduleItem
 public sealed class ImageGroupItem(string title, IReadOnlyList<string> paths) : ScheduleItem
 {
     public IReadOnlyList<string> Paths { get; } = paths;
+
+    public override IReadOnlyList<string> Files => Paths;
 
     /// <summary>The names the files had when they were added, for the slide labels.</summary>
     public IReadOnlyList<string> FileNames { get; init; } = [.. paths.Select(System.IO.Path.GetFileName).OfType<string>()];
@@ -41,6 +45,8 @@ public sealed class VideoItem(string path) : ScheduleItem
 {
     public string Path { get; } = path;
 
+    public override IReadOnlyList<string> Files => [Path];
+
     public override ScheduleItemKind Kind => ScheduleItemKind.Video;
 
     /// <summary>The name the file had when it was added; a schedule file stores media under made-up names.</summary>
@@ -56,6 +62,8 @@ public sealed class VideoItem(string path) : ScheduleItem
 public sealed class AudioItem(string path) : ScheduleItem
 {
     public string Path { get; } = path;
+
+    public override IReadOnlyList<string> Files => [Path];
 
     public override ScheduleItemKind Kind => ScheduleItemKind.Audio;
 
@@ -76,6 +84,8 @@ public sealed class PresentationItem(string path) : ScheduleItem
 {
     public string Path { get; } = path;
 
+    public override IReadOnlyList<string> Files => [Path];
+
     public override ScheduleItemKind Kind => ScheduleItemKind.Presentation;
 
     /// <summary>The name the file had when it was added; a schedule file stores media under made-up names.</summary>
@@ -85,9 +95,6 @@ public sealed class PresentationItem(string path) : ScheduleItem
 
     /// <summary>One picture per page, in order; empty until rendered.</summary>
     public IReadOnlyList<string> Pages { get; set; } = [];
-
-    /// <summary>Why the pages could not be made, or null.</summary>
-    public string? Problem { get; set; }
 
     public override IReadOnlyList<Slide> BuildSlides(SlideOptions options)
     {

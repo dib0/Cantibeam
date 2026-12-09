@@ -34,9 +34,31 @@ public sealed record SlideOptions
 }
 
 /// <summary>An entry in the order of service.</summary>
-public abstract class ScheduleItem
+public abstract class ScheduleItem : System.ComponentModel.INotifyPropertyChanged
 {
+    public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
+
     public Guid Id { get; init; } = Guid.NewGuid();
+
+    /// <summary>
+    /// What is wrong with this item, in words for the user (a missing file, a presentation that could not
+    /// be opened), or null. Shown as a badge on the item; not saved.
+    /// </summary>
+    public string? Problem
+    {
+        get;
+        set
+        {
+            if (!string.Equals(field, value, StringComparison.Ordinal))
+            {
+                field = value;
+                PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(Problem)));
+            }
+        }
+    }
+
+    /// <summary>The files this item shows or plays; empty for items made of text.</summary>
+    public virtual IReadOnlyList<string> Files => [];
 
     public abstract ScheduleItemKind Kind { get; }
 

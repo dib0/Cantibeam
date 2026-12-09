@@ -582,5 +582,9 @@
   "Encrypt the remote control (HTTPS)": "Die Fernbedienung verschlüsseln (HTTPS)",
   "Cantibeam makes its own certificate, so a phone warns the first time it opens the remote control; accept it once. The lyrics page stays plain HTTP. Without encryption the password can be read on the network.": "Cantibeam erstellt ein eigenes Zertifikat, daher warnt ein Telefon beim ersten Öffnen der Fernbedienung; einmal akzeptieren genügt. Die Liedtextseite bleibt einfaches HTTP. Ohne Verschlüsselung kann das Passwort im Netzwerk mitgelesen werden.",
   "Certificate fingerprint (SHA-256): {0}": "Fingerabdruck des Zertifikats (SHA-256): {0}",
-  "Open on a phone or tablet on the same network: the lyrics address needs no password, the remote control address does": "Auf einem Telefon oder Tablet im selben Netzwerk öffnen: Die Adresse der Liedtexte braucht kein Passwort, die der Fernbedienung schon"
+  "Open on a phone or tablet on the same network: the lyrics address needs no password, the remote control address does": "Auf einem Telefon oder Tablet im selben Netzwerk öffnen: Die Adresse der Liedtexte braucht kein Passwort, die der Fernbedienung schon",
+  "Click a problem about a schedule item to select that item. Details are in the log (Help > Open log folder).": "Klicken Sie auf ein Problem zu einem Ablaufpunkt, um diesen auszuwählen. Details stehen im Protokoll (Hilfe > Protokollordner öffnen).",
+  "PROBLEMS": "PROBLEME",
+  "Problems": "Probleme",
+  "Problems this session": "Probleme in dieser Sitzung"
 }

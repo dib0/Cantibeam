@@ -145,6 +145,8 @@ Only one Cantibeam runs per data folder. Starting it again, for example by doubl
 
 An unexpected error does not close Cantibeam or the projector: it is shown in the status bar and written to a dated file in the `logs` folder (**Help > Open log folder**). Logs older than 30 days are removed.
 
+Problems are also kept in a list for the session: a warning sign with a count appears at the left of the status bar, and clicking it lists what went wrong and when. A schedule item with a problem, such as a picture, video or presentation whose file is missing, has a warning sign of its own; point at it to read the problem, or click the problem in the list to select the item. The sign goes when the file is back.
+
 ## What is different from Quelea
 
 - **Fast:** songs live in SQLite with an FTS5 full-text index; searching thousands of songs is instant. Bibles load in parallel in the background, and all disk and database work runs off the UI thread.

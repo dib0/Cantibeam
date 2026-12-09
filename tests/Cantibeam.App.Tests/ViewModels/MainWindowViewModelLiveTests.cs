@@ -231,7 +231,8 @@ public sealed class MainWindowViewModelLiveTests
         vm.InsertItem(new PresentationItem("bad\0name.pdf"), 0);
         var bad = (PresentationItem)vm.ScheduleItems[0];
         await UI.WaitFor(() => bad.Problem is not null);
-        Assert.StartsWith("The presentation could not be opened (ArgumentException", bad.Problem, StringComparison.Ordinal);
+        Assert.Equal("The file bad name.pdf was not found.", bad.Problem);
+        Assert.Contains(bad.Problem, bad.BuildSlides(h.Settings.ToSlideOptions())[0].Lines);
     });
 
     [Fact]
@@ -259,5 +260,36 @@ public sealed class MainWindowViewModelLiveTests
 
         vm.ClearLiveCommand.Execute(null);
         Assert.Null(vm.LiveControl.BackgroundPlayback.CurrentPath);
+    });
+
+    [Fact]
+    public Task A_missing_picture_is_marked_listed_and_cleared_when_it_is_back() => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        var vm = h.Vm;
+        var path = Path.Combine(h.Data.Root, "gone.png");
+        var picture = new ImageItem(path);
+        var words = new TextItem("Welcome", "Good morning");
+        vm.InsertItem(words, 0);
+        vm.InsertItem(picture, 1);
+
+        Assert.Equal("The file gone.png was not found.", picture.Problem);
+        Assert.Null(words.Problem);
+        var entry = Assert.Single(vm.Problems.Entries);
+        Assert.Same(picture, entry.Item);
+        Assert.Equal("gone.png: The file gone.png was not found.", entry.Message);
+
+        // From the list, the item is selected.
+        vm.SelectedScheduleItem = words;
+        vm.ShowProblemCommand.Execute(entry);
+        Assert.Same(picture, vm.SelectedScheduleItem);
+        vm.ShowProblemCommand.Execute(new Cantibeam.App.ViewModels.ProblemEntry(DateTime.Now, "elsewhere", null));
+        Assert.Same(picture, vm.SelectedScheduleItem);
+
+        // The file is put back: going live checks again and the mark goes.
+        await File.WriteAllBytesAsync(path, [1, 2, 3], TestContext.Current.CancellationToken);
+        vm.GoLiveCommand.Execute(null);
+        Assert.Null(picture.Problem);
+        Assert.Single(vm.Problems.Entries);
     });
 }

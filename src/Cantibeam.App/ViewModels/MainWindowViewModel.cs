@@ -34,10 +34,11 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     /// network are in <see cref="NetworkServers"/> and the AI service is used through <see cref="AiWorkflows"/>.
     /// They are made by <see cref="AppComposition"/>.
     /// </summary>
-    public MainWindowViewModel(AppServices services, IDialogService dialogs, ScheduleDocument document, LiveController live, NetworkServers network, AiWorkflows ai)
+    public MainWindowViewModel(AppServices services, IDialogService dialogs, ScheduleDocument document, LiveController live, NetworkServers network, AiWorkflows ai, ProblemList problems)
     {
         _services = services;
         _dialogs = dialogs;
+        Problems = problems;
         Document = document;
         LiveControl = live;
         _network = network;
@@ -55,7 +56,17 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
                 OnPropertyChanged(nameof(WindowTitle));
             }
         };
-        LiveControl.Problem += message => StatusText = message;
+        LiveControl.Problem += message =>
+        {
+            if (Live.Item is { } item && _missingFiles.Contains(item))
+            {
+                StatusText = item.Problem!; // Already in the list since the file was found missing.
+                return;
+            }
+
+            Live.Item?.Problem = message;
+            ReportProblem(message, Live.Item);
+        };
         _network.Attach(RemoteState, ExecuteRemote);
         Library.PropertyChanged += (_, e) =>
         {
@@ -92,6 +103,26 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
 
     public BibleViewModel Bible { get; } = new();
 
+    /// <summary>What went wrong this session; items with a problem also show a badge.</summary>
+    public ProblemList Problems { get; }
+
+    /// <summary>Shows a problem in the status line and keeps it in the problems list.</summary>
+    private void ReportProblem(string message, ScheduleItem? item = null)
+    {
+        StatusText = message;
+        Problems.Report(message, item);
+    }
+
+    /// <summary>Selects the item a problem is about, so it can be looked at or fixed.</summary>
+    [RelayCommand]
+    private void ShowProblem(ProblemEntry? entry)
+    {
+        if (entry?.Item is { } item && ScheduleItems.Contains(item))
+        {
+            SelectedScheduleItem = item;
+        }
+    }
+
     /// <summary>The open schedule: its items, file and unsaved changes.</summary>
     public ScheduleDocument Document { get; }
 
@@ -124,7 +155,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     {
         if (await _network.ApplyMcpAsync() is { } problem)
         {
-            StatusText = problem;
+            ReportProblem(problem);
         }
     }
 
@@ -143,7 +174,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         RemoteStatus = addresses;
         if (problem is not null)
         {
-            StatusText = problem;
+            ReportProblem(problem);
         }
     }
 
@@ -578,8 +609,41 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         SaveScheduleAsCommand.NotifyCanExecuteChanged();
         PrintScheduleSongsCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(IsScheduleEmpty));
+        CheckFiles(ScheduleItems.Where(i => _checked.Add(i)));
         PreparePresentations();
     }
+
+    // Items whose files were checked when they came into the schedule; checked again when they go live.
+    private readonly HashSet<ScheduleItem> _checked = [];
+
+    // Items marked because a file was missing; the mark goes when the file is back.
+    private readonly HashSet<ScheduleItem> _missingFiles = [];
+
+    /// <summary>Marks items whose pictures, videos or presentations are not there (any more).</summary>
+    private void CheckFiles(IEnumerable<ScheduleItem> items)
+    {
+        foreach (var item in items)
+        {
+            var missing = item.Files.FirstOrDefault(f => !File.Exists(f));
+            if (missing is not null)
+            {
+                var message = Loc.F("The file {0} was not found.", MediaName(item, missing));
+                if (item.Problem != message)
+                {
+                    item.Problem = message;
+                    _missingFiles.Add(item);
+                    ReportProblem($"{item.Title}: {message}", item);
+                }
+            }
+            else if (_missingFiles.Remove(item))
+            {
+                item.Problem = null;
+            }
+        }
+    }
+
+    // A schedule file stores media under made-up names: show the name it had when it was added.
+    private static string MediaName(ScheduleItem item, string path) => item.Files.Count == 1 && item.Title.Length > 0 && item is not ImageGroupItem ? item.Title : Path.GetFileName(path);
 
     private readonly HashSet<PresentationItem> _preparing = [];
 
@@ -617,7 +681,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
 
         if (item.Problem is { } problem)
         {
-            StatusText = $"{item.Title}: {problem}";
+            ReportProblem($"{item.Title}: {problem}", item);
         }
 
         // Show the pages wherever the item is already on screen.
@@ -835,6 +899,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             return;
         }
 
+        CheckFiles([item]);
         LiveControl.Show(item, Preview.Slides, Preview.Theme, Math.Max(0, Preview.SelectedIndex));
         if (!IsProjectorOpen)
         {
@@ -1081,7 +1146,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         }
     }
 
-    private void OnErrorReported(string message) => StatusText = message;
+    private void OnErrorReported(string message) => ReportProblem(message);
 
     /// <summary>Unhooks from the shared services; the parts are disposed by <see cref="AppComposition"/>.</summary>
     public void Dispose()

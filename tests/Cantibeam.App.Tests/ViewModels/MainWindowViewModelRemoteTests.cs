@@ -132,6 +132,7 @@ public sealed class MainWindowViewModelRemoteTests
         await h.Vm.ApplyRemoteSettingsAsync();
         Assert.Equal(string.Empty, h.Vm.RemoteStatus);
         Assert.StartsWith($"The lyrics page and remote could not start on ports {port} and {h.Settings.RemoteControlPort}", h.Vm.StatusText, StringComparison.Ordinal);
+        Assert.Equal(h.Vm.StatusText, Assert.Single(h.Vm.Problems.Entries).Message);
 
         // The same for the MCP server, which listens on this computer only.
         await using var mcpBlocker = new Cantibeam.Mcp.McpServerHost();
