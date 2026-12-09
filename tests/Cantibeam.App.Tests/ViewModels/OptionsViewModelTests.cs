@@ -120,7 +120,7 @@ public sealed class OptionsViewModelTests
         again.LogoPath = " ";
         again.NdiName = " ";
         again.LyricsPageCustomHtml = " ";
-        again.TranslationPrompt = LyricsTranslator.DefaultPrompt.Replace("\n", "\r\n", StringComparison.Ordinal);
+        again.TranslationPrompt = LyricsTranslator.DefaultPrompt.ReplaceLineEndings("\r\n");
         again.MaxLinesPerSlide = null;
         again.FadeMilliseconds = null;
         again.MinFontSize = null;

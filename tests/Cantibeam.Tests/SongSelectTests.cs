@@ -71,7 +71,7 @@ public sealed class SongSelectTests : IDisposable
     [Fact]
     public void The_text_file_gives_the_same_song()
     {
-        var song = SongSelectFormat.Parse("﻿" + Text.Replace("\n", "\r\n", StringComparison.Ordinal));
+        var song = SongSelectFormat.Parse("﻿" + Text.ReplaceLineEndings("\r\n"));
         Assert.Equal("Morning Light", song.Title);
         Assert.Equal("Anna Example, Ben Sample", song.Author);
         Assert.Equal("1234567", song.Ccli);
