@@ -33,6 +33,16 @@ ManifestDPIAware true
 
 Name "${APP_NAME} ${VERSION}"
 OutFile "${OUTPUT_DIR}\cantibeam-${VERSION}-win-x64-setup.exe"
+
+; Signing (build-installer.ps1 passes SIGN_SCRIPT when a certificate is given): the uninstaller is signed
+; before it is packed into the installer, then the installer itself.
+!ifdef SIGN_SCRIPT
+  !if ${NSIS_PACKEDVERSION} < 0x03008000
+    !error "Signing the uninstaller needs NSIS 3.08 or later."
+  !endif
+  !finalize 'pwsh -NoProfile -ExecutionPolicy Bypass -File "${SIGN_SCRIPT}" "%1"' = 0
+  !uninstfinalize 'pwsh -NoProfile -ExecutionPolicy Bypass -File "${SIGN_SCRIPT}" "%1"' = 0
+!endif
 InstallDir "$PROGRAMFILES64\${APP_NAME}"
 InstallDirRegKey HKLM "Software\${APP_NAME}" "InstallDir"
 RequestExecutionLevel admin

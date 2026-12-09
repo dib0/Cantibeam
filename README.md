@@ -186,6 +186,15 @@ pwsh build/build-installer.ps1
 build/publish-linux.sh
 ```
 
+To sign `Cantibeam.exe`, the installer and its uninstaller, give a code-signing certificate; its password is read from the environment, never from the command line. This needs the Windows SDK's signtool and NSIS 3.08 or later. Without a certificate the build is unsigned and Windows SmartScreen warns about the installer; `-RequireSigning` makes a release build fail instead.
+
+```powershell
+$env:CANTIBEAM_SIGN_PASSWORD = Read-Host -MaskInput 'Certificate password'
+pwsh build/build-installer.ps1 -CertificateFile C:\keys\cantibeam.pfx -RequireSigning
+# or a certificate in the Windows store, such as on a hardware token:
+pwsh build/build-installer.ps1 -CertificateThumbprint 0123456789ABCDEF0123456789ABCDEF01234567
+```
+
 The main projects are `Cantibeam.Core` (songs, lyrics parsing, Bibles, schedules, themes, storage, settings), `Cantibeam.Ai` (talking to the AI services: translating lyrics, finding song sections, reading songs from pictures; the only project with the Anthropic SDK), `Cantibeam.Import.Quelea` (reads Quelea's HSQLDB database, themes, settings and schedules directly), `Cantibeam.Import.Songs` (other song formats and Planning Center), `Cantibeam.Mcp` (the MCP server and tools for AI assistants, built on the official C# MCP SDK) and `Cantibeam.App` (the Avalonia user interface).
 
 A kind of schedule item is its class in `Cantibeam.Core/Schedules` plus one entry in `ScheduleItemTypes.All`: its name in schedule files, the name and icon shown, the file extensions that make one, and how it is saved and loaded. Lists, icons, the phone remote, file pickers, drag and drop and schedule files all take it from there.
