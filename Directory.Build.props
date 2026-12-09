@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     <AnalysisLevel>latest-recommended</AnalysisLevel>
-    <Version>2026.0</Version>
+    <Version>2026.1</Version>
     <Authors>Bas van den Berg</Authors>
     <Product>Cantibeam</Product>
     <Copyright>Copyright (c) 2026 Bas van den Berg. Based on Quelea (GPL-3.0).</Copyright>
