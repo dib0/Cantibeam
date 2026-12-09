@@ -135,7 +135,7 @@
           <TextBlock DockPanel.Dock="Right" Text="{Binding NdiStatus}" Classes="subtle" FontSize="13" Margin="0,0,16,0" VerticalAlignment="Center"
                      ToolTip.Tip="The projector picture is sent over the network as this NDI source" />
           <TextBlock DockPanel.Dock="Right" Text="{Binding RemoteStatus}" Classes="subtle" FontSize="13" Margin="0,0,16,0" VerticalAlignment="Center"
-                     ToolTip.Tip="Open on a phone or tablet on the same network: the address shows the lyrics, add /remote for the remote control" />
+                     ToolTip.Tip="Open on a phone or tablet on the same network: the lyrics address needs no password, the remote control address does" />
           <TextBlock Text="{Binding StatusText}" Classes="subtle" FontSize="13" TextTrimming="CharacterEllipsis" />
         </DockPanel>
       </Border>

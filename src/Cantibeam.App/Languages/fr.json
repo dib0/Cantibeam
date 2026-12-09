@@ -41,7 +41,6 @@
   "_Help": "_Aide",
   "_Keyboard shortcuts": "_Raccourcis clavier",
   "_About Cantibeam": "À _propos de Cantibeam",
-  "Open on a phone or tablet on the same network: the address shows the lyrics, add /remote for the remote control": "Ouvrir sur un téléphone ou une tablette du même réseau : l'adresse affiche les paroles, ajoutez /remote pour la télécommande",
   "Songs": "Chants",
   "Search title, author or lyrics (Ctrl+F)": "Rechercher un titre, un auteur ou des paroles (Ctrl+F)",
   "Search songs": "Rechercher des chants",
@@ -582,5 +581,6 @@
   "The addresses are shown in the status bar. The lyrics page needs no password; the remote control, on its own port, does. Use a password you use nowhere else.": "Les adresses sont affichées dans la barre d'état. La page des paroles ne demande pas de mot de passe, la télécommande, sur son propre port, oui. Choisissez un mot de passe que vous n'utilisez nulle part ailleurs.",
   "Encrypt the remote control (HTTPS)": "Chiffrer la télécommande (HTTPS)",
   "Cantibeam makes its own certificate, so a phone warns the first time it opens the remote control; accept it once. The lyrics page stays plain HTTP. Without encryption the password can be read on the network.": "Cantibeam crée son propre certificat : un téléphone affiche un avertissement la première fois qu'il ouvre la télécommande ; acceptez-le une fois. La page des paroles reste en HTTP simple. Sans chiffrement, le mot de passe peut être lu sur le réseau.",
-  "Certificate fingerprint (SHA-256): {0}": "Empreinte du certificat (SHA-256) : {0}"
+  "Certificate fingerprint (SHA-256): {0}": "Empreinte du certificat (SHA-256) : {0}",
+  "Open on a phone or tablet on the same network: the lyrics address needs no password, the remote control address does": "À ouvrir sur un téléphone ou une tablette du même réseau : l'adresse des paroles ne demande pas de mot de passe, celle de la télécommande oui"
 }
