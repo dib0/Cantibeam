@@ -28,7 +28,7 @@ public static class ScheduleFile
         {
             if (embedMedia)
             {
-                foreach (var media in schedule.Items.SelectMany(MediaPaths).Distinct(StringComparer.Ordinal))
+                foreach (var media in schedule.Items.SelectMany(i => i.Files).Distinct(StringComparer.Ordinal))
                 {
                     if (!File.Exists(media))
                     {
@@ -44,7 +44,7 @@ public static class ScheduleFile
                 }
             }
 
-            var manifest = new ScheduleDto(FormatVersion, [.. schedule.Items.Select(i => ToDto(i, mediaMap))]);
+            var manifest = new ScheduleDto(FormatVersion, [.. schedule.Items.Select(i => ScheduleItemTypes.Save(i, p => mediaMap.TryGetValue(p, out var entry) ? entry : p))]);
             var manifestEntry = zip.CreateEntry(ManifestName, CompressionLevel.Optimal);
             await using (var stream = await manifestEntry.OpenAsync(cancellationToken).ConfigureAwait(false))
             {
@@ -71,8 +71,7 @@ public static class ScheduleFile
     /// <summary>The schedule as stored, with media left where they are.</summary>
     internal static ScheduleDto ToManifest(Schedule schedule)
     {
-        var noMedia = new Dictionary<string, string>(StringComparer.Ordinal);
-        return new ScheduleDto(FormatVersion, [.. schedule.Items.Select(i => ToDto(i, noMedia))]);
+        return new ScheduleDto(FormatVersion, [.. schedule.Items.Select(i => ScheduleItemTypes.Save(i, p => p))]);
     }
 
     internal static async Task WriteManifestAsync(ScheduleDto manifest, string path, CancellationToken cancellationToken)
@@ -127,9 +126,9 @@ public static class ScheduleFile
 
         var schedule = new Schedule { FilePath = path };
         // A manifest without an items list is as unusable as an empty file.
-        foreach (var dto in manifest.Items ?? throw new InvalidDataException("Schedule file is empty."))
+        foreach (var stored in manifest.Items ?? throw new InvalidDataException("Schedule file is empty."))
         {
-            var item = FromDto(dto, extracted);
+            var item = stored is null ? null : ScheduleItemTypes.Load(stored, p => extracted.TryGetValue(p, out var local) ? local : p);
             if (item is not null)
             {
                 schedule.Items.Add(item);
@@ -174,105 +173,9 @@ public static class ScheduleFile
 
         return extension.Skip(1).All(char.IsAsciiLetterOrDigit) ? extension.ToLowerInvariant() : ".bin";
     }
-
-    private static IEnumerable<string> MediaPaths(ScheduleItem item) => item switch
-    {
-        ImageItem image => [image.Path],
-        ImageGroupItem group => group.Paths,
-        VideoItem video => [video.Path],
-        AudioItem audio => [audio.Path],
-        PresentationItem presentation => [presentation.Path],
-        _ => [],
-    };
-
-    private static ScheduleItemDto ToDto(ScheduleItem item, Dictionary<string, string> mediaMap)
-    {
-        string Media(string p) => mediaMap.TryGetValue(p, out var entry) ? entry : p;
-        return item switch
-        {
-            SongItem song => new SongItemDto(song.ThemeName, SongDto.From(song.Song), song.Translation),
-            BiblePassageItem passage => new PassageItemDto(passage.ThemeName, passage.Reference, passage.BibleName, [.. passage.Verses]),
-            ImageItem image => new ImageItemDto(image.ThemeName, Media(image.Path), image.FileName),
-            ImageGroupItem group => new ImageGroupItemDto(group.ThemeName, group.Title, [.. group.Paths.Select(Media)], [.. group.FileNames]),
-            VideoItem video => new VideoItemDto(video.ThemeName, Media(video.Path), video.FileName),
-            AudioItem audio => new AudioItemDto(audio.ThemeName, Media(audio.Path), audio.FileName),
-            PresentationItem presentation => new PresentationItemDto(presentation.ThemeName, Media(presentation.Path), presentation.FileName),
-            TextItem text => new TextItemDto(text.ThemeName, text.Title, text.Text),
-            CountdownItem countdown => new CountdownItemDto(countdown.ThemeName, countdown.Title, countdown.Spec.Duration?.TotalSeconds,
-                countdown.Spec.Until?.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture), countdown.Spec.Text, countdown.Spec.FinishedText),
-            _ => throw new NotSupportedException(item.GetType().Name),
-        };
-    }
-
-    private static ScheduleItem? FromDto(ScheduleItemDto dto, Dictionary<string, string> extracted)
-    {
-        string Media(string p) => extracted.TryGetValue(p, out var local) ? local : p;
-
-        // The stored name, kept to a bare file name; older files have none, so the media file's own name is used.
-        static string Name(string? stored, string path) =>
-            System.IO.Path.GetFileName(stored?.Trim()) is { Length: > 0 } name ? name : System.IO.Path.GetFileName(path);
-        ScheduleItem? item = dto switch
-        {
-            SongItemDto s when s.Song is not null => new SongItem(s.Song.ToSong()) { Translation = s.Translation },
-            PassageItemDto p => new BiblePassageItem(p.Reference, p.Bible, p.Verses ?? []),
-            ImageItemDto i => new ImageItem(Media(i.Path)) { FileName = Name(i.Name, i.Path) },
-            ImageGroupItemDto g when g.Paths is { Count: > 0 } => new ImageGroupItem(g.Title ?? string.Empty, [.. g.Paths.Select(Media)])
-            {
-                FileNames = g.Names is { } names && names.Count == g.Paths.Count ? [.. names.Select((n, k) => Name(n, g.Paths[k]))] : [.. g.Paths.Select(p => Name(null, p))],
-            },
-            VideoItemDto v => new VideoItem(Media(v.Path)) { FileName = Name(v.Name, v.Path) },
-            AudioItemDto a => new AudioItem(Media(a.Path)) { FileName = Name(a.Name, a.Path) },
-            PresentationItemDto p => new PresentationItem(Media(p.Path)) { FileName = Name(p.Name, p.Path) },
-            TextItemDto t => new TextItem(t.Title, t.Text),
-            CountdownItemDto c => new CountdownItem(c.Title, new CountdownSpec
-            {
-                Duration = c.Seconds is > 0 and < 86400 ? TimeSpan.FromSeconds(c.Seconds.Value) : null,
-                Until = TimeOnly.TryParseExact(c.Until, "HH:mm", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var until) ? until : null,
-                Text = c.Text ?? string.Empty,
-                FinishedText = c.FinishedText ?? string.Empty,
-            }),
-            _ => null,
-        };
-        if (item is not null)
-        {
-            item.ThemeName = dto.Theme;
-        }
-
-        return item;
-    }
 }
 
-internal sealed record ScheduleDto(int Version, List<ScheduleItemDto> Items);
-
-[JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
-[JsonDerivedType(typeof(SongItemDto), "song")]
-[JsonDerivedType(typeof(PassageItemDto), "passage")]
-[JsonDerivedType(typeof(ImageItemDto), "image")]
-[JsonDerivedType(typeof(ImageGroupItemDto), "imagegroup")]
-[JsonDerivedType(typeof(VideoItemDto), "video")]
-[JsonDerivedType(typeof(AudioItemDto), "audio")]
-[JsonDerivedType(typeof(PresentationItemDto), "presentation")]
-[JsonDerivedType(typeof(TextItemDto), "text")]
-[JsonDerivedType(typeof(CountdownItemDto), "countdown")]
-internal abstract record ScheduleItemDto(string? Theme);
-
-internal sealed record SongItemDto(string? Theme, SongDto? Song, string? Translation) : ScheduleItemDto(Theme);
-
-internal sealed record PassageItemDto(string? Theme, string Reference, string Bible, List<PassageVerse>? Verses) : ScheduleItemDto(Theme);
-
-internal sealed record ImageItemDto(string? Theme, string Path, string? Name = null) : ScheduleItemDto(Theme);
-
-internal sealed record ImageGroupItemDto(string? Theme, string? Title, List<string>? Paths, List<string>? Names = null) : ScheduleItemDto(Theme);
-
-internal sealed record VideoItemDto(string? Theme, string Path, string? Name = null) : ScheduleItemDto(Theme);
-
-internal sealed record AudioItemDto(string? Theme, string Path, string? Name = null) : ScheduleItemDto(Theme);
-
-internal sealed record PresentationItemDto(string? Theme, string Path, string? Name = null) : ScheduleItemDto(Theme);
-
-internal sealed record TextItemDto(string? Theme, string Title, string Text) : ScheduleItemDto(Theme);
-
-internal sealed record CountdownItemDto(string? Theme, string Title, double? Seconds, string? Until, string? Text, string? FinishedText) : ScheduleItemDto(Theme);
+internal sealed record ScheduleDto(int Version, List<System.Text.Json.Nodes.JsonObject?>? Items);
 
 internal sealed record SongDto(
     long Id, string Title, string Author, string Lyrics, string Ccli, string Copyright, string Year,
@@ -294,4 +197,6 @@ internal sealed record SongDto(
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, WriteIndented = false, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(ScheduleDto))]
+[JsonSerializable(typeof(SongDto))]
+[JsonSerializable(typeof(List<PassageVerse>))]
 internal sealed partial class ScheduleJsonContext : JsonSerializerContext;

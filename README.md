@@ -188,6 +188,8 @@ build/publish-linux.sh
 
 The main projects are `Cantibeam.Core` (songs, lyrics parsing, Bibles, schedules, themes, storage), `Cantibeam.Import.Quelea` (reads Quelea's HSQLDB database, themes, settings and schedules directly), `Cantibeam.Import.Songs` (other song formats and Planning Center), `Cantibeam.Mcp` (the MCP server and tools for AI assistants, built on the official C# MCP SDK) and `Cantibeam.App` (the Avalonia user interface).
 
+A kind of schedule item is its class in `Cantibeam.Core/Schedules` plus one entry in `ScheduleItemTypes.All`: its name in schedule files, the name and icon shown, the file extensions that make one, and how it is saved and loaded. Lists, icons, the phone remote, file pickers, drag and drop and schedule files all take it from there.
+
 ## I've found a bug!
 
 Please report it so we can fix it! Open an issue and describe, step by step, how to make it happen after starting Cantibeam. Please note that if we can't recreate a bug, we can't fix it, so as much detail as possible really helps.

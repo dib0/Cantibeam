@@ -12,45 +12,15 @@ public sealed record MediaFile(string Path, string Name, string Folder, Schedule
 /// <summary>Adding items at a chosen place in the schedule (drag and drop) and the media folder list.</summary>
 public sealed partial class MainWindowViewModel
 {
-    private static readonly string[] ImageExtensions = [".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp"];
-    private static readonly string[] VideoExtensions = [".mp4", ".mkv", ".mov", ".avi", ".webm", ".wmv", ".m4v", ".mpg", ".mpeg"];
-    private static readonly string[] AudioExtensions = [".mp3", ".wav", ".ogg", ".flac", ".m4a", ".aac", ".wma", ".opus"];
-
     /// <summary>The files in the media folder, shown in the Media tab.</summary>
     public ObservableCollection<MediaFile> MediaFiles { get; } = [];
 
     public string MediaDirectory => _services.Paths.MediaDirectory;
 
     /// <summary>The schedule item for a picture, video, music file or presentation; null for other files.</summary>
-    public static ScheduleItem? ItemForFile(string path) => KindForFile(path) switch
-    {
-        ScheduleItemKind.Image => new ImageItem(path),
-        ScheduleItemKind.Video => new VideoItem(path),
-        ScheduleItemKind.Audio => new AudioItem(path),
-        ScheduleItemKind.Presentation => new PresentationItem(path),
-        _ => null,
-    };
+    public static ScheduleItem? ItemForFile(string path) => ScheduleItemTypes.ItemForFile(path);
 
-    private static ScheduleItemKind? KindForFile(string path)
-    {
-        var ext = System.IO.Path.GetExtension(path).ToLowerInvariant();
-        if (ImageExtensions.Contains(ext))
-        {
-            return ScheduleItemKind.Image;
-        }
-
-        if (VideoExtensions.Contains(ext))
-        {
-            return ScheduleItemKind.Video;
-        }
-
-        if (AudioExtensions.Contains(ext))
-        {
-            return ScheduleItemKind.Audio;
-        }
-
-        return PresentationRenderer.IsPresentation(path) ? ScheduleItemKind.Presentation : null;
-    }
+    private static ScheduleItemKind? KindForFile(string path) => ScheduleItemTypes.ForFile(path)?.Kind;
 
     /// <summary>Puts an item in the schedule at the given place (the end when out of range) and selects it.</summary>
     public void InsertItem(ScheduleItem item, int index)

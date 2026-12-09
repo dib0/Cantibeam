@@ -16,11 +16,13 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
 {
     private static readonly FileFilter ScheduleFilter = new(Loc.T("Cantibeam schedule"), "*" + ScheduleFile.Extension);
     private static readonly FileFilter QueleaScheduleFilter = new(Loc.T("Quelea schedule"), "*.qsch");
-    private static readonly FileFilter ImageFilter = new(Loc.T("Images"), "*.png", "*.jpg", "*.jpeg", "*.bmp", "*.gif", "*.webp");
+    private static readonly FileFilter ImageFilter = FilterFor(Loc.T("Images"), ScheduleItemKind.Image);
     private static readonly FileFilter HtmlFilter = new(Loc.T("Web page"), "*.html");
-    private static readonly FileFilter VideoFilter = new(Loc.T("Videos"), "*.mp4", "*.mkv", "*.mov", "*.avi", "*.webm", "*.wmv", "*.m4v", "*.mpg", "*.mpeg");
-    private static readonly FileFilter PresentationFilter = new(Loc.T("Presentations"), "*.pdf", "*.pptx", "*.ppt", "*.pps", "*.ppsx", "*.odp");
-    private static readonly FileFilter AudioFilter = new(Loc.T("Audio"), "*.mp3", "*.wav", "*.ogg", "*.flac", "*.m4a", "*.aac", "*.wma", "*.opus");
+    private static readonly FileFilter VideoFilter = FilterFor(Loc.T("Videos"), ScheduleItemKind.Video);
+    private static readonly FileFilter PresentationFilter = FilterFor(Loc.T("Presentations"), ScheduleItemKind.Presentation);
+    private static readonly FileFilter AudioFilter = FilterFor(Loc.T("Audio"), ScheduleItemKind.Audio);
+
+    private static FileFilter FilterFor(string name, ScheduleItemKind kind) => new(name, [.. ScheduleItemTypes.Of(kind).Extensions.Select(e => "*" + e)]);
 
     private readonly AppServices _services;
     private readonly IDialogService _dialogs;
@@ -197,18 +199,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         schedule = ScheduleItems.Select(i => new { title = i.Title, kind = KindName(i.Kind) }),
     };
 
-    private static string KindName(ScheduleItemKind kind) => kind switch
-    {
-        ScheduleItemKind.Song => Loc.T("Song"),
-        ScheduleItemKind.BiblePassage => Loc.T("Bible"),
-        ScheduleItemKind.Image => Loc.T("Picture"),
-        ScheduleItemKind.ImageGroup => Loc.T("Pictures"),
-        ScheduleItemKind.Video => Loc.T("Video"),
-        ScheduleItemKind.Audio => Loc.T("Audio"),
-        ScheduleItemKind.Presentation => Loc.T("Presentation"),
-        ScheduleItemKind.Countdown => Loc.T("Countdown"),
-        _ => Loc.T("Announcement"),
-    };
+    private static string KindName(ScheduleItemKind kind) => ScheduleItemTypes.Of(kind).DisplayName();
 
     private void ExecuteRemote(RemoteCommand command)
     {

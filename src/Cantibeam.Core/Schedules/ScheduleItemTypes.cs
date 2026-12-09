@@ -1,0 +1,232 @@
+using System.Globalization;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+
+namespace Cantibeam.Core.Schedules;
+
+/// <summary>
+/// Everything Cantibeam needs to know about one kind of schedule item: what it is called, how it looks in
+/// lists, which files make one, and how it is stored in a schedule file. A new kind of item is its class
+/// and one entry in <see cref="ScheduleItemTypes.All"/>.
+/// </summary>
+public sealed class ScheduleItemType
+{
+    public required ScheduleItemKind Kind { get; init; }
+
+    /// <summary>The name stored in schedule files ("song", "video"); never change it.</summary>
+    public required string Id { get; init; }
+
+    public required Type ItemClass { get; init; }
+
+    /// <summary>The name shown to the user, translated.</summary>
+    public required Func<string> DisplayName { get; init; }
+
+    /// <summary>The icon resource in the user interface (Icons.axaml).</summary>
+    public required string Icon { get; init; }
+
+    /// <summary>A one-character sign for places without icons.</summary>
+    public string Glyph { get; init; } = "≡";
+
+    /// <summary>File extensions (".mp4") that make this kind of item when a file is added or dropped.</summary>
+    public IReadOnlyList<string> Extensions { get; init; } = [];
+
+    /// <summary>Makes an item for a file with one of <see cref="Extensions"/>.</summary>
+    public Func<string, ScheduleItem>? FromFile { get; init; }
+
+    /// <summary>Writes the item's own fields (type and theme are written for it). The function maps a media path to where it is stored.</summary>
+    internal Action<ScheduleItem, JsonObject, Func<string, string>> Write { get; init; } = static (_, _, _) => { };
+
+    /// <summary>Reads an item from its fields, or returns null when they do not make one.</summary>
+    internal Func<JsonObject, Func<string, string>, ScheduleItem?> Read { get; init; } = static (_, _) => null;
+}
+
+/// <summary>The kinds of schedule items Cantibeam knows, in one place.</summary>
+public static class ScheduleItemTypes
+{
+    public static IReadOnlyList<ScheduleItemType> All { get; } =
+    [
+        new()
+        {
+            Kind = ScheduleItemKind.Song, Id = "song", ItemClass = typeof(SongItem), DisplayName = () => CoreText.T("Song"), Icon = "Icon.Music", Glyph = "♫",
+            Write = static (item, o, _) =>
+            {
+                var song = (SongItem)item;
+                o["song"] = JsonSerializer.SerializeToNode(SongDto.From(song.Song), ScheduleJsonContext.Default.SongDto);
+                Put(o, "translation", song.Translation);
+            },
+            Read = static (o, _) => o["song"]?.Deserialize(ScheduleJsonContext.Default.SongDto) is { } song
+                ? new SongItem(song.ToSong()) { Translation = Text(o, "translation") }
+                : null,
+        },
+        new()
+        {
+            Kind = ScheduleItemKind.BiblePassage, Id = "passage", ItemClass = typeof(BiblePassageItem), DisplayName = () => CoreText.T("Bible"), Icon = "Icon.Book", Glyph = "✝",
+            Write = static (item, o, _) =>
+            {
+                var passage = (BiblePassageItem)item;
+                o["reference"] = passage.Reference;
+                o["bible"] = passage.BibleName;
+                o["verses"] = JsonSerializer.SerializeToNode([.. passage.Verses], ScheduleJsonContext.Default.ListPassageVerse);
+            },
+            Read = static (o, _) => Text(o, "reference") is { } reference
+                ? new BiblePassageItem(reference, Text(o, "bible") ?? string.Empty, o["verses"]?.Deserialize(ScheduleJsonContext.Default.ListPassageVerse) ?? [])
+                : null,
+        },
+        new()
+        {
+            Kind = ScheduleItemKind.Image, Id = "image", ItemClass = typeof(ImageItem), DisplayName = () => CoreText.T("Picture"), Icon = "Icon.Image", Glyph = "▣",
+            Extensions = [".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp"],
+            FromFile = static path => new ImageItem(path),
+            Write = static (item, o, media) => WriteFile(o, media, ((ImageItem)item).Path, ((ImageItem)item).FileName),
+            Read = static (o, media) => Text(o, "path") is { } path ? new ImageItem(media(path)) { FileName = StoredName(Text(o, "name"), path) } : null,
+        },
+        new()
+        {
+            Kind = ScheduleItemKind.ImageGroup, Id = "imagegroup", ItemClass = typeof(ImageGroupItem), DisplayName = () => CoreText.T("Pictures"), Icon = "Icon.Image", Glyph = "▣",
+            Write = static (item, o, media) =>
+            {
+                var group = (ImageGroupItem)item;
+                o["title"] = group.Title;
+                o["paths"] = new JsonArray([.. group.Paths.Select(p => (JsonNode?)JsonValue.Create(media(p)))]);
+                o["names"] = new JsonArray([.. group.FileNames.Select(n => (JsonNode?)JsonValue.Create(n))]);
+            },
+            Read = static (o, media) =>
+            {
+                if (Texts(o, "paths") is not { Count: > 0 } paths)
+                {
+                    return null;
+                }
+
+                var names = Texts(o, "names");
+                return new ImageGroupItem(Text(o, "title") ?? string.Empty, [.. paths.Select(media)])
+                {
+                    FileNames = names is not null && names.Count == paths.Count ? [.. names.Select((n, k) => StoredName(n, paths[k]))] : [.. paths.Select(p => StoredName(null, p))],
+                };
+            },
+        },
+        new()
+        {
+            Kind = ScheduleItemKind.Video, Id = "video", ItemClass = typeof(VideoItem), DisplayName = () => CoreText.T("Video"), Icon = "Icon.Video", Glyph = "▶",
+            Extensions = [".mp4", ".mkv", ".mov", ".avi", ".webm", ".wmv", ".m4v", ".mpg", ".mpeg"],
+            FromFile = static path => new VideoItem(path),
+            Write = static (item, o, media) => WriteFile(o, media, ((VideoItem)item).Path, ((VideoItem)item).FileName),
+            Read = static (o, media) => Text(o, "path") is { } path ? new VideoItem(media(path)) { FileName = StoredName(Text(o, "name"), path) } : null,
+        },
+        new()
+        {
+            Kind = ScheduleItemKind.Audio, Id = "audio", ItemClass = typeof(AudioItem), DisplayName = () => CoreText.T("Audio"), Icon = "Icon.Audio",
+            Extensions = [".mp3", ".wav", ".ogg", ".flac", ".m4a", ".aac", ".wma", ".opus"],
+            FromFile = static path => new AudioItem(path),
+            Write = static (item, o, media) => WriteFile(o, media, ((AudioItem)item).Path, ((AudioItem)item).FileName),
+            Read = static (o, media) => Text(o, "path") is { } path ? new AudioItem(media(path)) { FileName = StoredName(Text(o, "name"), path) } : null,
+        },
+        new()
+        {
+            Kind = ScheduleItemKind.Presentation, Id = "presentation", ItemClass = typeof(PresentationItem), DisplayName = () => CoreText.T("Presentation"), Icon = "Icon.Presentation",
+            Extensions = [".pdf", ".pptx", ".ppt", ".pps", ".ppsx", ".odp"],
+            FromFile = static path => new PresentationItem(path),
+            Write = static (item, o, media) => WriteFile(o, media, ((PresentationItem)item).Path, ((PresentationItem)item).FileName),
+            Read = static (o, media) => Text(o, "path") is { } path ? new PresentationItem(media(path)) { FileName = StoredName(Text(o, "name"), path) } : null,
+        },
+        new()
+        {
+            Kind = ScheduleItemKind.Text, Id = "text", ItemClass = typeof(TextItem), DisplayName = () => CoreText.T("Announcement"), Icon = "Icon.Announcement",
+            Write = static (item, o, _) =>
+            {
+                o["title"] = ((TextItem)item).Title;
+                o["text"] = ((TextItem)item).Text;
+            },
+            Read = static (o, _) => new TextItem(Text(o, "title") ?? string.Empty, Text(o, "text") ?? string.Empty),
+        },
+        new()
+        {
+            Kind = ScheduleItemKind.Countdown, Id = "countdown", ItemClass = typeof(CountdownItem), DisplayName = () => CoreText.T("Countdown"), Icon = "Icon.Timer",
+            Write = static (item, o, _) =>
+            {
+                var countdown = (CountdownItem)item;
+                o["title"] = countdown.Title;
+                if (countdown.Spec.Duration is { } duration)
+                {
+                    o["seconds"] = duration.TotalSeconds;
+                }
+
+                Put(o, "until", countdown.Spec.Until?.ToString("HH:mm", CultureInfo.InvariantCulture));
+                o["text"] = countdown.Spec.Text;
+                o["finishedText"] = countdown.Spec.FinishedText;
+            },
+            Read = static (o, _) => new CountdownItem(Text(o, "title") ?? string.Empty, new CountdownSpec
+            {
+                Duration = o["seconds"] is JsonValue v && v.TryGetValue<double>(out var seconds) && seconds is > 0 and < 86400 ? TimeSpan.FromSeconds(seconds) : null,
+                Until = TimeOnly.TryParseExact(Text(o, "until"), "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var until) ? until : null,
+                Text = Text(o, "text") ?? string.Empty,
+                FinishedText = Text(o, "finishedText") ?? string.Empty,
+            }),
+        },
+    ];
+
+    private static readonly Dictionary<ScheduleItemKind, ScheduleItemType> ByKind = All.ToDictionary(t => t.Kind);
+    private static readonly Dictionary<string, ScheduleItemType> ById = All.ToDictionary(t => t.Id, StringComparer.Ordinal);
+
+    public static ScheduleItemType Of(ScheduleItemKind kind) => ByKind[kind];
+
+    /// <summary>The kind of item a file makes, from its extension; null for other files.</summary>
+    public static ScheduleItemType? ForFile(string path)
+    {
+        var extension = Path.GetExtension(path);
+        return All.FirstOrDefault(t => t.FromFile is not null && t.Extensions.Contains(extension, StringComparer.OrdinalIgnoreCase));
+    }
+
+    /// <summary>A new item for a picture, video, music file or presentation; null for other files.</summary>
+    public static ScheduleItem? ItemForFile(string path) => ForFile(path)?.FromFile?.Invoke(path);
+
+    /// <summary>The item as stored in a schedule file.</summary>
+    internal static JsonObject Save(ScheduleItem item, Func<string, string> media)
+    {
+        var type = Of(item.Kind);
+        if (!type.ItemClass.IsInstanceOfType(item))
+        {
+            throw new NotSupportedException(item.GetType().Name);
+        }
+
+        var stored = new JsonObject { ["type"] = type.Id };
+        Put(stored, "theme", item.ThemeName);
+        type.Write(item, stored, media);
+        return stored;
+    }
+
+    /// <summary>The item stored in a schedule file; null for a kind this Cantibeam does not know or fields that make no item.</summary>
+    internal static ScheduleItem? Load(JsonObject stored, Func<string, string> media)
+    {
+        if (Text(stored, "type") is not { } id || !ById.TryGetValue(id, out var type))
+        {
+            return null;
+        }
+
+        var item = type.Read(stored, media);
+        item?.ThemeName = Text(stored, "theme");
+        return item;
+    }
+
+    private static void WriteFile(JsonObject o, Func<string, string> media, string path, string name)
+    {
+        o["path"] = media(path);
+        o["name"] = name;
+    }
+
+    // The stored name, kept to a bare file name; older files have none, so the media file's own name is used.
+    private static string StoredName(string? stored, string path) =>
+        Path.GetFileName(stored?.Trim()) is { Length: > 0 } name ? name : Path.GetFileName(path);
+
+    private static void Put(JsonObject o, string name, string? value)
+    {
+        if (value is not null)
+        {
+            o[name] = value;
+        }
+    }
+
+    private static string? Text(JsonObject o, string name) => o[name] is JsonValue v && v.TryGetValue<string>(out var text) ? text : null;
+
+    private static List<string>? Texts(JsonObject o, string name) =>
+        o[name] is JsonArray array ? [.. array.Select(n => n is JsonValue v && v.TryGetValue<string>(out var text) ? text : string.Empty)] : null;
+}

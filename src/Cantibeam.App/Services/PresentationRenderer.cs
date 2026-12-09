@@ -16,7 +16,7 @@ namespace Cantibeam.App.Services;
 public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
 {
     public static readonly string[] PdfExtensions = [".pdf"];
-    public static readonly string[] SlideShowExtensions = [".pptx", ".ppt", ".pps", ".ppsx", ".odp"];
+    public static readonly string[] SlideShowExtensions = [.. Core.Schedules.ScheduleItemTypes.Of(Core.Schedules.ScheduleItemKind.Presentation).Extensions.Except(PdfExtensions)];
 
     private const int MaxWidth = 1920;
     private const int MaxHeight = 1080;
