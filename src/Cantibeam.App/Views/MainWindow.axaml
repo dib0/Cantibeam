@@ -306,10 +306,30 @@
         <!-- Schedule -->
         <Border Classes="panel" Grid.Column="2">
           <DockPanel>
-            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="0,4,0,8">
-              <PathIcon Classes="header" Data="{StaticResource Icon.Schedule}" />
-              <TextBlock Classes="h2" Text="SCHEDULE" VerticalAlignment="Center" />
-            </StackPanel>
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+              <Button x:Name="AddItemButton" DockPanel.Dock="Right" Classes="accent" Padding="10,4" AutomationProperties.Name="Add to the schedule" ToolTip.Tip="Add an item to the schedule">
+                <StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Add}" Width="12" Height="12" /><TextBlock Text="Add" /></StackPanel>
+                <Button.Flyout>
+                  <MenuFlyout Placement="BottomEdgeAlignedRight">
+                    <MenuItem Header="Add song..." Click="OnAddSong"><MenuItem.Icon><PathIcon Data="{StaticResource Icon.Music}" /></MenuItem.Icon></MenuItem>
+                    <MenuItem Header="Add Bible passage..." Click="OnAddPassage"><MenuItem.Icon><PathIcon Data="{StaticResource Icon.Book}" /></MenuItem.Icon></MenuItem>
+                    <Separator />
+                    <MenuItem Header="Add images..." Command="{Binding AddImagesCommand}"><MenuItem.Icon><PathIcon Data="{StaticResource Icon.Image}" /></MenuItem.Icon></MenuItem>
+                    <MenuItem Header="Add image group..." Command="{Binding AddImageGroupCommand}"><MenuItem.Icon><PathIcon Data="{StaticResource Icon.Image}" /></MenuItem.Icon></MenuItem>
+                    <MenuItem Header="Add video..." Command="{Binding AddVideoCommand}"><MenuItem.Icon><PathIcon Data="{StaticResource Icon.Video}" /></MenuItem.Icon></MenuItem>
+                    <MenuItem Header="Add audio..." Command="{Binding AddAudioCommand}"><MenuItem.Icon><PathIcon Data="{StaticResource Icon.Audio}" /></MenuItem.Icon></MenuItem>
+                    <MenuItem Header="Add presentation..." Command="{Binding AddPresentationCommand}"><MenuItem.Icon><PathIcon Data="{StaticResource Icon.Presentation}" /></MenuItem.Icon></MenuItem>
+                    <Separator />
+                    <MenuItem Header="Add announcement..." Command="{Binding AddAnnouncementCommand}"><MenuItem.Icon><PathIcon Data="{StaticResource Icon.Announcement}" /></MenuItem.Icon></MenuItem>
+                    <MenuItem Header="Add countdown..." Command="{Binding AddCountdownCommand}"><MenuItem.Icon><PathIcon Data="{StaticResource Icon.Timer}" /></MenuItem.Icon></MenuItem>
+                  </MenuFlyout>
+                </Button.Flyout>
+              </Button>
+              <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,4,0,0">
+                <PathIcon Classes="header" Data="{StaticResource Icon.Schedule}" />
+                <TextBlock Classes="h2" Text="SCHEDULE" VerticalAlignment="Center" />
+              </StackPanel>
+            </DockPanel>
             <UniformGrid DockPanel.Dock="Bottom" Columns="4" Margin="0,8,0,0">
               <Button Classes="square" AutomationProperties.Name="Move up" ToolTip.Tip="Move up (Alt+Up)" Command="{Binding MoveUpCommand}" HorizontalAlignment="Stretch"><PathIcon Data="{StaticResource Icon.Up}" /></Button>
               <Button Classes="square" AutomationProperties.Name="Move down" ToolTip.Tip="Move down (Alt+Down)" Command="{Binding MoveDownCommand}" HorizontalAlignment="Stretch" Margin="4,0,0,0"><PathIcon Data="{StaticResource Icon.Down}" /></Button>

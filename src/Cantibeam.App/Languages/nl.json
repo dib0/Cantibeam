@@ -582,7 +582,7 @@
   "Cantibeam makes its own certificate, so a phone warns the first time it opens the remote control; accept it once. The lyrics page stays plain HTTP. Without encryption the password can be read on the network.": "Cantibeam maakt een eigen certificaat, dus een telefoon waarschuwt de eerste keer dat hij de afstandsbediening opent; accepteer dat één keer. De liedtekstpagina blijft gewoon HTTP. Zonder versleuteling kan het wachtwoord op het netwerk worden meegelezen.",
   "Certificate fingerprint (SHA-256): {0}": "Vingerafdruk van het certificaat (SHA-256): {0}",
   "Open on a phone or tablet on the same network: the lyrics address needs no password, the remote control address does": "Open op een telefoon of tablet op hetzelfde netwerk: het adres van de liedteksten heeft geen wachtwoord nodig, dat van de afstandsbediening wel",
-  "Click a problem about a schedule item to select that item. Details are in the log (Help > Open log folder).": "Klik op een probleem met een item in de dienstorde om dat item te selecteren. Details staan in het logboek (Help > Logmap openen).",
+  "Click a problem about a schedule item to select that item. Details are in the log (Help > Open log folder).": "Klik op een probleem met een item in de liturgie om dat item te selecteren. Details staan in het logboek (Help > Logmap openen).",
   "PROBLEMS": "PROBLEMEN",
   "Problems": "Problemen",
   "Problems this session": "Problemen in deze sessie",
@@ -597,5 +597,10 @@
   "Add “{0}”": "“{0}” toevoegen",
   "Remove “{0}”": "“{0}” verwijderen",
   "Move “{0}”": "“{0}” verplaatsen",
-  "Edit “{0}”": "“{0}” bewerken"
+  "Edit “{0}”": "“{0}” bewerken",
+  "Add": "Toevoegen",
+  "Add to the schedule": "Aan de liturgie toevoegen",
+  "Add an item to the schedule": "Een item aan de liturgie toevoegen",
+  "Add song...": "Lied toevoegen...",
+  "Add Bible passage...": "Bijbelgedeelte toevoegen..."
 }

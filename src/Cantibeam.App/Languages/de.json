@@ -597,5 +597,10 @@
   "Add “{0}”": "„{0}“ hinzufügen",
   "Remove “{0}”": "„{0}“ entfernen",
   "Move “{0}”": "„{0}“ verschieben",
-  "Edit “{0}”": "„{0}“ bearbeiten"
+  "Edit “{0}”": "„{0}“ bearbeiten",
+  "Add": "Hinzufügen",
+  "Add to the schedule": "Zum Ablauf hinzufügen",
+  "Add an item to the schedule": "Einen Punkt zum Ablauf hinzufügen",
+  "Add song...": "Lied hinzufügen...",
+  "Add Bible passage...": "Bibelstelle hinzufügen..."
 }

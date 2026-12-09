@@ -544,6 +544,40 @@ public sealed class MainWindowTests
     });
 
     [Fact]
+    public Task The_add_button_offers_every_kind_of_item() => UI.Run(async () =>
+    {
+        await using var h = await Harness.OpenAsync();
+        var button = Control<Button>(h.Window, "AddItemButton");
+        Assert.True(button.IsEffectivelyVisible);
+        var items = ((MenuFlyout)button.Flyout!).Items.OfType<MenuItem>().ToList();
+
+        // One entry per kind of item, recognised by its icon.
+        var icons = items.Select(i => ((PathIcon)i.Icon!).Data).ToHashSet();
+        foreach (var type in Core.Schedules.ScheduleItemTypes.All)
+        {
+            Assert.True(h.Window.TryFindResource(type.Icon, out var icon) && icons.Contains(icon as Avalonia.Media.Geometry), type.Id);
+        }
+
+        // Songs and passages are chosen in the library: the entry opens the tab to choose from.
+        var tabs = Control<TabControl>(h.Window, "LibraryTabs");
+        items[1].RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        UI.Pump();
+        Assert.Equal(1, tabs.SelectedIndex);
+        Assert.True(Control<TextBox>(h.Window, "BibleReferenceBox").IsFocused);
+        items[0].RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        UI.Pump();
+        Assert.Equal(0, tabs.SelectedIndex);
+        Assert.True(Control<TextBox>(h.Window, "SearchBox").IsFocused);
+
+        // The others run their command once the menu is open, here the announcement editor.
+        button.Flyout!.ShowAt(button);
+        UI.Pump();
+        var announcement = items.Single(i => Equals(i.Header, Loc.T("Add announcement...")));
+        Assert.Same(h.Vm.AddAnnouncementCommand, announcement.Command);
+        button.Flyout.Hide();
+    });
+
+    [Fact]
     public Task Entries_dragged_with_the_mouse_land_where_they_are_dropped() => UI.Run(async () =>
     {
         await using var h = await Harness.OpenAsync();

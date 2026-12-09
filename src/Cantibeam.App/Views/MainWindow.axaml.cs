@@ -517,6 +517,21 @@ public partial class MainWindow : Window
 
     private void OnExit(object? sender, RoutedEventArgs e) => Close();
 
+    // Songs and passages are chosen in the library: show the tab and put the cursor where to type.
+    private void OnAddSong(object? sender, RoutedEventArgs e)
+    {
+        LibraryTabs.SelectedIndex = 0;
+        SearchBox.Focus();
+        SearchBox.SelectAll();
+    }
+
+    private void OnAddPassage(object? sender, RoutedEventArgs e)
+    {
+        LibraryTabs.SelectedIndex = 1;
+        BibleReferenceBox.Focus();
+        BibleReferenceBox.SelectAll();
+    }
+
     private static void SelectOnRightClick(object? sender, PointerPressedEventArgs e)
     {
         if (sender is ListBox list && e.GetCurrentPoint(list).Properties.IsRightButtonPressed
