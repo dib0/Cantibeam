@@ -686,5 +686,18 @@
   "Start again after the last picture": "Opnieuw beginnen na de laatste afbeelding",
   "The pictures wait for Next, as usual.": "De afbeeldingen wachten op Volgende, zoals gewoonlijk.",
   "Each picture shows for {0} seconds; after the last one the first comes again, until something else goes live.": "Elke afbeelding staat {0} seconden in beeld; na de laatste komt de eerste weer, tot er iets anders live gaat.",
-  "Each picture shows for {0} seconds; the last one stays.": "Elke afbeelding staat {0} seconden in beeld; de laatste blijft staan."
+  "Each picture shows for {0} seconds; the last one stays.": "Elke afbeelding staat {0} seconden in beeld; de laatste blijft staan.",
+  "_Message to the stage...": "_Bericht naar het podium...",
+  "Stage": "Podium",
+  "Message to the musicians on the stage view, and the service timer": "Bericht aan de muzikanten op het podiumscherm, en de dienst-timer",
+  "Message to the stage": "Bericht naar het podium",
+  "For example: one more chorus": "Bijvoorbeeld: nog een keer het refrein",
+  "Show on stage": "Op het podium tonen",
+  "Take off": "Weghalen",
+  "Reset the service timer": "De dienst-timer op nul zetten",
+  "Show the clock on the stage view": "De klok tonen op het podiumscherm",
+  "Show how long the item and the service have been going on the stage view": "Op het podiumscherm tonen hoe lang het onderdeel en de dienst al duren",
+  "On stage now: {0}": "Nu op het podium: {0}",
+  "The service timer starts when the first item goes live.": "De dienst-timer begint wanneer het eerste onderdeel live gaat.",
+  "Service timer: {0}": "Dienst-timer: {0}"
 }

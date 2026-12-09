@@ -76,6 +76,12 @@ public sealed class AppSettings
     /// <summary>Show chords above the lyrics on the stage view.</summary>
     public bool StageShowChords { get; set; } = true;
 
+    /// <summary>Show the time of day on the stage view.</summary>
+    public bool StageShowClock { get; set; } = true;
+
+    /// <summary>Show how long the live item and the service have been going on the stage view.</summary>
+    public bool StageShowTimers { get; set; } = true;
+
     /// <summary>Serve the lyrics page and the remote control on the local network.</summary>
     /// <summary>Picture shown full screen by the logo button, instead of the live content.</summary>
     public string? LogoPath { get; set; }

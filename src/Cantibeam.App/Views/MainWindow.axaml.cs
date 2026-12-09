@@ -302,6 +302,20 @@ public partial class MainWindow : Window
         }
     }
 
+    private void OnStageMessageMenu(object? sender, RoutedEventArgs e) => StageButton.Flyout?.ShowAt(StageButton);
+
+    private void OnStageFlyoutOpened(object? sender, EventArgs e) => Avalonia.Threading.Dispatcher.UIThread.Post(() => StageMessageBox.Focus());
+
+    // Enter shows the message; Escape closes the flyout as usual.
+    private void OnStageMessageKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter && ViewModel is { } vm)
+        {
+            vm.Stage.SendMessageCommand.Execute(null);
+            e.Handled = true;
+        }
+    }
+
     private void OnSongDoubleTapped(object? sender, TappedEventArgs e) => ViewModel?.AddSelectedSongCommand.Execute(null);
 
     private void OnScheduleDoubleTapped(object? sender, TappedEventArgs e) => ViewModel?.GoLiveCommand.Execute(null);

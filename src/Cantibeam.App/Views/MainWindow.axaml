@@ -117,6 +117,9 @@
           <MenuItem Header="_Clear live" Command="{Binding ClearLiveCommand}" >
             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Clear}" /></MenuItem.Icon>
           </MenuItem>
+          <MenuItem Header="_Message to the stage..." Click="OnStageMessageMenu">
+            <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Timer}" /></MenuItem.Icon>
+          </MenuItem>
           <MenuItem Header="N_otices..." Command="{Binding ShowNoticesCommand}" >
             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Notice}" /></MenuItem.Icon>
           </MenuItem>
@@ -490,6 +493,26 @@
                 <ToggleButton Classes="square" AutomationProperties.Name="Logo" ToolTip.Tip="Show the logo (Ctrl+L)" IsChecked="{Binding LiveControl.IsLogoShown, Mode=OneWay}" Command="{Binding ToggleLogoCommand}"><PathIcon Data="{StaticResource Icon.Logo}" /></ToggleButton>
                 <Button Classes="square" AutomationProperties.Name="Clear live" ToolTip.Tip="Clear the live screen (Esc)" Command="{Binding ClearLiveCommand}"><PathIcon Data="{StaticResource Icon.Clear}" /></Button>
                 <Button Classes="square" AutomationProperties.Name="Notices" ToolTip.Tip="Notices scrolling over the projector" Command="{Binding ShowNoticesCommand}"><PathIcon Data="{StaticResource Icon.Notice}" /></Button>
+                <Button x:Name="StageButton" Classes="square" AutomationProperties.Name="Stage" ToolTip.Tip="Message to the musicians on the stage view, and the service timer">
+                  <PathIcon Data="{StaticResource Icon.Timer}" />
+                  <Button.Flyout>
+                    <Flyout Placement="BottomEdgeAlignedRight" Opened="OnStageFlyoutOpened">
+                      <StackPanel Width="320" Spacing="8">
+                        <TextBlock Classes="h3" Text="Message to the stage" />
+                        <TextBox x:Name="StageMessageBox" Text="{Binding Stage.MessageDraft}" AcceptsReturn="False" TextWrapping="Wrap" MaxLength="200"
+                                 PlaceholderText="For example: one more chorus" AutomationProperties.Name="Message to the stage" KeyDown="OnStageMessageKeyDown" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <Button Classes="accent" Command="{Binding Stage.SendMessageCommand}"><TextBlock Text="Show on stage" /></Button>
+                          <Button Command="{Binding Stage.ClearMessageCommand}"><TextBlock Text="Take off" /></Button>
+                        </StackPanel>
+                        <TextBlock Classes="subtle" TextWrapping="Wrap" IsVisible="{Binding Stage.HasMessage}" Text="{Binding Stage.MessageNow}" />
+                        <Separator />
+                        <TextBlock Classes="subtle" TextWrapping="Wrap" Text="{Binding Stage.ServiceTimerText}" />
+                        <Button Command="{Binding Stage.ResetServiceTimerCommand}"><TextBlock Text="Reset the service timer" /></Button>
+                      </StackPanel>
+                    </Flyout>
+                  </Button.Flyout>
+                </Button>
                 <ToggleButton Classes="square" AutomationProperties.Name="Projector" ToolTip.Tip="Show or hide the projector window (Ctrl+Shift+P)" IsChecked="{Binding IsProjectorOpen, Mode=OneWay}" Command="{Binding ToggleProjectorCommand}"><PathIcon Data="{StaticResource Icon.Monitor}" /></ToggleButton>
               </StackPanel>
               <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">

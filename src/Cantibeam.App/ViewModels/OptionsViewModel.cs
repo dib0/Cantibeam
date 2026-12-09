@@ -62,6 +62,8 @@ public sealed partial class OptionsViewModel : ViewModelBase
         ClearLiveOnRemove = settings.ClearLiveOnRemove;
         AdvanceToNextItem = settings.AdvanceToNextItem;
         StageShowChords = settings.StageShowChords;
+        StageShowClock = settings.StageShowClock;
+        StageShowTimers = settings.StageShowTimers;
         LogoPath = settings.LogoPath;
         NdiEnabled = settings.NdiEnabled;
         NdiName = settings.NdiName;
@@ -160,6 +162,8 @@ public sealed partial class OptionsViewModel : ViewModelBase
     [ObservableProperty] public partial bool ClearLiveOnRemove { get; set; }
     [ObservableProperty] public partial bool AdvanceToNextItem { get; set; }
     [ObservableProperty] public partial bool StageShowChords { get; set; }
+    [ObservableProperty] public partial bool StageShowClock { get; set; }
+    [ObservableProperty] public partial bool StageShowTimers { get; set; }
     [ObservableProperty] public partial string? LogoPath { get; set; }
     [ObservableProperty] public partial bool NdiEnabled { get; set; }
     [ObservableProperty] public partial string NdiName { get; set; } = "Cantibeam";
@@ -382,6 +386,8 @@ public sealed partial class OptionsViewModel : ViewModelBase
         _settings.ClearLiveOnRemove = ClearLiveOnRemove;
         _settings.AdvanceToNextItem = AdvanceToNextItem;
         _settings.StageShowChords = StageShowChords;
+        _settings.StageShowClock = StageShowClock;
+        _settings.StageShowTimers = StageShowTimers;
         _settings.LogoPath = string.IsNullOrWhiteSpace(LogoPath) ? null : LogoPath;
         _settings.LogoSizePercent = (int)Math.Clamp(LogoSizePercent ?? 50, 5, 100);
         _settings.NdiEnabled = NdiEnabled;

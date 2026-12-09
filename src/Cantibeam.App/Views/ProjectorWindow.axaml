@@ -6,11 +6,24 @@
         x:DataType="vm:MainWindowViewModel"
         Title="Cantibeam Projector" Background="Black"
         ShowInTaskbar="False" ShowActivated="False" Icon="/Assets/cantibeam.ico">
-  <Panel>
-    <c:SlideView x:Name="View" Slide="{Binding Live.CurrentSlide}" SlideTheme="{Binding Live.Theme}"
-                 IsBlack="{Binding LiveControl.IsBlack}" HideText="{Binding LiveControl.IsTextHidden}" ShowLogo="{Binding LiveControl.IsLogoShown}" LogoPath="{Binding LogoPath}" LogoSizePercent="{Binding LogoSizePercent}" TimerStart="{Binding LiveControl.LiveStartedAt}" Playback="{Binding LiveControl.Playback}" BackgroundPlayback="{Binding LiveControl.BackgroundPlayback}" ShowMediaLabels="False"
-                 FadeMilliseconds="{Binding FadeMilliseconds}"
-                 MinFontSize="{Binding MinFontSize}" MaxFontSize="{Binding MaxFontSize}" />
-    <c:NoticeOverlay x:Name="Notices" Board="{Binding Notices}" />
-  </Panel>
+  <DockPanel>
+    <!-- Stage view only: the time and timers above the lyrics, and the operator's message below them. -->
+    <Grid x:Name="StageBar" DockPanel.Dock="Top" IsVisible="False" ColumnDefinitions="Auto,*,Auto" Margin="24,8,24,0">
+      <TextBlock x:Name="StageClock" Grid.Column="0" Text="{Binding Stage.Clock}" Foreground="White" FontWeight="SemiBold" IsVisible="{Binding StageShowClock}" />
+      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="32" IsVisible="{Binding StageShowTimers}">
+        <TextBlock x:Name="StageItemTime" Text="{Binding Stage.ItemTime}" Foreground="LightSkyBlue" IsVisible="{Binding Stage.ItemTime, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        <TextBlock x:Name="StageServiceTime" Text="{Binding Stage.ServiceTime}" Foreground="#FFB0B0B0" IsVisible="{Binding Stage.ServiceTime, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      </StackPanel>
+    </Grid>
+    <Border x:Name="StageMessage" DockPanel.Dock="Bottom" IsVisible="False" Background="#FFB00020" Padding="24,10">
+      <TextBlock x:Name="StageMessageText" Text="{Binding Stage.Message}" Foreground="White" FontWeight="Bold" TextWrapping="Wrap" TextAlignment="Center" />
+    </Border>
+    <Panel>
+      <c:SlideView x:Name="View" Slide="{Binding Live.CurrentSlide}" SlideTheme="{Binding Live.Theme}"
+                   IsBlack="{Binding LiveControl.IsBlack}" HideText="{Binding LiveControl.IsTextHidden}" ShowLogo="{Binding LiveControl.IsLogoShown}" LogoPath="{Binding LogoPath}" LogoSizePercent="{Binding LogoSizePercent}" TimerStart="{Binding LiveControl.LiveStartedAt}" Playback="{Binding LiveControl.Playback}" BackgroundPlayback="{Binding LiveControl.BackgroundPlayback}" ShowMediaLabels="False"
+                   FadeMilliseconds="{Binding FadeMilliseconds}"
+                   MinFontSize="{Binding MinFontSize}" MaxFontSize="{Binding MaxFontSize}" />
+      <c:NoticeOverlay x:Name="Notices" Board="{Binding Notices}" />
+    </Panel>
+  </DockPanel>
 </Window>

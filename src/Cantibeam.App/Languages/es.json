@@ -628,7 +628,7 @@
   "No projector is connected: only one screen was found. The projector window would open as a normal window on this screen.": "No hay ningún proyector conectado: solo se encontró una pantalla. La ventana del proyector se abriría como ventana normal en esta pantalla.",
   "No screen is free for the projector. Check the projector screen in Tools > Options > Display.": "No hay ninguna pantalla libre para el proyector. Compruebe la pantalla del proyector en Herramientas > Opciones > Pantalla.",
   "The chosen projector screen is not connected; the projector would open on {0}.": "La pantalla del proyector elegida no está conectada; el proyector se abriría en {0}.",
-  "The stage view screen is not connected, so the stage view will not open.": "La pantalla de escenario no está conectada, así que la vista de escenario no se abrirá.",
+  "The stage view screen is not connected, so the stage view will not open.": "La pantalla de escenario no está conectada, así que la pantalla de escenario no se abrirá.",
   "a screen": "una pantalla",
   "{0}: the file {1} was not found.": "{0}: no se encontró el archivo {1}.",
   "{0}: the slides could not be made ({1}).": "{0}: no se pudieron crear las diapositivas ({1}).",
@@ -686,5 +686,18 @@
   "Start again after the last picture": "Volver a empezar tras la última imagen",
   "The pictures wait for Next, as usual.": "Las imágenes esperan a Siguiente, como de costumbre.",
   "Each picture shows for {0} seconds; after the last one the first comes again, until something else goes live.": "Cada imagen se muestra {0} segundos; tras la última vuelve la primera, hasta que se proyecte otra cosa.",
-  "Each picture shows for {0} seconds; the last one stays.": "Cada imagen se muestra {0} segundos; la última se queda."
+  "Each picture shows for {0} seconds; the last one stays.": "Cada imagen se muestra {0} segundos; la última se queda.",
+  "_Message to the stage...": "_Mensaje al escenario...",
+  "Stage": "Escenario",
+  "Message to the musicians on the stage view, and the service timer": "Mensaje a los músicos en la pantalla de escenario y el temporizador del culto",
+  "Message to the stage": "Mensaje al escenario",
+  "For example: one more chorus": "Por ejemplo: un estribillo más",
+  "Show on stage": "Mostrar en el escenario",
+  "Take off": "Quitar",
+  "Reset the service timer": "Poner a cero el temporizador del culto",
+  "Show the clock on the stage view": "Mostrar el reloj en la pantalla de escenario",
+  "Show how long the item and the service have been going on the stage view": "Mostrar en la pantalla de escenario cuánto llevan el elemento y el culto",
+  "On stage now: {0}": "Ahora en el escenario: {0}",
+  "The service timer starts when the first item goes live.": "El temporizador del culto empieza cuando se proyecta el primer elemento.",
+  "Service timer: {0}": "Temporizador del culto: {0}"
 }

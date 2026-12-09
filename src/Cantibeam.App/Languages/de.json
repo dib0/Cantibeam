@@ -686,5 +686,18 @@
   "Start again after the last picture": "Nach dem letzten Bild von vorn beginnen",
   "The pictures wait for Next, as usual.": "Die Bilder warten wie üblich auf Weiter.",
   "Each picture shows for {0} seconds; after the last one the first comes again, until something else goes live.": "Jedes Bild wird {0} Sekunden gezeigt; nach dem letzten kommt wieder das erste, bis etwas anderes live geht.",
-  "Each picture shows for {0} seconds; the last one stays.": "Jedes Bild wird {0} Sekunden gezeigt; das letzte bleibt stehen."
+  "Each picture shows for {0} seconds; the last one stays.": "Jedes Bild wird {0} Sekunden gezeigt; das letzte bleibt stehen.",
+  "_Message to the stage...": "Nachricht an die _Bühne...",
+  "Stage": "Bühne",
+  "Message to the musicians on the stage view, and the service timer": "Nachricht an die Musiker auf der Bühnenansicht und der Gottesdienst-Timer",
+  "Message to the stage": "Nachricht an die Bühne",
+  "For example: one more chorus": "Zum Beispiel: noch einmal den Refrain",
+  "Show on stage": "Auf der Bühne zeigen",
+  "Take off": "Entfernen",
+  "Reset the service timer": "Den Gottesdienst-Timer zurücksetzen",
+  "Show the clock on the stage view": "Die Uhr auf der Bühnenansicht zeigen",
+  "Show how long the item and the service have been going on the stage view": "Auf der Bühnenansicht zeigen, wie lange der Punkt und der Gottesdienst schon laufen",
+  "On stage now: {0}": "Jetzt auf der Bühne: {0}",
+  "The service timer starts when the first item goes live.": "Der Gottesdienst-Timer beginnt, wenn der erste Punkt live geht.",
+  "Service timer: {0}": "Gottesdienst-Timer: {0}"
 }

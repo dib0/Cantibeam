@@ -686,5 +686,18 @@
   "Start again after the last picture": "Recommencer après la dernière image",
   "The pictures wait for Next, as usual.": "Les images attendent Suivante, comme d'habitude.",
   "Each picture shows for {0} seconds; after the last one the first comes again, until something else goes live.": "Chaque image s'affiche {0} secondes ; après la dernière, la première revient, jusqu'à ce que quelque chose d'autre passe en direct.",
-  "Each picture shows for {0} seconds; the last one stays.": "Chaque image s'affiche {0} secondes ; la dernière reste."
+  "Each picture shows for {0} seconds; the last one stays.": "Chaque image s'affiche {0} secondes ; la dernière reste.",
+  "_Message to the stage...": "Messa_ge pour la scène...",
+  "Stage": "Scène",
+  "Message to the musicians on the stage view, and the service timer": "Message aux musiciens sur l'écran de scène, et le minuteur du culte",
+  "Message to the stage": "Message pour la scène",
+  "For example: one more chorus": "Par exemple : encore un refrain",
+  "Show on stage": "Afficher sur scène",
+  "Take off": "Retirer",
+  "Reset the service timer": "Remettre à zéro le minuteur du culte",
+  "Show the clock on the stage view": "Afficher l'heure sur l'écran de scène",
+  "Show how long the item and the service have been going on the stage view": "Afficher sur l'écran de scène depuis combien de temps l'élément et le culte durent",
+  "On stage now: {0}": "Sur scène maintenant : {0}",
+  "The service timer starts when the first item goes live.": "Le minuteur du culte démarre quand le premier élément passe en direct.",
+  "Service timer: {0}": "Minuteur du culte : {0}"
 }

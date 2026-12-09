@@ -43,6 +43,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         Problems = problems;
         Document = document;
         LiveControl = live;
+        Stage = new StageDisplay(live);
+        Stage.Start();
         _network = network;
         _ai = ai;
         Library = new SongLibraryViewModel(services.Songs);
@@ -140,6 +142,13 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
 
     /// <summary>What is on the projector: live slides, black screen, logo, playback.</summary>
     public LiveController LiveControl { get; }
+
+    /// <summary>The clock, timers and message on the stage view.</summary>
+    public StageDisplay Stage { get; }
+
+    public bool StageShowClock => _services.Settings.StageShowClock;
+
+    public bool StageShowTimers => _services.Settings.StageShowTimers;
 
     public ObservableCollection<ScheduleItem> ScheduleItems => Document.Items;
 
@@ -1263,6 +1272,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             OnPropertyChanged(nameof(MinFontSize));
             OnPropertyChanged(nameof(MaxFontSize));
             OnPropertyChanged(nameof(StageShowChords));
+            OnPropertyChanged(nameof(StageShowClock));
+            OnPropertyChanged(nameof(StageShowTimers));
             OnPropertyChanged(nameof(LogoPath));
             OnPropertyChanged(nameof(LogoSizePercent));
             if (!HasLogo())
@@ -1387,6 +1398,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     public void Dispose()
     {
         ErrorHandling.Reported -= OnErrorReported;
+        Stage.Dispose();
         Library.Dispose();
     }
 }

@@ -53,7 +53,11 @@
             <ComboBox Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding StageScreens}" SelectedItem="{Binding StageScreen}" />
             <TextBlock Grid.Row="2" Text="Fade (ms)" VerticalAlignment="Center" />
             <NumericUpDown Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="3000" Increment="50" Value="{Binding FadeMilliseconds}" FormatString="0" />
-            <CheckBox Grid.Row="3" Grid.Column="1" Content="Show chords on the stage view" IsChecked="{Binding StageShowChords}" />
+            <StackPanel Grid.Row="3" Grid.Column="1" Spacing="4">
+              <CheckBox Content="Show chords on the stage view" IsChecked="{Binding StageShowChords}" />
+              <CheckBox Content="Show the clock on the stage view" IsChecked="{Binding StageShowClock}" />
+              <CheckBox Content="Show how long the item and the service have been going on the stage view" IsChecked="{Binding StageShowTimers}" />
+            </StackPanel>
           </Grid>
           </StackPanel>
         </ScrollViewer>
