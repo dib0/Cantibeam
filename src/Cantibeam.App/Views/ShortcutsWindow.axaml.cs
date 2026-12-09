@@ -16,6 +16,7 @@ public partial class ShortcutsWindow : Window
         ("Ctrl+F", "Search songs"),
         ("Enter", "Add selected song / passage to schedule"),
         ("F5, Ctrl+Enter", "Go live with the previewed item"),
+        ("F7", "Check before the service"),
         ("Page Down, Ctrl+Right", "Next slide"),
         ("Page Up, Ctrl+Left", "Previous slide"),
         ("B, ., Ctrl+B", "Black screen"),

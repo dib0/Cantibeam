@@ -62,6 +62,10 @@ public sealed class ProjectorHost(Window owner, MainWindowViewModel viewModel, A
 
     public bool IsProjectorOpen => _projector is { IsVisible: true };
 
+    public IReadOnlyList<ScreenInfo> Screens => Describe(owner.Screens.All);
+
+    public int? MainWindowScreen => owner.Screens.ScreenFromWindow(owner) is { } own ? IndexOf(owner.Screens.All, own) : null;
+
     public void ShowProjector()
     {
         if (settings.ProjectorScreen == -2)

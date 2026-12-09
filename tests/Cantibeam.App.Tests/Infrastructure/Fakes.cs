@@ -97,6 +97,17 @@ internal sealed class FakeDialogs : IDialogService
 
     public Task<int> ShowSongImportAsync() => Task.FromResult(SongImportResult);
 
+    /// <summary>What the pre-service check found when it was shown; <see cref="ServiceCheckChoice"/> picks the item to go to.</summary>
+    public IReadOnlyList<CheckFinding>? ServiceCheckFindings { get; private set; }
+
+    public Func<IReadOnlyList<CheckFinding>, ScheduleItem?> ServiceCheckChoice { get; set; } = _ => null;
+
+    public async Task<ScheduleItem?> ShowServiceCheckAsync(Func<Task<IReadOnlyList<CheckFinding>>> check)
+    {
+        ServiceCheckFindings = await check();
+        return ServiceCheckChoice(ServiceCheckFindings);
+    }
+
     public Task ShowThemesAsync()
     {
         ThemesShown++;
@@ -142,6 +153,10 @@ internal sealed class FakeProjector : IProjectorHost
     public int Hidden { get; private set; }
 
     public int ScreenSettingsApplied { get; private set; }
+
+    public IReadOnlyList<Core.Settings.ScreenInfo> Screens { get; set; } = [new("Laptop", 1920, 1080, true), new("Projector", 1280, 800, false)];
+
+    public int? MainWindowScreen { get; set; } = 0;
 
     public void ShowProjector()
     {

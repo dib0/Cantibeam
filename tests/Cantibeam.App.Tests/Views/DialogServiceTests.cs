@@ -50,6 +50,35 @@ public sealed class DialogServiceTests
     }
 
     [Fact]
+    public Task The_service_check_window_lists_findings_and_returns_the_item_to_go_to() => UI.Run(async () =>
+    {
+        using var h = await Harness.CreateAsync();
+        var item = new TextItem("Welcome", "Hi");
+        var runs = 0;
+        var shown = h.Dialogs.ShowServiceCheckAsync(() =>
+        {
+            runs++;
+            return Task.FromResult<IReadOnlyList<CheckFinding>>([new(CheckLevel.Error, "Welcome: the file a.png was not found.", item)]);
+        });
+        var window = await Find.Dialog<ServiceCheckWindow>(h.Owner);
+        await UI.WaitFor(() => runs == 1, what: "the check to run when the window opens");
+        UI.Pump();
+        var list = Find.Named<ListBox>(window, "FindingsList");
+        Assert.Single(list.Items);
+        Find.Button(window, "Check again").Command!.Execute(null);
+        await UI.WaitFor(() => runs == 2, what: "the check to run again");
+        list.SelectedIndex = 0;
+        Find.Button(window, "Go to the item").Command!.Execute(null);
+        Assert.Same(item, await shown);
+
+        // Closed without choosing: nothing to go to.
+        shown = h.Dialogs.ShowServiceCheckAsync(() => Task.FromResult<IReadOnlyList<CheckFinding>>([]));
+        window = await Find.Dialog<ServiceCheckWindow>(h.Owner);
+        Find.Click(window, "Close");
+        Assert.Null(await shown);
+    });
+
+    [Fact]
     public Task Messages_and_questions_are_answered_with_their_buttons() => UI.Run(async () =>
     {
         using var h = await Harness.CreateAsync();

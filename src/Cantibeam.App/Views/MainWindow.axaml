@@ -28,6 +28,7 @@
     <KeyBinding Gesture="Ctrl+T" Command="{Binding ToggleHideTextCommand}" />
     <KeyBinding Gesture="Ctrl+L" Command="{Binding ToggleLogoCommand}" />
     <KeyBinding Gesture="Ctrl+Shift+P" Command="{Binding ToggleProjectorCommand}" />
+    <KeyBinding Gesture="F7" Command="{Binding CheckServiceCommand}" />
     <KeyBinding Gesture="Ctrl+P" Command="{Binding PrintSelectedSongCommand}" />
     <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoCommand}" />
     <KeyBinding Gesture="Ctrl+Y" Command="{Binding RedoCommand}" />
@@ -118,6 +119,10 @@
           </MenuItem>
         </MenuItem>
         <MenuItem Header="_Tools">
+          <MenuItem Header="_Check before the service..." Command="{Binding CheckServiceCommand}" InputGesture="F7">
+            <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Check}" /></MenuItem.Icon>
+          </MenuItem>
+          <Separator />
           <MenuItem Header="_Themes..." Command="{Binding ShowThemesCommand}" >
             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Palette}" /></MenuItem.Icon>
           </MenuItem>
@@ -335,6 +340,10 @@
         <Border Classes="panel" Grid.Column="2">
           <DockPanel>
             <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+              <Button x:Name="CheckServiceButton" DockPanel.Dock="Right" Classes="square" Margin="6,0,0,0" Command="{Binding CheckServiceCommand}"
+                      AutomationProperties.Name="Check before the service" ToolTip.Tip="Check before the service: missing files, presentations, video and the projector screen">
+                <PathIcon Data="{StaticResource Icon.Check}" />
+              </Button>
               <Button x:Name="AddItemButton" DockPanel.Dock="Right" Classes="accent" Padding="10,4" AutomationProperties.Name="Add to the schedule" ToolTip.Tip="Add an item to the schedule">
                 <StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Add}" Width="12" Height="12" /><TextBlock Text="Add" /></StackPanel>
                 <Button.Flyout>

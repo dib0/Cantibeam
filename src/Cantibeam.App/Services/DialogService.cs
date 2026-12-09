@@ -139,6 +139,15 @@ public sealed class DialogService(Window owner, AppServices services) : IDialogS
         return await new SongSheetWindow { DataContext = vm }.ShowDialog<bool>(owner) ? vm : null;
     }
 
+    public async Task<Core.Schedules.ScheduleItem?> ShowServiceCheckAsync(Func<Task<IReadOnlyList<Core.Schedules.CheckFinding>>> check)
+    {
+        var vm = new ServiceCheckViewModel(check);
+        var window = new ServiceCheckWindow { DataContext = vm };
+        window.Opened += async (_, _) => await vm.CheckCommand.ExecuteAsync(null);
+        await window.ShowDialog<bool>(owner);
+        return vm.Chosen;
+    }
+
     public async Task OpenExternallyAsync(string path) =>
         await owner.Launcher.LaunchFileInfoAsync(new FileInfo(path));
 

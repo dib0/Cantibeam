@@ -44,6 +44,12 @@ public interface IDialogService
     Task<T?> RunWithProgressAsync<T>(string title, string firstStep, Func<Action<string>, CancellationToken, Task<T>> work)
         where T : class;
 
+    /// <summary>
+    /// Shows the pre-service check, which runs <paramref name="check"/> when it opens and on Check again.
+    /// Returns the schedule item the user chose to go to, or null.
+    /// </summary>
+    Task<Core.Schedules.ScheduleItem?> ShowServiceCheckAsync(Func<Task<IReadOnlyList<Core.Schedules.CheckFinding>>> check);
+
     /// <summary>Opens a file in the program the system associates with it (a PDF viewer, for example).</summary>
     Task OpenExternallyAsync(string path);
 }
@@ -58,4 +64,10 @@ public interface IProjectorHost
     void HideProjector();
 
     void ApplyScreenSettings();
+
+    /// <summary>The screens connected now, in the order the system lists them.</summary>
+    IReadOnlyList<Core.Settings.ScreenInfo> Screens { get; }
+
+    /// <summary>The index in <see cref="Screens"/> of the screen the main window is on.</summary>
+    int? MainWindowScreen { get; }
 }

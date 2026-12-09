@@ -214,6 +214,9 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
         FrameReady?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>Why video and audio cannot play (loading the player if needed), or null when they can.</summary>
+    public string? Availability() => EnsureInitialised() ? null : UnavailableReason;
+
     private bool EnsureInitialised()
     {
         if (_initialised)

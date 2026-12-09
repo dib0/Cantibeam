@@ -651,10 +651,52 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         }
     }
 
+    /// <summary>Tools > Check before the service: shows what could go wrong, and selects the item the user picks.</summary>
+    [RelayCommand]
+    private async Task CheckServiceAsync()
+    {
+        if (await _dialogs.ShowServiceCheckAsync(RunServiceCheckAsync) is { } item && ScheduleItems.Contains(item))
+        {
+            SelectedScheduleItem = item;
+        }
+    }
+
+    /// <summary>
+    /// Runs the pre-service check now: files are looked at again and presentations still being prepared are
+    /// waited for, so a failed presentation is found. Items with an error get a warning badge.
+    /// </summary>
+    public async Task<IReadOnlyList<CheckFinding>> RunServiceCheckAsync()
+    {
+        CheckFiles(ScheduleItems);
+        PreparePresentations();
+        await Task.WhenAll(ScheduleItems.OfType<PresentationItem>().Select(i => _prepareTasks.TryGetValue(i, out var task) ? task : Task.CompletedTask));
+        var findings = ServiceCheck.Run(new ServiceCheckInput
+        {
+            Items = [.. ScheduleItems],
+            Settings = _services.Settings,
+            Screens = _projector?.Screens ?? [],
+            MainWindowScreen = _projector?.MainWindowScreen,
+            MediaUnavailable = ScheduleItems.Any(i => i is VideoItem or AudioItem) ? LiveControl.Playback.Availability() : null,
+            IsModified = Document.IsModified,
+            ThemeOf = ThemeFor,
+        });
+
+        foreach (var finding in findings.Where(f => f.Level == CheckLevel.Error))
+        {
+            finding.Item?.Problem ??= finding.Message;
+        }
+
+        StatusText = ServiceCheckViewModel.Describe(findings);
+        return findings;
+    }
+
     // A schedule file stores media under made-up names: show the name it had when it was added.
     private static string MediaName(ScheduleItem item, string path) => item.Files.Count == 1 && item.Title.Length > 0 && item is not ImageGroupItem ? item.Title : Path.GetFileName(path);
 
     private readonly HashSet<PresentationItem> _preparing = [];
+
+    // The preparation of each presentation, so the pre-service check can wait for the ones still running.
+    private readonly Dictionary<PresentationItem, Task> _prepareTasks = [];
 
     /// <summary>Renders the pages of presentations that were added or opened, in the background.</summary>
     private void PreparePresentations()
@@ -663,7 +705,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         {
             if (item.Pages.Count == 0 && item.Problem is null && _preparing.Add(item))
             {
-                _ = PreparePresentationAsync(item);
+                _prepareTasks[item] = PreparePresentationAsync(item);
             }
         }
     }

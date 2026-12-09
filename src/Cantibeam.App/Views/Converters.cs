@@ -34,6 +34,14 @@ public static class Converters
     });
 
     /// <summary>Maps a schedule item kind to an icon geometry from Icons.axaml.</summary>
+    /// <summary>Red for errors, amber for warnings, from the app's own brushes.</summary>
+    public static readonly IValueConverter CheckLevelBrush = new FuncValueConverter<CheckLevel, IBrush?>(level =>
+    {
+        object? value = null;
+        var key = level == CheckLevel.Error ? "LiveBrush" : "WarningBrush";
+        return Application.Current?.TryGetResource(key, Application.Current.ActualThemeVariant, out value) == true ? value as IBrush : null;
+    });
+
     public static readonly IValueConverter KindIcon = new FuncValueConverter<ScheduleItemKind, Geometry?>(kind =>
     {
         object? value = null;

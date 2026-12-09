@@ -41,6 +41,7 @@ The main window has four panels, left to right: **library** (songs, Bible, media
 - Press **Enter** to add the selected song or Bible passage to the schedule.
 - Right-click a song for add, edit, print, new and delete, or a schedule item for go live, edit, move, remove and undo.
 - The **Add** button above the schedule adds any kind of item: songs and Bible passages (it opens their tab to choose from), pictures, a picture group, video, audio, a presentation, an announcement or a countdown.
+- Before the service, press **F7** (Tools > Check before the service, or the check button above the schedule): it lists missing pictures and videos, presentations that could not be opened, video that cannot play, items with nothing to show, theme backgrounds that are gone, an unsaved schedule, and a projector or stage screen that is not connected. Pick a finding to go to its item.
 - Select a schedule item to preview it, then press **F5** to put it live. The projector window opens on your second screen. A screen chosen in **Options > Display** is remembered by its name and resolution, so it is found again when the projector is plugged in later or the screens are listed in another order; the projector window moves to it when it is connected during the service.
 - Step through slides with **Page Down / Page Up**. Presentation clickers work out of the box (they send these keys, plus **B** for a black screen).
 
@@ -49,6 +50,7 @@ The main window has four panels, left to right: **library** (songs, Bible, media
 | Ctrl+F | Search songs |
 | Enter | Add selected song or passage to the schedule |
 | F5, Ctrl+Enter | Go live with the previewed item |
+| F7 | Check before the service |
 | Page Down, Ctrl+Right | Next slide (Space too, in the live panel) |
 | Page Up, Ctrl+Left | Previous slide |
 | B, period, Ctrl+B | Black screen (the live monitor then shows a large SCREEN BLACK sign; the projector shows only black) |

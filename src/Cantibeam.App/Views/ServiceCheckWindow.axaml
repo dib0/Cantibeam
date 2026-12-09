@@ -1,0 +1,39 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Cantibeam.App.ViewModels"
+        xmlns:core="using:Cantibeam.Core.Schedules"
+        xmlns:views="using:Cantibeam.App.Views"
+        x:Class="Cantibeam.App.Views.ServiceCheckWindow"
+        x:DataType="vm:ServiceCheckViewModel"
+        Title="Check before the service" Width="640" Height="460" MinWidth="440" MinHeight="300"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <DockPanel Margin="16">
+    <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Margin="0,0,0,10"
+               Text="Looks for files that are missing, presentations that could not be opened, video that cannot play, theme backgrounds that are gone and a projector or stage screen that is not connected." />
+    <Border DockPanel.Dock="Top" Padding="10,8" CornerRadius="4" Margin="0,0,0,10" Background="{DynamicResource AppBackgroundBrush}">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <PathIcon Width="16" Height="16" Data="{StaticResource Icon.Check}" Foreground="{DynamicResource AccentButtonBackground}" IsVisible="{Binding IsReady}" />
+        <PathIcon Width="16" Height="16" Data="{StaticResource Icon.Warning}" Foreground="{DynamicResource WarningBrush}" IsVisible="{Binding !IsReady}" />
+        <TextBlock x:Name="SummaryText" Text="{Binding Summary}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" />
+      </StackPanel>
+    </Border>
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+      <Button DockPanel.Dock="Right" IsCancel="True" Click="OnClose"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Close}" /><TextBlock Text="Close" /></StackPanel></Button>
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Command="{Binding CheckCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Refresh}" /><TextBlock Text="Check again" /></StackPanel></Button>
+        <Button Command="{Binding GoToItemCommand}"><TextBlock Text="Go to the item" /></Button>
+      </StackPanel>
+    </DockPanel>
+    <ListBox x:Name="FindingsList" ItemsSource="{Binding Findings}" SelectedItem="{Binding Selected}" AutomationProperties.Name="Findings" DoubleTapped="OnDoubleTapped">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="core:CheckFinding">
+          <DockPanel>
+            <PathIcon DockPanel.Dock="Left" Width="14" Height="14" Margin="0,2,10,0" VerticalAlignment="Top" Data="{StaticResource Icon.Warning}"
+                      Foreground="{Binding Level, Converter={x:Static views:Converters.CheckLevelBrush}}" />
+            <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
+          </DockPanel>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </DockPanel>
+</Window>
