@@ -568,7 +568,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     {
         if (Bible.Passage is { } passage)
         {
-            AddItem(new BiblePassageItem(passage.Reference, passage.BibleName, passage.Verses));
+            AddItem(passage.Copy());
         }
     }
 

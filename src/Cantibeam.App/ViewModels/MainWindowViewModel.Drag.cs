@@ -49,7 +49,7 @@ public sealed partial class MainWindowViewModel
 
     /// <summary>The schedule item for the passage shown in the Bible tab, if any.</summary>
     public ScheduleItem? PassageItem() =>
-        Bible.Passage is { } passage ? new BiblePassageItem(passage.Reference, passage.BibleName, passage.Verses) : null;
+        Bible.Passage?.Copy();
 
     /// <summary>Reads the media folder again; Quelea's pictures and videos are imported there.</summary>
     [RelayCommand]

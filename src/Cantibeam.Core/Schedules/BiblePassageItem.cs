@@ -27,6 +27,9 @@ public sealed class BiblePassageItem(string reference, string bibleName, IReadOn
 
     public override string Title => $"{Reference} ({BibleNames})";
 
+    /// <summary>A new item with the same passage, second translation included, for another place in a schedule.</summary>
+    public BiblePassageItem Copy() => new(Reference, BibleName, Verses) { SecondBibleName = SecondBibleName, SecondVerses = SecondVerses };
+
     /// <summary>
     /// The passage of <paramref name="reference"/> in <paramref name="bible"/>, and with <paramref name="second"/> the
     /// same verses in that Bible beside it (found by book number, chapter and verse, so book names may differ).

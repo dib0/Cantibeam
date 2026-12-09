@@ -278,6 +278,18 @@ public sealed class MainWindowViewModelLibraryTests
         vm.Bible.SecondBible = vm.Bible.SecondBibles[1];
         await vm.SecondBibleSaved;
         Assert.Equal("Test Bible", h.Settings.SecondBible);
+
+        // With another Bible beside it, the passage is added and dragged with both translations.
+        TestFiles.Bible(Path.Combine(h.Data.Paths.BiblesDirectory, "other.xml"), "Other Bible");
+        await vm.InitialiseAsync();
+        vm.Bible.SelectedBible = vm.Bible.Bibles.Single(b => b.Name == "Other Bible");
+        vm.Bible.ReferenceText = "John 3:16";
+        vm.AddPassageCommand.Execute(null);
+        Assert.Equal("John 3:16 (Other Bible / Test Bible)", vm.SelectedScheduleItem!.Title);
+        Assert.True(((BiblePassageItem)vm.PassageItem()!).HasSecond);
+        vm.RemoveFromScheduleCommand.Execute(null);
+        Assert.Empty(vm.ScheduleItems);
+        vm.Bible.SelectedBible = vm.Bible.Bibles.Single(b => b.Name == "Test Bible");
         vm.Bible.SecondBible = vm.Bible.SecondBibles[0];
         await vm.SecondBibleSaved;
         Assert.Null(h.Settings.SecondBible);
