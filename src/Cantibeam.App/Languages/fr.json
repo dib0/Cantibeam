@@ -55,8 +55,6 @@
   "Import from Quelea...": "Importer depuis Quelea...",
   "Import from another program...": "Importer depuis un autre logiciel...",
   "Bible": "Bible",
-  "Reference, e.g. John 3:16-18": "Référence, p. ex. Jean 3:16-18",
-  "Bible reference": "Référence biblique",
   "Book": "Livre",
   "Ch.": "Ch.",
   "Add passage to schedule": "Ajouter le passage au déroulement",
@@ -236,7 +234,6 @@
   "PowerPoint did not save a PDF.": "PowerPoint n'a pas enregistré de PDF.",
   "LibreOffice could not convert the presentation.": "LibreOffice n'a pas pu convertir la présentation.",
   "No Bibles installed. Import from Quelea or copy Zefania XML files into the bibles folder.": "Aucune Bible installée. Importez-les depuis Quelea ou copiez des fichiers XML Zefania dans le dossier bibles.",
-  "Type a reference, for example: John 3:16-18": "Saisissez une référence, par exemple : Jean 3:16-18",
   "Not a valid reference yet.": "Pas encore une référence valide.",
   "Passage not found in this Bible.": "Passage introuvable dans cette Bible.",
   "Write {0} where the remaining time goes, or leave it out to show the time below the text.": "Écrivez {0} là où le temps restant doit apparaître, ou omettez-le pour afficher le temps sous le texte.",
@@ -718,5 +715,15 @@
   "Upcoming plans: {0}": "Plans à venir : {0}",
   "“{0}” is not in the library; its lyrics come from Planning Center.": "« {0} » n'est pas dans la bibliothèque ; ses paroles viennent de Planning Center.",
   "“{0}” is not in the library and Planning Center has no lyrics for it: it is a text slide with its title.": "« {0} » n'est pas dans la bibliothèque et Planning Center n'en a pas les paroles : c'est une diapositive de texte avec son titre.",
-  "The plan has no items to show.": "Le plan n'a aucun élément à afficher."
+  "The plan has no items to show.": "Le plan n'a aucun élément à afficher.",
+  "Second translation": "Deuxième traduction",
+  "A second translation, shown beside the first on the slides": "Une deuxième traduction, à côté de la première sur les diapositives",
+  "Reference (John 3:16-18) or words to search": "Référence (Jean 3:16-18) ou mots à chercher",
+  "Bible reference or words": "Référence biblique ou mots",
+  "Verses found": "Versets trouvés",
+  "No second translation": "Pas de deuxième traduction",
+  "Type a reference, for example: John 3:16-18, or words to search for": "Saisissez une référence, par exemple : Jean 3:16-18, ou des mots à chercher",
+  "No verses with “{0}”.": "Aucun verset avec « {0} ».",
+  "The first {0} verses with “{1}”. Type more words to find fewer.": "Les {0} premiers versets avec « {1} ». Saisissez plus de mots pour en trouver moins.",
+  "Verses with “{0}”: {1}": "Versets avec « {0} » : {1}"
 }

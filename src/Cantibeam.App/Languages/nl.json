@@ -55,8 +55,6 @@
   "Import from Quelea...": "Importeren uit Quelea...",
   "Import from another program...": "Importeren uit een ander programma...",
   "Bible": "Bijbel",
-  "Reference, e.g. John 3:16-18": "Tekstverwijzing, bijv. Johannes 3:16-18",
-  "Bible reference": "Bijbeltekst",
   "Book": "Boek",
   "Ch.": "Hfst.",
   "Add passage to schedule": "Gedeelte toevoegen aan liturgie",
@@ -236,7 +234,6 @@
   "PowerPoint did not save a PDF.": "PowerPoint heeft geen PDF opgeslagen.",
   "LibreOffice could not convert the presentation.": "LibreOffice kon de presentatie niet omzetten.",
   "No Bibles installed. Import from Quelea or copy Zefania XML files into the bibles folder.": "Geen bijbels geïnstalleerd. Importeer ze uit Quelea of kopieer Zefania XML-bestanden naar de map bibles.",
-  "Type a reference, for example: John 3:16-18": "Typ een tekstverwijzing, bijvoorbeeld: Johannes 3:16-18",
   "Not a valid reference yet.": "Nog geen geldige tekstverwijzing.",
   "Passage not found in this Bible.": "Gedeelte niet gevonden in deze bijbel.",
   "Write {0} where the remaining time goes, or leave it out to show the time below the text.": "Schrijf {0} waar de resterende tijd moet komen, of laat het weg om de tijd onder de tekst te tonen.",
@@ -718,5 +715,15 @@
   "Upcoming plans: {0}": "Komende plannen: {0}",
   "“{0}” is not in the library; its lyrics come from Planning Center.": "“{0}” staat niet in de bibliotheek; de tekst komt uit Planning Center.",
   "“{0}” is not in the library and Planning Center has no lyrics for it: it is a text slide with its title.": "“{0}” staat niet in de bibliotheek en Planning Center heeft er geen tekst van: het is een tekstdia met de titel.",
-  "The plan has no items to show.": "Het plan heeft geen onderdelen om te tonen."
+  "The plan has no items to show.": "Het plan heeft geen onderdelen om te tonen.",
+  "Second translation": "Tweede vertaling",
+  "A second translation, shown beside the first on the slides": "Een tweede vertaling, op de dia's naast de eerste",
+  "Reference (John 3:16-18) or words to search": "Tekstverwijzing (Johannes 3:16-18) of woorden om te zoeken",
+  "Bible reference or words": "Bijbeltekst of woorden",
+  "Verses found": "Gevonden verzen",
+  "No second translation": "Geen tweede vertaling",
+  "Type a reference, for example: John 3:16-18, or words to search for": "Typ een tekstverwijzing, bijvoorbeeld: Johannes 3:16-18, of woorden om op te zoeken",
+  "No verses with “{0}”.": "Geen verzen met “{0}”.",
+  "The first {0} verses with “{1}”. Type more words to find fewer.": "De eerste {0} verzen met “{1}”. Typ meer woorden om er minder te vinden.",
+  "Verses with “{0}”: {1}": "Verzen met “{0}”: {1}"
 }

@@ -13,9 +13,25 @@ public sealed class BiblePassageItem(string reference, string bibleName, IReadOn
 
     public override ScheduleItemKind Kind => ScheduleItemKind.BiblePassage;
 
-    public override string Title => $"{Reference} ({BibleName})";
+    /// <summary>A second translation shown beside the first; empty for none.</summary>
+    public string SecondBibleName { get; init; } = string.Empty;
 
-    public static BiblePassageItem? Create(Bible.Bible bible, BibleReference reference)
+    /// <summary>The same verses in <see cref="SecondBibleName"/>; a verse that Bible lacks is left out.</summary>
+    public IReadOnlyList<PassageVerse> SecondVerses { get; init; } = [];
+
+    /// <summary>Whether a second translation is shown with the passage.</summary>
+    public bool HasSecond => SecondVerses.Count > 0;
+
+    /// <summary>The Bibles of the passage, as the title and the footer name them.</summary>
+    public string BibleNames => HasSecond ? $"{BibleName} / {SecondBibleName}" : BibleName;
+
+    public override string Title => $"{Reference} ({BibleNames})";
+
+    /// <summary>
+    /// The passage of <paramref name="reference"/> in <paramref name="bible"/>, and with <paramref name="second"/> the
+    /// same verses in that Bible beside it (found by book number, chapter and verse, so book names may differ).
+    /// </summary>
+    public static BiblePassageItem? Create(Bible.Bible bible, BibleReference reference, Bible.Bible? second = null)
     {
         ArgumentNullException.ThrowIfNull(bible);
         var resolved = BibleReferenceParser.Resolve(bible, reference, out var book);
@@ -26,7 +42,19 @@ public sealed class BiblePassageItem(string reference, string bibleName, IReadOn
 
         var verses = resolved.Select(r => new PassageVerse(r.Chapter.Number, r.Verse.Number, r.Verse.Text)).ToArray();
         var normalised = reference with { BookText = book.Name };
-        return new BiblePassageItem(normalised.ToString(), bible.Name, verses);
+        PassageVerse[] secondVerses = [];
+        if (second is not null && !ReferenceEquals(second, bible) && second.GetBook(book.Number) is { } secondBook)
+        {
+            secondVerses = [.. verses
+                .Select(v => secondBook.GetChapter(v.Chapter)?.GetVerse(v.Verse) is { } found ? new PassageVerse(v.Chapter, v.Verse, found.Text) : null)
+                .OfType<PassageVerse>()];
+        }
+
+        return new BiblePassageItem(normalised.ToString(), bible.Name, verses)
+        {
+            SecondBibleName = secondVerses.Length > 0 ? second!.Name : string.Empty,
+            SecondVerses = secondVerses,
+        };
     }
 
     /// <summary>
@@ -52,18 +80,21 @@ public sealed class BiblePassageItem(string reference, string bibleName, IReadOn
         ArgumentNullException.ThrowIfNull(options);
         var slides = new List<Slide>();
         var batch = new List<PassageVerse>();
+        var second = SecondVerses.ToDictionary(v => (v.Chapter, v.Verse), v => v.Text);
         var chars = 0;
         foreach (var verse in Verses)
         {
+            // Beside a second translation each column is half as wide: count both texts.
+            var length = DisplayLength(verse.Text) + (second.TryGetValue((verse.Chapter, verse.Verse), out var other) ? DisplayLength(other) : 0);
             var full = batch.Count >= Math.Max(1, options.MaxVersesPerSlide)
-                       || (batch.Count > 0 && chars + DisplayLength(verse.Text) > options.MaxCharsPerBibleSlide);
+                       || (batch.Count > 0 && chars + length > options.MaxCharsPerBibleSlide);
             if (full)
             {
                 Flush();
             }
 
             batch.Add(verse);
-            chars += DisplayLength(verse.Text);
+            chars += length;
         }
 
         Flush();
@@ -77,11 +108,21 @@ public sealed class BiblePassageItem(string reference, string bibleName, IReadOn
             }
 
             var multiChapter = Verses[0].Chapter != Verses[^1].Chapter;
-            var text = string.Join(' ', batch.Select(v => $"{(multiChapter ? $"{v.Chapter}:" : string.Empty)}{v.Verse} {v.Text}"));
+            string Number(PassageVerse v) => $"{(multiChapter ? $"{v.Chapter}:" : string.Empty)}{v.Verse}";
+            var text = string.Join(' ', batch.Select(v => $"{Number(v)} {v.Text}"));
+            var secondText = string.Join(' ', batch.Where(v => second.ContainsKey((v.Chapter, v.Verse))).Select(v => $"{Number(v)} {second[(v.Chapter, v.Verse)]}"));
             var first = batch[0];
             var last = batch[^1];
             var label = first == last ? $"{first.Chapter}:{first.Verse}" : $"{first.Chapter}:{first.Verse}-{(first.Chapter == last.Chapter ? string.Empty : $"{last.Chapter}:")}{last.Verse}";
-            slides.Add(new Slide { Label = label, Lines = [text], IsProse = true, FooterLines = [$"{Reference} ({BibleName})"] });
+            slides.Add(new Slide
+            {
+                Label = label,
+                Lines = [text],
+                IsProse = true,
+                TranslationLines = secondText.Length > 0 ? [secondText] : [],
+                SideBySide = secondText.Length > 0,
+                FooterLines = [$"{Reference} ({BibleNames})"],
+            });
             batch.Clear();
             chars = 0;
         }

@@ -55,8 +55,6 @@
   "Import from Quelea...": "Importar de Quelea...",
   "Import from another program...": "Importar de otro programa...",
   "Bible": "Biblia",
-  "Reference, e.g. John 3:16-18": "Cita, p. ej. Juan 3:16-18",
-  "Bible reference": "Cita bíblica",
   "Book": "Libro",
   "Ch.": "Cap.",
   "Add passage to schedule": "Añadir pasaje al programa",
@@ -236,7 +234,6 @@
   "PowerPoint did not save a PDF.": "PowerPoint no guardó un PDF.",
   "LibreOffice could not convert the presentation.": "LibreOffice no pudo convertir la presentación.",
   "No Bibles installed. Import from Quelea or copy Zefania XML files into the bibles folder.": "No hay Biblias instaladas. Impórtalas de Quelea o copia archivos XML de Zefania en la carpeta bibles.",
-  "Type a reference, for example: John 3:16-18": "Escribe una cita, por ejemplo: Juan 3:16-18",
   "Not a valid reference yet.": "Todavía no es una cita válida.",
   "Passage not found in this Bible.": "No se encontró el pasaje en esta Biblia.",
   "Write {0} where the remaining time goes, or leave it out to show the time below the text.": "Escribe {0} donde debe ir el tiempo restante, u omítelo para mostrar el tiempo debajo del texto.",
@@ -718,5 +715,15 @@
   "Upcoming plans: {0}": "Próximos planes: {0}",
   "“{0}” is not in the library; its lyrics come from Planning Center.": "«{0}» no está en la biblioteca; la letra viene de Planning Center.",
   "“{0}” is not in the library and Planning Center has no lyrics for it: it is a text slide with its title.": "«{0}» no está en la biblioteca y Planning Center no tiene su letra: es una diapositiva de texto con su título.",
-  "The plan has no items to show.": "El plan no tiene elementos que mostrar."
+  "The plan has no items to show.": "El plan no tiene elementos que mostrar.",
+  "Second translation": "Segunda traducción",
+  "A second translation, shown beside the first on the slides": "Una segunda traducción, junto a la primera en las diapositivas",
+  "Reference (John 3:16-18) or words to search": "Cita (Juan 3:16-18) o palabras para buscar",
+  "Bible reference or words": "Cita bíblica o palabras",
+  "Verses found": "Versículos encontrados",
+  "No second translation": "Sin segunda traducción",
+  "Type a reference, for example: John 3:16-18, or words to search for": "Escribe una cita, por ejemplo: Juan 3:16-18, o palabras para buscar",
+  "No verses with “{0}”.": "Ningún versículo con «{0}».",
+  "The first {0} verses with “{1}”. Type more words to find fewer.": "Los primeros {0} versículos con «{1}». Escribe más palabras para encontrar menos.",
+  "Verses with “{0}”: {1}": "Versículos con «{0}»: {1}"
 }

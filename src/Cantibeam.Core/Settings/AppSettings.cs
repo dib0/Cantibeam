@@ -46,6 +46,9 @@ public sealed class AppSettings
 
     public string? DefaultBible { get; set; }
 
+    /// <summary>The Bible shown beside the chosen one in passages; null for none.</summary>
+    public string? SecondBible { get; set; }
+
     public int MaxLinesPerSlide { get; set; } = 8;
 
     public int MaxVersesPerSlide { get; set; } = 2;

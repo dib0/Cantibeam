@@ -50,7 +50,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         Library = new SongLibraryViewModel(services.Songs);
         ErrorHandling.Reported += OnErrorReported;
         _services.Bibles.Changed += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
-            Bible.SetBibles(_services.Bibles.Bibles, _services.Settings.DefaultBible));
+            Bible.SetBibles(_services.Bibles.Bibles, _services.Settings.DefaultBible, _services.Settings.SecondBible));
         Document.Changed += (_, _) => OnScheduleChanged();
         Document.Replaced += (_, _) => OnScheduleReplaced();
         Document.Edited += (_, item) => OnItemEdited(item);
@@ -96,6 +96,15 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             if (e.PropertyName == nameof(BibleViewModel.Passage))
             {
                 AddPassageCommand.NotifyCanExecuteChanged();
+            }
+        };
+        Bible.PropertyChanged += (_, e) =>
+        {
+            // Remember the second translation for the next passages and the next start.
+            if (e.PropertyName == nameof(BibleViewModel.SecondBible) && Bible.SecondBible is { } option && option.Bible?.Name != _services.Settings.SecondBible)
+            {
+                _services.Settings.SecondBible = option.Bible?.Name;
+                SecondBibleSaved = SaveQuietlyAsync();
             }
         };
         Live.PropertyChanged += (_, e) =>
@@ -147,6 +156,22 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     public StageDisplay Stage { get; }
 
     public bool StageShowClock => _services.Settings.StageShowClock;
+
+    /// <summary>The saving of the second translation choice (tests wait for it).</summary>
+    public Task SecondBibleSaved { get; private set; } = Task.CompletedTask;
+
+    // A choice that is only remembered: when the settings cannot be written now, it is written with the next save.
+    private async Task SaveQuietlyAsync()
+    {
+        try
+        {
+            await _services.SaveSettingsAsync();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ObjectDisposedException)
+        {
+            System.Diagnostics.Debug.WriteLine($"The settings could not be saved: {e.Message}");
+        }
+    }
 
     public bool StageShowTimers => _services.Settings.StageShowTimers;
 
@@ -284,7 +309,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         var count = await _services.Songs.CountAsync();
         StatusText = count == 1 ? Loc.T("1 song. Loading Bibles...") : Loc.F("{0} songs. Loading Bibles...", count);
         var errors = await _services.LoadBiblesAsync();
-        Bible.SetBibles(_services.Bibles.Bibles, _services.Settings.DefaultBible);
+        Bible.SetBibles(_services.Bibles.Bibles, _services.Settings.DefaultBible, _services.Settings.SecondBible);
         StatusText = Loc.F("Songs: {0}, Bibles: {1}", count, _services.Bibles.Bibles.Count) + (errors.Count > 0 ? " " + Loc.F("(Bible files that could not be read: {0})", errors.Count) : string.Empty);
         await ApplyRemoteSettingsAsync();
         await ApplyMcpSettingsAsync();
@@ -1302,7 +1327,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         await _dialogs.ShowQueleaImportAsync();
         await Library.RefreshAsync();
         await _services.LoadBiblesAsync();
-        Bible.SetBibles(_services.Bibles.Bibles, _services.Settings.DefaultBible);
+        Bible.SetBibles(_services.Bibles.Bibles, _services.Settings.DefaultBible, _services.Settings.SecondBible);
         RefreshPreview(Preview.SelectedIndex);
         await RefreshMediaAsync();
     }
@@ -1436,6 +1461,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     {
         ErrorHandling.Reported -= OnErrorReported;
         Stage.Dispose();
+        Bible.Dispose();
         Library.Dispose();
     }
 }

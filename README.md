@@ -72,7 +72,7 @@ Lyrics use the same plain-text format as Quelea: sections are separated by a bla
 
 ### Bibles
 
-Cantibeam reads Zefania XML Bibles (the format Quelea uses) and simple OSIS files. Put them in the `bibles` folder of the data directory, or import them from Quelea. Type references naturally: `John 3:16`, `jn 3:16-18`, `1 Cor 13`, `Ps 23:1-4`.
+Cantibeam reads Zefania XML Bibles (the format Quelea uses) and simple OSIS files. Put them in the `bibles` folder of the data directory, or import them from Quelea. Type references naturally: `John 3:16`, `jn 3:16-18`, `1 Cor 13`, `Ps 23:1-4`. Type words instead to search the text: every word must be in the verse (case and accents do not matter, and `lov` also finds "loved"); pick a verse from the results to show it. Choose a **second translation** under the Bible to show the same verses in two columns side by side on the slides, for bilingual services; the choice is remembered and kept in saved schedules.
 
 ### Songs from other programs
 

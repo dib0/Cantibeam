@@ -67,9 +67,18 @@ public static class ScheduleItemTypes
                 o["reference"] = passage.Reference;
                 o["bible"] = passage.BibleName;
                 o["verses"] = JsonSerializer.SerializeToNode([.. passage.Verses], ScheduleJsonContext.Default.ListPassageVerse);
+                if (passage.HasSecond)
+                {
+                    o["bible2"] = passage.SecondBibleName;
+                    o["verses2"] = JsonSerializer.SerializeToNode([.. passage.SecondVerses], ScheduleJsonContext.Default.ListPassageVerse);
+                }
             },
             Read = static (o, _) => Text(o, "reference") is { } reference
                 ? new BiblePassageItem(reference, Text(o, "bible") ?? string.Empty, o["verses"]?.Deserialize(ScheduleJsonContext.Default.ListPassageVerse) ?? [])
+                {
+                    SecondBibleName = Text(o, "bible2") ?? string.Empty,
+                    SecondVerses = Text(o, "bible2") is { Length: > 0 } ? o["verses2"]?.Deserialize(ScheduleJsonContext.Default.ListPassageVerse) ?? [] : [],
+                }
                 : null,
         },
         new()

@@ -61,6 +61,38 @@ public sealed class SlideViewTests : IDisposable
     });
 
     [Fact]
+    public Task Two_translations_side_by_side_fill_both_halves() => UI.Run(() =>
+    {
+        var theme = BlueTheme with { Alignment = TextAlign.Left };
+        var stacked = new Slide { Label = "3:16", Lines = ["For God so loved"], TranslationLines = ["Want zo lief"], IsProse = true, FooterLines = ["John 3:16"] };
+        var view = new SlideView { Slide = stacked, SlideTheme = theme };
+        using var render = new Render(view);
+        static int RightHalf(Avalonia.Media.Imaging.WriteableBitmap frame)
+        {
+            var count = 0;
+            for (var y = 0; y < 150; y += 2)
+            {
+                for (var x = 170; x < 320; x += 2)
+                {
+                    count += Render.Pixel(frame, x, y) == Blue ? 0 : 1;
+                }
+            }
+
+            return count;
+        }
+
+        var under = RightHalf(render.Capture());
+        view.Slide = stacked with { SideBySide = true };
+        var beside = RightHalf(render.Capture());
+        Assert.True(beside > under + 20, $"Right half: {under} stacked, {beside} side by side.");
+
+        // A right-to-left first translation goes on the right, the shadow follows both columns.
+        view.SlideTheme = theme with { Shadow = new TextShadow { Enabled = true, Color = new ThemeColor(255, 0, 0, 255), OffsetX = 4, OffsetY = 4 } };
+        view.Slide = stacked with { SideBySide = true, Lines = ["כי כה אהב אלהים את העולם"] };
+        Assert.True(RightHalf(render.Capture()) > 20);
+    });
+
+    [Fact]
     public Task Theme_options_change_the_drawing() => UI.Run(() =>
     {
         var slide = Words("Short", "A much longer line of lyrics that must shrink to fit the screen width") with

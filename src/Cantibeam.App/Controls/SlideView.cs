@@ -519,6 +519,11 @@ public sealed class SlideView : Control
         // as in Quelea). Only when even the minimum size is too wide do lines wrap.
         var transWeight = theme.TranslateBold ? FontWeight.Bold : FontWeight.Normal;
         var transStyle = theme.TranslateItalic ? FontStyle.Italic : FontStyle.Normal;
+        if (slide.SideBySide && translation is not null && !stage)
+        {
+            return LayoutColumns(bounds, area, margin, footer, mainText, translation, theme, weight, style, brush, transWeight, transStyle, tBrush, shadowBrush, align, scale);
+        }
+
         double lo = MinFontSize * scale, hi = (stage ? MaxFontSize * 1.2 : MaxFontSize) * scale;
         // Prose is measured wrapped at the text width (CJK text has no spaces, so it must wrap per
         // character); lyrics are measured unwrapped, with a little slack so rounding never breaks a line.
@@ -610,6 +615,70 @@ public sealed class SlideView : Control
                 shadow.Add((Text(translation!, theme.TranslateFontFamily, mainSize * 0.75, transWeight, transStyle, shadowBrush, area.Width, align),
                     new Point(area.Left, top + main.Height + gap)));
             }
+        }
+
+        if (footer is not null)
+        {
+            items.Add((footer, new Point(margin, bounds.Height - margin * 0.6 - footer.Height)));
+        }
+
+        return new LayoutCache(items, shadow);
+    }
+
+    /// <summary>
+    /// Two texts in columns of equal width at the same size, as two Bible translations: the first on the left
+    /// (on the right for right-to-left text), each wrapped in its column, the largest size at which both fit.
+    /// </summary>
+    private LayoutCache LayoutColumns(Rect bounds, Rect area, double margin, FormattedText? footer, string first, string second, Theme theme,
+        FontWeight weight, FontStyle style, IBrush brush, FontWeight secondWeight, FontStyle secondStyle, IBrush secondBrush, IBrush shadowBrush, TextAlignment align, double scale)
+    {
+        var gap = area.Width * 0.04;
+        var width = (area.Width - gap) / 2;
+        FormattedText Left(double size, IBrush b) => Text(first, theme.FontFamily, size, weight, style, b, width, align);
+        FormattedText Right(double size, IBrush b) => Text(second, theme.TranslateFontFamily, size, secondWeight, secondStyle, b, width, align);
+        bool Fits(double size) => Left(size, brush).Height <= area.Height && Right(size, secondBrush).Height <= area.Height;
+
+        double lo = MinFontSize * scale, hi = MaxFontSize * scale;
+        if (Fits(hi))
+        {
+            lo = hi;
+        }
+        else
+        {
+            for (var i = 0; i < 10 && hi - lo > 0.5; i++)
+            {
+                var mid = (lo + hi) / 2;
+                if (Fits(mid))
+                {
+                    lo = mid;
+                }
+                else
+                {
+                    hi = mid;
+                }
+            }
+        }
+
+        var left = Left(lo, brush);
+        var right = Right(lo, secondBrush);
+        var height = Math.Max(left.Height, right.Height);
+        var position = theme.Position == TextPosition.Default ? TextPosition.Middle : theme.Position;
+        var top = (int)position switch
+        {
+            0 or 1 or 2 => area.Top,
+            6 or 7 or 8 => area.Bottom - height,
+            _ => area.Top + (area.Height - height) / 2,
+        };
+
+        // Right-to-left text reads from the right: its first translation goes in the right column.
+        var swap = IsRightToLeft(first);
+        var firstOrigin = new Point(swap ? area.Left + width + gap : area.Left, top);
+        var secondOrigin = new Point(swap ? area.Left : area.Left + width + gap, top);
+        var items = new List<(FormattedText, Point)> { (left, firstOrigin), (right, secondOrigin) };
+        List<(FormattedText, Point)>? shadow = null;
+        if (theme.Shadow.Enabled)
+        {
+            shadow = [(Left(lo, shadowBrush), firstOrigin), (Right(lo, shadowBrush), secondOrigin)];
         }
 
         if (footer is not null)

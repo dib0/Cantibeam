@@ -275,6 +275,12 @@ public sealed class MainWindowViewModelLibraryTests
         await vm.InitialiseAsync();
         Assert.False(vm.AddPassageCommand.CanExecute(null));
         Assert.Null(vm.PassageItem());
+        vm.Bible.SecondBible = vm.Bible.SecondBibles[1];
+        await vm.SecondBibleSaved;
+        Assert.Equal("Test Bible", h.Settings.SecondBible);
+        vm.Bible.SecondBible = vm.Bible.SecondBibles[0];
+        await vm.SecondBibleSaved;
+        Assert.Null(h.Settings.SecondBible);
         vm.Bible.ReferenceText = "John 3:16-18";
         Assert.True(vm.AddPassageCommand.CanExecute(null));
         vm.AddPassageCommand.Execute(null);

@@ -291,19 +291,36 @@
             <TabItem AutomationProperties.Name="Bible">
               <TabItem.Header><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Book}" Width="14" Height="14" /><TextBlock Text="Bible" /></StackPanel></TabItem.Header>
               <DockPanel Margin="0,6,0,0">
-                <ComboBox DockPanel.Dock="Top" HorizontalAlignment="Stretch" ItemsSource="{Binding Bible.Bibles}" SelectedItem="{Binding Bible.SelectedBible}" />
-                <TextBox x:Name="BibleReferenceBox" DockPanel.Dock="Top" Margin="0,6,0,0" Text="{Binding Bible.ReferenceText}" PlaceholderText="Reference, e.g. John 3:16-18" AutomationProperties.Name="Bible reference" KeyDown="OnReferenceKeyDown" />
+                <ComboBox DockPanel.Dock="Top" HorizontalAlignment="Stretch" ItemsSource="{Binding Bible.Bibles}" SelectedItem="{Binding Bible.SelectedBible}" AutomationProperties.Name="Bible" />
+                <ComboBox x:Name="SecondBibleBox" DockPanel.Dock="Top" Margin="0,6,0,0" HorizontalAlignment="Stretch" ItemsSource="{Binding Bible.SecondBibles}" SelectedItem="{Binding Bible.SecondBible}"
+                          AutomationProperties.Name="Second translation" ToolTip.Tip="A second translation, shown beside the first on the slides" />
+                <TextBox x:Name="BibleReferenceBox" DockPanel.Dock="Top" Margin="0,6,0,0" Text="{Binding Bible.ReferenceText}" PlaceholderText="Reference (John 3:16-18) or words to search" AutomationProperties.Name="Bible reference or words" KeyDown="OnReferenceKeyDown" />
                 <Grid DockPanel.Dock="Top" ColumnDefinitions="*,80" Margin="0,6,0,0">
                   <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Bible.Books}" SelectedItem="{Binding Bible.SelectedBook}" PlaceholderText="Book" />
                   <ComboBox Grid.Column="1" Margin="4,0,0,0" HorizontalAlignment="Stretch" ItemsSource="{Binding Bible.Chapters}" SelectedItem="{Binding Bible.SelectedChapter}" PlaceholderText="Ch." />
                 </Grid>
                 <Button DockPanel.Dock="Bottom" Classes="accent" Margin="0,8,0,0" HorizontalAlignment="Stretch" Command="{Binding AddPassageCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.AddToList}" /><TextBlock Text="Add passage to schedule" /></StackPanel></Button>
-                <Border x:Name="BiblePreview" Margin="0,6,0,0" Background="Transparent" Cursor="Hand"
-                        ToolTip.Tip="Drag onto the schedule to add it">
-                  <ScrollViewer>
-                    <TextBlock Text="{Binding Bible.PreviewText}" TextWrapping="Wrap" />
-                  </ScrollViewer>
-                </Border>
+                <Panel Margin="0,6,0,0">
+                  <Border x:Name="BiblePreview" Background="Transparent" Cursor="Hand" IsVisible="{Binding !Bible.IsSearching}"
+                          ToolTip.Tip="Drag onto the schedule to add it">
+                    <ScrollViewer>
+                      <TextBlock Text="{Binding Bible.PreviewText}" TextWrapping="Wrap" />
+                    </ScrollViewer>
+                  </Border>
+                  <DockPanel IsVisible="{Binding Bible.IsSearching}">
+                    <TextBlock DockPanel.Dock="Top" Classes="subtle" TextWrapping="Wrap" Margin="0,0,0,4" Text="{Binding Bible.PreviewText}" />
+                    <ListBox x:Name="BibleResults" ItemsSource="{Binding Bible.SearchResults}" SelectedItem="{Binding Bible.SelectedResult}" AutomationProperties.Name="Verses found">
+                      <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="bible:BibleSearchHit">
+                          <StackPanel>
+                            <TextBlock Text="{Binding Reference}" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding Text}" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" />
+                          </StackPanel>
+                        </DataTemplate>
+                      </ListBox.ItemTemplate>
+                    </ListBox>
+                  </DockPanel>
+                </Panel>
               </DockPanel>
             </TabItem>
             <TabItem AutomationProperties.Name="Media">

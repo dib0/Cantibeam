@@ -20,6 +20,9 @@ public sealed record Slide
     /// <summary>Optional second-language lines shown under the main text.</summary>
     public IReadOnlyList<string> TranslationLines { get; init; } = [];
 
+    /// <summary>Shows <see cref="TranslationLines"/> in a column beside the text at the same size, as with two Bible translations.</summary>
+    public bool SideBySide { get; init; }
+
     /// <summary>Small print, such as song title, author and CCLI, or a Bible reference.</summary>
     public IReadOnlyList<string> FooterLines { get; init; } = [];
 
