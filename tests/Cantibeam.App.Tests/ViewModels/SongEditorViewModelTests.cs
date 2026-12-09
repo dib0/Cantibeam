@@ -1,5 +1,5 @@
 using Cantibeam.App.ViewModels;
-using Cantibeam.Core.Ai;
+using Cantibeam.Core.Settings;
 using Cantibeam.Core.Songs;
 using Cantibeam.Core.Themes;
 

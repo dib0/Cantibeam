@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Cantibeam.Ai</RootNamespace>
+    <IsTrimmable>true</IsTrimmable>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The official Anthropic SDK (MIT), for Claude; other services are reached over their OpenAI-compatible API. -->
+    <PackageReference Include="Anthropic" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Cantibeam.Core\Cantibeam.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Cantibeam.Tests" />
+    <InternalsVisibleTo Include="Cantibeam.App.Tests" />
+  </ItemGroup>
+</Project>

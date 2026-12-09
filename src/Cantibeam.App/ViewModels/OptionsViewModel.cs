@@ -1,6 +1,7 @@
+using Cantibeam.Ai;
 using Cantibeam.App.Services;
+using Cantibeam.Core.Security;
 using Cantibeam.Core.Settings;
-using Cantibeam.Core.Ai;
 using Cantibeam.Mcp;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;

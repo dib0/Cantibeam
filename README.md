@@ -186,7 +186,7 @@ pwsh build/build-installer.ps1
 build/publish-linux.sh
 ```
 
-The main projects are `Cantibeam.Core` (songs, lyrics parsing, Bibles, schedules, themes, storage), `Cantibeam.Import.Quelea` (reads Quelea's HSQLDB database, themes, settings and schedules directly), `Cantibeam.Import.Songs` (other song formats and Planning Center), `Cantibeam.Mcp` (the MCP server and tools for AI assistants, built on the official C# MCP SDK) and `Cantibeam.App` (the Avalonia user interface).
+The main projects are `Cantibeam.Core` (songs, lyrics parsing, Bibles, schedules, themes, storage, settings), `Cantibeam.Ai` (talking to the AI services: translating lyrics, finding song sections, reading songs from pictures; the only project with the Anthropic SDK), `Cantibeam.Import.Quelea` (reads Quelea's HSQLDB database, themes, settings and schedules directly), `Cantibeam.Import.Songs` (other song formats and Planning Center), `Cantibeam.Mcp` (the MCP server and tools for AI assistants, built on the official C# MCP SDK) and `Cantibeam.App` (the Avalonia user interface).
 
 A kind of schedule item is its class in `Cantibeam.Core/Schedules` plus one entry in `ScheduleItemTypes.All`: its name in schedule files, the name and icon shown, the file extensions that make one, and how it is saved and loaded. Lists, icons, the phone remote, file pickers, drag and drop and schedule files all take it from there.
 

@@ -1,10 +1,11 @@
-using Cantibeam.App.Services;
 using System.Collections.ObjectModel;
+using Cantibeam.Ai;
+using Cantibeam.App.Services;
 using Cantibeam.Core.Lyrics;
 using Cantibeam.Core.Schedules;
+using Cantibeam.Core.Settings;
 using Cantibeam.Core.Songs;
 using Cantibeam.Core.Themes;
-using Cantibeam.Core.Ai;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 

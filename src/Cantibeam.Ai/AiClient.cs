@@ -1,20 +1,16 @@
-using System.Net;
 using System.Net.Http.Headers;
-using System.Text;
-using System.Text.Json;
+using System.Net;
 using System.Text.Json.Nodes;
-using Anthropic;
+using System.Text.Json;
+using System.Text;
+
 using Anthropic.Exceptions;
 using Anthropic.Models.Beta.Messages;
+using Anthropic;
+using Cantibeam.Core.Settings;
+using Cantibeam.Core;
 
-namespace Cantibeam.Core.Ai;
-
-/// <summary>How to reach the AI service chosen in the options.</summary>
-public sealed record AiConfig(AiProvider Provider, string? ApiKey, string Model, Uri? BaseUrl)
-{
-    /// <summary>The model to ask: the one set in the options, or the provider's default.</summary>
-    public string EffectiveModel => string.IsNullOrWhiteSpace(Model) ? AiProviders.DefaultModel(Provider) : Model.Trim();
-}
+namespace Cantibeam.Ai;
 
 /// <summary>A picture sent with a request, such as a photo of a songbook page.</summary>
 public sealed record AiImage(byte[] Data, string MediaType);

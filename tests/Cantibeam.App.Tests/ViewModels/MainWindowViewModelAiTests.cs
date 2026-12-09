@@ -1,5 +1,5 @@
-using Cantibeam.Core.Ai;
 using Cantibeam.Core.Schedules;
+using Cantibeam.Core.Settings;
 
 namespace Cantibeam.App.Tests.ViewModels;
 

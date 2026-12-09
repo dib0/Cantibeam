@@ -1,11 +1,10 @@
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.LogicalTree;
-using Avalonia.Headless;
 using Cantibeam.App.Services;
 using Cantibeam.App.ViewModels;
 using Cantibeam.App.Views;
-using Cantibeam.Core.Ai;
 using Cantibeam.Core.Schedules;
 using Cantibeam.Core.Settings;
 using Cantibeam.Core.Songs;

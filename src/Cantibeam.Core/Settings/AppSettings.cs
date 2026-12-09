@@ -114,7 +114,7 @@ public sealed class AppSettings
     public int McpPort { get; set; } = 1112;
 
     /// <summary>
-    /// The token assistants must send, as stored: protected by <see cref="Ai.ApiKeyProtector"/> (encrypted
+    /// The token assistants must send, as stored: protected by <see cref="Security.ApiKeyProtector"/> (encrypted
     /// with DPAPI on Windows). Use <see cref="McpTokenValue"/> to read or set the token itself.
     /// </summary>
     public string? McpToken { get; set; }
@@ -123,12 +123,12 @@ public sealed class AppSettings
     [JsonIgnore]
     public string? McpTokenValue
     {
-        get => Ai.ApiKeyProtector.Unprotect(McpToken);
-        set => McpToken = string.IsNullOrEmpty(value) ? null : Ai.ApiKeyProtector.Protect(value);
+        get => Security.ApiKeyProtector.Unprotect(McpToken);
+        set => McpToken = string.IsNullOrEmpty(value) ? null : Security.ApiKeyProtector.Protect(value);
     }
 
     /// <summary>The AI service for translating, detecting sections, reading songs and building schedules; None turns those off.</summary>
-    public Ai.AiProvider AiProvider { get; set; }
+    public AiProvider AiProvider { get; set; }
 
     /// <summary>The model to ask; null or empty uses the provider's default.</summary>
     public string? AiModel { get; set; }
@@ -136,38 +136,38 @@ public sealed class AppSettings
     /// <summary>The model last chosen for each provider, so switching services (or turning AI off) loses none.</summary>
     public Dictionary<string, string> AiModels { get; set; } = new(StringComparer.Ordinal);
 
-    /// <summary>Address of an OpenAI-compatible server, for <see cref="Ai.AiProvider.Custom"/>.</summary>
+    /// <summary>Address of an OpenAI-compatible server, for <see cref="AiProvider.Custom"/>.</summary>
     public string? AiBaseUrl { get; set; }
 
-    /// <summary>API keys by provider name, protected by <see cref="Ai.ApiKeyProtector"/>; kept per provider so switching loses none.</summary>
+    /// <summary>API keys by provider name, protected by <see cref="Security.ApiKeyProtector"/>; kept per provider so switching loses none.</summary>
     public Dictionary<string, string> AiApiKeys { get; set; } = new(StringComparer.Ordinal);
 
     /// <summary>The instructions sent with lyrics to translate; null uses <see cref="Ai.LyricsTranslator.DefaultPrompt"/>.</summary>
     public string? TranslationPrompt { get; set; }
 
     /// <summary>How to reach the AI service, or null when none is set up completely.</summary>
-    public Ai.AiConfig? ToAiConfig()
+    public AiConfig? ToAiConfig()
     {
         var provider = AiProvider;
-        if (provider == Ai.AiProvider.None)
+        if (provider == AiProvider.None)
         {
             return null;
         }
 
-        var key = AiApiKeys.TryGetValue(provider.ToString(), out var stored) ? Ai.ApiKeyProtector.Unprotect(stored) : null;
-        if (Ai.AiProviders.NeedsKey(provider) && string.IsNullOrEmpty(key))
+        var key = AiApiKeys.TryGetValue(provider.ToString(), out var stored) ? Security.ApiKeyProtector.Unprotect(stored) : null;
+        if (AiProviders.NeedsKey(provider) && string.IsNullOrEmpty(key))
         {
             return null;
         }
 
         Uri? baseUrl = null;
-        if (provider == Ai.AiProvider.Custom
+        if (provider == AiProvider.Custom
             && (!Uri.TryCreate(AiBaseUrl, UriKind.Absolute, out baseUrl) || string.IsNullOrWhiteSpace(AiModel)))
         {
             return null;
         }
 
-        return new Ai.AiConfig(provider, key, AiModel?.Trim() ?? string.Empty, baseUrl);
+        return new AiConfig(provider, key, AiModel?.Trim() ?? string.Empty, baseUrl);
     }
 
     public string? LastScheduleDirectory { get; set; }
@@ -191,7 +191,7 @@ public sealed class AppSettings
         }
 
         // Version 3: the MCP token is no longer kept in plain text.
-        if (SettingsVersion < 3 && !string.IsNullOrEmpty(McpToken) && Ai.ApiKeyProtector.Unprotect(McpToken) is null)
+        if (SettingsVersion < 3 && !string.IsNullOrEmpty(McpToken) && Security.ApiKeyProtector.Unprotect(McpToken) is null)
         {
             McpTokenValue = McpToken;
         }

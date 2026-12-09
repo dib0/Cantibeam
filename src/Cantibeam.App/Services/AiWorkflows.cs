@@ -1,4 +1,5 @@
-using Cantibeam.Core.Ai;
+using Cantibeam.Ai;
+using Cantibeam.Core.Settings;
 using Cantibeam.Core.Songs;
 using Cantibeam.Mcp;
 

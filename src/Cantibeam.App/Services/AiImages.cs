@@ -1,6 +1,6 @@
-using Avalonia;
 using Avalonia.Media.Imaging;
-using Cantibeam.Core.Ai;
+using Avalonia;
+using Cantibeam.Ai;
 
 namespace Cantibeam.App.Services;
 

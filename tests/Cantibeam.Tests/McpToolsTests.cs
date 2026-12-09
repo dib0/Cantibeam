@@ -1,6 +1,6 @@
 using System.IO.Compression;
 using System.Text;
-using Cantibeam.Core.Ai;
+using Cantibeam.Ai;
 using Cantibeam.Core.Bible;
 using Cantibeam.Core.Schedules;
 using Cantibeam.Core.Settings;

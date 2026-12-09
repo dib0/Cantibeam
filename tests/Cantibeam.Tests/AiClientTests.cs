@@ -1,7 +1,9 @@
 using System.Net;
-using System.Text;
 using System.Text.Json;
-using Cantibeam.Core.Ai;
+using System.Text;
+using Cantibeam.Ai;
+using Cantibeam.Core.Security;
+using Cantibeam.Core.Settings;
 
 namespace Cantibeam.Tests;
 

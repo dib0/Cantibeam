@@ -10,7 +10,7 @@ namespace Cantibeam.Tests;
 /// </summary>
 public sealed partial class TranslationTests
 {
-    private static readonly string[] LibraryProjects = ["Cantibeam.Core", "Cantibeam.Import.Quelea", "Cantibeam.Import.Songs"];
+    private static readonly string[] LibraryProjects = ["Cantibeam.Core", "Cantibeam.Ai", "Cantibeam.Import.Quelea", "Cantibeam.Import.Songs"];
 
     public static TheoryData<string> Languages => ["nl", "de", "fr", "es"];
 

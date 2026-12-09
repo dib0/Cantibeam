@@ -1,4 +1,4 @@
-namespace Cantibeam.Core.Ai;
+namespace Cantibeam.Core.Settings;
 
 /// <summary>The AI services Cantibeam can use (translating, detecting sections, reading songs, building schedules). Stored by name in settings.json.</summary>
 public enum AiProvider
@@ -55,4 +55,11 @@ public static class AiProviders
 
     /// <summary>A local server (Custom) often needs no key; every hosted service does.</summary>
     public static bool NeedsKey(AiProvider provider) => provider is not (AiProvider.None or AiProvider.Custom);
+}
+
+/// <summary>How to reach the AI service chosen in the options.</summary>
+public sealed record AiConfig(AiProvider Provider, string? ApiKey, string Model, Uri? BaseUrl)
+{
+    /// <summary>The model to ask: the one set in the options, or the provider's default.</summary>
+    public string EffectiveModel => string.IsNullOrWhiteSpace(Model) ? AiProviders.DefaultModel(Provider) : Model.Trim();
 }

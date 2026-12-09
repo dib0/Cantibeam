@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Cantibeam.Core.Ai;
+namespace Cantibeam.Core.Security;
 
 /// <summary>
 /// Keeps API keys and the MCP token out of settings.json in plain text. On Windows they are encrypted with DPAPI for the

@@ -12,6 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Cantibeam.Ai\Cantibeam.Ai.csproj" />
     <ProjectReference Include="..\Cantibeam.Core\Cantibeam.Core.csproj" />
   </ItemGroup>
 

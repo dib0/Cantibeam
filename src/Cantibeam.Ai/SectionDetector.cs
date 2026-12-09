@@ -1,9 +1,11 @@
 using System.Globalization;
-using System.Text;
 using System.Text.Json;
+using System.Text;
 using Cantibeam.Core.Lyrics;
+using Cantibeam.Core.Settings;
+using Cantibeam.Core;
 
-namespace Cantibeam.Core.Ai;
+namespace Cantibeam.Ai;
 
 /// <summary>Lyrics divided into titled sections, with a suggested sequence.</summary>
 public sealed record DetectedSections(string Lyrics, string Sequence, int SectionCount);

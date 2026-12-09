@@ -1,7 +1,9 @@
 using System.Text;
 using Cantibeam.Core.Lyrics;
+using Cantibeam.Core.Settings;
+using Cantibeam.Core;
 
-namespace Cantibeam.Core.Ai;
+namespace Cantibeam.Ai;
 
 /// <summary>Translates song lyrics with the AI service.</summary>
 public static class LyricsTranslator

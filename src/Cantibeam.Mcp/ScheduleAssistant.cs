@@ -1,7 +1,8 @@
 using System.ComponentModel;
 using System.Text.Json;
-using Cantibeam.Core.Ai;
+using Cantibeam.Ai;
 using Cantibeam.Core.Schedules;
+using Cantibeam.Core.Settings;
 using Microsoft.Extensions.AI;
 using ModelContextProtocol;
 

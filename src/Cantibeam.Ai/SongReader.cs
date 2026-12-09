@@ -1,7 +1,9 @@
 using System.Text.Json;
+using Cantibeam.Core.Settings;
 using Cantibeam.Core.Songs;
+using Cantibeam.Core;
 
-namespace Cantibeam.Core.Ai;
+namespace Cantibeam.Ai;
 
 /// <summary>Reads a song from pictures, such as photos of a songbook page or the pages of a PDF.</summary>
 public static class SongReader

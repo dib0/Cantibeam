@@ -1,5 +1,6 @@
+using Cantibeam.Ai;
+using Cantibeam.Core.Security;
 using Cantibeam.Core.Settings;
-using Cantibeam.Core.Ai;
 
 namespace Cantibeam.Tests;
 

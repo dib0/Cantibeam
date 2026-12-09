@@ -1,5 +1,5 @@
+using Cantibeam.Ai;
 using Cantibeam.App.Services;
-using Cantibeam.Core.Ai;
 
 namespace Cantibeam.App.Tests.Services;
 

@@ -70,6 +70,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Cantibeam.Ai\Cantibeam.Ai.csproj" />
     <ProjectReference Include="..\Cantibeam.Core\Cantibeam.Core.csproj" />
     <ProjectReference Include="..\Cantibeam.Import.Quelea\Cantibeam.Import.Quelea.csproj" />
     <ProjectReference Include="..\Cantibeam.Import.Songs\Cantibeam.Import.Songs.csproj" />

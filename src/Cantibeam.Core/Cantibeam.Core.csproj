@@ -5,9 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.Sqlite" />
-    <!-- The official Anthropic SDK (MIT), for translating lyrics with Claude. -->
-    <PackageReference Include="Anthropic" />
-    <!-- Windows DPAPI, to keep translation API keys encrypted in settings.json. -->
+    <!-- Windows DPAPI, to keep API keys and other secrets encrypted in settings.json. -->
     <PackageReference Include="System.Security.Cryptography.ProtectedData" />
   </ItemGroup>
   <ItemGroup>
