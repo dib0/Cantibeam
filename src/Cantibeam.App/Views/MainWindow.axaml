@@ -208,6 +208,26 @@
                 </StackPanel>
                 <ListBox x:Name="SongList" AutomationProperties.Name="Songs" ItemsSource="{Binding Library.Results}" SelectedItem="{Binding Library.SelectedSong}"
                          DoubleTapped="OnSongDoubleTapped" KeyDown="OnSongListKeyDown">
+                  <ListBox.ContextMenu>
+                    <ContextMenu>
+                      <MenuItem Header="Add to schedule" Command="{Binding AddSelectedSongCommand}" InputGesture="Enter">
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.AddToList}" /></MenuItem.Icon>
+                      </MenuItem>
+                      <MenuItem Header="_Edit song..." Command="{Binding EditSelectedSongCommand}">
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Edit}" /></MenuItem.Icon>
+                      </MenuItem>
+                      <MenuItem Header="_Print song sheet..." Command="{Binding PrintSelectedSongCommand}" InputGesture="Ctrl+P">
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Print}" /></MenuItem.Icon>
+                      </MenuItem>
+                      <Separator />
+                      <MenuItem Header="_New song..." Command="{Binding NewSongCommand}" InputGesture="Ctrl+N">
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.NewSong}" /></MenuItem.Icon>
+                      </MenuItem>
+                      <MenuItem Header="_Delete song" Command="{Binding DeleteSelectedSongCommand}">
+                        <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Delete}" /></MenuItem.Icon>
+                      </MenuItem>
+                    </ContextMenu>
+                  </ListBox.ContextMenu>
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="st:SongSummary">
                       <StackPanel>
@@ -307,6 +327,28 @@
             </Canvas>
             <ListBox x:Name="ScheduleList" AutomationProperties.Name="Schedule" ItemsSource="{Binding ScheduleItems}" SelectedItem="{Binding SelectedScheduleItem}"
                      DoubleTapped="OnScheduleDoubleTapped" KeyDown="OnScheduleKeyDown" DragDrop.AllowDrop="True">
+              <ListBox.ContextMenu>
+                <ContextMenu>
+                  <MenuItem Header="Go _live" Command="{Binding GoLiveCommand}" InputGesture="F5">
+                    <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Play}" /></MenuItem.Icon>
+                  </MenuItem>
+                  <MenuItem Header="Edit item" Command="{Binding EditScheduleItemCommand}">
+                    <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Edit}" /></MenuItem.Icon>
+                  </MenuItem>
+                  <Separator />
+                  <MenuItem Header="Move up" Command="{Binding MoveUpCommand}" InputGesture="Alt+Up">
+                    <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Up}" /></MenuItem.Icon>
+                  </MenuItem>
+                  <MenuItem Header="Move down" Command="{Binding MoveDownCommand}" InputGesture="Alt+Down">
+                    <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Down}" /></MenuItem.Icon>
+                  </MenuItem>
+                  <MenuItem Header="Remove from schedule" Command="{Binding RemoveFromScheduleCommand}" InputGesture="Delete">
+                    <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Delete}" /></MenuItem.Icon>
+                  </MenuItem>
+                  <Separator />
+                  <MenuItem Header="{Binding UndoHeader}" Command="{Binding UndoCommand}" InputGesture="Ctrl+Z" />
+                </ContextMenu>
+              </ListBox.ContextMenu>
               <!-- Not virtualized: a schedule is short, and reused containers made screen readers read the items out of order. -->
               <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel /></ItemsPanelTemplate></ListBox.ItemsPanel>
               <ListBox.ItemTemplate>

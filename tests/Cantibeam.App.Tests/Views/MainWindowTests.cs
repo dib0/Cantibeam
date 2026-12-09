@@ -505,6 +505,45 @@ public sealed class MainWindowTests
     }
 
     [Fact]
+    public Task Right_clicking_a_song_or_schedule_item_selects_it_and_offers_its_commands() => UI.Run(async () =>
+    {
+        await using var h = await Harness.OpenAsync();
+        var vm = h.Vm;
+        var songs = Control<ListBox>(h.Window, "SongList");
+        var schedule = Control<ListBox>(h.Window, "ScheduleList");
+
+        void RightClick(Control item)
+        {
+            var at = item.TranslatePoint(new Point(10, 5), h.Window)!.Value;
+            h.Window.MouseDown(at, MouseButton.Right);
+            h.Window.MouseUp(at, MouseButton.Right);
+            UI.Pump();
+        }
+
+        MenuItem Item(ListBox list, string header) =>
+            list.ContextMenu!.Items.OfType<MenuItem>().Single(m => Equals(m.Header, header));
+
+        // The second song, not the selected first one, is added.
+        RightClick((Control)songs.ContainerFromIndex(1)!);
+        Assert.Equal("Be Thou My Vision", vm.Library.SelectedSong?.Title);
+        var add = Item(songs, Loc.T("Add to schedule"));
+        Assert.True(add.Command!.CanExecute(add.CommandParameter));
+        add.Command.Execute(add.CommandParameter);
+        await UI.WaitFor(() => vm.ScheduleItems.Count == 1, what: "the song from the menu");
+        Assert.Equal(6, songs.ContextMenu!.Items.Count);
+
+        vm.InsertItem(new TextItem("Welcome", "Good morning"), 1);
+        RightClick((Control)schedule.ContainerFromIndex(0)!);
+        Assert.Equal("Be Thou My Vision", vm.SelectedScheduleItem?.Title);
+        Item(schedule, Loc.T("Move down")).Command!.Execute(null);
+        Assert.Equal("Welcome", vm.ScheduleItems[0].Title);
+        RightClick((Control)schedule.ContainerFromIndex(0)!);
+        Item(schedule, Loc.T("Remove from schedule")).Command!.Execute(null);
+        Assert.Equal(["Be Thou My Vision"], vm.ScheduleItems.Select(i => i.Title));
+        Assert.Equal(Loc.F("_Undo: {0}", Loc.F("Remove “{0}”", "Welcome")), schedule.ContextMenu!.Items.OfType<MenuItem>().Last().Header);
+    });
+
+    [Fact]
     public Task Entries_dragged_with_the_mouse_land_where_they_are_dropped() => UI.Run(async () =>
     {
         await using var h = await Harness.OpenAsync();

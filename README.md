@@ -39,6 +39,7 @@ The main window has four panels, left to right: **library** (songs, Bible, media
 
 - Search songs by title, author or any words of the lyrics. Search is full-text, accent-insensitive and matches word prefixes.
 - Press **Enter** to add the selected song or Bible passage to the schedule.
+- Right-click a song for add, edit, print, new and delete, or a schedule item for go live, edit, move, remove and undo.
 - Select a schedule item to preview it, then press **F5** to put it live. The projector window opens on your second screen. A screen chosen in **Options > Display** is remembered by its name and resolution, so it is found again when the projector is plugged in later or the screens are listed in another order; the projector window moves to it when it is connected during the service.
 - Step through slides with **Page Down / Page Up**. Presentation clickers work out of the box (they send these keys, plus **B** for a black screen).
 

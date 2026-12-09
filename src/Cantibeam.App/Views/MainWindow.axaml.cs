@@ -38,6 +38,10 @@ public partial class MainWindow : Window
         SongList.AddHandler(KeyDownEvent, OnSongListKeyDown, RoutingStrategies.Tunnel);
         MediaList.AddHandler(KeyDownEvent, OnMediaListKeyDown, RoutingStrategies.Tunnel);
         ScheduleList.AddHandler(KeyDownEvent, OnScheduleKeyDown, RoutingStrategies.Tunnel);
+
+        // A right click selects the item under the pointer first, so its menu acts on that item.
+        SongList.AddHandler(PointerPressedEvent, SelectOnRightClick, RoutingStrategies.Tunnel);
+        ScheduleList.AddHandler(PointerPressedEvent, SelectOnRightClick, RoutingStrategies.Tunnel);
         ScheduleList.AddHandler(DragDrop.DropEvent, OnScheduleDrop);
         ScheduleList.AddHandler(DragDrop.DragOverEvent, OnScheduleDragOver);
         ScheduleList.AddHandler(DragDrop.DragLeaveEvent, (_, _) => DropLine.IsVisible = false);
@@ -512,6 +516,15 @@ public partial class MainWindow : Window
     }
 
     private void OnExit(object? sender, RoutedEventArgs e) => Close();
+
+    private static void SelectOnRightClick(object? sender, PointerPressedEventArgs e)
+    {
+        if (sender is ListBox list && e.GetCurrentPoint(list).Properties.IsRightButtonPressed
+            && (e.Source as Visual)?.FindAncestorOfType<ListBoxItem>(includeSelf: true) is { } container)
+        {
+            list.SelectedItem = list.ItemFromContainer(container);
+        }
+    }
 
     /// <summary>Cantibeam's own repository, from Directory.Build.props.</summary>
     public static string RepositoryUrl { get; } =
