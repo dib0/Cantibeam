@@ -54,7 +54,7 @@ public static class SongSheetHtml
     private static void AppendSong(StringBuilder html, SongSheet sheet)
     {
         var song = sheet.Song;
-        html.Append("<article class=\"song\"><h1>").Append(Encode(song.Title)).Append("</h1>");
+        html.Append("<article class=\"song\" dir=\"auto\"><h1>").Append(Encode(song.Title)).Append("</h1>");
         var details = new List<string>();
         if (!string.IsNullOrWhiteSpace(song.Author))
         {
@@ -86,7 +86,7 @@ public static class SongSheetHtml
 
             foreach (var line in section.Lines)
             {
-                html.Append("<div class=\"line\">");
+                html.Append("<div class=\"line\" dir=\"auto\">");
                 AppendLine(html, line);
                 html.Append("</div>");
             }

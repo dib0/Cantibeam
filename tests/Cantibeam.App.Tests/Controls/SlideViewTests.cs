@@ -176,6 +176,62 @@ public sealed class SlideViewTests : IDisposable
         Assert.Equal(Color.FromRgb(200, 0, 0), Render.Pixel(render.Capture(), 2, 2));
     });
 
+    [Theory]
+    [InlineData("Amazing grace", false)]
+    [InlineData("1. Amazing grace", false)]
+    [InlineData("", false)]
+    [InlineData(null, false)]
+    public void Text_direction_follows_the_first_letter(string? text, bool rightToLeft) =>
+        Assert.Equal(rightToLeft, SlideView.IsRightToLeft(text));
+
+    [Fact]
+    public void Hebrew_and_Arabic_read_from_the_right()
+    {
+        var shalom = new string([(char)0x05E9, (char)0x05DC, (char)0x05D5, (char)0x05DD]);
+        var salaam = new string([(char)0x0633, (char)0x0644, (char)0x0627, (char)0x0645]);
+        Assert.True(SlideView.IsRightToLeft(shalom));
+        Assert.True(SlideView.IsRightToLeft("1. " + salaam + " abc"));
+        Assert.False(SlideView.IsRightToLeft("abc " + shalom));
+        Assert.True(SlideView.IsRightToLeft(new string([(char)0xFB1D])));
+        Assert.True(SlideView.IsRightToLeft(new string([(char)0xFEFC])));
+    }
+
+    [Fact]
+    public Task A_left_aligned_theme_puts_Hebrew_text_on_the_right() => UI.Run(() =>
+    {
+        var hebrew = new string([(char)0x05E9, (char)0x05DC, (char)0x05D5, (char)0x05DD]);
+        var theme = BlueTheme with { Alignment = TextAlign.Left, Position = TextPosition.Middle };
+        var view = new SlideView { Slide = Words(hebrew), SlideTheme = theme, MaxFontSize = 40 };
+        using var render = new Render(view);
+        var frame = render.Capture();
+        int Drawn(int from, int to)
+        {
+            var count = 0;
+            for (var x = from; x < to; x++)
+            {
+                for (var y = 0; y < 180; y += 2)
+                {
+                    if (Render.Pixel(frame, x, y) != Blue)
+                    {
+                        count++;
+                    }
+                }
+            }
+
+            return count;
+        }
+
+        // The start of a Hebrew line is its right end.
+        Assert.True(Drawn(200, 320) > 0);
+        Assert.Equal(0, Drawn(0, 120));
+
+        // English with the same theme stays on the left.
+        view.Slide = Words("Grace");
+        frame = render.Capture();
+        Assert.True(Drawn(0, 120) > 0);
+        Assert.Equal(0, Drawn(200, 320));
+    });
+
     [Fact]
     public Task A_picture_on_screen_stays_while_the_cache_reloads_it() => UI.Run(async () =>
     {

@@ -15,6 +15,7 @@ function div(cls, text) {
   const el = document.createElement('div');
   el.className = cls;
   el.textContent = text;
+  el.dir = 'auto'; // Arabic and Hebrew lines read from the right.
   return el;
 }
 
@@ -24,6 +25,7 @@ function render(state) {
   if (!state) return;
   const slide = state.slides && state.index >= 0 ? state.slides[state.index] : null;
   titleEl.textContent = state.title || '';
+  titleEl.dir = 'auto';
   if (!slide || state.isBlack || state.isTextHidden) return;
 
   const chords = slide.chords || [];

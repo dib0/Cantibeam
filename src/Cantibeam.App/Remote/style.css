@@ -27,7 +27,7 @@ input { font: inherit; color: var(--text); background: var(--panel); border: 1px
 .remote .nav button { padding: 22px 10px; }
 .remote .toggles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .remote .list { display: grid; gap: 6px; }
-.remote .list button { text-align: left; padding: 10px 12px; }
+.remote .list button { text-align: start; padding: 10px 12px; }
 .remote .list button.live { border-color: var(--live); box-shadow: inset 4px 0 0 var(--live); }
 .remote .list .label { font-size: .8rem; color: var(--muted); display: block; }
 .remote .list .text { display: block; white-space: pre-line; }

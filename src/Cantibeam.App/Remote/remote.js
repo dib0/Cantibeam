@@ -32,6 +32,7 @@ function entry(label, text, live, onClick) {
   const t = document.createElement('span');
   t.className = 'text';
   t.textContent = text;
+  t.dir = 'auto';
   button.append(l, t);
   button.addEventListener('click', onClick);
   return button;

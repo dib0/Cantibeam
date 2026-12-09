@@ -622,10 +622,18 @@ public sealed class SlideView : Control
 
     private static FormattedText Text(string text, string font, double size, FontWeight weight, FontStyle style, IBrush brush, double maxWidth, TextAlignment align = TextAlignment.Left)
     {
-        var ft = new FormattedText(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
+        // Arabic and Hebrew read from the right: the paragraph direction puts punctuation and numbers at the
+        // right end, and a theme's Left and Right mean the start and the end of the line.
+        var rightToLeft = IsRightToLeft(text);
+        var ft = new FormattedText(text, CultureInfo.CurrentUICulture, rightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight,
             new Typeface(new FontFamily(string.IsNullOrWhiteSpace(font) ? "Inter" : font + ", Inter"), style, weight), Math.Max(1, size), brush)
         {
-            TextAlignment = align,
+            TextAlignment = align switch
+            {
+                TextAlignment.Left => TextAlignment.Start,
+                TextAlignment.Right => TextAlignment.End,
+                _ => align,
+            },
         };
 
         // Leave the width unset for "no limit": in Avalonia 12 a MaxTextWidth of 0 lays the text out
@@ -657,6 +665,28 @@ public sealed class SlideView : Control
         {
             InvalidateVisual();
         }
+    }
+
+    /// <summary>
+    /// Whether text reads from right to left: its first letter with a strong direction is Hebrew, Arabic,
+    /// Syriac, Thaana, N'Ko or another right-to-left script.
+    /// </summary>
+    public static bool IsRightToLeft(string? text)
+    {
+        foreach (var c in text ?? string.Empty)
+        {
+            if ((c >= (char)0x0590 && c <= (char)0x08FF) || (c >= (char)0xFB1D && c <= (char)0xFDFF) || (c >= (char)0xFE70 && c <= (char)0xFEFF))
+            {
+                return true;
+            }
+
+            if (char.IsLetter(c))
+            {
+                return false;
+            }
+        }
+
+        return false;
     }
 
     private sealed record Frame(Slide? Slide, Theme? Theme, bool IsBlack, bool HideText, bool ShowLogo);
