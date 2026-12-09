@@ -8,7 +8,7 @@
         ShowInTaskbar="False" ShowActivated="False" Icon="/Assets/cantibeam.ico">
   <Panel>
     <c:SlideView x:Name="View" Slide="{Binding Live.CurrentSlide}" SlideTheme="{Binding Live.Theme}"
-                 IsBlack="{Binding IsBlack}" HideText="{Binding IsTextHidden}" ShowLogo="{Binding IsLogoShown}" LogoPath="{Binding LogoPath}" LogoSizePercent="{Binding LogoSizePercent}" TimerStart="{Binding LiveStartedAt}" Playback="{Binding Playback}" BackgroundPlayback="{Binding BackgroundPlayback}" ShowMediaLabels="False"
+                 IsBlack="{Binding LiveControl.IsBlack}" HideText="{Binding LiveControl.IsTextHidden}" ShowLogo="{Binding LiveControl.IsLogoShown}" LogoPath="{Binding LogoPath}" LogoSizePercent="{Binding LogoSizePercent}" TimerStart="{Binding LiveControl.LiveStartedAt}" Playback="{Binding LiveControl.Playback}" BackgroundPlayback="{Binding LiveControl.BackgroundPlayback}" ShowMediaLabels="False"
                  FadeMilliseconds="{Binding FadeMilliseconds}"
                  MinFontSize="{Binding MinFontSize}" MaxFontSize="{Binding MaxFontSize}" />
     <c:NoticeOverlay x:Name="Notices" Board="{Binding Notices}" />

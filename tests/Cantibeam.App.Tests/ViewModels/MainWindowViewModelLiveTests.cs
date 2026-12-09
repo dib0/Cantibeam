@@ -24,17 +24,17 @@ public sealed class MainWindowViewModelLiveTests
         var vm = h.Vm;
         Assert.False(vm.NextSlideCommand.CanExecute(null));
         vm.Preview.SelectedIndex = 1;
-        vm.IsBlack = true;
+        vm.LiveControl.IsBlack = true;
 
         vm.GoLiveCommand.Execute(null);
 
         Assert.Same(vm.ScheduleItems[0], vm.Live.Item);
         Assert.Equal(1, vm.Live.SelectedIndex);
-        Assert.False(vm.IsBlack);
+        Assert.False(vm.LiveControl.IsBlack);
         Assert.Equal(1, h.Projector.Shown);
         Assert.True(vm.IsProjectorOpen);
-        Assert.NotNull(vm.LiveStartedAt);
-        Assert.Equal("Live: Item 1  (2/2)", vm.LiveStatus);
+        Assert.NotNull(vm.LiveControl.LiveStartedAt);
+        Assert.Equal("Live: Item 1  (2/2)", vm.LiveControl.LiveStatus);
 
         // Already open: going live again does not reopen it.
         vm.GoLiveCommand.Execute(null);
@@ -42,8 +42,8 @@ public sealed class MainWindowViewModelLiveTests
 
         vm.ClearLiveCommand.Execute(null);
         Assert.Null(vm.Live.Item);
-        Assert.Null(vm.LiveStartedAt);
-        Assert.Equal("Nothing live", vm.LiveStatus);
+        Assert.Null(vm.LiveControl.LiveStartedAt);
+        Assert.Equal("Nothing live", vm.LiveControl.LiveStatus);
     });
 
     [Fact]
@@ -93,34 +93,34 @@ public sealed class MainWindowViewModelLiveTests
         vm.GoLiveCommand.Execute(null);
 
         vm.ToggleHideTextCommand.Execute(null);
-        Assert.Equal("Text hidden", vm.LiveStatus);
+        Assert.Equal("Text hidden", vm.LiveControl.LiveStatus);
         vm.ToggleHideTextCommand.Execute(null);
 
         vm.ToggleBlackCommand.Execute(null);
-        Assert.Equal("Screen is black", vm.LiveStatus);
+        Assert.Equal("Screen is black", vm.LiveControl.LiveStatus);
 
         // The first time, the logo is chosen; a cancelled choice shows nothing.
         await vm.ToggleLogoCommand.ExecuteAsync(null);
-        Assert.False(vm.IsLogoShown);
-        Assert.True(vm.IsBlack);
+        Assert.False(vm.LiveControl.IsLogoShown);
+        Assert.True(vm.LiveControl.IsBlack);
 
         var logo = TestFiles.Png(h.Data.File("logo.png"));
         h.Dialogs.OpenFileResults.Enqueue(logo);
         await vm.ToggleLogoCommand.ExecuteAsync(null);
         Assert.Equal(logo, vm.LogoPath);
-        Assert.True(vm.IsLogoShown);
-        Assert.False(vm.IsBlack);
-        Assert.Equal("Logo shown", vm.LiveStatus);
+        Assert.True(vm.LiveControl.IsLogoShown);
+        Assert.False(vm.LiveControl.IsBlack);
+        Assert.Equal("Logo shown", vm.LiveControl.LiveStatus);
         Assert.Equal(logo, (await h.Data.Services.SettingsStore.LoadAsync(TestContext.Current.CancellationToken)).LogoPath);
 
         // Black and logo exclude each other.
         vm.ToggleBlackCommand.Execute(null);
-        Assert.False(vm.IsLogoShown);
+        Assert.False(vm.LiveControl.IsLogoShown);
         await vm.ToggleLogoCommand.ExecuteAsync(null);
-        Assert.True(vm.IsLogoShown);
-        Assert.False(vm.IsBlack);
+        Assert.True(vm.LiveControl.IsLogoShown);
+        Assert.False(vm.LiveControl.IsBlack);
         await vm.ToggleLogoCommand.ExecuteAsync(null);
-        Assert.False(vm.IsLogoShown);
+        Assert.False(vm.LiveControl.IsLogoShown);
         Assert.Equal(2, h.Dialogs.FileRequests.Count(r => r.Title == "Choose the logo"));
     });
 
@@ -142,12 +142,12 @@ public sealed class MainWindowViewModelLiveTests
 
         // Without a projector host (before the window attaches one) nothing happens.
         using var bare = await MainHarness.CreateAsync();
-        var detached = new Cantibeam.App.ViewModels.MainWindowViewModel(bare.Data.Services, bare.Dialogs);
+        using var composition = Cantibeam.App.Services.AppComposition.Create(bare.Data.Services, bare.Dialogs);
+        var detached = composition.ViewModel;
         detached.ToggleProjectorCommand.Execute(null);
         detached.InsertItem(new TextItem("x", "y"), 0);
         detached.GoLiveCommand.Execute(null);
         Assert.False(detached.IsProjectorOpen);
-        detached.Dispose();
     });
 
     [Fact]
@@ -163,13 +163,13 @@ public sealed class MainWindowViewModelLiveTests
             h.Settings.LogoPath = Path.Combine(h.Data.Root, "gone.png");
             return true;
         };
-        vm.IsLogoShown = true;
+        vm.LiveControl.IsLogoShown = true;
 
         await vm.ShowOptionsCommand.ExecuteAsync(null);
 
         Assert.Equal(900, vm.FadeMilliseconds);
         Assert.Contains(nameof(vm.FadeMilliseconds), changed);
-        Assert.False(vm.IsLogoShown);
+        Assert.False(vm.LiveControl.IsLogoShown);
         Assert.Equal(1, h.Projector.ScreenSettingsApplied);
         Assert.Equal(900, (await h.Data.Services.SettingsStore.LoadAsync(TestContext.Current.CancellationToken)).FadeMilliseconds);
 
@@ -241,11 +241,11 @@ public sealed class MainWindowViewModelLiveTests
         var vm = h.Vm;
         vm.InsertItem(new AudioItem(h.Data.File("gone.mp3")), 0);
         vm.GoLiveCommand.Execute(null);
-        Assert.True(vm.IsLiveMedia);
+        Assert.True(vm.LiveControl.IsLiveMedia);
         Assert.Equal("The file gone.mp3 was not found.", vm.StatusText);
         vm.PlayPauseCommand.Execute(null);
         vm.StopPlaybackCommand.Execute(null);
-        Assert.Null(vm.Playback.CurrentPath);
+        Assert.Null(vm.LiveControl.Playback.CurrentPath);
 
         // A theme with a video background plays it behind text slides.
         var theme = Theme.Default with { Name = "Moving", BackgroundKind = BackgroundKind.Video, BackgroundPath = h.Data.File("waves.mp4") };
@@ -253,11 +253,11 @@ public sealed class MainWindowViewModelLiveTests
         await h.Data.Services.ReloadThemesAsync(TestContext.Current.CancellationToken);
         vm.InsertItem(new TextItem("Words", "text") { ThemeName = "Moving" }, 1);
         vm.GoLiveCommand.Execute(null);
-        Assert.False(vm.IsLiveMedia);
+        Assert.False(vm.LiveControl.IsLiveMedia);
         Assert.Equal("The file waves.mp4 was not found.", vm.StatusText);
-        Assert.Equal(theme.BackgroundPath, vm.BackgroundPlayback.CurrentPath);
+        Assert.Equal(theme.BackgroundPath, vm.LiveControl.BackgroundPlayback.CurrentPath);
 
         vm.ClearLiveCommand.Execute(null);
-        Assert.Null(vm.BackgroundPlayback.CurrentPath);
+        Assert.Null(vm.LiveControl.BackgroundPlayback.CurrentPath);
     });
 }

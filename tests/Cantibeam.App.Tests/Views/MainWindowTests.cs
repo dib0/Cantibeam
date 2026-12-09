@@ -256,17 +256,17 @@ public sealed class MainWindowTests
         Press(h.Window, Key.Space);
         Assert.Equal(before, vm.Live.SelectedIndex);
         Press(h.Window, Key.B);
-        Assert.True(vm.IsBlack);
+        Assert.True(vm.LiveControl.IsBlack);
         Press(h.Window, Key.B);
-        Assert.False(vm.IsBlack);
+        Assert.False(vm.LiveControl.IsBlack);
 
         // In the Live panel: B and period black out, Space moves on, Escape clears and Ctrl+Z puts it back.
         Control<ListBox>(h.Window, "LiveList").ContainerFromIndex(0)!.Focus();
         UI.Pump();
         Press(h.Window, Key.B);
-        Assert.True(vm.IsBlack);
+        Assert.True(vm.LiveControl.IsBlack);
         Press(h.Window, Key.OemPeriod);
-        Assert.False(vm.IsBlack);
+        Assert.False(vm.LiveControl.IsBlack);
         var slide = vm.Live.SelectedIndex;
         Press(h.Window, Key.Space);
         Assert.Equal(slide + 1, vm.Live.SelectedIndex);
@@ -281,9 +281,9 @@ public sealed class MainWindowTests
         // Ctrl+B works anywhere; Ctrl+Shift+P is the projector, Ctrl+P prints.
         schedule.ContainerFromIndex(0)!.Focus();
         Press(h.Window, Key.B, RawInputModifiers.Control);
-        Assert.True(vm.IsBlack);
+        Assert.True(vm.LiveControl.IsBlack);
         Press(h.Window, Key.B, RawInputModifiers.Control);
-        Assert.False(vm.IsBlack);
+        Assert.False(vm.LiveControl.IsBlack);
         var projectorOpen = vm.IsProjectorOpen;
         Press(h.Window, Key.P, RawInputModifiers.Control | RawInputModifiers.Shift);
         Assert.NotEqual(projectorOpen, vm.IsProjectorOpen);
@@ -301,7 +301,7 @@ public sealed class MainWindowTests
         Press(h.Window, Key.F, RawInputModifiers.Control);
         Assert.Same(search, Focused(h.Window));
         Press(h.Window, Key.B); // In a text box: typing, not black.
-        Assert.False(vm.IsBlack);
+        Assert.False(vm.LiveControl.IsBlack);
         tabs.SelectedIndex = 1;
         UI.Pump();
         var reference = Control<TextBox>(h.Window, "BibleReferenceBox");

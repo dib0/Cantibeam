@@ -24,19 +24,39 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
 
     private readonly AppServices _services;
     private readonly IDialogService _dialogs;
+    private readonly NetworkServers _network;
+    private readonly AiWorkflows _ai;
     private IProjectorHost? _projector;
-    private Schedule _schedule = new();
 
-    public MainWindowViewModel(AppServices services, IDialogService dialogs)
+    /// <summary>
+    /// The main window: it puts the parts together and turns the user's commands into work for them. The open
+    /// schedule is <see cref="Document"/>, what is on screen is <see cref="LiveControl"/>, the servers on the
+    /// network are in <see cref="NetworkServers"/> and the AI service is used through <see cref="AiWorkflows"/>.
+    /// They are made by <see cref="AppComposition"/>.
+    /// </summary>
+    public MainWindowViewModel(AppServices services, IDialogService dialogs, ScheduleDocument document, LiveController live, NetworkServers network, AiWorkflows ai)
     {
         _services = services;
         _dialogs = dialogs;
+        Document = document;
+        LiveControl = live;
+        _network = network;
+        _ai = ai;
         Library = new SongLibraryViewModel(services.Songs);
         ErrorHandling.Reported += OnErrorReported;
         _services.Bibles.Changed += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
             Bible.SetBibles(_services.Bibles.Bibles, _services.Settings.DefaultBible));
-        UpdateTitle();
-        _schedule.Items.CollectionChanged += (_, _) => OnScheduleChanged();
+        Document.Changed += (_, _) => OnScheduleChanged();
+        Document.Replaced += (_, _) => OnScheduleReplaced();
+        Document.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(ScheduleDocument.Title))
+            {
+                OnPropertyChanged(nameof(WindowTitle));
+            }
+        };
+        LiveControl.Problem += message => StatusText = message;
+        _network.Attach(RemoteState, ExecuteRemote);
         Library.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(SongLibraryViewModel.SelectedSong))
@@ -56,27 +76,12 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         };
         Live.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(SlideDeckViewModel.SelectedIndex))
+            if (e.PropertyName == nameof(SlideDeckViewModel.Item))
             {
-                OnPropertyChanged(nameof(LiveStatus));
-            }
-            else if (e.PropertyName is nameof(SlideDeckViewModel.CurrentSlide) or nameof(SlideDeckViewModel.Theme))
-            {
-                SyncPlayback();
-            }
-            else if (e.PropertyName == nameof(SlideDeckViewModel.Item))
-            {
-                LiveStartedAt = Live.Item is null ? null : DateTime.Now;
                 NextSlideCommand.NotifyCanExecuteChanged();
                 PreviousSlideCommand.NotifyCanExecuteChanged();
                 ClearLiveCommand.NotifyCanExecuteChanged();
-                if (Live.Item is not null)
-                {
-                    _clearedLive = null;
-                }
-
                 UndoClearLiveCommand.NotifyCanExecuteChanged();
-                OnPropertyChanged(nameof(LiveStatus));
             }
         };
     }
@@ -87,136 +92,41 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
 
     public BibleViewModel Bible { get; } = new();
 
-    public ObservableCollection<ScheduleItem> ScheduleItems => _schedule.Items;
+    /// <summary>The open schedule: its items, file and unsaved changes.</summary>
+    public ScheduleDocument Document { get; }
+
+    /// <summary>What is on the projector: live slides, black screen, logo, playback.</summary>
+    public LiveController LiveControl { get; }
+
+    public ObservableCollection<ScheduleItem> ScheduleItems => Document.Items;
 
     public SlideDeckViewModel Preview { get; } = new();
 
-    public SlideDeckViewModel Live { get; } = new();
+    /// <summary>The live slides (the deck of <see cref="LiveControl"/>).</summary>
+    public SlideDeckViewModel Live => LiveControl.Deck;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(RemoveFromScheduleCommand), nameof(MoveUpCommand), nameof(MoveDownCommand), nameof(GoLiveCommand), nameof(EditScheduleItemCommand))]
     public partial ScheduleItem? SelectedScheduleItem { get; set; }
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(LiveStatus))]
-    public partial bool IsBlack { get; set; }
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(LiveStatus))]
-    public partial bool IsTextHidden { get; set; }
-
-    /// <summary>The logo is shown instead of the live content; black and logo exclude each other.</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(LiveStatus))]
-    public partial bool IsLogoShown { get; set; }
-
     public string? LogoPath => _services.Settings.LogoPath;
 
     public double LogoSizePercent => _services.Settings.LogoSizePercent;
 
-    partial void OnIsBlackChanged(bool value)
-    {
-        if (value)
-        {
-            IsLogoShown = false;
-        }
-    }
-
-    partial void OnIsLogoShownChanged(bool value)
-    {
-        if (value)
-        {
-            IsBlack = false;
-        }
-    }
-
     [ObservableProperty]
     public partial bool IsProjectorOpen { get; set; }
-
-    /// <summary>When the live item went live; countdowns count from here.</summary>
-    [ObservableProperty]
-    public partial DateTime? LiveStartedAt { get; private set; }
 
     /// <summary>Notices scrolling over the projector.</summary>
     public NoticeBoard Notices { get; } = new();
 
-    /// <summary>Plays the live video or audio.</summary>
-    public MediaPlayback Playback { get; } = new();
-
-    /// <summary>Plays the live theme's background video, silent and looping.</summary>
-    public MediaPlayback BackgroundPlayback { get; } = new() { Loop = true, NoAudio = true };
-
-    /// <summary>True while the live slide is a video or audio item: shows the playback controls.</summary>
-    public bool IsLiveMedia => Live.CurrentSlide?.MediaPath is not null;
-
-    /// <summary>Starts, switches or stops playback to match the live slide.</summary>
-    private void SyncPlayback()
-    {
-        // The theme's video background plays behind text slides; pictures and videos cover it.
-        if (Live.Theme is { BackgroundKind: BackgroundKind.Video, BackgroundPath: { } background }
-            && Live.CurrentSlide is { ImagePath: null, VideoPath: null })
-        {
-            BackgroundPlayback.Play(background);
-            if (BackgroundPlayback.UnavailableReason is { } problem)
-            {
-                StatusText = problem;
-            }
-        }
-        else
-        {
-            BackgroundPlayback.Stop();
-        }
-
-        if (Live.CurrentSlide?.MediaPath is { } path)
-        {
-            Playback.Play(path);
-            if (Playback.UnavailableReason is { } reason)
-            {
-                StatusText = reason;
-            }
-        }
-        else
-        {
-            Playback.Stop();
-        }
-
-        OnPropertyChanged(nameof(IsLiveMedia));
-    }
-
-    // ---- AI assistants (MCP) ----
-
-    private McpServerHost? _mcp;
-
     /// <summary>Starts, restarts or stops the MCP server for AI assistants to match the settings.</summary>
     public async Task ApplyMcpSettingsAsync()
     {
-        var settings = _services.Settings;
-        if (!settings.McpEnabled || string.IsNullOrWhiteSpace(settings.McpTokenValue))
+        if (await _network.ApplyMcpAsync() is { } problem)
         {
-            if (_mcp is not null)
-            {
-                await _mcp.StopAsync();
-            }
-
-            return;
-        }
-
-        _mcp ??= new McpServerHost();
-        var library = new CantibeamLibrary(_services.Paths, _services.Songs, () => Task.FromResult(_services.Bibles), () => _services.Settings);
-        try
-        {
-            await _mcp.StartAsync(settings.McpPort, settings.McpTokenValue, library);
-        }
-        catch (Exception ex) when (ex is IOException or ArgumentException)
-        {
-            StatusText = Loc.F("The connection for AI assistants could not start on port {0}: {1}", settings.McpPort, ex.Message);
+            StatusText = problem;
         }
     }
-
-    // ---- Lyrics page and remote control ----
-
-    private RemoteServer? _remote;
-    private DispatcherTimer? _remoteTimer;
 
     /// <summary>Where phones and tablets can open the lyrics page and remote; empty when off.</summary>
     [ObservableProperty]
@@ -226,86 +136,35 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     public partial string NdiStatus { get; set; } = string.Empty;
 
-    private System.Security.Cryptography.X509Certificates.X509Certificate2? _remoteCertificate;
-
-    /// <summary>The remote control's certificate when it is served over HTTPS (made the first time), or null.</summary>
-    private System.Security.Cryptography.X509Certificates.X509Certificate2? RemoteCertificateFor(Core.Settings.AppSettings settings)
-    {
-        if (!settings.RemoteHttps)
-        {
-            return null;
-        }
-
-        return _remoteCertificate ??= RemoteCertificate.LoadOrCreate(_services.Paths.RemoteCertificateFile);
-    }
-
-    /// <summary>Starts, restarts or stops the web server to match the settings.</summary>
+    /// <summary>Starts, restarts or stops the lyrics page and remote to match the settings.</summary>
     public async Task ApplyRemoteSettingsAsync()
     {
-        var settings = _services.Settings;
-        if (!settings.RemoteEnabled)
+        var (addresses, problem) = await _network.ApplyRemoteAsync();
+        RemoteStatus = addresses;
+        if (problem is not null)
         {
-            _remoteTimer?.Stop();
-            if (_remote is not null)
-            {
-                await _remote.StopAsync();
-            }
-
-            RemoteStatus = string.Empty;
-            return;
+            StatusText = problem;
         }
-
-        _remote ??= new RemoteServer(command => Dispatcher.UIThread.InvokeAsync(() => ExecuteRemote(command)).GetTask());
-        _remote.LyricsCustomHtml = settings.LyricsPageCustomHtml;
-        try
-        {
-            await _remote.StartAsync(settings.RemotePort, settings.RemoteControlPort, settings.RemotePasswordHash, RemoteCertificateFor(settings));
-        }
-        catch (Exception ex) when (ex is IOException or ArgumentException or System.Security.Cryptography.CryptographicException)
-        {
-            RemoteStatus = string.Empty;
-            StatusText = Loc.F("The lyrics page and remote could not start on ports {0} and {1}: {2}", settings.RemotePort, settings.RemoteControlPort, ex.Message);
-            return;
-        }
-
-        RemoteStatus = Loc.T("Lyrics:") + " " + string.Join("  ", _remote.Addresses)
-            + (settings.RemotePasswordHash is null ? string.Empty : "   " + Loc.T("Remote:") + " " + string.Join("  ", _remote.RemoteAddresses));
-        PublishRemoteState();
-        if (_remoteTimer is null)
-        {
-            // Cheap to build; the server only wakes the pages when something actually changed.
-            _remoteTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
-            _remoteTimer.Tick += (_, _) => PublishRemoteState();
-        }
-
-        _remoteTimer.Start();
     }
 
-    private void PublishRemoteState()
+    /// <summary>What the phones show: the live slides and the schedule.</summary>
+    private object RemoteState() => new
     {
-        if (_remote is not { IsRunning: true } remote)
+        title = Live.Item?.Title,
+        index = Live.SelectedIndex,
+        isBlack = LiveControl.IsBlack,
+        isTextHidden = LiveControl.IsTextHidden,
+        isLogoShown = LiveControl.IsLogoShown,
+        liveItem = Live.Item is { } live ? ScheduleItems.IndexOf(live) : -1,
+        slides = Live.Slides.Select(s => new
         {
-            return;
-        }
-
-        remote.Publish(new
-        {
-            title = Live.Item?.Title,
-            index = Live.SelectedIndex,
-            isBlack = IsBlack,
-            isTextHidden = IsTextHidden,
-            isLogoShown = IsLogoShown,
-            liveItem = Live.Item is { } live ? ScheduleItems.IndexOf(live) : -1,
-            slides = Live.Slides.Select(s => new
-            {
-                label = s.Label,
-                lines = s.Lines,
-                chords = s.ChordLines,
-                translation = s.TranslationLines,
-            }),
-            schedule = ScheduleItems.Select(i => new { title = i.Title, kind = KindName(i.Kind) }),
-        });
-    }
+            label = s.Label,
+            lines = s.Lines,
+            chords = s.ChordLines,
+            translation = s.TranslationLines,
+        }),
+        schedule = ScheduleItems.Select(i => new { title = i.Title, kind = KindName(i.Kind) }),
+    };
 
     private static string KindName(ScheduleItemKind kind) => kind switch
     {
@@ -337,7 +196,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
                 ToggleHideText();
                 break;
             case "logo" when HasLogo():
-                IsLogoShown = !IsLogoShown;
+                LiveControl.IsLogoShown = !LiveControl.IsLogoShown;
                 break;
             case "clear" when IsLive():
                 ClearLive();
@@ -350,28 +209,18 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
                 GoLive();
                 break;
         }
-
-        PublishRemoteState();
     }
 
     [RelayCommand]
-    private void PlayPause() => Playback.TogglePause();
+    private void PlayPause() => LiveControl.Playback.TogglePause();
 
     [RelayCommand]
-    private void StopPlayback() => Playback.Stop();
+    private void StopPlayback() => LiveControl.Playback.Stop();
 
     [ObservableProperty]
     public partial string StatusText { get; set; } = Loc.T("Starting...");
 
-    [ObservableProperty]
-    public partial string WindowTitle { get; private set; } = "Cantibeam";
-
-    public string LiveStatus =>
-        IsBlack ? Loc.T("Screen is black") :
-        IsLogoShown ? Loc.T("Logo shown") :
-        IsTextHidden ? Loc.T("Text hidden") :
-        Live.Item is null ? Loc.T("Nothing live") :
-        Loc.F("Live: {0}  ({1}/{2})", Live.Title, Live.SelectedIndex + 1, Live.Slides.Count);
+    public string WindowTitle => Document.Title;
 
     public int FadeMilliseconds => _services.Settings.FadeMilliseconds;
 
@@ -702,9 +551,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     private void AddItem(ScheduleItem item)
     {
         var index = SelectedScheduleItem is null ? ScheduleItems.Count : ScheduleItems.IndexOf(SelectedScheduleItem) + 1;
-        ScheduleItems.Insert(index, item);
+        Document.Insert(index, item);
         SelectedScheduleItem = item;
-        MarkModified();
     }
 
     // ---- Schedule ----
@@ -780,7 +628,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
 
         if (ReferenceEquals(Live.Item, item))
         {
-            Live.Load(item, item.BuildSlides(_services.Settings.ToSlideOptions()), ThemeFor(item), 0);
+            LiveControl.Reload(item, item.BuildSlides(_services.Settings.ToSlideOptions()), ThemeFor(item), 0);
         }
     }
 
@@ -793,15 +641,13 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         }
 
         var index = ScheduleItems.IndexOf(item);
-        ScheduleItems.Remove(item);
+        Document.Remove(item);
         if (ReferenceEquals(Live.Item, item) && _services.Settings.ClearLiveOnRemove)
         {
-            Live.Clear();
-            OnPropertyChanged(nameof(LiveStatus));
+            LiveControl.Clear(remember: false);
         }
 
         SelectedScheduleItem = ScheduleItems.Count == 0 ? null : ScheduleItems[Math.Min(index, ScheduleItems.Count - 1)];
-        MarkModified();
     }
 
     [RelayCommand(CanExecute = nameof(CanMoveUp))]
@@ -821,29 +667,18 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             return;
         }
 
-        var index = ScheduleItems.IndexOf(item);
-        var target = index + delta;
-        if (target < 0 || target >= ScheduleItems.Count)
+        if (Document.Move(item, ScheduleItems.IndexOf(item) + delta))
         {
-            return;
+            SelectedScheduleItem = item;
         }
-
-        ScheduleItems.Move(index, target);
-        SelectedScheduleItem = item;
-        MarkModified();
     }
 
     public void MoveItem(ScheduleItem item, int newIndex)
     {
-        var index = ScheduleItems.IndexOf(item);
-        if (index < 0 || newIndex < 0 || newIndex >= ScheduleItems.Count || index == newIndex)
+        if (Document.Move(item, newIndex))
         {
-            return;
+            SelectedScheduleItem = item;
         }
-
-        ScheduleItems.Move(index, newIndex);
-        SelectedScheduleItem = item;
-        MarkModified();
     }
 
     [RelayCommand]
@@ -854,7 +689,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             return;
         }
 
-        SetSchedule(new Schedule());
+        Document.Replace(new Schedule());
     }
 
     [RelayCommand]
@@ -876,20 +711,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     {
         try
         {
-            if (path.EndsWith(".qsch", StringComparison.OrdinalIgnoreCase))
-            {
-                var (schedule, warnings) = await QueleaScheduleReader.ReadAsync(path, _services.Paths.EmbeddedMediaDirectory);
-                SetSchedule(schedule);
-                StatusText = (schedule.Items.Count == 1 ? Loc.T("Imported a Quelea schedule with 1 item.") : Loc.F("Imported Quelea schedule with {0} items.", schedule.Items.Count))
-                    + (warnings.Count switch { 0 => string.Empty, 1 => " " + Loc.T("1 item skipped."), _ => " " + Loc.F("{0} items skipped.", warnings.Count) });
-            }
-            else
-            {
-                SetSchedule(await ScheduleFile.LoadAsync(path, _services.Paths.EmbeddedMediaDirectory));
-                StatusText = Loc.F("Opened {0}.", Path.GetFileName(path));
-            }
-
-            _services.Settings.LastScheduleDirectory = Path.GetDirectoryName(path);
+            StatusText = await Document.OpenAsync(path);
         }
         catch (Exception ex) when (ex is InvalidDataException or System.Text.Json.JsonException or System.Xml.XmlException)
         {
@@ -906,7 +728,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     [RelayCommand(CanExecute = nameof(HasScheduleItems))]
     private async Task SaveScheduleAsync()
     {
-        if (_schedule.FilePath is { } path && path.EndsWith(ScheduleFile.Extension, StringComparison.OrdinalIgnoreCase))
+        if (Document.SavePath is { } path)
         {
             await SaveToAsync(path);
         }
@@ -930,8 +752,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     {
         try
         {
-            await ScheduleFile.SaveAsync(_schedule, path, embedMedia: true);
-            UpdateTitle();
+            await Document.SaveAsync(path);
             StatusText = Loc.F("Saved {0}.", Path.GetFileName(path));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -941,71 +762,22 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     }
 
     public async Task<bool> ConfirmDiscardAsync() =>
-        !_schedule.IsModified || ScheduleItems.Count == 0
+        !Document.IsModified || ScheduleItems.Count == 0
         || await _dialogs.ConfirmAsync(Loc.T("Unsaved schedule"), Loc.T("The current schedule has unsaved changes. Discard them?"), Loc.T("Discard"));
 
-    private void SetSchedule(Schedule schedule)
+    /// <summary>Another schedule was opened: the live item went with the old one, so treat it like a removed item.</summary>
+    private void OnScheduleReplaced()
     {
-        _schedule = schedule;
-
-        // The live item went with the old schedule: treat it like a removed item.
-        if (Live.Item is { } live && !schedule.Items.Contains(live) && _services.Settings.ClearLiveOnRemove)
+        if (Live.Item is { } live && !ScheduleItems.Contains(live) && _services.Settings.ClearLiveOnRemove)
         {
-            Live.Clear();
-            OnPropertyChanged(nameof(LiveStatus));
+            LiveControl.Clear(remember: false);
         }
 
-        _schedule.Items.CollectionChanged += (_, _) => OnScheduleChanged();
         OnPropertyChanged(nameof(ScheduleItems));
-        OnScheduleChanged();
         SelectedScheduleItem = ScheduleItems.FirstOrDefault();
-        UpdateTitle();
     }
 
-    private void MarkModified()
-    {
-        _schedule.IsModified = true;
-        UpdateTitle();
-    }
-
-    private void UpdateTitle()
-    {
-        WindowTitle = "Cantibeam - " + (_schedule.FilePath is { } p ? Path.GetFileNameWithoutExtension(p) : Loc.T("Untitled schedule")) + (_schedule.IsModified ? " *" : string.Empty);
-        QueueRecoveryCopy();
-    }
-
-    // ---- Crash recovery ----
-
-    private static readonly TimeSpan RecoveryDelay = TimeSpan.FromSeconds(1);
-    private int _recoveryVersion;
-
-    /// <summary>
-    /// Keeps a copy of the schedule while it has unsaved changes, a moment after the last change, so a
-    /// burst of changes (a drag, an import) is written once.
-    /// </summary>
-    private void QueueRecoveryCopy()
-    {
-        var version = ++_recoveryVersion;
-        _ = WriteRecoveryCopyAsync(version);
-    }
-
-    private async Task WriteRecoveryCopyAsync(int version)
-    {
-        await Task.Delay(RecoveryDelay);
-        if (version != _recoveryVersion)
-        {
-            return;
-        }
-
-        try
-        {
-            await _services.Recovery.SaveScheduleAsync(_schedule);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            // A copy that cannot be written must never get in the way of the service.
-        }
-    }
+    private void MarkModified() => Document.MarkModified();
 
     /// <summary>After a crash: offers the schedule and the song that were being worked on.</summary>
     private async Task OfferRecoveryAsync()
@@ -1024,9 +796,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
                 var name = latest.ScheduleName ?? Loc.T("Untitled schedule");
                 var message = Loc.F("Cantibeam did not close properly. The schedule “{0}” had changes that were not saved (last change {1:t} on {1:d}, items: {2}). Restore it?", name, latest.SavedAt.LocalDateTime, latest.ItemCount);
                 if (await _dialogs.ConfirmAsync(Loc.T("Restore unsaved work"), message, Loc.T("Restore"))
-                    && await _services.Recovery.LoadScheduleAsync(latest, _services.Paths.EmbeddedMediaDirectory) is { } schedule)
+                    && await Document.RestoreAsync(latest))
                 {
-                    SetSchedule(schedule);
                     StatusText = Loc.T("The unsaved schedule was restored. Save it to keep it.");
                 }
             }
@@ -1064,10 +835,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             return;
         }
 
-        Live.Load(item, Preview.Slides.ToArray(), Preview.Theme, Math.Max(0, Preview.SelectedIndex));
-        IsBlack = false;
-        IsLogoShown = false;
-        OnPropertyChanged(nameof(LiveStatus));
+        LiveControl.Show(item, Preview.Slides, Preview.Theme, Math.Max(0, Preview.SelectedIndex));
         if (!IsProjectorOpen)
         {
             _projector?.ShowProjector();
@@ -1109,17 +877,16 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             if (index > 0)
             {
                 SelectedScheduleItem = ScheduleItems[index - 1];
-                Live.Load(SelectedScheduleItem, Preview.Slides.ToArray(), Preview.Theme, Preview.Slides.Count - 1);
-                OnPropertyChanged(nameof(LiveStatus));
+                LiveControl.Reload(SelectedScheduleItem, Preview.Slides, Preview.Theme, Preview.Slides.Count - 1);
             }
         }
     }
 
     [RelayCommand]
-    private void ToggleBlack() => IsBlack = !IsBlack;
+    private void ToggleBlack() => LiveControl.IsBlack = !LiveControl.IsBlack;
 
     [RelayCommand]
-    private void ToggleHideText() => IsTextHidden = !IsTextHidden;
+    private void ToggleHideText() => LiveControl.IsTextHidden = !LiveControl.IsTextHidden;
 
     private bool HasLogo() => !string.IsNullOrEmpty(LogoPath) && File.Exists(LogoPath);
 
@@ -1127,12 +894,12 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private async Task ToggleLogoAsync()
     {
-        if (!IsLogoShown && !HasLogo())
+        if (!LiveControl.IsLogoShown && !HasLogo())
         {
             if (await _dialogs.OpenFileAsync(Loc.T("Choose the logo"), ImageFilter) is not { } path)
             {
-                IsLogoShown = false;
-                OnPropertyChanged(nameof(IsLogoShown));
+                // The toggle button flipped itself when pressed: tell it the logo is still off.
+                LiveControl.RefreshLogo();
                 return;
             }
 
@@ -1141,49 +908,34 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             OnPropertyChanged(nameof(LogoPath));
         }
 
-        if (!IsLogoShown && LogoPath is { } logo)
+        if (!LiveControl.IsLogoShown && LogoPath is { } logo)
         {
             // Load the picture before showing it: otherwise the first time shows black until a repaint.
             await ImageCache.GetAsync(logo);
         }
 
-        IsLogoShown = !IsLogoShown;
+        LiveControl.IsLogoShown = !LiveControl.IsLogoShown;
     }
-
-    // What was live before Clear live, so a clear by mistake can be undone.
-    private (ScheduleItem Item, Slide[] Slides, Theme? Theme, int Index)? _clearedLive;
 
     [RelayCommand(CanExecute = nameof(IsLive))]
     private void ClearLive()
     {
-        if (Live.Item is { } item)
-        {
-            _clearedLive = (item, Live.Slides.ToArray(), Live.Theme, Live.SelectedIndex);
-        }
-
-        Live.Clear();
-        OnPropertyChanged(nameof(LiveStatus));
+        var remembered = Live.Item is not null;
+        LiveControl.Clear(remember: true);
         UndoClearLiveCommand.NotifyCanExecuteChanged();
-        if (_clearedLive is not null)
+        if (remembered)
         {
             StatusText = Loc.T("Live cleared. Press Ctrl+Z to put it back.");
         }
     }
 
-    private bool CanUndoClearLive() => _clearedLive is { } cleared && Live.Item is null && ScheduleItems.Contains(cleared.Item);
+    private bool CanUndoClearLive() => LiveControl.CanUndoClear(ScheduleItems);
 
     /// <summary>Puts back what Clear live took off, at the same slide, unless something else went live since.</summary>
     [RelayCommand(CanExecute = nameof(CanUndoClearLive))]
     private void UndoClearLive()
     {
-        if (!CanUndoClearLive() || _clearedLive is not { } cleared)
-        {
-            return;
-        }
-
-        _clearedLive = null;
-        Live.Load(cleared.Item, cleared.Slides, cleared.Theme, cleared.Index);
-        OnPropertyChanged(nameof(LiveStatus));
+        LiveControl.UndoClear(ScheduleItems);
         UndoClearLiveCommand.NotifyCanExecuteChanged();
     }
 
@@ -1232,7 +984,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             OnPropertyChanged(nameof(LogoSizePercent));
             if (!HasLogo())
             {
-                IsLogoShown = false;
+                LiveControl.IsLogoShown = false;
             }
 
             await ApplyRemoteSettingsAsync();
@@ -1263,51 +1015,11 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
 
     // ---- AI service ----
 
-    /// <summary>The AI service from the options, or null after telling the user to set one up.</summary>
-    private async Task<Core.Ai.AiConfig?> RequireAiAsync()
-    {
-        if (_services.Settings.ToAiConfig() is { } config)
-        {
-            return config;
-        }
-
-        await _dialogs.ShowMessageAsync(Loc.T("No AI service"), Loc.T("Choose an AI service and enter its API key in Tools > Options > AI first."));
-        return null;
-    }
-
     /// <summary>Reads a song from photos, scans or a PDF with the AI service, then opens it in the song editor.</summary>
     [RelayCommand]
     private async Task NewSongFromPicturesAsync()
     {
-        if (await RequireAiAsync() is not { } ai)
-        {
-            return;
-        }
-
-        var paths = await _dialogs.OpenFilesAsync(Loc.F("Choose photos, scans or a PDF of the song (the first {0} pages are read)", Core.Ai.SongReader.MaxImages),
-            new FileFilter(Loc.T("Pictures and PDF files"), [.. Cantibeam.App.Services.AiImages.PictureExtensions, "*.pdf"]));
-        if (paths.Count == 0)
-        {
-            return;
-        }
-
-        Song? read;
-        try
-        {
-            read = await _dialogs.RunWithProgressAsync(Loc.T("Reading the song"), Loc.T("Preparing the pictures..."), async (step, token) =>
-            {
-                var images = await Cantibeam.App.Services.AiImages.LoadAsync(paths, token);
-                step(Loc.F("Pictures sent to the AI service: {0}. Waiting for the answer...", images.Count));
-                return await Core.Ai.SongReader.ReadAsync(ai, images, token);
-            });
-        }
-        catch (Core.Ai.AiException ex)
-        {
-            await _dialogs.ShowMessageAsync(Loc.T("The song could not be read"), ex.Message);
-            return;
-        }
-
-        if (read is null)
+        if (await _ai.RequireAsync() is not { } ai || await _ai.ReadSongFromPicturesAsync(ai) is not { } read)
         {
             return;
         }
@@ -1327,49 +1039,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private async Task NewScheduleFromOrderOfServiceAsync()
     {
-        if (await RequireAiAsync() is not { } ai || !await ConfirmDiscardAsync())
-        {
-            return;
-        }
-
-        var path = await _dialogs.OpenFileAsync(Loc.T("Choose the order of service"), new FileFilter(Loc.T("Word documents and text files"), "*.docx", "*.txt"));
-        if (path is null)
-        {
-            return;
-        }
-
-        var library = new CantibeamLibrary(_services.Paths, _services.Songs, () => Task.FromResult(_services.Bibles), () => _services.Settings);
-        var language = Loc.Languages.FirstOrDefault(l => l.Code == Loc.Current)?.Name ?? "English";
-        AssistantResult? result;
-        try
-        {
-            result = await _dialogs.RunWithProgressAsync(Loc.T("Making the schedule"), Loc.T("Reading the order of service..."), async (step, token) =>
-            {
-                var text = string.Equals(Path.GetExtension(path), ".docx", StringComparison.OrdinalIgnoreCase)
-                    ? await WordDocumentReader.ReadAsync(path, token)
-                    : await File.ReadAllTextAsync(path, token);
-                if (string.IsNullOrWhiteSpace(text))
-                {
-                    throw new Core.Ai.AiException(Loc.T("The order of service is empty."));
-                }
-
-                step(Loc.T("Asking the AI service..."));
-                var progress = new Progress<AssistantStep>(s => step(DescribeStep(s)));
-                return await ScheduleAssistant.BuildAsync(ai, library, text, language, progress, token);
-            });
-        }
-        catch (Core.Ai.AiException ex)
-        {
-            await _dialogs.ShowMessageAsync(Loc.T("The schedule could not be made"), ex.Message);
-            return;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or System.Xml.XmlException)
-        {
-            await _dialogs.ShowMessageAsync(Loc.T("The order of service could not be read"), ex.Message);
-            return;
-        }
-
-        if (result is null)
+        if (await _ai.RequireAsync() is not { } ai || !await ConfirmDiscardAsync() || await _ai.BuildScheduleAsync(ai) is not { } result)
         {
             return;
         }
@@ -1377,24 +1047,13 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         if (result.Schedule is { } schedule)
         {
             schedule.IsModified = true;
-            SetSchedule(schedule);
+            Document.Replace(schedule);
             StatusText = schedule.Items.Count == 1 ? Loc.T("Made a schedule with 1 item. Check it, then save it.") : Loc.F("Made a schedule with {0} items. Check it, then save it.", schedule.Items.Count);
         }
 
         var report = result.Report.Length > 0 ? result.Report : Loc.T("The AI service gave no report.");
         await _dialogs.ShowMessageAsync(result.Schedule is null ? Loc.T("No schedule was made") : Loc.T("Schedule made"), report);
     }
-
-    private static string DescribeStep(AssistantStep step) => step.Tool switch
-    {
-        "search_songs" => Loc.F("Searching the songs for “{0}”", step.Detail),
-        "get_song" => Loc.F("Checking song {0}", step.Detail),
-        "get_bible_passage" => Loc.F("Looking up {0}", step.Detail),
-        "list_bibles" => Loc.T("Listing the Bibles"),
-        "list_themes" => Loc.T("Listing the themes"),
-        "create_schedule" => Loc.F("Making the schedule (items: {0})", step.Detail),
-        _ => step.Tool,
-    };
 
     [RelayCommand]
     private async Task ImportSongsAsync()
@@ -1424,17 +1083,10 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
 
     private void OnErrorReported(string message) => StatusText = message;
 
+    /// <summary>Unhooks from the shared services; the parts are disposed by <see cref="AppComposition"/>.</summary>
     public void Dispose()
     {
         ErrorHandling.Reported -= OnErrorReported;
         Library.Dispose();
-        Playback.Dispose();
-        BackgroundPlayback.Dispose();
-        _remoteTimer?.Stop();
-        _remote?.StopAsync();
-        _remote?.DisposeAsync().AsTask().GetAwaiter().GetResult();
-        _remoteCertificate?.Dispose();
-        _mcp?.StopAsync();
-        _mcp?.DisposeAsync().AsTask().GetAwaiter().GetResult();
     }
 }

@@ -1,3 +1,4 @@
+using Cantibeam.App.Services;
 using Cantibeam.App.ViewModels;
 
 namespace Cantibeam.App.Tests.ViewModels;
@@ -8,7 +9,8 @@ internal sealed class MainHarness : IDisposable
     private MainHarness(TestData data)
     {
         Data = data;
-        Vm = new MainWindowViewModel(data.Services, Dialogs);
+        Composition = AppComposition.Create(data.Services, Dialogs);
+        Vm = Composition.ViewModel;
         Vm.AttachProjector(Projector);
     }
 
@@ -17,6 +19,8 @@ internal sealed class MainHarness : IDisposable
     public FakeDialogs Dialogs { get; } = new();
 
     public FakeProjector Projector { get; } = new();
+
+    public AppComposition Composition { get; }
 
     public MainWindowViewModel Vm { get; }
 
@@ -43,7 +47,7 @@ internal sealed class MainHarness : IDisposable
     {
         // As when the window closes: no more crash-recovery copies are written into the folder being deleted.
         Data.Services.Recovery.Close();
-        Vm.Dispose();
+        Composition.Dispose();
         Data.Dispose();
     }
 }

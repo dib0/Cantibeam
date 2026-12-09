@@ -13,7 +13,7 @@ public sealed class MainWindowViewModelLibraryTests
         var vm = h.Vm;
         Assert.Equal("Cantibeam - Untitled schedule", vm.WindowTitle);
         Assert.True(vm.IsScheduleEmpty);
-        Assert.Equal("Nothing live", vm.LiveStatus);
+        Assert.Equal("Nothing live", vm.LiveControl.LiveStatus);
         Assert.False(vm.SaveScheduleCommand.CanExecute(null));
         Assert.False(vm.AddSelectedSongCommand.CanExecute(null));
         Assert.Same(h.Data.Services, vm.Services);

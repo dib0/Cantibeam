@@ -59,8 +59,8 @@ public sealed unsafe class NdiOutput : IDisposable
 
         viewModel.PropertyChanged += OnChanged;
         viewModel.Live.PropertyChanged += OnChanged;
-        viewModel.Playback.FrameReady += OnFrame;
-        viewModel.BackgroundPlayback.FrameReady += OnFrame;
+        viewModel.LiveControl.Playback.FrameReady += OnFrame;
+        viewModel.LiveControl.BackgroundPlayback.FrameReady += OnFrame;
         ImageCache.ImageLoaded += OnImageLoaded;
         _busyUntil = DateTime.UtcNow.AddSeconds(1);
         // Windows timers tick in steps of about 15.6 ms, so a 33 ms timer would give 21 frames a
@@ -94,8 +94,8 @@ public sealed unsafe class NdiOutput : IDisposable
         _timer.Stop();
         _viewModel.PropertyChanged -= OnChanged;
         _viewModel.Live.PropertyChanged -= OnChanged;
-        _viewModel.Playback.FrameReady -= OnFrame;
-        _viewModel.BackgroundPlayback.FrameReady -= OnFrame;
+        _viewModel.LiveControl.Playback.FrameReady -= OnFrame;
+        _viewModel.LiveControl.BackgroundPlayback.FrameReady -= OnFrame;
         ImageCache.ImageLoaded -= OnImageLoaded;
         _host.Children.Remove(_picture);
         if (_sender != 0)
@@ -121,14 +121,14 @@ public sealed unsafe class NdiOutput : IDisposable
         var slide = new SlideView { ShowMediaLabels = false };
         Bind(slide, SlideView.SlideProperty, "Live.CurrentSlide");
         Bind(slide, SlideView.SlideThemeProperty, "Live.Theme");
-        Bind(slide, SlideView.IsBlackProperty, nameof(MainWindowViewModel.IsBlack));
-        Bind(slide, SlideView.HideTextProperty, nameof(MainWindowViewModel.IsTextHidden));
-        Bind(slide, SlideView.ShowLogoProperty, nameof(MainWindowViewModel.IsLogoShown));
+        Bind(slide, SlideView.IsBlackProperty, "LiveControl." + nameof(LiveController.IsBlack));
+        Bind(slide, SlideView.HideTextProperty, "LiveControl." + nameof(LiveController.IsTextHidden));
+        Bind(slide, SlideView.ShowLogoProperty, "LiveControl." + nameof(LiveController.IsLogoShown));
         Bind(slide, SlideView.LogoPathProperty, nameof(MainWindowViewModel.LogoPath));
         Bind(slide, SlideView.LogoSizePercentProperty, nameof(MainWindowViewModel.LogoSizePercent));
-        Bind(slide, SlideView.TimerStartProperty, nameof(MainWindowViewModel.LiveStartedAt));
-        Bind(slide, SlideView.PlaybackProperty, nameof(MainWindowViewModel.Playback));
-        Bind(slide, SlideView.BackgroundPlaybackProperty, nameof(MainWindowViewModel.BackgroundPlayback));
+        Bind(slide, SlideView.TimerStartProperty, "LiveControl." + nameof(LiveController.LiveStartedAt));
+        Bind(slide, SlideView.PlaybackProperty, "LiveControl." + nameof(LiveController.Playback));
+        Bind(slide, SlideView.BackgroundPlaybackProperty, "LiveControl." + nameof(LiveController.BackgroundPlayback));
         Bind(slide, SlideView.FadeMillisecondsProperty, nameof(MainWindowViewModel.FadeMilliseconds));
         Bind(slide, SlideView.MinFontSizeProperty, nameof(MainWindowViewModel.MinFontSize));
         Bind(slide, SlideView.MaxFontSizeProperty, nameof(MainWindowViewModel.MaxFontSize));

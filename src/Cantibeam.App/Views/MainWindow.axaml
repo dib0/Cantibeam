@@ -131,7 +131,7 @@
 
       <Border DockPanel.Dock="Bottom" Classes="statusbar">
         <DockPanel>
-          <TextBlock DockPanel.Dock="Right" Text="{Binding LiveStatus}" FontWeight="SemiBold" Foreground="{DynamicResource LiveBrush}" />
+          <TextBlock DockPanel.Dock="Right" Text="{Binding LiveControl.LiveStatus}" FontWeight="SemiBold" Foreground="{DynamicResource LiveBrush}" />
           <TextBlock DockPanel.Dock="Right" Text="{Binding NdiStatus}" Classes="subtle" FontSize="13" Margin="0,0,16,0" VerticalAlignment="Center"
                      ToolTip.Tip="The projector picture is sent over the network as this NDI source" />
           <TextBlock DockPanel.Dock="Right" Text="{Binding RemoteStatus}" Classes="subtle" FontSize="13" Margin="0,0,16,0" VerticalAlignment="Center"
@@ -319,9 +319,9 @@
           <DockPanel>
             <DockPanel DockPanel.Dock="Top">
               <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4">
-                <ToggleButton Classes="danger square" AutomationProperties.Name="Black screen" ToolTip.Tip="Black screen (Ctrl+B)" IsChecked="{Binding IsBlack}"><PathIcon Data="{StaticResource Icon.Black}" /></ToggleButton>
-                <ToggleButton Classes="danger square" AutomationProperties.Name="Hide text" ToolTip.Tip="Show background only (Ctrl+T)" IsChecked="{Binding IsTextHidden}"><PathIcon Data="{StaticResource Icon.HideText}" /></ToggleButton>
-                <ToggleButton Classes="square" AutomationProperties.Name="Logo" ToolTip.Tip="Show the logo (Ctrl+L)" IsChecked="{Binding IsLogoShown, Mode=OneWay}" Command="{Binding ToggleLogoCommand}"><PathIcon Data="{StaticResource Icon.Logo}" /></ToggleButton>
+                <ToggleButton Classes="danger square" AutomationProperties.Name="Black screen" ToolTip.Tip="Black screen (Ctrl+B)" IsChecked="{Binding LiveControl.IsBlack}"><PathIcon Data="{StaticResource Icon.Black}" /></ToggleButton>
+                <ToggleButton Classes="danger square" AutomationProperties.Name="Hide text" ToolTip.Tip="Show background only (Ctrl+T)" IsChecked="{Binding LiveControl.IsTextHidden}"><PathIcon Data="{StaticResource Icon.HideText}" /></ToggleButton>
+                <ToggleButton Classes="square" AutomationProperties.Name="Logo" ToolTip.Tip="Show the logo (Ctrl+L)" IsChecked="{Binding LiveControl.IsLogoShown, Mode=OneWay}" Command="{Binding ToggleLogoCommand}"><PathIcon Data="{StaticResource Icon.Logo}" /></ToggleButton>
                 <Button Classes="square" AutomationProperties.Name="Clear live" ToolTip.Tip="Clear the live screen (Esc)" Command="{Binding ClearLiveCommand}"><PathIcon Data="{StaticResource Icon.Clear}" /></Button>
                 <Button Classes="square" AutomationProperties.Name="Notices" ToolTip.Tip="Notices scrolling over the projector" Command="{Binding ShowNoticesCommand}"><PathIcon Data="{StaticResource Icon.Notice}" /></Button>
                 <ToggleButton Classes="square" AutomationProperties.Name="Projector" ToolTip.Tip="Show or hide the projector window (Ctrl+Shift+P)" IsChecked="{Binding IsProjectorOpen, Mode=OneWay}" Command="{Binding ToggleProjectorCommand}"><PathIcon Data="{StaticResource Icon.Monitor}" /></ToggleButton>
@@ -334,25 +334,25 @@
             <Border DockPanel.Dock="Top" Classes="screen live">
               <Viewbox Stretch="Uniform">
                 <c:SlideView Width="1920" Height="1080" Slide="{Binding Live.CurrentSlide}" SlideTheme="{Binding Live.Theme}"
-                             IsBlack="{Binding IsBlack}" HideText="{Binding IsTextHidden}" ShowLogo="{Binding IsLogoShown}" LogoPath="{Binding LogoPath}" LogoSizePercent="{Binding LogoSizePercent}" TimerStart="{Binding LiveStartedAt}" Playback="{Binding Playback}" BackgroundPlayback="{Binding BackgroundPlayback}"
+                             IsBlack="{Binding LiveControl.IsBlack}" HideText="{Binding LiveControl.IsTextHidden}" ShowLogo="{Binding LiveControl.IsLogoShown}" LogoPath="{Binding LogoPath}" LogoSizePercent="{Binding LogoSizePercent}" TimerStart="{Binding LiveControl.LiveStartedAt}" Playback="{Binding LiveControl.Playback}" BackgroundPlayback="{Binding LiveControl.BackgroundPlayback}"
                              MinFontSize="{Binding MinFontSize}" MaxFontSize="{Binding MaxFontSize}" />
               </Viewbox>
             </Border>
-            <Grid DockPanel.Dock="Bottom" ColumnDefinitions="Auto,Auto,*,Auto,Auto,90" ColumnSpacing="6" Margin="0,8,0,0" IsVisible="{Binding IsLiveMedia}">
+            <Grid DockPanel.Dock="Bottom" ColumnDefinitions="Auto,Auto,*,Auto,Auto,90" ColumnSpacing="6" Margin="0,8,0,0" IsVisible="{Binding LiveControl.IsLiveMedia}">
               <Button Classes="square" AutomationProperties.Name="Play or pause" ToolTip.Tip="Play / pause" Command="{Binding PlayPauseCommand}">
                 <Panel>
-                  <PathIcon Data="{StaticResource Icon.Pause}" IsVisible="{Binding Playback.IsPlaying}" />
-                  <PathIcon Data="{StaticResource Icon.Play}" IsVisible="{Binding !Playback.IsPlaying}" />
+                  <PathIcon Data="{StaticResource Icon.Pause}" IsVisible="{Binding LiveControl.Playback.IsPlaying}" />
+                  <PathIcon Data="{StaticResource Icon.Play}" IsVisible="{Binding !LiveControl.Playback.IsPlaying}" />
                 </Panel>
               </Button>
               <Button Grid.Column="1" Classes="square" AutomationProperties.Name="Stop" ToolTip.Tip="Stop" Command="{Binding StopPlaybackCommand}"><PathIcon Data="{StaticResource Icon.Stop}" /></Button>
-              <Slider Grid.Column="2" Minimum="0" Maximum="1" Value="{Binding Playback.Position}" AutomationProperties.Name="Position" VerticalAlignment="Center" />
-              <TextBlock Grid.Column="3" Text="{Binding Playback.TimeText}" Classes="subtle" VerticalAlignment="Center" />
-              <ToggleButton Grid.Column="4" Classes="square" AutomationProperties.Name="Loop" ToolTip.Tip="Repeat" IsChecked="{Binding Playback.Loop}"><PathIcon Data="{StaticResource Icon.Repeat}" /></ToggleButton>
-              <Slider Grid.Column="5" Minimum="0" Maximum="100" Value="{Binding Playback.Volume}" AutomationProperties.Name="Volume" ToolTip.Tip="Volume" VerticalAlignment="Center" />
+              <Slider Grid.Column="2" Minimum="0" Maximum="1" Value="{Binding LiveControl.Playback.Position}" AutomationProperties.Name="Position" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="3" Text="{Binding LiveControl.Playback.TimeText}" Classes="subtle" VerticalAlignment="Center" />
+              <ToggleButton Grid.Column="4" Classes="square" AutomationProperties.Name="Loop" ToolTip.Tip="Repeat" IsChecked="{Binding LiveControl.Playback.Loop}"><PathIcon Data="{StaticResource Icon.Repeat}" /></ToggleButton>
+              <Slider Grid.Column="5" Minimum="0" Maximum="100" Value="{Binding LiveControl.Playback.Volume}" AutomationProperties.Name="Volume" ToolTip.Tip="Volume" VerticalAlignment="Center" />
             </Grid>
-            <TextBlock DockPanel.Dock="Bottom" Classes="subtle" TextWrapping="Wrap" Margin="0,6,0,0" Text="{Binding Playback.UnavailableReason}"
-                       IsVisible="{Binding Playback.UnavailableReason, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <TextBlock DockPanel.Dock="Bottom" Classes="subtle" TextWrapping="Wrap" Margin="0,6,0,0" Text="{Binding LiveControl.Playback.UnavailableReason}"
+                       IsVisible="{Binding LiveControl.Playback.UnavailableReason, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
             <UniformGrid DockPanel.Dock="Bottom" Columns="2" Margin="0,8,0,0">
               <Button AutomationProperties.Name="Previous slide" ToolTip.Tip="Previous slide (Page Up)" Command="{Binding PreviousSlideCommand}" HorizontalAlignment="Stretch"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Previous}" /><TextBlock Text="Previous" /></StackPanel></Button>
               <Button AutomationProperties.Name="Next slide" ToolTip.Tip="Next slide (Page Down)" Command="{Binding NextSlideCommand}" HorizontalAlignment="Stretch" Margin="4,0,0,0"><StackPanel Orientation="Horizontal" Spacing="6"><TextBlock Text="Next" /><PathIcon Data="{StaticResource Icon.Next}" /></StackPanel></Button>

@@ -67,14 +67,14 @@ public sealed class MainWindowViewModelRemoteTests
         await CommandAsync(client, "slide", 9);
         Assert.Equal(1, vm.Live.SelectedIndex);
         await CommandAsync(client, "black");
-        Assert.True(vm.IsBlack);
+        Assert.True(vm.LiveControl.IsBlack);
         await CommandAsync(client, "hide");
-        Assert.True(vm.IsTextHidden);
+        Assert.True(vm.LiveControl.IsTextHidden);
         await CommandAsync(client, "logo");
-        Assert.False(vm.IsLogoShown);
+        Assert.False(vm.LiveControl.IsLogoShown);
         h.Settings.LogoPath = TestFiles.Png(h.Data.File("logo.png"));
         await CommandAsync(client, "logo");
-        Assert.True(vm.IsLogoShown);
+        Assert.True(vm.LiveControl.IsLogoShown);
         await CommandAsync(client, "item", 7);
 
         // The pages see the state change.

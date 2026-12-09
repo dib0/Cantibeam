@@ -107,6 +107,8 @@ public partial class MainWindow : Window
 
     private MainWindowViewModel? ViewModel => DataContext as MainWindowViewModel;
 
+    private AppComposition? _composition;
+
     private async Task StartAsync()
     {
         try
@@ -120,7 +122,8 @@ public partial class MainWindow : Window
         }
 
         ApplyUiTheme(_services.Settings.UiTheme);
-        var vm = new MainWindowViewModel(_services, new DialogService(this, _services));
+        _composition = AppComposition.Create(_services, new DialogService(this, _services));
+        var vm = _composition.ViewModel;
         _projector = new ProjectorHost(this, vm, _services.Settings, NdiHost);
         vm.AttachProjector(_projector);
         DataContext = vm;
@@ -203,7 +206,7 @@ public partial class MainWindow : Window
 
         // Closed normally: the copies kept for crash recovery are no longer needed.
         _services?.Recovery.Close();
-        ViewModel?.Dispose();
+        _composition?.Dispose();
         _services?.Dispose();
     }
 
