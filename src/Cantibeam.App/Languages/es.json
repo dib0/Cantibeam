@@ -586,5 +586,6 @@
   "Click a problem about a schedule item to select that item. Details are in the log (Help > Open log folder).": "Haga clic en un problema de un elemento del programa para seleccionarlo. Los detalles están en el registro (Ayuda > Abrir carpeta de registros).",
   "PROBLEMS": "PROBLEMAS",
   "Problems": "Problemas",
-  "Problems this session": "Problemas de esta sesión"
+  "Problems this session": "Problemas de esta sesión",
+  "Source code, updates and bug reports: {0}": "Código fuente, actualizaciones e informes de errores: {0}"
 }

@@ -586,5 +586,6 @@
   "Click a problem about a schedule item to select that item. Details are in the log (Help > Open log folder).": "Cliquez sur un problème concernant un élément du programme pour sélectionner cet élément. Les détails sont dans le journal (Aide > Ouvrir le dossier des journaux).",
   "PROBLEMS": "PROBLÈMES",
   "Problems": "Problèmes",
-  "Problems this session": "Problèmes de cette session"
+  "Problems this session": "Problèmes de cette session",
+  "Source code, updates and bug reports: {0}": "Code source, mises à jour et signalement de bogues : {0}"
 }

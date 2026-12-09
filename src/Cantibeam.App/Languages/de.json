@@ -586,5 +586,6 @@
   "Click a problem about a schedule item to select that item. Details are in the log (Help > Open log folder).": "Klicken Sie auf ein Problem zu einem Ablaufpunkt, um diesen auszuwählen. Details stehen im Protokoll (Hilfe > Protokollordner öffnen).",
   "PROBLEMS": "PROBLEME",
   "Problems": "Probleme",
-  "Problems this session": "Probleme in dieser Sitzung"
+  "Problems this session": "Probleme in dieser Sitzung",
+  "Source code, updates and bug reports: {0}": "Quellcode, Updates und Fehlerberichte: {0}"
 }

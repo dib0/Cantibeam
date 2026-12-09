@@ -586,5 +586,6 @@
   "Click a problem about a schedule item to select that item. Details are in the log (Help > Open log folder).": "Klik op een probleem met een item in de dienstorde om dat item te selecteren. Details staan in het logboek (Help > Logmap openen).",
   "PROBLEMS": "PROBLEMEN",
   "Problems": "Problemen",
-  "Problems this session": "Problemen in deze sessie"
+  "Problems this session": "Problemen in deze sessie",
+  "Source code, updates and bug reports: {0}": "Broncode, updates en foutmeldingen: {0}"
 }

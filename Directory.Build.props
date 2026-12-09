@@ -11,8 +11,13 @@
     <Product>Cantibeam</Product>
     <Copyright>Copyright (c) 2026 Bas van den Berg. Based on Quelea (GPL-3.0).</Copyright>
     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
-    <RepositoryUrl>https://github.com/quelea-projection/Quelea</RepositoryUrl>
+    <RepositoryUrl>https://github.com/dib0/Cantibeam</RepositoryUrl>
+    <PackageProjectUrl>$(RepositoryUrl)</PackageProjectUrl>
     <Deterministic>true</Deterministic>
     <DebugType>embedded</DebugType>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- Read by the About box, so the address is kept in this one place. -->
+    <AssemblyMetadata Include="RepositoryUrl" Value="$(RepositoryUrl)" />
+  </ItemGroup>
 </Project>

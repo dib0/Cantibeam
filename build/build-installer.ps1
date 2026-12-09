@@ -56,7 +56,8 @@ $parts = @($Version.Split('-')[0].Split('.') | ForEach-Object { [int]$_ })
 while ($parts.Count -lt 4) { $parts += 0 }
 $fileVersion = ($parts[0..3] -join '.')
 
-$nsisArguments = @('/V3', "/DVERSION=$Version", "/DFILE_VERSION=$fileVersion", "/DSOURCE_DIR=$publish", "/DOUTPUT_DIR=$output")
+$repositoryUrl = ([xml](Get-Content "$root\Directory.Build.props")).Project.PropertyGroup.RepositoryUrl | Select-Object -First 1
+$nsisArguments = @('/V3', "/DVERSION=$Version", "/DREPOSITORY_URL=$repositoryUrl", "/DFILE_VERSION=$fileVersion", "/DSOURCE_DIR=$publish", "/DOUTPUT_DIR=$output")
 if ($sign) { $nsisArguments += "/DSIGN_SCRIPT=$PSScriptRoot\sign.ps1" }
 & $MakeNsis @nsisArguments "$root\installer\cantibeam.nsi"
 if ($LASTEXITCODE -ne 0) { throw "makensis failed" }

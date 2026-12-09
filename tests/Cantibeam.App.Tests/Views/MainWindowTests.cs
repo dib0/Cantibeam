@@ -147,6 +147,10 @@ public sealed class MainWindowTests
         }
     });
 
+    [Fact]
+    public void The_about_box_points_at_Cantibeam_not_Quelea() =>
+        Assert.Equal("https://github.com/dib0/Cantibeam", MainWindow.RepositoryUrl);
+
     [Theory]
     [InlineData(1920, 1040, 1500, 900, 900, 540, false)] // Full HD: the designed size.
     [InlineData(1366, 728, 1366, 728, 900, 540, true)] // A 1366x768 laptop: maximised.

@@ -513,10 +513,16 @@ public partial class MainWindow : Window
 
     private void OnExit(object? sender, RoutedEventArgs e) => Close();
 
+    /// <summary>Cantibeam's own repository, from Directory.Build.props.</summary>
+    public static string RepositoryUrl { get; } =
+        typeof(MainWindow).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyMetadataAttribute), false)
+            .OfType<System.Reflection.AssemblyMetadataAttribute>().FirstOrDefault(a => a.Key == "RepositoryUrl")?.Value ?? string.Empty;
+
     private async void OnAbout(object? sender, RoutedEventArgs e) =>
         await MessageWindow.ShowAsync(this, Loc.T("About Cantibeam"),
             $"Cantibeam {typeof(MainWindow).Assembly.GetName().Version?.ToString(3)}\n\n" +
             Loc.T("Free church projection software for lyrics, Bible passages and media.") + "\n\n" +
+            Loc.F("Source code, updates and bug reports: {0}", RepositoryUrl) + "\n\n" +
             Loc.T("Cantibeam is a .NET port of Quelea (https://github.com/quelea-projection/Quelea).") + " " +
             Loc.T("Thank you to Michael Berry and all Quelea contributors for the years of work it builds on.") + "\n\n" +
             Loc.T("Licensed under the GNU General Public License v3."));

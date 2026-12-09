@@ -13,6 +13,9 @@ ManifestDPIAware true
 !ifndef FILE_VERSION
   !define FILE_VERSION "2026.0.0.0"
 !endif
+!ifndef REPOSITORY_URL
+  !define REPOSITORY_URL "https://github.com/dib0/Cantibeam"
+!endif
 !ifndef SOURCE_DIR
   !define SOURCE_DIR "..\artifacts\publish\win-x64"
 !endif
@@ -113,7 +116,9 @@ Section "!${APP_NAME}" SecMain
   WriteRegStr HKLM "${UNINSTALL_KEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKLM "${UNINSTALL_KEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
   WriteRegStr HKLM "${UNINSTALL_KEY}" "QuietUninstallString" '"$INSTDIR\Uninstall.exe" /S'
-  WriteRegStr HKLM "${UNINSTALL_KEY}" "URLInfoAbout" "https://github.com/quelea-projection/Quelea"
+  WriteRegStr HKLM "${UNINSTALL_KEY}" "URLInfoAbout" "${REPOSITORY_URL}"
+  WriteRegStr HKLM "${UNINSTALL_KEY}" "URLUpdateInfo" "${REPOSITORY_URL}/releases"
+  WriteRegStr HKLM "${UNINSTALL_KEY}" "HelpLink" "${REPOSITORY_URL}/issues"
   WriteRegDWORD HKLM "${UNINSTALL_KEY}" "NoModify" 1
   WriteRegDWORD HKLM "${UNINSTALL_KEY}" "NoRepair" 1
   ${GetSize} "$INSTDIR" "/S=0K" $0 $1 $2
