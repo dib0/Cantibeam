@@ -9,7 +9,7 @@
         x:Class="Cantibeam.App.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="{Binding WindowTitle, FallbackValue=Cantibeam}"
-        Width="1500" Height="900" MinWidth="1000" MinHeight="600"
+        Width="1500" Height="900" MinWidth="900" MinHeight="540"
         WindowStartupLocation="CenterScreen"
         Icon="/Assets/cantibeam.ico">
 

@@ -147,6 +147,19 @@ public sealed class MainWindowTests
         }
     });
 
+    [Theory]
+    [InlineData(1920, 1040, 1500, 900, 900, 540, false)] // Full HD: the designed size.
+    [InlineData(1366, 728, 1366, 728, 900, 540, true)] // A 1366x768 laptop: maximised.
+    [InlineData(1093, 582, 1093, 582, 900, 540, true)] // The same laptop at 125%: still fits.
+    [InlineData(800, 500, 800, 500, 800, 500, true)] // Smaller than the minimum: the minimum shrinks too.
+    public void The_window_fits_small_screens(double availableWidth, double availableHeight, double width, double height, double minWidth, double minHeight, bool maximised)
+    {
+        var (size, minimum, maximise) = MainWindow.InitialSize(new Size(availableWidth, availableHeight), new Size(1500, 900), new Size(900, 540));
+        Assert.Equal(new Size(width, height), size);
+        Assert.Equal(new Size(minWidth, minHeight), minimum);
+        Assert.Equal(maximised, maximise);
+    }
+
     [Fact]
     public Task A_schedule_passed_on_the_command_line_is_opened() => UI.Run(async () =>
     {

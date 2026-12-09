@@ -29,6 +29,7 @@ public partial class MainWindow : Window
     {
         _args = args;
         InitializeComponent();
+        FitToScreen();
         Opened += async (_, _) => await StartAsync();
         AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
 
@@ -66,6 +67,38 @@ public partial class MainWindow : Window
                     list.ScrollIntoView(list.SelectedIndex);
                 }
             };
+        }
+    }
+
+    /// <summary>
+    /// The size to open at on a screen whose usable area is <paramref name="available"/> (in layout units):
+    /// the designed 1500x900 when it fits with a margin, otherwise maximised, as on a 1366x768 laptop.
+    /// The minimum size never exceeds the screen.
+    /// </summary>
+    public static (Size Size, Size Minimum, bool Maximise) InitialSize(Size available, Size designed, Size minimum)
+    {
+        var fits = designed.Width + 40 <= available.Width && designed.Height + 40 <= available.Height;
+        var size = new Size(Math.Min(designed.Width, available.Width), Math.Min(designed.Height, available.Height));
+        var min = new Size(Math.Min(minimum.Width, available.Width), Math.Min(minimum.Height, available.Height));
+        return (size, min, !fits);
+    }
+
+    private void FitToScreen()
+    {
+        if (Screens.Primary is not { } screen)
+        {
+            return;
+        }
+
+        var area = screen.WorkingArea;
+        var (size, min, maximise) = InitialSize(new Size(area.Width / screen.Scaling, area.Height / screen.Scaling), new Size(Width, Height), new Size(MinWidth, MinHeight));
+        MinWidth = min.Width;
+        MinHeight = min.Height;
+        Width = size.Width;
+        Height = size.Height;
+        if (maximise)
+        {
+            WindowState = WindowState.Maximized;
         }
     }
 
