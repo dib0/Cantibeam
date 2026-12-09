@@ -184,6 +184,15 @@ public sealed class DialogServiceTests
         vm.ChurchCcliNumber = "999";
         vm.UiThemeChoice = vm.UiThemes.First(t => t.Value == UiTheme.Dark);
         await vm.ChooseLogoCommand.ExecuteAsync(null); // No file picker here: nothing chosen.
+        // The AI-assistant connection is under Advanced, apart from the everyday network settings.
+        var tabs = window.GetLogicalDescendants().OfType<TabControl>().Single();
+        var advanced = tabs.Items.OfType<TabItem>().Last();
+        Assert.Equal(Loc.T("Advanced"), advanced.Header);
+        var network = tabs.Items.OfType<TabItem>().Single(t => Equals(t.Header, Loc.T("Network")));
+        bool HasMcp(TabItem tab) => tab.Content is Control c && c.GetLogicalDescendants().OfType<TextBlock>().Any(t => t.Text == Loc.T("AI ASSISTANTS"));
+        Assert.True(HasMcp(advanced));
+        Assert.False(HasMcp(network));
+
         vm.McpEnabled = true;
         await vm.CopyMcpTokenCommand.ExecuteAsync(null);
         Find.Click(window, "OK");

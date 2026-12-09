@@ -110,7 +110,7 @@ To add your own content to the lyrics page, such as a statistics script (Plausib
 
 ### AI assistants
 
-Cantibeam can let an AI assistant on the same computer, such as Claude Code, Codex or OpenCode, build a schedule for you, for example from an order of service in a Word document. Turn it on under **Options > Network > AI assistants**: Cantibeam makes a token and starts an [MCP](https://modelcontextprotocol.io) server at `http://localhost:1112/mcp` whenever it runs. On Windows the token is stored encrypted for your Windows account, like the AI service keys.
+Cantibeam can let an AI assistant on the same computer, such as Claude Code, Codex or OpenCode, build a schedule for you, for example from an order of service in a Word document. Turn it on under **Options > Advanced > AI assistants**: Cantibeam makes a token and starts an [MCP](https://modelcontextprotocol.io) server at `http://localhost:1112/mcp` whenever it runs. On Windows the token is stored encrypted for your Windows account, like the AI service keys.
 
 To connect an assistant, press **Copy for Claude Code** and paste the command into a terminal once, press **Copy for Codex** and add the lines to `config.toml` in the `.codex` folder in your home folder, or press **Copy for OpenCode** and save the text as `opencode.json` in the `.config/opencode` folder in your home folder (or add its `cantibeam` part to the file already there). Then ask, for example: *make a Cantibeam schedule from the order of service in Sunday.docx in my Documents folder*. The assistant saves the schedule in Cantibeam's schedules folder; open it with **File > Open schedule**. Files on network shares cannot be added to a schedule this way.
 

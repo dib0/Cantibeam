@@ -172,6 +172,13 @@
             <TextBlock Grid.Row="8" Grid.Column="1" Classes="subtle" TextWrapping="Wrap"
                        Text="Added at the end of the lyrics page, as written. When it is filled in, the lyrics page may run scripts from other sites; only add code you trust. The remote control is on another port, out of their reach." />
           </Grid>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="Advanced">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Margin="4,12,12,12" Spacing="14">
+          <TextBlock Classes="subtle" TextWrapping="Wrap" Text="Settings most churches never need. Change them only when you know what they are for." />
           <TextBlock Classes="h2" Text="AI ASSISTANTS" />
           <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="188" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
