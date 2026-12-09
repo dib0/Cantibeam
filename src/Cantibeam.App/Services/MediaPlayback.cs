@@ -27,6 +27,11 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
     private double _position;
     private bool _disposed;
 
+    // libvlc's Stop waits for its decoder and video threads and can take seconds (or hang on some files), so
+    // every call that starts or stops playback runs on this queue, in order, and never on the UI thread.
+    private readonly Lock _queueGate = new();
+    private Task _queue = Task.CompletedTask;
+
     // Delegates kept in fields so the garbage collector never frees them while libvlc holds them.
     private readonly MediaPlayer.LibVLCVideoFormatCb _formatCb;
     private readonly MediaPlayer.LibVLCVideoCleanupCb _cleanupCb;
@@ -81,9 +86,9 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
 
             _position = value;
             OnPropertyChanged();
-            if (_player is { IsSeekable: true } player)
+            if (_player is { IsSeekable: true })
             {
-                ThreadPool.QueueUserWorkItem(_ => player.Position = (float)Math.Clamp(value, 0, 1));
+                Enqueue(player => player.Position = (float)Math.Clamp(value, 0, 1));
             }
         }
     }
@@ -93,6 +98,42 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
         if (_player is { } player)
         {
             player.Volume = (int)Math.Clamp(value, 0, 100);
+        }
+    }
+
+    /// <summary>Completes when the queued start and stop calls have run (tests wait on it).</summary>
+    public Task WhenIdle()
+    {
+        lock (_queueGate)
+        {
+            return _queue;
+        }
+    }
+
+    private void Enqueue(Action<MediaPlayer> action)
+    {
+        if (_player is not { } player)
+        {
+            return;
+        }
+
+        lock (_queueGate)
+        {
+            _queue = _queue.ContinueWith(
+                _ =>
+                {
+                    try
+                    {
+                        action(player);
+                    }
+                    catch (Exception ex) when (ex is VLCException or ObjectDisposedException or InvalidOperationException)
+                    {
+                        Dispatcher.UIThread.Post(() => UnavailableReason = Loc.T("Video and audio playback is not available:") + " " + ex.Message);
+                    }
+                },
+                CancellationToken.None,
+                TaskContinuationOptions.None,
+                TaskScheduler.Default);
         }
     }
 
@@ -117,15 +158,21 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
             return;
         }
 
-        using var media = new Media(_libVlc, path, FromType.FromPath);
-        if (NoAudio)
+        var libVlc = _libVlc;
+        var noAudio = NoAudio;
+        var volume = (int)Math.Clamp(Volume, 0, 100);
+        Enqueue(player =>
         {
-            media.AddOption(":no-audio");
-        }
+            using var media = new Media(libVlc, path, FromType.FromPath);
+            if (noAudio)
+            {
+                media.AddOption(":no-audio");
+            }
 
-        _player.Media = media;
-        _player.Volume = (int)Math.Clamp(Volume, 0, 100);
-        _player.Play();
+            player.Media = media;
+            player.Volume = volume;
+            player.Play();
+        });
     }
 
     public void TogglePause()
@@ -137,8 +184,7 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
 
         if (_player.State is VLCState.Ended or VLCState.Stopped)
         {
-            var player = _player;
-            ThreadPool.QueueUserWorkItem(_ =>
+            Enqueue(player =>
             {
                 player.Stop();
                 player.Play();
@@ -146,7 +192,7 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
         }
         else
         {
-            _player.SetPause(_player.IsPlaying);
+            Enqueue(player => player.SetPause(player.IsPlaying));
         }
     }
 
@@ -154,10 +200,7 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
     public void Stop()
     {
         CurrentPath = null;
-        if (_player is { } player)
-        {
-            player.Stop();
-        }
+        Enqueue(player => player.Stop());
 
         lock (_frameGate)
         {
@@ -186,7 +229,8 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
             _player = new MediaPlayer(_libVlc);
             _player.SetVideoFormatCallbacks(_formatCb, _cleanupCb);
             _player.SetVideoCallbacks(_lockCb, null, _displayCb);
-            _player.Playing += (_, _) => Dispatcher.UIThread.Post(() => IsPlaying = true);
+            // Events can arrive after Stop() has already cleared the state: then they no longer count.
+            _player.Playing += (_, _) => Dispatcher.UIThread.Post(() => IsPlaying = CurrentPath is not null);
             _player.Paused += (_, _) => Dispatcher.UIThread.Post(() => IsPlaying = false);
             _player.Stopped += (_, _) => Dispatcher.UIThread.Post(() => IsPlaying = false);
             _player.EndReached += OnEndReached;
@@ -206,10 +250,9 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
     private void OnEndReached(object? sender, EventArgs e)
     {
         // libvlc must not be called back from its own event thread.
-        var player = _player;
-        if (Loop && player is not null)
+        if (Loop && _player is not null)
         {
-            ThreadPool.QueueUserWorkItem(_ =>
+            Enqueue(player =>
             {
                 player.Stop();
                 player.Play();
@@ -234,6 +277,11 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
         var text = $"{Format(e.Time)} / {Format(length)}";
         Dispatcher.UIThread.Post(() =>
         {
+            if (CurrentPath is null)
+            {
+                return;
+            }
+
             _position = position;
             OnPropertyChanged(nameof(Position));
             TimeText = text;
@@ -338,9 +386,31 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
         }
 
         _disposed = true;
-        _player?.Stop();
-        _player?.Dispose();
-        _libVlc?.Dispose();
+        var player = _player;
+        var libVlc = _libVlc;
+        Enqueue(p => p.Stop());
+        Task closing;
+        lock (_queueGate)
+        {
+            closing = _queue.ContinueWith(
+                _ =>
+                {
+                    player?.Dispose();
+                    libVlc?.Dispose();
+                },
+                CancellationToken.None,
+                TaskContinuationOptions.None,
+                TaskScheduler.Default);
+            _queue = closing;
+        }
+
+        // Closing Cantibeam: give VLC a moment to stop cleanly, but never hang the exit on it. If it is still
+        // running, its video thread may still write into the frame buffer, so that is left for the process exit.
+        if (!closing.Wait(TimeSpan.FromSeconds(3)))
+        {
+            return;
+        }
+
         lock (_frameGate)
         {
             FreeBuffer();

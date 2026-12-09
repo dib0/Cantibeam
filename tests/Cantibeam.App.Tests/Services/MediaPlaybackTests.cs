@@ -60,9 +60,17 @@ public sealed class MediaPlaybackTests : IDisposable
         playback.Position = 0.5;
         playback.Position = 0.5;
 
+        // Stopping does not wait for VLC on the UI thread; VLC stops in the background.
+        var watch = System.Diagnostics.Stopwatch.StartNew();
         playback.Stop();
+        Assert.True(watch.ElapsedMilliseconds < 250, $"Stop took {watch.ElapsedMilliseconds} ms on the UI thread.");
         Assert.Null(playback.Frame);
         Assert.False(playback.IsPlaying);
+        await playback.WhenIdle();
+        UI.Pump();
+        Assert.False(playback.IsPlaying);
+        Assert.Null(playback.Frame);
+        Assert.Equal("0:00 / 0:00", playback.TimeText);
         playback.Dispose();
         playback.Dispose();
     });
