@@ -177,6 +177,29 @@ public sealed class SlideViewTests : IDisposable
     });
 
     [Fact]
+    public Task A_picture_on_screen_stays_while_the_cache_reloads_it() => UI.Run(async () =>
+    {
+        var green = TestFiles.Png(Path.Combine(_dir, "shown.png"), 160, 90, SkiaSharp.SKColors.Lime);
+        var view = new SlideView { Slide = new Slide { ImagePath = green }, SlideTheme = BlueTheme };
+        using var render = new Render(view);
+        await UI.WaitFor(() => ImageCache.TryGet(green) is not null, what: "the picture");
+        Assert.Equal(Colors.Lime, Render.Pixel(render.Capture(), 160, 90));
+
+        // Other pictures push it out of the cache (as previewing many pictures during a service would).
+        for (var i = 0; i < 26; i++)
+        {
+            await ImageCache.GetAsync(TestFiles.Png(Path.Combine(_dir, $"other{i}.png"), 1920, 1080));
+            UI.Pump();
+        }
+
+        Assert.False(ImageCache.IsCached(green));
+
+        // A redraw (the projector window moved, a fade) still shows it, not black.
+        view.InvalidateVisual();
+        Assert.Equal(Colors.Lime, Render.Pixel(render.Capture(), 160, 90));
+    });
+
+    [Fact]
     public Task Pictures_logos_and_media_captions_are_shown() => UI.Run(async () =>
     {
         var green = TestFiles.Png(Path.Combine(_dir, "green.png"), 160, 90, SkiaSharp.SKColors.Lime);

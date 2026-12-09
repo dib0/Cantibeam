@@ -99,4 +99,20 @@ public sealed class ImageCacheTests : IDisposable
         // Still answers for every path after old entries were dropped.
         Assert.Null(await ImageCache.GetAsync(paths[0]));
     });
+
+    [Fact]
+    public Task Decoded_pictures_stay_within_the_memory_budget_dropping_the_least_recently_used() => UI.Run(async () =>
+    {
+        var paths = Enumerable.Range(0, 26).Select(i => TestFiles.Png(PathFor($"full{i}.png"), 1920, 1080)).ToList();
+        foreach (var path in paths)
+        {
+            Assert.NotNull(await ImageCache.GetAsync(path));
+            UI.Pump();
+        }
+
+        // 26 full-HD pictures are over 200 MB decoded; the oldest went, the newest stayed.
+        Assert.True(ImageCache.CachedBytes <= ImageCache.MaxBytes, $"{ImageCache.CachedBytes} bytes cached");
+        Assert.False(ImageCache.IsCached(paths[0]));
+        Assert.True(ImageCache.IsCached(paths[^1]));
+    });
 }

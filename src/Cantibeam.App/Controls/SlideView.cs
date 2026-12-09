@@ -187,6 +187,41 @@ public sealed class SlideView : Control
             return;
         }
 
+        // The pictures drawn this time are kept, so a picture the cache dropped is still shown while it is
+        // decoded again, instead of a blank screen.
+        _drawn = new Dictionary<string, Bitmap>(StringComparer.Ordinal);
+        try
+        {
+            RenderFrames(context, bounds);
+        }
+        finally
+        {
+            _shown = _drawn;
+        }
+    }
+
+    private Dictionary<string, Bitmap> _shown = new(StringComparer.Ordinal);
+    private Dictionary<string, Bitmap> _drawn = new(StringComparer.Ordinal);
+
+    /// <summary>The picture at <paramref name="path"/>: from the cache, or the one drawn last time while it reloads.</summary>
+    private Bitmap? Picture(string? path)
+    {
+        if (string.IsNullOrEmpty(path))
+        {
+            return null;
+        }
+
+        var bitmap = ImageCache.TryGet(path) ?? _shown.GetValueOrDefault(path);
+        if (bitmap is not null)
+        {
+            _drawn[path] = bitmap;
+        }
+
+        return bitmap;
+    }
+
+    private void RenderFrames(DrawingContext context, Rect bounds)
+    {
         var current = new Frame(Slide, SlideTheme, IsBlack, HideText, ShowLogo);
         var progress = 1.0;
         if (_previous is not null)
@@ -227,7 +262,7 @@ public sealed class SlideView : Control
         if (frame.ShowLogo && !StageMode)
         {
             context.FillRectangle(Brushes.Black, bounds);
-            if (ImageCache.TryGet(LogoPath) is { } logo)
+            if (Picture(LogoPath) is { } logo)
             {
                 var size = Math.Clamp(LogoSizePercent, 5, 100) / 100;
                 var box = new Rect(0, 0, bounds.Width * size, bounds.Height * size);
@@ -263,7 +298,7 @@ public sealed class SlideView : Control
         if (slide.ImagePath is { } image)
         {
             context.FillRectangle(Brushes.Black, bounds);
-            if (ImageCache.TryGet(image) is { } bitmap)
+            if (Picture(image) is { } bitmap)
             {
                 context.DrawImage(bitmap, Fit(bitmap.Size, bounds, cover: false));
             }
@@ -324,7 +359,7 @@ public sealed class SlideView : Control
     private void DrawBackground(DrawingContext context, Rect bounds, Theme theme)
     {
         context.FillRectangle(new SolidColorBrush(ToColor(theme.BackgroundColor)), bounds);
-        if (theme.BackgroundKind == BackgroundKind.Image && ImageCache.TryGet(theme.BackgroundPath) is { } bitmap)
+        if (theme.BackgroundKind == BackgroundKind.Image && Picture(theme.BackgroundPath) is { } bitmap)
         {
             context.DrawImage(bitmap, Fit(bitmap.Size, bounds, cover: true));
         }
