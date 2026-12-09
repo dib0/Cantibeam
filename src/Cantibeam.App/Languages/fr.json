@@ -657,5 +657,8 @@
   "Delete the whole song usage log? Export it first if you still need to report it.": "Supprimer tout le journal d'utilisation des chants ? Exportez-le d'abord si vous devez encore le déclarer.",
   "CCLI song number": "Numéro de chant CCLI",
   "Times used": "Nombre d'utilisations",
-  "First used": "Première utilisation"
+  "First used": "Première utilisation",
+  "Jump to this section (Shift+letter, then the number)": "Aller à cette partie (Maj+lettre, puis le numéro)",
+  "This song has no section {0}.": "Ce chant n'a pas de partie {0}.",
+  "Jump to a section of the live song": "Aller à une partie du chant en direct"
 }

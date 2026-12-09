@@ -19,6 +19,7 @@ public partial class ShortcutsWindow : Window
         ("F7", "Check before the service"),
         ("Page Down, Ctrl+Right", "Next slide"),
         ("Page Up, Ctrl+Left", "Previous slide"),
+        ("Shift+C, Shift+V 2...", "Jump to a section of the live song"),
         ("B, ., Ctrl+B", "Black screen"),
         ("Ctrl+T", "Hide text (background only)"),
         ("Ctrl+L", "Show the logo"),

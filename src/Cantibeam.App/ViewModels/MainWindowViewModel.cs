@@ -981,6 +981,51 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         }
     }
 
+    /// <summary>How long after a section letter a digit still belongs to it (Shift+V, then 2 for V2).</summary>
+    public static readonly TimeSpan SectionKeyPause = TimeSpan.FromSeconds(1.5);
+
+    private string _sectionKeys = string.Empty;
+    private DateTimeOffset _sectionKeyTime;
+
+    /// <summary>Puts the live song at the section <paramref name="key"/> (V1, C, B...); pressing a letter again goes to its next numbered section.</summary>
+    [RelayCommand]
+    private void JumpToSection(string? key)
+    {
+        if (!string.IsNullOrWhiteSpace(key) && !Live.JumpTo(key))
+        {
+            StatusText = Loc.F("This song has no section {0}.", key.Trim().ToUpperInvariant());
+        }
+    }
+
+    /// <summary>
+    /// A key typed to jump to a section: a letter starts a key and jumps at once (C goes to the chorus, V to the next
+    /// verse); a digit typed soon after adds to it (V then 2 goes to V2). Returns whether the key was used.
+    /// </summary>
+    public bool TypeSectionKey(char typed, DateTimeOffset now)
+    {
+        if (Live.Item is not SongItem)
+        {
+            return false;
+        }
+
+        if (char.IsLetter(typed))
+        {
+            _sectionKeys = char.ToUpperInvariant(typed).ToString();
+        }
+        else if (char.IsDigit(typed) && _sectionKeys.Length > 0 && now - _sectionKeyTime <= SectionKeyPause)
+        {
+            _sectionKeys += typed;
+        }
+        else
+        {
+            return false;
+        }
+
+        _sectionKeyTime = now;
+        JumpToSection(_sectionKeys);
+        return true;
+    }
+
     [RelayCommand]
     private Task ShowSongUsageAsync() => _dialogs.ShowSongUsageAsync();
 

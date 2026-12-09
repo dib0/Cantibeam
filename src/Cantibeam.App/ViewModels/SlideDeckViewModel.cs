@@ -26,6 +26,25 @@ public sealed partial class SlideDeckViewModel : ViewModelBase
 
     public string Title => Item?.Title ?? string.Empty;
 
+    /// <summary>The section keys of the slides (V1, C, B...), each once, to jump to them; empty when there are none.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSectionKeys))]
+    public partial IReadOnlyList<string> SectionKeys { get; private set; } = [];
+
+    public bool HasSectionKeys => SectionKeys.Count > 1;
+
+    /// <summary>Goes to where the section <paramref name="key"/> next starts (see <see cref="SectionJump.Find"/>); false when there is none.</summary>
+    public bool JumpTo(string key)
+    {
+        if (SectionJump.Find(Slides, key, SelectedIndex) is not { } index)
+        {
+            return false;
+        }
+
+        SelectedIndex = index;
+        return true;
+    }
+
     public void Load(ScheduleItem? item, IReadOnlyList<Slide> slides, Theme? theme, int selectedIndex = 0)
     {
         Item = item;
@@ -37,6 +56,7 @@ public sealed partial class SlideDeckViewModel : ViewModelBase
         }
 
         SelectedIndex = Slides.Count == 0 ? -1 : Math.Clamp(selectedIndex, 0, Slides.Count - 1);
+        SectionKeys = item is SongItem ? SectionJump.Keys(Slides) : [];
         OnPropertyChanged(nameof(Title));
         OnPropertyChanged(nameof(CurrentSlide));
         OnPropertyChanged(nameof(NextSlide));

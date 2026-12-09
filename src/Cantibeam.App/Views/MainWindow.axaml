@@ -530,6 +530,18 @@
               <Button AutomationProperties.Name="Previous slide" ToolTip.Tip="Previous slide (Page Up)" Command="{Binding PreviousSlideCommand}" HorizontalAlignment="Stretch"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Previous}" /><TextBlock Text="Previous" /></StackPanel></Button>
               <Button AutomationProperties.Name="Next slide" ToolTip.Tip="Next slide (Page Down)" Command="{Binding NextSlideCommand}" HorizontalAlignment="Stretch" Margin="4,0,0,0"><StackPanel Orientation="Horizontal" Spacing="6"><TextBlock Text="Next" /><PathIcon Data="{StaticResource Icon.Next}" /></StackPanel></Button>
             </UniformGrid>
+            <ItemsControl x:Name="SectionKeys" DockPanel.Dock="Top" ItemsSource="{Binding Live.SectionKeys}" IsVisible="{Binding Live.HasSectionKeys}" Margin="0,0,0,6">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <Button Content="{Binding}" MinWidth="34" Padding="6,2" Margin="0,0,4,4" HorizontalContentAlignment="Center"
+                          ToolTip.Tip="Jump to this section (Shift+letter, then the number)" AutomationProperties.Name="{Binding}"
+                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).JumpToSectionCommand}" CommandParameter="{Binding}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
             <ListBox x:Name="LiveList" AutomationProperties.Name="Live slides" Classes="slides" ItemsSource="{Binding Live.Slides}" SelectedIndex="{Binding Live.SelectedIndex}">
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="core:Slide">

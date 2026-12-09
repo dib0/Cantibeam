@@ -248,6 +248,16 @@ public partial class MainWindow : Window
                 FocusSearch();
                 e.Handled = true;
                 break;
+            case >= Key.A and <= Key.Z when e.KeyModifiers == KeyModifiers.Shift:
+                // Shift+letter jumps to a section of the live song (plain B stays black for clickers).
+                e.Handled = vm.TypeSectionKey((char)('A' + (e.Key - Key.A)), DateTimeOffset.Now);
+                break;
+            case >= Key.D0 and <= Key.D9 when e.KeyModifiers is KeyModifiers.None or KeyModifiers.Shift:
+                e.Handled = vm.TypeSectionKey((char)('0' + (e.Key - Key.D0)), DateTimeOffset.Now);
+                break;
+            case >= Key.NumPad0 and <= Key.NumPad9 when e.KeyModifiers == KeyModifiers.None:
+                e.Handled = vm.TypeSectionKey((char)('0' + (e.Key - Key.NumPad0)), DateTimeOffset.Now);
+                break;
         }
     }
 

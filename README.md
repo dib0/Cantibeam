@@ -44,6 +44,7 @@ The main window has four panels, left to right: **library** (songs, Bible, media
 - Before the service, press **F7** (Tools > Check before the service, or the check button above the schedule): it lists missing pictures and videos, presentations that could not be opened, video that cannot play, items with nothing to show, theme backgrounds that are gone, an unsaved schedule, and a projector or stage screen that is not connected. Pick a finding to go to its item.
 - Select a schedule item to preview it, then press **F5** to put it live. The projector window opens on your second screen. A screen chosen in **Options > Display** is remembered by its name and resolution, so it is found again when the projector is plugged in later or the screens are listed in another order; the projector window moves to it when it is connected during the service.
 - Step through slides with **Page Down / Page Up**. Presentation clickers work out of the box (they send these keys, plus **B** for a black screen).
+- During a song, jump to a section with **Shift** and its letter: **Shift+C** for the chorus, **Shift+B** for the bridge, **Shift+V** for the next verse, or **Shift+V** then **2** for verse 2 (the same keys as the song's sequence). The section keys are also buttons above the live slides.
 
 | Shortcut | Action |
 | --- | --- |
@@ -53,6 +54,7 @@ The main window has four panels, left to right: **library** (songs, Bible, media
 | F7 | Check before the service |
 | Page Down, Ctrl+Right | Next slide (Space too, in the live panel) |
 | Page Up, Ctrl+Left | Previous slide |
+| Shift+letter (then a number) | Jump to a section of the live song: Shift+C chorus, Shift+V then 2 verse 2 |
 | B, period, Ctrl+B | Black screen (the live monitor then shows a large SCREEN BLACK sign; the projector shows only black) |
 | Ctrl+T | Hide text, keep the background |
 | Ctrl+L | Show the logo |

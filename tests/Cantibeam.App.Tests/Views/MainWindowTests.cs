@@ -118,6 +118,39 @@ public sealed class MainWindowTests
         where T : Control => Find.Named<T>(window, name);
 
     [Fact]
+    public Task Shift_letters_and_digits_jump_to_sections_and_plain_B_stays_black() => UI.Run(async () =>
+    {
+        await using var h = await Harness.OpenAsync();
+        var vm = h.Vm;
+        vm.InsertItem(new SongItem(new Core.Songs.Song { Title = "Song", Lyrics = "Verse 1\nOne\n\nChorus\nRefrain\n\nVerse 2\nTwo\n\nBridge\nOver" }), 0);
+        vm.SelectedScheduleItem = vm.ScheduleItems[0];
+        vm.GoLiveCommand.Execute(null);
+        UI.Pump();
+        Control<ListBox>(h.Window, "LiveList").ContainerFromIndex(0)!.Focus();
+        UI.Pump();
+
+        Press(h.Window, Key.B, RawInputModifiers.Shift);
+        Assert.Equal("Bridge", vm.Live.CurrentSlide!.Label);
+        Press(h.Window, Key.V, RawInputModifiers.Shift);
+        Press(h.Window, Key.D2);
+        Assert.Equal("Verse 2", vm.Live.CurrentSlide!.Label);
+        Press(h.Window, Key.C, RawInputModifiers.Shift);
+        Press(h.Window, Key.NumPad1); // C has no numbers: the digit changes nothing
+        Assert.Equal("Chorus", vm.Live.CurrentSlide!.Label);
+        Assert.False(vm.LiveControl.IsBlack);
+        Press(h.Window, Key.B);
+        Assert.True(vm.LiveControl.IsBlack);
+        Assert.Equal("Chorus", vm.Live.CurrentSlide!.Label);
+
+        var chips = Control<ItemsControl>(h.Window, "SectionKeys");
+        Assert.True(chips.IsVisible);
+        Assert.Equal(4, chips.ItemCount);
+        var bridge = chips.GetVisualDescendants().OfType<Button>().Single(b => Equals(b.Content, "B"));
+        bridge.Command!.Execute(bridge.CommandParameter);
+        Assert.Equal("Bridge", vm.Live.CurrentSlide!.Label);
+    });
+
+    [Fact]
     public Task The_window_starts_on_its_data_folder_and_finds_the_songs() => UI.Run(async () =>
     {
         await using var h = await Harness.OpenAsync();

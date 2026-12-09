@@ -657,5 +657,8 @@
   "Delete the whole song usage log? Export it first if you still need to report it.": "Het hele logboek van liedgebruik verwijderen? Exporteer het eerst als u het nog moet rapporteren.",
   "CCLI song number": "CCLI-liednummer",
   "Times used": "Keer gebruikt",
-  "First used": "Eerst gebruikt"
+  "First used": "Eerst gebruikt",
+  "Jump to this section (Shift+letter, then the number)": "Naar dit deel springen (Shift+letter, dan het nummer)",
+  "This song has no section {0}.": "Dit lied heeft geen deel {0}.",
+  "Jump to a section of the live song": "Naar een deel van het live lied springen"
 }
