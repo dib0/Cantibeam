@@ -90,7 +90,7 @@ public sealed class QueleaImporter(SongRepository repository, AppPaths paths)
 
             if (Directory.Exists(installation.ThemesDirectory))
             {
-                foreach (var file in Directory.EnumerateFiles(installation.ThemesDirectory, "*.th"))
+                foreach (var file in Directory.EnumerateFiles(installation.ThemesDirectory, "*.th").Order(StringComparer.Ordinal))
                 {
                     var info = new FileInfo(file);
                     if (info.Length > 64 * 1024)
@@ -285,7 +285,7 @@ public sealed class QueleaImporter(SongRepository repository, AppPaths paths)
 
         Directory.CreateDirectory(destination);
         var count = 0;
-        foreach (var file in Directory.EnumerateFiles(source, pattern, SearchOption.TopDirectoryOnly))
+        foreach (var file in Directory.EnumerateFiles(source, pattern, SearchOption.TopDirectoryOnly).Order(StringComparer.Ordinal))
         {
             cancellationToken.ThrowIfCancellationRequested();
             var info = new FileInfo(file);
