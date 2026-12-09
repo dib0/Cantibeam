@@ -21,7 +21,10 @@
     <SelfContained>true</SelfContained>
     <PublishSingleFile>true</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
-    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <!-- Not compressed: a compressed bundle is unpacked into memory at every start, which took twice as long
+         (1.1 s against 0.6 s to the window) and kept about 190 MB more memory. The installer and the Linux
+         tarball are compressed anyway, so downloads stay about the same size. -->
+    <EnableCompressionInSingleFile>false</EnableCompressionInSingleFile>
     <PublishReadyToRun>true</PublishReadyToRun>
     <DebugType>embedded</DebugType>
   </PropertyGroup>
