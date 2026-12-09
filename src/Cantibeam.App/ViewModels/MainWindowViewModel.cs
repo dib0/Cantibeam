@@ -540,7 +540,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             return;
         }
 
-        var invalid = Path.GetInvalidFileNameChars();
+        // Linux only refuses '/', but the sheet may end up on Windows or a USB stick.
+        var invalid = Path.GetInvalidFileNameChars().Concat(['<', '>', ':', '"', '/', '\\', '|', '?', '*']).ToHashSet();
         var safeName = new string([.. name.Select(c => invalid.Contains(c) ? '_' : c)]);
         if (await _dialogs.SaveFileAsync(Loc.T("Save song sheet"), safeName + ".html", HtmlFilter) is not { } path)
         {
