@@ -559,7 +559,6 @@
   "The song “{0}” was being edited when Cantibeam stopped. Open it in the song editor with those changes?": "Das Lied „{0}“ wurde bearbeitet, als Cantibeam stoppte. Mit diesen Änderungen im Lied-Editor öffnen?",
   "The unsaved work could not be restored: {0}": "Die nicht gespeicherte Arbeit konnte nicht wiederhergestellt werden: {0}",
   "Show or hide the projector window (Ctrl+Shift+P)": "Das Projektorfenster ein- oder ausblenden (Strg+Umschalt+P)",
-  "Undo clear live": "Live leeren rückgängig machen",
   "Open _log folder": "_Protokollordner öffnen",
   "Something went wrong: {0} Cantibeam kept running. Details are in the log (Help > Open log folder).": "Etwas ist schiefgegangen: {0} Cantibeam läuft weiter. Details stehen im Protokoll (Hilfe > Protokollordner öffnen).",
   "Something went wrong: {0} Cantibeam kept running.": "Etwas ist schiefgegangen: {0} Cantibeam läuft weiter.",
@@ -610,5 +609,8 @@
   "Advanced": "Erweitert",
   "Settings most churches never need. Change them only when you know what they are for.": "Einstellungen, die die meisten Gemeinden nie brauchen. Ändern Sie sie nur, wenn Sie wissen, wofür sie sind.",
   "AI REPORT: CHECK THE SCHEDULE": "KI-BERICHT: ABLAUF PRÜFEN",
-  "Close the AI report": "KI-Bericht schließen"
+  "Close the AI report": "KI-Bericht schließen",
+  "Undo the last schedule change or clear live": "Letzte Änderung am Ablauf oder Live leeren rückgängig machen",
+  "Redo": "Wiederholen",
+  "Menu of the selected song or schedule item": "Menü des ausgewählten Lieds oder Ablaufpunkts"
 }

@@ -559,7 +559,6 @@
   "The song “{0}” was being edited when Cantibeam stopped. Open it in the song editor with those changes?": "El canto «{0}» se estaba editando cuando Cantibeam se detuvo. ¿Abrirlo en el editor con esos cambios?",
   "The unsaved work could not be restored: {0}": "No se pudo restaurar el trabajo sin guardar: {0}",
   "Show or hide the projector window (Ctrl+Shift+P)": "Mostrar u ocultar la ventana del proyector (Ctrl+Mayús+P)",
-  "Undo clear live": "Deshacer borrar proyección",
   "Open _log folder": "Abrir carpeta de _registros",
   "Something went wrong: {0} Cantibeam kept running. Details are in the log (Help > Open log folder).": "Algo salió mal: {0} Cantibeam sigue funcionando. Los detalles están en el registro (Ayuda > Abrir carpeta de registros).",
   "Something went wrong: {0} Cantibeam kept running.": "Algo salió mal: {0} Cantibeam sigue funcionando.",
@@ -610,5 +609,8 @@
   "Advanced": "Avanzado",
   "Settings most churches never need. Change them only when you know what they are for.": "Ajustes que la mayoría de las iglesias nunca necesitan. Cámbielos solo si sabe para qué sirven.",
   "AI REPORT: CHECK THE SCHEDULE": "INFORME DE LA IA: REVISE EL PROGRAMA",
-  "Close the AI report": "Cerrar el informe de la IA"
+  "Close the AI report": "Cerrar el informe de la IA",
+  "Undo the last schedule change or clear live": "Deshacer el último cambio del programa o borrar proyección",
+  "Redo": "Rehacer",
+  "Menu of the selected song or schedule item": "Menú de la canción o del elemento del programa seleccionado"
 }

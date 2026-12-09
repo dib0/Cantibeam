@@ -559,7 +559,6 @@
   "The song “{0}” was being edited when Cantibeam stopped. Open it in the song editor with those changes?": "Het lied “{0}” werd bewerkt toen Cantibeam stopte. Openen in de liededitor met die wijzigingen?",
   "The unsaved work could not be restored: {0}": "Het niet-opgeslagen werk kon niet worden hersteld: {0}",
   "Show or hide the projector window (Ctrl+Shift+P)": "Het projectorvenster tonen of verbergen (Ctrl+Shift+P)",
-  "Undo clear live": "Live wissen ongedaan maken",
   "Open _log folder": "_Logmap openen",
   "Something went wrong: {0} Cantibeam kept running. Details are in the log (Help > Open log folder).": "Er ging iets mis: {0} Cantibeam draait gewoon door. Details staan in het logboek (Help > Logmap openen).",
   "Something went wrong: {0} Cantibeam kept running.": "Er ging iets mis: {0} Cantibeam draait gewoon door.",
@@ -610,5 +609,8 @@
   "Advanced": "Geavanceerd",
   "Settings most churches never need. Change them only when you know what they are for.": "Instellingen die de meeste kerken nooit nodig hebben. Wijzig ze alleen als u weet waarvoor ze dienen.",
   "AI REPORT: CHECK THE SCHEDULE": "AI-VERSLAG: CONTROLEER DE LITURGIE",
-  "Close the AI report": "AI-verslag sluiten"
+  "Close the AI report": "AI-verslag sluiten",
+  "Undo the last schedule change or clear live": "Laatste wijziging in de liturgie of Live wissen ongedaan maken",
+  "Redo": "Opnieuw",
+  "Menu of the selected song or schedule item": "Menu van het geselecteerde lied of liturgie-item"
 }
