@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="[[lang]]">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<title>[[Stage view]]</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/stage.js" defer></script>
+</head>
+<body class="stage-page">
+<div class="stage">
+  <header>
+    <span id="clock" class="clock"></span>
+    <span id="item" class="timer" title="[[Time on the live item]]"></span>
+    <span id="service" class="timer" title="[[Time since the service started]]"></span>
+    <label><input type="checkbox" id="showChords" style="width:auto"> [[Chords]]</label>
+  </header>
+  <div id="message" class="message hidden"></div>
+  <main>
+    <div id="title" class="title"></div>
+    <div id="slide" class="current"></div>
+    <div id="nextLabel" class="next-label hidden">[[Next]]</div>
+    <div id="next" class="next"></div>
+  </main>
+  <div id="offline" class="offline hidden">[[Connecting...]]</div>
+</div>
+</body>
+</html>

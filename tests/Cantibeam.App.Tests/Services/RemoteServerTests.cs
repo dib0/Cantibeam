@@ -131,6 +131,14 @@ public sealed class RemoteServerTests : IAsyncDisposable
         Assert.Contains("<script src=\"https://stats.example/s.js\"></script>\n</body>", html, StringComparison.Ordinal);
         Assert.Contains("script-src 'self' 'unsafe-inline' http: https:", response.Headers.GetValues("Content-Security-Policy").Single(), StringComparison.Ordinal);
 
+        // The stage view page has none of it and keeps the strict policy.
+        var stage = await client.GetAsync("stage", Ct);
+        var stageHtml = await stage.Content.ReadAsStringAsync(Ct);
+        Assert.DoesNotContain("stats.example", stageHtml, StringComparison.Ordinal);
+        Assert.Contains("<title>Stage view</title>", stageHtml, StringComparison.Ordinal);
+        Assert.Equal("default-src 'self'; frame-ancestors 'none'; form-action 'self'", stage.Headers.GetValues("Content-Security-Policy").Single());
+        Assert.Equal("text/javascript", (await client.GetAsync("stage.js", Ct)).Content.Headers.ContentType?.MediaType);
+
         // The remote control keeps the strict policy.
         var remote = await client.GetAsync("remote", Ct);
         Assert.DoesNotContain("stats.example", await remote.Content.ReadAsStringAsync(Ct), StringComparison.Ordinal);

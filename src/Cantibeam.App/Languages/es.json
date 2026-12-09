@@ -725,5 +725,10 @@
   "Type a reference, for example: John 3:16-18, or words to search for": "Escribe una cita, por ejemplo: Juan 3:16-18, o palabras para buscar",
   "No verses with “{0}”.": "Ningún versículo con «{0}».",
   "The first {0} verses with “{1}”. Type more words to find fewer.": "Los primeros {0} versículos con «{1}». Escribe más palabras para encontrar menos.",
-  "Verses with “{0}”: {1}": "Versículos con «{0}»: {1}"
+  "Verses with “{0}”: {1}": "Versículos con «{0}»: {1}",
+  "Stage view": "Pantalla de escenario",
+  "Stage view:": "Pantalla de escenario:",
+  "Time on the live item": "Tiempo del elemento en directo",
+  "Time since the service started": "Tiempo desde el inicio del culto",
+  "Connecting...": "Conectando..."
 }

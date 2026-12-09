@@ -112,7 +112,8 @@ public sealed class MainWindowViewModelRemoteTests
         h.Settings.RemoteControlPort = FakeAiServer.FreePort();
         await vm.ApplyRemoteSettingsAsync();
         Assert.DoesNotContain("Remote:", vm.RemoteStatus, StringComparison.Ordinal); // No password: no remote control.
-        Assert.All(vm.PhoneLinks, l => Assert.Equal("Lyrics:", l.Label));
+        Assert.All(vm.PhoneLinks, l => Assert.True(l.Label is "Lyrics:" or "Stage view:", l.Label));
+        Assert.Contains(vm.PhoneLinks, l => l.Label == "Stage view:" && l.Address.EndsWith($":{h.Settings.RemotePort}/stage", StringComparison.Ordinal));
 
         // Applying twice restarts the same server and keeps one timer.
         await vm.ApplyRemoteSettingsAsync();
@@ -124,6 +125,33 @@ public sealed class MainWindowViewModelRemoteTests
             Assert.True(DateTime.UtcNow < deadline, "The schedule change was not published.");
             await Task.Delay(50, TestContext.Current.CancellationToken);
         }
+
+        // The stage view page gets the message and when the timers started, and the server's time to count on.
+        var page = await client.GetAsync("stage", TestContext.Current.CancellationToken);
+        Assert.Contains("/stage.js", await page.Content.ReadAsStringAsync(TestContext.Current.CancellationToken), StringComparison.Ordinal);
+        vm.Stage.MessageDraft = "Two minutes";
+        vm.Stage.SendMessageCommand.Execute(null);
+        vm.SelectedScheduleItem = vm.ScheduleItems[0];
+        vm.GoLiveCommand.Execute(null);
+        deadline = DateTime.UtcNow.AddSeconds(10);
+        JsonElement stage;
+        while (true)
+        {
+            var response = await client.GetAsync("api/state", TestContext.Current.CancellationToken);
+            Assert.NotNull(response.Headers.Date);
+            using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+            stage = doc.RootElement.GetProperty("state").GetProperty("stage").Clone();
+            if (stage.GetProperty("message").GetString() == "Two minutes" && stage.GetProperty("itemStartedAt").ValueKind == JsonValueKind.String)
+            {
+                break;
+            }
+
+            Assert.True(DateTime.UtcNow < deadline, "The stage message was not published.");
+            await Task.Delay(50, TestContext.Current.CancellationToken);
+        }
+
+        Assert.True(stage.GetProperty("showClock").GetBoolean());
+        Assert.True(Math.Abs((DateTimeOffset.UtcNow - stage.GetProperty("serviceStartedAt").GetDateTimeOffset()).TotalMinutes) < 1);
     });
 
     [Fact]

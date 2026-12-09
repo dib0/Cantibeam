@@ -18,6 +18,9 @@ public sealed partial class StageDisplay : ViewModelBase, IDisposable
     // When the live item went live, on this display's clock.
     private DateTimeOffset? _itemStartedAt;
 
+    /// <summary>When the live item went live; null when nothing is live.</summary>
+    public DateTimeOffset? ItemStartedAt => _itemStartedAt;
+
     public StageDisplay(LiveController live, Func<DateTimeOffset>? now = null)
     {
         _live = live;

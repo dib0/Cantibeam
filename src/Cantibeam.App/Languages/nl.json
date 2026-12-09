@@ -725,5 +725,10 @@
   "Type a reference, for example: John 3:16-18, or words to search for": "Typ een tekstverwijzing, bijvoorbeeld: Johannes 3:16-18, of woorden om op te zoeken",
   "No verses with “{0}”.": "Geen verzen met “{0}”.",
   "The first {0} verses with “{1}”. Type more words to find fewer.": "De eerste {0} verzen met “{1}”. Typ meer woorden om er minder te vinden.",
-  "Verses with “{0}”: {1}": "Verzen met “{0}”: {1}"
+  "Verses with “{0}”: {1}": "Verzen met “{0}”: {1}",
+  "Stage view": "Podiumscherm",
+  "Stage view:": "Podiumscherm:",
+  "Time on the live item": "Tijd van het live onderdeel",
+  "Time since the service started": "Tijd sinds het begin van de dienst",
+  "Connecting...": "Verbinden..."
 }

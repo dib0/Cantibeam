@@ -33,3 +33,23 @@ input { font: inherit; color: var(--text); background: var(--panel); border: 1px
 .remote .list .text { display: block; white-space: pre-line; }
 .remote .login { display: grid; gap: 10px; max-width: 360px; margin: 18vh auto 0; padding: 0 12px; }
 .remote .error { color: #ff8a80; }
+
+/* Stage view page: black, large, for musicians and speakers */
+body.stage-page { background: #000; }
+.stage { display: flex; flex-direction: column; min-height: 100%; }
+.stage header { display: flex; align-items: center; gap: 16px; padding: 8px 14px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.stage .clock { font-size: clamp(1.4rem, 6vw, 2.4rem); font-weight: 700; }
+.stage .timer { font-size: clamp(1rem, 4vw, 1.6rem); color: #7fd08a; }
+.stage .timer:empty { display: none; }
+.stage header label { margin-left: auto; display: flex; gap: 6px; align-items: center; color: var(--muted); font-size: .9rem; }
+.stage .message { background: #f5c518; color: #000; font-weight: 700; text-align: center; padding: 10px 14px; font-size: clamp(1.3rem, 6vw, 2.6rem); }
+.stage main { flex: 1; display: flex; flex-direction: column; padding: 12px 16px 24px; gap: 6px; }
+.stage .title { color: var(--muted); font-size: .9rem; }
+.stage .current .line { font-size: clamp(1.4rem, 6.5vw, 3rem); font-weight: 600; margin: .1em 0; }
+.stage .next-label { margin-top: 18px; color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; border-top: 1px solid var(--line); padding-top: 10px; }
+.stage .next .line { font-size: clamp(1rem, 4.2vw, 1.8rem); color: #b9c2cf; margin: .1em 0; }
+.stage .chords { font-family: ui-monospace, Consolas, "DejaVu Sans Mono", monospace; color: #f0a030; white-space: pre; font-size: clamp(.9rem, 3.6vw, 1.5rem); }
+.stage .mono { font-family: ui-monospace, Consolas, "DejaVu Sans Mono", monospace; white-space: pre; font-size: clamp(.9rem, 3.6vw, 1.5rem); }
+.stage .next .mono, .stage .next .chords { font-size: clamp(.8rem, 3vw, 1.2rem); }
+.stage .translation { color: var(--muted); font-style: italic; font-size: clamp(1rem, 4.4vw, 2rem); }
+.stage .offline { position: fixed; bottom: 8px; right: 8px; background: var(--live); color: #fff; padding: 4px 10px; border-radius: 8px; font-size: .85rem; }

@@ -246,6 +246,16 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             translation = s.TranslationLines,
         }),
         schedule = ScheduleItems.Select(i => new { title = i.Title, kind = KindName(i.Kind) }),
+
+        // For the stage view page: the timers count on the phone from these start times (UTC).
+        stage = new
+        {
+            message = Stage.Message,
+            showClock = StageShowClock,
+            showTimers = StageShowTimers,
+            itemStartedAt = Stage.ItemStartedAt?.ToUniversalTime(),
+            serviceStartedAt = Stage.ServiceStartedAt?.ToUniversalTime(),
+        },
     };
 
     private static string KindName(ScheduleItemKind kind) => ScheduleItemTypes.Of(kind).DisplayName();

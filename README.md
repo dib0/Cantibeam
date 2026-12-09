@@ -113,9 +113,10 @@ Turn on NDI output under **Options > Network** to send the projector picture (no
 
 ### Phones and tablets
 
-Turn on phones and tablets under **Options > Network** to serve two pages on the local network; the addresses appear in the status bar, and clicking them shows a QR code for each to scan with the phone's camera:
+Turn on phones and tablets under **Options > Network** to serve pages on the local network; the addresses appear in the status bar, and clicking them shows a QR code for each to scan with the phone's camera:
 
 - `http://<address>:1111/` shows the live lyrics, optionally with chords. No password is needed.
+- `http://<address>:1111/stage` is the stage view for musicians and speakers: the live slide large, the next slide (or on the last slide the next item), the clock, how long the item and the service have been going, and the message sent from Projection > Message to the stage, as on the stage screen. It keeps the phone's screen on where the browser allows it. Like the lyrics page it needs no password, so anyone on the network can read the stage message.
 - `https://<address>:1113/remote` is a remote control: next and previous, black screen, hide text, and a tap on any slide or schedule item. It needs the password set in Options. It has a port of its own (a separate web origin), so nothing on the lyrics page can reach it; the old address `:1111/remote` forwards there. Both ports can be changed in Options.
 
 The remote control is encrypted (HTTPS) with a certificate Cantibeam makes itself and keeps in the data folder (encrypted for your Windows account). Because no public authority signed it, a phone warns the first time it opens the remote control; accept the warning once. Options shows the certificate's fingerprint to compare with what the phone shows. Encryption can be turned off under **Encrypt the remote control (HTTPS)**; the password can then be read on the network. The lyrics page stays plain HTTP on port 1111. Use a password you use nowhere else. Windows may ask to allow Cantibeam through the firewall the first time.

@@ -80,6 +80,7 @@ public sealed class NetworkServers : IDisposable
         PhoneLinks =
         [
             .. _remote.Addresses.Select(a => new PhoneLink(Loc.T("Lyrics:"), a)),
+            .. _remote.Addresses.Select(a => new PhoneLink(Loc.T("Stage view:"), a + "stage")),
             .. settings.RemotePasswordHash is null ? [] : _remote.RemoteAddresses.Select(a => new PhoneLink(Loc.T("Remote:"), a)),
         ];
         var addresses = Loc.T("Lyrics:") + " " + string.Join("  ", _remote.Addresses)

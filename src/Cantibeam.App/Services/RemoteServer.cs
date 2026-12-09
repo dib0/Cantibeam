@@ -72,7 +72,7 @@ public sealed partial class RemoteServer : IAsyncDisposable
 
     // What each port serves. The lyrics page may carry the church's own scripts (custom HTML), so the remote
     // control and its sign-in live on another port: another web origin, which those scripts cannot reach.
-    private static readonly HashSet<string> LyricsPaths = ["/", "/style.css", "/lyrics.js", "/api/state"];
+    private static readonly HashSet<string> LyricsPaths = ["/", "/stage", "/style.css", "/lyrics.js", "/stage.js", "/api/state"];
     private static readonly HashSet<string> RemotePaths = ["/remote", "/style.css", "/remote.js", "/api/state", "/api/session", "/api/login", "/api/command"];
 
     /// <summary>
@@ -203,6 +203,9 @@ public sealed partial class RemoteServer : IAsyncDisposable
             context.Response.Headers.ContentSecurityPolicy = CustomContentPolicy;
             return Page("lyrics.html", custom);
         });
+        // The stage view for musicians' phones: never with the church's custom HTML.
+        app.MapGet("/stage", () => Page("stage.html"));
+        app.MapGet("/stage.js", () => Page("stage.js"));
         app.MapGet("/remote", () => Page("remote.html"));
         app.MapGet("/style.css", () => Page("style.css"));
         app.MapGet("/lyrics.js", () => Page("lyrics.js"));
