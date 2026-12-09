@@ -504,7 +504,6 @@
   "Made a schedule with {0} items. Check it, then save it.": "Liturgie gemaakt met {0} onderdelen. Controleer en sla die daarna op.",
   "The AI service gave no report.": "De AI-dienst gaf geen verslag.",
   "No schedule was made": "Er is geen liturgie gemaakt",
-  "Schedule made": "Liturgie gemaakt",
   "Searching the songs for “{0}”": "Liederen zoeken naar “{0}”",
   "Checking song {0}": "Lied {0} controleren",
   "Looking up {0}": "{0} opzoeken",
@@ -609,5 +608,7 @@
   "Show QR codes for phones": "QR-codes voor telefoons tonen",
   "Open on a phone or tablet on the same network: the lyrics address needs no password, the remote control address does. Click for QR codes to scan.": "Open op een telefoon of tablet op hetzelfde netwerk: het adres voor de liedteksten heeft geen wachtwoord nodig, het adres voor de afstandsbediening wel. Klik voor QR-codes om te scannen.",
   "Advanced": "Geavanceerd",
-  "Settings most churches never need. Change them only when you know what they are for.": "Instellingen die de meeste kerken nooit nodig hebben. Wijzig ze alleen als u weet waarvoor ze dienen."
+  "Settings most churches never need. Change them only when you know what they are for.": "Instellingen die de meeste kerken nooit nodig hebben. Wijzig ze alleen als u weet waarvoor ze dienen.",
+  "AI REPORT: CHECK THE SCHEDULE": "AI-VERSLAG: CONTROLEER DE LITURGIE",
+  "Close the AI report": "AI-verslag sluiten"
 }

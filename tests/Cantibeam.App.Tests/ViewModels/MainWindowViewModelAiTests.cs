@@ -102,7 +102,10 @@ public sealed class MainWindowViewModelAiTests
 
         Assert.Equal(["Welcome", "Amazing Grace"], h.Vm.ScheduleItems.Select(i => i.Title));
         Assert.Equal("Made a schedule with 2 items. Check it, then save it.", h.Vm.StatusText);
-        Assert.Equal(("Schedule made", "Added the welcome and Amazing Grace."), h.Dialogs.Messages.Single());
+        // The report stays above the schedule while it is checked, instead of a message box that goes away.
+        Assert.Empty(h.Dialogs.Messages);
+        Assert.Equal("Added the welcome and Amazing Grace.", h.Vm.ScheduleReport);
+        Assert.True(h.Vm.HasScheduleReport);
         Assert.EndsWith(" *", h.Vm.WindowTitle, StringComparison.Ordinal);
         Assert.Contains("Asking the AI service...", h.Dialogs.ProgressSteps);
         Assert.Contains("Searching the songs for “Amazing Grace”", h.Dialogs.ProgressSteps);
@@ -111,6 +114,14 @@ public sealed class MainWindowViewModelAiTests
         Assert.Contains("Making the schedule (items: 2)", h.Dialogs.ProgressSteps);
         Assert.Contains(h.Dialogs.ProgressSteps, s => s.StartsWith("Checking song ", StringComparison.Ordinal));
         Assert.Contains(h.Dialogs.ProgressSteps, s => s.StartsWith("Looking up ", StringComparison.Ordinal));
+
+        // Edits keep it; another schedule takes it away.
+        h.Vm.InsertItem(new TextItem("Notices", "Coffee"), 2);
+        Assert.True(h.Vm.HasScheduleReport);
+        h.Dialogs.ConfirmResults.Enqueue(true);
+        await h.Vm.NewScheduleCommand.ExecuteAsync(null);
+        Assert.Empty(h.Vm.ScheduleItems);
+        Assert.Null(h.Vm.ScheduleReport);
     });
 
     [Fact]
@@ -131,6 +142,7 @@ public sealed class MainWindowViewModelAiTests
         h.Dialogs.OpenFileResults.Enqueue(text);
         await h.Vm.NewScheduleFromOrderOfServiceCommand.ExecuteAsync(null);
         Assert.Equal(("No schedule was made", "I could not match anything."), h.Dialogs.Messages[1]);
+        Assert.False(h.Vm.HasScheduleReport);
         Assert.Empty(h.Vm.ScheduleItems);
 
         // An empty file is not sent.

@@ -356,6 +356,19 @@
                 <TextBlock Classes="h2" Text="SCHEDULE" VerticalAlignment="Center" />
               </StackPanel>
             </DockPanel>
+            <Border x:Name="ScheduleReportBox" DockPanel.Dock="Top" IsVisible="{Binding HasScheduleReport}" Margin="0,0,0,8" Padding="10,6,6,8"
+                    CornerRadius="4" BorderThickness="1" BorderBrush="{DynamicResource AccentButtonBackground}" Background="{DynamicResource AppBackgroundBrush}">
+              <DockPanel>
+                <DockPanel DockPanel.Dock="Top">
+                  <Button DockPanel.Dock="Right" Classes="square" Padding="4" AutomationProperties.Name="Close the AI report" ToolTip.Tip="Close the AI report"
+                          Command="{Binding CloseScheduleReportCommand}"><PathIcon Data="{StaticResource Icon.Close}" Width="10" Height="10" /></Button>
+                  <TextBlock Text="AI REPORT: CHECK THE SCHEDULE" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" />
+                </DockPanel>
+                <ScrollViewer MaxHeight="180" HorizontalScrollBarVisibility="Disabled">
+                  <SelectableTextBlock Text="{Binding ScheduleReport}" TextWrapping="Wrap" FontSize="13" Margin="0,4,4,0" />
+                </ScrollViewer>
+              </DockPanel>
+            </Border>
             <UniformGrid DockPanel.Dock="Bottom" Columns="4" Margin="0,8,0,0">
               <Button Classes="square" AutomationProperties.Name="Move up" ToolTip.Tip="Move up (Alt+Up)" Command="{Binding MoveUpCommand}" HorizontalAlignment="Stretch"><PathIcon Data="{StaticResource Icon.Up}" /></Button>
               <Button Classes="square" AutomationProperties.Name="Move down" ToolTip.Tip="Move down (Alt+Down)" Command="{Binding MoveDownCommand}" HorizontalAlignment="Stretch" Margin="4,0,0,0"><PathIcon Data="{StaticResource Icon.Down}" /></Button>

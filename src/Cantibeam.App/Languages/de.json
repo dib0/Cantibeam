@@ -504,7 +504,6 @@
   "Made a schedule with {0} items. Check it, then save it.": "Ablauf mit {0} Elementen erstellt. Prüfen und dann speichern.",
   "The AI service gave no report.": "Der KI-Dienst hat keinen Bericht gegeben.",
   "No schedule was made": "Es wurde kein Ablauf erstellt",
-  "Schedule made": "Ablauf erstellt",
   "Searching the songs for “{0}”": "Lieder werden nach „{0}“ durchsucht",
   "Checking song {0}": "Lied {0} wird geprüft",
   "Looking up {0}": "{0} wird nachgeschlagen",
@@ -609,5 +608,7 @@
   "Show QR codes for phones": "QR-Codes für Handys zeigen",
   "Open on a phone or tablet on the same network: the lyrics address needs no password, the remote control address does. Click for QR codes to scan.": "Auf einem Handy oder Tablet im selben Netzwerk öffnen: Die Liedtext-Adresse braucht kein Passwort, die Fernbedienungs-Adresse schon. Klicken Sie für QR-Codes zum Scannen.",
   "Advanced": "Erweitert",
-  "Settings most churches never need. Change them only when you know what they are for.": "Einstellungen, die die meisten Gemeinden nie brauchen. Ändern Sie sie nur, wenn Sie wissen, wofür sie sind."
+  "Settings most churches never need. Change them only when you know what they are for.": "Einstellungen, die die meisten Gemeinden nie brauchen. Ändern Sie sie nur, wenn Sie wissen, wofür sie sind.",
+  "AI REPORT: CHECK THE SCHEDULE": "KI-BERICHT: ABLAUF PRÜFEN",
+  "Close the AI report": "KI-Bericht schließen"
 }

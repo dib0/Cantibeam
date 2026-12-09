@@ -841,6 +841,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     /// <summary>Another schedule was opened: the live item went with the old one, so treat it like a removed item.</summary>
     private void OnScheduleReplaced()
     {
+        ScheduleReport = null; // About the schedule that was there; a new one gets its report after this.
         if (Live.Item is { } live && !ScheduleItems.Contains(live) && _services.Settings.ClearLiveOnRemove)
         {
             LiveControl.Clear(remember: false);
@@ -1186,16 +1187,33 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             return;
         }
 
-        if (result.Schedule is { } schedule)
+        var report = result.Report.Length > 0 ? result.Report : Loc.T("The AI service gave no report.");
+        if (result.Schedule is not { } schedule)
         {
-            schedule.IsModified = true;
-            Document.Replace(schedule);
-            StatusText = schedule.Items.Count == 1 ? Loc.T("Made a schedule with 1 item. Check it, then save it.") : Loc.F("Made a schedule with {0} items. Check it, then save it.", schedule.Items.Count);
+            await _dialogs.ShowMessageAsync(Loc.T("No schedule was made"), report);
+            return;
         }
 
-        var report = result.Report.Length > 0 ? result.Report : Loc.T("The AI service gave no report.");
-        await _dialogs.ShowMessageAsync(result.Schedule is null ? Loc.T("No schedule was made") : Loc.T("Schedule made"), report);
+        schedule.IsModified = true;
+        Document.Replace(schedule);
+        StatusText = schedule.Items.Count == 1 ? Loc.T("Made a schedule with 1 item. Check it, then save it.") : Loc.F("Made a schedule with {0} items. Check it, then save it.", schedule.Items.Count);
+
+        // Shown above the schedule rather than in a message box, so it can be read while checking the items.
+        ScheduleReport = report;
     }
+
+    /// <summary>
+    /// The AI's report on the schedule it made: what it added, guessed or left out. Shown above the schedule
+    /// until it is closed or another schedule is opened.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasScheduleReport))]
+    public partial string? ScheduleReport { get; private set; }
+
+    public bool HasScheduleReport => ScheduleReport is not null;
+
+    [RelayCommand]
+    private void CloseScheduleReport() => ScheduleReport = null;
 
     [RelayCommand]
     private async Task ImportSongsAsync()
