@@ -23,6 +23,16 @@
             </Grid>
             <TextBlock DockPanel.Dock="Top" Margin="0,10,0,4" TextWrapping="Wrap" Opacity="0.65" FontSize="12"
                        Text="Separate sections with a blank line. Start a section with a title such as 'Verse 1' or 'Chorus'. Chord lines are kept but not projected." />
+            <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+              <Button Margin="0,0,6,0" Command="{Binding ReformatCommand}"
+                      ToolTip.Tip="Remove all blank lines and put them back after every few lines. Each section (Verse 1, Chorus...) starts a new block. Translations are laid out the same way."><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Edit}" /><TextBlock Text="Reformat" /></StackPanel></Button>
+              <TextBlock Margin="0,0,6,0" VerticalAlignment="Center" Text="in blocks of" />
+              <ComboBox x:Name="ReformatLinesBox" Margin="0,0,6,0" MinWidth="70" ItemsSource="{Binding ReformatLineCounts}" SelectedItem="{Binding ReformatLines}" />
+              <TextBlock Margin="0,0,12,0" VerticalAlignment="Center" Text="lines" />
+              <CheckBox Margin="0,0,10,0" IsChecked="{Binding ReformatWithTitle}" Content="First line is the title, on its own" />
+              <Button Margin="0,0,10,0" Content="Undo" Command="{Binding UndoReformatCommand}" IsVisible="{Binding CanUndoReformat}" />
+              <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Classes="subtle" Text="{Binding ReformatStatus}" />
+            </WrapPanel>
             <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6" IsVisible="{Binding CanUseAi}">
               <Button Margin="0,0,6,0" Command="{Binding DetectSectionsCommand}" IsVisible="{Binding !DetectSectionsCommand.IsRunning}"
                       ToolTip.Tip="Let the AI service divide the lyrics into verses, chorus and bridge, and suggest a sequence. The words stay as they are."><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Edit}" /><TextBlock Text="Detect sections" /></StackPanel></Button>

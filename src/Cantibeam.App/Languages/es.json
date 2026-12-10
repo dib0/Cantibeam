@@ -840,5 +840,12 @@
   "Only on the first slide of a song": "Solo en la primera diapositiva de una canción",
   "Key {0}": "Tonalidad {0}",
   "Translations: {0}": "Traducciones: {0}",
-  "Song preview": "Vista previa de la canción"
+  "Song preview": "Vista previa de la canción",
+  "Reformat": "Reorganizar",
+  "in blocks of": "en bloques de",
+  "lines": "líneas",
+  "First line is the title, on its own": "La primera línea es el título, aparte",
+  "Remove all blank lines and put them back after every few lines. Each section (Verse 1, Chorus...) starts a new block. Translations are laid out the same way.": "Quitar todas las líneas vacías y volver a ponerlas cada pocas líneas. Cada sección (estrofa 1, coro...) empieza un bloque nuevo. Las traducciones se organizan igual.",
+  "Reformatted, with the translations ({0}). Check them before you save.": "Reorganizado, con las traducciones ({0}). Revíselas antes de guardar.",
+  "Reformatted. Check the lyrics before you save.": "Reorganizado. Revise la letra antes de guardar."
 }

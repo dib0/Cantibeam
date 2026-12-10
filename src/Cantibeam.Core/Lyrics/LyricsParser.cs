@@ -76,7 +76,8 @@ public static partial class LyricsParser
 
     /// <summary>
     /// Orders sections by a sequence string such as "V1 C V2 C B C". Tokens match a section by
-    /// its title initials and number ("V1" matches "Verse 1", "C" matches "Chorus").
+    /// its title initials and number ("V1" matches "Verse 1", "C" matches "Chorus"), together with the untitled
+    /// blocks that follow it.
     /// Unknown tokens are ignored; an empty sequence returns the sections unchanged.
     /// </summary>
     public static IReadOnlyList<SongSection> ApplySequence(IReadOnlyList<SongSection> sections, string? sequence)
@@ -86,22 +87,29 @@ public static partial class LyricsParser
             return sections;
         }
 
-        var lookup = new Dictionary<string, SongSection>(StringComparer.OrdinalIgnoreCase);
+        // A titled section takes the untitled blocks after it along: a long verse laid out in several blocks
+        // ("Verse 1", two lines, blank line, two more lines) is still one section of the sequence.
+        var lookup = new Dictionary<string, List<SongSection>>(StringComparer.OrdinalIgnoreCase);
+        List<SongSection>? group = null;
         foreach (var section in sections)
         {
             var key = SequenceKey(section.Title);
             if (key.Length > 0)
             {
-                lookup.TryAdd(key, section);
+                group = lookup.ContainsKey(key) ? null : lookup[key] = [section];
+            }
+            else
+            {
+                group?.Add(section);
             }
         }
 
         var ordered = new List<SongSection>();
         foreach (var token in sequence.Split([' ', ',', ';'], StringSplitOptions.RemoveEmptyEntries))
         {
-            if (lookup.TryGetValue(token, out var section))
+            if (lookup.TryGetValue(token, out var found))
             {
-                ordered.Add(section);
+                ordered.AddRange(found);
             }
         }
 

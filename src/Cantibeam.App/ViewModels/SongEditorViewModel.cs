@@ -231,6 +231,61 @@ public sealed partial class SongEditorViewModel : ViewModelBase
         DetectSectionsStatus = Loc.T("The lyrics are back as they were.");
     }
 
+    // ---- Reformat ----
+
+    private (string Lyrics, (TranslationEntry Entry, string Lyrics)[] Translations)? _beforeReformat;
+
+    /// <summary>The block sizes on offer: lines per block.</summary>
+    public IReadOnlyList<int> ReformatLineCounts { get; } = [2, 3, 4, 5];
+
+    [ObservableProperty] public partial int ReformatLines { get; set; } = 2;
+
+    /// <summary>True to keep the first line on its own block, as the song's title.</summary>
+    [ObservableProperty] public partial bool ReformatWithTitle { get; set; }
+
+    [ObservableProperty] public partial string ReformatStatus { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(UndoReformatCommand))]
+    public partial bool CanUndoReformat { get; private set; }
+
+    /// <summary>
+    /// Removes every blank line and puts them back after each <see cref="ReformatLines"/> lines, with each section
+    /// starting a new block. Translations are laid out the same way, as they have the same structure.
+    /// </summary>
+    [RelayCommand]
+    private void Reformat()
+    {
+        _beforeReformat = (Lyrics, [.. Translations.Select(t => (t, t.Lyrics))]);
+        Lyrics = LyricsFormatter.Reformat(Lyrics, ReformatLines, ReformatWithTitle);
+        foreach (var translation in Translations)
+        {
+            translation.Lyrics = LyricsFormatter.Reformat(translation.Lyrics, ReformatLines, ReformatWithTitle);
+        }
+
+        CanUndoReformat = true;
+        ReformatStatus = Translations.Count > 0
+            ? Loc.F("Reformatted, with the translations ({0}). Check them before you save.", Translations.Count)
+            : Loc.T("Reformatted. Check the lyrics before you save.");
+    }
+
+    [RelayCommand(CanExecute = nameof(CanUndoReformat))]
+    private void UndoReformat()
+    {
+        if (_beforeReformat is { } before)
+        {
+            Lyrics = before.Lyrics;
+            foreach (var (entry, lyrics) in before.Translations)
+            {
+                entry.Lyrics = lyrics;
+            }
+        }
+
+        _beforeReformat = null;
+        CanUndoReformat = false;
+        ReformatStatus = Loc.T("The lyrics are back as they were.");
+    }
+
     partial void OnLyricsChanged(string value) => UpdatePreview();
 
     partial void OnSequenceChanged(string value) => UpdatePreview();

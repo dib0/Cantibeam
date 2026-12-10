@@ -153,4 +153,42 @@ public sealed class SongEditorViewModelTests
         await vm.DetectSectionsCommand.ExecuteAsync(null);
         Assert.Equal("The AI service's answer could not be read.", vm.DetectSectionsStatus);
     });
+
+    private static string Lines(params string[] lines) => string.Join('\n', lines);
+
+    [Fact]
+    public Task Reformat_lays_out_lyrics_and_translations_and_can_be_undone() => UI.Run(() =>
+    {
+        var song = Sample();
+        song.Lyrics = Lines("Grace", "Verse 1", "Amazing grace", "", "How sweet", "the sound", "Chorus", "My chains are gone");
+        song.Translations = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["Nederlands"] = Lines("Genade", "Vers 1", "Genade", "", "Hoe zoet", "het geluid", "Chorus", "Mijn ketens"),
+        };
+        var vm = new SongEditorViewModel(song, Themes);
+        Assert.Equal([2, 3, 4, 5], vm.ReformatLineCounts);
+        Assert.Equal(2, vm.ReformatLines);
+        Assert.False(vm.UndoReformatCommand.CanExecute(null));
+
+        vm.ReformatWithTitle = true;
+        vm.ReformatCommand.Execute(null);
+        Assert.Equal(Lines("Grace", "", "Verse 1", "Amazing grace", "How sweet", "", "the sound", "", "Chorus", "My chains are gone"), vm.Lyrics);
+        Assert.Equal(Lines("Genade", "", "Vers 1", "Genade", "Hoe zoet", "", "het geluid", "", "Chorus", "Mijn ketens"), vm.Translations[0].Lyrics);
+        Assert.Equal("Reformatted, with the translations (1). Check them before you save.", vm.ReformatStatus);
+        Assert.Equal(["Part 1", "Verse 1 (1/2)", "Verse 1 (2/2)", "Chorus"], vm.PreviewSlides.Select(s => s.Label));
+        Assert.True(vm.UndoReformatCommand.CanExecute(null));
+
+        vm.UndoReformatCommand.Execute(null);
+        Assert.Equal(song.Lyrics, vm.Lyrics);
+        Assert.Equal(song.Translations["Nederlands"], vm.Translations[0].Lyrics);
+        Assert.Equal("The lyrics are back as they were.", vm.ReformatStatus);
+        Assert.False(vm.CanUndoReformat);
+
+        vm.Translations.Clear();
+        vm.ReformatWithTitle = false;
+        vm.ReformatLines = 3;
+        vm.ReformatCommand.Execute(null);
+        Assert.Equal(Lines("Grace", "", "Verse 1", "Amazing grace", "How sweet", "the sound", "", "Chorus", "My chains are gone"), vm.Lyrics);
+        Assert.Equal("Reformatted. Check the lyrics before you save.", vm.ReformatStatus);
+    });
 }

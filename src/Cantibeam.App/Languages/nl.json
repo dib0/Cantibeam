@@ -840,5 +840,12 @@
   "Only on the first slide of a song": "Alleen op de eerste dia van een lied",
   "Key {0}": "Toonsoort {0}",
   "Translations: {0}": "Vertalingen: {0}",
-  "Song preview": "Voorbeeld van het lied"
+  "Song preview": "Voorbeeld van het lied",
+  "Reformat": "Opnieuw indelen",
+  "in blocks of": "in blokken van",
+  "lines": "regels",
+  "First line is the title, on its own": "Eerste regel is de titel, apart",
+  "Remove all blank lines and put them back after every few lines. Each section (Verse 1, Chorus...) starts a new block. Translations are laid out the same way.": "Verwijder alle lege regels en zet ze terug na elke paar regels. Elk deel (couplet 1, refrein...) begint een nieuw blok. Vertalingen worden op dezelfde manier ingedeeld.",
+  "Reformatted, with the translations ({0}). Check them before you save.": "Opnieuw ingedeeld, met de vertalingen ({0}). Controleer ze voordat u opslaat.",
+  "Reformatted. Check the lyrics before you save.": "Opnieuw ingedeeld. Controleer de tekst voordat u opslaat."
 }

@@ -29,6 +29,7 @@ public sealed class SongItem(Song song) : ScheduleItem
 
         var footer = options.ShowSongFooter ? BuildFooter(options) : [];
         var slides = new List<Slide>(sections.Count);
+        var labels = SlideLabels(sections, options.MaxLinesPerSlide);
         for (var s = 0; s < sections.Count; s++)
         {
             var section = sections[s];
@@ -44,15 +45,9 @@ public sealed class SongItem(Song song) : ScheduleItem
                 : SplitEvenly(translationLines, chunks.Length == 1 ? 0 : (int)Math.Ceiling(translationLines.Count / (double)chunks.Length)).ToArray();
             for (var c = 0; c < chunks.Length; c++)
             {
-                var label = string.IsNullOrEmpty(section.Title) ? $"Part {s + 1}" : section.Title;
-                if (chunks.Length > 1)
-                {
-                    label += $" ({c + 1}/{chunks.Length})";
-                }
-
                 slides.Add(new Slide
                 {
-                    Label = label,
+                    Label = labels[slides.Count],
                     Lines = chunks[c],
                     ChordLines = chordChunks[c].Any(l => l.Length > 0) ? chordChunks[c] : [],
                     TranslationLines = c < tChunks.Length ? tChunks[c] : [],
@@ -92,6 +87,38 @@ public sealed class SongItem(Song song) : ScheduleItem
 
         lines.Add((songNumber.Length > 0 ? $"CCLI song #{songNumber} · " : string.Empty) + $"CCLI licence #{options.ChurchCcliNumber.Trim()}");
         return [.. lines];
+    }
+
+    /// <summary>
+    /// The label of every slide. A section without a title that follows a titled one continues it (a verse laid
+    /// out in several blocks), so its slides are numbered on: "Verse 1 (1/3)", "Verse 1 (2/3)", "Verse 1 (3/3)".
+    /// </summary>
+    private static List<string> SlideLabels(IReadOnlyList<SongSection> sections, int maxLines)
+    {
+        var labels = new List<string>();
+        var s = 0;
+        while (s < sections.Count)
+        {
+            var end = s + 1;
+            if (sections[s].Title.Length > 0)
+            {
+                while (end < sections.Count && sections[end].Title.Length == 0)
+                {
+                    end++;
+                }
+            }
+
+            var name = sections[s].Title.Length > 0 ? sections[s].Title : $"Part {s + 1}";
+            var parts = Enumerable.Range(s, end - s).Sum(i => SplitEvenly(sections[i].Lines, maxLines).Count());
+            for (var p = 1; p <= parts; p++)
+            {
+                labels.Add(parts > 1 ? $"{name} ({p}/{parts})" : name);
+            }
+
+            s = end;
+        }
+
+        return labels;
     }
 
     private static IReadOnlyList<string>[] SplitLike(IReadOnlyList<string> lines, IReadOnlyList<string>[] chunks)
