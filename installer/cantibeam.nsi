@@ -1,17 +1,17 @@
 ; Cantibeam Windows installer (NSIS 3).
 ; Build with build/build-installer.ps1, or:
-;   makensis /DVERSION=2026.2 /DFILE_VERSION=2026.2.0.0 /DSOURCE_DIR=..\artifacts\publish\win-x64 installer\cantibeam.nsi
+;   makensis /DVERSION=2026.3 /DFILE_VERSION=2026.3.0.0 /DSOURCE_DIR=..\artifacts\publish\win-x64 installer\cantibeam.nsi
 
 Unicode true
 SetCompressor /SOLID lzma
 ManifestDPIAware true
 
 !ifndef VERSION
-  !define VERSION "2026.2"
+  !define VERSION "2026.3"
 !endif
 ; Windows version resources need exactly four numbers.
 !ifndef FILE_VERSION
-  !define FILE_VERSION "2026.2.0.0"
+  !define FILE_VERSION "2026.3.0.0"
 !endif
 !ifndef REPOSITORY_URL
   !define REPOSITORY_URL "https://github.com/dib0/Cantibeam"
