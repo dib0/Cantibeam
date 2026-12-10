@@ -92,6 +92,8 @@ public sealed class DialogService(Window owner, AppServices services) : IDialogS
         var vm = new OptionsViewModel(services.Settings, screens, services.Themes.Select(t => t.Name), services.Bibles.Bibles.Select(b => b.Name))
         {
             RemoteCertificateFingerprint = RemoteCertificate.TryFingerprint(services.Paths.RemoteCertificateFile) ?? string.Empty,
+            DefaultBackupFolder = services.Paths.BackupsDirectory,
+            PickFolder = () => PickFolderAsync(Loc.T("Folder for automatic backups")),
             PickImage = () => OpenFileAsync(Loc.T("Choose the logo"), new FileFilter(Loc.T("Images"), "*.png", "*.jpg", "*.jpeg", "*.bmp", "*.gif", "*.webp")),
             CopyText = text => owner.Clipboard is { } clipboard ? Avalonia.Input.Platform.ClipboardExtensions.SetTextAsync(clipboard, text) : Task.CompletedTask,
         };
@@ -173,6 +175,15 @@ public sealed class DialogService(Window owner, AppServices services) : IDialogS
         await window.ShowDialog<bool>(owner);
         return vm.Chosen;
     }
+
+    public async Task<string?> ShowRestoreBackupAsync(IReadOnlyList<Core.Storage.BackupFile> backups, string folder)
+    {
+        var vm = new RestoreBackupViewModel(backups, folder, this);
+        await new RestoreBackupWindow { DataContext = vm }.ShowDialog<bool>(owner);
+        return vm.Chosen;
+    }
+
+    public Task<bool> RestartAsync() => owner is MainWindow main ? main.RestartAsync() : Task.FromResult(false);
 
     public async Task OpenExternallyAsync(string path) =>
         await owner.Launcher.LaunchFileInfoAsync(new FileInfo(path));

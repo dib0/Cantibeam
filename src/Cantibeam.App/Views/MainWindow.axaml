@@ -69,6 +69,7 @@
           <MenuItem Header="Import songs from _other programs..." Command="{Binding ImportSongsCommand}" />
           <Separator />
           <MenuItem Header="_Back up library..." Command="{Binding BackUpLibraryCommand}" />
+          <MenuItem Header="_Restore backup..." Command="{Binding RestoreBackupCommand}" />
           <Separator />
           <MenuItem Header="E_xit" Click="OnExit" />
         </MenuItem>

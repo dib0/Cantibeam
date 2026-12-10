@@ -103,8 +103,17 @@ public sealed class SingleInstance : IDisposable
         }
     }
 
+    private bool _disposed;
+
     public void Dispose()
     {
+        // Disposed early when restarting, and again when Main ends.
+        if (_disposed)
+        {
+            return;
+        }
+
+        _disposed = true;
         _stop.Cancel();
         try
         {

@@ -324,6 +324,16 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         await ApplyRemoteSettingsAsync();
         await ApplyMcpSettingsAsync();
 
+        if (_services.Restored is { } restored)
+        {
+            if (!restored.Succeeded)
+            {
+                ReportProblem(restored.Message);
+            }
+
+            await _dialogs.ShowMessageAsync(Loc.T("Restore backup"), restored.Message);
+        }
+
         // After loading, so the status line it leaves is not overwritten and restored Bible items find their Bible.
         await OfferRecoveryAsync();
 
@@ -336,6 +346,10 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
                 await ImportQueleaAsync();
             }
         }
+
+        // In the background, once the start is over: the service can begin while the backup is written. Not
+        // straight after a restore, which would only push an older backup out.
+        StartupBackup = _services.Restored is { Succeeded: true } ? Task.CompletedTask : MakeStartupBackupAsync(count);
     }
 
     partial void OnSelectedScheduleItemChanged(ScheduleItem? value) => RefreshPreview();
@@ -1080,6 +1094,70 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     }
 
     private LibraryExport LibraryFiles => new(_services, _dialogs);
+
+    /// <summary>The backup made at startup (tests wait for it).</summary>
+    public Task StartupBackup { get; private set; } = Task.CompletedTask;
+
+    /// <summary>Where automatic backups are kept.</summary>
+    private string BackupFolder => Core.Storage.AutomaticBackup.FolderFor(_services.Paths, _services.Settings);
+
+    /// <summary>How long after the start the automatic backup waits, so the program is quick to use first.</summary>
+    public TimeSpan StartupBackupDelay { get; set; } = TimeSpan.FromSeconds(5);
+
+    private async Task MakeStartupBackupAsync(int songCount)
+    {
+        var settings = _services.Settings;
+        if (!settings.AutoBackup || (songCount == 0 && !Core.Storage.AutomaticBackup.HasFiles(_services.Paths)))
+        {
+            return;
+        }
+
+        try
+        {
+            await Task.Delay(StartupBackupDelay);
+            var paths = _services.Paths;
+            var folder = BackupFolder;
+            await Task.Run(() => Core.Storage.AutomaticBackup.RunAsync(paths, folder, settings.AutoBackupKeep, DateTime.Now));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or Microsoft.Data.Sqlite.SqliteException or ArgumentException or NotSupportedException)
+        {
+            ReportProblem(Loc.F("The automatic backup could not be made: {0}", ex.Message));
+        }
+    }
+
+    [RelayCommand]
+    private async Task RestoreBackupAsync()
+    {
+        var paths = _services.Paths;
+        var folder = BackupFolder;
+        var backups = await Task.Run(() => Core.Storage.AutomaticBackup.List(folder, paths.BackupsDirectory));
+        if (await _dialogs.ShowRestoreBackupAsync(backups, folder) is not { } file)
+        {
+            return;
+        }
+
+        if (!await _dialogs.ConfirmAsync(Loc.T("Restore backup"),
+                Loc.F("Restore {0}? Songs, settings, Bibles, media and schedules are replaced by those in the backup. What is there now is saved as a backup first. Cantibeam closes and starts again to do this.", Path.GetFileName(file)),
+                Loc.T("Restore and start again")))
+        {
+            return;
+        }
+
+        try
+        {
+            Core.Storage.LibraryRestore.Plan(paths, file);
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
+        {
+            await _dialogs.ShowMessageAsync(Loc.T("Restore backup"), ex.Message);
+            return;
+        }
+
+        if (!await _dialogs.RestartAsync())
+        {
+            Core.Storage.LibraryRestore.Cancel(paths);
+        }
+    }
 
     [RelayCommand]
     private async Task BackUpLibraryAsync()

@@ -27,6 +27,9 @@ public sealed class AppServices : IDisposable
     /// <summary>Copies of unsaved work, for restoring after a crash.</summary>
     public Core.Recovery.RecoveryStore Recovery { get; private init; } = null!;
 
+    /// <summary>What the restore planned for this start did; null when there was none.</summary>
+    public RestoreResult? Restored { get; private init; }
+
     /// <summary>Renders PDF and PowerPoint pages to pictures.</summary>
     public PresentationRenderer Presentations => _presentations ??= new PresentationRenderer(Paths.CacheDirectory);
 
@@ -40,6 +43,9 @@ public sealed class AppServices : IDisposable
     {
         ArgumentNullException.ThrowIfNull(paths);
         paths.EnsureCreated();
+
+        // Before anything is opened: a restore swaps the song database and settings.
+        var restored = await LibraryRestore.ApplyPendingAsync(paths, DateTime.Now, cancellationToken).ConfigureAwait(false);
         var store = new SettingsStore(paths.SettingsFile);
         var settingsTask = store.LoadAsync(cancellationToken);
         var songs = new SongRepository(paths.DatabaseFile);
@@ -47,6 +53,7 @@ public sealed class AppServices : IDisposable
         var services = new AppServices(paths, store, await settingsTask.ConfigureAwait(false), songs)
         {
             Recovery = new Core.Recovery.RecoveryStore(paths.RecoveryDirectory),
+            Restored = restored,
         };
         await services.ReloadThemesAsync(cancellationToken).ConfigureAwait(false);
         return services;

@@ -1,0 +1,43 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Cantibeam.App.ViewModels"
+        xmlns:st="using:Cantibeam.Core.Storage"
+        x:Class="Cantibeam.App.Views.RestoreBackupWindow"
+        x:DataType="vm:RestoreBackupViewModel"
+        Title="Restore backup" Width="640" Height="460" MinWidth="440" MinHeight="300"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <DockPanel Margin="16">
+    <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Margin="0,0,0,6"
+               Text="Choose the backup to go back to. Songs, settings, Bibles, media and schedules are replaced by those in the backup; what is there now is saved as a backup first. Cantibeam then starts again." />
+    <SelectableTextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Classes="subtle" Margin="0,0,0,10" Text="{Binding FolderText}" />
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+      <Button DockPanel.Dock="Right" IsCancel="True" Click="OnClose"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Close}" /><TextBlock Text="Cancel" /></StackPanel></Button>
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Classes="accent" Command="{Binding RestoreCommand}"><TextBlock Text="Restore..." /></Button>
+        <Button Command="{Binding ChooseFileCommand}"><TextBlock Text="Other backup file..." /></Button>
+      </StackPanel>
+    </DockPanel>
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,150,90" Margin="12,0,12,4">
+      <TextBlock Text="Made on" FontWeight="SemiBold" />
+      <TextBlock Grid.Column="1" Text="Kind" FontWeight="SemiBold" />
+      <TextBlock Grid.Column="2" Text="Size" FontWeight="SemiBold" />
+    </Grid>
+    <Panel>
+      <TextBlock Classes="subtle" Margin="12,8" TextWrapping="Wrap" IsVisible="{Binding !HasBackups}" Text="No backups were found here yet. Choose a backup file somewhere else." />
+      <ListBox x:Name="BackupList" ItemsSource="{Binding Backups}" SelectedItem="{Binding Selected}" AutomationProperties.Name="Backups" DoubleTapped="OnDoubleTapped">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="st:BackupFile">
+            <Grid ColumnDefinitions="*,150,90">
+              <StackPanel>
+                <TextBlock Text="{Binding Created, StringFormat={}{0:g}}" />
+                <TextBlock Text="{Binding Name}" Classes="subtle" FontSize="11" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+              <TextBlock Grid.Column="1" Text="{Binding KindText}" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="2" Text="{Binding SizeText}" VerticalAlignment="Center" />
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Panel>
+  </DockPanel>
+</Window>

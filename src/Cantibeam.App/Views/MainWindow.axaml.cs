@@ -204,6 +204,21 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>Closes like File > Exit and has the program start again (after a restore).</summary>
+    public async Task<bool> RestartAsync()
+    {
+        if (ViewModel is { } vm && !await vm.ConfirmDiscardAsync())
+        {
+            return false;
+        }
+
+        _closingConfirmed = true;
+        await (_services?.SaveSettingsAsync() ?? Task.CompletedTask);
+        AppRestart.Requested = true;
+        Close();
+        return true;
+    }
+
     protected override void OnClosed(EventArgs e)
     {
         base.OnClosed(e);

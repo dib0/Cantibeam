@@ -64,6 +64,15 @@ public interface IDialogService
 
     /// <summary>Opens a file in the program the system associates with it (a PDF viewer, for example).</summary>
     Task OpenExternallyAsync(string path);
+
+    /// <summary>Lists the backups to choose one to restore; returns its path, or null when cancelled.</summary>
+    Task<string?> ShowRestoreBackupAsync(IReadOnlyList<Core.Storage.BackupFile> backups, string folder);
+
+    /// <summary>
+    /// Closes Cantibeam (asking about an unsaved schedule as usual) and starts it again. Returns false when the user
+    /// chose to stay.
+    /// </summary>
+    Task<bool> RestartAsync();
 }
 
 /// <summary>Shows and hides the projector and stage windows.</summary>

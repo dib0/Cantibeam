@@ -17,7 +17,15 @@ internal static class Program
         }
 
         Services.SingleInstance.Current = instance;
-        return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+        var exitCode = BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+        if (Services.AppRestart.Requested)
+        {
+            // Let go of the data folder first, or the new start would hand over to this one and stop.
+            instance.Dispose();
+            Services.AppRestart.StartAgain();
+        }
+
+        return exitCode;
     }
 
     public static AppBuilder BuildAvaloniaApp() =>

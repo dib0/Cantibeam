@@ -28,7 +28,7 @@ public static class LibraryBackup
         ArgumentNullException.ThrowIfNull(paths);
         ArgumentException.ThrowIfNullOrWhiteSpace(zipFile);
         var target = Path.GetFullPath(zipFile);
-        if (IsInside(target, paths.Root))
+        if (IsInside(target, paths.Root) && !IsInside(target, paths.BackupsDirectory))
         {
             // The zip would take itself in.
             throw new IOException(CoreText.T("Save the backup outside the Cantibeam data folder."));
@@ -146,7 +146,8 @@ public static class LibraryBackup
         }
     }
 
-    private static byte[] Bytes(JsonNode json)
+    /// <summary>The JSON as indented UTF-8.</summary>
+    internal static byte[] Bytes(JsonNode json)
     {
         using var buffer = new MemoryStream();
         using (var writer = new Utf8JsonWriter(buffer, new JsonWriterOptions { Indented = true }))
@@ -166,7 +167,8 @@ public static class LibraryBackup
     private static bool IsCompressed(string file) => Path.GetExtension(file).ToLowerInvariant() is
         ".jpg" or ".jpeg" or ".png" or ".gif" or ".webp" or ".mp4" or ".mov" or ".mkv" or ".webm" or ".avi" or ".m4v" or ".mp3" or ".m4a" or ".aac" or ".ogg" or ".zip" or ".pptx" or ".docx";
 
-    private static bool IsInside(string file, string folder)
+    /// <summary>Whether <paramref name="file"/> lies somewhere in <paramref name="folder"/>.</summary>
+    internal static bool IsInside(string file, string folder)
     {
         var root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder)) + Path.DirectorySeparatorChar;
         return file.StartsWith(root, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);

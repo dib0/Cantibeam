@@ -27,6 +27,9 @@ internal sealed class TestData : IDisposable
 
         // Bas's machine may have Quelea installed: never offer its import in a test.
         services.Settings.QueleaImportOffered = true;
+
+        // No backup at every start of a test; the tests of backups turn it on.
+        services.Settings.AutoBackup = false;
         return new TestData(root, services);
     }
 

@@ -28,6 +28,9 @@ public sealed class AppPaths
     public string EmbeddedMediaDirectory => Path.Combine(Root, "embedded");
     public string LogsDirectory => Path.Combine(Root, "logs");
 
+    /// <summary>Where automatic backups go unless another folder is chosen (never itself backed up).</summary>
+    public string BackupsDirectory => Path.Combine(Root, "backups");
+
     /// <summary>The certificate the remote control is served with over HTTPS.</summary>
     public string RemoteCertificateFile => Path.Combine(Root, "remote-certificate.pfx.protected");
 

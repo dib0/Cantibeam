@@ -62,6 +62,15 @@ public sealed class AppSettings
     /// <summary>Note each song when it goes live, for CCLI reporting (Tools > Song usage).</summary>
     public bool LogSongUsage { get; set; } = true;
 
+    /// <summary>Make a backup of the library each time Cantibeam starts.</summary>
+    public bool AutoBackup { get; set; } = true;
+
+    /// <summary>How many automatic backups to keep; older ones are deleted.</summary>
+    public int AutoBackupKeep { get; set; } = 10;
+
+    /// <summary>Folder for automatic backups; null uses the backups folder in the data folder.</summary>
+    public string? AutoBackupFolder { get; set; }
+
     /// <summary>Fade duration in milliseconds when changing slides; 0 disables.</summary>
     public int FadeMilliseconds { get; set; } = 250;
 

@@ -2,6 +2,7 @@ using Cantibeam.Ai;
 using Cantibeam.App.Services;
 using Cantibeam.Core.Security;
 using Cantibeam.Core.Settings;
+using Cantibeam.Core.Storage;
 using Cantibeam.Mcp;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -56,6 +57,9 @@ public sealed partial class OptionsViewModel : ViewModelBase
         CapitaliseFirstLetter = settings.CapitaliseFirstLetter;
         ChurchCcliNumber = settings.ChurchCcliNumber;
         LogSongUsage = settings.LogSongUsage;
+        AutoBackup = settings.AutoBackup;
+        AutoBackupKeep = Math.Clamp(settings.AutoBackupKeep, 1, AutomaticBackup.MaxKeep);
+        AutoBackupFolder = settings.AutoBackupFolder;
         FadeMilliseconds = settings.FadeMilliseconds;
         MinFontSize = (decimal)settings.MinFontSize;
         MaxFontSize = (decimal)settings.MaxFontSize;
@@ -174,6 +178,32 @@ public sealed partial class OptionsViewModel : ViewModelBase
     [ObservableProperty] public partial bool NdiEnabled { get; set; }
     [ObservableProperty] public partial string NdiName { get; set; } = "Cantibeam";
     [ObservableProperty] public partial decimal? LogoSizePercent { get; set; }
+
+    // ---- Backups ----
+
+    [ObservableProperty] public partial bool AutoBackup { get; set; }
+    [ObservableProperty] public partial decimal? AutoBackupKeep { get; set; }
+
+    /// <summary>The folder chosen for automatic backups; null keeps them in the data folder.</summary>
+    [ObservableProperty] public partial string? AutoBackupFolder { get; set; }
+
+    /// <summary>The backups folder in the data folder, shown when no other folder is chosen.</summary>
+    public string DefaultBackupFolder { get; init; } = string.Empty;
+
+    /// <summary>Asks for a folder; set by the dialog service.</summary>
+    public Func<Task<string?>>? PickFolder { get; init; }
+
+    [RelayCommand]
+    private async Task ChooseBackupFolderAsync()
+    {
+        if (PickFolder is not null && await PickFolder() is { } folder)
+        {
+            AutoBackupFolder = folder;
+        }
+    }
+
+    [RelayCommand]
+    private void UseDefaultBackupFolder() => AutoBackupFolder = null;
 
     /// <summary>Asks for a picture file; set by the dialog service.</summary>
     public Func<Task<string?>>? PickImage { get; init; }
@@ -410,6 +440,9 @@ public sealed partial class OptionsViewModel : ViewModelBase
         _settings.CapitaliseFirstLetter = CapitaliseFirstLetter;
         _settings.ChurchCcliNumber = ChurchCcliNumber.Trim();
         _settings.LogSongUsage = LogSongUsage;
+        _settings.AutoBackup = AutoBackup;
+        _settings.AutoBackupKeep = (int)Math.Clamp(AutoBackupKeep ?? AutomaticBackup.DefaultKeep, 1, AutomaticBackup.MaxKeep);
+        _settings.AutoBackupFolder = string.IsNullOrWhiteSpace(AutoBackupFolder) ? null : AutoBackupFolder.Trim();
         _settings.FadeMilliseconds = (int)Math.Clamp(FadeMilliseconds ?? 250, 0, 3000);
         var min = (double)Math.Clamp(MinFontSize ?? 24, 8, 200);
         var max = (double)Math.Clamp(MaxFontSize ?? 96, 8, 400);

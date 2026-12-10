@@ -51,6 +51,7 @@ public sealed class MainWindowTests
                 await services.Songs.SaveAsync(new Core.Songs.Song { Title = "Be Thou My Vision", Lyrics = "Verse 1\nBe thou my vision" }, TestContext.Current.CancellationToken);
                 services.Settings.QueleaImportOffered = true;
                 services.Settings.StageScreen = 0;
+                services.Settings.AutoBackup = false;
                 await services.SaveSettingsAsync();
             }
 

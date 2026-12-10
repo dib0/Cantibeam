@@ -31,6 +31,21 @@
             <CheckBox Content="Continue to the next schedule item after the last slide" IsChecked="{Binding AdvanceToNextItem}" />
             <CheckBox Content="Clear the live screen when its item is removed or another schedule is opened" IsChecked="{Binding ClearLiveOnRemove}" />
           </StackPanel>
+          <TextBlock Classes="h2" Text="BACKUPS" />
+          <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="188" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+            <CheckBox Grid.ColumnSpan="2" Content="Make a backup of the library each time Cantibeam starts" IsChecked="{Binding AutoBackup}" />
+            <TextBlock Grid.Row="1" Text="Backups to keep" VerticalAlignment="Center" />
+            <NumericUpDown Grid.Row="1" Grid.Column="1" Minimum="1" Maximum="365" Value="{Binding AutoBackupKeep}" FormatString="0" IsEnabled="{Binding AutoBackup}" AutomationProperties.Name="Backups to keep" />
+            <TextBlock Grid.Row="2" Text="Backup folder" VerticalAlignment="Center" />
+            <DockPanel Grid.Row="2" Grid.Column="1" IsEnabled="{Binding AutoBackup}">
+              <Button DockPanel.Dock="Right" Margin="6,0,0,0" Classes="square" AutomationProperties.Name="Use the default backup folder" ToolTip.Tip="Use the default backup folder" Command="{Binding UseDefaultBackupFolderCommand}"><PathIcon Data="{StaticResource Icon.Close}" /></Button>
+              <Button DockPanel.Dock="Right" Margin="6,0,0,0" Content="Choose..." Command="{Binding ChooseBackupFolderCommand}" />
+              <TextBox Text="{Binding AutoBackupFolder}" IsReadOnly="True" PlaceholderText="{Binding DefaultBackupFolder}" AutomationProperties.Name="Backup folder" />
+            </DockPanel>
+            <TextBlock Grid.Row="3" Grid.Column="1" Classes="subtle" TextWrapping="Wrap"
+                       Text="When there are more, the oldest automatic backups are deleted; backups made by hand are kept. A folder on another disk or a cloud drive also keeps them safe when this computer fails. To go back to one: File > Restore backup." />
+          </Grid>
           </StackPanel>
         </ScrollViewer>
       </TabItem>

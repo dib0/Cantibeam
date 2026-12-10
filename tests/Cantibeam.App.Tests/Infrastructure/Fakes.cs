@@ -182,6 +182,28 @@ internal sealed class FakeDialogs : IDialogService
         OpenedExternally.Add(path);
         return Task.CompletedTask;
     }
+
+    /// <summary>The backups listed when restoring was asked; <see cref="RestoreChoice"/> picks one.</summary>
+    public IReadOnlyList<Core.Storage.BackupFile>? BackupsShown { get; private set; }
+
+    public Func<IReadOnlyList<Core.Storage.BackupFile>, string?> RestoreChoice { get; set; } = _ => null;
+
+    public Task<string?> ShowRestoreBackupAsync(IReadOnlyList<Core.Storage.BackupFile> backups, string folder)
+    {
+        BackupsShown = backups;
+        return Task.FromResult(RestoreChoice(backups));
+    }
+
+    /// <summary>Whether a restart is allowed (the user may choose to keep an unsaved schedule open).</summary>
+    public bool RestartResult { get; set; } = true;
+
+    public int Restarts { get; private set; }
+
+    public Task<bool> RestartAsync()
+    {
+        Restarts++;
+        return Task.FromResult(RestartResult);
+    }
 }
 
 /// <summary>A projector that opens and closes on request.</summary>
