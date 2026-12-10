@@ -98,6 +98,11 @@ public sealed class UsageReportsTests
         Assert.Equal(2, values["Uses of songs without an artist"]);
         Assert.Equal("Amazing Grace (3x)", values["Most used song"]);
         Assert.Equal("John Newton (3x)", values["Most used artist"]);
+
+        // Songs without an author are never named as the most used artist.
+        var anonymous = Build(ReportKind.Statistics, uses: [Use("A", "", Sunday1), Use("B", "", Sunday1), Use("C", "Someone", Sunday2)]);
+        Assert.Equal("Someone (1x)", anonymous.Rows.Single(r => (string)r[0]! == "Most used artist")[1]);
+        Assert.DoesNotContain(Build(ReportKind.Statistics, uses: [Use("A", "", Sunday1)]).Rows, r => (string)r[0]! == "Most used artist");
         Assert.Equal(Sunday1, values["First service in this period"]);
         Assert.Equal(Sunday3, values["Last service in this period"]);
 

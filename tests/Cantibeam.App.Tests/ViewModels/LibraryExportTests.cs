@@ -122,6 +122,8 @@ public class LibraryExportTests
             using var services = await AppServices.StartAsync(paths, ct);
             Assert.True(services.Restored!.Succeeded);
             Assert.Equal(1, await services.Songs.CountAsync(ct));
+            Assert.True(Directory.Exists(paths.ImagesDirectory));
+            Assert.True(Directory.Exists(paths.SchedulesDirectory));
 
             var dialogs = new FakeDialogs();
             using var composition = AppComposition.Create(services, dialogs);

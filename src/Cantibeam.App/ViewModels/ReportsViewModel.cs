@@ -136,9 +136,13 @@ public sealed partial class ReportsViewModel : ViewModelBase
         return (from, to);
     }
 
+    // Each change starts a load; only the latest one is shown, whichever finishes last.
+    private int _loads;
+
     [RelayCommand]
     public async Task LoadAsync()
     {
+        var load = ++_loads;
         var (from, to) = Period();
         var start = from is { } f ? new DateTimeOffset(f) : DateTimeOffset.MinValue;
         var uses = await _songs.GetUsesAsync(start, new DateTimeOffset(to.AddDays(1)));
@@ -146,9 +150,9 @@ public sealed partial class ReportsViewModel : ViewModelBase
         IReadOnlyList<Core.Storage.SongSummary> library = kind is ReportKind.Statistics or ReportKind.Unused ? await _songs.GetAllSummariesAsync() : [];
         IReadOnlyList<SongUse> all = kind == ReportKind.Unused ? await _songs.GetUsesAsync(DateTimeOffset.MinValue, DateTimeOffset.MaxValue) : [];
         var table = UsageReports.Build(kind, uses, library, all, from ?? DateTime.MinValue.Date, to);
-        if (kind != Kind.Kind)
+        if (load != _loads)
         {
-            return; // Another report was chosen meanwhile; its own load shows it.
+            return; // Another report or period was chosen meanwhile; its own load shows it.
         }
 
         Table = table;

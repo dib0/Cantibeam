@@ -46,6 +46,12 @@ public sealed class AppServices : IDisposable
 
         // Before anything is opened: a restore swaps the song database and settings.
         var restored = await LibraryRestore.ApplyPendingAsync(paths, DateTime.Now, cancellationToken).ConfigureAwait(false);
+        if (restored is not null)
+        {
+            // A backup holds no empty folders: make those the program expects again.
+            paths.EnsureCreated();
+        }
+
         var store = new SettingsStore(paths.SettingsFile);
         var settingsTask = store.LoadAsync(cancellationToken);
         var songs = new SongRepository(paths.DatabaseFile);

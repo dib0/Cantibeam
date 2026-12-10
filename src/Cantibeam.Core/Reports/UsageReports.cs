@@ -177,8 +177,8 @@ public static class UsageReports
 
     private static ReportColumn[] SongColumns() =>
     [
-        new(CoreText.T("Title"), 260), new(CoreText.T("Artist"), 190), new(CoreText.T("CCLI number"), 90),
-        new(CoreText.T("Times used"), 80, ReportValue.Number), new(CoreText.T("First used"), 95, ReportValue.Date), new(CoreText.T("Last used"), 95, ReportValue.Date),
+        new(CoreText.T("Title"), 250), new(CoreText.T("Artist"), 190), new(CoreText.T("CCLI number"), 110),
+        new(CoreText.T("Times used"), 100, ReportValue.Number), new(CoreText.T("First used"), 100, ReportValue.Date), new(CoreText.T("Last used"), 100, ReportValue.Date),
     ];
 
     private static List<object?[]> SongRows(IReadOnlyList<SongUse> uses) =>
@@ -192,7 +192,7 @@ public static class UsageReports
     private static ReportColumn[] ArtistColumns() =>
     [
         new(CoreText.T("Artist"), 300), new(CoreText.T("Songs"), 90, ReportValue.Number),
-        new(CoreText.T("Times used"), 90, ReportValue.Number), new(CoreText.T("Last used"), 100, ReportValue.Date),
+        new(CoreText.T("Times used"), 100, ReportValue.Number), new(CoreText.T("Last used"), 100, ReportValue.Date),
     ];
 
     private static List<object?[]> ArtistRows(IReadOnlyList<SongUse> uses) =>
@@ -245,6 +245,8 @@ public static class UsageReports
         var services = uses.Select(Day).Distinct().Count();
         var songs = SongUsageReport.Summarise(uses);
         var artists = uses.GroupBy(u => Artist(u.Author), StringComparer.CurrentCultureIgnoreCase).OrderByDescending(g => g.Count()).ThenBy(g => g.Key, StringComparer.CurrentCultureIgnoreCase).ToList();
+        // "Unknown" is no artist to name as the most used.
+        var named = artists.FirstOrDefault(g => !string.IsNullOrWhiteSpace(g.First().Author));
         var unused = UnusedRows(uses, library, []).Count;
         var unknown = uses.Count(u => string.IsNullOrWhiteSpace(u.Author));
         List<object?[]> rows =
@@ -261,7 +263,11 @@ public static class UsageReports
         if (songs.Count > 0)
         {
             rows.Add([CoreText.T("Most used song"), CoreText.F("{0} ({1}x)", songs[0].Title, songs[0].Times)]);
-            rows.Add([CoreText.T("Most used artist"), CoreText.F("{0} ({1}x)", artists[0].Key, artists[0].Count())]);
+            if (named is not null)
+            {
+                rows.Add([CoreText.T("Most used artist"), CoreText.F("{0} ({1}x)", named.Key, named.Count())]);
+            }
+
             rows.Add([CoreText.T("First service in this period"), uses.Min(Day)]);
             rows.Add([CoreText.T("Last service in this period"), uses.Max(Day)]);
         }
