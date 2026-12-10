@@ -55,6 +55,10 @@ public sealed class BackupRestoreTests : IDisposable
         var manual = Path.Combine(folder, LibraryBackup.SuggestedName(new DateTime(2026, 1, 1)));
         await LibraryBackup.CreateAsync(paths, manual, cancellationToken: Ct);
 
+        // Its time comes from the file, the others' from their names: date it before them, or the test
+        // would depend on the time it runs.
+        File.SetLastWriteTime(manual, new DateTime(2026, 1, 1, 12, 0, 0));
+
         var start = new DateTime(2026, 12, 10, 9, 0, 0);
         for (var i = 0; i < 4; i++)
         {
