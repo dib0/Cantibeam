@@ -1,0 +1,2178 @@
+[
+ {
+  "id": 0,
+  "text": "Cantibeam",
+  "style": "b"
+ },
+ {
+  "id": 1,
+  "text": "Gebruikershandleiding"
+ },
+ {
+  "id": 2,
+  "text": "Gratis opensource-projectiesoftware voor kerken: liedteksten, bijbelgedeelten, afbeeldingen, video's, presentaties, mededelingen en aftelklokken op een projector of tweede scherm."
+ },
+ {
+  "id": 3,
+  "text": "Voor Windows en Linux. Behandelt elk menu, elk paneel en elke optie."
+ },
+ {
+  "id": 5,
+  "text": "Inhoud",
+  "style": "b"
+ },
+ {
+  "id": 62,
+  "text": "1. Aan de slag"
+ },
+ {
+  "id": 63,
+  "text": "Installeren"
+ },
+ {
+  "id": 64,
+  "text": "<b>Windows (64-bit):</b> start cantibeam-<version>-win-x64-setup.exe en volg de stappen. Alles wat Cantibeam nodig heeft, ook de videospeler, wordt meegeïnstalleerd. Java of .NET is niet nodig."
+ },
+ {
+  "id": 65,
+  "text": "<b>Linux (64-bit):</b> pak cantibeam-<version>-linux-x64.tar.gz uit en start install.sh voor een installatie voor je eigen gebruiker, of start het bestand Cantibeam direct. Installeer VLC (pakket vlc) voor video en audio, en LibreOffice om PowerPoint-bestanden te tonen."
+ },
+ {
+  "id": 66,
+  "text": "Als je Cantibeam verwijdert, blijven je liederen, liturgieën en instellingen altijd bewaard. In hoofdstuk 15 lees je waar ze staan."
+ },
+ {
+  "id": 67,
+  "text": "Overstappen van Quelea"
+ },
+ {
+  "id": 68,
+  "text": "Cantibeam kan alles kopiëren uit een bestaande Quelea-installatie. Het leest de bestanden van Quelea rechtstreeks, dus Java en Quelea zijn niet nodig, en de bestanden van Quelea zelf worden nooit gewijzigd."
+ },
+ {
+  "id": 69,
+  "text": "Sluit Quelea, zodat de liederendatabase volledig op schijf staat."
+ },
+ {
+  "id": 70,
+  "text": "Start Cantibeam. Als het Quelea op de computer vindt, biedt het meteen aan om te importeren. Kies anders <b>Bestand > Importeren uit Quelea...</b>."
+ },
+ {
+  "id": 71,
+  "text": "Wijs zo nodig met <b>Bladeren...</b> de gegevensmap van Quelea aan (.quelea in je thuismap)."
+ },
+ {
+  "id": 72,
+  "text": "Vink aan wat je wilt overnemen: <b>Liederen</b> (met vertalingen, volgordes en thema's per lied), <b>Thema's</b>, <b>Bijbels</b>, <b>Afbeeldingen en video's</b> en <b>Instellingen</b> (zoals het CCLI-licentienummer en de standaardthema's voor liederen en de Bijbel)."
+ },
+ {
+  "id": 73,
+  "text": "Druk op <b>Importeren</b>. Met <b>Importeren afbreken</b> kun je stoppen."
+ },
+ {
+  "id": 74,
+  "text": "Je kunt later opnieuw importeren: eerder geïmporteerde liederen worden bijgewerkt, niet verdubbeld. Quelea-liturgieën (.qsch) open je direct met <b>Bestand > Liturgie openen...</b> of door ze op de liturgie te slepen."
+ },
+ {
+  "id": 75,
+  "text": "Een eerste dienst in vijf stappen"
+ },
+ {
+  "id": 76,
+  "text": "Typ op het tabblad <b>Liederen</b> een deel van een titel, auteur of liedtekst in het zoekvak (Ctrl+F)."
+ },
+ {
+  "id": 77,
+  "text": "Druk op <b>Enter</b> om het gekozen lied aan de liturgie toe te voegen, of sleep het erheen. Doe hetzelfde voor bijbelgedeelten en media; de knop <b>Toevoegen</b> boven de liturgie toont alle soorten onderdelen."
+ },
+ {
+  "id": 78,
+  "text": "Klik op een onderdeel van de liturgie: de dia's verschijnen in het paneel <b>Voorbeeld</b>."
+ },
+ {
+  "id": 79,
+  "text": "Druk op <b>F5</b> (of <b>Live zetten</b>). Het onderdeel gaat naar het paneel <b>Live</b> en verschijnt op de projector."
+ },
+ {
+  "id": 80,
+  "text": "Ga door de dia's met <b>Page Down</b> en <b>Page Up</b>, of met een presentatieclicker."
+ },
+ {
+  "id": 81,
+  "text": "2. Het hoofdvenster"
+ },
+ {
+  "id": 83,
+  "text": "Het hoofdvenster: bibliotheek, liturgie, voorbeeld en live, van links naar rechts.",
+  "style": "i"
+ },
+ {
+  "id": 84,
+  "text": "Het hoofdvenster heeft vier panelen:"
+ },
+ {
+  "id": 85,
+  "text": "<b>Bibliotheek</b> (links), met drie tabbladen: <b>Liederen</b>, <b>Bijbel</b> en <b>Media</b>."
+ },
+ {
+  "id": 86,
+  "text": "<b>Liturgie</b>: de onderdelen van deze dienst, op volgorde."
+ },
+ {
+  "id": 87,
+  "text": "<b>Voorbeeld</b>: de dia's van het gekozen onderdeel van de liturgie, zodat je ze kunt controleren voordat iemand ze ziet."
+ },
+ {
+  "id": 88,
+  "text": "<b>Live</b>: wat er nu op de projector staat. Een rode rand markeert het livebeeld."
+ },
+ {
+  "id": 89,
+  "text": "De statusbalk onderaan toont meldingen, de adressen voor telefoons en tablets (als dat aan staat; klik erop voor QR-codes, hoofdstuk 10), de naam van de NDI-bron (als NDI aan staat) en wat er live is, bijvoorbeeld “Live: Amazing Grace (1/3)”. Het venster opent in een grootte die op het scherm past; op een klein laptopscherm opent het gemaximaliseerd."
+ },
+ {
+  "id": 90,
+  "text": "Klik met de rechtermuisknop op een lied of een onderdeel van de liturgie voor een menu met de opdrachten die daarbij horen, zoals <b>Toevoegen aan liturgie</b>, <b>Lied bewerken...</b>, <b>Live zetten</b>, <b>Omhoog</b>, <b>Uit liturgie verwijderen</b> of, bij een lied met vertalingen, <b>Vertaling</b>. Shift+F10 opent hetzelfde menu met het toetsenbord."
+ },
+ {
+  "id": 91,
+  "text": "<b>Problemen.</b> Als er iets misgaat, zoals een afbeelding of video die niet te vinden is, een presentatie die niet opent of een afstandsbediening voor telefoons die niet kan starten, verschijnt links in de statusbalk een waarschuwingsteken met een aantal, en krijgt het onderdeel van de liturgie waar het om gaat een waarschuwingsteken met de reden. Klik op het aantal voor de lijst met problemen, nieuwste eerst; klik op een probleem om het bijbehorende onderdeel van de liturgie te selecteren. <b>Wissen</b> maakt de lijst leeg. Details staan in het logboek (<b>Help > Logmap openen</b>)."
+ },
+ {
+  "id": 92,
+  "text": "Cantibeam draait één keer per gegevensmap. Start je het opnieuw, bijvoorbeeld door tijdens een dienst op een liturgiebestand te dubbelklikken, dan komt de Cantibeam die al draait naar voren en opent daar die liturgie, nadat het heeft gevraagd wat er met niet-opgeslagen wijzigingen moet gebeuren."
+ },
+ {
+  "id": 93,
+  "text": "Menu's"
+ },
+ {
+  "id": 94,
+  "text": "Menu",
+  "style": "b"
+ },
+ {
+  "id": 95,
+  "text": "Opdrachten",
+  "style": "b"
+ },
+ {
+  "id": 96,
+  "text": "Bestand"
+ },
+ {
+  "id": 97,
+  "text": "Nieuwe liturgie; Nieuwe liturgie uit orde van dienst (AI)...; Nieuwe liturgie uit Planning Center...; Liturgie openen... (Ctrl+O); Liturgie opslaan (Ctrl+S); Liturgie opslaan als... (Ctrl+Shift+S); Liedbladen voor de liturgie afdrukken...; Importeren uit Quelea...; Quelea-liturgie importeren...; Liederen uit andere programma's importeren...; Bibliotheek back-uppen...; Back-up terugzetten...; Afsluiten"
+ },
+ {
+  "id": 98,
+  "text": "Bewerken"
+ },
+ {
+  "id": 99,
+  "text": "Ongedaan maken (Ctrl+Z); Opnieuw (Ctrl+Y). Beide noemen de wijziging, bijvoorbeeld Ongedaan maken: “Amazing Grace” toevoegen."
+ },
+ {
+  "id": 100,
+  "text": "Bibliotheek"
+ },
+ {
+  "id": 101,
+  "text": "Nieuw lied... (Ctrl+N); Nieuw lied uit afbeelding of PDF (AI)...; Lied bewerken...; Lied verwijderen; Liederen exporteren (als OpenLyrics of ChordPro); Liedblad afdrukken..."
+ },
+ {
+  "id": 102,
+  "text": "Projectie"
+ },
+ {
+  "id": 103,
+  "text": "Live zetten (F5); Volgende dia (Page Down); Vorige dia (Page Up); Zwart scherm (Ctrl+B); Tekst verbergen (Ctrl+T); Logo (Ctrl+L); Live wissen; Bericht naar het podium...; Meldingen...; Projector tonen/verbergen (Ctrl+Shift+P)"
+ },
+ {
+  "id": 104,
+  "text": "Extra"
+ },
+ {
+  "id": 105,
+  "text": "Controleren voor de dienst... (F7); Thema's...; Opties..."
+ },
+ {
+  "id": 106,
+  "text": "Rapporten"
+ },
+ {
+  "id": 107,
+  "text": "Statistieken...; Gebruikte liederen...; Artiesten...; Liederen per maand...; Niet gebruikte liederen...; Liedgebruik en CCLI-rapport..."
+ },
+ {
+  "id": 108,
+  "text": "Help"
+ },
+ {
+  "id": 109,
+  "text": "Sneltoetsen; Logmap openen; Over Cantibeam"
+ },
+ {
+  "id": 111,
+  "text": "3. Liederen"
+ },
+ {
+  "id": 112,
+  "text": "Liederen zoeken"
+ },
+ {
+  "id": 113,
+  "text": "Typ in het zoekvak boven aan het tabblad <b>Liederen</b>. De zoekfunctie kijkt naar titels, auteurs en elk woord van de liedtekst, negeert accenten en zoekt op het begin van woorden, dus \"amaz gra\" vindt \"Amazing Grace\". Onder het zoekvak staat hoeveel liederen er zijn gevonden."
+ },
+ {
+  "id": 114,
+  "text": "Onder de lijst staan de knoppen <b>Toevoegen aan liturgie</b>, <b>Nieuw lied</b>, <b>Lied bewerken</b> en <b>Lied verwijderen</b>. Dubbelklikken op een lied of op <b>Enter</b> drukken voegt het ook aan de liturgie toe. Klik met de rechtermuisknop op een lied voor dezelfde opdrachten en <b>Liedblad afdrukken...</b>. Het gekozen lied wordt onder de lijst getoond, met auteur, CCLI-nummer, toonsoort en vertalingen en de liedtekst deel voor deel, zodat je kunt controleren of het het juiste lied is voordat je het toevoegt."
+ },
+ {
+  "id": 115,
+  "text": "Liederen schrijven en bewerken"
+ },
+ {
+  "id": 117,
+  "text": "De liededitor, met rechts een livevoorbeeld van de dia's.",
+  "style": "i"
+ },
+ {
+  "id": 118,
+  "text": "Open de editor met <b>Bibliotheek > Nieuw lied...</b> (Ctrl+N) of <b>Lied bewerken...</b>. Terwijl je typt, toont de rechterkant de dia's zoals ze zullen verschijnen, met de codes van de delen die je in een volgorde kunt gebruiken."
+ },
+ {
+  "id": 119,
+  "text": "Tabblad Liedtekst"
+ },
+ {
+  "id": 120,
+  "text": "<b>Titel</b> en <b>Auteur</b>."
+ },
+ {
+  "id": 121,
+  "text": "<b>Liedtekst:</b> scheid delen met een lege regel. Een deel mag beginnen met een titel zoals Verse 1, Chorus, Bridge of Pre-Chorus. Een regel telt alleen als titel als het woord voor het deel alleen staat of wordt gevolgd door een nummer, een leesteken of een korte aantekening, zoals in Verse 2, Bridge: softly of Intro instrumental; een tekstregel zoals \"Verses of praise we bring\" blijft een tekstregel."
+ },
+ {
+  "id": 122,
+  "text": "<b>Akkoordregels</b> boven de tekst worden herkend en bij het lied bewaard, maar nooit geprojecteerd. Ze worden gebruikt op het podiumscherm, de liedtekstpagina op telefoons en de liedbladen."
+ },
+ {
+  "id": 123,
+  "text": "<b>Delen herkennen.</b> Als er een AI-dienst is ingesteld bij <b>Extra > Opties > AI</b> (hoofdstuk 13), heeft het tabblad Liedtekst een knop <b>Delen herkennen</b>. Die vraagt de AI waar elk couplet, refrein en elke brug begint, geeft de delen titels zoals Verse 1 en Chorus, en vult op het tabblad Gegevens een voorgestelde volgorde in. Dat helpt bij liedteksten die zonder titels voor de delen zijn geplakt of geïmporteerd. De AI bepaalt alleen waar delen beginnen: Cantibeam bouwt de tekst opnieuw op uit je eigen regels, dus er wordt geen woord veranderd, weggelaten of toegevoegd, en akkoordregels blijven bij hun tekstregel. Controleer het resultaat in het voorbeeld van de dia's; <b>Ongedaan maken</b> zet de tekst en de volgorde terug zoals ze waren."
+ },
+ {
+  "id": 124,
+  "text": "Tabblad Gegevens"
+ },
+ {
+  "id": 125,
+  "text": "Optie",
+  "style": "b"
+ },
+ {
+  "id": 126,
+  "text": "Wat het doet",
+  "style": "b"
+ },
+ {
+  "id": 127,
+  "text": "Volgorde"
+ },
+ {
+  "id": 128,
+  "text": "De volgorde waarin de delen worden getoond, met hun codes, bijvoorbeeld V1 C V2 C B C. Laat leeg om de delen te tonen in de volgorde waarin ze zijn geschreven."
+ },
+ {
+  "id": 129,
+  "text": "Thema"
+ },
+ {
+  "id": 130,
+  "text": "Een thema alleen voor dit lied. Of het voorgaat op het standaardthema voor liederen, stel je in bij Opties (zie hoofdstuk 13)."
+ },
+ {
+  "id": 131,
+  "text": "CCLI-nummer"
+ },
+ {
+  "id": 132,
+  "text": "Het CCLI-nummer van het lied, getoond in de voettekst samen met de licentie van je kerk."
+ },
+ {
+  "id": 133,
+  "text": "Copyright, Jaar, Uitgever"
+ },
+ {
+  "id": 134,
+  "text": "Getoond in de voettekst en op liedbladen."
+ },
+ {
+  "id": 135,
+  "text": "Toonsoort / capo"
+ },
+ {
+  "id": 136,
+  "text": "De toonsoort waarin de akkoorden zijn geschreven, en de capopositie. Gebruikt voor liedbladen en transponeren."
+ },
+ {
+  "id": 137,
+  "text": "Notities"
+ },
+ {
+  "id": 138,
+  "text": "Vrije notities voor het muziekteam; worden nooit geprojecteerd."
+ },
+ {
+  "id": 140,
+  "text": "Tabblad Vertalingen"
+ },
+ {
+  "id": 141,
+  "text": "Een lied kan dezelfde tekst in andere talen bevatten. Druk op <b>Vertaling toevoegen</b>, vul de taal in (bijvoorbeeld \"Nederlands\") en de vertaalde tekst, met dezelfde delen als het origineel. Op de dia volgt op elke regel de vertaalde regel, in het lettertype en de kleur voor vertalingen van het thema. Welke vertaling wordt getoond, kies je per lied in de liturgie (zie Onderdelen in de liturgie bewerken)."
+ },
+ {
+  "id": 142,
+  "text": "<b>Automatisch vertalen.</b> Als er een AI-dienst is ingesteld bij <b>Extra > Opties > AI</b> (hoofdstuk 13), heeft het tabblad Vertalingen ook <b>Automatisch vertalen</b>, waarmee een AI-dienst de tekst voor je vertaalt:"
+ },
+ {
+  "id": 143,
+  "text": "<b>Kies de taal</b> in het vak naast de knop: kies een van de talen van Cantibeam (English, Nederlands, Deutsch, Français, Español) of typ een andere taal."
+ },
+ {
+  "id": 144,
+  "text": "<b>Druk op Automatisch vertalen.</b> De tekst wordt zonder akkoordregels naar de dienst gestuurd, samen met de titel en auteur van het lied. Dit duurt een paar seconden tot een minuut; druk op <b>Stoppen</b> om af te breken."
+ },
+ {
+  "id": 145,
+  "text": "<b>Controleer het resultaat.</b> De vertaling wordt toegevoegd als nieuwe vertaling, of vervangt de tekst van de vertaling met dezelfde taalnaam. Druk op <b>Opslaan</b> om haar te bewaren."
+ },
+ {
+  "id": 146,
+  "text": "Titels van delen zoals Verse 1 en Chorus blijven ongewijzigd, zodat de vertaling de volgorde van het lied volgt. Een AI-vertaling kan fout zijn of slecht zingen: controleer haar altijd, liefst met een moedertaalspreker, voordat je haar projecteert. De dienst kan per vertaling kosten in rekening brengen. Als er iets misgaat, staat de reden in het bericht onder de knop, bijvoorbeeld als de API-sleutel niet werd geaccepteerd."
+ },
+ {
+  "id": 147,
+  "text": "Liederen uit een afbeelding of PDF"
+ },
+ {
+  "id": 148,
+  "text": "Met een AI-dienst ingesteld bij <b>Extra > Opties > AI</b> kan Cantibeam een lied voor je overtypen van een pagina uit een liedboek, een tekstblad of bladmuziek:"
+ },
+ {
+  "id": 149,
+  "text": "Kies <b>Bibliotheek > Nieuw lied uit afbeelding of PDF (AI)...</b>."
+ },
+ {
+  "id": 150,
+  "text": "<b>Kies de bestanden</b>: een of meer foto's of scans van het lied (PNG, JPEG, WebP, BMP of GIF), of een PDF. Er worden maximaal zes afbeeldingen of pagina's gebruikt, in de volgorde waarin je ze hebt gekozen. Grote foto's worden verkleind voordat ze worden verstuurd."
+ },
+ {
+  "id": 151,
+  "text": "<b>Wacht op het antwoord.</b> Een venster toont wat er gebeurt; druk op <b>Stoppen</b> om af te breken."
+ },
+ {
+  "id": 152,
+  "text": "<b>Controleer het lied</b> in de liededitor, die opent met de titel, de tekst en de delen al ingevuld, en druk dan op <b>Opslaan</b> om het aan de bibliotheek toe te voegen."
+ },
+ {
+  "id": 153,
+  "text": "De AI schrijft de woorden over zoals ze gedrukt staan, in delen, zonder akkoorden. Auteur, copyright en CCLI-nummer vult hij alleen in als ze op de pagina staan, dus controleer die met de bron voordat je het lied rapporteert aan CCLI. Handschrift, slechte foto's en een ongewone opmaak kunnen tot fouten leiden. Als de afbeeldingen geen lied bevatten, meldt Cantibeam dat en wordt er niets toegevoegd."
+ },
+ {
+  "id": 154,
+  "text": "Liedbladen en akkoorden"
+ },
+ {
+  "id": 155,
+  "text": "<b>Bibliotheek > Liedblad afdrukken...</b> drukt één lied af; <b>Bestand > Liedbladen voor de liturgie afdrukken...</b> drukt alle liederen in de liturgie af. Opties in het venster:"
+ },
+ {
+  "id": 156,
+  "text": "<b>Met akkoorden:</b> de akkoordregels boven de tekst afdrukken (alleen als het lied akkoorden heeft)."
+ },
+ {
+  "id": 157,
+  "text": "<b>Transponeren (halve tonen):</b> van -11 tot +11."
+ },
+ {
+  "id": 158,
+  "text": "<b>Opslaan en afdrukken...</b> slaat het liedblad op als webpagina en opent het in je browser, waar je het kunt afdrukken of als PDF kunt opslaan."
+ },
+ {
+  "id": 159,
+  "text": "Liedgebruik en CCLI-rapportage"
+ },
+ {
+  "id": 160,
+  "text": "Cantibeam noteert elk lied wanneer het live gaat, met titel, auteur, CCLI-nummer en copyright. Hetzelfde lied binnen zes uur opnieuw gebruiken telt één keer, dus teruggaan naar een refrein of het lied twee keer live zetten in één dienst is één keer gebruik, zoals CCLI het telt."
+ },
+ {
+  "id": 161,
+  "text": "Kies Rapporten > Liedgebruik en CCLI-rapport... om de liederen te zien die in een periode zijn gebruikt: kies de eerste en laatste dag met Van en Tot en met (eerst de afgelopen zes maanden). De lijst toont elk lied met het CCLI-nummer, hoe vaak het is gebruikt en wanneer het voor het laatst is gebruikt, meest gebruikte eerst. Exporteren voor CCLI (CSV)... slaat de lijst op als bestand dat Excel en andere spreadsheetprogramma's openen, om de aantallen in te voeren bij de online rapportage van CCLI met het licentienummer van je kerk (in te stellen bij Opties > Tekst)."
+ },
+ {
+  "id": 162,
+  "text": "Het logboek bewaart ook liederen die later uit de bibliotheek zijn verwijderd. Logboek wissen... verwijdert na een vraag het hele logboek; exporteer het eerst als je het nog nodig hebt. Liederen die meer dan vijf jaar geleden zijn gebruikt, worden bij het starten van Cantibeam uit het logboek verwijderd; dat verander je met Liedgebruik bewaren (jaren) bij Opties > Algemeen. Wil je het logboek niet meer bijhouden, zet dan Houd bij welke liederen worden getoond, voor CCLI-rapportage en het menu Rapporten uit bij Opties > Tekst."
+ },
+ {
+  "id": 163,
+  "text": "Rapporten en statistieken"
+ },
+ {
+  "id": 164,
+  "text": "Het menu Rapporten maakt van het logboek van liedgebruik overzichten, elk in een eigen venster:"
+ },
+ {
+  "id": 165,
+  "text": "Statistieken: het aantal diensten (dagen met liederen), hoe vaak liederen zijn gebruikt, hoeveel verschillende liederen en artiesten, het gemiddelde aantal liederen per dienst, hoeveel liederen uit de bibliotheek niet zijn gebruikt, en het meest gebruikte lied en de meest gebruikte artiest."
+ },
+ {
+  "id": 166,
+  "text": "Gebruikte liederen: elk lied met artiest, CCLI-nummer, hoe vaak het is gebruikt en wanneer het voor het eerst en het laatst is gebruikt, meest gebruikte eerst."
+ },
+ {
+  "id": 167,
+  "text": "Artiesten: elke artiest met het aantal verschillende liederen en hoe vaak die zijn gebruikt. Liederen zonder auteur worden samen geteld als Onbekend."
+ },
+ {
+  "id": 168,
+  "text": "Liederen per maand: per maand het aantal diensten, hoe vaak liederen zijn gebruikt en hoeveel verschillende liederen."
+ },
+ {
+  "id": 169,
+  "text": "Niet gebruikte liederen: de liederen in de bibliotheek die in de periode niet zijn gebruikt, met wanneer ze voor het laatst zijn gebruikt, bijvoorbeeld om liederen te vinden die al lang niet zijn gezongen."
+ },
+ {
+  "id": 170,
+  "text": "Kies de periode bovenaan: Afgelopen maand, Afgelopen 3 maanden, Afgelopen 6 maanden, Afgelopen 12 maanden, Dit jaar, Vorig jaar of Alles. Als je de datums bij Van en Tot en met zelf verandert, ontstaat een eigen periode. Rapporten openen met de periode die is ingesteld bij Opties > Algemeen (eerst Afgelopen 12 maanden). In het venster kun je een ander rapport kiezen zonder het te sluiten."
+ },
+ {
+  "id": 171,
+  "text": "Exporteren als PDF... slaat het rapport op als PDF om af te drukken of te versturen, met de periode en, als dat is ingevuld, het CCLI-licentienummer van je kerk. Exporteren als CSV... slaat het op als bestand dat Excel en andere spreadsheetprogramma's openen."
+ },
+ {
+  "id": 172,
+  "text": "Rapporten tellen alleen liederen die live gingen terwijl het logboek werd bijgehouden."
+ },
+ {
+  "id": 173,
+  "text": "4. Liederen importeren"
+ },
+ {
+  "id": 174,
+  "text": "<b>Bestand > Liederen uit andere programma's importeren...</b> leest liederen uit andere programma's voor kerkdiensten. Kies het formaat bij <b>Importeren uit</b>, kies de bestanden of de map met <b>Bestanden kiezen...</b> en druk op <b>Importeren</b>. De oorspronkelijke bestanden worden alleen gelezen, nooit gewijzigd. Dezelfde bestanden opnieuw importeren werkt de liederen bij in plaats van kopieën toe te voegen."
+ },
+ {
+  "id": 175,
+  "text": "Formaat",
+  "style": "b"
+ },
+ {
+  "id": 176,
+  "text": "Wat je kiest",
+  "style": "b"
+ },
+ {
+  "id": 177,
+  "text": "OpenLyrics"
+ },
+ {
+  "id": 178,
+  "text": "Een of meer OpenLyrics .xml-bestanden, zoals een liedexport uit OpenLP (ook OpenSong en andere programma's kunnen naar OpenLyrics exporteren)."
+ },
+ {
+  "id": 179,
+  "text": "Liederendatabase van OpenLP"
+ },
+ {
+  "id": 180,
+  "text": "De liederendatabase van OpenLP (songs.sqlite)."
+ },
+ {
+  "id": 181,
+  "text": "EasyWorship 6 / 7"
+ },
+ {
+  "id": 182,
+  "text": "De gegevensmap van EasyWorship."
+ },
+ {
+  "id": 183,
+  "text": "ProPresenter 4 t/m 6"
+ },
+ {
+  "id": 184,
+  "text": "ProPresenter-bestanden (.pro4, .pro5 of .pro6)."
+ },
+ {
+  "id": 185,
+  "text": "ChordPro"
+ },
+ {
+  "id": 186,
+  "text": "ChordPro-bestanden (.cho, .chopro, .chordpro, .crd of .txt); akkoorden blijven bewaard."
+ },
+ {
+  "id": 187,
+  "text": "CCLI SongSelect"
+ },
+ {
+  "id": 188,
+  "text": "Liederen die je van SongSelect hebt gedownload: het tekstbestand (.usr) of de tekst als platte tekst (.txt). Titel, auteurs, copyright en CCLI-liednummer blijven bewaard, zodat het rapport over liedgebruik het CCLI-nummer kan noemen."
+ },
+ {
+  "id": 189,
+  "text": "SongBeamer"
+ },
+ {
+  "id": 190,
+  "text": "SongBeamer .sng-bestanden."
+ },
+ {
+  "id": 191,
+  "text": "Liederpakket van Quelea"
+ },
+ {
+  "id": 192,
+  "text": "Een liederpakket van Quelea (.qsp)."
+ },
+ {
+  "id": 193,
+  "text": "Platte tekst"
+ },
+ {
+  "id": 194,
+  "text": "Tekstbestanden met elk één lied, in het tekstformaat dat in hoofdstuk 3 is beschreven."
+ },
+ {
+  "id": 195,
+  "text": "Planning Center"
+ },
+ {
+  "id": 196,
+  "text": "Het Planning Center Services-account van je kerk (zie hieronder)."
+ },
+ {
+  "id": 198,
+  "text": "Planning Center"
+ },
+ {
+  "id": 199,
+  "text": "Cantibeam kan de hele liedbibliotheek van je kerk uit Planning Center Services overhalen via de officiële koppeling van Planning Center. Van elk lied importeert het de titel, auteur, copyright, het CCLI-nummer, de tekst met akkoorden, de toonsoort en de volgorde van de delen uit het eerste arrangement van het lied."
+ },
+ {
+  "id": 200,
+  "text": "Meld je aan op https://api.planningcenteronline.com/oauth/applications en maak een <b>persoonlijk toegangstoken</b> aan. Planning Center toont een <b>applicatie-ID</b> en een <b>secret</b>."
+ },
+ {
+  "id": 201,
+  "text": "Kies in Cantibeam <b>Bestand > Liederen uit andere programma's importeren...</b> en kies <b>Planning Center</b> bij Importeren uit."
+ },
+ {
+  "id": 202,
+  "text": "Vul het <b>Applicatie-ID</b> en het <b>Secret</b> in en druk op <b>Importeren</b>."
+ },
+ {
+  "id": 203,
+  "text": "Het secret wordt alleen voor deze import gebruikt en nooit bewaard. Cantibeam onthoudt alleen het applicatie-ID. Na het importeren kun je het token in Planning Center verwijderen."
+ },
+ {
+  "id": 204,
+  "text": "Liederen zonder tekst in Planning Center worden overgeslagen en in het resultaat vermeld. Grote bibliotheken duren een tijdje, omdat Planning Center beperkt hoeveel verzoeken er per minuut mogen worden gedaan; Cantibeam wacht vanzelf als daarom wordt gevraagd."
+ },
+ {
+  "id": 205,
+  "text": "5. Bijbelgedeelten"
+ },
+ {
+  "id": 206,
+  "text": "Het tabblad <b>Bijbel</b> toont gedeelten uit de bijbels die je hebt geïnstalleerd."
+ },
+ {
+  "id": 207,
+  "text": "Kies bovenaan de bijbel."
+ },
+ {
+  "id": 208,
+  "text": "Typ een tekstverwijzing zoals je die zou schrijven, bijvoorbeeld <b>Johannes 3:16</b>, <b>joh 3:16-18</b>, <b>1 Kor 13</b> of <b>Ps 23:1-4</b>, of kies een <b>Boek</b> en hoofdstuk (<b>Hfst.</b>) in de lijsten."
+ },
+ {
+  "id": 209,
+  "text": "Druk op <b>Gedeelte toevoegen aan liturgie</b> of <b>Enter</b>."
+ },
+ {
+  "id": 210,
+  "text": "In de tekst zoeken"
+ },
+ {
+  "id": 211,
+  "text": "Weet je niet waar een vers staat, typ dan een paar woorden ervan in het vak voor de tekstverwijzing, bijvoorbeeld <b>liefde naaste</b>. Na een ogenblik toont het tabblad de verzen die alle woorden bevatten, in bijbelvolgorde. Hoofdletters en accenten maken niet uit, en een woord vindt ook langere woorden die ermee beginnen: <b>lief</b> vindt “liefde”, “liefhebben” en “lieflijk”. Klik op een vers om het als gedeelte te tonen en voeg het daarna zoals gewoonlijk toe. Er worden maximaal 200 verzen getoond: typ meer woorden om er minder te vinden. In het Chinees en vergelijkbare talen, die geen spaties tussen woorden zetten, worden de tekens overal in het vers gevonden."
+ },
+ {
+  "id": 212,
+  "text": "Twee vertalingen naast elkaar"
+ },
+ {
+  "id": 213,
+  "text": "Kies voor een tweetalige dienst een bijbel bij <b>Tweede vertaling</b>. Het voorbeeld toont dan elk vers in beide vertalingen, en de dia's tonen ze in twee even brede kolommen, de eerste bijbel links (rechts bij Hebreeuws en Arabisch). De voettekst noemt beide bijbels. De verzen worden gekoppeld op boek, hoofdstuk en versnummer, dus de twee bijbels mogen de boeken verschillend noemen; een vers dat in de tweede bijbel ontbreekt, wordt alleen in de eerste getoond. Cantibeam onthoudt de keuze, en een gedeelte in een opgeslagen liturgie houdt beide vertalingen. Kies <b>Geen tweede vertaling</b> om terug te gaan naar één vertaling."
+ },
+ {
+  "id": 214,
+  "text": "Cantibeam leest Zefania XML-bijbels (het formaat dat Quelea gebruikt) en eenvoudige OSIS-bestanden. Zet ze in de map bibles in de gegevensmap (hoofdstuk 15), of importeer ze uit Quelea. Hoeveel verzen er op één dia komen, de standaardbijbel en het thema voor de Bijbel stel je in bij Opties."
+ },
+ {
+  "id": 215,
+  "text": "6. Media, mededelingen en aftelklokken"
+ },
+ {
+  "id": 216,
+  "text": "De knop <b>Toevoegen</b> boven de liturgie voegt elke soort onderdeel toe. <b>Lied toevoegen...</b> en <b>Bijbelgedeelte toevoegen...</b> openen het tabblad Liederen of Bijbel met de cursor in het zoekvak, zodat je daar iets kunt kiezen. De andere keuzes zijn ook knoppen op het tabblad Media:"
+ },
+ {
+  "id": 217,
+  "text": "Optie",
+  "style": "b"
+ },
+ {
+  "id": 218,
+  "text": "Wat het doet",
+  "style": "b"
+ },
+ {
+  "id": 219,
+  "text": "Afbeeldingen toevoegen..."
+ },
+ {
+  "id": 220,
+  "text": "Een of meer afbeeldingen; elke afbeelding wordt een eigen onderdeel van de liturgie."
+ },
+ {
+  "id": 221,
+  "text": "Afbeeldingengroep toevoegen..."
+ },
+ {
+  "id": 222,
+  "text": "Meerdere afbeeldingen als één onderdeel van de liturgie, een dia per afbeelding, bijvoorbeeld de foto's van een gemeentedag. Het onderdeel krijgt de naam van de map. Het kan ook een getimede diavoorstelling zijn (zie hieronder)."
+ },
+ {
+  "id": 223,
+  "text": "Video toevoegen..."
+ },
+ {
+  "id": 224,
+  "text": "Een videobestand. Het speelt af zodra het live gaat."
+ },
+ {
+  "id": 225,
+  "text": "Presentatie toevoegen..."
+ },
+ {
+  "id": 226,
+  "text": "Een PDF- of PowerPoint-bestand. Elke pagina wordt een dia. PowerPoint-bestanden worden omgezet door Microsoft PowerPoint als dat is geïnstalleerd, en anders door LibreOffice; het resultaat wordt bewaard, dus dit gebeurt maar één keer."
+ },
+ {
+  "id": 227,
+  "text": "Audio toevoegen..."
+ },
+ {
+  "id": 228,
+  "text": "Een muziekbestand, bijvoorbeeld voor voor de dienst. Het speelt af zodra het live gaat."
+ },
+ {
+  "id": 229,
+  "text": "Mededeling toevoegen..."
+ },
+ {
+  "id": 230,
+  "text": "Een naam voor de liturgie en een tekst. Een lege regel in de tekst begint een nieuwe dia."
+ },
+ {
+  "id": 231,
+  "text": "Aftelklok toevoegen..."
+ },
+ {
+  "id": 232,
+  "text": "Een aftelklok (zie hieronder)."
+ },
+ {
+  "id": 233,
+  "text": "Diavoorstellingen voor de dienst"
+ },
+ {
+  "id": 234,
+  "text": "Wil je voor de dienst alleen afbeeldingen tonen, bijvoorbeeld welkomstdia's en mededelingen terwijl mensen binnenkomen, voeg ze dan toe als afbeeldingengroep. Selecteer daarna de groep in de liturgie en kies <b>Onderdeel bewerken</b> (in het menu onder de rechtermuisknop). In het venster:"
+ },
+ {
+  "id": 235,
+  "text": "<b>Naam in de liturgie</b> geeft de groep een andere naam."
+ },
+ {
+  "id": 236,
+  "text": "<b>Volgende afbeelding na</b> met een aantal seconden laat de afbeeldingen vanzelf verspringen."
+ },
+ {
+  "id": 237,
+  "text": "<b>Opnieuw beginnen na de laatste afbeelding</b> toont na de laatste afbeelding weer de eerste, steeds rond, tot er iets anders live gaat. Zonder deze optie blijft de laatste afbeelding staan."
+ },
+ {
+  "id": 238,
+  "text": "Zet de groep zoals gewoonlijk live. Terwijl die loopt, werken Volgende en Vorige nog steeds en begint het wachten opnieuw vanaf de afbeelding die je kiest. Zwart scherm en het logo houden de diavoorstelling vast waar ze is; ze gaat verder als je het beeld terugzet. De timing wordt met de liturgie opgeslagen. Wil je dat de afbeeldingen niet meer vanzelf verspringen, bewerk het onderdeel dan opnieuw en zet Volgende afbeelding na uit."
+ },
+ {
+  "id": 240,
+  "text": "De mediamap"
+ },
+ {
+  "id": 241,
+  "text": "Onder de knoppen toont het tabblad Media de afbeeldingen, video's, muziek en presentaties in de mediamap van Cantibeam. Afbeeldingen en video's uit Quelea worden hier bewaard, en je kunt er je eigen bestanden in zetten. Dubbelklik op een bestand of druk op Enter om het aan de liturgie toe te voegen. De knop Vernieuwen leest de map opnieuw in; de mapknop opent de map in Verkenner of je bestandsbeheerder. Media die bij een geopend liturgiebestand horen, worden in een aparte map bewaard en staan hier niet in de lijst."
+ },
+ {
+  "id": 242,
+  "text": "Slepen en neerzetten"
+ },
+ {
+  "id": 243,
+  "text": "Je kunt deze dingen naar de liturgie slepen; een lijn laat zien waar ze terechtkomen:"
+ },
+ {
+  "id": 244,
+  "text": "een lied uit de lijst <b>Liederen</b>;"
+ },
+ {
+  "id": 245,
+  "text": "het gedeelte dat op het tabblad <b>Bijbel</b> wordt getoond (sleep de tekst van het gedeelte);"
+ },
+ {
+  "id": 246,
+  "text": "een bestand uit de lijst van de mediamap;"
+ },
+ {
+  "id": 247,
+  "text": "afbeeldingen, video's, muziek, presentaties en liturgiebestanden uit Verkenner of je bestandsbeheerder;"
+ },
+ {
+  "id": 248,
+  "text": "een onderdeel van de liturgie zelf, om het naar een andere plek te verplaatsen."
+ },
+ {
+  "id": 249,
+  "text": "Bediening van video en audio"
+ },
+ {
+  "id": 250,
+  "text": "Als er een video- of muziekonderdeel live is, verschijnen onder het livepaneel knoppen: <b>Afspelen / pauzeren</b>, <b>Stoppen</b>, een schuifregelaar voor de <b>positie</b> om te verspringen, <b>Herhalen</b> en <b>Volume</b>. Het afspelen gebeurt met VLC; dat zit in het installatieprogramma voor Windows."
+ },
+ {
+  "id": 251,
+  "text": "Aftelklokken"
+ },
+ {
+  "id": 252,
+  "text": "Optie",
+  "style": "b"
+ },
+ {
+  "id": 253,
+  "text": "Wat het doet",
+  "style": "b"
+ },
+ {
+  "id": 254,
+  "text": "Naam in de liturgie"
+ },
+ {
+  "id": 255,
+  "text": "Hoe het onderdeel in de liturgie heet."
+ },
+ {
+  "id": 256,
+  "text": "Aftellen gedurende ... minuten"
+ },
+ {
+  "id": 257,
+  "text": "Telt af vanaf het moment dat het live gaat, van 0,25 tot 600 minuten."
+ },
+ {
+  "id": 258,
+  "text": "Aftellen tot"
+ },
+ {
+  "id": 259,
+  "text": "Telt af tot een tijdstip, bijvoorbeeld 10:00."
+ },
+ {
+  "id": 260,
+  "text": "Tekst"
+ },
+ {
+  "id": 261,
+  "text": "De tekst op het scherm. {time} wordt vervangen door de resterende tijd, bijvoorbeeld \"De dienst begint over {time}\"."
+ },
+ {
+  "id": 262,
+  "text": "Bij nul"
+ },
+ {
+  "id": 263,
+  "text": "De tekst die bij nul wordt getoond. Laat leeg om 0:00 te tonen."
+ },
+ {
+  "id": 265,
+  "text": "Onderdelen in de liturgie bewerken"
+ },
+ {
+  "id": 266,
+  "text": "Selecteer een onderdeel en druk op de potloodknop onder de liturgie om een lied, een mededeling, een aftelklok of een afbeeldingengroep te wijzigen. Sleep een onderdeel, of gebruik de pijlknoppen (Alt+Up, Alt+Down), om de volgorde te veranderen, en de prullenbakknop (Delete) om een onderdeel te verwijderen. Klik met de rechtermuisknop op een onderdeel voor dezelfde opdrachten en Live zetten."
+ },
+ {
+  "id": 267,
+  "text": "<b>Vertaling.</b> Als een lied in de liturgie vertalingen heeft, verschijnt onder het voorbeeldscherm een lijst <b>Vertaling</b>, en heeft het menu onder de rechtermuisknop van het lied een submenu <b>Vertaling</b>. Kies een vertaling om die op de dia's te tonen, met na elke regel de vertaalde regel, of kies <b>Geen vertaling</b>. De keuze wordt met de liturgie opgeslagen, en <b>Bewerken > Ongedaan maken</b> draait haar terug."
+ },
+ {
+  "id": 268,
+  "text": "<b>Ongedaan maken.</b> <b>Bewerken > Ongedaan maken</b> (Ctrl+Z) draait de laatste wijziging in de liturgie terug: een onderdeel toevoegen, verwijderen, verplaatsen of neerzetten, of een mededeling of aftelklok bewerken. <b>Bewerken > Opnieuw</b> (Ctrl+Y) voert de wijziging opnieuw uit. Het menu noemt de wijziging, bijvoorbeeld <b>Ongedaan maken: “Mededelingen” verwijderen</b>, en de laatste 100 wijzigingen worden bewaard. Verdwijnt het live onderdeel zo uit de liturgie, dan wordt het scherm gewist, net als wanneer je het verwijdert (als die optie aan staat). Wijzigingen in de woorden van een lied worden in de liedbibliotheek opgeslagen en worden hier niet ongedaan gemaakt. Als je een andere liturgie opent of begint, start een nieuwe geschiedenis."
+ },
+ {
+  "id": 269,
+  "text": "7. Liturgieën"
+ },
+ {
+  "id": 270,
+  "text": "<b>Bestand > Nieuwe liturgie</b> begint een lege liturgie."
+ },
+ {
+  "id": 271,
+  "text": "<b>Bestand > Liturgie opslaan</b> (Ctrl+S) en <b>Liturgie opslaan als...</b> slaan de liturgie op. Een liturgiebestand bevat de liederen, gedeelten en media, dus het kan op een andere computer worden geopend."
+ },
+ {
+  "id": 272,
+  "text": "<b>Bestand > Liturgie openen...</b> (Ctrl+O) opent een Cantibeam-liturgie of een Quelea-liturgie (.qsch). Je kunt een liturgiebestand ook op het liturgiepaneel neerzetten. De afbeeldingen, video's en andere bestanden in een liturgie mogen samen maximaal 8 GB zijn, en er moet minstens 1 GB schijfruimte vrij blijven; anders meldt Cantibeam dat in plaats van de liturgie te openen."
+ },
+ {
+  "id": 273,
+  "text": "<b>Bestand > Quelea-liturgie importeren...</b> opent uitdrukkelijk een Quelea-liturgie."
+ },
+ {
+  "id": 274,
+  "text": "De titel van het venster toont de naam van de liturgie, met een sterretje als er niet-opgeslagen wijzigingen zijn."
+ },
+ {
+  "id": 275,
+  "text": "Als Cantibeam onverwacht stopt"
+ },
+ {
+  "id": 276,
+  "text": "Zolang de liturgie niet-opgeslagen wijzigingen heeft, bewaart Cantibeam er een kopie van, ongeveer een seconde na elke wijziging. Een lied dat in de liededitor openstaat, wordt om de paar seconden gekopieerd terwijl je het wijzigt. Als Cantibeam normaal afsluit, worden deze kopieën verwijderd."
+ },
+ {
+  "id": 277,
+  "text": "Na een crash of een stroomstoring vraagt Cantibeam bij de volgende start <b>Niet-opgeslagen werk herstellen</b>: druk op <b>Herstellen</b> om de liturgie terug te krijgen zoals ze was, nog steeds gemarkeerd als gewijzigd en gekoppeld aan het bestand waar ze vandaan kwam, en sla haar daarna op. Als er een lied werd bewerkt, biedt Cantibeam daarna aan om het met die wijzigingen in de liededitor te openen; druk daar op <b>Opslaan</b> om ze te bewaren. Werk dat je niet herstelt, wordt niet opnieuw aangeboden. Als je Cantibeam twee keer op dezelfde computer draait, houdt elk zijn eigen kopieën bij, zodat de een nooit het werk van de ander voor een crash aanziet."
+ },
+ {
+  "id": 278,
+  "text": "Een liturgie uit een orde van dienst"
+ },
+ {
+  "id": 279,
+  "text": "Met een AI-dienst ingesteld bij <b>Extra > Opties > AI</b> kan Cantibeam een liturgie maken uit een orde van dienst, zoals die de voorganger of muziekleider rondstuurt:"
+ },
+ {
+  "id": 280,
+  "text": "Kies <b>Bestand > Nieuwe liturgie uit orde van dienst (AI)...</b>. Als de huidige liturgie niet-opgeslagen wijzigingen heeft, vraagt Cantibeam dat eerst."
+ },
+ {
+  "id": 281,
+  "text": "<b>Kies de orde van dienst</b>: een Word-document (.docx) of een tekstbestand (.txt)."
+ },
+ {
+  "id": 282,
+  "text": "<b>Wacht terwijl de AI werkt.</b> Het venster toont elke stap, zoals de liederen doorzoeken op een titel of een bijbellezing opzoeken. Druk op <b>Stoppen</b> om af te breken."
+ },
+ {
+  "id": 283,
+  "text": "<b>Lees het verslag.</b> Als het klaar is, opent de nieuwe liturgie met daarboven een verslag dat vermeldt wat er is toegevoegd en welke delen van de orde van dienst zijn weggelaten of niet konden worden gevonden, en waarom. Het verslag blijft staan terwijl je de liturgie controleert; sluit het met het kruisje. Als er geen liturgie kon worden gemaakt, wordt het verslag in plaats daarvan in een melding getoond."
+ },
+ {
+  "id": 284,
+  "text": "<b>Controleer de liturgie</b>, voeg toe wat ontbreekt en sla haar daarna op met <b>Bestand > Liturgie opslaan als...</b>."
+ },
+ {
+  "id": 285,
+  "text": "De AI zoekt liederen op in je eigen bibliotheek en bijbellezingen in je geïnstalleerde bijbels, en kan tekstdia's toevoegen voor delen waarvan de tekst in de orde van dienst staat, zoals een welkom of een gebed. Hij voegt nooit liederen aan de bibliotheek toe en slaat nooit bestanden op of wijzigt ze: de liturgie opent niet-opgeslagen. De tekst van de orde van dienst en de titels van de liederen die hij vindt, worden naar de AI-dienst gestuurd. Wil je een assistent zoals Claude Code hetzelfde laten doen van buiten Cantibeam, zie dan hoofdstuk 10, AI-assistenten."
+ },
+ {
+  "id": 286,
+  "text": "Een liturgie uit Planning Center"
+ },
+ {
+  "id": 287,
+  "text": "Plant je kerk de diensten in Planning Center Services, kies dan <b>Bestand > Nieuwe liturgie uit Planning Center...</b> om een liturgie te maken uit een komend plan. Als de huidige liturgie niet-opgeslagen wijzigingen heeft, vraagt Cantibeam dat eerst."
+ },
+ {
+  "id": 288,
+  "text": "Vul het <b>Applicatie-ID</b> en het <b>Secret</b> van een persoonlijk toegangstoken in (zie Planning Center in hoofdstuk 4 voor hoe je dat maakt). Cantibeam onthoudt het applicatie-ID; het secret wordt alleen hiervoor gebruikt en nooit bewaard."
+ },
+ {
+  "id": 289,
+  "text": "Druk op <b>Plannen zoeken</b>. De lijst toont de eerstvolgende plannen van elk diensttype, de eerste bovenaan, met het diensttype, de datum en de titel van het plan."
+ },
+ {
+  "id": 290,
+  "text": "Kies een plan en druk op <b>Liturgie maken</b> (of dubbelklik op het plan)."
+ },
+ {
+  "id": 291,
+  "text": "Cantibeam loopt de onderdelen van het plan op volgorde door. Een lied wordt uit je eigen bibliotheek genomen als daar een lied met hetzelfde CCLI-nummer staat, of anders met dezelfde titel, zodat je eigen tekst en thema behouden blijven. Een lied dat niet in je bibliotheek staat, gebruikt de tekst en akkoorden van het arrangement dat in het plan is gekozen, alleen voor deze liturgie: het wordt niet aan de bibliotheek toegevoegd. Een lied dat nergens een tekst heeft, wordt een tekstdia met de titel. Andere onderdelen, zoals het welkom of de preek, worden tekstdia's met hun beschrijving (of hun titel), en tussenkoppen worden weggelaten. Een verslag boven de liturgie noemt de liederen die niet in de bibliotheek zijn gevonden. Controleer de liturgie en sla haar daarna op. In Planning Center wordt niets gewijzigd."
+ },
+ {
+  "id": 292,
+  "text": "8. Live zetten"
+ },
+ {
+  "id": 293,
+  "text": "Selecteer een onderdeel in de liturgie om het in het voorbeeld te zien, en druk dan op <b>F5</b>, <b>Ctrl+Enter</b> of <b>Live zetten</b>. Klik op een dia in het livepaneel om die te tonen, of gebruik <b>Volgende</b> en <b>Vorige</b> (Page Down, Page Up, of de spatiebalk in het livepaneel). Presentatieclickers werken zonder instellen: ze sturen deze toetsen, en <b>B</b> voor een zwart scherm."
+ },
+ {
+  "id": 294,
+  "text": "Als <b>Na de laatste dia doorgaan met het volgende onderdeel van de liturgie</b> aan staat in Opties, zet Volgende op de laatste dia het volgende onderdeel van de liturgie live."
+ },
+ {
+  "id": 295,
+  "text": "Naar een deel van een lied springen"
+ },
+ {
+  "id": 296,
+  "text": "Als een lied live is, volgt de band niet altijd de volgorde van de dia's. Spring direct naar een deel door <b>Shift</b> ingedrukt te houden en de letter te typen: <b>Shift+C</b> gaat naar het refrein (chorus), <b>Shift+B</b> naar de brug (bridge) en <b>Shift+V</b> naar het volgende couplet (verse). Typ bij een genummerd deel het nummer direct na de letter: <b>Shift+V</b> en dan <b>2</b> gaat naar couplet 2. Dit zijn dezelfde codes als in de volgorde van een lied (V1, C, B, PC voor een pre-chorus, enzovoort)."
+ },
+ {
+  "id": 297,
+  "text": "Druk je nog eens op dezelfde letter, dan ga je naar het volgende deel met die letter, zoals het tweede refrein; na het laatste begint het weer bij het eerste. Een deel dat over meerdere dia's loopt, begint bij de eerste dia. De codes van de delen van het live lied staan ook als knoppen boven de livedia's: klik op een knop om te springen. Heeft het lied zo'n deel niet, dan meldt de statusbalk dat en blijft de dia staan. B en punt zonder Shift maken het scherm nog steeds zwart, omdat clickers die sturen."
+ },
+ {
+  "id": 298,
+  "text": "Controleren voor de dienst"
+ },
+ {
+  "id": 299,
+  "text": "Kies voordat de dienst begint <b>Extra > Controleren voor de dienst...</b> (F7) of druk op de controleknop naast <b>Toevoegen</b> boven de liturgie. Cantibeam bekijkt de liturgie en de schermen en toont wat het vindt, problemen eerst:"
+ },
+ {
+  "id": 300,
+  "text": "afbeeldingen, video's, muziek en presentaties waarvan het bestand ontbreekt;"
+ },
+ {
+  "id": 301,
+  "text": "presentaties die niet konden worden geopend, en video of muziek die niet kan afspelen omdat de videospeler ontbreekt;"
+ },
+ {
+  "id": 302,
+  "text": "onderdelen zonder iets om te tonen, zoals een lied zonder tekst, en achtergronden van thema's die verdwenen zijn;"
+ },
+ {
+  "id": 303,
+  "text": "geen projector aangesloten, een gekozen projectie- of podiumscherm dat niet is aangesloten, of een projectiescherm dat op Geen staat;"
+ },
+ {
+  "id": 304,
+  "text": "een liturgie met wijzigingen die niet zijn opgeslagen."
+ },
+ {
+  "id": 305,
+  "text": "Selecteer een bevinding en druk op <b>Naar het item</b> (of dubbelklik erop) om dat onderdeel van de liturgie te selecteren. Onderdelen met een probleem krijgen ook een waarschuwingsteken in de liturgie. Los op wat je kunt en druk dan op <b>Opnieuw controleren</b>. Als er niets wordt gevonden, meldt het venster dat de liturgie klaar is voor de dienst."
+ },
+ {
+  "id": 306,
+  "text": "Liveknoppen"
+ },
+ {
+  "id": 307,
+  "text": "De knoppen boven aan het livepaneel, van links naar rechts:"
+ },
+ {
+  "id": 308,
+  "text": "Optie",
+  "style": "b"
+ },
+ {
+  "id": 309,
+  "text": "Wat het doet",
+  "style": "b"
+ },
+ {
+  "id": 310,
+  "text": "Zwart scherm (Ctrl+B, B, punt)"
+ },
+ {
+  "id": 311,
+  "text": "Maakt de projector zwart. Druk nogmaals om het beeld terug te halen. Zolang het scherm zwart is, toont het livepaneel in Cantibeam een groot rood bord SCHERM ZWART, zodat je een zwart scherm niet kunt verwarren met een lege dia; de projector, het podiumscherm en NDI tonen alleen zwart."
+ },
+ {
+  "id": 312,
+  "text": "Tekst verbergen (Ctrl+T)"
+ },
+ {
+  "id": 313,
+  "text": "Toont alleen de achtergrond, zonder de woorden."
+ },
+ {
+  "id": 314,
+  "text": "Logo (Ctrl+L)"
+ },
+ {
+  "id": 315,
+  "text": "Toont het logo van je kerk op zwart. De eerste keer vraagt Cantibeam om de afbeelding; die en de grootte ervan verander je in Opties."
+ },
+ {
+  "id": 316,
+  "text": "Live wissen (Esc in het livepaneel; Ctrl+Z zet het terug)"
+ },
+ {
+  "id": 317,
+  "text": "Haalt het onderdeel weg uit het livepaneel en van de projector."
+ },
+ {
+  "id": 318,
+  "text": "Meldingen"
+ },
+ {
+  "id": 319,
+  "text": "Opent het venster voor meldingen (zie hieronder)."
+ },
+ {
+  "id": 320,
+  "text": "Podium"
+ },
+ {
+  "id": 321,
+  "text": "Bericht aan de muzikanten op het podiumscherm, en de dienst-timer (zie Klok, timers en berichten op het podiumscherm)."
+ },
+ {
+  "id": 322,
+  "text": "Projector (Ctrl+Shift+P)"
+ },
+ {
+  "id": 323,
+  "text": "Toont of verbergt het projectorvenster."
+ },
+ {
+  "id": 325,
+  "text": "Meldingen"
+ },
+ {
+  "id": 326,
+  "text": "Meldingen lopen onderaan het projectiescherm over wat er live staat, bijvoorbeeld \"De ouders van Emma worden verzocht naar de ingang te komen\" of een bericht over een auto. Typ in <b>Projectie > Meldingen...</b> de tekst, kies hoe vaak de melding voorbijkomt (bij 0 blijft hij staan tot je hem verwijdert) en druk op <b>Tonen</b>. Lopende meldingen kun je een voor een of allemaal tegelijk verwijderen."
+ },
+ {
+  "id": 327,
+  "text": "Projectie- en podiumschermen"
+ },
+ {
+  "id": 328,
+  "text": "Het projectorvenster opent schermvullend op het scherm dat in Opties is gekozen. Met maar één scherm opent het als gewoon venster, zodat je op een laptop kunt oefenen. Een podiumscherm voor de muzikanten kan desgewenst op een ander scherm openen; het toont de huidige dia in grote letters met daaronder de eerste regel van de volgende dia, en akkoorden als die optie aan staat. Cantibeam onthoudt de gekozen schermen aan hun naam en resolutie, zodat ze weer worden gevonden als de projector later wordt aangesloten of de schermen anders genummerd zijn; als de projector tijdens een dienst wordt aangesloten, verhuist het projectorvenster ernaartoe."
+ },
+ {
+  "id": 329,
+  "text": "Klok, timers en berichten op het podiumscherm"
+ },
+ {
+  "id": 330,
+  "text": "Boven de liedtekst toont het podiumscherm links de tijd, en rechts hoe lang het live onderdeel al in beeld is en daarna hoe lang de dienst al duurt. De dienst-timer begint wanneer het eerste onderdeel live gaat."
+ },
+ {
+  "id": 331,
+  "text": "Wil je de muzikanten tijdens de dienst iets laten weten, druk dan op de podiumknop (de timer) boven aan het livepaneel, of kies <b>Projectie > Bericht naar het podium...</b>. Typ het bericht, bijvoorbeeld nog een keer het refrein of wacht op het gebed, en druk op Enter of <b>Op het podium tonen</b>. Het verschijnt in grote witte letters op een rode balk onder aan het podiumscherm, en nergens anders: de gemeente ziet het niet. <b>Weghalen</b> haalt het weg. Hetzelfde venster toont de dienst-timer; <b>De dienst-timer op nul zetten</b> laat hem opnieuw lopen vanaf nu (of vanaf het volgende onderdeel dat live gaat, als er niets live is)."
+ },
+ {
+  "id": 332,
+  "text": "De klok en de timers kun je uitzetten bij Opties > Scherm."
+ },
+ {
+  "id": 333,
+  "text": "9. Thema's"
+ },
+ {
+  "id": 335,
+  "text": "Extra > Thema's, met rechts een livevoorbeeld.",
+  "style": "i"
+ },
+ {
+  "id": 336,
+  "text": "Een thema bepaalt hoe tekst eruitziet op de projector. Open <b>Extra > Thema's...</b>. Kies links een thema, wijzig het en druk op <b>Thema opslaan</b>. <b>Nieuw</b> maakt een nieuw thema; <b>Verwijderen</b> verwijdert het gekozen thema."
+ },
+ {
+  "id": 337,
+  "text": "Optie",
+  "style": "b"
+ },
+ {
+  "id": 338,
+  "text": "Wat het doet",
+  "style": "b"
+ },
+ {
+  "id": 339,
+  "text": "Naam"
+ },
+ {
+  "id": 340,
+  "text": "De naam die in de lijsten met thema's wordt getoond."
+ },
+ {
+  "id": 341,
+  "text": "Lettertype"
+ },
+ {
+  "id": 342,
+  "text": "Het lettertype voor de tekst."
+ },
+ {
+  "id": 343,
+  "text": "Vet, Cursief, Schaduw"
+ },
+ {
+  "id": 344,
+  "text": "De tekststijl, en een schaduw achter de letters zodat de tekst op afbeeldingen leesbaar blijft."
+ },
+ {
+  "id": 345,
+  "text": "HOOFDLETTERS"
+ },
+ {
+  "id": 346,
+  "text": "Toont de tekst in hoofdletters; het lied zelf verandert niet."
+ },
+ {
+  "id": 347,
+  "text": "Tekstkleur, Kleur van de vertaling, Schaduwkleur"
+ },
+ {
+  "id": 348,
+  "text": "De kleuren van de hoofdtekst, van vertaalde regels en van de schaduw."
+ },
+ {
+  "id": 349,
+  "text": "Positie"
+ },
+ {
+  "id": 350,
+  "text": "Waar het tekstblok staat: boven, midden of onder, en links, midden of rechts."
+ },
+ {
+  "id": 351,
+  "text": "Uitlijning"
+ },
+ {
+  "id": 352,
+  "text": "Hoe regels binnen het tekstblok worden uitgelijnd: links, gecentreerd of rechts. Arabische, Hebreeuwse en andere regels die van rechts naar links lopen, lees je vanaf rechts, en voor die regels wisselen links en rechts om: Links zet ze aan het begin van de regel."
+ },
+ {
+  "id": 353,
+  "text": "Extra marge rond de tekst"
+ },
+ {
+  "id": 354,
+  "text": "Houdt de tekst weg van de randen, van 0 tot 30% van het scherm. Handig als een projector de randen afsnijdt."
+ },
+ {
+  "id": 355,
+  "text": "Achtergrond"
+ },
+ {
+  "id": 356,
+  "text": "Een <b>Kleur</b>, een <b>Afbeelding</b> of een <b>Video</b>. Kies het bestand met Afbeelding... of Video...."
+ },
+ {
+  "id": 357,
+  "text": "Het scherm vullen met de video"
+ },
+ {
+  "id": 358,
+  "text": "Voor een video-achtergrond: vult het hele scherm en snijdt zo nodig de randen af, in plaats van zwarte balken te tonen."
+ },
+ {
+  "id": 360,
+  "text": "Een video-achtergrond speelt zonder geluid en herhaald achter de tekst zolang het onderdeel live is. Het voorbeeld in het venster Thema's toont in plaats daarvan de achtergrondkleur."
+ },
+ {
+  "id": 361,
+  "text": "Welk thema wordt gebruikt: een lied met een eigen thema gebruikt dat thema (als de instelling in Opties dat toestaat); anders gebruiken liederen het <b>Standaardthema voor liederen</b> en bijbelgedeelten het <b>Standaardthema voor de Bijbel</b>."
+ },
+ {
+  "id": 362,
+  "text": "10. Telefoons en tablets"
+ },
+ {
+  "id": 363,
+  "text": "Cantibeam kan webpagina's aanbieden aan telefoons en tablets in hetzelfde netwerk. Zet dit aan bij <b>Opties > Netwerk</b>. De adressen verschijnen in de statusbalk. Klik erop om voor elk adres een QR-code te tonen: richt de camera van een telefoon op de code om de pagina te openen zonder te typen."
+ },
+ {
+  "id": 364,
+  "text": "<b>Liedtekstpagina</b> (poort 1111, bijvoorbeeld http://192.168.0.120:1111/): toont de live liedtekst, met of zonder akkoorden, voor muzikanten, zangers of mensen die het scherm niet kunnen lezen. Er is geen wachtwoord nodig."
+ },
+ {
+  "id": 365,
+  "text": "<b>Podiumscherm</b> (dezelfde poort, bijvoorbeeld http://192.168.0.120:1111/stage): het podiumscherm op een telefoon of tablet, voor muzikanten en sprekers. Het toont de live dia groot, daaronder de volgende dia (op de laatste dia het volgende onderdeel van de liturgie), de klok, hoe lang het live onderdeel en de dienst al duren, en het bericht dat is verstuurd via <b>Projectie > Bericht naar het podium...</b> in een gele balk. De klok en de timers volgen de podiuminstellingen in Opties en rekenen met de tijd van de computer, dus ook een telefoon waarvan de klok niet goed staat, toont ze juist. Vink <b>Akkoorden</b> aan voor akkoorden boven de tekst. Waar de browser het toelaat, blijft het scherm van de telefoon aan zolang de pagina open is. Er is geen wachtwoord nodig, dus iedereen in het netwerk kan het podiumbericht lezen: gebruik het niet voor iets vertrouwelijks."
+ },
+ {
+  "id": 366,
+  "text": "<b>Afstandsbediening</b> (poort 1113, bijvoorbeeld https://192.168.0.120:1113/remote): volgende en vorige dia, zwart scherm, tekst verbergen, logo, en een tik op een dia of een onderdeel van de liturgie om het te tonen. Er is het wachtwoord voor nodig dat in Opties is ingesteld. De afstandsbediening heeft een eigen poort, zodat niets op de liedtekstpagina erbij kan; het oude adres op poort 1111 stuurt door naar het nieuwe."
+ },
+ {
+  "id": 367,
+  "text": "De afstandsbediening is versleuteld (HTTPS) met een certificaat dat Cantibeam zelf maakt en in de gegevensmap bewaart. Omdat geen openbare instantie het heeft ondertekend, waarschuwt een telefoon de eerste keer dat hij de afstandsbediening opent; accepteer de waarschuwing één keer. Wil je zeker weten dat het jouw Cantibeam is, vergelijk dan de vingerafdruk van het certificaat in <b>Opties > Netwerk</b> met die op de telefoon. Versleuteling kun je uitzetten met <b>De afstandsbediening versleutelen (HTTPS)</b>; het wachtwoord kan dan door anderen in het netwerk worden meegelezen. De liedtekstpagina is gewoon HTTP. Gebruik een wachtwoord dat je nergens anders gebruikt. Windows kan de eerste keer vragen of Cantibeam door de firewall mag; sta dat toe voor privénetwerken."
+ },
+ {
+  "id": 368,
+  "text": "Beide pagina's gebruiken de taal die in Cantibeam is gekozen."
+ },
+ {
+  "id": 369,
+  "text": "Het uiterlijk van de liedtekstpagina stel je in bij Opties > Netwerk onder Uiterlijk van de tekstpagina: het lettertype, de tekstgrootte en de kleuren van de tekst en de achtergrond. Pagina's die open zijn, veranderen meteen, zonder opnieuw te laden. Een lettertype wordt alleen gebruikt als de telefoon of tablet het heeft; anders wordt het eigen lettertype van het apparaat getoond. Bij een lichte achtergrond worden ook de knoppen van de pagina licht. Standaard herstellen gaat terug naar lichte tekst op een donkere achtergrond."
+ },
+ {
+  "id": 370,
+  "text": "Wil je eigen inhoud aan de liedtekstpagina toevoegen, zoals een statistiekscript dat bezoekers telt (Plausible, Matomo, Google Analytics) of een mededeling, vul dan Extra HTML voor de pagina met liedteksten in bij Opties > Netwerk. Het wordt ongewijzigd aan het einde van de pagina toegevoegd. Een statistiekscript telt één bezoek per persoon per dienst, omdat de pagina de livedia's volgt zonder opnieuw te laden."
+ },
+ {
+  "id": 371,
+  "text": "Zolang het veld is ingevuld, mag de liedtekstpagina scripts uitvoeren en scripts, stijlen en afbeeldingen van andere sites laden; de afstandsbediening houdt haar strenge instellingen. Voeg alleen code toe die je vertrouwt. Omdat de afstandsbediening op een andere poort staat, kan een script op de liedtekstpagina er niet op aanmelden en er geen opdrachten aan geven."
+ },
+ {
+  "id": 372,
+  "text": "AI-assistenten"
+ },
+ {
+  "id": 373,
+  "text": "Cantibeam kan een AI-assistent op dezelfde computer, zoals Claude Code, Codex of OpenCode, een liturgie voor je laten maken, bijvoorbeeld uit een orde van dienst in een Word-document. De assistent praat met Cantibeam via het Model Context Protocol (MCP). Zo stel je het in:"
+ },
+ {
+  "id": 374,
+  "text": "Zet het aan bij <b>Extra > Opties > Geavanceerd</b>: vink <b>AI-assistenten op deze computer, zoals Claude Code of Codex, liturgieën laten maken</b> aan en druk op <b>OK</b>. Cantibeam maakt een token voor je en start de verbinding telkens als het draait."
+ },
+ {
+  "id": 375,
+  "text": "<b>Claude Code</b>: druk op Kopiëren voor Claude Code en plak de opdracht in een terminal (Opdrachtprompt of PowerShell op Windows). Dit hoef je maar één keer te doen."
+ },
+ {
+  "id": 376,
+  "text": "<b>Codex</b>: druk op Kopiëren voor Codex en voeg de gekopieerde regels toe aan het bestand config.toml in de map .codex in je thuismap."
+ },
+ {
+  "id": 377,
+  "text": "<b>OpenCode</b>: druk op Kopiëren voor OpenCode en sla de gekopieerde tekst op als opencode.json in de map .config/opencode in je thuismap. Bestaat dat bestand al, voeg er dan het cantibeam-deel aan toe."
+ },
+ {
+  "id": 378,
+  "text": "Vraag de assistent daarna bijvoorbeeld: “Maak een Cantibeam-liturgie van de orde van dienst in Zondag.docx in mijn map Documenten.” Hij leest het document, zoekt de liederen en bijbelgedeelten op, voegt waar nuttig tekstdia's toe en slaat de liturgie op in de map voor liturgieën van Cantibeam. Open haar met Bestand > Liturgie openen en controleer haar voor de dienst."
+ },
+ {
+  "id": 379,
+  "text": "De assistent kan Word-documenten lezen, de liedbibliotheek en de bijbels doorzoeken, ontbrekende liederen toevoegen, thema's opvragen en liturgieën opslaan. Hij kan niet veranderen wat er op het livescherm staat. Alleen programma's op deze computer kunnen verbinding maken, en alleen met het token, dat op Windows versleuteld wordt bewaard voor je Windows-account. Als anderen het token gezien kunnen hebben, druk dan op Nieuw token en stel de assistenten opnieuw in. Cantibeam moet draaien terwijl de assistent werkt. Zonder zo'n assistent doet Bestand > Nieuwe liturgie uit orde van dienst (AI)... hetzelfde binnen Cantibeam, met de AI-dienst die in de opties is gekozen (hoofdstuk 7)."
+ },
+ {
+  "id": 380,
+  "text": "11. NDI-uitvoer"
+ },
+ {
+  "id": 381,
+  "text": "NDI verstuurt video over het lokale netwerk. Als NDI-uitvoer aan staat in <b>Opties > Netwerk</b>, verstuurt Cantibeam het projectorbeeld, inclusief meldingen en logo, als NDI-bron die OBS, vMix, een streamingcomputer of een NDI-monitor kan oppikken. Het werkt met en zonder projectorvenster."
+ },
+ {
+  "id": 382,
+  "text": "Installeer <b>NDI Tools</b> of de gratis <b>NDI Runtime</b> van ndi.video op de computer met Cantibeam."
+ },
+ {
+  "id": 383,
+  "text": "Vink in Opties <b>Het projectorbeeld als NDI-bron over het netwerk versturen</b> aan en verander desgewenst de <b>Naam van de bron</b> (standaard \"Cantibeam\")."
+ },
+ {
+  "id": 384,
+  "text": "Voeg in OBS, vMix of een andere NDI-ontvanger een NDI-bron toe en kies de bron Cantibeam."
+ },
+ {
+  "id": 385,
+  "text": "Het beeld is 1920 x 1080 met 30 beelden per seconde. De statusbalk toont \"NDI: <name>\" zolang er wordt verstuurd, of een melding als de NDI Runtime ontbreekt."
+ },
+ {
+  "id": 386,
+  "text": "NDI® is een geregistreerd handelsmerk van Vizrt NDI AB. Cantibeam bevat geen NDI; het gebruikt de NDI Runtime die je hebt geïnstalleerd."
+ },
+ {
+  "id": 387,
+  "text": "12. Talen"
+ },
+ {
+  "id": 388,
+  "text": "Het programma, de liedtekstpagina en de afstandsbediening zijn beschikbaar in het Engels, Nederlands, Duits, Frans en Spaans. Cantibeam volgt de taal van het systeem; kies een andere bij <b>Opties > Algemeen > Taal</b>. De nieuwe taal wordt gebruikt na het herstarten van Cantibeam."
+ },
+ {
+  "id": 389,
+  "text": "13. Opties"
+ },
+ {
+  "id": 391,
+  "text": "Extra > Opties, tabblad Algemeen.",
+  "style": "i"
+ },
+ {
+  "id": 392,
+  "text": "Open <b>Extra > Opties...</b>. De opties zijn verdeeld over zeven tabbladen: Algemeen, Scherm, Tekst, Bijbel, AI, Netwerk en Geavanceerd. Druk op <b>OK</b> om de wijzigingen in alle tabbladen op te slaan, of op <b>Annuleren</b> om ze weg te gooien."
+ },
+ {
+  "id": 393,
+  "text": "Tabblad Algemeen"
+ },
+ {
+  "id": 394,
+  "text": "Weergave"
+ },
+ {
+  "id": 395,
+  "text": "Optie",
+  "style": "b"
+ },
+ {
+  "id": 396,
+  "text": "Wat het doet",
+  "style": "b"
+ },
+ {
+  "id": 397,
+  "text": "Thema van het programma"
+ },
+ {
+  "id": 398,
+  "text": "Hoe Cantibeam zelf eruitziet: <b>Zelfde als het systeem</b>, <b>Licht</b> of <b>Donker</b>."
+ },
+ {
+  "id": 399,
+  "text": "Taal"
+ },
+ {
+  "id": 400,
+  "text": "<b>Automatisch (taal van het systeem)</b> of Engels, Nederlands, Duits, Frans of Spaans. Wordt toegepast na een herstart."
+ },
+ {
+  "id": 402,
+  "text": "Gedrag"
+ },
+ {
+  "id": 403,
+  "text": "Optie",
+  "style": "b"
+ },
+ {
+  "id": 404,
+  "text": "Wat het doet",
+  "style": "b"
+ },
+ {
+  "id": 405,
+  "text": "Na de laatste dia doorgaan met het volgende onderdeel van de liturgie"
+ },
+ {
+  "id": 406,
+  "text": "Volgende op de laatste dia zet het volgende onderdeel van de liturgie live."
+ },
+ {
+  "id": 407,
+  "text": "Het livescherm leegmaken als het onderdeel wordt verwijderd of een andere liturgie wordt geopend"
+ },
+ {
+  "id": 408,
+  "text": "Als je het live onderdeel uit de liturgie verwijdert, wordt ook de projector leeggemaakt."
+ },
+ {
+  "id": 410,
+  "text": "Rapporten"
+ },
+ {
+  "id": 411,
+  "text": "Optie",
+  "style": "b"
+ },
+ {
+  "id": 412,
+  "text": "Wat het doet",
+  "style": "b"
+ },
+ {
+  "id": 413,
+  "text": "Standaardperiode voor rapporten"
+ },
+ {
+  "id": 414,
+  "text": "De periode waarmee een rapport opent: Afgelopen maand, Afgelopen 3 maanden, Afgelopen 6 maanden, Afgelopen 12 maanden, Dit jaar, Vorig jaar of Alles. Standaard Afgelopen 12 maanden. In het rapport zelf kun je een andere periode kiezen."
+ },
+ {
+  "id": 415,
+  "text": "Liedgebruik bewaren (jaren)"
+ },
+ {
+  "id": 416,
+  "text": "Liederen die langer geleden zijn gebruikt, worden bij het starten van Cantibeam uit het logboek van liedgebruik verwijderd, van 1 tot 100 jaar. Standaard 5."
+ },
+ {
+  "id": 418,
+  "text": "Back-ups"
+ },
+ {
+  "id": 419,
+  "text": "Optie",
+  "style": "b"
+ },
+ {
+  "id": 420,
+  "text": "Wat het doet",
+  "style": "b"
+ },
+ {
+  "id": 421,
+  "text": "Maak een back-up van de bibliotheek telkens als Cantibeam start"
+ },
+ {
+  "id": 422,
+  "text": "Standaard aan. Een paar seconden na het starten slaat Cantibeam een back-up van de bibliotheek op (hoofdstuk 15)."
+ },
+ {
+  "id": 423,
+  "text": "Te bewaren back-ups"
+ },
+ {
+  "id": 424,
+  "text": "Hoeveel automatische back-ups worden bewaard, van 1 tot 365. Standaard 10. Zijn er meer, dan worden de oudste verwijderd; zelf gemaakte back-ups en back-ups van voor het terugzetten blijven bewaard."
+ },
+ {
+  "id": 425,
+  "text": "Back-upmap"
+ },
+ {
+  "id": 426,
+  "text": "Waar automatische back-ups worden opgeslagen: eerst de map backups in de gegevensmap. Kiezen... kiest een andere, zoals een map op een andere schijf of in de cloud; het kruisje gaat terug naar de standaard."
+ },
+ {
+  "id": 428,
+  "text": "Tabblad Scherm"
+ },
+ {
+  "id": 429,
+  "text": "Optie",
+  "style": "b"
+ },
+ {
+  "id": 430,
+  "text": "Wat het doet",
+  "style": "b"
+ },
+ {
+  "id": 431,
+  "text": "Projectiescherm"
+ },
+ {
+  "id": 432,
+  "text": "Automatisch (eerste scherm dat niet het hoofdscherm is), Geen (geen projectorvenster, bijvoorbeeld als alleen NDI wordt gebruikt) of een bepaald scherm. Een gekozen scherm wordt onthouden aan zijn naam en resolutie, en de keuze blijft bewaard zolang dat scherm niet is aangesloten."
+ },
+ {
+  "id": 433,
+  "text": "Podiumscherm"
+ },
+ {
+  "id": 434,
+  "text": "<b>Geen</b> of het scherm voor het podiumscherm voor de muzikanten."
+ },
+ {
+  "id": 435,
+  "text": "Overgang (ms)"
+ },
+ {
+  "id": 436,
+  "text": "De overvloeiing tussen dia's, van 0 (direct) tot 3000 milliseconden. Standaard 250."
+ },
+ {
+  "id": 437,
+  "text": "Akkoorden tonen op het podiumscherm"
+ },
+ {
+  "id": 438,
+  "text": "Toont akkoordregels boven de tekst op het podiumscherm."
+ },
+ {
+  "id": 439,
+  "text": "De klok tonen op het podiumscherm"
+ },
+ {
+  "id": 440,
+  "text": "Toont de tijd van de dag boven de tekst op het podiumscherm. Standaard aan."
+ },
+ {
+  "id": 441,
+  "text": "Op het podiumscherm tonen hoe lang het onderdeel en de dienst al duren"
+ },
+ {
+  "id": 442,
+  "text": "Toont op het podiumscherm hoe lang het live onderdeel al in beeld is, en de dienst-timer. Standaard aan."
+ },
+ {
+  "id": 443,
+  "text": "Logo"
+ },
+ {
+  "id": 444,
+  "text": "De afbeelding voor het logoscherm. <b>Kiezen...</b> kiest de afbeelding, het kruisje verwijdert haar."
+ },
+ {
+  "id": 445,
+  "text": "Grootte van het logo (% van het scherm)"
+ },
+ {
+  "id": 446,
+  "text": "Hoe groot het logo is, van 5 tot 100% van het scherm. Standaard 50."
+ },
+ {
+  "id": 448,
+  "text": "Tabblad Tekst"
+ },
+ {
+  "id": 449,
+  "text": "Optie",
+  "style": "b"
+ },
+ {
+  "id": 450,
+  "text": "Wat het doet",
+  "style": "b"
+ },
+ {
+  "id": 451,
+  "text": "Standaardthema voor liederen"
+ },
+ {
+  "id": 452,
+  "text": "Het thema voor liederen zonder eigen thema."
+ },
+ {
+  "id": 453,
+  "text": "Een thema dat bij een lied is gekozen gaat voor de standaard"
+ },
+ {
+  "id": 454,
+  "text": "Als dit aan staat, gaat het eigen thema van een lied voor; als het uit staat, gebruikt elk lied het standaardthema voor liederen."
+ },
+ {
+  "id": 455,
+  "text": "Standaardthema voor de Bijbel"
+ },
+ {
+  "id": 456,
+  "text": "Het thema voor bijbelgedeelten, of <b>(zelfde als liederen)</b>."
+ },
+ {
+  "id": 457,
+  "text": "Lettergrootte (pt bij 1080p)"
+ },
+ {
+  "id": 458,
+  "text": "De kleinste en grootste tekstgrootte. Tekst wordt binnen dit bereik zo groot gemaakt als op de dia past. Standaard 24 tot 96."
+ },
+ {
+  "id": 459,
+  "text": "Max. regels per dia"
+ },
+ {
+  "id": 460,
+  "text": "Lange delen worden verdeeld over meerdere dia's met maximaal zoveel regels. 0 betekent geen grens. Standaard 8."
+ },
+ {
+  "id": 461,
+  "text": "CCLI-licentie van de kerk"
+ },
+ {
+  "id": 462,
+  "text": "Het CCLI-licentienummer van je kerk, getoond in de voettekst van liederen."
+ },
+ {
+  "id": 463,
+  "text": "Titel, auteur en copyright van het lied op de dia's tonen"
+ },
+ {
+  "id": 464,
+  "text": "Toont een kleine voettekst met titel, auteur, copyright en CCLI-gegevens."
+ },
+ {
+  "id": 465,
+  "text": "Alleen op de eerste dia van een lied"
+ },
+ {
+  "id": 466,
+  "text": "Toont samen met de optie hierboven de voettekst alleen op de eerste dia van een lied; de andere dia's tonen alleen de tekst."
+ },
+ {
+  "id": 467,
+  "text": "Elke regel met een hoofdletter beginnen"
+ },
+ {
+  "id": 468,
+  "text": "Laat elke geprojecteerde regel met een hoofdletter beginnen."
+ },
+ {
+  "id": 469,
+  "text": "Houd bij welke liederen worden getoond, voor CCLI-rapportage en het menu Rapporten"
+ },
+ {
+  "id": 470,
+  "text": "Standaard aan. Noteert elk lied wanneer het live gaat, voor het menu Rapporten (hoofdstuk 3)."
+ },
+ {
+  "id": 472,
+  "text": "Tabblad Bijbel"
+ },
+ {
+  "id": 473,
+  "text": "Optie",
+  "style": "b"
+ },
+ {
+  "id": 474,
+  "text": "Wat het doet",
+  "style": "b"
+ },
+ {
+  "id": 475,
+  "text": "Standaardbijbel"
+ },
+ {
+  "id": 476,
+  "text": "De bijbel die is gekozen als Cantibeam start."
+ },
+ {
+  "id": 477,
+  "text": "Max. verzen per dia"
+ },
+ {
+  "id": 478,
+  "text": "Hoeveel verzen er op één dia komen, van 1 tot 20. Standaard 2."
+ },
+ {
+  "id": 480,
+  "text": "Tabblad AI"
+ },
+ {
+  "id": 481,
+  "text": "Kiest de AI-dienst voor Automatisch vertalen en Delen herkennen (hoofdstuk 3, liededitor), Nieuw lied uit afbeelding of PDF (hoofdstuk 3) en Nieuwe liturgie uit orde van dienst (hoofdstuk 7). Waar je het mee laat werken (liedteksten, afbeeldingen, de orde van dienst en de titels van liederen uit je bibliotheek) wordt naar de gekozen dienst gestuurd, onder de voorwaarden van die dienst, en die kan per verzoek kosten in rekening brengen."
+ },
+ {
+  "id": 482,
+  "text": "Optie",
+  "style": "b"
+ },
+ {
+  "id": 483,
+  "text": "Wat het doet",
+  "style": "b"
+ },
+ {
+  "id": 484,
+  "text": "Dienst"
+ },
+ {
+  "id": 485,
+  "text": "De AI-dienst: Uit, Claude (Anthropic), ChatGPT (OpenAI), Gemini (Google), DeepSeek, Mistral, OpenRouter, of Andere server voor elke server met een OpenAI-compatibele API, zoals Ollama of LM Studio op je eigen computer. Uit zet de AI-functies uit en verbergt hun knoppen."
+ },
+ {
+  "id": 486,
+  "text": "Serveradres"
+ },
+ {
+  "id": 487,
+  "text": "Alleen voor Andere server: het adres van de API van de server, zoals http://localhost:11434/v1 voor Ollama."
+ },
+ {
+  "id": 488,
+  "text": "API-sleutel"
+ },
+ {
+  "id": 489,
+  "text": "De sleutel van je account bij de dienst; Een sleutel aanvragen op laat zien waar je er een maakt. Elke dienst bewaart een eigen sleutel. Laat het veld leeg om de huidige sleutel te houden; de kruisjesknop verwijdert hem. Een server op je eigen computer heeft meestal geen sleutel nodig. Op Windows wordt de sleutel versleuteld bewaard voor je Windows-account; op Linux wordt hij alleen gecodeerd, dus houd je thuismap privé."
+ },
+ {
+  "id": 490,
+  "text": "Model"
+ },
+ {
+  "id": 491,
+  "text": "Het model dat wordt gebruikt. Laat leeg voor de standaard van de dienst, die in het veld wordt getoond. Andere server heeft een modelnaam nodig, zoals llama3.1."
+ },
+ {
+  "id": 492,
+  "text": "Instructies voor vertalen"
+ },
+ {
+  "id": 493,
+  "text": "De instructies die worden meegestuurd met teksten om te vertalen. {language}, {title} en {author} worden vervangen door de gevraagde taal en de titel en auteur van het lied. Houd de regel dat titels van delen ongewijzigd blijven, anders volgen vertalingen de volgorde van het lied niet. Standaard herstellen zet de oorspronkelijke instructies terug."
+ },
+ {
+  "id": 495,
+  "text": "Tabblad Netwerk"
+ },
+ {
+  "id": 496,
+  "text": "NDI-uitvoer"
+ },
+ {
+  "id": 497,
+  "text": "Optie",
+  "style": "b"
+ },
+ {
+  "id": 498,
+  "text": "Wat het doet",
+  "style": "b"
+ },
+ {
+  "id": 499,
+  "text": "Het projectorbeeld als NDI-bron over het netwerk versturen"
+ },
+ {
+  "id": 500,
+  "text": "Zet NDI-uitvoer aan of uit (hoofdstuk 11)."
+ },
+ {
+  "id": 501,
+  "text": "Naam van de bron"
+ },
+ {
+  "id": 502,
+  "text": "De naam die ontvangers zien. Standaard \"Cantibeam\"."
+ },
+ {
+  "id": 504,
+  "text": "Telefoons en tablets"
+ },
+ {
+  "id": 505,
+  "text": "Optie",
+  "style": "b"
+ },
+ {
+  "id": 506,
+  "text": "Wat het doet",
+  "style": "b"
+ },
+ {
+  "id": 507,
+  "text": "Liedteksten en een afstandsbediening tonen op telefoons en tablets in dit netwerk"
+ },
+ {
+  "id": 508,
+  "text": "Zet de liedtekstpagina en de afstandsbediening aan of uit (hoofdstuk 10)."
+ },
+ {
+  "id": 509,
+  "text": "Poort liedtekstpagina"
+ },
+ {
+  "id": 510,
+  "text": "De poort van de liedtekstpagina, van 1024 tot 65535. Standaard 1111."
+ },
+ {
+  "id": 511,
+  "text": "Poort afstandsbediening"
+ },
+ {
+  "id": 512,
+  "text": "De poort van de afstandsbediening, van 1024 tot 65535. Standaard 1113. Gebruik een andere poort dan die van de liedtekstpagina."
+ },
+ {
+  "id": 513,
+  "text": "Wachtwoord voor de afstandsbediening"
+ },
+ {
+  "id": 514,
+  "text": "Het wachtwoord voor de afstandsbediening. Laat het veld leeg om het huidige wachtwoord te houden."
+ },
+ {
+  "id": 515,
+  "text": "De afstandsbediening versleutelen (HTTPS)"
+ },
+ {
+  "id": 516,
+  "text": "Standaard aan: de afstandsbediening gebruikt HTTPS met het eigen certificaat van Cantibeam, waarvan de vingerafdruk onder de optie staat (hoofdstuk 10). Zet het alleen uit als een telefoon de afstandsbediening niet kan openen; het wachtwoord kan dan op het netwerk worden meegelezen."
+ },
+ {
+  "id": 517,
+  "text": "Extra HTML voor de pagina met liedteksten"
+ },
+ {
+  "id": 518,
+  "text": "HTML die ongewijzigd aan het einde van de liedtekstpagina wordt toegevoegd, zoals een statistiekscript of een mededeling. Zolang dit is ingevuld, mag de liedtekstpagina scripts van andere sites laden; voeg alleen code toe die je vertrouwt (hoofdstuk 10)."
+ },
+ {
+  "id": 520,
+  "text": "Uiterlijk van de tekstpagina"
+ },
+ {
+  "id": 521,
+  "text": "Optie",
+  "style": "b"
+ },
+ {
+  "id": 522,
+  "text": "Wat het doet",
+  "style": "b"
+ },
+ {
+  "id": 523,
+  "text": "Lettertype"
+ },
+ {
+  "id": 524,
+  "text": "(het eigen lettertype van het apparaat), een gangbaar lettertype zoals Arial, Verdana, Georgia of Times New Roman, of een zelf getypte naam van een lettertype. Een lettertype wordt alleen gebruikt als de telefoon of tablet het heeft."
+ },
+ {
+  "id": 525,
+  "text": "Tekstgrootte (%)"
+ },
+ {
+  "id": 526,
+  "text": "De grootte van de liedtekst, van 50 tot 300%. Standaard 100."
+ },
+ {
+  "id": 527,
+  "text": "Tekstkleur, Achtergrondkleur"
+ },
+ {
+  "id": 528,
+  "text": "De kleuren van de liedtekstpagina. Standaard lichte tekst op een donkere achtergrond."
+ },
+ {
+  "id": 529,
+  "text": "Standaard herstellen"
+ },
+ {
+  "id": 530,
+  "text": "Zet het lettertype, de grootte en de kleuren terug naar de standaard."
+ },
+ {
+  "id": 532,
+  "text": "Tabblad Geavanceerd"
+ },
+ {
+  "id": 533,
+  "text": "Instellingen die de meeste kerken nooit nodig hebben. Wijzig ze alleen als je weet waarvoor ze dienen."
+ },
+ {
+  "id": 534,
+  "text": "AI-assistenten"
+ },
+ {
+  "id": 535,
+  "text": "Optie",
+  "style": "b"
+ },
+ {
+  "id": 536,
+  "text": "Wat het doet",
+  "style": "b"
+ },
+ {
+  "id": 537,
+  "text": "AI-assistenten op deze computer, zoals Claude Code of Codex, liturgieën laten maken"
+ },
+ {
+  "id": 538,
+  "text": "Zet de verbinding voor AI-assistenten aan of uit (hoofdstuk 10). Cantibeam maakt de eerste keer een token."
+ },
+ {
+  "id": 539,
+  "text": "Poort"
+ },
+ {
+  "id": 540,
+  "text": "De poort op deze computer, van 1024 tot 65535. Standaard 1112."
+ },
+ {
+  "id": 541,
+  "text": "Adres"
+ },
+ {
+  "id": 542,
+  "text": "Het adres waarmee assistenten verbinding maken, zoals http://localhost:1112/mcp."
+ },
+ {
+  "id": 543,
+  "text": "Token"
+ },
+ {
+  "id": 544,
+  "text": "Het geheime token dat assistenten moeten meesturen. Kopiëren zet het op het klembord; Nieuw token maakt een nieuw token, waarna assistenten opnieuw moeten worden ingesteld."
+ },
+ {
+  "id": 545,
+  "text": "Een assistent instellen"
+ },
+ {
+  "id": 546,
+  "text": "Kopiëren voor Claude Code kopieert een opdracht om in een terminal te plakken; Kopiëren voor Codex kopieert de regels voor config.toml van Codex; Kopiëren voor OpenCode kopieert een opencode.json (hoofdstuk 10)."
+ },
+ {
+  "id": 548,
+  "text": "14. Sneltoetsen"
+ },
+ {
+  "id": 549,
+  "text": "<b>Help > Sneltoetsen</b> toont deze tabel ook in het programma."
+ },
+ {
+  "id": 550,
+  "text": "Toetsen",
+  "style": "b"
+ },
+ {
+  "id": 551,
+  "text": "Actie",
+  "style": "b"
+ },
+ {
+  "id": 552,
+  "text": "Ctrl+F"
+ },
+ {
+  "id": 553,
+  "text": "Liederen zoeken"
+ },
+ {
+  "id": 554,
+  "text": "Enter"
+ },
+ {
+  "id": 555,
+  "text": "Gekozen lied / gedeelte aan de liturgie toevoegen"
+ },
+ {
+  "id": 556,
+  "text": "F5, Ctrl+Enter"
+ },
+ {
+  "id": 557,
+  "text": "Het onderdeel in het voorbeeld live zetten"
+ },
+ {
+  "id": 558,
+  "text": "F7"
+ },
+ {
+  "id": 559,
+  "text": "Controleren voor de dienst"
+ },
+ {
+  "id": 560,
+  "text": "Page Down, Ctrl+Right; Space in het livepaneel"
+ },
+ {
+  "id": 561,
+  "text": "Volgende dia"
+ },
+ {
+  "id": 562,
+  "text": "Page Up, Ctrl+Left"
+ },
+ {
+  "id": 563,
+  "text": "Vorige dia"
+ },
+ {
+  "id": 564,
+  "text": "B, punt, Ctrl+B"
+ },
+ {
+  "id": 565,
+  "text": "Zwart scherm"
+ },
+ {
+  "id": 566,
+  "text": "Shift+letter, dan een nummer"
+ },
+ {
+  "id": 567,
+  "text": "Naar een deel van het live lied springen: Shift+C refrein, Shift+V dan 2 couplet 2"
+ },
+ {
+  "id": 568,
+  "text": "Ctrl+T"
+ },
+ {
+  "id": 569,
+  "text": "Tekst verbergen, achtergrond houden"
+ },
+ {
+  "id": 570,
+  "text": "Ctrl+L"
+ },
+ {
+  "id": 571,
+  "text": "Logo tonen"
+ },
+ {
+  "id": 572,
+  "text": "Esc (in het livepaneel)"
+ },
+ {
+  "id": 573,
+  "text": "Het livescherm wissen"
+ },
+ {
+  "id": 574,
+  "text": "Ctrl+Z"
+ },
+ {
+  "id": 575,
+  "text": "De laatste wijziging in de liturgie of Live wissen ongedaan maken, wat het laatst gebeurde"
+ },
+ {
+  "id": 576,
+  "text": "Ctrl+Y, Ctrl+Shift+Z"
+ },
+ {
+  "id": 577,
+  "text": "Opnieuw"
+ },
+ {
+  "id": 578,
+  "text": "Shift+F10"
+ },
+ {
+  "id": 579,
+  "text": "Het menu van het gekozen lied of onderdeel van de liturgie openen"
+ },
+ {
+  "id": 580,
+  "text": "Ctrl+Shift+P"
+ },
+ {
+  "id": 581,
+  "text": "Het projectorvenster tonen of verbergen"
+ },
+ {
+  "id": 582,
+  "text": "Ctrl+P"
+ },
+ {
+  "id": 583,
+  "text": "Het liedblad van het gekozen lied afdrukken"
+ },
+ {
+  "id": 584,
+  "text": "Alt+Up, Alt+Down"
+ },
+ {
+  "id": 585,
+  "text": "Het gekozen onderdeel van de liturgie verplaatsen (of sleep het)"
+ },
+ {
+  "id": 586,
+  "text": "Delete"
+ },
+ {
+  "id": 587,
+  "text": "Het gekozen onderdeel uit de liturgie verwijderen"
+ },
+ {
+  "id": 588,
+  "text": "Ctrl+N"
+ },
+ {
+  "id": 589,
+  "text": "Nieuw lied"
+ },
+ {
+  "id": 590,
+  "text": "Ctrl+O, Ctrl+S, Ctrl+Shift+S"
+ },
+ {
+  "id": 591,
+  "text": "Liturgie openen, opslaan, opslaan als"
+ },
+ {
+  "id": 593,
+  "text": "15. Waar je gegevens staan"
+ },
+ {
+  "id": 594,
+  "text": "Platform",
+  "style": "b"
+ },
+ {
+  "id": 595,
+  "text": "Map",
+  "style": "b"
+ },
+ {
+  "id": 596,
+  "text": "Windows"
+ },
+ {
+  "id": 597,
+  "text": "%APPDATA%\\Cantibeam (meestal C:\\Users\\<name>\\AppData\\Roaming\\Cantibeam)"
+ },
+ {
+  "id": 598,
+  "text": "Linux"
+ },
+ {
+  "id": 599,
+  "text": "~/.config/Cantibeam"
+ },
+ {
+  "id": 601,
+  "text": "De map bevat de liederendatabase (cantibeam.db), settings.json, de mappen bibles en media, opgeslagen liturgieën, logbestanden, het certificaat van de afstandsbediening en de map recovery met kopieën van niet-opgeslagen werk (hoofdstuk 7). Maak er een back-up van om je liederen veilig te houden (zie Back-ups hieronder). Een onverwachte fout sluit Cantibeam of de projector niet af: hij wordt getoond in de statusbalk, toegevoegd aan de lijst met problemen (hoofdstuk 2) en weggeschreven naar een bestand met de datum in de map logs (<b>Help > Logmap openen</b>). Logbestanden ouder dan 30 dagen worden verwijderd."
+ },
+ {
+  "id": 602,
+  "text": "Draagbaar gebruik"
+ },
+ {
+  "id": 603,
+  "text": "Wil je alles ergens anders bewaren, bijvoorbeeld op een USB-stick, zet dan een leeg bestand met de naam portable naast het programmabestand van Cantibeam; de gegevens worden dan naast het programma opgeslagen. Je kunt ook de omgevingsvariabele CANTIBEAM_HOME instellen op de map die je wilt."
+ },
+ {
+  "id": 604,
+  "text": "Back-ups"
+ },
+ {
+  "id": 605,
+  "text": "Cantibeam maakt telkens bij het starten een back-up van de bibliotheek, een paar seconden nadat het hoofdvenster opent. De tien nieuwste automatische back-ups worden bewaard in de map backups in de gegevensmap; oudere worden verwijderd. Hoeveel er worden bewaard, en de map, stel je in bij Opties > Algemeen onder Back-ups. Een map op een andere schijf of in de cloud houdt ze ook veilig als deze computer uitvalt. Zolang de bibliotheek nog leeg is, wordt er niets opgeslagen."
+ },
+ {
+  "id": 606,
+  "text": "Wil je zelf een back-up maken, kies dan Bestand > Bibliotheek back-uppen... en kies waar het zip-bestand moet komen, bijvoorbeeld op een USB-stick of in een cloudmap; het moet buiten de gegevensmap staan, behalve in de map backups daarvan. De back-up bevat de liederendatabase, de instellingen, de bijbels, de media, afbeeldingen uit geopende liturgieën en de map schedules. De database wordt veilig gekopieerd, dus je kunt een back-up maken terwijl Cantibeam draait. Logbestanden, bestanden die opnieuw kunnen worden gemaakt en kopieën van niet-opgeslagen werk worden overgeslagen."
+ },
+ {
+  "id": 607,
+  "text": "AI-sleutels en het token voor assistenten zitten niet in de back-up, dus een verloren USB-stick geeft niemand je sleutels. Bij terugzetten blijven de sleutels die deze computer al heeft behouden; vul ze op een andere computer opnieuw in bij Opties. Ook het certificaat van de afstandsbediening wordt overgeslagen; Cantibeam maakt een nieuw certificaat, en telefoons waarschuwen er dan nog één keer voor."
+ },
+ {
+  "id": 608,
+  "text": "Wil je teruggaan naar een back-up, kies dan Bestand > Back-up terugzetten... Het venster toont de back-ups in de back-upmap, nieuwste eerst; Ander back-upbestand... opent er een die ergens anders is opgeslagen, zoals op een USB-stick. Kies een back-up en druk op Terugzetten... Nadat je hebt bevestigd, sluit Cantibeam af, zet het de liederen, instellingen, bijbels, media en liturgieën uit de back-up terug en start het opnieuw. Wat er eerst was, wordt vooraf bewaard als back-up van voor het terugzetten, dus terugzetten kun je op dezelfde manier ongedaan maken."
+ },
+ {
+  "id": 609,
+  "text": "Liederen exporteren"
+ },
+ {
+  "id": 610,
+  "text": "Wil je je liederen meenemen naar een ander programma, of ze in een leesbare vorm bewaren, kies dan <b>Bibliotheek > Liederen exporteren</b> en daarna <b>Als OpenLyrics (OpenLP en andere)...</b> of <b>Als ChordPro...</b>, en kies een map. Elk lied in de bibliotheek wordt een eigen bestand, met de titel en auteur als naam. OpenLyrics-bestanden bewaren de titel, auteurs, copyright, het CCLI-nummer, de toonsoort, notities, volgorde en vertalingen; ChordPro-bestanden bewaren de belangrijkste gegevens en de tekst. In beide worden akkoorden in de tekst geschreven, zoals in [G]Amazing [C]grace. Cantibeam leest beide formaten weer in met Bestand > Liederen uit andere programma's importeren...."
+ },
+ {
+  "id": 611,
+  "text": "16. Hulp en feedback"
+ },
+ {
+  "id": 612,
+  "text": "Een probleem gevonden of een suggestie? Open een issue op de projectpagina van Cantibeam op GitHub, https://github.com/dib0/Cantibeam (<b>Help > Over Cantibeam</b> toont het adres ook), en beschrijf stap voor stap hoe het probleem ontstaat na het starten van Cantibeam. Hoe meer details, hoe makkelijker het te verhelpen is."
+ },
+ {
+  "id": 613,
+  "text": "Cantibeam is vrije software onder de GNU General Public License v3.0. Het is een .NET-versie van Quelea, en heeft het ontwerp, de formaten en jaren praktijkervaring te danken aan Quelea en iedereen die eraan heeft bijgedragen."
+ }
+]
