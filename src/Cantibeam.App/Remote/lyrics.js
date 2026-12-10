@@ -46,6 +46,15 @@ function render(state) {
 }
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// The font and colours (Options > Network) are loaded again when they change in Cantibeam.
+const lookEl = document.getElementById('look');
+let look = null;
+function updateLook(next) {
+  if (next === undefined || next === look) return;
+  if (look !== null) lookEl.href = '/lyrics-look.css?v=' + next;
+  look = next;
+}
+
 (async function poll() {
   let version = 0;
   for (;;) {
@@ -53,6 +62,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       const response = await fetch('/api/state?v=' + version, { cache: 'no-store' });
       if (!response.ok) { await sleep(2000); continue; }
       const data = await response.json();
+      updateLook(data.look);
       if (data.version !== version) { version = data.version; render(data.state); }
     } catch {
       await sleep(2000);

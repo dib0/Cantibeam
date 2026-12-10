@@ -146,6 +146,33 @@ public sealed class RemoteServerTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task The_lyrics_page_loads_its_look_and_open_pages_are_told_when_it_changes()
+    {
+        _server.LyricsLookCss = LyricsPageLook.Css(new AppSettings());
+        await _server.StartAsync(_port, _remotePort, null);
+        using var client = Client();
+        Assert.Contains("href=\"/lyrics-look.css\"", await client.GetStringAsync("", Ct), StringComparison.Ordinal);
+        var look = await client.GetAsync("lyrics-look.css?v=3", Ct);
+        Assert.Equal("text/css", look.Content.Headers.ContentType?.MediaType);
+        Assert.Contains("--lyrics-bg: #101318;", await look.Content.ReadAsStringAsync(Ct), StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.NotFound, (await Client(remote: true).GetAsync("lyrics-look.css", Ct)).StatusCode);
+
+        using var first = JsonDocument.Parse(await client.GetStringAsync("api/state", Ct));
+        var version = first.RootElement.GetProperty("version").GetInt64();
+        var lookVersion = first.RootElement.GetProperty("look").GetInt64();
+
+        // A waiting page is woken by a new look, and the same look wakes nobody.
+        var waiting = client.GetStringAsync($"api/state?v={version}", Ct);
+        _server.LyricsLookCss = LyricsPageLook.Css(new AppSettings());
+        await Task.Delay(150, Ct);
+        Assert.False(waiting.IsCompleted);
+        _server.LyricsLookCss = LyricsPageLook.Css(new AppSettings { LyricsPageBackgroundColor = "#FFFFFF" });
+        using var second = JsonDocument.Parse(await waiting);
+        Assert.Equal(lookVersion + 1, second.RootElement.GetProperty("look").GetInt64());
+        Assert.Contains("--lyrics-bg: #FFFFFF;", await client.GetStringAsync("lyrics-look.css", Ct), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task State_is_long_polled_until_it_changes()
     {
         await _server.StartAsync(_port, _remotePort, null);

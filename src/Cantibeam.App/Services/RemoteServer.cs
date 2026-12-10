@@ -50,6 +50,37 @@ public sealed partial class RemoteServer : IAsyncDisposable
     /// <summary>HTML added before the end of the lyrics page body (statistics, notices); null adds nothing.</summary>
     public string? LyricsCustomHtml { get; set; }
 
+    private string _lyricsLook = string.Empty;
+    private long _lookVersion = 1;
+
+    /// <summary>
+    /// The lyrics page's font and colours (<see cref="Core.Settings.LyricsPageLook.Css"/>). Open pages are woken when
+    /// it changes and load it again, so a change in Options shows on the phones at once.
+    /// </summary>
+    public string LyricsLookCss
+    {
+        get => _lyricsLook;
+        set
+        {
+            TaskCompletionSource changed;
+            lock (_stateGate)
+            {
+                if (string.Equals(value, _lyricsLook, StringComparison.Ordinal))
+                {
+                    return;
+                }
+
+                _lyricsLook = value ?? string.Empty;
+                _lookVersion++;
+                _version++;
+                changed = _changed;
+                _changed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            }
+
+            changed.TrySetResult();
+        }
+    }
+
     // With custom HTML the lyrics page may run inline scripts and load from other sites (for statistics
     // services); it still cannot be framed. The remote control page keeps the strict policy.
     private const string CustomContentPolicy =
@@ -72,7 +103,7 @@ public sealed partial class RemoteServer : IAsyncDisposable
 
     // What each port serves. The lyrics page may carry the church's own scripts (custom HTML), so the remote
     // control and its sign-in live on another port: another web origin, which those scripts cannot reach.
-    private static readonly HashSet<string> LyricsPaths = ["/", "/stage", "/style.css", "/lyrics.js", "/stage.js", "/api/state"];
+    private static readonly HashSet<string> LyricsPaths = ["/", "/stage", "/style.css", "/lyrics-look.css", "/lyrics.js", "/stage.js", "/api/state"];
     private static readonly HashSet<string> RemotePaths = ["/remote", "/style.css", "/remote.js", "/api/state", "/api/session", "/api/login", "/api/command"];
 
     /// <summary>
@@ -209,6 +240,7 @@ public sealed partial class RemoteServer : IAsyncDisposable
         app.MapGet("/remote", () => Page("remote.html"));
         app.MapGet("/style.css", () => Page("style.css"));
         app.MapGet("/lyrics.js", () => Page("lyrics.js"));
+        app.MapGet("/lyrics-look.css", () => Results.Content(LyricsLookCss, "text/css; charset=utf-8"));
         app.MapGet("/remote.js", () => Page("remote.js"));
 
         app.MapGet("/api/state", async (HttpContext context, long? v) =>
@@ -219,14 +251,14 @@ public sealed partial class RemoteServer : IAsyncDisposable
                 wait = _changed.Task;
                 if (v != _version)
                 {
-                    return Results.Content($"{{\"version\":{_version},\"state\":{_state}}}", "application/json");
+                    return StateJson();
                 }
             }
 
             await Task.WhenAny(wait, Task.Delay(PollTimeout, context.RequestAborted));
             lock (_stateGate)
             {
-                return Results.Content($"{{\"version\":{_version},\"state\":{_state}}}", "application/json");
+                return StateJson();
             }
         });
 
@@ -306,6 +338,9 @@ public sealed partial class RemoteServer : IAsyncDisposable
             return Results.NoContent();
         });
     }
+
+    // Called with _stateGate held. "look" tells the lyrics page to load its font and colours again.
+    private IResult StateJson() => Results.Content($"{{\"version\":{_version},\"look\":{_lookVersion},\"state\":{_state}}}", "application/json");
 
     private static readonly HashSet<string> KnownActions = ["next", "previous", "black", "hide", "logo", "clear", "slide", "item"];
 

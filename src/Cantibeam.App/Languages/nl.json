@@ -730,5 +730,14 @@
   "Stage view:": "Podiumscherm:",
   "Time on the live item": "Tijd van het live onderdeel",
   "Time since the service started": "Tijd sinds het begin van de dienst",
-  "Connecting...": "Verbinden..."
+  "Connecting...": "Verbinden...",
+  "(the device's own font)": "(het eigen lettertype van het apparaat)",
+  "LYRICS PAGE LOOK": "UITERLIJK VAN DE TEKSTPAGINA",
+  "Font": "Lettertype",
+  "Lyrics page font": "Lettertype van de tekstpagina",
+  "Text size (%)": "Tekstgrootte (%)",
+  "Lyrics page text size": "Tekstgrootte van de tekstpagina",
+  "Lyrics page text colour": "Tekstkleur van de tekstpagina",
+  "Lyrics page background colour": "Achtergrondkleur van de tekstpagina",
+  "Used on the lyrics page of every phone and tablet; open pages change at once. A font is only used when the device has it, otherwise its own font is shown.": "Geldt voor de tekstpagina op elke telefoon en tablet; open pagina's veranderen meteen. Een lettertype wordt alleen gebruikt als het apparaat het heeft, anders wordt het eigen lettertype getoond."
 }

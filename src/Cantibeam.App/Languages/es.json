@@ -730,5 +730,14 @@
   "Stage view:": "Pantalla de escenario:",
   "Time on the live item": "Tiempo del elemento en directo",
   "Time since the service started": "Tiempo desde el inicio del culto",
-  "Connecting...": "Conectando..."
+  "Connecting...": "Conectando...",
+  "(the device's own font)": "(la fuente propia del dispositivo)",
+  "LYRICS PAGE LOOK": "ASPECTO DE LA PÁGINA DE LETRAS",
+  "Font": "Fuente",
+  "Lyrics page font": "Fuente de la página de letras",
+  "Text size (%)": "Tamaño del texto (%)",
+  "Lyrics page text size": "Tamaño del texto de la página de letras",
+  "Lyrics page text colour": "Color del texto de la página de letras",
+  "Lyrics page background colour": "Color de fondo de la página de letras",
+  "Used on the lyrics page of every phone and tablet; open pages change at once. A font is only used when the device has it, otherwise its own font is shown.": "Se usa en la página de letras de cada teléfono y tableta; las páginas abiertas cambian al instante. Una fuente solo se usa si el dispositivo la tiene; si no, se muestra su propia fuente."
 }

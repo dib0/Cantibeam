@@ -74,6 +74,12 @@ public sealed partial class OptionsViewModel : ViewModelBase
         RemoteHttps = settings.RemoteHttps;
         HasRemotePassword = settings.RemotePasswordHash is not null;
         LyricsPageCustomHtml = settings.LyricsPageCustomHtml ?? string.Empty;
+        var font = LyricsPageLook.NormaliseFont(settings.LyricsPageFont);
+        LyricsPageFonts = [DeviceFont, .. LyricsPageLook.SuggestedFonts, .. font is null || LyricsPageLook.SuggestedFonts.Contains(font) ? [] : new[] { font }];
+        LyricsPageFont = font ?? DeviceFont;
+        LyricsPageTextSize = Math.Clamp(settings.LyricsPageTextSize, LyricsPageLook.MinTextSize, LyricsPageLook.MaxTextSize);
+        LyricsPageTextColor = ParseColor(settings.LyricsPageTextColor, LyricsPageLook.DefaultTextColor);
+        LyricsPageBackgroundColor = ParseColor(settings.LyricsPageBackgroundColor, LyricsPageLook.DefaultBackgroundColor);
         McpPort = settings.McpPort;
         McpToken = settings.McpTokenValue ?? string.Empty;
         McpEnabled = settings.McpEnabled;
@@ -358,6 +364,32 @@ public sealed partial class OptionsViewModel : ViewModelBase
     /// <summary>HTML added to the lyrics page, such as a statistics script.</summary>
     [ObservableProperty] public partial string LyricsPageCustomHtml { get; set; } = string.Empty;
 
+    // ---- Lyrics page look ----
+
+    /// <summary>The first font choice: no font named, so each phone uses its own.</summary>
+    public static readonly string DeviceFont = Loc.T("(the device's own font)");
+
+    public IReadOnlyList<string> LyricsPageFonts { get; }
+
+    [ObservableProperty] public partial string LyricsPageFont { get; set; }
+    [ObservableProperty] public partial decimal? LyricsPageTextSize { get; set; }
+    [ObservableProperty] public partial Avalonia.Media.Color LyricsPageTextColor { get; set; }
+    [ObservableProperty] public partial Avalonia.Media.Color LyricsPageBackgroundColor { get; set; }
+
+    [RelayCommand]
+    private void ResetLyricsPageLook()
+    {
+        LyricsPageFont = DeviceFont;
+        LyricsPageTextSize = 100;
+        LyricsPageTextColor = Avalonia.Media.Color.Parse(LyricsPageLook.DefaultTextColor);
+        LyricsPageBackgroundColor = Avalonia.Media.Color.Parse(LyricsPageLook.DefaultBackgroundColor);
+    }
+
+    private static Avalonia.Media.Color ParseColor(string? value, string fallback) =>
+        Avalonia.Media.Color.Parse(LyricsPageLook.NormaliseColor(value) ?? fallback);
+
+    private static string ColorText(Avalonia.Media.Color color) => $"#{color.R:X2}{color.G:X2}{color.B:X2}";
+
     public string RemotePasswordHint => HasRemotePassword ? Loc.T("Leave empty to keep the current password") : Loc.T("Needed for the remote control");
 
     public void Apply()
@@ -407,6 +439,10 @@ public sealed partial class OptionsViewModel : ViewModelBase
         }
 
         _settings.LyricsPageCustomHtml = string.IsNullOrWhiteSpace(LyricsPageCustomHtml) ? null : LyricsPageCustomHtml.Trim();
+        _settings.LyricsPageFont = LyricsPageFont == DeviceFont ? null : LyricsPageLook.NormaliseFont(LyricsPageFont);
+        _settings.LyricsPageTextSize = (int)Math.Clamp(LyricsPageTextSize ?? 100, LyricsPageLook.MinTextSize, LyricsPageLook.MaxTextSize);
+        _settings.LyricsPageTextColor = ColorText(LyricsPageTextColor);
+        _settings.LyricsPageBackgroundColor = ColorText(LyricsPageBackgroundColor);
         _settings.McpEnabled = McpEnabled;
         _settings.McpPort = McpPortValue;
         _settings.McpTokenValue = McpToken;

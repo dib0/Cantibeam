@@ -40,6 +40,41 @@ public sealed class OptionsViewModelTests
     }
 
     [Fact]
+    public void The_lyrics_page_look_round_trips_and_resets()
+    {
+        var settings = new AppSettings();
+        var vm = Create(settings);
+        Assert.Equal(OptionsViewModel.DeviceFont, vm.LyricsPageFont);
+        Assert.Equal(OptionsViewModel.DeviceFont, vm.LyricsPageFonts[0]);
+        Assert.Contains("Georgia", vm.LyricsPageFonts);
+        Assert.Equal(100, vm.LyricsPageTextSize);
+        Assert.Equal(Avalonia.Media.Color.Parse("#101318"), vm.LyricsPageBackgroundColor);
+
+        vm.LyricsPageFont = "Georgia";
+        vm.LyricsPageTextSize = 999;
+        vm.LyricsPageTextColor = Avalonia.Media.Color.Parse("#112233");
+        vm.LyricsPageBackgroundColor = Avalonia.Media.Colors.White;
+        vm.Apply();
+        Assert.Equal("Georgia", settings.LyricsPageFont);
+        Assert.Equal(300, settings.LyricsPageTextSize);
+        Assert.Equal("#112233", settings.LyricsPageTextColor);
+        Assert.Equal("#FFFFFF", settings.LyricsPageBackgroundColor);
+
+        // A font typed into the settings file is offered too; Reset goes back to the defaults.
+        settings.LyricsPageFont = "Comic Neue";
+        var again = Create(settings);
+        Assert.Equal("Comic Neue", again.LyricsPageFont);
+        Assert.Equal("Comic Neue", again.LyricsPageFonts[^1]);
+        again.ResetLyricsPageLookCommand.Execute(null);
+        again.LyricsPageTextSize = null;
+        again.Apply();
+        Assert.Null(settings.LyricsPageFont);
+        Assert.Equal(100, settings.LyricsPageTextSize);
+        Assert.Equal(LyricsPageLook.DefaultTextColor, settings.LyricsPageTextColor);
+        Assert.Equal(LyricsPageLook.DefaultBackgroundColor, settings.LyricsPageBackgroundColor);
+    }
+
+    [Fact]
     public void Apply_round_trips_every_choice_and_clamps_numbers()
     {
         var settings = new AppSettings();

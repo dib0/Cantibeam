@@ -730,5 +730,14 @@
   "Stage view:": "Bühnenansicht:",
   "Time on the live item": "Zeit des Live-Punkts",
   "Time since the service started": "Zeit seit Beginn des Gottesdienstes",
-  "Connecting...": "Verbinden..."
+  "Connecting...": "Verbinden...",
+  "(the device's own font)": "(die eigene Schrift des Geräts)",
+  "LYRICS PAGE LOOK": "AUSSEHEN DER LIEDTEXTSEITE",
+  "Font": "Schriftart",
+  "Lyrics page font": "Schriftart der Liedtextseite",
+  "Text size (%)": "Textgröße (%)",
+  "Lyrics page text size": "Textgröße der Liedtextseite",
+  "Lyrics page text colour": "Textfarbe der Liedtextseite",
+  "Lyrics page background colour": "Hintergrundfarbe der Liedtextseite",
+  "Used on the lyrics page of every phone and tablet; open pages change at once. A font is only used when the device has it, otherwise its own font is shown.": "Gilt für die Liedtextseite auf jedem Telefon und Tablet; offene Seiten ändern sich sofort. Eine Schriftart wird nur verwendet, wenn das Gerät sie hat, sonst wird seine eigene Schrift gezeigt."
 }

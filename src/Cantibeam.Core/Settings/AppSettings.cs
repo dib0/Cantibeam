@@ -120,6 +120,18 @@ public sealed class AppSettings
     /// </summary>
     public string? LyricsPageCustomHtml { get; set; }
 
+    /// <summary>The lyrics page's font; null uses the phone's own font. See <see cref="LyricsPageLook"/>.</summary>
+    public string? LyricsPageFont { get; set; }
+
+    /// <summary>The lyrics page's text size as a percentage of the normal size.</summary>
+    public int LyricsPageTextSize { get; set; } = 100;
+
+    /// <summary>The lyrics page's text colour, #RRGGBB.</summary>
+    public string LyricsPageTextColor { get; set; } = LyricsPageLook.DefaultTextColor;
+
+    /// <summary>The lyrics page's background colour, #RRGGBB.</summary>
+    public string LyricsPageBackgroundColor { get; set; } = LyricsPageLook.DefaultBackgroundColor;
+
     /// <summary>Let AI assistants on this computer (Claude Code, Codex, ...) build schedules over MCP.</summary>
     public bool McpEnabled { get; set; }
 

@@ -177,6 +177,23 @@
             <TextBlock Grid.Row="8" Grid.Column="1" Classes="subtle" TextWrapping="Wrap"
                        Text="Added at the end of the lyrics page, as written. When it is filled in, the lyrics page may run scripts from other sites; only add code you trust. The remote control is on another port, out of their reach." />
           </Grid>
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Content="Reset to default" Command="{Binding ResetLyricsPageLookCommand}" />
+            <TextBlock Classes="h2" Text="LYRICS PAGE LOOK" VerticalAlignment="Center" />
+          </DockPanel>
+          <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="188" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+            <TextBlock Text="Font" VerticalAlignment="Center" />
+            <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding LyricsPageFonts}" SelectedItem="{Binding LyricsPageFont}" AutomationProperties.Name="Lyrics page font" />
+            <TextBlock Grid.Row="1" Text="Text size (%)" VerticalAlignment="Center" />
+            <NumericUpDown Grid.Row="1" Grid.Column="1" Minimum="50" Maximum="300" Increment="10" Value="{Binding LyricsPageTextSize}" FormatString="0" AutomationProperties.Name="Lyrics page text size" />
+            <TextBlock Grid.Row="2" Text="Text colour" VerticalAlignment="Center" />
+            <ColorPicker Grid.Row="2" Grid.Column="1" HorizontalAlignment="Left" Color="{Binding LyricsPageTextColor}" IsAlphaEnabled="False" AutomationProperties.Name="Lyrics page text colour" />
+            <TextBlock Grid.Row="3" Text="Background colour" VerticalAlignment="Center" />
+            <ColorPicker Grid.Row="3" Grid.Column="1" HorizontalAlignment="Left" Color="{Binding LyricsPageBackgroundColor}" IsAlphaEnabled="False" AutomationProperties.Name="Lyrics page background colour" />
+            <TextBlock Grid.Row="4" Grid.Column="1" Classes="subtle" TextWrapping="Wrap"
+                       Text="Used on the lyrics page of every phone and tablet; open pages change at once. A font is only used when the device has it, otherwise its own font is shown." />
+          </Grid>
           </StackPanel>
         </ScrollViewer>
       </TabItem>

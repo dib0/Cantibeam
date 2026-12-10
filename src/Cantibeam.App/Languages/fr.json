@@ -730,5 +730,14 @@
   "Stage view:": "Écran de scène :",
   "Time on the live item": "Temps de l'élément en direct",
   "Time since the service started": "Temps depuis le début du culte",
-  "Connecting...": "Connexion..."
+  "Connecting...": "Connexion...",
+  "(the device's own font)": "(la police de l'appareil)",
+  "LYRICS PAGE LOOK": "APPARENCE DE LA PAGE DES PAROLES",
+  "Font": "Police",
+  "Lyrics page font": "Police de la page des paroles",
+  "Text size (%)": "Taille du texte (%)",
+  "Lyrics page text size": "Taille du texte de la page des paroles",
+  "Lyrics page text colour": "Couleur du texte de la page des paroles",
+  "Lyrics page background colour": "Couleur de fond de la page des paroles",
+  "Used on the lyrics page of every phone and tablet; open pages change at once. A font is only used when the device has it, otherwise its own font is shown.": "S'applique à la page des paroles de chaque téléphone et tablette ; les pages ouvertes changent aussitôt. Une police n'est utilisée que si l'appareil l'a, sinon sa propre police est affichée."
 }
