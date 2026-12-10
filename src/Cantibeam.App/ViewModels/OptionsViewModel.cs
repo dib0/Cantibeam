@@ -54,6 +54,7 @@ public sealed partial class OptionsViewModel : ViewModelBase
         MaxLinesPerSlide = settings.MaxLinesPerSlide;
         MaxVersesPerSlide = settings.MaxVersesPerSlide;
         ShowSongFooter = settings.ShowSongFooter;
+        SongFooterFirstSlideOnly = settings.SongFooterFirstSlideOnly;
         CapitaliseFirstLetter = settings.CapitaliseFirstLetter;
         ChurchCcliNumber = settings.ChurchCcliNumber;
         LogSongUsage = settings.LogSongUsage;
@@ -166,6 +167,8 @@ public sealed partial class OptionsViewModel : ViewModelBase
     [ObservableProperty] public partial decimal? MaxLinesPerSlide { get; set; }
     [ObservableProperty] public partial decimal? MaxVersesPerSlide { get; set; }
     [ObservableProperty] public partial bool ShowSongFooter { get; set; }
+
+    [ObservableProperty] public partial bool SongFooterFirstSlideOnly { get; set; }
     [ObservableProperty] public partial bool CapitaliseFirstLetter { get; set; }
     [ObservableProperty] public partial string ChurchCcliNumber { get; set; }
     [ObservableProperty] public partial bool LogSongUsage { get; set; }
@@ -447,6 +450,7 @@ public sealed partial class OptionsViewModel : ViewModelBase
         _settings.MaxLinesPerSlide = (int)Math.Clamp(MaxLinesPerSlide ?? 8, 0, 40);
         _settings.MaxVersesPerSlide = (int)Math.Clamp(MaxVersesPerSlide ?? 2, 1, 20);
         _settings.ShowSongFooter = ShowSongFooter;
+        _settings.SongFooterFirstSlideOnly = SongFooterFirstSlideOnly;
         _settings.CapitaliseFirstLetter = CapitaliseFirstLetter;
         _settings.ChurchCcliNumber = ChurchCcliNumber.Trim();
         _settings.LogSongUsage = LogSongUsage;

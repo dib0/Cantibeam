@@ -359,6 +359,78 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     {
         var item = SelectedScheduleItem;
         Preview.Load(item, item?.BuildSlides(_services.Settings.ToSlideOptions()) ?? [], ThemeFor(item), index);
+        RefreshTranslationOptions(item as SongItem);
+    }
+
+    // ---- Song translations ----
+
+    /// <summary>The translations of the selected song to choose from, "No translation" first; empty for other items.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasTranslationOptions))]
+    public partial IReadOnlyList<TranslationOption> TranslationOptions { get; private set; } = [];
+
+    /// <summary>Whether the selected song has a translation to show.</summary>
+    public bool HasTranslationOptions => TranslationOptions.Count > 1;
+
+    /// <summary>The translation shown under the selected song's lyrics; choosing one changes the song in the schedule.</summary>
+    [ObservableProperty]
+    public partial TranslationOption? SelectedTranslationOption { get; set; }
+
+    private bool _loadingTranslations;
+
+    partial void OnSelectedTranslationOptionChanged(TranslationOption? value)
+    {
+        if (!_loadingTranslations && value is not null)
+        {
+            ChooseTranslation(value.Name);
+        }
+    }
+
+    /// <summary>Shows the translation <paramref name="name"/> (null for none) under the lyrics of the selected song, as a change Undo can take back.</summary>
+    [RelayCommand]
+    private void ChooseTranslation(string? name)
+    {
+        if (SelectedScheduleItem is not SongItem song || string.Equals(ShownTranslation(song), name, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        if (name is not null && !song.Song.Translations.ContainsKey(name))
+        {
+            return;
+        }
+
+        var old = song.Translation;
+        Document.Edit(song, () => song.Translation = old, () => song.Translation = name);
+        StatusText = name is null ? Loc.F("“{0}” is shown without a translation.", song.Title) : Loc.F("“{0}” is shown with the translation {1}.", song.Title, name);
+    }
+
+    /// <summary>The translation the song item shows, or null when it shows none (or one the song no longer has).</summary>
+    private static string? ShownTranslation(SongItem song) =>
+        !string.IsNullOrEmpty(song.Translation) && song.Song.Translations.ContainsKey(song.Translation) ? song.Translation : null;
+
+    private void RefreshTranslationOptions(SongItem? song)
+    {
+        _loadingTranslations = true;
+        try
+        {
+            if (song is null || song.Song.Translations.Count == 0)
+            {
+                TranslationOptions = [];
+                SelectedTranslationOption = null;
+                return;
+            }
+
+            List<TranslationOption> options = [new(null, Loc.T("No translation"))];
+            options.AddRange(song.Song.Translations.Keys.Order(StringComparer.CurrentCultureIgnoreCase).Select(k => new TranslationOption(k, k)));
+            TranslationOptions = options;
+            var shown = ShownTranslation(song);
+            SelectedTranslationOption = options.First(o => o.Name == shown);
+        }
+        finally
+        {
+            _loadingTranslations = false;
+        }
     }
 
     private Core.Themes.Theme ThemeFor(ScheduleItem? item) =>
@@ -1572,4 +1644,10 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         Bible.Dispose();
         Library.Dispose();
     }
+}
+
+/// <summary>A translation of a song to show under its lyrics; <see cref="Name"/> is null for none.</summary>
+public sealed record TranslationOption(string? Name, string Label)
+{
+    public override string ToString() => Label;
 }

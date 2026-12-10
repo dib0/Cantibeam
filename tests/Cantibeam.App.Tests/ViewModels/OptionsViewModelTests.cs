@@ -134,6 +134,7 @@ public sealed class OptionsViewModelTests
         vm.MaxLinesPerSlide = 99;
         vm.MaxVersesPerSlide = null;
         vm.ShowSongFooter = false;
+        vm.SongFooterFirstSlideOnly = true;
         vm.CapitaliseFirstLetter = true;
         vm.ChurchCcliNumber = " 123 ";
         vm.FadeMilliseconds = 5000;
@@ -168,6 +169,7 @@ public sealed class OptionsViewModelTests
         Assert.Equal(40, settings.MaxLinesPerSlide);
         Assert.Equal(2, settings.MaxVersesPerSlide);
         Assert.False(settings.ShowSongFooter);
+        Assert.True(settings.SongFooterFirstSlideOnly);
         Assert.True(settings.CapitaliseFirstLetter);
         Assert.Equal("123", settings.ChurchCcliNumber);
         Assert.Equal(3000, settings.FadeMilliseconds);

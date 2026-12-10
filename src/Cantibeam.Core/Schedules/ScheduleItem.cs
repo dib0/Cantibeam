@@ -28,6 +28,9 @@ public sealed record SlideOptions
 
     public bool ShowSongFooter { get; init; } = true;
 
+    /// <summary>With <see cref="ShowSongFooter"/>, shows the title, author and copyright on a song's first slide only.</summary>
+    public bool SongFooterFirstSlideOnly { get; init; }
+
     public string ChurchCcliNumber { get; init; } = string.Empty;
 
     public bool CapitaliseFirstLetter { get; init; }

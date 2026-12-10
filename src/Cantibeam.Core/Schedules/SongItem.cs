@@ -37,7 +37,11 @@ public sealed class SongItem(Song song) : ScheduleItem
             var chunks = SplitEvenly(lines, options.MaxLinesPerSlide).ToArray();
             var chords = section.LineChords.Count == lines.Count ? section.LineChords : [.. lines.Select(_ => string.Empty)];
             var chordChunks = SplitEvenly(chords, options.MaxLinesPerSlide).ToArray();
-            var tChunks = SplitEvenly(translationLines, chunks.Length == 1 ? 0 : (int)Math.Ceiling(translationLines.Count / (double)chunks.Length)).ToArray();
+            // Translated lines are shown line by line under the lyrics: with as many lines as the original, each
+            // slide takes exactly the translations of its own lines.
+            var tChunks = translationLines.Count == lines.Count
+                ? SplitLike(translationLines, chunks)
+                : SplitEvenly(translationLines, chunks.Length == 1 ? 0 : (int)Math.Ceiling(translationLines.Count / (double)chunks.Length)).ToArray();
             for (var c = 0; c < chunks.Length; c++)
             {
                 var label = string.IsNullOrEmpty(section.Title) ? $"Part {s + 1}" : section.Title;
@@ -52,7 +56,7 @@ public sealed class SongItem(Song song) : ScheduleItem
                     Lines = chunks[c],
                     ChordLines = chordChunks[c].Any(l => l.Length > 0) ? chordChunks[c] : [],
                     TranslationLines = c < tChunks.Length ? tChunks[c] : [],
-                    FooterLines = footer,
+                    FooterLines = options.SongFooterFirstSlideOnly && slides.Count > 0 ? [] : footer,
                 });
             }
         }
@@ -88,6 +92,19 @@ public sealed class SongItem(Song song) : ScheduleItem
 
         lines.Add((songNumber.Length > 0 ? $"CCLI song #{songNumber} · " : string.Empty) + $"CCLI licence #{options.ChurchCcliNumber.Trim()}");
         return [.. lines];
+    }
+
+    private static IReadOnlyList<string>[] SplitLike(IReadOnlyList<string> lines, IReadOnlyList<string>[] chunks)
+    {
+        var result = new IReadOnlyList<string>[chunks.Length];
+        var offset = 0;
+        for (var c = 0; c < chunks.Length; c++)
+        {
+            result[c] = [.. lines.Skip(offset).Take(chunks[c].Count)];
+            offset += chunks[c].Count;
+        }
+
+        return result;
     }
 
     private static string Capitalise(string line) =>

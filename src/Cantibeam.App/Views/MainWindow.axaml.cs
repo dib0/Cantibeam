@@ -45,6 +45,7 @@ public partial class MainWindow : Window
         ScheduleList.AddHandler(DragDrop.DropEvent, OnScheduleDrop);
         ScheduleList.AddHandler(DragDrop.DragOverEvent, OnScheduleDragOver);
         ScheduleList.AddHandler(DragDrop.DragLeaveEvent, (_, _) => DropLine.IsVisible = false);
+        DataContextChanged += (_, _) => WatchTranslationChoice();
 
         // Songs, the Bible passage, media files and schedule items can be dragged onto the schedule.
         EnableDrag(SongList, e => ItemUnder(e) as SongSummary);
@@ -336,6 +337,56 @@ public partial class MainWindow : Window
     private void OnScheduleDoubleTapped(object? sender, TappedEventArgs e) => ViewModel?.GoLiveCommand.Execute(null);
 
     private void OnPreviewDoubleTapped(object? sender, TappedEventArgs e) => ViewModel?.GoLiveCommand.Execute(null);
+
+    private MainWindowViewModel? _translationSource;
+
+    /// <summary>Keeps the schedule menu's Translation entries in step with the selected song.</summary>
+    private void WatchTranslationChoice()
+    {
+        if (_translationSource is not null)
+        {
+            _translationSource.PropertyChanged -= OnTranslationChoiceChanged;
+        }
+
+        _translationSource = ViewModel;
+        if (_translationSource is not null)
+        {
+            _translationSource.PropertyChanged += OnTranslationChoiceChanged;
+        }
+
+        FillTranslationMenu();
+    }
+
+    private void OnTranslationChoiceChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(MainWindowViewModel.TranslationOptions) or nameof(MainWindowViewModel.SelectedTranslationOption))
+        {
+            FillTranslationMenu();
+        }
+    }
+
+    /// <summary>Lists the selected song's translations in the schedule menu, the one shown ticked.</summary>
+    private void FillTranslationMenu()
+    {
+        TranslationMenu.Items.Clear();
+        if (ViewModel is not { } vm)
+        {
+            return;
+        }
+
+        foreach (var option in vm.TranslationOptions)
+        {
+            TranslationMenu.Items.Add(new MenuItem
+            {
+                Header = option.Label,
+                ToggleType = MenuItemToggleType.Radio,
+                GroupName = "Translation",
+                IsChecked = Equals(option, vm.SelectedTranslationOption),
+                Command = vm.ChooseTranslationCommand,
+                CommandParameter = option.Name,
+            });
+        }
+    }
 
     private void OnScheduleKeyDown(object? sender, KeyEventArgs e)
     {

@@ -253,6 +253,28 @@
                   <Button Classes="square" Grid.Column="2" Margin="4,0,0,0" AutomationProperties.Name="Edit song" ToolTip.Tip="Edit song" Command="{Binding EditSelectedSongCommand}"><PathIcon Data="{StaticResource Icon.Edit}" /></Button>
                   <Button Classes="square" Grid.Column="3" Margin="4,0,0,0" AutomationProperties.Name="Delete song" ToolTip.Tip="Delete song" Command="{Binding DeleteSelectedSongCommand}"><PathIcon Data="{StaticResource Icon.Delete}" /></Button>
                 </Grid>
+                <!-- The selected song's lyrics, to check it is the right song before adding it. -->
+                <Border x:Name="SongPreviewBox" DockPanel.Dock="Bottom" Margin="0,8,0,0" Height="230" Padding="10,8" CornerRadius="4" BorderThickness="1"
+                        BorderBrush="{DynamicResource SubtleTextBrush}" Background="{DynamicResource AppBackgroundBrush}" IsVisible="{Binding Library.HasPreview}">
+                  <ScrollViewer HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Song preview">
+                    <StackPanel Spacing="2">
+                      <TextBlock Text="{Binding Library.Preview.Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                      <TextBlock Text="{Binding Library.Preview.Details}" Classes="subtle" FontSize="12" TextWrapping="Wrap"
+                                 IsVisible="{Binding Library.Preview.Details, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                      <ItemsControl ItemsSource="{Binding Library.Preview.Sections}" Margin="0,4,0,0">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="songs:SongSection">
+                            <StackPanel Margin="0,4,0,2">
+                              <TextBlock Text="{Binding Title}" Classes="subtle" FontSize="12" FontWeight="SemiBold"
+                                         IsVisible="{Binding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                              <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="13" />
+                            </StackPanel>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </ScrollViewer>
+                </Border>
                 <Panel>
                 <StackPanel Classes="empty" IsHitTestVisible="True" IsVisible="{Binding Library.IsLibraryEmpty}">
                   <PathIcon Data="{StaticResource Icon.Music}" />
@@ -445,6 +467,9 @@
                   <MenuItem Header="Edit item" Command="{Binding EditScheduleItemCommand}">
                     <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Edit}" /></MenuItem.Icon>
                   </MenuItem>
+                  <MenuItem x:Name="TranslationMenu" Header="_Translation" IsVisible="{Binding HasTranslationOptions}">
+                    <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Translate}" /></MenuItem.Icon>
+                  </MenuItem>
                   <Separator />
                   <MenuItem Header="Move up" Command="{Binding MoveUpCommand}" InputGesture="Alt+Up">
                     <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Up}" /></MenuItem.Icon>
@@ -495,6 +520,11 @@
                              MinFontSize="{Binding MinFontSize}" MaxFontSize="{Binding MaxFontSize}" />
               </Viewbox>
             </Border>
+            <DockPanel DockPanel.Dock="Top" Margin="0,8,0,0" IsVisible="{Binding HasTranslationOptions}">
+              <PathIcon DockPanel.Dock="Left" Width="14" Height="14" Margin="0,0,8,0" Foreground="{DynamicResource SubtleTextBrush}" Data="{StaticResource Icon.Translate}" />
+              <ComboBox x:Name="TranslationBox" HorizontalAlignment="Stretch" ItemsSource="{Binding TranslationOptions}" SelectedItem="{Binding SelectedTranslationOption}"
+                        AutomationProperties.Name="Translation" ToolTip.Tip="The translation shown under the lyrics of this song" />
+            </DockPanel>
             <ListBox x:Name="PreviewList" Classes="slides" AutomationProperties.Name="Preview slides" ItemsSource="{Binding Preview.Slides}" SelectedIndex="{Binding Preview.SelectedIndex}" DoubleTapped="OnPreviewDoubleTapped">
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="core:Slide">

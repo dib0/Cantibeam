@@ -55,6 +55,9 @@ public sealed class AppSettings
 
     public bool ShowSongFooter { get; set; } = true;
 
+    /// <summary>Shows the song title, author and copyright on the first slide of a song only.</summary>
+    public bool SongFooterFirstSlideOnly { get; set; }
+
     public bool CapitaliseFirstLetter { get; set; }
 
     public string ChurchCcliNumber { get; set; } = string.Empty;
@@ -244,6 +247,7 @@ public sealed class AppSettings
         MaxLinesPerSlide = MaxLinesPerSlide,
         MaxVersesPerSlide = MaxVersesPerSlide,
         ShowSongFooter = ShowSongFooter,
+        SongFooterFirstSlideOnly = SongFooterFirstSlideOnly,
         ChurchCcliNumber = ChurchCcliNumber,
         CapitaliseFirstLetter = CapitaliseFirstLetter,
     };

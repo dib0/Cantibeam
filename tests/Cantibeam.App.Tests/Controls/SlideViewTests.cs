@@ -61,6 +61,45 @@ public sealed class SlideViewTests : IDisposable
     });
 
     [Fact]
+    public void A_song_translation_is_woven_in_line_by_line()
+    {
+        var (text, ranges) = SlideView.Interleave(["Amazing grace", "how sweet the sound", "that saved"], ["Genade zo", "", "oneindig", "groot"]);
+        Assert.Equal(["Amazing grace", "Genade zo", "how sweet the sound", "that saved", "oneindig", "groot"], text.Split(Environment.NewLine));
+        Assert.Equal(["Genade zo", "oneindig", "groot"], ranges.Select(r => text.Substring(r.Start, r.Length)));
+    }
+
+    [Fact]
+    public Task Each_translated_line_is_drawn_under_its_lyric_line() => UI.Run(() =>
+    {
+        var theme = BlueTheme with { TranslateFontColor = new ThemeColor(255, 0, 0, 255) };
+        var view = new SlideView { Slide = Words("Amazing grace", "how sweet the sound") with { TranslationLines = ["Genade zo", "oneindig groot"] }, SlideTheme = theme };
+        using var render = new Render(view);
+        var frame = render.Capture();
+        List<int> white = [], red = [];
+        for (var y = 0; y < 180; y++)
+        {
+            for (var x = 0; x < 320; x++)
+            {
+                var c = Render.Pixel(frame, x, y);
+                if (c.R > 200 && c.G > 200 && c.B > 200)
+                {
+                    white.Add(y);
+                }
+                else if (c.R > 200 && c.G < 80 && c.B < 80)
+                {
+                    red.Add(y);
+                }
+            }
+        }
+
+        // The first translated line sits above the last lyric line, the last translated line below it.
+        Assert.NotEmpty(white);
+        Assert.NotEmpty(red);
+        Assert.True(red.Min() < white.Max(), $"Translation starts at row {red.Min()}, lyrics end at row {white.Max()}.");
+        Assert.True(red.Max() > white.Max());
+    });
+
+    [Fact]
     public Task Two_translations_side_by_side_fill_both_halves() => UI.Run(() =>
     {
         var theme = BlueTheme with { Alignment = TextAlign.Left };

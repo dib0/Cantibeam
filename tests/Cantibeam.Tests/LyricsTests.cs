@@ -63,10 +63,34 @@ public class LyricsTests
     }
 
     [Fact]
+    public void The_song_footer_can_be_shown_on_the_first_slide_only()
+    {
+        var item = new SongItem(new Song { Title = "Two", Ccli = "123", Lyrics = "Verse 1\na\n\nVerse 2\nb" });
+        var all = item.BuildSlides(new SlideOptions());
+        Assert.All(all, s => Assert.Contains("Two", s.FooterLines));
+
+        var first = item.BuildSlides(new SlideOptions { SongFooterFirstSlideOnly = true });
+        Assert.Contains("Two", first[0].FooterLines);
+        Assert.Empty(first[1].FooterLines);
+        Assert.All(item.BuildSlides(new SlideOptions { ShowSongFooter = false, SongFooterFirstSlideOnly = true }), s => Assert.Empty(s.FooterLines));
+    }
+
+    [Fact]
     public void Song_slides_carry_translation_lines()
     {
         var song = new Song { Title = "T", Lyrics = "Verse 1\nHello", Translations = { ["Nederlands"] = "Couplet 1\nHallo" } };
         var slides = new SongItem(song) { Translation = "Nederlands" }.BuildSlides(new SlideOptions());
         Assert.Equal(["Hallo"], slides[0].TranslationLines);
+    }
+
+    [Fact]
+    public void A_long_section_keeps_each_translated_line_on_the_slide_of_its_lyric_line()
+    {
+        var lyrics = "Verse 1\n" + string.Join('\n', Enumerable.Range(1, 10).Select(i => $"line {i}"));
+        var translated = "Verse 1\n" + string.Join('\n', Enumerable.Range(1, 10).Select(i => $"regel {i}"));
+        var song = new Song { Title = "Long", Lyrics = lyrics, Translations = { ["Nederlands"] = translated } };
+        var slides = new SongItem(song) { Translation = "Nederlands" }.BuildSlides(new SlideOptions { MaxLinesPerSlide = 3 });
+        Assert.All(slides, s => Assert.Equal(s.Lines.Select(l => l.Replace("line", "regel")), s.TranslationLines));
+        Assert.Equal(10, slides.Sum(s => s.TranslationLines.Count));
     }
 }

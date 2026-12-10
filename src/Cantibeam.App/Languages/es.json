@@ -830,5 +830,15 @@
   "{0} ({1}x)": "{0} ({1}x)",
   "Most used artist": "Artista más usado",
   "First service in this period": "Primer servicio de este periodo",
-  "Last service in this period": "Último servicio de este periodo"
+  "Last service in this period": "Último servicio de este periodo",
+  "_Translation": "_Traducción",
+  "Translation": "Traducción",
+  "No translation": "Sin traducción",
+  "The translation shown under the lyrics of this song": "La traducción que se muestra bajo la letra de esta canción",
+  "“{0}” is shown without a translation.": "«{0}» se muestra sin traducción.",
+  "“{0}” is shown with the translation {1}.": "«{0}» se muestra con la traducción {1}.",
+  "Only on the first slide of a song": "Solo en la primera diapositiva de una canción",
+  "Key {0}": "Tonalidad {0}",
+  "Translations: {0}": "Traducciones: {0}",
+  "Song preview": "Vista previa de la canción"
 }

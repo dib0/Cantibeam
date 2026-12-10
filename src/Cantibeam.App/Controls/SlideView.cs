@@ -524,6 +524,37 @@ public sealed class SlideView : Control
             return LayoutColumns(bounds, area, margin, footer, mainText, translation, theme, weight, style, brush, transWeight, transStyle, tBrush, shadowBrush, align, scale);
         }
 
+        // A song's translation goes line by line: each lyric line with its translated line under it, as in
+        // Quelea. With chords on the stage the chord lines already sit between the lyrics, so it stays below.
+        List<(int Start, int Length)>? translationRanges = null;
+        if (translation is not null && chordRanges is null && !slide.IsProse)
+        {
+            (mainText, translationRanges) = Interleave(mainText.Split(Environment.NewLine), translation.Split(Environment.NewLine));
+            translation = null;
+        }
+
+        // The translated lines in the interleaved text take the theme's translation font, at 3/4 of the size.
+        FormattedText Styled(FormattedText text, double size, bool shadowText = false)
+        {
+            if (translationRanges is not null)
+            {
+                var family = new FontFamily(string.IsNullOrWhiteSpace(theme.TranslateFontFamily) ? "Inter" : theme.TranslateFontFamily + ", Inter");
+                foreach (var (start, length) in translationRanges)
+                {
+                    text.SetFontFamily(family, start, length);
+                    text.SetFontSize(Math.Max(1, size * 0.75), start, length);
+                    text.SetFontWeight(transWeight, start, length);
+                    text.SetFontStyle(transStyle, start, length);
+                    if (!shadowText)
+                    {
+                        text.SetForegroundBrush(tBrush, start, length);
+                    }
+                }
+            }
+
+            return text;
+        }
+
         double lo = MinFontSize * scale, hi = (stage ? MaxFontSize * 1.2 : MaxFontSize) * scale;
         // Prose is measured wrapped at the text width (CJK text has no spaces, so it must wrap per
         // character); lyrics are measured unwrapped, with a little slack so rounding never breaks a line.
@@ -533,7 +564,7 @@ public sealed class SlideView : Control
         var slack = area.Width * 0.01;
         bool Fits(double size)
         {
-            var m = Text(fitText, mainFont, size, weight, style, brush, measureWidth, align);
+            var m = Styled(Text(fitText, mainFont, size, weight, style, brush, measureWidth, align), size);
             var height = m.Height;
             var width = m.WidthIncludingTrailingWhitespace;
             if (translation is not null)
@@ -569,7 +600,7 @@ public sealed class SlideView : Control
             mainSize = lo;
         }
 
-        var main = Text(mainText, mainFont, mainSize, weight, style, brush, area.Width, align);
+        var main = Styled(Text(mainText, mainFont, mainSize, weight, style, brush, area.Width, align), mainSize);
         if (chordRanges is not null)
         {
             foreach (var (start, length) in chordRanges)
@@ -609,7 +640,7 @@ public sealed class SlideView : Control
         List<(FormattedText, Point)>? shadow = null;
         if (!stage && theme.Shadow.Enabled)
         {
-            shadow = [(Text(mainText, theme.FontFamily, mainSize, weight, style, shadowBrush, area.Width, align), new Point(area.Left, top))];
+            shadow = [(Styled(Text(mainText, theme.FontFamily, mainSize, weight, style, shadowBrush, area.Width, align), mainSize, shadowText: true), new Point(area.Left, top))];
             if (trans is not null)
             {
                 shadow.Add((Text(translation!, theme.TranslateFontFamily, mainSize * 0.75, transWeight, transStyle, shadowBrush, area.Width, align),
@@ -687,6 +718,44 @@ public sealed class SlideView : Control
         }
 
         return new LayoutCache(items, shadow);
+    }
+
+    /// <summary>
+    /// Each lyric line followed by its translated line; translated lines beyond the lyrics come last. Returns the
+    /// text and where the translated lines are in it. Empty translated lines are left out.
+    /// </summary>
+    public static (string Text, List<(int Start, int Length)> Ranges) Interleave(IReadOnlyList<string> lines, IReadOnlyList<string> translation)
+    {
+        var builder = new System.Text.StringBuilder();
+        var ranges = new List<(int Start, int Length)>();
+        var first = true;
+        void Add(string line)
+        {
+            if (!first)
+            {
+                builder.Append(Environment.NewLine);
+            }
+
+            first = false;
+            builder.Append(line);
+        }
+
+        for (var i = 0; i < Math.Max(lines.Count, translation.Count); i++)
+        {
+            if (i < lines.Count)
+            {
+                Add(lines[i]);
+            }
+
+            if (i < translation.Count && !string.IsNullOrWhiteSpace(translation[i]))
+            {
+                Add(string.Empty);
+                ranges.Add((builder.Length, translation[i].Length));
+                builder.Append(translation[i]);
+            }
+        }
+
+        return (builder.ToString(), ranges);
     }
 
     private static FormattedText Text(string text, string font, double size, FontWeight weight, FontStyle style, IBrush brush, double maxWidth, TextAlignment align = TextAlignment.Left)

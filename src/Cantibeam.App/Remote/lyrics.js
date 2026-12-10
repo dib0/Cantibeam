@@ -40,7 +40,14 @@ function render(state) {
     });
     slideEl.append(block);
   } else {
-    for (const line of slide.lines) slideEl.append(div('line', line));
+    // Each lyric line with its translated line under it, as on the projector.
+    const translation = slide.translation || [];
+    const count = Math.max(slide.lines.length, translation.length);
+    for (let i = 0; i < count; i++) {
+      if (i < slide.lines.length) slideEl.append(div('line', slide.lines[i]));
+      if (translation[i] && translation[i].trim()) slideEl.append(div('translation', translation[i]));
+    }
+    return;
   }
   for (const line of slide.translation || []) slideEl.append(div('translation', line));
 }

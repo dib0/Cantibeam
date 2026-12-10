@@ -56,6 +56,51 @@ public sealed class MainWindowViewModelScheduleTests
     });
 
     [Fact]
+    public Task A_translation_is_chosen_for_a_song_and_shown_under_its_lyrics() => UI.Run(async () =>
+    {
+        using var h = await WithItemsAsync("Notice");
+        var vm = h.Vm;
+        var song = new Song { Title = "Amazing Grace", Lyrics = string.Join('\n', "Verse 1", "Amazing grace") };
+        song.Translations["Nederlands"] = string.Join('\n', "Verse 1", "Genade zo oneindig groot");
+        song.Translations["Deutsch"] = string.Join('\n', "Verse 1", "O Gnade Gottes");
+        var item = new SongItem(song);
+        vm.InsertItem(item, 1);
+
+        // Items other than a song with translations offer no choice.
+        vm.SelectedScheduleItem = vm.ScheduleItems[0];
+        Assert.False(vm.HasTranslationOptions);
+        Assert.Null(vm.SelectedTranslationOption);
+
+        vm.SelectedScheduleItem = item;
+        Assert.True(vm.HasTranslationOptions);
+        Assert.Equal([null, "Deutsch", "Nederlands"], vm.TranslationOptions.Select(o => o.Name));
+        Assert.Null(vm.SelectedTranslationOption?.Name);
+        Assert.Empty(vm.Preview.Slides[0].TranslationLines);
+
+        vm.GoLiveCommand.Execute(null);
+        vm.SelectedTranslationOption = vm.TranslationOptions.Single(o => o.Name == "Nederlands");
+        Assert.Equal("Nederlands", item.Translation);
+        Assert.Equal(["Genade zo oneindig groot"], vm.Preview.Slides[0].TranslationLines);
+        Assert.Equal(["Genade zo oneindig groot"], vm.Live.Slides[0].TranslationLines);
+        Assert.True(vm.Document.IsModified);
+
+        // The menu's command does the same; an unknown name or the same choice changes nothing.
+        vm.ChooseTranslationCommand.Execute("Deutsch");
+        Assert.Equal("Deutsch", vm.SelectedTranslationOption?.Name);
+        Assert.Equal(["O Gnade Gottes"], vm.Live.Slides[0].TranslationLines);
+        vm.ChooseTranslationCommand.Execute("Klingon");
+        vm.ChooseTranslationCommand.Execute("Deutsch");
+        Assert.Equal("Deutsch", item.Translation);
+
+        vm.UndoCommand.Execute(null);
+        Assert.Equal("Nederlands", item.Translation);
+        Assert.Equal("Nederlands", vm.SelectedTranslationOption?.Name);
+        vm.ChooseTranslationCommand.Execute(null);
+        Assert.Null(item.Translation);
+        Assert.Empty(vm.Live.Slides[0].TranslationLines);
+    });
+
+    [Fact]
     public Task The_live_item_can_stay_on_screen_when_removed() => UI.Run(async () =>
     {
         using var h = await WithItemsAsync("A", "B");

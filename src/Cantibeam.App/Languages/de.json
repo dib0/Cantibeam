@@ -830,5 +830,15 @@
   "{0} ({1}x)": "{0} ({1}x)",
   "Most used artist": "Am häufigsten verwendeter Künstler",
   "First service in this period": "Erster Gottesdienst in diesem Zeitraum",
-  "Last service in this period": "Letzter Gottesdienst in diesem Zeitraum"
+  "Last service in this period": "Letzter Gottesdienst in diesem Zeitraum",
+  "_Translation": "_Übersetzung",
+  "Translation": "Übersetzung",
+  "No translation": "Keine Übersetzung",
+  "The translation shown under the lyrics of this song": "Die Übersetzung, die unter dem Liedtext gezeigt wird",
+  "“{0}” is shown without a translation.": "„{0}“ wird ohne Übersetzung gezeigt.",
+  "“{0}” is shown with the translation {1}.": "„{0}“ wird mit der Übersetzung {1} gezeigt.",
+  "Only on the first slide of a song": "Nur auf der ersten Folie eines Liedes",
+  "Key {0}": "Tonart {0}",
+  "Translations: {0}": "Übersetzungen: {0}",
+  "Song preview": "Liedvorschau"
 }

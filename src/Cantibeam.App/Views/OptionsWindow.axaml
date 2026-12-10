@@ -111,6 +111,7 @@
             <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding ChurchCcliNumber}" />
             <StackPanel Grid.Row="5" Grid.Column="1" Spacing="4">
               <CheckBox Content="Show song title, author and copyright on slides" IsChecked="{Binding ShowSongFooter}" />
+              <CheckBox Content="Only on the first slide of a song" IsChecked="{Binding SongFooterFirstSlideOnly}" IsEnabled="{Binding ShowSongFooter}" Margin="28,0,0,0" />
               <CheckBox Content="Capitalise the first letter of each line" IsChecked="{Binding CapitaliseFirstLetter}" />
               <CheckBox Content="Keep a log of the songs shown, for CCLI reporting and the Reports menu" IsChecked="{Binding LogSongUsage}" />
             </StackPanel>

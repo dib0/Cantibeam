@@ -10,6 +10,7 @@ using Cantibeam.App.Services;
 using Cantibeam.App.ViewModels;
 using Cantibeam.App.Views;
 using Cantibeam.Core.Schedules;
+using Cantibeam.Core.Songs;
 using Cantibeam.Core.Storage;
 
 namespace Cantibeam.App.Tests.Views;
@@ -576,6 +577,63 @@ public sealed class MainWindowTests
         Item(schedule, Loc.T("Remove from schedule")).Command!.Execute(null);
         Assert.Equal(["Be Thou My Vision"], vm.ScheduleItems.Select(i => i.Title));
         Assert.Equal(Loc.F("_Undo: {0}", Loc.F("Remove “{0}”", "Welcome")), schedule.ContextMenu!.Items.OfType<MenuItem>().Last().Header);
+    });
+
+    [Fact]
+    public Task The_selected_library_song_is_shown_below_the_list() => UI.Run(async () =>
+    {
+        await using var h = await Harness.OpenAsync();
+        var box = Control<Border>(h.Window, "SongPreviewBox");
+        h.Vm.Library.SelectedSong = null;
+        await h.Vm.Library.PreviewLoading;
+        UI.Pump();
+        Assert.False(box.IsVisible);
+
+        h.Vm.Library.SelectedSong = h.Vm.Library.Results.First(s => s.Title == "Be Thou My Vision");
+        await h.Vm.Library.PreviewLoading;
+        UI.Pump();
+        Assert.True(box.IsEffectivelyVisible);
+        Assert.Contains(box.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "Be Thou My Vision");
+        Assert.True(box.GetVisualDescendants().OfType<SelectableTextBlock>().Any(t => !string.IsNullOrEmpty(t.Text)));
+    });
+
+    [Fact]
+    public Task A_song_translation_is_chosen_in_the_preview_or_the_schedule_menu() => UI.Run(async () =>
+    {
+        await using var h = await Harness.OpenAsync();
+        var vm = h.Vm;
+        var box = Control<ComboBox>(h.Window, "TranslationBox");
+        var schedule = Control<ListBox>(h.Window, "ScheduleList");
+        var song = new Song { Title = "Amazing Grace", Lyrics = string.Join('\n', "Verse 1", "Amazing grace") };
+        song.Translations["Nederlands"] = string.Join('\n', "Verse 1", "Genade zo oneindig groot");
+        vm.InsertItem(new TextItem("Welcome", "Good morning"), 0);
+        vm.InsertItem(new SongItem(song), 1);
+
+        vm.SelectedScheduleItem = vm.ScheduleItems[0];
+        UI.Pump();
+        Assert.False(box.IsEffectivelyVisible);
+
+        vm.SelectedScheduleItem = vm.ScheduleItems[1];
+        UI.Pump();
+        Assert.True(box.IsEffectivelyVisible);
+        Assert.Equal(Loc.T("No translation"), box.SelectedItem?.ToString());
+        box.SelectedIndex = 1;
+        UI.Pump();
+        Assert.Equal("Nederlands", ((SongItem)vm.ScheduleItems[1]).Translation);
+        Assert.Equal(["Genade zo oneindig groot"], vm.Preview.Slides[0].TranslationLines);
+
+        schedule.ContextMenu!.Open(schedule);
+        UI.Pump();
+        var menu = schedule.ContextMenu.Items.OfType<MenuItem>().Single(m => m.Name == "TranslationMenu");
+        Assert.True(menu.IsVisible);
+        var choices = menu.Items.OfType<MenuItem>().ToArray();
+        Assert.Equal([Loc.T("No translation"), "Nederlands"], choices.Select(c => c.Header));
+        Assert.Equal([false, true], choices.Select(c => c.IsChecked));
+        choices[0].Command!.Execute(choices[0].CommandParameter);
+        schedule.ContextMenu.Close();
+        UI.Pump();
+        Assert.Null(((SongItem)vm.ScheduleItems[1]).Translation);
+        Assert.Equal(0, box.SelectedIndex);
     });
 
     [Fact]
