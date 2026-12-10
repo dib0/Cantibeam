@@ -40,6 +40,49 @@ public sealed class OptionsViewModelTests
     }
 
     [Fact]
+    public void Report_and_backup_choices_round_trip()
+    {
+        var settings = new AppSettings();
+        var vm = Create(settings);
+        Assert.Equal(Cantibeam.Core.Reports.ReportPeriod.Last12Months, vm.DefaultReportPeriod.Period);
+        Assert.Equal(7, vm.ReportPeriods.Count);
+        Assert.Equal(5, vm.SongUsageKeepYears);
+        Assert.True(vm.AutoBackup);
+        Assert.Equal(10, vm.AutoBackupKeep);
+        Assert.Null(vm.AutoBackupFolder);
+
+        vm.DefaultReportPeriod = vm.ReportPeriods[0];
+        vm.SongUsageKeepYears = 500;
+        vm.AutoBackup = false;
+        vm.AutoBackupKeep = 0;
+        vm.AutoBackupFolder = " D:/Backups ";
+        vm.Apply();
+        Assert.Equal(Cantibeam.Core.Reports.ReportPeriod.LastMonth, settings.DefaultReportPeriod);
+        Assert.Equal(100, settings.SongUsageKeepYears);
+        Assert.False(settings.AutoBackup);
+        Assert.Equal(1, settings.AutoBackupKeep);
+        Assert.Equal("D:/Backups", settings.AutoBackupFolder);
+
+        var again = Create(settings);
+        again.UseDefaultBackupFolderCommand.Execute(null);
+        again.SongUsageKeepYears = null;
+        again.AutoBackupKeep = null;
+        again.Apply();
+        Assert.Null(settings.AutoBackupFolder);
+        Assert.Equal(5, settings.SongUsageKeepYears);
+        Assert.Equal(10, settings.AutoBackupKeep);
+    }
+
+    [Fact]
+    public async Task The_backup_folder_is_chosen_with_the_folder_picker()
+    {
+        var vm = new OptionsViewModel(new AppSettings(), [], [], []) { PickFolder = () => Task.FromResult<string?>("E:/Safe"), DefaultBackupFolder = "C:/data/backups" };
+        Assert.Equal("C:/data/backups", vm.DefaultBackupFolder);
+        await vm.ChooseBackupFolderCommand.ExecuteAsync(null);
+        Assert.Equal("E:/Safe", vm.AutoBackupFolder);
+    }
+
+    [Fact]
     public void The_lyrics_page_look_round_trips_and_resets()
     {
         var settings = new AppSettings();

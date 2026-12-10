@@ -44,7 +44,12 @@ public sealed class SongUsageTests : IDisposable
         // The period excludes its end.
         Assert.Equal(2, (await repo.GetUsesAsync(Sunday, Sunday.AddDays(7), ct)).Count);
 
-        Assert.Equal(3, await repo.ClearUsesAsync(ct));
+        // Kept for a number of years: older uses go.
+        Assert.Equal(2, await repo.DeleteUsesBeforeAsync(Sunday.AddDays(1), ct));
+        Assert.Equal(0, await repo.DeleteUsesBeforeAsync(Sunday.AddDays(1), ct));
+        Assert.Single(await repo.GetUsesAsync(DateTimeOffset.MinValue, DateTimeOffset.MaxValue, ct));
+
+        Assert.Equal(1, await repo.ClearUsesAsync(ct));
         Assert.Empty(await repo.GetUsesAsync(DateTimeOffset.MinValue.AddYears(1), DateTimeOffset.MaxValue.AddYears(-1), ct));
     }
 

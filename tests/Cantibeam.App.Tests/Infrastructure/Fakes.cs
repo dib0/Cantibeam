@@ -183,6 +183,14 @@ internal sealed class FakeDialogs : IDialogService
         return Task.CompletedTask;
     }
 
+    public List<Core.Reports.ReportKind> ReportsShown { get; } = [];
+
+    public Task ShowReportsAsync(Core.Reports.ReportKind kind)
+    {
+        ReportsShown.Add(kind);
+        return Task.CompletedTask;
+    }
+
     /// <summary>The backups listed when restoring was asked; <see cref="RestoreChoice"/> picks one.</summary>
     public IReadOnlyList<Core.Storage.BackupFile>? BackupsShown { get; private set; }
 

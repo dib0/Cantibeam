@@ -323,6 +323,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         StatusText = Loc.F("Songs: {0}, Bibles: {1}", count, _services.Bibles.Bibles.Count) + (errors.Count > 0 ? " " + Loc.F("(Bible files that could not be read: {0})", errors.Count) : string.Empty);
         await ApplyRemoteSettingsAsync();
         await ApplyMcpSettingsAsync();
+        await ApplyUsageRetentionAsync();
 
         if (_services.Restored is { } restored)
         {
@@ -1180,6 +1181,23 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private Task ShowSongUsageAsync() => _dialogs.ShowSongUsageAsync();
 
+    [RelayCommand]
+    private Task ShowReportAsync(Core.Reports.ReportKind kind) => _dialogs.ShowReportsAsync(kind);
+
+    /// <summary>Deletes song uses older than the years the log is kept (Options > General > Reports).</summary>
+    public async Task ApplyUsageRetentionAsync()
+    {
+        var years = Math.Clamp(_services.Settings.SongUsageKeepYears, 1, 100);
+        try
+        {
+            await _services.Songs.DeleteUsesBeforeAsync(DateTimeOffset.Now.AddYears(-years));
+        }
+        catch (Exception ex) when (ex is Microsoft.Data.Sqlite.SqliteException or IOException or InvalidOperationException)
+        {
+            ReportProblem(Loc.F("Old song usage could not be removed: {0}", ex.Message));
+        }
+    }
+
     [RelayCommand(CanExecute = nameof(IsLive))]
     private void NextSlide()
     {
@@ -1397,6 +1415,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
 
             await ApplyRemoteSettingsAsync();
             await ApplyMcpSettingsAsync();
+            await ApplyUsageRetentionAsync();
             RefreshPreview(Preview.SelectedIndex);
             _projector?.ApplyScreenSettings();
             IsProjectorOpen = _projector?.IsProjectorOpen ?? false;

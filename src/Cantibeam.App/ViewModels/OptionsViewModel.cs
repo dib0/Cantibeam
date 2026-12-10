@@ -58,6 +58,9 @@ public sealed partial class OptionsViewModel : ViewModelBase
         ChurchCcliNumber = settings.ChurchCcliNumber;
         LogSongUsage = settings.LogSongUsage;
         AutoBackup = settings.AutoBackup;
+        ReportPeriods = [.. Enum.GetValues<Core.Reports.ReportPeriod>().Select(p => new PeriodChoice(p, Core.Reports.UsageReports.Name(p)))];
+        DefaultReportPeriod = ReportPeriods.FirstOrDefault(p => p.Period == settings.DefaultReportPeriod) ?? ReportPeriods[3];
+        SongUsageKeepYears = Math.Clamp(settings.SongUsageKeepYears, 1, 100);
         AutoBackupKeep = Math.Clamp(settings.AutoBackupKeep, 1, AutomaticBackup.MaxKeep);
         AutoBackupFolder = settings.AutoBackupFolder;
         FadeMilliseconds = settings.FadeMilliseconds;
@@ -178,6 +181,13 @@ public sealed partial class OptionsViewModel : ViewModelBase
     [ObservableProperty] public partial bool NdiEnabled { get; set; }
     [ObservableProperty] public partial string NdiName { get; set; } = "Cantibeam";
     [ObservableProperty] public partial decimal? LogoSizePercent { get; set; }
+
+    // ---- Reports ----
+
+    public IReadOnlyList<PeriodChoice> ReportPeriods { get; }
+
+    [ObservableProperty] public partial PeriodChoice DefaultReportPeriod { get; set; }
+    [ObservableProperty] public partial decimal? SongUsageKeepYears { get; set; }
 
     // ---- Backups ----
 
@@ -441,6 +451,8 @@ public sealed partial class OptionsViewModel : ViewModelBase
         _settings.ChurchCcliNumber = ChurchCcliNumber.Trim();
         _settings.LogSongUsage = LogSongUsage;
         _settings.AutoBackup = AutoBackup;
+        _settings.DefaultReportPeriod = DefaultReportPeriod.Period ?? Core.Reports.ReportPeriod.Last12Months;
+        _settings.SongUsageKeepYears = (int)Math.Clamp(SongUsageKeepYears ?? 5, 1, 100);
         _settings.AutoBackupKeep = (int)Math.Clamp(AutoBackupKeep ?? AutomaticBackup.DefaultKeep, 1, AutomaticBackup.MaxKeep);
         _settings.AutoBackupFolder = string.IsNullOrWhiteSpace(AutoBackupFolder) ? null : AutoBackupFolder.Trim();
         _settings.FadeMilliseconds = (int)Math.Clamp(FadeMilliseconds ?? 250, 0, 3000);

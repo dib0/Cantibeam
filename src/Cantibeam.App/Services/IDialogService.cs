@@ -56,6 +56,9 @@ public interface IDialogService
     /// <summary>Shows the song usage log, with the report for CCLI.</summary>
     Task ShowSongUsageAsync();
 
+    /// <summary>Shows the reports window, opened on <paramref name="kind"/>.</summary>
+    Task ShowReportsAsync(Core.Reports.ReportKind kind);
+
     /// <summary>
     /// Shows the pre-service check, which runs <paramref name="check"/> when it opens and on Check again.
     /// Returns the schedule item the user chose to go to, or null.

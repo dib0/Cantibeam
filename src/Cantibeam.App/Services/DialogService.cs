@@ -167,6 +167,14 @@ public sealed class DialogService(Window owner, AppServices services) : IDialogS
         await window.ShowDialog<bool>(owner);
     }
 
+    public async Task ShowReportsAsync(Core.Reports.ReportKind kind)
+    {
+        var vm = new ReportsViewModel(services.Songs, this, kind, services.Settings.DefaultReportPeriod, services.Settings.ChurchCcliNumber);
+        var window = new ReportsWindow { DataContext = vm };
+        window.Opened += async (_, _) => await vm.LoadCommand.ExecuteAsync(null);
+        await window.ShowDialog<bool>(owner);
+    }
+
     public async Task<Core.Schedules.ScheduleItem?> ShowServiceCheckAsync(Func<Task<IReadOnlyList<Core.Schedules.CheckFinding>>> check)
     {
         var vm = new ServiceCheckViewModel(check);

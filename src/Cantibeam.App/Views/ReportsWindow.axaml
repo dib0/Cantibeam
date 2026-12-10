@@ -1,0 +1,59 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Cantibeam.App.ViewModels"
+        x:Class="Cantibeam.App.Views.ReportsWindow"
+        x:DataType="vm:ReportsViewModel"
+        Title="Reports" Width="900" Height="620" MinWidth="560" MinHeight="360"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <DockPanel Margin="16">
+    <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+      <TextBlock Text="Report" VerticalAlignment="Center" Margin="0,0,8,6" />
+      <ComboBox x:Name="KindBox" MinWidth="200" ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}" Margin="0,0,16,6" AutomationProperties.Name="Report" />
+      <TextBlock Text="Period" VerticalAlignment="Center" Margin="0,0,8,6" />
+      <ComboBox x:Name="PeriodBox" MinWidth="170" ItemsSource="{Binding Periods}" SelectedItem="{Binding PeriodChoice}" Margin="0,0,16,6" AutomationProperties.Name="Period" />
+      <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,6">
+        <TextBlock Text="From" VerticalAlignment="Center" />
+        <CalendarDatePicker x:Name="FromDate" SelectedDate="{Binding From}" PlaceholderText="The start" AutomationProperties.Name="From" />
+        <TextBlock Text="to" VerticalAlignment="Center" />
+        <CalendarDatePicker x:Name="ToDate" SelectedDate="{Binding To}" AutomationProperties.Name="To" />
+      </StackPanel>
+    </WrapPanel>
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+      <Button DockPanel.Dock="Right" IsCancel="True" Click="OnClose"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Close}" /><TextBlock Text="Close" /></StackPanel></Button>
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Classes="accent" Command="{Binding ExportPdfCommand}"><TextBlock Text="Export as PDF..." /></Button>
+        <Button Command="{Binding ExportCsvCommand}"><TextBlock Text="Export as CSV..." /></Button>
+        <TextBlock x:Name="StatusText" Text="{Binding Status}" VerticalAlignment="Center" Classes="subtle" Margin="8,0,0,0" />
+      </StackPanel>
+    </DockPanel>
+    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+      <DockPanel>
+        <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Header}" Margin="12,0,12,4">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:ReportCell">
+              <TextBlock Width="{Binding Width}" Padding="0,0,8,0" Text="{Binding Text}" FontWeight="SemiBold" TextAlignment="{Binding TextAlignment}" TextTrimming="CharacterEllipsis" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Panel>
+          <TextBlock Classes="subtle" Margin="12,8" TextWrapping="Wrap" IsVisible="{Binding !HasRows}" Text="Nothing to show for this period. Songs are noted when they go live, if the song usage log is on (Tools > Options > Text)." />
+          <ListBox x:Name="ReportList" ItemsSource="{Binding Rows}" AutomationProperties.Name="Report rows">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:ReportRow">
+                <ItemsControl ItemsSource="{Binding Cells}">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ReportCell">
+                      <TextBlock Width="{Binding Width}" Padding="0,0,8,0" Text="{Binding Text}" TextAlignment="{Binding TextAlignment}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Text}" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Panel>
+      </DockPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

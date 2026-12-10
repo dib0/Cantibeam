@@ -7,7 +7,7 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace Cantibeam.App.ViewModels;
 
-/// <summary>Tools > Song usage: which songs were shown in a period, how often, and a CSV file to report to CCLI.</summary>
+/// <summary>Reports > Song usage: which songs were shown in a period, how often, and a CSV file to report to CCLI.</summary>
 public sealed partial class SongUsageViewModel(SongRepository songs, IDialogService dialogs, string licence) : ViewModelBase
 {
     public ObservableCollection<SongUsageSummary> Rows { get; } = [];

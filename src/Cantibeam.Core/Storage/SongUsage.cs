@@ -49,26 +49,14 @@ public static class SongUsageReport
         csv.AppendLine(string.Join(',', new[]
         {
             CoreText.T("Title"), CoreText.T("Author"), CoreText.T("CCLI song number"), CoreText.T("Copyright"), CoreText.T("Times used"), CoreText.T("First used"), CoreText.T("Last used"),
-        }.Select(Quote)));
+        }.Select(Reports.Csv.Quote)));
         foreach (var s in summary)
         {
             csv.AppendLine(string.Join(',',
-                Quote(s.Title), Quote(s.Author), Quote(s.Ccli), Quote(s.Copyright), s.Times.ToString(CultureInfo.InvariantCulture),
+                Reports.Csv.Quote(s.Title), Reports.Csv.Quote(s.Author), Reports.Csv.Quote(s.Ccli), Reports.Csv.Quote(s.Copyright), s.Times.ToString(CultureInfo.InvariantCulture),
                 s.FirstUsed.ToLocalTime().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), s.LastUsed.ToLocalTime().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)));
         }
 
         return csv.ToString();
-    }
-
-    // Quotes every field, doubles quotes inside, and keeps spreadsheet programs from running a field as a formula.
-    private static string Quote(string value)
-    {
-        value = value.Replace("\r", " ", StringComparison.Ordinal).Replace("\n", " ", StringComparison.Ordinal);
-        if (value.Length > 0 && value[0] is '=' or '+' or '-' or '@')
-        {
-            value = "'" + value;
-        }
-
-        return "\"" + value.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
     }
 }

@@ -5,6 +5,7 @@
         xmlns:c="using:Cantibeam.App.Controls"
         xmlns:core="using:Cantibeam.Core.Schedules"
         xmlns:st="using:Cantibeam.Core.Storage"
+        xmlns:rep="using:Cantibeam.Core.Reports"
         xmlns:songs="using:Cantibeam.Core.Songs"
         xmlns:bible="using:Cantibeam.Core.Bible"
         x:Class="Cantibeam.App.Views.MainWindow"
@@ -134,15 +135,22 @@
           <MenuItem Header="_Check before the service..." Command="{Binding CheckServiceCommand}" InputGesture="F7">
             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Check}" /></MenuItem.Icon>
           </MenuItem>
-          <MenuItem Header="Song _usage and CCLI report..." Command="{Binding ShowSongUsageCommand}">
-            <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Music}" /></MenuItem.Icon>
-          </MenuItem>
-          <Separator />
           <MenuItem Header="_Themes..." Command="{Binding ShowThemesCommand}" >
             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Palette}" /></MenuItem.Icon>
           </MenuItem>
           <MenuItem Header="_Options..." Command="{Binding ShowOptionsCommand}" >
             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Settings}" /></MenuItem.Icon>
+          </MenuItem>
+        </MenuItem>
+        <MenuItem Header="_Reports">
+          <MenuItem Header="_Statistics..." Command="{Binding ShowReportCommand}" CommandParameter="{x:Static rep:ReportKind.Statistics}" />
+          <MenuItem Header="Songs _used..." Command="{Binding ShowReportCommand}" CommandParameter="{x:Static rep:ReportKind.Songs}" />
+          <MenuItem Header="_Artists..." Command="{Binding ShowReportCommand}" CommandParameter="{x:Static rep:ReportKind.Artists}" />
+          <MenuItem Header="Songs per _month..." Command="{Binding ShowReportCommand}" CommandParameter="{x:Static rep:ReportKind.Months}" />
+          <MenuItem Header="Songs _not used..." Command="{Binding ShowReportCommand}" CommandParameter="{x:Static rep:ReportKind.Unused}" />
+          <Separator />
+          <MenuItem Header="Song usage and _CCLI report..." Command="{Binding ShowSongUsageCommand}">
+            <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Music}" /></MenuItem.Icon>
           </MenuItem>
         </MenuItem>
         <MenuItem Header="_Help">

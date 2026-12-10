@@ -59,8 +59,14 @@ public sealed class AppSettings
 
     public string ChurchCcliNumber { get; set; } = string.Empty;
 
-    /// <summary>Note each song when it goes live, for CCLI reporting (Tools > Song usage).</summary>
+    /// <summary>Note each song when it goes live, for CCLI reporting (Reports > Song usage).</summary>
     public bool LogSongUsage { get; set; } = true;
+
+    /// <summary>The period a report shows when it opens.</summary>
+    public Reports.ReportPeriod DefaultReportPeriod { get; set; } = Reports.ReportPeriod.Last12Months;
+
+    /// <summary>How many years the song usage log is kept; older uses are deleted at startup.</summary>
+    public int SongUsageKeepYears { get; set; } = 5;
 
     /// <summary>Make a backup of the library each time Cantibeam starts.</summary>
     public bool AutoBackup { get; set; } = true;

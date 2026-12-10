@@ -343,6 +343,27 @@ public sealed class SongRepository : IDisposable
         return uses;
     }, cancellationToken);
 
+    /// <summary>Deletes the uses older than <paramref name="before"/> (the log is kept for a number of years); returns how many were removed.</summary>
+    public async Task<int> DeleteUsesBeforeAsync(DateTimeOffset before, CancellationToken cancellationToken = default)
+    {
+        await _writeGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            return await Task.Run(() =>
+            {
+                using var connection = Open();
+                using var cmd = connection.CreateCommand();
+                cmd.CommandText = "DELETE FROM song_usage WHERE used_at < $before;";
+                cmd.Parameters.AddWithValue("$before", UsageTime(before));
+                return cmd.ExecuteNonQuery();
+            }, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            _writeGate.Release();
+        }
+    }
+
     /// <summary>Deletes the whole song usage log; returns how many uses were removed.</summary>
     public async Task<int> ClearUsesAsync(CancellationToken cancellationToken = default)
     {

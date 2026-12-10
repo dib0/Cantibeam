@@ -31,6 +31,16 @@
             <CheckBox Content="Continue to the next schedule item after the last slide" IsChecked="{Binding AdvanceToNextItem}" />
             <CheckBox Content="Clear the live screen when its item is removed or another schedule is opened" IsChecked="{Binding ClearLiveOnRemove}" />
           </StackPanel>
+          <TextBlock Classes="h2" Text="REPORTS" />
+          <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="188" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+            <TextBlock Text="Default reporting period" VerticalAlignment="Center" />
+            <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding ReportPeriods}" SelectedItem="{Binding DefaultReportPeriod}" AutomationProperties.Name="Default reporting period" />
+            <TextBlock Grid.Row="1" Text="Keep song usage for (years)" VerticalAlignment="Center" />
+            <NumericUpDown Grid.Row="1" Grid.Column="1" Minimum="1" Maximum="100" Value="{Binding SongUsageKeepYears}" FormatString="0" AutomationProperties.Name="Keep song usage for (years)" />
+            <TextBlock Grid.Row="2" Grid.Column="1" Classes="subtle" TextWrapping="Wrap"
+                       Text="Reports open on this period; another can be chosen in the report. Songs used longer ago than this are removed from the log when Cantibeam starts." />
+          </Grid>
           <TextBlock Classes="h2" Text="BACKUPS" />
           <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="188" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
@@ -102,7 +112,7 @@
             <StackPanel Grid.Row="5" Grid.Column="1" Spacing="4">
               <CheckBox Content="Show song title, author and copyright on slides" IsChecked="{Binding ShowSongFooter}" />
               <CheckBox Content="Capitalise the first letter of each line" IsChecked="{Binding CapitaliseFirstLetter}" />
-              <CheckBox Content="Keep a log of the songs shown, for CCLI reporting (Tools > Song usage)" IsChecked="{Binding LogSongUsage}" />
+              <CheckBox Content="Keep a log of the songs shown, for CCLI reporting and the Reports menu" IsChecked="{Binding LogSongUsage}" />
             </StackPanel>
           </Grid>
           </StackPanel>
