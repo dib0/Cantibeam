@@ -85,6 +85,15 @@ public sealed class HostingTests : IDisposable
         Assert.Equal("m", new PortalException("m", new InvalidOperationException()).Message);
     }
 
+    [Theory]
+    [InlineData("", "http://internal:8080/")]
+    [InlineData("https://portal.cantibeam.com", "https://portal.cantibeam.com/")]
+    [InlineData(" https://portal.example/sub/ ", "https://portal.example/sub/")]
+    [InlineData("ftp://portal.example/", "http://internal:8080/")]
+    [InlineData("not a url", "http://internal:8080/")]
+    public void Links_use_the_public_address_when_set(string publicUrl, string expected) =>
+        Assert.Equal(expected, new PortalOptions { PublicUrl = publicUrl }.PublicBase(new Uri("http://internal:8080/")).AbsoluteUri);
+
     [Fact]
     public void Schedule_file_paths_carry_the_file_id()
     {

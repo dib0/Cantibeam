@@ -23,6 +23,21 @@ public sealed class PortalOptions
     /// <summary>The largest file that can be uploaded, in megabytes.</summary>
     public int MaxUploadMegabytes { get; set; } = 1024;
 
+    /// <summary>
+    /// The portal's address for links in e-mails and instructions: <see cref="PublicUrl"/> when it is a valid
+    /// http(s) address, else <paramref name="requestBase"/> (the address the current request came in on).
+    /// </summary>
+    public Uri PublicBase(Uri requestBase)
+    {
+        ArgumentNullException.ThrowIfNull(requestBase);
+        if (Uri.TryCreate(PublicUrl.Trim(), UriKind.Absolute, out var configured) && configured.Scheme is "http" or "https")
+        {
+            return configured.AbsoluteUri.EndsWith('/') ? configured : new Uri(configured.AbsoluteUri + "/");
+        }
+
+        return requestBase;
+    }
+
     /// <summary>The full path of <see cref="DataDirectory"/>.</summary>
     public string DataPath => Path.GetFullPath(DataDirectory);
 }

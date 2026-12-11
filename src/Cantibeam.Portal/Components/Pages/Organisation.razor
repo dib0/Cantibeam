@@ -3,6 +3,7 @@
 @inherits ViewModelPage<OrganisationViewModel>
 @using Cantibeam.Core.Settings
 @inject NavigationManager Navigation
+@inject Microsoft.Extensions.Options.IOptions<Cantibeam.Portal.Services.Hosting.PortalOptions> Options
 
 <PageName Text="@T("Organisation")" />
 <div class="page-head">
@@ -123,7 +124,7 @@ else if (Vm.Organisation is not null)
         {
             <section class="card" aria-labelledby="apps-heading">
                 <h2 id="apps-heading">@T("Linked apps")</h2>
-                <p class="muted">@F("To link the Cantibeam app, open its settings, choose Portal, and enter {0}. The app then opens this portal to ask for your approval.", Navigation.BaseUri.TrimEnd('/'))</p>
+                <p class="muted">@F("To link the Cantibeam app, open its settings, choose Portal, and enter {0}. The app then opens this portal to ask for your approval.", PortalAddress.AbsoluteUri.TrimEnd('/'))</p>
                 @if (Vm.Links.Count == 0)
                 {
                     <p class="empty">@T("No apps are linked yet.")</p>
@@ -232,5 +233,7 @@ else if (Vm.Organisation is not null)
 @code {
     protected override Task LoadAsync() => Vm.LoadAsync();
 
-    private Task InviteAsync() => Vm.InviteAsync(new Uri(Navigation.BaseUri));
+    private Uri PortalAddress => Options.Value.PublicBase(new Uri(Navigation.BaseUri));
+
+    private Task InviteAsync() => Vm.InviteAsync(PortalAddress);
 }
