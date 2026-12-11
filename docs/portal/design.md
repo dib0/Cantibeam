@@ -62,14 +62,28 @@ a global query filter on it, so a forgotten `Where` cannot leak data between org
 | `GET  /api/v1/link` | Who and which organisation the link belongs to |
 | `DELETE /api/v1/link` | The app removes its own link |
 | `POST /api/v1/sync/songs` | Sends changed songs and tombstones since the last sync, receives the portal's changes since then |
-| `GET  /api/v1/library/files?kind=bible\|media` | Manifest of library files (name, size, SHA-256, modified, deleted) |
-| `PUT  /api/v1/library/files/{kind}/{name}` | Upload a library file |
-| `GET  /api/v1/library/files/{kind}/{name}` | Download a library file |
-| `DELETE /api/v1/library/files/{kind}/{name}` | Delete a library file |
+| `GET  /api/v1/library/{bible\|media}` | Manifest of library files (name, size, SHA-256, modified, deleted) |
+| `PUT  /api/v1/library/{kind}/{name}` | Upload a library file (`X-Modified` header: its write time) |
+| `GET  /api/v1/library/{kind}/{name}` | Download a library file |
+| `DELETE /api/v1/library/{kind}/{name}` | Delete a library file |
 | `POST /api/v1/sync/usage` | Upload song uses (by device id + local row id, so a resend is harmless), receive the organisation's other uses |
 | `GET  /api/v1/schedules?from&to[&drafts=true]` | Final schedules in a date range; with `drafts=true` also drafts |
 | `GET  /api/v1/schedules/{id}/package` | The schedule as a `.cbschedule` file |
-| `POST /api/v1/schedules` | Upload a local schedule (only when the user asks) |
+| `POST /api/v1/schedules?date&title` | Upload a local schedule as a draft (only when the user asks) |
+
+## In the app (`Cantibeam.Sync/Client`, Tools > Portal)
+
+- **Linking**: `PortalLinker` opens the consent page in the browser and receives the code on a one-off listener at
+  `http://127.0.0.1:<random port>/callback` (RFC 8252, PKCE S256, `state` checked). The refresh token is kept in
+  the settings, protected with DPAPI (`AppSettings.PortalToken`); the access token stays in memory.
+- **Syncing**: `PortalSync` runs `SyncEngine` on start and every 10 minutes, one at a time; the status bar shows
+  the result and its button syncs at once. Songs and usage page through the cursors; Bible and media files are
+  compared with their hashes at the last sync (`portal-sync.json` in the data folder), so a deletion on either side
+  is carried over and a file changed on both sides goes to the newer one. A refused refresh token means the link
+  was removed: the token is forgotten and the status shows Not linked.
+- **Schedules**: on start the app offers today's Final schedule. The Portal window lists any date range (drafts
+  optional), downloads into the schedules folder (default `Documents\Cantibeam`) and opens it. The open schedule
+  is sent to the portal only with *Send as draft*.
 
 ## Configuration
 
