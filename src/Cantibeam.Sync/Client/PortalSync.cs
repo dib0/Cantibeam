@@ -75,12 +75,22 @@ public sealed class PortalSync : IAsyncDisposable
         }, token).ContinueWith(_ => { }, TaskScheduler.Default);
     }
 
-    /// <summary>Stops the automatic syncs.</summary>
+    /// <summary>Stops the automatic syncs; a sync that is running is cancelled but not waited for (see <see cref="StopAsync"/>).</summary>
     public void Stop()
     {
         _loop?.Cancel();
         _loop?.Dispose();
         _loop = null;
+    }
+
+    /// <summary>Stops the automatic syncs and waits until a running one has ended, so what it uses can be closed.</summary>
+    public async Task StopAsync()
+    {
+        Stop();
+        if (_loopTask is { } loop)
+        {
+            await loop.ConfigureAwait(false);
+        }
     }
 
     /// <summary>Syncs now (unless a sync is already running, then waits for it). Returns the report, or null when it failed or there is no link.</summary>
@@ -118,8 +128,10 @@ public sealed class PortalSync : IAsyncDisposable
             SetStatus(LastSynced is null ? SyncStatus.Failed : SyncStatus.Synced, null);
             return null;
         }
-        catch (Exception ex) when (ex is PortalClientException or IOException or UnauthorizedAccessException or Microsoft.Data.Sqlite.SqliteException or InvalidDataException)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
+            // Anything else (a full disk, a damaged database, a bug): report it and try again at the next interval,
+            // rather than end the background loop.
             SetStatus(SyncStatus.Failed, ex.Message);
             return null;
         }
@@ -204,12 +216,7 @@ public sealed class PortalSync : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
-        Stop();
-        if (_loopTask is not null)
-        {
-            await _loopTask.ConfigureAwait(false);
-        }
-
+        await StopAsync().ConfigureAwait(false);
         _running.Dispose();
     }
 

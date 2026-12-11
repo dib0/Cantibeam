@@ -65,7 +65,7 @@ public sealed class HostingTests : IDisposable
 
         var mime = MailSender.Build(new MailMessage("a@example.org", "S", "Plain <script>"), "Portal <p@example.org>");
         Assert.Contains("&lt;script&gt;", mime.HtmlBody, StringComparison.Ordinal);
-        Assert.Equal("Plain <script>", mime.TextBody.Trim());
+        Assert.Equal("Plain <script>", mime.TextBody?.Trim());
     }
 
     [Fact]
