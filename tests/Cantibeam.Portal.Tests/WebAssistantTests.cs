@@ -24,6 +24,25 @@ public sealed class WebAssistantTests
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
+    [Theory]
+    [InlineData("/oauth/authorize", "https://claude.example/cb", " https://claude.example")]
+    [InlineData("/oauth/authorize", "http://localhost:33418/callback", " http://localhost:33418")]
+    [InlineData("/oauth/authorize", "http://127.0.0.1:5000/cb", "")]
+    [InlineData("/oauth/authorize", "http://[::1]:5000/cb", "")]
+    [InlineData("/oauth/authorize", "https://[::1]/cb", "")]
+    [InlineData("/oauth/authorize", "http://evil.example/cb", "")]
+    [InlineData("/oauth/authorize", "not an address", "")]
+    [InlineData("/privacy", "https://claude.example/cb", "")]
+    public void The_consent_page_allows_only_a_clean_assistant_origin(string path, string redirect, string expected)
+    {
+        var context = new Microsoft.AspNetCore.Http.DefaultHttpContext();
+        context.Request.Path = path;
+        context.Request.QueryString = Microsoft.AspNetCore.Http.QueryString.Create("redirect_uri", redirect);
+
+        Assert.Equal(expected, Infrastructure.SecurityHeaders.ConsentRedirectOrigin(context.Request));
+        Assert.DoesNotContain("[::1]", Infrastructure.SecurityHeaders.Policy, StringComparison.Ordinal);
+    }
+
     private static async Task<PortalUser> OwnerAsync(WebFixture web)
     {
         await using var scope = web.Services.CreateAsyncScope();
@@ -201,7 +220,7 @@ public sealed class WebAssistantTests
         using (var get = await web.Client.GetAsync(new Uri(AuthorizePath(clientId), UriKind.Relative), Ct))
         {
             var csp = get.Headers.GetValues("Content-Security-Policy").Single();
-            Assert.EndsWith("form-action 'self' http://127.0.0.1:* http://[::1]:* https://claude.example", csp, StringComparison.Ordinal);
+            Assert.EndsWith("form-action 'self' http://127.0.0.1:* https://claude.example", csp, StringComparison.Ordinal);
             var html = await get.Content.ReadAsStringAsync(Ct);
             Assert.Contains("After approval you go back to claude.example.", html, StringComparison.Ordinal);
             Assert.Contains("value=\"allow\"", html, StringComparison.Ordinal);
@@ -210,12 +229,12 @@ public sealed class WebAssistantTests
         // Only the consent page widens the policy, and only with an https origin.
         using (var other = await web.Client.GetAsync(new Uri("/privacy?redirect_uri=https%3A%2F%2Fclaude.example%2F", UriKind.Relative), Ct))
         {
-            Assert.EndsWith("http://[::1]:*", other.Headers.GetValues("Content-Security-Policy").Single(), StringComparison.Ordinal);
+            Assert.EndsWith("http://127.0.0.1:*", other.Headers.GetValues("Content-Security-Policy").Single(), StringComparison.Ordinal);
         }
 
         using (var injected = await web.Client.GetAsync(new Uri("/oauth/authorize?redirect_uri=" + Uri.EscapeDataString("javascript:alert(1);script-src *"), UriKind.Relative), Ct))
         {
-            Assert.EndsWith("http://[::1]:*", injected.Headers.GetValues("Content-Security-Policy").Single(), StringComparison.Ordinal);
+            Assert.EndsWith("http://127.0.0.1:*", injected.Headers.GetValues("Content-Security-Policy").Single(), StringComparison.Ordinal);
         }
 
         using var declined = await web.PostFormAsync(AuthorizePath(clientId), "consent", new Dictionary<string, string> { ["Decision"] = "deny" });
