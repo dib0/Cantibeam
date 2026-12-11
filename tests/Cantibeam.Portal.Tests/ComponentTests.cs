@@ -1,0 +1,366 @@
+using AngleSharp.Dom;
+using Bunit;
+using Cantibeam.Core.Songs;
+using Cantibeam.Portal.Components.Pages;
+using Cantibeam.Portal.Components.Ui;
+using Cantibeam.Portal.Data.Entities;
+using Cantibeam.Portal.Infrastructure;
+using Cantibeam.Portal.Services.Hosting;
+using Cantibeam.Portal.ViewModels;
+using Cantibeam.Sync.Contracts;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+
+namespace Cantibeam.Portal.Tests;
+
+/// <summary>The interactive pages, clicked through as a user would (rendered with bUnit on the real services).</summary>
+public sealed class ComponentTests
+{
+    private static CancellationToken Ct => Xunit.TestContext.Current.CancellationToken;
+
+    /// <summary>A bUnit context whose pages talk to <paramref name="portal"/> as <paramref name="user"/>.</summary>
+    private static BunitContext Context(PortalFixture portal, PortalUser user)
+    {
+        var context = new BunitContext();
+        context.JSInterop.Mode = JSRuntimeMode.Loose;
+        var services = context.Services;
+        services.AddSingleton(FixedAuthentication.For(user));
+        services.AddSingleton(portal.Schedules);
+        services.AddSingleton(portal.Songs);
+        services.AddSingleton(portal.Notes);
+        services.AddSingleton(portal.Members);
+        services.AddSingleton(portal.Organisations);
+        services.AddSingleton(portal.Links);
+        services.AddSingleton(portal.Library);
+        services.AddSingleton(portal.Portal);
+        services.AddSingleton(portal.Get<IOptions<PortalOptions>>());
+        services.AddPortalViewModels();
+        return context;
+    }
+
+    private static IElement Button(IRenderedComponent<IComponent> page, string text) =>
+        page.FindAll("button").First(b => b.TextContent.Trim() == text);
+
+    private static IElement Labelled(IRenderedComponent<IComponent> page, string label) =>
+        page.FindAll("button").First(b => b.GetAttribute("aria-label") == label);
+
+    [Fact]
+    public async Task Editing_a_schedule()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        await portal.Songs.SaveAsync(owner.Id, new Song { Title = "Joy to the World" }, Ct);
+        var id = await portal.Schedules.CreateAsync(owner.Id, new DateOnly(2026, 12, 20), "Christmas", cancellationToken: Ct);
+        using var context = Context(portal, owner);
+        IRenderedComponent<IComponent> page = context.Render<ScheduleEdit>(p => p.Add(x => x.Id, id));
+        page.WaitForAssertion(() => Assert.Equal("Christmas", page.Find("h1").TextContent));
+        Assert.Contains("This schedule is empty.", page.Markup, StringComparison.Ordinal);
+
+        Button(page, "Edit").Click();
+        page.WaitForAssertion(() => Assert.NotNull(page.Find("#text-title")));
+        page.Find("#date").Change("2026-12-24");
+        page.Find("#title").Change("Christmas Eve");
+
+        page.Find("#text-title").Change("Welcome");
+        page.Find("#text-body").Change("Merry Christmas");
+        page.FindAll("button").Where(b => b.TextContent.Trim() == "Add").First().Click();
+        page.WaitForAssertion(() => Assert.Contains("Welcome was added.", page.Markup, StringComparison.Ordinal));
+        page.FindAll("button").Where(b => b.TextContent.Trim() == "Add").First().Click();
+        page.WaitForAssertion(() => Assert.Contains("Enter a title.", page.Markup, StringComparison.Ordinal));
+
+        page.Find("#song-query").Change("Joy");
+        page.Find("form[role=search]").Submit();
+        page.WaitForAssertion(() => Labelled(page, "Add Joy to the World").Click());
+        page.WaitForAssertion(() => Assert.Contains("Joy to the World was added.", page.Markup, StringComparison.Ordinal));
+
+        page.Find("#countdown-minutes").Change("10");
+        page.FindAll("button").Where(b => b.TextContent.Trim() == "Add").Last().Click();
+        page.WaitForAssertion(() => Assert.Contains("The countdown was added.", page.Markup, StringComparison.Ordinal));
+        page.Find("#countdown-minutes").Change("0");
+        page.FindAll("button").Where(b => b.TextContent.Trim() == "Add").Last().Click();
+        page.WaitForAssertion(() => Assert.Contains("Choose between 1 and 600 minutes.", page.Markup, StringComparison.Ordinal));
+
+        page.FindComponent<InputFile>().UploadFiles(InputFileContent.CreateFromBinary([1, 2, 3], "star.png", null, "image/png"));
+        page.WaitForAssertion(() => Assert.Contains("star.png was added.", page.Markup, StringComparison.Ordinal));
+        page.FindComponent<InputFile>().UploadFiles(InputFileContent.CreateFromBinary(new byte[2 * 1024 * 1024], "huge.png", null, "image/png"));
+        page.WaitForAssertion(() => Assert.Contains("huge.png is too large", page.Markup, StringComparison.Ordinal));
+        page.FindComponent<InputFile>().UploadFiles(InputFileContent.CreateFromBinary([1], "notes.txt", null, "text/plain"));
+        page.WaitForAssertion(() => Assert.Contains("cannot show this kind of file", page.Markup, StringComparison.Ordinal));
+        Assert.Contains("/download/schedule/" + id + "/file/", page.Markup, StringComparison.Ordinal);
+
+        Labelled(page, "Move Joy to the World up").Click();
+        page.WaitForAssertion(() => Assert.Contains("Joy to the World moved up to place 1.", page.Markup, StringComparison.Ordinal));
+        Labelled(page, "Move Joy to the World down").Click();
+        page.WaitForAssertion(() => Assert.Contains("moved down to place 2.", page.Markup, StringComparison.Ordinal));
+        Labelled(page, "Remove star.png").Click();
+        page.WaitForAssertion(() => Assert.Contains("star.png was removed.", page.Markup, StringComparison.Ordinal));
+        Assert.Contains("You have changes that are not saved yet.", page.Markup, StringComparison.Ordinal);
+
+        Button(page, "Save").Click();
+        page.WaitForAssertion(() => Assert.Contains("The schedule was saved.", page.Markup, StringComparison.Ordinal));
+        var saved = await portal.Schedules.GetAsync(owner.Id, id, Ct);
+        Assert.Equal(("Christmas Eve", new DateOnly(2026, 12, 24), 3), (saved.Title, saved.Date, saved.Items.Count));
+
+        Button(page, "Make final").Click();
+        page.WaitForAssertion(() => Assert.NotNull(page.FindAll("button").FirstOrDefault(b => b.TextContent.Trim() == "Back to draft")));
+        Button(page, "Back to draft").Click();
+        page.WaitForAssertion(() => Assert.NotNull(page.FindAll("button").FirstOrDefault(b => b.TextContent.Trim() == "Make final")));
+
+        Button(page, "Edit").Click();
+        page.WaitForAssertion(() => Button(page, "Cancel").Click());
+        page.WaitForAssertion(() => Assert.NotNull(page.FindAll("button").FirstOrDefault(b => b.TextContent.Trim() == "Edit")));
+
+        // Closing the page while editing gives the lock back.
+        Button(page, "Edit").Click();
+        page.WaitForAssertion(() => Assert.NotNull(page.Find("#text-title")));
+        context.Dispose();
+        var member = await portal.AddMemberAsync(owner);
+        // The page lets go of the lock in the background as it closes.
+        var acquired = false;
+        for (var i = 0; i < 50 && !acquired; i++)
+        {
+            acquired = (await portal.Schedules.AcquireLockAsync(member.Id, id, Ct)).Acquired;
+            if (!acquired)
+            {
+                await Task.Delay(20, Ct);
+            }
+        }
+
+        Assert.True(acquired);
+    }
+
+    [Fact]
+    public async Task Planning_and_deleting_schedules()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        await portal.Schedules.CreateAsync(owner.Id, new DateOnly(2026, 1, 4), "Last winter", cancellationToken: Ct);
+        using var context = Context(portal, owner);
+        IRenderedComponent<IComponent> page = context.Render<Schedules>();
+        page.WaitForAssertion(() => Assert.Contains("No schedules planned yet.", page.Markup, StringComparison.Ordinal));
+
+        page.Find("input[type=checkbox]").Change(true);
+        page.WaitForAssertion(() => Assert.Contains("Last winter", page.Markup, StringComparison.Ordinal));
+
+        page.Find("#new-date").Change("2026-12-27");
+        page.Find("#new-title").Change("After Christmas");
+        page.Find("form").Submit();
+        var navigation = context.Services.GetRequiredService<NavigationManager>();
+        page.WaitForAssertion(() => Assert.EndsWith("?edit=1", navigation.Uri, StringComparison.Ordinal));
+
+        Labelled(page, "Delete the schedule Last winter?").Click();
+        Button(page, "No").Click();
+        Labelled(page, "Delete the schedule Last winter?").Click();
+        Button(page, "Yes").Click();
+        page.WaitForAssertion(() => Assert.Contains("The schedule was deleted.", page.Markup, StringComparison.Ordinal));
+        Assert.Single(await portal.Schedules.ListAsync(owner.Id, null, null, Ct));
+    }
+
+    [Fact]
+    public async Task Writing_a_song()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        using var context = Context(portal, owner);
+        IRenderedComponent<IComponent> page = context.Render<SongEdit>();
+        page.WaitForAssertion(() => Assert.Equal("New song", page.Find("h1").TextContent));
+        Assert.Contains("Automatic translation becomes available", page.Markup, StringComparison.Ordinal);
+
+        page.Find("#title").Change("Silent Night");
+        page.Find("#lyrics").Change("Silent night\nholy night\nall is calm\nall is bright");
+        page.Find("#author").Change("Joseph Mohr");
+        Button(page, "Save").Click();
+        var navigation = context.Services.GetRequiredService<NavigationManager>();
+        page.WaitForAssertion(() => Assert.Contains("/songs/", navigation.Uri, StringComparison.Ordinal));
+
+        page.Find("#lines").Change("2");
+        page.FindAll("button").Last(b => b.TextContent.Trim() == "Reformat").Click();
+        page.WaitForAssertion(() => Assert.Contains("The lyrics were reformatted.", page.Markup, StringComparison.Ordinal));
+
+        page.Find("#language").Change("Dutch");
+        Button(page, "Add a translation").Click();
+        page.WaitForAssertion(() => Assert.Contains("Translation: Dutch", page.Markup, StringComparison.Ordinal));
+        page.FindAll("textarea.lyrics").Last().Change("Stille nacht");
+        Labelled(page, "Remove the Dutch translation?").Click();
+        Button(page, "Yes").Click();
+        page.WaitForAssertion(() => Assert.DoesNotContain("Translation: Dutch", page.Markup, StringComparison.Ordinal));
+
+        Labelled(page, "Delete the song Silent Night?").Click();
+        Button(page, "Yes").Click();
+        page.WaitForAssertion(() => Assert.EndsWith("/songs", navigation.Uri, StringComparison.Ordinal));
+
+        IRenderedComponent<IComponent> list = context.Render<Songs>();
+        list.WaitForAssertion(() => Assert.Contains("No songs found.", list.Markup, StringComparison.Ordinal));
+        await portal.Songs.SaveAsync(owner.Id, new Song { Title = "O Holy Night", Author = "Adolphe Adam" }, Ct);
+        list.Find("#query").Change("holy");
+        list.Find("form").Submit();
+        list.WaitForAssertion(() => Assert.Contains("Adolphe Adam", list.Markup, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Notes_library_statistics_and_profile_pages()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        var member = await portal.AddMemberAsync(owner);
+        var schedule = await portal.Schedules.CreateAsync(owner.Id, new DateOnly(2026, 12, 13), "Advent", cancellationToken: Ct);
+        await portal.Notes.SendAsync(member.Id, owner.Id, "Lights are fixed", schedule, Ct);
+        using var context = Context(portal, owner);
+
+        IRenderedComponent<IComponent> notes = context.Render<Notes>();
+        notes.WaitForAssertion(() => Assert.Contains("From Mark Member", notes.Markup, StringComparison.Ordinal));
+        Assert.Contains("Olivia Owner (yourself)", notes.Markup, StringComparison.Ordinal);
+        Button(notes, "Mark as read").Click();
+        notes.WaitForAssertion(() => Assert.DoesNotContain(notes.FindAll("button"), b => b.TextContent.Trim() == "Mark as read"));
+        notes.Find("#about").Change(schedule.ToString());
+        notes.Find("#text").Change("Remember the candles");
+        notes.Find("form").Submit();
+        notes.WaitForAssertion(() => Assert.Contains("Note to yourself", notes.Markup, StringComparison.Ordinal));
+        notes.Find("#about").Change(string.Empty);
+        Labelled(notes, "Delete this note?").Click();
+        Button(notes, "Yes").Click();
+        notes.WaitForAssertion(() => Assert.Contains("The note was deleted.", notes.Markup, StringComparison.Ordinal));
+
+        IRenderedComponent<IComponent> library = context.Render<Library>();
+        library.WaitForAssertion(() => Assert.Contains("No files yet.", library.Markup, StringComparison.Ordinal));
+        library.FindComponents<InputFile>()[1].UploadFiles(InputFileContent.CreateFromBinary(new byte[2048], "cross.png", null, "image/png"));
+        library.WaitForAssertion(() => Assert.Contains("images/cross.png", library.Markup, StringComparison.Ordinal));
+        Assert.Contains("2 kB", library.Markup, StringComparison.Ordinal);
+        Assert.Contains("/download/library/media/images/cross.png", library.Markup, StringComparison.Ordinal);
+        Labelled(library, "Delete images/cross.png?").Click();
+        Button(library, "Yes").Click();
+        library.WaitForAssertion(() => Assert.Contains("The file was deleted.", library.Markup, StringComparison.Ordinal));
+        Assert.Equal("12 bytes", LibrarySection.Size(12));
+        Assert.Equal("3 MB", LibrarySection.Size(3 * 1024 * 1024));
+
+        var (app, _) = await portal.LinkAppAsync(owner);
+        await portal.Sync.SyncUsageAsync(app, new UsageSyncRequest(0, [new SongUseDto(Guid.NewGuid(), null, "Silent Night", "Mohr", "27333", string.Empty, portal.Portal.Now)]), Ct);
+        IRenderedComponent<IComponent> statistics = context.Render<Statistics>();
+        statistics.WaitForAssertion(() => Assert.Contains("27333", statistics.Markup, StringComparison.Ordinal));
+        statistics.Find("#from").Change("2026-12-07");
+        statistics.Find("form").Submit();
+        statistics.WaitForAssertion(() => Assert.Contains("The end date must not be before the start date.", statistics.Markup, StringComparison.Ordinal));
+        statistics.Find("#to").Change("2026-12-31");
+        statistics.Find("form").Submit();
+        statistics.WaitForAssertion(() => Assert.Contains("No songs were used in this period.", statistics.Markup, StringComparison.Ordinal));
+        statistics.Find("#to").Change("not a date");
+
+        IRenderedComponent<IComponent> home = context.Render<Home>();
+        home.WaitForAssertion(() => Assert.Contains("Advent", home.Markup, StringComparison.Ordinal));
+
+        IRenderedComponent<IComponent> profile = context.Render<Profile>();
+        profile.WaitForAssertion(() => Assert.NotNull(profile.Find("#name")));
+        profile.Find("#language").Change("fr");
+        profile.Find("form").Submit();
+        var navigation = context.Services.GetRequiredService<NavigationManager>();
+        profile.WaitForAssertion(() => Assert.EndsWith("/account/profile", navigation.Uri, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Managing_the_organisation()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        var member = await portal.AddMemberAsync(owner);
+        using var context = Context(portal, owner);
+        IRenderedComponent<IComponent> page = context.Render<Components.Pages.Organisation>();
+        page.WaitForAssertion(() => Assert.Contains("Mark Member", page.Markup, StringComparison.Ordinal));
+        Assert.Contains("no two-step verification", page.Markup, StringComparison.Ordinal);
+
+        page.Find("#invite").Change("new@example.org");
+        page.FindAll("form").First(f => f.QuerySelector("#invite") is not null).Submit();
+        page.WaitForAssertion(() => Assert.Contains("new@example.org", page.Markup, StringComparison.Ordinal));
+        Labelled(page, "Withdraw the invitation for new@example.org?").Click();
+        Button(page, "Yes").Click();
+        page.WaitForAssertion(() => Assert.Contains("The invitation was withdrawn.", page.Markup, StringComparison.Ordinal));
+
+        page.FindAll("td input[type=checkbox]").Single().Change(true);
+        page.WaitForAssertion(() => Assert.Contains("They may now link apps.", page.Markup, StringComparison.Ordinal));
+        Labelled(page, "Make Mark Member an owner? Owners manage settings, members and deletion.").Click();
+        Button(page, "Yes").Click();
+        page.WaitForAssertion(() => Assert.Contains("They are now an owner.", page.Markup, StringComparison.Ordinal));
+        Labelled(page, "Make Mark Member a member instead of an owner?").Click();
+        Button(page, "Yes").Click();
+        page.WaitForAssertion(() => Assert.Contains("They are no longer an owner.", page.Markup, StringComparison.Ordinal));
+
+        await portal.LinkAppAsync(owner, "Beamer PC");
+        page.Find("#org-name").Change("St. Example");
+        page.FindAll("form").First(f => f.QuerySelector("#org-name") is not null).Submit();
+        page.WaitForAssertion(() => Assert.Contains("Beamer PC", page.Markup, StringComparison.Ordinal));
+        Labelled(page, "Unlink Beamer PC? It stops syncing at once.").Click();
+        Button(page, "Yes").Click();
+        page.WaitForAssertion(() => Assert.Contains("The app was unlinked.", page.Markup, StringComparison.Ordinal));
+
+        page.Find("#ai-provider").Change("Custom");
+        page.WaitForAssertion(() => Assert.NotNull(page.Find("#ai-url")));
+        page.Find("#ai-url").Change("http://localhost:11434/v1/");
+        page.Find("#ai-key").Change("secret");
+        page.FindAll("form").First(f => f.QuerySelector("#ai-provider") is not null).Submit();
+        page.WaitForAssertion(() => Assert.Contains("A key is stored.", page.Markup, StringComparison.Ordinal));
+        Labelled(page, "Remove the stored key?").Click();
+        Button(page, "Yes").Click();
+        page.WaitForAssertion(() => Assert.Contains("No key is stored yet.", page.Markup, StringComparison.Ordinal));
+
+        Labelled(page, "Remove Mark Member? Their account is deleted at once.").Click();
+        Button(page, "Yes").Click();
+        page.WaitForAssertion(() => Assert.Contains("The member and their account were removed.", page.Markup, StringComparison.Ordinal));
+
+        Labelled(page, "Delete the organisation and everything in it?").Click();
+        Button(page, "Yes").Click();
+        page.WaitForAssertion(() => Assert.Contains("This organisation will be deleted", page.Markup, StringComparison.Ordinal));
+        Button(page, "Restore the organisation").Click();
+        page.WaitForAssertion(() => Assert.Contains("The organisation was restored.", page.Markup, StringComparison.Ordinal));
+        _ = member;
+    }
+
+    [Fact]
+    public async Task Members_see_a_read_only_organisation_and_a_pending_deletion()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        var member = await portal.AddMemberAsync(owner);
+        using var context = Context(portal, member);
+        IRenderedComponent<IComponent> page = context.Render<Components.Pages.Organisation>();
+        page.WaitForAssertion(() => Assert.Contains("Only owners can change these settings.", page.Markup, StringComparison.Ordinal));
+        Assert.DoesNotContain("Invite someone", page.Markup, StringComparison.Ordinal);
+
+        await portal.Organisations.RequestDeletionAsync(owner.Id, Ct);
+        IRenderedComponent<IComponent> pending = context.Render<Components.Pages.Organisation>();
+        pending.WaitForAssertion(() => Assert.Contains("An owner can still restore it until then.", pending.Markup, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Small_parts_render_on_their_own()
+    {
+        using var context = new BunitContext();
+        Assert.Contains("Final", context.Render<StatusPill>(p => p.Add(x => x.Status, ScheduleStatus.Final)).Markup, StringComparison.Ordinal);
+        Assert.Contains("Draft", context.Render<StatusPill>(p => p.Add(x => x.Status, ScheduleStatus.Draft)).Markup, StringComparison.Ordinal);
+        Assert.Contains("Something went wrong", context.Render<Error>().Markup, StringComparison.Ordinal);
+        Assert.Contains("Page not found", context.Render<NotFound>().Markup, StringComparison.Ordinal);
+        var messages = context.Render<Messages>(p => p.Add(x => x.Error, "Bad").Add(x => x.Status, "Good"));
+        Assert.Contains("alert-error", messages.Markup, StringComparison.Ordinal);
+        Assert.Contains("alert-ok", messages.Markup, StringComparison.Ordinal);
+
+        context.Render<RedirectToLogin>();
+        Assert.Contains("/account/login?returnUrl=", context.Services.GetRequiredService<NavigationManager>().Uri, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Identity_messages_are_translated()
+    {
+        var errors = new TranslatedIdentityErrors();
+        Assert.Equal("Use a password of at least 10 characters.", errors.PasswordTooShort(10).Description);
+        Assert.NotEmpty(errors.DefaultError().Description);
+        Assert.NotEmpty(errors.PasswordMismatch().Description);
+        Assert.NotEmpty(errors.InvalidToken().Description);
+        Assert.NotEmpty(errors.InvalidEmail("x").Description);
+        Assert.NotEmpty(errors.InvalidUserName("x").Description);
+        Assert.NotEmpty(errors.DuplicateEmail("x").Description);
+        Assert.NotEmpty(errors.DuplicateUserName("x").Description);
+        Assert.NotEmpty(errors.PasswordRequiresUniqueChars(4).Description);
+        Assert.NotEmpty(errors.UserLockoutNotEnabled().Description);
+        Assert.NotEmpty(errors.RecoveryCodeRedemptionFailed().Description);
+    }
+}
