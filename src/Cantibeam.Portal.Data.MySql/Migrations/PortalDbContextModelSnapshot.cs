@@ -231,6 +231,26 @@ namespace Cantibeam.Portal.Data.MySql.Migrations
                     b.ToTable("Invitations");
                 });
 
+            modelBuilder.Entity("Cantibeam.Portal.Data.Entities.JobLease", b =>
+                {
+                    b.Property<string>("Name")
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasPrecision(6)
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Holder")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.HasKey("Name");
+
+                    b.ToTable("JobLeases");
+                });
+
             modelBuilder.Entity("Cantibeam.Portal.Data.Entities.LibraryFile", b =>
                 {
                     b.Property<Guid>("Id")
@@ -369,6 +389,33 @@ namespace Cantibeam.Portal.Data.MySql.Migrations
                     b.HasIndex("OrganisationId", "Title");
 
                     b.ToTable("Songs");
+                });
+
+            modelBuilder.Entity("Cantibeam.Portal.Data.Entities.MailCount", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasPrecision(6)
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Kind", "Key", "At");
+
+                    b.ToTable("MailCounts");
                 });
 
             modelBuilder.Entity("Cantibeam.Portal.Data.Entities.Note", b =>

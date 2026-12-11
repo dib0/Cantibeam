@@ -51,7 +51,7 @@ public sealed class OrganisationService(
 
         var name = RequireText(organisationName, 200, "Enter the name of your organisation.");
         var person = RequireText(displayName, 200, "Enter your name.");
-        if (!throttle.TryRegister())
+        if (!await throttle.TryRegisterAsync(cancellationToken).ConfigureAwait(false))
         {
             logger.LogWarning("Registration refused: more than {Limit} registrations this hour", options.Value.MaxRegistrationsPerHour);
             throw PortalException.Invalid("Many organisations registered in the last hour. Please try again later.");

@@ -225,6 +225,25 @@ namespace Cantibeam.Portal.Data.SqlServer.Migrations
                     b.ToTable("Invitations");
                 });
 
+            modelBuilder.Entity("Cantibeam.Portal.Data.Entities.JobLease", b =>
+                {
+                    b.Property<string>("Name")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Holder")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Name");
+
+                    b.ToTable("JobLeases");
+                });
+
             modelBuilder.Entity("Cantibeam.Portal.Data.Entities.LibraryFile", b =>
                 {
                     b.Property<Guid>("Id")
@@ -361,6 +380,32 @@ namespace Cantibeam.Portal.Data.SqlServer.Migrations
                     b.HasIndex("OrganisationId", "Title");
 
                     b.ToTable("Songs");
+                });
+
+            modelBuilder.Entity("Cantibeam.Portal.Data.Entities.MailCount", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Kind", "Key", "At");
+
+                    b.ToTable("MailCounts");
                 });
 
             modelBuilder.Entity("Cantibeam.Portal.Data.Entities.Note", b =>

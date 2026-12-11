@@ -62,6 +62,12 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options, I
     /// <summary>Security-relevant events per organisation, for its owners.</summary>
     public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
 
+    /// <summary>Leases on background jobs, so one instance at a time runs each.</summary>
+    public DbSet<JobLease> JobLeases => Set<JobLease>();
+
+    /// <summary>Recent account mails and registrations, counted across instances.</summary>
+    public DbSet<MailCount> MailCounts => Set<MailCount>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         ArgumentNullException.ThrowIfNull(builder);
@@ -121,6 +127,11 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options, I
         {
             e.Property(s => s.Status).HasConversion<string>().HasMaxLength(20);
             e.HasIndex(s => new { s.OrganisationId, s.Date });
+        });
+        builder.Entity<MailCount>(e =>
+        {
+            e.Property(m => m.Kind).HasConversion<string>().HasMaxLength(20);
+            e.HasIndex(m => new { m.Kind, m.Key, m.At });
         });
         builder.Entity<AuditEntry>(e =>
         {

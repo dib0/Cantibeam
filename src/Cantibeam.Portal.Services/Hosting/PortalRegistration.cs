@@ -53,6 +53,7 @@ public static class PortalRegistration
         services.AddSingleton<OrganisationFiles>();
         services.AddSingleton<IMailSender, MailSender>();
         services.AddSingleton<MailThrottle>();
+        services.AddSingleton<JobLeases>();
         services.AddSingleton<AuditLog>();
         services.AddSingleton<IPasswordHasher<PortalUser>, Argon2PasswordHasher>();
 

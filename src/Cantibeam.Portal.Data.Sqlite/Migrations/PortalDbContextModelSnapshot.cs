@@ -220,6 +220,25 @@ namespace Cantibeam.Portal.Data.Sqlite.Migrations
                     b.ToTable("Invitations");
                 });
 
+            modelBuilder.Entity("Cantibeam.Portal.Data.Entities.JobLease", b =>
+                {
+                    b.Property<string>("Name")
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("ExpiresAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Holder")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Name");
+
+                    b.ToTable("JobLeases");
+                });
+
             modelBuilder.Entity("Cantibeam.Portal.Data.Entities.LibraryFile", b =>
                 {
                     b.Property<Guid>("Id")
@@ -356,6 +375,32 @@ namespace Cantibeam.Portal.Data.Sqlite.Migrations
                     b.HasIndex("OrganisationId", "Title");
 
                     b.ToTable("Songs");
+                });
+
+            modelBuilder.Entity("Cantibeam.Portal.Data.Entities.MailCount", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("At")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Kind", "Key", "At");
+
+                    b.ToTable("MailCounts");
                 });
 
             modelBuilder.Entity("Cantibeam.Portal.Data.Entities.Note", b =>

@@ -1,7 +1,7 @@
 using Cantibeam.Portal.Services;
 using Cantibeam.Portal.Services.Hosting;
 using Cantibeam.Portal.Services.Mail;
-using Microsoft.Extensions.Time.Testing;
+using Microsoft.EntityFrameworkCore;
 
 namespace Cantibeam.Portal.Tests;
 
@@ -10,35 +10,53 @@ public sealed class MailThrottleTests
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     [Fact]
-    public void Each_address_gets_a_few_mails_a_day()
+    public async Task Each_address_gets_a_few_mails_a_day()
     {
-        var clock = new FakeTimeProvider(DateTimeOffset.UnixEpoch);
-        var throttle = new MailThrottle(clock, Microsoft.Extensions.Options.Options.Create(new PortalOptions()));
+        await using var portal = await PortalFixture.CreateAsync();
+        var throttle = portal.Get<MailThrottle>();
         for (var i = 0; i < MailThrottle.MailsPerAddressPerDay; i++)
         {
-            Assert.True(throttle.TryMail("a@example.org"));
+            Assert.True(await throttle.TryMailAsync("a@example.org", Ct));
         }
 
-        Assert.False(throttle.TryMail(" A@Example.org "));
-        Assert.True(throttle.TryMail("b@example.org"));
-        clock.Advance(TimeSpan.FromHours(24));
-        Assert.True(throttle.TryMail("a@example.org"));
-        Assert.Throws<ArgumentException>(() => throttle.TryMail(" "));
+        Assert.False(await throttle.TryMailAsync(" A@Example.org ", Ct));
+        Assert.True(await throttle.TryMailAsync("b@example.org", Ct));
+        portal.Clock.Advance(TimeSpan.FromHours(24));
+        Assert.True(await throttle.TryMailAsync("a@example.org", Ct));
+        await Assert.ThrowsAsync<ArgumentException>(() => throttle.TryMailAsync(" ", Ct));
     }
 
     [Fact]
-    public void Addresses_without_recent_mail_are_forgotten_when_many_are_tracked()
+    public async Task The_limits_hold_across_instances_and_store_no_addresses()
     {
-        var clock = new FakeTimeProvider(DateTimeOffset.UnixEpoch);
-        var throttle = new MailThrottle(clock, Microsoft.Extensions.Options.Options.Create(new PortalOptions()));
-        for (var i = 0; i <= 10_001; i++)
+        await using var portal = await PortalFixture.CreateAsync();
+        var options = Microsoft.Extensions.Options.Options.Create(new PortalOptions { MaxRegistrationsPerHour = 1 });
+
+        // Two instances of the portal on one database share the counts.
+        var first = new MailThrottle(portal.Portal, portal.Clock, options);
+        var second = new MailThrottle(portal.Portal, portal.Clock, options);
+        Assert.True(await first.TryMailAsync("shared@example.org", Ct));
+        Assert.True(await second.TryMailAsync("shared@example.org", Ct));
+        Assert.True(await first.TryMailAsync("shared@example.org", Ct));
+        Assert.False(await second.TryMailAsync("shared@example.org", Ct));
+        Assert.True(await first.TryRegisterAsync(Ct));
+        Assert.False(await second.TryRegisterAsync(Ct));
+
+        await using (var db = portal.Portal.Unscoped())
         {
-            throttle.TryMail($"p{i}@example.org");
+            // The refused attempts took their counts back, and only hashes are stored.
+            Assert.Equal(4, await db.MailCounts.CountAsync(Ct));
+            Assert.DoesNotContain(await db.MailCounts.Select(m => m.Key).ToListAsync(Ct), k => k.Contains('@', StringComparison.Ordinal));
         }
 
-        clock.Advance(TimeSpan.FromDays(2));
-        Assert.True(throttle.TryMail("new@example.org"));
-        Assert.True(throttle.TryMail("p1@example.org"));
+        // Counts older than a day are removed by the retention job.
+        portal.Clock.Advance(TimeSpan.FromHours(25));
+        Assert.True(await second.TryMailAsync("shared@example.org", Ct));
+        Assert.Equal(4, await first.PurgeAsync(Ct));
+        await using (var db = portal.Portal.Unscoped())
+        {
+            Assert.Equal(1, await db.MailCounts.CountAsync(Ct));
+        }
     }
 
     [Fact]

@@ -68,7 +68,7 @@ public sealed class MemberService(PortalDb portal, UserManager<PortalUser> users
                 : PortalException.Invalid(OrganisationService.SomethingWentWrong);
         }
 
-        if (!throttle.TryMail(address))
+        if (!await throttle.TryMailAsync(address, cancellationToken).ConfigureAwait(false))
         {
             throw PortalException.Invalid("This address already got several e-mails from the portal today. Please try again tomorrow.");
         }

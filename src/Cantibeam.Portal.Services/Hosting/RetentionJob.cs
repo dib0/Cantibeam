@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Cantibeam.Portal.Services.Mail;
 using Cantibeam.Portal.Services.Organisations;
 using Cantibeam.Portal.Services.Planning;
 using Cantibeam.Portal.Services.Security;
@@ -13,11 +14,38 @@ namespace Cantibeam.Portal.Services.Hosting;
 /// <summary>
 /// The clean-up the portal promises: schedules (with files) past their retention, organisations past their
 /// restore period, registrations never confirmed, and expired codes and tokens. Runs shortly after start and then every hour.
+/// With several instances of the portal on one database, a <see cref="JobLeases">lease</see> lets one instance at a
+/// time run it, about once an hour for the portal as a whole.
 /// </summary>
-public sealed class RetentionJob(IServiceScopeFactory scopes, TimeProvider clock, ILogger<RetentionJob> logger) : BackgroundService
+public sealed class RetentionJob(IServiceScopeFactory scopes, JobLeases leases, TimeProvider clock, ILogger<RetentionJob> logger) : BackgroundService
 {
     /// <summary>Time between runs.</summary>
     public static readonly TimeSpan Interval = TimeSpan.FromHours(1);
+
+    /// <summary>The name of the job's lease.</summary>
+    public const string LeaseName = "retention";
+
+    /// <summary>
+    /// How long a run keeps the lease. It is not given back after the run, so other instances skip their turn in the
+    /// same hour; it is a little shorter than <see cref="Interval"/>, so the holder's next turn finds it free, and an
+    /// instance that stopped is taken over within the hour.
+    /// </summary>
+    public static readonly TimeSpan LeaseTime = Interval - TimeSpan.FromMinutes(5);
+
+    /// <summary>
+    /// Runs the clean-up when this instance gets the lease. Returns what was removed, or null when another instance
+    /// holds the lease and runs it.
+    /// </summary>
+    public async Task<(int Schedules, int Organisations, int Tokens, int Unconfirmed)?> RunIfLeasedAsync(CancellationToken cancellationToken)
+    {
+        if (!await leases.TryAcquireAsync(LeaseName, LeaseTime, cancellationToken).ConfigureAwait(false))
+        {
+            logger.LogDebug("Retention skipped: another instance holds the lease");
+            return null;
+        }
+
+        return await RunOnceAsync(cancellationToken).ConfigureAwait(false);
+    }
 
     /// <summary>Tombstones of library songs and files are kept this long, then removed.</summary>
     public static readonly TimeSpan TombstoneLifetime = TimeSpan.FromDays(90);
@@ -32,6 +60,7 @@ public sealed class RetentionJob(IServiceScopeFactory scopes, TimeProvider clock
         var unconfirmed = await services.GetRequiredService<EmailConfirmationService>().PurgeUnconfirmedAsync(cancellationToken).ConfigureAwait(false);
         await services.GetRequiredService<AuditLog>().PurgeAsync(cancellationToken).ConfigureAwait(false);
         await services.GetRequiredService<AppLinkService>().PurgeUnusedClientsAsync(cancellationToken).ConfigureAwait(false);
+        await services.GetRequiredService<MailThrottle>().PurgeAsync(cancellationToken).ConfigureAwait(false);
         var portal = services.GetRequiredService<PortalDb>();
         var now = clock.GetUtcNow();
         int tokens;
@@ -61,7 +90,7 @@ public sealed class RetentionJob(IServiceScopeFactory scopes, TimeProvider clock
         {
             try
             {
-                await RunOnceAsync(stoppingToken).ConfigureAwait(false);
+                await RunIfLeasedAsync(stoppingToken).ConfigureAwait(false);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {

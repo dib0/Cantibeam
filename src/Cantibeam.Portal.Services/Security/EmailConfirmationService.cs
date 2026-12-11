@@ -39,7 +39,7 @@ public sealed class EmailConfirmationService(
             return false;
         }
 
-        if (!throttle.TryMail(user.Email))
+        if (!await throttle.TryMailAsync(user.Email, cancellationToken).ConfigureAwait(false))
         {
             logger.LogWarning("Confirmation e-mail not sent: the address had {Limit} account e-mails today", MailThrottle.MailsPerAddressPerDay);
             return false;
