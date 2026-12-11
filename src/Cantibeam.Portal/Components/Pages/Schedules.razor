@@ -85,7 +85,7 @@
     {
         if (await Vm.CreateAsync() && Vm.Created is { } id)
         {
-            Navigation.NavigateTo($"/schedules/{id}?edit=1");
+            Navigation.NavigateTo($"/schedules/{id}?edit=true");
         }
     }
 

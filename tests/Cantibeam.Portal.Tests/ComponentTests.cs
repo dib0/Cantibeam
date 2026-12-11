@@ -149,7 +149,12 @@ public sealed class ComponentTests
         page.Find("#new-title").Change("After Christmas");
         page.Find("form").Submit();
         var navigation = context.Services.GetRequiredService<NavigationManager>();
-        page.WaitForAssertion(() => Assert.EndsWith("?edit=1", navigation.Uri, StringComparison.Ordinal));
+        page.WaitForAssertion(() => Assert.EndsWith("?edit=true", navigation.Uri, StringComparison.Ordinal));
+
+        // The new schedule opens from that address straight into editing.
+        var created = (await portal.Schedules.ListAsync(owner.Id, null, null, Ct)).Single(s => s.Title == "After Christmas");
+        IRenderedComponent<IComponent> editor = context.Render<ScheduleEdit>(p => p.Add(x => x.Id, created.Id));
+        editor.WaitForAssertion(() => Assert.NotNull(editor.Find("#text-title")));
 
         Labelled(page, "Delete the schedule Last winter?").Click();
         Button(page, "No").Click();
