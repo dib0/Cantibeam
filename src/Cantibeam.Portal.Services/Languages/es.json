@@ -398,5 +398,9 @@
   "Who": "Quién",
   "What": "Qué",
   "An activity log for the owners: sign-ins, lockouts, changes to accounts, members, apps and settings, and deleted schedules, with who did it and when.": "Un registro de actividad para los propietarios: inicios de sesión, bloqueos, cambios en cuentas, miembros, aplicaciones y ajustes, y programas eliminados, con quién lo hizo y cuándo.",
-  "Entries in the activity log are removed after one year.": "Las entradas del registro de actividad se eliminan después de un año."
+  "Entries in the activity log are removed after one year.": "Las entradas del registro de actividad se eliminan después de un año.",
+  "Preview": "Vista previa",
+  "Preview {0}": "Vista previa de {0}",
+  "Lyrics of {0}": "Letra de {0}",
+  "This song has no lyrics yet.": "Esta canción todavía no tiene letra."
 }

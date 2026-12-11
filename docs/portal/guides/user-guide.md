@@ -103,7 +103,7 @@ While editing, use *Add to the schedule*:
 
 | Item | How |
 | --- | --- |
-| Song | Type part of the title, author, CCLI number or words in *Search the song library*, choose *Search*, then *Add* next to the song. |
+| Song | Type part of the title, author, CCLI number or words in *Search the song library*, choose *Search*, then *Add* next to the song. *Preview* shows its lyrics first, to check it is the right one. |
 | Announcement | Type the text and choose *Add*. |
 | Countdown | Fill in the number of minutes and choose *Add*. |
 | Picture, video, music or presentation | Choose *Choose files* and pick one or more files from your computer. They are stored encrypted. |

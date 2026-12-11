@@ -110,7 +110,7 @@ Pendant la modification, utilisez *Ajouter au déroulement* :
 
 | Élément | Comment |
 | --- | --- |
-| Chant | Saisissez une partie du titre, l'auteur, le numéro CCLI ou des paroles dans *Rechercher dans la bibliothèque de chants*, choisissez *Rechercher*, puis *Ajouter* à côté du chant. |
+| Chant | Saisissez une partie du titre, l'auteur, le numéro CCLI ou des paroles dans *Rechercher dans la bibliothèque de chants*, choisissez *Rechercher*, puis *Ajouter* à côté du chant. *Aperçu* affiche d'abord les paroles, pour vérifier que c'est le bon. |
 | Annonce | Saisissez le texte et choisissez *Ajouter*. |
 | Compte à rebours | Indiquez le nombre de minutes et choisissez *Ajouter*. |
 | Image, vidéo, musique ou présentation | Choisissez *Choisir des fichiers* et sélectionnez un ou plusieurs fichiers sur votre ordinateur. Ils sont stockés chiffrés. |

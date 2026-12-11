@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using Cantibeam.Core.Schedules;
+using Cantibeam.Core.Songs;
 using Cantibeam.Portal.Infrastructure;
 using Cantibeam.Portal.Services;
 using Cantibeam.Portal.Services.Library;
@@ -47,6 +48,13 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
     /// <summary>Songs found by <see cref="SearchSongsAsync"/>.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<SongListItem> SongResults { get; set; } = [];
+
+    /// <summary>The found song whose lyrics are shown for a quick check before adding it; null when none.</summary>
+    [ObservableProperty]
+    public partial Song? PreviewSong { get; set; }
+
+    /// <summary>The library id of <see cref="PreviewSong"/>.</summary>
+    public Guid? PreviewSongId { get; private set; }
 
     public Task LoadAsync(Guid scheduleId)
     {
@@ -212,7 +220,30 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
         Add(new CountdownItem(string.IsNullOrWhiteSpace(title) ? PortalText.T("Countdown") : title.Trim(), new CountdownSpec { Duration = TimeSpan.FromMinutes(minutes) }));
     }
 
-    public Task SearchSongsAsync(string? query) => RunAsync(async id => SongResults = await songs.SearchAsync(id, query).ConfigureAwait(false));
+    public Task SearchSongsAsync(string? query) => RunAsync(async id =>
+    {
+        SongResults = await songs.SearchAsync(id, query).ConfigureAwait(false);
+        PreviewSongId = null;
+        PreviewSong = null;
+    });
+
+    /// <summary>Shows the lyrics of a found song, or hides them when that song is already shown.</summary>
+    public Task TogglePreviewAsync(Guid songId)
+    {
+        if (PreviewSongId == songId)
+        {
+            PreviewSongId = null;
+            PreviewSong = null;
+            return Task.CompletedTask;
+        }
+
+        return RunAsync(async id =>
+        {
+            var song = await songs.GetAsync(id, songId).ConfigureAwait(false);
+            PreviewSongId = songId;
+            PreviewSong = song;
+        });
+    }
 
     /// <summary>Adds a library song (a snapshot, like the desktop app does).</summary>
     public Task AddSongAsync(Guid songId) => IsEditing

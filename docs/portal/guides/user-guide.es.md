@@ -108,7 +108,7 @@ Mientras edita, use *Añadir al programa*:
 
 | Elemento | Cómo |
 | --- | --- |
-| Canción | Escriba parte del título, el autor, el número CCLI o la letra en *Buscar en la biblioteca de canciones*, elija *Buscar* y después *Añadir* junto a la canción. |
+| Canción | Escriba parte del título, el autor, el número CCLI o la letra en *Buscar en la biblioteca de canciones*, elija *Buscar* y después *Añadir* junto a la canción. *Vista previa* muestra antes la letra, para comprobar que es la correcta. |
 | Aviso | Escriba el texto y elija *Añadir*. |
 | Cuenta atrás | Rellene el número de minutos y elija *Añadir*. |
 | Imagen, vídeo, música o presentación | Elija *Elegir archivos* y seleccione uno o varios archivos de su ordenador. Se guardan cifrados. |

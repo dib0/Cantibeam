@@ -52,7 +52,8 @@ public sealed class ComponentTests
     {
         await using var portal = await PortalFixture.CreateAsync();
         var owner = await portal.RegisterAsync();
-        await portal.Songs.SaveAsync(owner.Id, new Song { Title = "Joy to the World" }, Ct);
+        await portal.Songs.SaveAsync(owner.Id, new Song { Title = "Joy to the World", Ccli = "12345", Lyrics = "Verse 1\nJoy to the world, the Lord is come\nLet earth receive her King" }, Ct);
+        await portal.Songs.SaveAsync(owner.Id, new Song { Title = "Joyful, joyful" }, Ct);
         var id = await portal.Schedules.CreateAsync(owner.Id, new DateOnly(2026, 12, 20), "Christmas", cancellationToken: Ct);
         using var context = Context(portal, owner);
         IRenderedComponent<IComponent> page = context.Render<ScheduleEdit>(p => p.Add(x => x.Id, id));
@@ -73,6 +74,18 @@ public sealed class ComponentTests
 
         page.Find("#song-query").Change("Joy");
         page.Find("form[role=search]").Submit();
+
+        // A quick look at the lyrics before adding: shown under the song, hidden again with the same button.
+        page.WaitForAssertion(() => Labelled(page, "Preview Joy to the World").Click());
+        page.WaitForAssertion(() => Assert.Contains("Let earth receive her King", page.Markup, StringComparison.Ordinal));
+        Assert.Contains("CCLI 12345", page.Markup, StringComparison.Ordinal);
+        Assert.Equal("true", Labelled(page, "Preview Joy to the World").GetAttribute("aria-expanded"));
+        Labelled(page, "Preview Joyful, joyful").Click();
+        page.WaitForAssertion(() => Assert.Contains("This song has no lyrics yet.", page.Markup, StringComparison.Ordinal));
+        Assert.DoesNotContain("Let earth receive her King", page.Markup, StringComparison.Ordinal);
+        Labelled(page, "Preview Joyful, joyful").Click();
+        page.WaitForAssertion(() => Assert.Empty(page.FindAll(".song-preview")));
+
         page.WaitForAssertion(() => Labelled(page, "Add Joy to the World").Click());
         page.WaitForAssertion(() => Assert.Contains("Joy to the World was added.", page.Markup, StringComparison.Ordinal));
 

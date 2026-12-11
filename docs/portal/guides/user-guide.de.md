@@ -109,7 +109,7 @@ Während des Bearbeitens verwenden Sie *Zum Ablauf hinzufügen*:
 
 | Element | So geht es |
 | --- | --- |
-| Lied | Geben Sie einen Teil des Titels, den Autor, die CCLI-Nummer oder Worte aus dem Text in *Liedbibliothek durchsuchen* ein, wählen Sie *Suchen* und dann *Hinzufügen* neben dem Lied. |
+| Lied | Geben Sie einen Teil des Titels, den Autor, die CCLI-Nummer oder Worte aus dem Text in *Liedbibliothek durchsuchen* ein, wählen Sie *Suchen* und dann *Hinzufügen* neben dem Lied. *Vorschau* zeigt vorher den Liedtext, damit Sie prüfen können, ob es das richtige ist. |
 | Ankündigung | Geben Sie den Text ein und wählen Sie *Hinzufügen*. |
 | Countdown | Geben Sie die Anzahl der Minuten ein und wählen Sie *Hinzufügen*. |
 | Bild, Video, Musik oder Präsentation | Wählen Sie *Dateien auswählen* und wählen Sie eine oder mehrere Dateien auf Ihrem Computer aus. Sie werden verschlüsselt gespeichert. |

@@ -106,7 +106,7 @@ Gebruik tijdens het bewerken *Aan de liturgie toevoegen*:
 
 | Onderdeel | Hoe |
 | --- | --- |
-| Lied | Typ een deel van de titel, de auteur, het CCLI-nummer of de tekst in *Liederenbibliotheek doorzoeken*, kies *Zoeken* en daarna *Toevoegen* naast het lied. |
+| Lied | Typ een deel van de titel, de auteur, het CCLI-nummer of de tekst in *Liederenbibliotheek doorzoeken*, kies *Zoeken* en daarna *Toevoegen* naast het lied. *Voorbeeld* toont eerst de tekst, zodat je kunt controleren of het het goede lied is. |
 | Mededeling | Typ de tekst en kies *Toevoegen*. |
 | Aftelklok | Vul het aantal minuten in en kies *Toevoegen*. |
 | Afbeelding, video, muziek of presentatie | Kies *Bestanden kiezen* en selecteer een of meer bestanden op je computer. Ze worden versleuteld opgeslagen. |

@@ -195,6 +195,9 @@ td.num { text-align: right; font-variant-numeric: tabular-nums; }
 .item-title { color: var(--lamp); font-weight: 500; }
 .item-kind { color: var(--muted); font-size: .85rem; }
 .item-actions { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+.song-preview { grid-column: 1 / -1; max-height: 360px; overflow-y: auto; padding: 4px 4px 0; border-top: 1px solid var(--line); }
+.song-preview h4 { margin: 12px 0 2px; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.song-preview p { margin: 0 0 8px; line-height: 1.45; }
 .icon-btn { min-width: 40px; min-height: 40px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--lamp); cursor: pointer; font: 600 .95rem var(--sans); }
 .icon-btn:hover { border-color: var(--lamp); }
 .icon-btn[disabled] { opacity: .4; cursor: not-allowed; }

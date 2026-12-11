@@ -398,5 +398,9 @@
   "Who": "Wie",
   "What": "Wat",
   "An activity log for the owners: sign-ins, lockouts, changes to accounts, members, apps and settings, and deleted schedules, with who did it and when.": "Een activiteitenlog voor de eigenaren: inlogs, blokkeringen, wijzigingen aan accounts, leden, apps en instellingen, en verwijderde liturgieën, met wie het deed en wanneer.",
-  "Entries in the activity log are removed after one year.": "Regels in het activiteitenlog worden na een jaar verwijderd."
+  "Entries in the activity log are removed after one year.": "Regels in het activiteitenlog worden na een jaar verwijderd.",
+  "Preview": "Voorbeeld",
+  "Preview {0}": "Voorbeeld van {0}",
+  "Lyrics of {0}": "Tekst van {0}",
+  "This song has no lyrics yet.": "Dit lied heeft nog geen tekst."
 }
