@@ -15,6 +15,8 @@ Settings live in `appsettings.json` next to the application and can be overridde
 | `Portal:RegistrationEnabled` | `Portal__RegistrationEnabled` | `true` |
 | `Portal:MasterKey` | `Portal__MasterKey` | generated into `<data>/keys/master.key` |
 | `Portal:MaxUploadMegabytes` | `Portal__MaxUploadMegabytes` | `1024` |
+| `Portal:Operator` | `Portal__Operator` | empty (who runs the portal, named in the privacy statement) |
+| `Portal:PrivacyContact` | `Portal__PrivacyContact` | empty (e-mail address for privacy requests) |
 | `Database:Provider` | `Database__Provider` | `Sqlite` (or `MySql`, `SqlServer`) |
 | `Database:ConnectionString` | `Database__ConnectionString` | `Data Source=<data>/portal.db` |
 | `Smtp:Host` | `Smtp__Host` | empty: mail is written to `<data>/mail` as `.eml` files |
