@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Builds the Word and PDF versions of the portal documents from their Markdown sources.
+    Builds the Word and PDF versions of the architecture document and the portal guides from their Markdown sources.
 
 .DESCRIPTION
     For the architecture document and the installation and user guides (in every language) this:
@@ -28,7 +28,7 @@ $converter = Join-Path $PSScriptRoot "md2docx.py"
 
 # Markdown source -> output name without extension, next to the source.
 $documents = [ordered]@{
-    "docs/portal/architecture.md" = "docs/portal/Cantibeam-Portal-Architecture"
+    "docs/architecture.md" = "docs/Cantibeam-Architecture"
 }
 foreach ($language in "", ".nl", ".de", ".fr", ".es") {
     $suffix = if ($language) { "-" + $language.TrimStart(".") } else { "" }

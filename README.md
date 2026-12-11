@@ -193,6 +193,8 @@ Cantibeam covers nearly all of Quelea. How each of Quelea's open issues and pull
 
 Requirements: the .NET 10 SDK (or later). For the Windows installer also [NSIS 3](https://nsis.sourceforge.io).
 
+How the app, the portal and the shared libraries fit together is described in the [software architecture document](docs/architecture.md) ([Word](docs/Cantibeam-Architecture.docx), [PDF](docs/Cantibeam-Architecture.pdf)).
+
 ```sh
 dotnet build Cantibeam.slnx
 dotnet test --project tests/Cantibeam.Tests
