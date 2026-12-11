@@ -94,7 +94,7 @@ public static class PortalApp
                 context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = 600, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
         });
-        builder.Services.AddHealthChecks();
+        builder.Services.AddHealthChecks().AddCheck<PortalHealthCheck>("portal");
 
         replaceServices?.Invoke(builder.Services);
         var app = builder.Build();
