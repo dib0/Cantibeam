@@ -20,7 +20,7 @@ Pages only bind to view models (`ViewModels/`); view models call the services; s
 dotnet run --project src/Cantibeam.Portal
 ```
 
-Without SMTP settings, mail (invitations, password resets) is written to `src/Cantibeam.Portal/data/mail`.
+Without SMTP settings, mail (invitations, address confirmations, password resets) is written to `src/Cantibeam.Portal/data/mail`.
 
 ## Tests
 

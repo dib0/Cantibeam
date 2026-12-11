@@ -90,3 +90,9 @@ Run it as a service (systemd, or a Windows service) behind a web server that han
 
 With `Portal:RegistrationEnabled` set to `false`, nobody can sign up: owners of existing organisations still
 invite people. To start a closed portal, register the first organisation with registration on, then turn it off.
+
+A new owner confirms the e-mail address through a mailed link before the first sign-in, so the portal needs
+working SMTP settings (without them the mail lands in `<data>/mail`). Registrations not confirmed within 7 days
+are removed with their organisation, which frees the address again. Invited people need no confirmation: the
+invitation reached them at that address, and a password reset through a mailed link confirms an address too.
+Accounts that existed before confirmation was introduced were marked confirmed by a migration.
