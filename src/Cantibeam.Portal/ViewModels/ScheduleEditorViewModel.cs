@@ -290,10 +290,37 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
         return added;
     }
 
-    /// <summary>Uploads a picture, video, music, PDF or PowerPoint file as a new item.</summary>
-    public Task AddFileAsync(Stream content, string fileName, string? contentType) => IsEditing
-        ? RunAsync(async id => Add(await schedules.AddFileAsync(id, _id, content, fileName, contentType).ConfigureAwait(false)))
-        : Task.CompletedTask;
+    /// <summary>
+    /// Adds a picture, video, music, PDF or PowerPoint file that the page uploaded (see <c>Api/Uploads.cs</c>), from
+    /// the upload's answer: the stored file's address and its name.
+    /// </summary>
+    public void AddUploaded(string? answer)
+    {
+        if (!IsEditing)
+        {
+            return;
+        }
+
+        try
+        {
+            var uploaded = string.IsNullOrWhiteSpace(answer) ? null : System.Text.Json.JsonSerializer.Deserialize<Api.UploadedItem>(answer, System.Text.Json.JsonSerializerOptions.Web);
+            if (uploaded is null || string.IsNullOrEmpty(uploaded.Path))
+            {
+                Error = PortalText.T("Something went wrong.");
+                return;
+            }
+
+            Add(ScheduleService.UploadedItem(uploaded.Path, uploaded.Name));
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            Error = PortalText.T("Something went wrong.");
+        }
+        catch (PortalException ex)
+        {
+            Error = PortalText.Message(ex);
+        }
+    }
 
     /// <summary>The name of an item kind in the user's language.</summary>
     public static string KindName(ScheduleItem item) => ScheduleItemTypes.Of((item ?? throw new ArgumentNullException(nameof(item))).Kind).DisplayName();

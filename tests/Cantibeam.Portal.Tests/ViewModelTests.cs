@@ -5,6 +5,7 @@ using Cantibeam.Portal.Data.Entities;
 using Cantibeam.Portal.Infrastructure;
 using Cantibeam.Portal.Services.Hosting;
 using Cantibeam.Portal.Services.Organisations;
+using Cantibeam.Portal.Services.Planning;
 using Cantibeam.Portal.Services.Security;
 using Cantibeam.Portal.ViewModels;
 using Cantibeam.Sync.Contracts;
@@ -50,7 +51,7 @@ public sealed class ViewModelTests
         await editor.RenewAsync();
         await editor.LeaveAsync();
         await editor.AddSongAsync(song);
-        await editor.AddFileAsync(new MemoryStream([1]), "a.png", "image/png");
+        editor.AddUploaded("{\"path\":\"portal-file:0123456789abcdef0123456789abcdef.png\",\"name\":\"a.png\"}");
         Assert.Empty(editor.Items);
 
         Assert.True(await editor.BeginEditAsync());
@@ -63,7 +64,18 @@ public sealed class ViewModelTests
         await editor.SearchSongsAsync("Emmanuel");
         Assert.Single(editor.SongResults);
         await editor.AddSongAsync(song);
-        await editor.AddFileAsync(new MemoryStream([1, 2, 3]), "cross.png", "image/png");
+        var (path, name) = ScheduleService.FileOf(await portal.Schedules.AddFileAsync(owner.Id, id, new MemoryStream([1, 2, 3]), "cross.png", "image/png", Ct));
+        editor.AddUploaded($"{{\"path\":\"{path}\",\"name\":\"{name}\"}}");
+        Assert.Equal(4, editor.Items.Count);
+        Assert.Equal("cross.png", editor.Items[3].Title);
+
+        // Answers that are not an upload's are refused without adding anything.
+        foreach (var answer in new[] { null, "", "{}", "not json", "{\"path\":\"C:/secret.png\",\"name\":\"x.png\"}" })
+        {
+            editor.AddUploaded(answer);
+            Assert.NotNull(editor.Error);
+        }
+
         Assert.Equal(4, editor.Items.Count);
         Assert.True(editor.HasChanges);
         Assert.Equal("♫", ScheduleEditorViewModel.Glyph(editor.Items[2]));
@@ -202,8 +214,9 @@ public sealed class ViewModelTests
 
         Assert.Equal(Services.Planning.ScheduleService.MaxItems, editor.Items.Count);
         Assert.Contains("at most", editor.Error, StringComparison.Ordinal);
-        await editor.AddFileAsync(new MemoryStream([1]), "song.txt", "text/plain");
-        Assert.Contains("cannot show this kind of file", editor.Error, StringComparison.Ordinal);
+        editor.AddUploaded("{\"path\":\"portal-file:0123456789abcdef0123456789abcdef.png\",\"name\":\"one.png\"}");
+        Assert.Contains("at most", editor.Error, StringComparison.Ordinal);
+        Assert.Equal(Services.Planning.ScheduleService.MaxItems, editor.Items.Count);
     }
 
     [Fact]
@@ -301,11 +314,13 @@ public sealed class ViewModelTests
 
         var library = new LibraryViewModel(user, portal.Library);
         await library.LoadAsync();
-        await library.UploadAsync(LibraryFileKind.Bible, "kjv.xml", new MemoryStream([1, 2]));
+        // The page uploads the file itself (Api/Uploads.cs); the view model then shows it.
+        await portal.Library.UploadAsync(owner.Id, LibraryFileKind.Bible, "kjv.xml", new MemoryStream([1, 2]), Ct);
+        library.Error = "an earlier error";
+        await library.UploadedAsync();
         Assert.Single(library.Bibles);
+        Assert.Null(library.Error);
         Assert.StartsWith("The file was added.", library.Status, StringComparison.Ordinal);
-        await library.UploadAsync(LibraryFileKind.Media, "song.mp3", new MemoryStream([1]));
-        Assert.NotNull(library.Error);
         await library.DeleteAsync(LibraryFileKind.Bible, "kjv.xml");
         Assert.Empty(library.Bibles);
         await library.DeleteAsync(LibraryFileKind.Bible, "kjv.xml");

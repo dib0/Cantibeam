@@ -216,11 +216,10 @@
                 </details>
                 <details class="card panel">
                     <summary><h3>@T("Picture, video, music or presentation")</h3></summary>
-                    <div class="field">
-                        <label for="file">@T("Choose files")</label>
-                        <InputFile id="file" OnChange="UploadAsync" multiple accept=".jpg,.jpeg,.png,.gif,.bmp,.webp,.mp4,.mov,.mkv,.avi,.webm,.wmv,.m4v,.mp3,.wav,.ogg,.flac,.m4a,.aac,.wma,.pdf,.ppt,.pptx,.odp" aria-describedby="file-hint" />
-                        <p class="hint" id="file-hint">@F("Up to {0} MB a file. Stored encrypted.", Options.Value.MaxUploadMegabytes)</p>
-                    </div>
+                    <FileUpload Id="file" Label="@T("Choose files")" Url="@Cantibeam.Portal.Api.Uploads.ScheduleUrl(Id)" MaxMegabytes="Options.Value.MaxUploadMegabytes"
+                                Accept=".jpg,.jpeg,.png,.gif,.bmp,.webp,.mp4,.mov,.mkv,.avi,.webm,.wmv,.m4v,.mp3,.wav,.ogg,.flac,.m4a,.aac,.wma,.pdf,.ppt,.pptx,.odp"
+                                Hint="@F("Up to {0} MB a file. Stored encrypted.", Options.Value.MaxUploadMegabytes)"
+                                OnUploaded="FileUploaded" OnFailed="(message) => Vm.Error = message" />
                 </details>
             </aside>
         }
@@ -361,26 +360,11 @@
         announcement = Vm.Error is null ? T("The countdown was added.") : null;
     }
 
-    private async Task UploadAsync(InputFileChangeEventArgs e)
+    // A file arrived on the server: add it to the schedule like any other item.
+    private void FileUploaded((string Name, string Answer) file)
     {
-        var max = (long)Options.Value.MaxUploadMegabytes * 1024 * 1024;
-        foreach (var file in e.GetMultipleFiles(20))
-        {
-            if (file.Size > max)
-            {
-                Vm.Error = F("{0} is too large: at most {1} MB.", file.Name, Options.Value.MaxUploadMegabytes);
-                return;
-            }
-
-            await using var stream = file.OpenReadStream(max);
-            await Vm.AddFileAsync(stream, file.Name, file.ContentType);
-            if (Vm.Error is not null)
-            {
-                return;
-            }
-
-            announcement = F("{0} was added.", file.Name);
-        }
+        Vm.AddUploaded(file.Answer);
+        announcement = Vm.Error is null ? F("{0} was added.", file.Name) : null;
     }
 
     protected override void Dispose(bool disposing)

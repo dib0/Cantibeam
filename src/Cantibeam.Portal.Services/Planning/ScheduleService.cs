@@ -487,6 +487,24 @@ public sealed class ScheduleService(PortalDb portal, OrganisationFiles files, Au
         return $"{schedule.Date:yyyy-MM-dd} {(title.Length > 60 ? title[..60] : title)}{ScheduleFile.Extension}";
     }
 
+    /// <summary>The stored file address and the original name of a media item made by <see cref="AddFileAsync"/>.</summary>
+    public static (string Path, string Name) FileOf(ScheduleItem item) => item switch
+    {
+        ImageItem i => (i.Path, i.FileName ?? string.Empty),
+        VideoItem v => (v.Path, v.FileName ?? string.Empty),
+        AudioItem a => (a.Path, a.FileName ?? string.Empty),
+        PresentationItem p => (p.Path, p.FileName ?? string.Empty),
+        _ => throw new ArgumentException("Not a media item.", nameof(item)),
+    };
+
+    /// <summary>
+    /// The item for a file uploaded to the schedule (the editor gets the file's address and name back from the
+    /// upload). Only addresses of portal files are accepted; saving still checks that the file is this schedule's.
+    /// </summary>
+    public static ScheduleItem UploadedItem(string path, string fileName) => OrganisationFiles.FileIdOf(path) is null
+        ? throw PortalException.Invalid("Cantibeam cannot show this kind of file. Add pictures, videos, music, PDF or PowerPoint files.")
+        : ItemFor(path, fileName ?? string.Empty);
+
     /// <summary>The item that shows a stored file, under the name the user knows it by (the stored path is an id).</summary>
     internal static ScheduleItem ItemFor(string path, string fileName) => ScheduleItemTypes.ForFile(path)?.Kind switch
     {

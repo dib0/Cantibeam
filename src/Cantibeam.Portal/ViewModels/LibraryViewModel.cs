@@ -1,4 +1,5 @@
 using Cantibeam.Portal.Infrastructure;
+using Cantibeam.Portal.Services;
 using Cantibeam.Portal.Services.Library;
 using Cantibeam.Sync.Contracts;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -20,12 +21,12 @@ public sealed partial class LibraryViewModel(CurrentUser user, LibraryService li
         Media = await library.ListFilesAsync(id, LibraryFileKind.Media).ConfigureAwait(false);
     });
 
-    public async Task UploadAsync(LibraryFileKind kind, string fileName, Stream content)
+    /// <summary>A file arrived in the library (the page uploads it, see <c>Api/Uploads.cs</c>): say so and show it.</summary>
+    public async Task UploadedAsync()
     {
-        if (await RunAsync(id => library.UploadAsync(id, kind, fileName, content), "The file was added. Linked apps get it at their next sync.").ConfigureAwait(false))
-        {
-            await ReloadAsync().ConfigureAwait(false);
-        }
+        Error = null;
+        Status = PortalText.T("The file was added. Linked apps get it at their next sync.");
+        await ReloadAsync().ConfigureAwait(false);
     }
 
     public async Task DeleteAsync(LibraryFileKind kind, string name)

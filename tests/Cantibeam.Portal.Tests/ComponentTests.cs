@@ -1,7 +1,9 @@
 using AngleSharp.Dom;
 using Bunit;
 using Cantibeam.Core.Songs;
+using Cantibeam.Portal.Api;
 using Cantibeam.Portal.Components.Pages;
+using Cantibeam.Portal.Services.Planning;
 using Cantibeam.Portal.Components.Ui;
 using Cantibeam.Portal.Data.Entities;
 using Cantibeam.Portal.Infrastructure;
@@ -26,6 +28,7 @@ public sealed class ComponentTests
         var context = new BunitContext();
         context.JSInterop.Mode = JSRuntimeMode.Loose;
         var services = context.Services;
+        services.AddSingleton<Microsoft.AspNetCore.Components.Forms.AntiforgeryStateProvider>(new TestAntiforgery());
         services.AddSingleton(FixedAuthentication.For(user));
         services.AddSingleton(portal.Schedules);
         services.AddSingleton(portal.Songs);
@@ -112,12 +115,27 @@ public sealed class ComponentTests
         page.FindAll("button").Where(b => b.TextContent.Trim() == "Add").Last().Click();
         page.WaitForAssertion(() => Assert.Contains("Choose between 1 and 600 minutes.", page.Markup, StringComparison.Ordinal));
 
-        page.FindComponent<InputFile>().UploadFiles(InputFileContent.CreateFromBinary([1, 2, 3], "star.png", null, "image/png"));
+        // Files go up as plain HTTP requests from the page's script (see WebUploadTests); here the page's side.
+        var upload = page.FindComponent<FileUpload>();
+        page.Find("#file").Change(string.Empty);
+        var call = Assert.Single(context.JSInterop.Invocations, i => i.Identifier == "cantibeam.upload");
+        Assert.Equal("/upload/schedule/" + id, call.Arguments[1]);
+        Assert.Equal("test-token", call.Arguments[2]);
+        Assert.Equal(1024L * 1024, call.Arguments[3]);
+        await upload.Instance.Progress("star.png", 40);
+        page.WaitForAssertion(() => Assert.Contains("Uploading star.png: 40 %", page.Markup, StringComparison.Ordinal));
+        Assert.True(upload.Instance.IsUploading);
+        Assert.NotNull(page.Find("#file").GetAttribute("disabled"));
+        var (path, name) = ScheduleService.FileOf(await portal.Schedules.AddFileAsync(owner.Id, id, new MemoryStream([1, 2, 3]), "star.png", "image/png", Ct));
+        await upload.Instance.Uploaded("star.png", System.Text.Json.JsonSerializer.Serialize(new UploadedItem(path, name), System.Text.Json.JsonSerializerOptions.Web));
         page.WaitForAssertion(() => Assert.Contains("star.png was added.", page.Markup, StringComparison.Ordinal));
-        page.FindComponent<InputFile>().UploadFiles(InputFileContent.CreateFromBinary(new byte[2 * 1024 * 1024], "huge.png", null, "image/png"));
+        await upload.Instance.Failed("huge.png", 413, string.Empty);
         page.WaitForAssertion(() => Assert.Contains("huge.png is too large", page.Markup, StringComparison.Ordinal));
-        page.FindComponent<InputFile>().UploadFiles(InputFileContent.CreateFromBinary([1], "notes.txt", null, "text/plain"));
+        await upload.Instance.Failed("notes.txt", 400, "{\"error\":\"Cantibeam cannot show this kind of file.\"}");
         page.WaitForAssertion(() => Assert.Contains("cannot show this kind of file", page.Markup, StringComparison.Ordinal));
+        await upload.Instance.Done();
+        page.WaitForAssertion(() => Assert.Null(page.Find("#file").GetAttribute("disabled")));
+        Assert.False(upload.Instance.IsUploading);
         Assert.Contains("/download/schedule/" + id + "/file/", page.Markup, StringComparison.Ordinal);
 
         Labelled(page, "Move Joy to the World up").Click();
@@ -260,7 +278,14 @@ public sealed class ComponentTests
 
         IRenderedComponent<IComponent> library = context.Render<Library>();
         library.WaitForAssertion(() => Assert.Contains("No files yet.", library.Markup, StringComparison.Ordinal));
-        library.FindComponents<InputFile>()[1].UploadFiles(InputFileContent.CreateFromBinary(new byte[2048], "cross.png", null, "image/png"));
+        library.FindAll("input[type=file]")[1].Change(string.Empty);
+        Assert.Contains(context.JSInterop.Invocations, i => i.Identifier == "cantibeam.upload" && Equals(i.Arguments[1], "/upload/library/media"));
+        await portal.Library.UploadAsync(owner.Id, LibraryFileKind.Media, "cross.png", new MemoryStream(new byte[2048]), Ct);
+        var mediaUpload = library.FindComponents<FileUpload>()[1];
+        await mediaUpload.Instance.Failed("lost.png", 0, string.Empty);
+        library.WaitForAssertion(() => Assert.Contains("lost.png did not arrive", library.Markup, StringComparison.Ordinal));
+        await mediaUpload.Instance.Uploaded("cross.png", "{}");
+        library.WaitForAssertion(() => Assert.Contains("The file was added.", library.Markup, StringComparison.Ordinal));
         library.WaitForAssertion(() => Assert.Contains("images/cross.png", library.Markup, StringComparison.Ordinal));
         Assert.Contains("2 kB", library.Markup, StringComparison.Ordinal);
         Assert.Contains("/download/library/media/images/cross.png", library.Markup, StringComparison.Ordinal);
@@ -400,4 +425,20 @@ public sealed class ComponentTests
         Assert.NotEmpty(errors.UserLockoutNotEnabled().Description);
         Assert.NotEmpty(errors.RecoveryCodeRedemptionFailed().Description);
     }
+
+    [Theory]
+    [InlineData(413, "", "a.mp4 is too large: at most 5 MB.")]
+    [InlineData(400, "{\"error\":\"Not allowed.\"}", "Not allowed.")]
+    [InlineData(400, "{\"error\":\"\"}", "a.mp4 could not be uploaded. Try again.")]
+    [InlineData(500, "[1]", "a.mp4 could not be uploaded. Try again.")]
+    [InlineData(502, "<html>bad gateway</html>", "a.mp4 could not be uploaded. Try again.")]
+    [InlineData(0, "", "a.mp4 did not arrive: the connection was lost. Try again.")]
+    public void A_refused_upload_is_explained(int status, string answer, string expected) =>
+        Assert.Equal(expected, FileUpload.Message("a.mp4", status, answer, 5));
+}
+
+/// <summary>The antiforgery token a page would get from the server.</summary>
+internal sealed class TestAntiforgery : Microsoft.AspNetCore.Components.Forms.AntiforgeryStateProvider
+{
+    public override Microsoft.AspNetCore.Components.Forms.AntiforgeryRequestToken? GetAntiforgeryToken() => new("test-token", "__RequestVerificationToken");
 }

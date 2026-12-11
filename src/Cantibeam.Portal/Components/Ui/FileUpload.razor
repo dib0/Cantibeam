@@ -1,0 +1,101 @@
+@* Choosing and uploading files. The files go to Url as plain HTTP requests (Api/Uploads.cs), sent by the page's
+   script, so large files do not travel over the live connection and the progress can be shown. The page hears about
+   each file that arrived (with the server's answer) and each one that was refused. *@
+@implements IDisposable
+@inject IJSRuntime JS
+@inject AntiforgeryStateProvider Antiforgery
+
+<div class="field">
+    <label for="@Id">@Label</label>
+    <input id="@Id" type="file" multiple accept="@Accept" aria-describedby="@(Id + "-hint")" @ref="input" @onchange="StartAsync" disabled="@(current is not null)" />
+    <p class="hint" id="@(Id + "-hint")">@Hint</p>
+    @if (current is not null)
+    {
+        <div class="upload-progress" role="status">
+            <span>@F("Uploading {0}: {1} %", current, percent)</span>
+            <progress max="100" value="@percent" aria-hidden="true"></progress>
+        </div>
+    }
+</div>
+
+@code {
+    private ElementReference input;
+    private DotNetObjectReference<FileUpload>? self;
+    private string? current;
+    private int percent;
+
+    [Parameter, EditorRequired] public string Id { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public string Url { get; set; } = string.Empty;
+    [Parameter] public string? Accept { get; set; }
+    [Parameter] public string? Hint { get; set; }
+    [Parameter] public int MaxMegabytes { get; set; }
+
+    /// <summary>A file arrived: its name and the server's answer (JSON).</summary>
+    [Parameter] public EventCallback<(string Name, string Answer)> OnUploaded { get; set; }
+
+    /// <summary>A file was refused or did not arrive: a message for the person.</summary>
+    [Parameter] public EventCallback<string> OnFailed { get; set; }
+
+    /// <summary>True while files are being sent.</summary>
+    public bool IsUploading => current is not null;
+
+    private async Task StartAsync()
+    {
+        self ??= DotNetObjectReference.Create(this);
+        var token = Antiforgery.GetAntiforgeryToken()?.Value ?? string.Empty;
+        await JS.InvokeVoidAsync("cantibeam.upload", input, Url, token, (long)MaxMegabytes * 1024 * 1024, self);
+    }
+
+    [JSInvokable]
+    public Task Progress(string name, int value)
+    {
+        current = name;
+        percent = Math.Clamp(value, 0, 100);
+        return InvokeAsync(StateHasChanged);
+    }
+
+    [JSInvokable]
+    public Task Uploaded(string name, string answer) => InvokeAsync(() => OnUploaded.InvokeAsync((name, answer)));
+
+    [JSInvokable]
+    public Task Failed(string name, int status, string answer) => InvokeAsync(() => OnFailed.InvokeAsync(Message(name, status, answer, MaxMegabytes)));
+
+    [JSInvokable]
+    public Task Done()
+    {
+        current = null;
+        return InvokeAsync(StateHasChanged);
+    }
+
+    /// <summary>What to tell the person about a refused upload: the server's own message when it gave one.</summary>
+    internal static string Message(string name, int status, string? answer, int maxMegabytes)
+    {
+        if (status == 413)
+        {
+            return F("{0} is too large: at most {1} MB.", name, maxMegabytes);
+        }
+
+        if (!string.IsNullOrWhiteSpace(answer))
+        {
+            try
+            {
+                using var json = System.Text.Json.JsonDocument.Parse(answer);
+                if (json.RootElement.ValueKind == System.Text.Json.JsonValueKind.Object
+                    && json.RootElement.TryGetProperty("error", out var error) && error.GetString() is { Length: > 0 } text)
+                {
+                    return text;
+                }
+            }
+            catch (System.Text.Json.JsonException)
+            {
+            }
+        }
+
+        return status == 0
+            ? F("{0} did not arrive: the connection was lost. Try again.", name)
+            : F("{0} could not be uploaded. Try again.", name);
+    }
+
+    public void Dispose() => self?.Dispose();
+}

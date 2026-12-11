@@ -140,6 +140,7 @@ public static class PortalApp
         app.MapMcp(McpAuthentication.Path).DisableAntiforgery().RequireRateLimiting(RateLimits.Api);
         app.MapSyncApi();
         app.MapDownloads();
+        app.MapUploads();
         // The security headers middleware already forbids framing; Blazor need not add a second policy.
         app.MapRazorComponents<App>().AddInteractiveServerRenderMode(o => o.ContentSecurityFrameAncestorsPolicy = null);
         return app;

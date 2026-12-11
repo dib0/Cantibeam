@@ -83,6 +83,15 @@ public sealed partial class WebFixture : IAsyncDisposable
         return (response.StatusCode, await response.Content.ReadAsStringAsync(Ct));
     }
 
+    /// <summary>The anti-forgery token on <paramref name="path"/> (every signed-in page has one, for signing out).</summary>
+    public async Task<string> TokenAsync(string path = "/", HttpClient? client = null)
+    {
+        var (_, html) = await GetAsync(path, client);
+        var token = TokenPattern().Match(html);
+        Assert.True(token.Success, "No anti-forgery token on " + path);
+        return WebUtility.HtmlDecode(token.Groups[1].Value);
+    }
+
     /// <summary>
     /// Fills in a server-rendered form as a browser would: reads the page for its anti-forgery token, then posts
     /// the fields with the form's name. Returns the answer (redirects not followed).

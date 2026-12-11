@@ -1,11 +1,8 @@
 @* One part of the library (Bibles, or media): the files, uploading and deleting. *@
 <section class="card" aria-labelledby="@headingId">
     <h2 id="@headingId">@Heading</h2>
-    <div class="field">
-        <label for="@inputId">@T("Add files")</label>
-        <InputFile id="@inputId" OnChange="UploadAsync" multiple accept="@Accept" aria-describedby="@(inputId + "-hint")" />
-        <p class="hint" id="@(inputId + "-hint")">@Hint @F("Up to {0} MB a file.", MaxMegabytes)</p>
-    </div>
+    <FileUpload Id="@inputId" Label="@T("Add files")" Url="@Cantibeam.Portal.Api.Uploads.LibraryUrl(Kind)" Accept="@Accept" MaxMegabytes="MaxMegabytes"
+                Hint="@(Hint + " " + F("Up to {0} MB a file.", MaxMegabytes))" OnUploaded="(_) => OnUploaded.InvokeAsync()" OnFailed="(message) => OnFailed.InvokeAsync(message)" />
     @if (Files.Count == 0)
     {
         <p class="empty">@T("No files yet.")</p>
@@ -49,7 +46,11 @@
     [Parameter] public string? Accept { get; set; }
     [Parameter] public string? Hint { get; set; }
     [Parameter] public int MaxMegabytes { get; set; }
-    [Parameter] public EventCallback<(string Name, Stream Content)> OnUpload { get; set; }
+    /// <summary>A file arrived in the library (uploaded by the page, see Api/Uploads.cs).</summary>
+    [Parameter] public EventCallback OnUploaded { get; set; }
+
+    /// <summary>A file was refused or did not arrive: a message for the person.</summary>
+    [Parameter] public EventCallback<string> OnFailed { get; set; }
     [Parameter] public EventCallback<string> OnDelete { get; set; }
 
     private string Link(string name) => $"/download/library/{(Kind == LibraryFileKind.Bible ? "bible" : "media")}/{string.Join('/', name.Split('/').Select(Uri.EscapeDataString))}";
@@ -60,14 +61,4 @@
         < 1024 * 1024 => F("{0:0.#} kB", bytes / 1024d),
         _ => F("{0:0.#} MB", bytes / (1024d * 1024)),
     };
-
-    private async Task UploadAsync(InputFileChangeEventArgs e)
-    {
-        var max = (long)MaxMegabytes * 1024 * 1024;
-        foreach (var file in e.GetMultipleFiles(50))
-        {
-            await using var stream = file.OpenReadStream(max);
-            await OnUpload.InvokeAsync((file.Name, stream));
-        }
-    }
 }
