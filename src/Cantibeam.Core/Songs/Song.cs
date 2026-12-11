@@ -28,6 +28,12 @@ public sealed class Song
 
     public DateTimeOffset Modified { get; set; } = DateTimeOffset.UtcNow;
 
+    /// <summary>
+    /// The id the song has on every device and on the portal; <see cref="Guid.Empty"/> until the song is first saved.
+    /// Never shown to the user.
+    /// </summary>
+    public Guid SyncId { get; set; }
+
     public IReadOnlyList<SongSection> GetSections() => LyricsParser.Parse(Lyrics);
 
     public IReadOnlyList<SongSection> GetSectionsInSequence() =>

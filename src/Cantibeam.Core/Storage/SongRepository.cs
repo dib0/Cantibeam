@@ -12,9 +12,9 @@ namespace Cantibeam.Core.Storage;
 /// All SQL is parameterised. Microsoft.Data.Sqlite performs I/O synchronously, so work is
 /// moved off the calling thread to keep the UI responsive.
 /// </summary>
-public sealed class SongRepository : IDisposable
+public sealed partial class SongRepository : IDisposable
 {
-    private const int SchemaVersion = 2;
+    private const int SchemaVersion = 3;
     private readonly string _connectionString;
     private readonly SemaphoreSlim _writeGate = new(1, 1);
 
@@ -96,6 +96,27 @@ public sealed class SongRepository : IDisposable
                     used_at TEXT NOT NULL
                 );
                 CREATE INDEX IF NOT EXISTS ix_song_usage_used_at ON song_usage(used_at);
+                """);
+        }
+
+        if (version < 3)
+        {
+            // Version 3: portal sync. Every song and every use gets a stable id shared with the portal, a flag for
+            // changes not yet sent, and deleted songs leave a tombstone so the deletion reaches the portal too.
+            // Columns are added only when missing, so a database whose version number was lowered still opens.
+            AddColumnIfMissing(connection, "songs", "sync_id", "TEXT NULL");
+            AddColumnIfMissing(connection, "songs", "sync_pending", "INTEGER NOT NULL DEFAULT 1");
+            AddColumnIfMissing(connection, "song_usage", "sync_id", "TEXT NULL");
+            AddColumnIfMissing(connection, "song_usage", "sync_pending", "INTEGER NOT NULL DEFAULT 1");
+            Execute(connection, """
+                UPDATE songs SET sync_id = lower(hex(randomblob(16))) WHERE sync_id IS NULL;
+                CREATE UNIQUE INDEX IF NOT EXISTS ix_songs_sync_id ON songs(sync_id);
+                CREATE TABLE IF NOT EXISTS song_tombstones (
+                    sync_id TEXT PRIMARY KEY,
+                    deleted_at TEXT NOT NULL
+                );
+                UPDATE song_usage SET sync_id = lower(hex(randomblob(16))) WHERE sync_id IS NULL;
+                CREATE UNIQUE INDEX IF NOT EXISTS ix_song_usage_sync_id ON song_usage(sync_id);
                 """);
         }
 
@@ -258,10 +279,26 @@ public sealed class SongRepository : IDisposable
             await Task.Run(() =>
             {
                 using var connection = Open();
+                using var tx = connection.BeginTransaction();
+                using (var tomb = connection.CreateCommand())
+                {
+                    // The tombstone tells the portal, on the next sync, that the song is gone.
+                    tomb.Transaction = tx;
+                    tomb.CommandText = """
+                        INSERT OR REPLACE INTO song_tombstones(sync_id, deleted_at)
+                        SELECT sync_id, $at FROM songs WHERE id = $id AND sync_id IS NOT NULL;
+                        """;
+                    tomb.Parameters.AddWithValue("$id", id);
+                    tomb.Parameters.AddWithValue("$at", DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture));
+                    tomb.ExecuteNonQuery();
+                }
+
                 using var cmd = connection.CreateCommand();
+                cmd.Transaction = tx;
                 cmd.CommandText = "DELETE FROM songs WHERE id = $id;";
                 cmd.Parameters.AddWithValue("$id", id);
                 cmd.ExecuteNonQuery();
+                tx.Commit();
             }, cancellationToken).ConfigureAwait(false);
         }
         finally
@@ -306,7 +343,8 @@ public sealed class SongRepository : IDisposable
                 }
 
                 using var cmd = connection.CreateCommand();
-                cmd.CommandText = "INSERT INTO song_usage (song_id, title, author, ccli, copyright, used_at) VALUES ($id, $title, $author, $ccli, $copyright, $at);";
+                cmd.CommandText = "INSERT INTO song_usage (song_id, title, author, ccli, copyright, used_at, sync_id) VALUES ($id, $title, $author, $ccli, $copyright, $at, $syncId);";
+                cmd.Parameters.AddWithValue("$syncId", Guid.NewGuid().ToString("N"));
                 cmd.Parameters.AddWithValue("$id", song.Id > 0 ? song.Id : DBNull.Value);
                 cmd.Parameters.AddWithValue("$title", song.Title);
                 cmd.Parameters.AddWithValue("$author", song.Author);
@@ -537,16 +575,30 @@ public sealed class SongRepository : IDisposable
         return result is null or DBNull ? null : Convert.ToInt64(result, CultureInfo.InvariantCulture);
     }
 
-    private static long Upsert(SqliteConnection connection, SqliteTransaction? tx, Song song, string? source, string? sourceId)
+    /// <param name="fromSync">
+    /// True when the song comes from the portal: its modification time is kept and it is not marked as a change
+    /// to send back. Otherwise the song is stamped now and sent on the next sync.
+    /// </param>
+    private static long Upsert(SqliteConnection connection, SqliteTransaction? tx, Song song, string? source, string? sourceId, bool fromSync = false)
     {
-        song.Modified = DateTimeOffset.UtcNow;
+        if (!fromSync)
+        {
+            song.Modified = DateTimeOffset.UtcNow;
+        }
+
+        if (song.Id == 0 && (song.SyncId == Guid.Empty || SyncIdTaken(connection, tx, song.SyncId)))
+        {
+            // A new song, or a copy of one (a clone keeps its original's id): it gets an id of its own.
+            song.SyncId = Guid.NewGuid();
+        }
+
         using var cmd = connection.CreateCommand();
         cmd.Transaction = tx;
         if (song.Id == 0)
         {
             cmd.CommandText = """
-                INSERT INTO songs(title, author, lyrics, ccli, copyright, year, publisher, song_key, capo, notes, sequence, theme_name, translations, modified, source, source_id)
-                VALUES ($title, $author, $lyrics, $ccli, $copyright, $year, $publisher, $key, $capo, $notes, $sequence, $theme, $translations, $modified, $source, $sid)
+                INSERT INTO songs(title, author, lyrics, ccli, copyright, year, publisher, song_key, capo, notes, sequence, theme_name, translations, modified, source, source_id, sync_id, sync_pending)
+                VALUES ($title, $author, $lyrics, $ccli, $copyright, $year, $publisher, $key, $capo, $notes, $sequence, $theme, $translations, $modified, $source, $sid, $syncId, $pending)
                 RETURNING id;
                 """;
             cmd.Parameters.AddWithValue("$source", (object?)source ?? DBNull.Value);
@@ -557,7 +609,7 @@ public sealed class SongRepository : IDisposable
             cmd.CommandText = """
                 UPDATE songs SET title=$title, author=$author, lyrics=$lyrics, ccli=$ccli, copyright=$copyright, year=$year,
                     publisher=$publisher, song_key=$key, capo=$capo, notes=$notes, sequence=$sequence, theme_name=$theme,
-                    translations=$translations, modified=$modified
+                    translations=$translations, modified=$modified, sync_id=COALESCE($syncId, sync_id), sync_pending=$pending
                 WHERE id = $id
                 RETURNING id;
                 """;
@@ -578,13 +630,35 @@ public sealed class SongRepository : IDisposable
         cmd.Parameters.AddWithValue("$theme", (object?)song.ThemeName ?? DBNull.Value);
         cmd.Parameters.AddWithValue("$translations", JsonSerializer.Serialize(song.Translations, StorageJsonContext.Default.DictionaryStringString));
         cmd.Parameters.AddWithValue("$modified", song.Modified.ToString("O", CultureInfo.InvariantCulture));
+        // An update of a song read without its id (an import matched by source) keeps the stored id.
+        cmd.Parameters.AddWithValue("$syncId", song.SyncId == Guid.Empty ? DBNull.Value : song.SyncId.ToString("N"));
+        cmd.Parameters.AddWithValue("$pending", fromSync ? 0 : 1);
         var result = cmd.ExecuteScalar();
         if (result is null)
         {
             throw new InvalidOperationException($"Song {song.Id} no longer exists.");
         }
 
-        return Convert.ToInt64(result, CultureInfo.InvariantCulture);
+        var id = Convert.ToInt64(result, CultureInfo.InvariantCulture);
+        if (song.SyncId == Guid.Empty)
+        {
+            using var read = connection.CreateCommand();
+            read.Transaction = tx;
+            read.CommandText = "SELECT sync_id FROM songs WHERE id = $id;";
+            read.Parameters.AddWithValue("$id", id);
+            song.SyncId = read.ExecuteScalar() is string stored && Guid.TryParse(stored, out var syncId) ? syncId : Guid.Empty;
+        }
+
+        return id;
+    }
+
+    private static bool SyncIdTaken(SqliteConnection connection, SqliteTransaction? tx, Guid syncId)
+    {
+        using var cmd = connection.CreateCommand();
+        cmd.Transaction = tx;
+        cmd.CommandText = "SELECT 1 FROM songs WHERE sync_id = $syncId;";
+        cmd.Parameters.AddWithValue("$syncId", syncId.ToString("N"));
+        return cmd.ExecuteScalar() is not null;
     }
 
     private static List<SongSummary> ReadSummaries(SqliteCommand cmd, CancellationToken cancellationToken)
@@ -620,6 +694,7 @@ public sealed class SongRepository : IDisposable
             ThemeName = r.IsDBNull(r.GetOrdinal("theme_name")) ? null : r.GetString(r.GetOrdinal("theme_name")),
             Translations = translations is null ? new(StringComparer.Ordinal) : new(translations, StringComparer.Ordinal),
             Modified = DateTimeOffset.Parse(r.GetString(r.GetOrdinal("modified")), CultureInfo.InvariantCulture),
+            SyncId = r.IsDBNull(r.GetOrdinal("sync_id")) || !Guid.TryParse(r.GetString(r.GetOrdinal("sync_id")), out var syncId) ? Guid.Empty : syncId,
         };
     }
 
@@ -628,6 +703,19 @@ public sealed class SongRepository : IDisposable
         using var cmd = connection.CreateCommand();
         cmd.CommandText = sql;
         cmd.ExecuteNonQuery();
+    }
+
+    // Table and column names are constants from this class, never user input.
+    private static void AddColumnIfMissing(SqliteConnection connection, string table, string column, string definition)
+    {
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = "SELECT 1 FROM pragma_table_info($table) WHERE name = $column;";
+        cmd.Parameters.AddWithValue("$table", table);
+        cmd.Parameters.AddWithValue("$column", column);
+        if (cmd.ExecuteScalar() is null)
+        {
+            Execute(connection, $"ALTER TABLE {table} ADD COLUMN {column} {definition};");
+        }
     }
 
     private static object? Scalar(SqliteConnection connection, string sql)

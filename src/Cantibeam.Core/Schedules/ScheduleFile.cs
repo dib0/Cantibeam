@@ -58,6 +58,82 @@ public static class ScheduleFile
     }
 
     /// <summary>
+    /// Writes a schedule file to a stream, embedding each media file the schedule names through
+    /// <paramref name="openMedia"/> (which returns null for a file that is not there; the item then keeps its
+    /// path). Used by the portal, whose media are not plain files.
+    /// </summary>
+    public static async Task WritePackageAsync(Schedule schedule, Stream output, Func<string, CancellationToken, Task<Stream?>> openMedia, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(schedule);
+        ArgumentNullException.ThrowIfNull(output);
+        ArgumentNullException.ThrowIfNull(openMedia);
+        var mediaMap = new Dictionary<string, string>(StringComparer.Ordinal);
+        await using var zip = new ZipArchive(output, ZipArchiveMode.Create, leaveOpen: true);
+        foreach (var media in schedule.Items.SelectMany(i => i.Files).Distinct(StringComparer.Ordinal))
+        {
+            await using var input = await openMedia(media, cancellationToken).ConfigureAwait(false);
+            if (input is null)
+            {
+                continue;
+            }
+
+            var entryName = $"media/{Guid.NewGuid():N}{SanitiseExtension(Path.GetExtension(media))}";
+            var entry = zip.CreateEntry(entryName, CompressionLevel.NoCompression);
+            await using var target = await entry.OpenAsync(cancellationToken).ConfigureAwait(false);
+            await input.CopyToAsync(target, cancellationToken).ConfigureAwait(false);
+            mediaMap[media] = entryName;
+        }
+
+        var manifest = new ScheduleDto(FormatVersion, [.. schedule.Items.Select(i => ScheduleItemTypes.Save(i, p => mediaMap.TryGetValue(p, out var entry) ? entry : p))]);
+        var manifestEntry = zip.CreateEntry(ManifestName, CompressionLevel.Optimal);
+        await using var stream = await manifestEntry.OpenAsync(cancellationToken).ConfigureAwait(false);
+        await JsonSerializer.SerializeAsync(stream, manifest, ScheduleJsonContext.Default.ScheduleDto, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// The items of a schedule as JSON, in the form schedule files store them, with each media path mapped by
+    /// <paramref name="media"/>. The portal keeps its schedules this way.
+    /// </summary>
+    public static string ItemsToJson(IEnumerable<ScheduleItem> items, Func<string, string> media)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        ArgumentNullException.ThrowIfNull(media);
+        var manifest = new ScheduleDto(FormatVersion, [.. items.Select(i => ScheduleItemTypes.Save(i, media))]);
+        return JsonSerializer.Serialize(manifest, ScheduleJsonContext.Default.ScheduleDto);
+    }
+
+    /// <summary>
+    /// Reads items written by <see cref="ItemsToJson"/>; items of an unknown kind are skipped. Throws
+    /// <see cref="InvalidDataException"/> for text that is not such JSON.
+    /// </summary>
+    public static IReadOnlyList<ScheduleItem> ItemsFromJson(string json, Func<string, string> media)
+    {
+        ArgumentNullException.ThrowIfNull(json);
+        ArgumentNullException.ThrowIfNull(media);
+        ScheduleDto? manifest;
+        try
+        {
+            manifest = JsonSerializer.Deserialize(json, ScheduleJsonContext.Default.ScheduleDto);
+        }
+        catch (JsonException ex)
+        {
+            throw new InvalidDataException("Not a Cantibeam schedule.", ex);
+        }
+
+        if (manifest?.Items is null)
+        {
+            throw new InvalidDataException("Not a Cantibeam schedule.");
+        }
+
+        if (manifest.Version > FormatVersion)
+        {
+            throw new InvalidDataException($"Schedule was saved by a newer Cantibeam (format {manifest.Version}).");
+        }
+
+        return [.. manifest.Items.Select(o => o is null ? null : ScheduleItemTypes.Load(o, media)).OfType<ScheduleItem>()];
+    }
+
+    /// <summary>
     /// Writes a copy for crash recovery: media stay where they are and the schedule's file path and
     /// modified state are left alone. The items are read before this returns, on the caller's thread,
     /// so the schedule may change while the copy is written.
