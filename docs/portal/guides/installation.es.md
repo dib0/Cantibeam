@@ -247,6 +247,20 @@ En cada ordenador con Cantibeam: *Herramientas > Portal...*, introduzca la direc
 abre el navegador; inicie sesión y apruebe. Solo los propietarios, y los miembros a los que un propietario se lo haya
 permitido, pueden vincular una aplicación. Vea la [guía del usuario](user-guide.es.md).
 
+### Asistentes de IA (MCP)
+
+Los propietarios pueden activar los asistentes de IA para su organización. Los miembros conectan entonces un sistema
+de IA, como Claude, a `https://portal.yourchurch.org/mcp` (vea la [guía del usuario](user-guide.es.md#conectar-un-asistente-de-ia)).
+No hay que instalar nada para ello, pero:
+
+- el portal debe ser accesible por HTTPS desde Internet: servicios como Claude se conectan desde sus propios
+  servidores, no desde el ordenador de la persona;
+- configure `Portal__PublicUrl`, para que las direcciones que el portal da a los sistemas de IA sean correctas;
+- el proxy inverso debe pasar `/mcp`, `/oauth/...` y `/.well-known/...` sin cambios (Caddy lo hace por sí mismo).
+
+Los sistemas de IA se registran solos (OAuth Dynamic Client Registration). Los registros que ninguna conexión usa se
+eliminan a los 90 días.
+
 ## 10. Solución de problemas
 
 | Problema | Qué comprobar |
@@ -260,3 +274,4 @@ permitido, pueden vincular una aplicación. Vea la [guía del usuario](user-guid
 | *Portal:MasterKey must be 32 bytes in base64* | La clave no es válida: cree una con `openssl rand -base64 32`. |
 | Falla la subida de vídeos grandes | Aumente `Portal__MaxUploadMegabytes` y el límite de subida del proxy inverso (`client_max_body_size` en nginx). |
 | ¿Está bien el portal? | `https://portal.yourchurch.org/health` responde `Healthy`. |
+| Un sistema de IA no puede conectarse | ¿Activó un propietario los asistentes de IA? Abra `https://portal.yourchurch.org/.well-known/oauth-protected-resource`: `resource` debe ser la dirección `https://.../mcp`. Si no, configure `Portal__PublicUrl`. |

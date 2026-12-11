@@ -19,8 +19,9 @@ connecter Cantibeam. L'installation d'un portail est expliquée dans le [guide d
 8. [Organisation (pour les propriétaires)](#organisation-pour-les-propriétaires)
 9. [Votre profil et la sécurité](#votre-profil-et-la-sécurité)
 10. [Lier une application Cantibeam](#lier-une-application-cantibeam)
-11. [Utiliser le portail au clavier ou avec un lecteur d'écran](#utiliser-le-portail-au-clavier-ou-avec-un-lecteur-décran)
-12. [Confidentialité](#confidentialité)
+11. [Connecter un assistant IA](#connecter-un-assistant-ia)
+12. [Utiliser le portail au clavier ou avec un lecteur d'écran](#utiliser-le-portail-au-clavier-ou-avec-un-lecteur-décran)
+13. [Confidentialité](#confidentialité)
 
 ## Premiers pas
 
@@ -251,6 +252,21 @@ portail l'autorise avec `Portal__AllowPrivateAiAddresses` ; sinon, utilisez un s
 Quand quelqu'un demande une traduction automatique, le texte du chant est envoyé à ce service. Rien d'autre ne
 l'est.
 
+### Assistants IA
+
+Les membres peuvent connecter un système d'IA, comme Claude ou ChatGPT, au portail via MCP (le Model Context
+Protocol). L'assistant agit alors dans le portail au nom de ce membre : il peut chercher et lire les chants, lister
+les Bibles, images et vidéos, lire les déroulements, créer des déroulements, modifier leur date, leur titre et leur
+statut, et ajouter ou déplacer des éléments. Il ne peut jamais rien supprimer : aucun déroulement, aucun élément,
+aucun chant et aucun fichier.
+
+Les assistants IA sont désactivés jusqu'à ce qu'un propriétaire choisisse *Activer* sous *Assistants IA*. La page
+affiche alors l'adresse pour les systèmes d'IA, par exemple `https://portal.yourchurch.org/mcp`. *Désactiver*
+déconnecte immédiatement chaque assistant. Les deux sont enregistrés sous *Activité*.
+
+Les assistants connectés figurent sous *Applications liées*, avec la personne qui les a connectés. Les propriétaires
+peuvent tous les déconnecter, les membres les leurs. Voir [Connecter un assistant IA](#connecter-un-assistant-ia).
+
 ### Activité
 
 *Activité* liste ce qui s'est passé dans l'organisation au cours de l'année écoulée, le plus récent en premier :
@@ -343,6 +359,54 @@ Cantibeam*, pour synchroniser immédiatement.
 Dans Cantibeam, choisissez *Supprimer la liaison* dans la fenêtre *Portail Cantibeam*. Les chants, les Bibles et
 les médias restent sur l'ordinateur. Un propriétaire peut aussi délier un ordinateur sur la page *Organisation* ;
 Cantibeam affiche alors *Portail : non lié*.
+
+## Connecter un assistant IA
+
+Avec un assistant IA, vous pouvez par exemple coller l'ordre d'un culte dans une conversation et lui demander d'en
+faire le déroulement. Il cherche les chants et les lectures bibliques dans votre bibliothèque et enregistre le
+déroulement comme brouillon, que vous vérifiez ensuite sur le portail.
+
+Un propriétaire doit d'abord activer les assistants IA (voir [Assistants IA](#assistants-ia)). Ensuite, chaque
+membre peut en connecter un.
+
+### Connecter
+
+1. Dans votre système d'IA, ajoutez un connecteur personnalisé (un serveur MCP distant). Dans Claude par exemple :
+   *Paramètres > Connecteurs > Ajouter un connecteur personnalisé*. D'autres systèmes l'appellent autrement ;
+   cherchez *MCP*.
+2. Comme adresse, saisissez celle qui figure sur la page *Organisation*, par exemple
+   `https://portal.yourchurch.org/mcp`. Laissez vides les autres champs, comme un identifiant client ou un secret.
+3. Votre navigateur ouvre le portail. Connectez-vous si nécessaire. Vérifiez le nom de l'assistant et l'adresse de
+   retour, puis choisissez *Connecter*.
+4. De retour dans le système d'IA, le connecteur est prêt.
+
+### Ce que l'assistant peut faire
+
+| Outil | Ce qu'il fait |
+| --- | --- |
+| `search_songs`, `get_song` | Cherche les chants par titre, auteur, numéro CCLI ou paroles, et en lit un |
+| `list_bibles`, `list_media` | Liste les Bibles, images et vidéos de la bibliothèque |
+| `list_schedules`, `get_schedule` | Liste les déroulements et en lit un |
+| `create_schedule` | Crée un nouveau déroulement, comme brouillon, avec chants, passages bibliques, textes et comptes à rebours |
+| `update_schedule` | Modifie la date, le titre ou le statut (brouillon ou définitif) |
+| `add_schedule_items` | Ajoute des éléments à une position ; les éléments déjà présents restent tous |
+| `move_schedule_item` | Déplace un élément vers une autre position |
+
+Bon à savoir :
+
+- L'assistant agit en votre nom, avec vos droits. Ce qu'il ajoute compte comme votre travail.
+- Il ne peut rien supprimer ni retirer. La suppression se fait sur le portail.
+- Il ne peut pas ajouter d'images ou de vidéos à un déroulement ; faites-le sur le portail ou dans Cantibeam.
+- Tant que quelqu'un modifie un déroulement sur le portail, l'assistant ne peut pas le changer. Cela vaut aussi pour
+  vous : enregistrez ou annulez d'abord dans l'éditeur.
+- Ce que l'assistant lit, comme les paroles et les déroulements, est envoyé au système d'IA. Vérifiez que ses
+  conditions conviennent à votre église.
+
+### Déconnecter
+
+Choisissez *Déconnecter* à côté de l'assistant sous *Applications liées* sur la page *Organisation*. Son accès cesse
+immédiatement. Supprimer seulement le connecteur dans le système d'IA ne suffit pas : déconnectez-le aussi sur le
+portail.
 
 ## Utiliser le portail au clavier ou avec un lecteur d'écran
 

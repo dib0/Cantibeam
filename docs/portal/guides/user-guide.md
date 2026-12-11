@@ -19,8 +19,9 @@ a portal is explained in the [installation guide](installation.md).
 8. [Organisation (for owners)](#organisation-for-owners)
 9. [Your profile and security](#your-profile-and-security)
 10. [Linking a Cantibeam app](#linking-a-cantibeam-app)
-11. [Using the portal with a keyboard or screen reader](#using-the-portal-with-a-keyboard-or-screen-reader)
-12. [Privacy](#privacy)
+11. [Connecting an AI assistant](#connecting-an-ai-assistant)
+12. [Using the portal with a keyboard or screen reader](#using-the-portal-with-a-keyboard-or-screen-reader)
+13. [Privacy](#privacy)
 
 ## Getting started
 
@@ -230,6 +231,20 @@ the portal allows it with `Portal__AllowPrivateAiAddresses`; otherwise use a ser
 
 When someone asks for an automatic translation, the song text is sent to this service. Nothing else is.
 
+### AI assistants
+
+Members can connect an AI system, such as Claude or ChatGPT, to the portal through MCP (the Model Context
+Protocol). The assistant then works in the portal as that member: it can search and read the songs, list the
+Bibles, pictures and videos, read the schedules, create schedules, change their date, title and status, and add or
+move items. It can never delete anything: no schedule, no item, no song and no file.
+
+AI assistants are off until an owner chooses *Turn on* under *AI assistants*. The page then shows the address for
+AI systems, for example `https://portal.yourchurch.org/mcp`. *Turn off* disconnects every assistant at once. Both
+are recorded under *Activity*.
+
+Connected assistants are listed under *Linked apps*, with who connected them. Owners can disconnect any of them,
+members their own. See [Connecting an AI assistant](#connecting-an-ai-assistant).
+
 ### Activity
 
 *Activity* lists what happened in the organisation over the last year, newest first: sign-ins, accounts locked
@@ -311,6 +326,51 @@ synced at 10:42*. Click it, or choose *Sync now* in the Portal window, to sync a
 
 In Cantibeam, choose *Remove link* in the Portal window. Songs, Bibles and media stay on the computer. An owner can
 also unlink a computer on the *Organisation* page; Cantibeam then shows *Portal: not linked*.
+
+## Connecting an AI assistant
+
+With an AI assistant you can, for example, paste an order of service into a chat and ask it to make the schedule.
+It looks up the songs and Bible readings in your library and saves the schedule as a draft, which you then check on
+the portal.
+
+An owner must first turn AI assistants on (see [AI assistants](#ai-assistants)). Then every member can connect one.
+
+### Connecting
+
+1. In your AI system, add a custom connector (a remote MCP server). In Claude, for example: *Settings >
+   Connectors > Add custom connector*. Other systems use other names; look for *MCP*.
+2. As the address, fill in the one shown on the *Organisation* page, for example
+   `https://portal.yourchurch.org/mcp`. Leave other fields, such as a client ID or secret, empty.
+3. Your browser opens the portal. Sign in if needed. Check the name of the assistant and where you go back to,
+   and choose *Connect*.
+4. Back in the AI system, the connector is ready to use.
+
+### What the assistant can do
+
+| Tool | What it does |
+| --- | --- |
+| `search_songs`, `get_song` | Searches the songs by title, author, CCLI number or lyrics, and reads one |
+| `list_bibles`, `list_media` | Lists the Bibles, pictures and videos in the library |
+| `list_schedules`, `get_schedule` | Lists the schedules and reads one |
+| `create_schedule` | Makes a new schedule, as a draft, with songs, Bible passages, texts and countdowns |
+| `update_schedule` | Changes the date, title or status (draft or final) |
+| `add_schedule_items` | Adds items at a position; the items already there all stay |
+| `move_schedule_item` | Moves an item to another position |
+
+Good to know:
+
+- The assistant works as you, with your rights. What it adds counts as your work.
+- It cannot delete or remove anything. Deleting is done on the portal.
+- It cannot add pictures or videos to a schedule; do that on the portal or in Cantibeam.
+- While someone edits a schedule on the portal, the assistant cannot change it. That includes you: save or
+  cancel in the editor first.
+- What the assistant reads, such as lyrics and schedules, goes to the AI system. Check that its terms suit your
+  church.
+
+### Disconnecting
+
+Choose *Disconnect* next to the assistant under *Linked apps* on the *Organisation* page. Its access ends at
+once. Only removing the connector in the AI system is not enough: disconnect it on the portal too.
 
 ## Using the portal with a keyboard or screen reader
 

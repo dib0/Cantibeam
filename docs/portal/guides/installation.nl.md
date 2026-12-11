@@ -248,6 +248,20 @@ Op elke computer met Cantibeam: *Extra > Portaal...*, vul het adres van het port
 browser opent; log in en geef toestemming. Alleen eigenaren, en leden die een eigenaar daarvoor toestemming heeft
 gegeven, kunnen een app koppelen. Zie de [gebruikershandleiding](user-guide.nl.md).
 
+### AI-assistenten (MCP)
+
+Eigenaren kunnen AI-assistenten aanzetten voor hun organisatie. Leden koppelen dan een AI-systeem, zoals Claude,
+aan `https://portal.yourchurch.org/mcp` (zie de [gebruikershandleiding](user-guide.nl.md#een-ai-assistent-koppelen)).
+Je hoeft hiervoor niets te installeren, maar:
+
+- het portaal moet via HTTPS vanaf internet bereikbaar zijn: diensten zoals Claude maken verbinding vanaf hun eigen
+  servers, niet vanaf de computer van de gebruiker;
+- stel `Portal__PublicUrl` in, zodat de adressen die het portaal aan AI-systemen geeft kloppen;
+- de reverse proxy moet `/mcp`, `/oauth/...` en `/.well-known/...` ongewijzigd doorgeven (Caddy doet dat vanzelf).
+
+AI-systemen registreren zichzelf (OAuth dynamic client registration). Registraties die door geen koppeling worden
+gebruikt, worden na 90 dagen verwijderd.
+
 ## 10. Problemen oplossen
 
 | Probleem | Wat je controleert |
@@ -261,3 +275,4 @@ gegeven, kunnen een app koppelen. Zie de [gebruikershandleiding](user-guide.nl.m
 | *Portal:MasterKey must be 32 bytes in base64* | De sleutel is geen geldige sleutel: maak er een met `openssl rand -base64 32`. |
 | Uploads van grote video's mislukken | Verhoog `Portal__MaxUploadMegabytes`, en de uploadlimiet van de reverse proxy (`client_max_body_size` voor nginx). |
 | Is het portaal gezond? | `https://portal.yourchurch.org/health` antwoordt `Healthy`. |
+| Een AI-systeem kan niet koppelen | Heeft een eigenaar AI-assistenten aangezet? Open `https://portal.yourchurch.org/.well-known/oauth-protected-resource`: `resource` moet het adres `https://.../mcp` zijn. Zo niet, stel dan `Portal__PublicUrl` in. |

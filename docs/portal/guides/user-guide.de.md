@@ -19,8 +19,9 @@ man ein Portal installiert, steht in der [Installationsanleitung](installation.d
 8. [Organisation (für Inhaber)](#organisation-für-inhaber)
 9. [Ihr Profil und Sicherheit](#ihr-profil-und-sicherheit)
 10. [Eine Cantibeam-App verknüpfen](#eine-cantibeam-app-verknüpfen)
-11. [Das Portal mit Tastatur oder Screenreader benutzen](#das-portal-mit-tastatur-oder-screenreader-benutzen)
-12. [Datenschutz](#datenschutz)
+11. [Einen KI-Assistenten verbinden](#einen-ki-assistenten-verbinden)
+12. [Das Portal mit Tastatur oder Screenreader benutzen](#das-portal-mit-tastatur-oder-screenreader-benutzen)
+13. [Datenschutz](#datenschutz)
 
 ## Erste Schritte
 
@@ -248,6 +249,21 @@ einer öffentlichen Adresse.
 
 Wenn jemand eine automatische Übersetzung anfordert, wird der Liedtext an diesen Dienst gesendet. Sonst nichts.
 
+### KI-Assistenten
+
+Mitglieder können ein KI-System wie Claude oder ChatGPT über MCP (das Model Context Protocol) mit dem Portal
+verbinden. Der Assistent arbeitet dann im Portal als dieses Mitglied: Er kann die Lieder suchen und lesen, die
+Bibeln, Bilder und Videos auflisten, die Abläufe lesen, Abläufe erstellen, Datum, Titel und Status ändern sowie
+Elemente hinzufügen oder verschieben. Er kann nie etwas löschen: keinen Ablauf, kein Element, kein Lied und keine
+Datei.
+
+KI-Assistenten sind ausgeschaltet, bis ein Inhaber unter *KI-Assistenten* auf *Einschalten* klickt. Die Seite
+zeigt dann die Adresse für KI-Systeme, zum Beispiel `https://portal.yourchurch.org/mcp`. *Ausschalten* trennt
+jeden Assistenten sofort. Beides wird unter *Aktivität* festgehalten.
+
+Verbundene Assistenten stehen unter *Verknüpfte Apps*, mit der Person, die sie verbunden hat. Inhaber können jeden
+trennen, Mitglieder ihre eigenen. Siehe [Einen KI-Assistenten verbinden](#einen-ki-assistenten-verbinden).
+
 ### Aktivität
 
 *Aktivität* zeigt, was im letzten Jahr in der Organisation geschah, das Neueste zuerst: Anmeldungen, nach zu vielen
@@ -337,6 +353,53 @@ um sofort zu synchronisieren.
 Wählen Sie in Cantibeam im Portal-Fenster *Verbindung entfernen*. Lieder, Bibeln und Medien bleiben auf dem
 Computer. Ein Inhaber kann einen Computer auch auf der Seite *Organisation* von der Organisation
 trennen; Cantibeam zeigt dann *Portal: nicht verbunden*.
+
+## Einen KI-Assistenten verbinden
+
+Mit einem KI-Assistenten können Sie zum Beispiel eine Gottesdienstordnung in einen Chat einfügen und ihn bitten,
+daraus den Ablauf zu erstellen. Er sucht die Lieder und Bibellesungen in Ihrer Bibliothek und speichert den Ablauf
+als Entwurf, den Sie danach im Portal prüfen.
+
+Ein Inhaber muss KI-Assistenten zuerst einschalten (siehe [KI-Assistenten](#ki-assistenten)). Danach kann jedes
+Mitglied einen verbinden.
+
+### Verbinden
+
+1. Fügen Sie in Ihrem KI-System einen eigenen Connector hinzu (einen entfernten MCP-Server). In Claude zum
+   Beispiel: *Einstellungen > Connectors > Benutzerdefinierten Connector hinzufügen*. Andere Systeme nennen es
+   anders; suchen Sie nach *MCP*.
+2. Geben Sie als Adresse die Adresse ein, die auf der Seite *Organisation* steht, zum Beispiel
+   `https://portal.yourchurch.org/mcp`. Lassen Sie andere Felder, etwa eine Client-ID oder ein Geheimnis, leer.
+3. Ihr Browser öffnet das Portal. Melden Sie sich bei Bedarf an. Prüfen Sie den Namen des Assistenten und wohin Sie
+   zurückkehren, und klicken Sie auf *Verbinden*.
+4. Zurück im KI-System ist der Connector einsatzbereit.
+
+### Was der Assistent kann
+
+| Werkzeug | Was es tut |
+| --- | --- |
+| `search_songs`, `get_song` | Sucht Lieder nach Titel, Autor, CCLI-Nummer oder Text und liest eines |
+| `list_bibles`, `list_media` | Listet die Bibeln, Bilder und Videos der Bibliothek auf |
+| `list_schedules`, `get_schedule` | Listet die Abläufe auf und liest einen |
+| `create_schedule` | Erstellt einen neuen Ablauf als Entwurf, mit Liedern, Bibelstellen, Texten und Countdowns |
+| `update_schedule` | Ändert Datum, Titel oder Status (Entwurf oder endgültig) |
+| `add_schedule_items` | Fügt Elemente an einer Position hinzu; die vorhandenen Elemente bleiben alle erhalten |
+| `move_schedule_item` | Verschiebt ein Element an eine andere Position |
+
+Gut zu wissen:
+
+- Der Assistent arbeitet als Sie, mit Ihren Rechten. Was er hinzufügt, gilt als Ihre Arbeit.
+- Er kann nichts löschen oder entfernen. Gelöscht wird im Portal.
+- Er kann einem Ablauf keine Bilder oder Videos hinzufügen; tun Sie das im Portal oder in Cantibeam.
+- Solange jemand einen Ablauf im Portal bearbeitet, kann der Assistent ihn nicht ändern. Das gilt auch für Sie:
+  Speichern oder verwerfen Sie zuerst im Editor.
+- Was der Assistent liest, etwa Liedtexte und Abläufe, geht an das KI-System. Prüfen Sie, ob dessen Bedingungen zu
+  Ihrer Gemeinde passen.
+
+### Trennen
+
+Klicken Sie unter *Verknüpfte Apps* auf der Seite *Organisation* neben dem Assistenten auf *Trennen*. Der Zugriff
+endet sofort. Nur den Connector im KI-System zu entfernen, genügt nicht: Trennen Sie ihn auch im Portal.
 
 ## Das Portal mit Tastatur oder Screenreader benutzen
 

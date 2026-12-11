@@ -245,6 +245,20 @@ On each computer with Cantibeam: *Tools > Portal...*, enter the portal's address
 opens; sign in and approve. Only owners, and members an owner allowed, can link an app. See the
 [user guide](user-guide.md#linking-a-cantibeam-app).
 
+### AI assistants (MCP)
+
+Owners can turn on AI assistants for their organisation. Members then connect an AI system, such as Claude, to
+`https://portal.yourchurch.org/mcp` (see the [user guide](user-guide.md#connecting-an-ai-assistant)). Nothing has
+to be installed for this, but:
+
+- the portal must be reachable over HTTPS from the internet: services such as Claude connect from their own
+  servers, not from the user's computer;
+- set `Portal__PublicUrl`, so the addresses the portal gives to AI systems are right;
+- the reverse proxy must pass `/mcp`, `/oauth/...` and `/.well-known/...` on unchanged (Caddy does this by itself).
+
+AI systems register themselves (OAuth dynamic client registration). Registrations that no connection uses are
+removed after 90 days.
+
 ## 10. Troubleshooting
 
 | Problem | What to check |
@@ -258,3 +272,4 @@ opens; sign in and approve. Only owners, and members an owner allowed, can link 
 | *Portal:MasterKey must be 32 bytes in base64* | The key is not a valid key: create one with `openssl rand -base64 32`. |
 | Uploads of large videos fail | Raise `Portal__MaxUploadMegabytes`, and the upload limit of the reverse proxy (`client_max_body_size` for nginx). |
 | Is the portal healthy? | `https://portal.yourchurch.org/health` answers `Healthy`. |
+| An AI system cannot connect | Has an owner turned AI assistants on? Open `https://portal.yourchurch.org/.well-known/oauth-protected-resource`: `resource` must be the `https://.../mcp` address. If not, set `Portal__PublicUrl`. |

@@ -19,8 +19,9 @@ verbindt. Het installeren van een portaal staat in de [installatiehandleiding](i
 8. [Organisatie (voor eigenaren)](#organisatie-voor-eigenaren)
 9. [Je profiel en beveiliging](#je-profiel-en-beveiliging)
 10. [Een Cantibeam-app koppelen](#een-cantibeam-app-koppelen)
-11. [Het portaal gebruiken met een toetsenbord of schermlezer](#het-portaal-gebruiken-met-een-toetsenbord-of-schermlezer)
-12. [Privacy](#privacy)
+11. [Een AI-assistent koppelen](#een-ai-assistent-koppelen)
+12. [Het portaal gebruiken met een toetsenbord of schermlezer](#het-portaal-gebruiken-met-een-toetsenbord-of-schermlezer)
+13. [Privacy](#privacy)
 
 ## Aan de slag
 
@@ -243,6 +244,21 @@ portaal dat toestaat met `Portal__AllowPrivateAiAddresses`; gebruik anders een d
 
 Vraagt iemand om een automatische vertaling, dan wordt de liedtekst naar deze dienst gestuurd. Verder niets.
 
+### AI-assistenten
+
+Leden kunnen een AI-systeem, zoals Claude of ChatGPT, aan het portaal koppelen via MCP (het Model Context
+Protocol). De assistent werkt dan in het portaal als dat lid: hij kan de liederen zoeken en lezen, de bijbels,
+afbeeldingen en video's opsommen, de liturgieën lezen, liturgieën maken, hun datum, titel en status wijzigen, en
+onderdelen toevoegen of verplaatsen. Hij kan nooit iets verwijderen: geen liturgie, geen onderdeel, geen lied en
+geen bestand.
+
+AI-assistenten staan uit tot een eigenaar onder *AI-assistenten* kiest voor *Aanzetten*. De pagina toont dan het
+adres voor AI-systemen, bijvoorbeeld `https://portal.yourchurch.org/mcp`. *Uitzetten* koppelt elke assistent meteen
+los. Beide worden vastgelegd onder *Activiteit*.
+
+Gekoppelde assistenten staan onder *Gekoppelde apps*, met wie ze koppelde. Eigenaren kunnen elke assistent
+loskoppelen, leden hun eigen. Zie [Een AI-assistent koppelen](#een-ai-assistent-koppelen).
+
 ### Activiteit
 
 *Activiteit* toont wat er het afgelopen jaar in de organisatie gebeurde, het nieuwste eerst: inlogs, accounts die
@@ -329,6 +345,52 @@ om meteen te synchroniseren.
 Kies in Cantibeam *Koppeling verwijderen* in het venster Portaal. Liederen, bijbels en media blijven op de computer
 staan. Een eigenaar kan een computer ook ontkoppelen op de pagina *Organisatie*; Cantibeam toont dan *Portaal: niet
 gekoppeld*.
+
+## Een AI-assistent koppelen
+
+Met een AI-assistent kun je bijvoorbeeld een orde van dienst in een chat plakken en vragen om er de liturgie van
+te maken. Hij zoekt de liederen en bijbellezingen op in je bibliotheek en bewaart de liturgie als concept, die je
+daarna op het portaal nakijkt.
+
+Een eigenaar moet AI-assistenten eerst aanzetten (zie [AI-assistenten](#ai-assistenten)). Daarna kan elk lid er
+een koppelen.
+
+### Koppelen
+
+1. Voeg in je AI-systeem een eigen connector toe (een externe MCP-server). In Claude bijvoorbeeld: *Instellingen >
+   Connectors > Aangepaste connector toevoegen*. Andere systemen noemen het anders; zoek naar *MCP*.
+2. Vul als adres het adres in dat op de pagina *Organisatie* staat, bijvoorbeeld `https://portal.yourchurch.org/mcp`.
+   Laat andere velden, zoals een client-ID of geheim, leeg.
+3. Je browser opent het portaal. Log zo nodig in. Controleer de naam van de assistent en waarheen je teruggaat, en
+   kies *Koppelen*.
+4. Terug in het AI-systeem is de connector klaar voor gebruik.
+
+### Wat de assistent kan
+
+| Tool | Wat het doet |
+| --- | --- |
+| `search_songs`, `get_song` | Zoekt liederen op titel, auteur, CCLI-nummer of tekst, en leest er een |
+| `list_bibles`, `list_media` | Somt de bijbels, afbeeldingen en video's in de bibliotheek op |
+| `list_schedules`, `get_schedule` | Somt de liturgieën op en leest er een |
+| `create_schedule` | Maakt een nieuwe liturgie, als concept, met liederen, bijbelgedeelten, teksten en aftellers |
+| `update_schedule` | Wijzigt de datum, titel of status (concept of definitief) |
+| `add_schedule_items` | Voegt onderdelen toe op een positie; de onderdelen die er al zijn blijven allemaal staan |
+| `move_schedule_item` | Verplaatst een onderdeel naar een andere positie |
+
+Goed om te weten:
+
+- De assistent werkt als jou, met jouw rechten. Wat hij toevoegt, geldt als jouw werk.
+- Hij kan niets verwijderen of weghalen. Verwijderen doe je op het portaal.
+- Hij kan geen afbeeldingen of video's aan een liturgie toevoegen; doe dat op het portaal of in Cantibeam.
+- Zolang iemand een liturgie op het portaal bewerkt, kan de assistent die niet wijzigen. Dat geldt ook voor jou:
+  bewaar of annuleer eerst in de editor.
+- Wat de assistent leest, zoals liedteksten en liturgieën, gaat naar het AI-systeem. Controleer of de voorwaarden
+  daarvan bij je kerk passen.
+
+### Loskoppelen
+
+Kies *Loskoppelen* naast de assistent onder *Gekoppelde apps* op de pagina *Organisatie*. De toegang stopt meteen.
+Alleen de connector in het AI-systeem verwijderen is niet genoeg: koppel hem ook op het portaal los.
 
 ## Het portaal gebruiken met een toetsenbord of schermlezer
 

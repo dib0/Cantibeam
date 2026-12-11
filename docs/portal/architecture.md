@@ -24,7 +24,9 @@ installation cannot do:
 - people of one church plan service schedules together, in the browser;
 - the song, Bible and media libraries of all Cantibeam installations of a church are kept in step;
 - song usage statistics of all installations are collected and can be downloaded;
-- a Cantibeam installation downloads the day's schedule when it starts.
+- a Cantibeam installation downloads the day's schedule when it starts;
+- when an owner turns it on, members connect an AI assistant (an MCP client such as Claude) that reads the
+  library and creates or adds to schedules for them, but can never delete anything.
 
 The scope of this document is the portal itself and the portal client inside the desktop app
 (`Cantibeam.Sync/Client`). The desktop app's projection features are out of scope.
@@ -37,7 +39,8 @@ The scope of this document is the portal itself and the portal client inside the
 | Owner | A member who manages the organisation: settings, members, invitations, app links, deletion. |
 | Member | A person in an organisation who plans schedules, edits songs and writes notes. |
 | Schedule | The order of a service: a date, a title, a status (Draft or Final) and items (songs, Bible passages, media, presentations). |
-| App link | The connection between one Cantibeam desktop installation and an organisation, made with OAuth. |
+| App link | The connection between one Cantibeam desktop installation, or one AI assistant, and an organisation, made with OAuth. Its kind says which. |
+| AI assistant | An AI system (an MCP client) that a member connected to the portal's MCP server at `/mcp`; it acts as that member. |
 | Library | The songs, Bibles and media files of an organisation, kept in step with its linked apps. |
 | Operator | Whoever runs a portal installation (for example a church, or cantibeam.com for portal.cantibeam.com). |
 | Data key | The per-organisation AES-256 key that encrypts its files, stored wrapped by the master key. |
@@ -73,6 +76,9 @@ flowchart LR
     Member --> Notes[Write notes]
     Member --> Stats[Download song statistics]
     Member --> Link[Link a Cantibeam app]
+    Owner --> Assist[Turn AI assistants on or off]
+    Member --> Connect[Connect an AI assistant]
+    Assistant((AI assistant)) --> PlanAi[Read the library, create and add to schedules]
     App((Cantibeam app)) --> Sync[Sync libraries and statistics]
     App --> Today[Get today's Final schedule]
     Job((Retention job)) --> Clean[Remove expired data]
@@ -107,6 +113,21 @@ on `/oauth/authorize` with a PKCE S256 challenge and a random `state`. The membe
 one-time code, which the app exchanges at `/oauth/token` for an access token (1 hour) and a refresh token
 (90 days, rotated at every use). The refresh token is stored with DPAPI in the app's settings.
 
+### S4a Connect an AI assistant
+
+An owner turns AI assistants on (`OrganisationService.SetMcpEnabledAsync`). A member adds the portal's `/mcp`
+address as a connector in an AI system. The first call has no token, so `McpAuthentication` answers 401 with
+`WWW-Authenticate: Bearer resource_metadata=...`. The AI system reads the protected resource metadata (RFC 9728)
+and the authorization server metadata (RFC 8414), registers itself at `/oauth/register` (RFC 7591, a public client
+with its redirect addresses) and opens `/oauth/authorize` with PKCE S256. The consent page shows the client's name
+and where the browser goes back to; on approval the member's code is exchanged at `/oauth/token` as for the
+desktop app. The link has the kind `Assistant`. Its tools (`PortalMcpTools`, through `AssistantPlanner`) run as the
+member: search and read songs, list Bibles and media, list and read schedules, create schedules, change their date,
+title and status, add items (song, Bible passage, text, countdown) and move them. There are no delete tools, and
+every edit keeps all existing items: it takes the schedule's edit lock, inserts or moves, checks that no item went
+missing and saves with the version. Turning assistants off deletes their links; the switch is also checked on
+every call.
+
 ### S5 Sync
 
 Every 10 minutes and at start, `PortalSync` runs `SyncEngine`: songs and usage records are exchanged through
@@ -131,7 +152,7 @@ record and file by the `RetentionJob`.
 
 Every hour the `RetentionJob` removes schedules (with their notes and files) `RetentionDays` after their date,
 organisations past their restore period, unconfirmed registrations, expired codes and tokens, tombstones older
-than 90 days, and activity log entries older than a year.
+than 90 days, activity log entries older than a year, and registered AI clients that no link used for 90 days.
 
 ## 4. Logical view
 
@@ -142,7 +163,8 @@ flowchart TB
     subgraph Presentation
         Pages[Blazor pages and account pages]
         VMs[View models]
-        Api[Sync API, OAuth token endpoint, downloads]
+        Api[Sync API, OAuth endpoints and metadata, downloads]
+        Mcp[MCP server: PortalMcpTools, McpAuthentication]
     end
     subgraph Business["Business services"]
         Org[OrganisationService]
@@ -153,6 +175,7 @@ flowchart TB
         Song[SongLibraryService]
         Lib[LibraryService]
         Link[AppLinkService]
+        Planner[AssistantPlanner]
         Sync[SyncService]
         Ret[RetentionJob]
     end
@@ -170,6 +193,7 @@ flowchart TB
     end
     Pages --> VMs --> Business
     Api --> Business
+    Mcp --> Business
     Business --> Infrastructure
     Business --> Core
     Api --> Contracts
@@ -191,6 +215,7 @@ erDiagram
     Organisation ||--o{ AuditEntry : records
     PortalUser ||--o{ AppLink : "made by"
     AppLink ||--o{ AppToken : has
+    OAuthClient |o--o{ AppLink : "assistant of"
     PortalUser ||--o{ Note : writes
     PortalSchedule ||--o{ Note : "is about"
     PortalSchedule ||--o{ StoredFile : "media of"
@@ -199,7 +224,7 @@ erDiagram
 
 | Entity | Holds | Notes |
 | --- | --- | --- |
-| `Organisation` | Name, language, retention days, wrapped data key, AI settings (key encrypted with the data key), change counter, deletion request | The unit of separation. |
+| `Organisation` | Name, language, retention days, wrapped data key, AI settings (key encrypted with the data key), AI assistants switch, change counter, deletion request | The unit of separation. |
 | `PortalUser` | Identity account plus display name, language override, owner and "may link apps" flags | Belongs to exactly one organisation. |
 | `Invitation` | Address, token hash, expiry (7 days) | |
 | `PortalSchedule` | Date, title, status, items as schedule-format JSON, version, lock holder and expiry | Media items refer to `portal-file:<id>`. |
@@ -208,7 +233,8 @@ erDiagram
 | `LibraryFile` | Kind (Bible or media), name, size, SHA-256, modification time, change version, deleted flag | Content in a `StoredFile`. |
 | `SongUseRecord` | Song title, author, CCLI, copyright, time used, sending app link | Keyed by (organisation, device-made id), so a resend is harmless. |
 | `StoredFile` | File name, content type, size, hash | Content encrypted on disk. |
-| `AppLink`, `AppToken`, `AuthorisationCode` | Device name, user, last seen; token and code hashes with expiry | Deleting a link deletes its tokens. |
+| `AppLink`, `AppToken`, `AuthorisationCode` | Kind (desktop app or AI assistant), device or assistant name, client id, user, last seen; token and code hashes with expiry | Deleting a link deletes its tokens. Codes and refresh tokens only work for the client they were issued to. |
+| `OAuthClient` | Client id, name, registered redirect addresses, last use | AI systems that registered themselves; not tied to an organisation until a member approves one. Removed after 90 days unused. |
 | `AuditEntry` | Time, actor (id and name at the time), action, subject (an address, device or schedule) | The activity log owners see; kept for a year. |
 
 ### 4.2 Responsibilities
@@ -224,7 +250,10 @@ erDiagram
 | `NoteService` | Notes between members and about schedules, unread counts. |
 | `SongLibraryService` | Songs, search, AI translation of lyrics. |
 | `LibraryService` | Bible and media files in the browser, usage statistics and CSV. |
-| `AppLinkService` | OAuth: request validation, codes, token exchange, rotation, authentication, link management. |
+| `AppLinkService` | OAuth: client registration, request validation, codes, token exchange, rotation, authentication, link management, for the desktop app and AI assistants. |
+| `AssistantPlanner` | What an AI assistant may do, as its member: read the library and schedules, create schedules, change date, title and status, add and move items. Never removes anything. |
+| `PortalMcpTools`, `McpAuthentication` | The MCP server's tools (ModelContextProtocol.AspNetCore, stateless HTTP) and the bearer check in front of `/mcp`, which accepts assistant tokens only. |
+| `OAuthMetadata` | Protected resource and authorization server metadata, and dynamic client registration. |
 | `SyncService` | The sync API's logic: song and usage cursors, file manifests, uploads, downloads, schedules for apps. |
 | `AuditLog` | The activity log: records sign-ins, lockouts, account, member, app link and settings changes and deleted schedules, in the same save as the action; lists them for owners. |
 | `MailThrottle` | At most three account mails per address a day and `MaxRegistrationsPerHour` registrations an hour, in memory per instance. |
@@ -242,7 +271,8 @@ The process view shows what runs concurrently and how requests flow.
 
 The portal is **one operating system process** (Kestrel), with:
 
-- **HTTP requests**: account pages (static server rendering), the OAuth token endpoint, the sync API and downloads.
+- **HTTP requests**: account pages (static server rendering), the OAuth endpoints, the sync API, the MCP server
+  (stateless: every request carries its token) and downloads.
   Each request gets a DI scope.
 - **Blazor Server circuits**: one per open interactive page, over a WebSocket (SignalR). A circuit keeps its view
   models in memory as long as the page is open. Services open a new `PortalDbContext` per operation, so a long-lived
@@ -258,7 +288,7 @@ thread), which never overlaps itself and is awaited when the app closes.
 
 | Situation | Mechanism |
 | --- | --- |
-| Two people edit one schedule | Lock in the database (holder and expiry), checked on every save and status change. |
+| Two people edit one schedule | Lock in the database (holder and expiry), checked on every save and status change. An AI assistant takes the same lock for each change and is refused while anyone, its own member included, edits the schedule. |
 | A stale editor saves | The schedule's `Version` is a concurrency token: the save is refused. |
 | Two apps sync at once | Each organisation has a `ChangeCounter` concurrency token; `PortalDb.RetryOnConflictAsync` retries up to five times, so change versions stay unique and ordered. |
 | A refresh token is replayed | The token is marked used at the first exchange; a second use revokes the whole link. |
@@ -304,6 +334,26 @@ sequenceDiagram
         A->>P: GET/PUT/DELETE /api/v1/library/...
         A->>P: POST /api/v1/sync/usage
     end
+```
+
+```mermaid
+sequenceDiagram
+    participant C as AI system (MCP client)
+    participant B as Browser
+    participant P as Portal
+    C->>P: POST /mcp (no token)
+    P-->>C: 401, WWW-Authenticate: Bearer resource_metadata
+    C->>P: GET /.well-known/oauth-protected-resource, /.well-known/oauth-authorization-server
+    C->>P: POST /oauth/register (name, redirect addresses)
+    P-->>C: client_id
+    C->>B: open /oauth/authorize?client_id&redirect_uri&code_challenge&state
+    B->>P: sign in and approve (assistants must be on)
+    P-->>B: redirect to the registered address with code and state
+    B->>C: code
+    C->>P: POST /oauth/token (code, code_verifier, client_id)
+    P-->>C: access token (1 h), refresh token (90 d)
+    C->>P: POST /mcp tools/call (Bearer)
+    P-->>C: result, as the member
 ```
 
 ### 5.4 Error handling
@@ -389,6 +439,7 @@ flowchart LR
     end
     Smtp[SMTP server]
     AiSvc[AI service chosen by an owner]
+    Assistant[AI assistant a member connected]
     AppA -- HTTPS --> Proxy
     AppB -- HTTPS --> Proxy
     Browser -- HTTPS, WebSocket --> Proxy
@@ -396,6 +447,7 @@ flowchart LR
     Portal --- Data
     Portal -- SMTP STARTTLS --> Smtp
     Portal -- HTTPS, only on request --> AiSvc
+    Assistant -- HTTPS, MCP --> Proxy
 ```
 
 ### 7.2 Azure or with a database server
@@ -423,17 +475,20 @@ flowchart LR
 | --- | --- | --- | --- |
 | Browser | Portal | HTTPS, WebSocket | Pages and interactive circuits |
 | Desktop app | Portal | HTTPS | OAuth token endpoint, sync API |
+| AI assistant | Portal | HTTPS | OAuth metadata, registration and token endpoint, MCP server at `/mcp` |
 | Browser | Desktop app | HTTP on 127.0.0.1 | OAuth redirect with the code, only during linking |
+| Browser | AI system | HTTPS (or HTTP on the computer itself) | OAuth redirect with the code to the address the assistant registered |
 | Portal | SMTP server | SMTP with STARTTLS or TLS | Invitations, confirmations, password resets |
 | Portal | AI service | HTTPS | Lyrics translation, only when someone asks |
 
-The browser loads nothing from other origins; the content security policy enforces this.
+The browser loads nothing from other origins; the content security policy enforces this. Only the consent page
+lets its form redirect to one more origin: that of the assistant's redirect address.
 
 ## 8. Quality attributes
 
 | Attribute | How the architecture provides it |
 | --- | --- |
-| Security | Organisation filters on every query; membership re-checked on every service call; Argon2id; TOTP and recovery codes; lockout; rate limits on account forms, the token endpoint and the API; antiforgery on forms; strict content security policy, `nosniff`, `frame-ancestors 'none'`, `no-referrer`; PKCE with loopback redirects only; rotating refresh tokens with replay detection; encrypted files. |
+| Security | Organisation filters on every query; membership re-checked on every service call; Argon2id; TOTP and recovery codes; lockout; rate limits on account forms, the token endpoint and the API; antiforgery on forms; strict content security policy, `nosniff`, `frame-ancestors 'none'`, `no-referrer`; PKCE everywhere, loopback redirects for the desktop app and registered redirects for assistants; tokens bound to their client and kind (assistant tokens never reach the sync API, desktop tokens never the MCP server); rotating refresh tokens with replay detection; AI assistants off by default and unable to delete; encrypted files. |
 | Privacy | Data minimisation, no tracking or external resources, retention periods, immediate deletion of removed members, a privacy statement with operator and contact settings. |
 | Accessibility | Semantic HTML, a skip link, focus moved to the new page's heading after navigation, labels on every field, `role="alert"` and `role="status"` for messages, a native disclosure for the account menu, contrast of at least 7:1 for text. |
 | Usability | One-click linking from the app, plain language, translated texts, explicit sending of local schedules (never automatic). |
@@ -451,5 +506,8 @@ The browser loads nothing from other origins; the content security policy enforc
 - **Texts in the database are not encrypted separately** (only files and the AI key are); they rely on the
   protection of the database server and its backups.
 - **Last change wins** for songs edited in two places between two syncs.
+- **Client registration is open.** Any AI system can register itself; it gets nothing until a member approves it,
+  registration is rate limited, and unused clients are removed after 90 days. A member who approves an assistant
+  hands it their rights within the limits of the tools, and what it reads goes to that AI system.
 
 These and other observations are assessed in the architecture and security reviews.

@@ -255,6 +255,21 @@ Auf jedem Computer mit Cantibeam: *Extras > Portal...*, geben Sie die Adresse de
 *Verbinden*. Der Browser öffnet sich; melden Sie sich an und stimmen Sie zu. Nur Eigentümer und Mitglieder, denen
 ein Eigentümer es erlaubt hat, können eine App verbinden. Siehe das [Benutzerhandbuch](user-guide.de.md).
 
+### KI-Assistenten (MCP)
+
+Inhaber können KI-Assistenten für ihre Organisation einschalten. Mitglieder verbinden dann ein KI-System wie Claude
+mit `https://portal.yourchurch.org/mcp` (siehe das [Benutzerhandbuch](user-guide.de.md#einen-ki-assistenten-verbinden)).
+Dafür muss nichts installiert werden, aber:
+
+- das Portal muss über HTTPS aus dem Internet erreichbar sein: Dienste wie Claude verbinden sich von ihren eigenen
+  Servern aus, nicht vom Computer der Person;
+- setzen Sie `Portal__PublicUrl`, damit die Adressen stimmen, die das Portal KI-Systemen nennt;
+- der Reverse Proxy muss `/mcp`, `/oauth/...` und `/.well-known/...` unverändert weitergeben (Caddy tut das von
+  selbst).
+
+KI-Systeme registrieren sich selbst (OAuth Dynamic Client Registration). Registrierungen, die keine Verbindung
+nutzt, werden nach 90 Tagen entfernt.
+
 ## 10. Fehlerbehebung
 
 | Problem | Was Sie prüfen sollten |
@@ -268,3 +283,4 @@ ein Eigentümer es erlaubt hat, können eine App verbinden. Siehe das [Benutzerh
 | *Portal:MasterKey must be 32 bytes in base64* | Der Schlüssel ist ungültig: Erzeugen Sie einen mit `openssl rand -base64 32`. |
 | Uploads großer Videos schlagen fehl | Erhöhen Sie `Portal__MaxUploadMegabytes` und das Upload-Limit des Reverse Proxys (`client_max_body_size` bei nginx). |
 | Ist das Portal in Ordnung? | `https://portal.yourchurch.org/health` antwortet `Healthy`. |
+| Ein KI-System kann sich nicht verbinden | Hat ein Inhaber KI-Assistenten eingeschaltet? Öffnen Sie `https://portal.yourchurch.org/.well-known/oauth-protected-resource`: `resource` muss die Adresse `https://.../mcp` sein. Wenn nicht, setzen Sie `Portal__PublicUrl`. |

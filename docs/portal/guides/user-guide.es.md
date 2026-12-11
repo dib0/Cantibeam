@@ -19,8 +19,9 @@ Cantibeam a él. La instalación de un portal se explica en la [guía de instala
 8. [Organización (para propietarios)](#organización-para-propietarios)
 9. [Su perfil y seguridad](#su-perfil-y-seguridad)
 10. [Vincular una aplicación de Cantibeam](#vincular-una-aplicación-de-cantibeam)
-11. [Usar el portal con teclado o lector de pantalla](#usar-el-portal-con-teclado-o-lector-de-pantalla)
-12. [Privacidad](#privacidad)
+11. [Conectar un asistente de IA](#conectar-un-asistente-de-ia)
+12. [Usar el portal con teclado o lector de pantalla](#usar-el-portal-con-teclado-o-lector-de-pantalla)
+13. [Privacidad](#privacidad)
 
 ## Primeros pasos
 
@@ -245,6 +246,20 @@ portal lo permite con `Portal__AllowPrivateAiAddresses`; si no, use un servicio 
 
 Cuando alguien pide una traducción automática, el texto de la canción se envía a este servicio. Nada más.
 
+### Asistentes de IA
+
+Los miembros pueden conectar un sistema de IA, como Claude o ChatGPT, al portal mediante MCP (el Model Context
+Protocol). El asistente trabaja entonces en el portal como ese miembro: puede buscar y leer las canciones, listar las
+Biblias, imágenes y vídeos, leer los programas, crear programas, cambiar su fecha, título y estado, y añadir o mover
+elementos. Nunca puede eliminar nada: ningún programa, ningún elemento, ninguna canción y ningún archivo.
+
+Los asistentes de IA están desactivados hasta que un propietario elige *Activar* en *Asistentes de IA*. La página
+muestra entonces la dirección para los sistemas de IA, por ejemplo `https://portal.yourchurch.org/mcp`. *Desactivar*
+desconecta cada asistente de inmediato. Ambas acciones quedan registradas en *Actividad*.
+
+Los asistentes conectados aparecen en *Aplicaciones vinculadas*, con quién los conectó. Los propietarios pueden
+desconectar cualquiera, los miembros los suyos. Vea [Conectar un asistente de IA](#conectar-un-asistente-de-ia).
+
 ### Actividad
 
 *Actividad* muestra lo que ocurrió en la organización durante el último año, lo más reciente primero: inicios de
@@ -331,6 +346,53 @@ sincronizar inmediatamente.
 En Cantibeam, elija *Quitar vinculación* en la ventana Portal. Las canciones, las Biblias y los medios se quedan en
 el ordenador. Un propietario también puede desvincular un ordenador en la página *Organización*; Cantibeam muestra
 entonces *Portal: no vinculado*.
+
+## Conectar un asistente de IA
+
+Con un asistente de IA puede, por ejemplo, pegar el orden de un culto en un chat y pedirle que haga el programa.
+Busca las canciones y las lecturas bíblicas en su biblioteca y guarda el programa como borrador, que usted revisa
+después en el portal.
+
+Un propietario debe activar primero los asistentes de IA (vea [Asistentes de IA](#asistentes-de-ia)). Después,
+cada miembro puede conectar uno.
+
+### Conectar
+
+1. En su sistema de IA, añada un conector personalizado (un servidor MCP remoto). En Claude, por ejemplo:
+   *Configuración > Conectores > Añadir conector personalizado*. Otros sistemas lo llaman de otra forma; busque
+   *MCP*.
+2. Como dirección, escriba la que aparece en la página *Organización*, por ejemplo
+   `https://portal.yourchurch.org/mcp`. Deje vacíos los demás campos, como un ID de cliente o un secreto.
+3. Su navegador abre el portal. Inicie sesión si es necesario. Compruebe el nombre del asistente y adónde vuelve, y
+   elija *Conectar*.
+4. De vuelta en el sistema de IA, el conector está listo para usar.
+
+### Lo que puede hacer el asistente
+
+| Herramienta | Qué hace |
+| --- | --- |
+| `search_songs`, `get_song` | Busca canciones por título, autor, número CCLI o letra, y lee una |
+| `list_bibles`, `list_media` | Lista las Biblias, imágenes y vídeos de la biblioteca |
+| `list_schedules`, `get_schedule` | Lista los programas y lee uno |
+| `create_schedule` | Crea un programa nuevo, como borrador, con canciones, pasajes bíblicos, textos y cuentas atrás |
+| `update_schedule` | Cambia la fecha, el título o el estado (borrador o definitivo) |
+| `add_schedule_items` | Añade elementos en una posición; los elementos que ya están se quedan todos |
+| `move_schedule_item` | Mueve un elemento a otra posición |
+
+Conviene saber:
+
+- El asistente trabaja como usted, con sus permisos. Lo que añade cuenta como su trabajo.
+- No puede eliminar ni quitar nada. Eliminar se hace en el portal.
+- No puede añadir imágenes ni vídeos a un programa; hágalo en el portal o en Cantibeam.
+- Mientras alguien edita un programa en el portal, el asistente no puede cambiarlo. Eso le incluye a usted: guarde
+  o cancele primero en el editor.
+- Lo que lee el asistente, como letras y programas, va al sistema de IA. Compruebe que sus condiciones convienen a
+  su iglesia.
+
+### Desconectar
+
+Elija *Desconectar* junto al asistente en *Aplicaciones vinculadas* de la página *Organización*. Su acceso termina
+de inmediato. Quitar solo el conector en el sistema de IA no basta: desconéctelo también en el portal.
 
 ## Usar el portal con teclado o lector de pantalla
 

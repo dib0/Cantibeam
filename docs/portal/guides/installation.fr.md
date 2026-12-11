@@ -253,6 +253,21 @@ Sur chaque ordinateur équipé de Cantibeam : *Outils > Portail...*, saisissez l
 *Lier*. Le navigateur s'ouvre ; connectez-vous et donnez votre accord. Seuls les propriétaires, et les membres
 autorisés par un propriétaire, peuvent lier une application. Voir le [guide de l'utilisateur](user-guide.fr.md).
 
+### Assistants IA (MCP)
+
+Les propriétaires peuvent activer les assistants IA pour leur organisation. Les membres connectent alors un système
+d'IA, comme Claude, à `https://portal.yourchurch.org/mcp` (voir le [guide de l'utilisateur](user-guide.fr.md#connecter-un-assistant-ia)).
+Rien n'est à installer pour cela, mais :
+
+- le portail doit être joignable en HTTPS depuis Internet : des services comme Claude se connectent depuis leurs
+  propres serveurs, pas depuis l'ordinateur de la personne ;
+- définissez `Portal__PublicUrl`, pour que les adresses que le portail donne aux systèmes d'IA soient justes ;
+- le proxy inverse doit transmettre `/mcp`, `/oauth/...` et `/.well-known/...` sans les modifier (Caddy le fait de
+  lui-même).
+
+Les systèmes d'IA s'enregistrent eux-mêmes (OAuth Dynamic Client Registration). Les enregistrements qu'aucune
+connexion n'utilise sont supprimés après 90 jours.
+
 ## 10. Dépannage
 
 | Problème | Ce qu'il faut vérifier |
@@ -266,3 +281,4 @@ autorisés par un propriétaire, peuvent lier une application. Voir le [guide de
 | *Portal:MasterKey must be 32 bytes in base64* | La clé n'est pas une clé valide : créez-en une avec `openssl rand -base64 32`. |
 | L'envoi de grandes vidéos échoue | Augmentez `Portal__MaxUploadMegabytes`, ainsi que la limite d'envoi du proxy inverse (`client_max_body_size` pour nginx). |
 | Le portail est-il en bonne santé ? | `https://portal.yourchurch.org/health` répond `Healthy`. |
+| Un système d'IA ne parvient pas à se connecter | Un propriétaire a-t-il activé les assistants IA ? Ouvrez `https://portal.yourchurch.org/.well-known/oauth-protected-resource` : `resource` doit être l'adresse `https://.../mcp`. Sinon, définissez `Portal__PublicUrl`. |
