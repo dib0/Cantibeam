@@ -13,9 +13,10 @@ namespace Cantibeam.Portal.Services.Organisations;
 
 /// <summary>An organisation's settings as shown to its members.</summary>
 /// <param name="ViewerIsOwner">True when the member asking is an owner (also while deletion is pending).</param>
+/// <param name="McpEnabled">True when members may connect AI assistants to the MCP server.</param>
 public sealed record OrganisationView(
     Guid Id, string Name, string Language, int RetentionDays, string AiProvider, string AiModel, string AiBaseUrl, bool HasAiKey,
-    DateTimeOffset? DeletionDueAt, bool ViewerIsOwner);
+    DateTimeOffset? DeletionDueAt, bool ViewerIsOwner, bool McpEnabled = false);
 
 /// <summary>The settings an owner can change.</summary>
 public sealed record OrganisationSettings(string Name, string Language, int RetentionDays);
@@ -118,7 +119,7 @@ public sealed class OrganisationService(
         var user = await db.Users.Include(u => u.Organisation).SingleOrDefaultAsync(u => u.Id == userId, cancellationToken).ConfigureAwait(false)
                    ?? throw PortalException.Forbidden();
         var o = user.Organisation!;
-        return new OrganisationView(o.Id, o.Name, o.Language, o.RetentionDays, o.AiProvider, o.AiModel, o.AiBaseUrl, o.AiApiKeyProtected.Length > 0, o.DeletionDueAt, user.IsOwner);
+        return new OrganisationView(o.Id, o.Name, o.Language, o.RetentionDays, o.AiProvider, o.AiModel, o.AiBaseUrl, o.AiApiKeyProtected.Length > 0, o.DeletionDueAt, user.IsOwner, o.McpEnabled);
     }
 
     /// <summary>Changes the name, language and schedule retention (owners only).</summary>
@@ -145,6 +146,29 @@ public sealed class OrganisationService(
         organisation.RetentionDays = settings.RetentionDays;
         audit.Add(db, organisationId, owner, AuditAction.SettingsChanged);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Turns AI assistants (the MCP server) on or off for the organisation (owners only). Turning them off removes
+    /// every assistant connection at once.
+    /// </summary>
+    public async Task SetMcpEnabledAsync(Guid userId, bool enabled, CancellationToken cancellationToken = default)
+    {
+        var organisationId = await OrganisationOfAsync(userId, cancellationToken).ConfigureAwait(false);
+        await using var db = portal.For(organisationId);
+        var owner = await portal.RequireOwnerAsync(db, userId, cancellationToken).ConfigureAwait(false);
+        if (owner.Organisation!.McpEnabled == enabled)
+        {
+            return;
+        }
+
+        owner.Organisation.McpEnabled = enabled;
+        audit.Add(db, organisationId, owner, enabled ? AuditAction.AssistantsTurnedOn : AuditAction.AssistantsTurnedOff);
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        if (!enabled)
+        {
+            await db.AppLinks.Where(l => l.Kind == AppLinkKind.Assistant).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+        }
     }
 
     /// <summary>Sets the AI service used for automatic translation (owners only). The key is stored encrypted.</summary>

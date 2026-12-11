@@ -87,6 +87,19 @@ public sealed partial class OrganisationViewModel(
         }
     }
 
+    /// <summary>Turns AI assistants on or off; off disconnects every assistant at once.</summary>
+    public async Task SetAssistantsAsync(bool enabled)
+    {
+        if (await RunAsync(id => organisations.SetMcpEnabledAsync(id, enabled),
+                enabled ? "AI assistants are turned on." : "AI assistants are turned off and disconnected.").ConfigureAwait(false))
+        {
+            await ReloadAsync().ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>True when the member sees the linked apps: they may link apps, or connect assistants.</summary>
+    public bool ShowsLinks => Me is { } me && (me.MayLinkApps || me.AssistantsEnabled || Links.Count > 0);
+
     /// <summary>Removes the stored AI key.</summary>
     public async Task ClearAiKeyAsync()
     {
@@ -161,7 +174,7 @@ public sealed partial class OrganisationViewModel(
         AiBaseUrl = Organisation.AiBaseUrl;
         Members = await members.ListAsync(id).ConfigureAwait(false);
         Invitations = IsOwner ? await members.ListInvitationsAsync(id).ConfigureAwait(false) : [];
-        Links = Me.MayLinkApps ? await links.ListAsync(id).ConfigureAwait(false) : [];
+        Links = await links.ListAsync(id).ConfigureAwait(false);
         Activity = IsOwner ? await audit.ListAsync(id).ConfigureAwait(false) : [];
     }
 }

@@ -17,12 +17,29 @@ public sealed class SecurityHeaders(RequestDelegate next)
     {
         ArgumentNullException.ThrowIfNull(context);
         var headers = context.Response.Headers;
-        headers.ContentSecurityPolicy = Policy;
+        headers.ContentSecurityPolicy = Policy + ConsentRedirectOrigin(context.Request);
         headers.XContentTypeOptions = "nosniff";
         headers.XFrameOptions = "DENY";
         headers["Referrer-Policy"] = "no-referrer";
         headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
         headers["Cross-Origin-Opener-Policy"] = "same-origin";
         return next(context);
+    }
+
+    // On the consent page the form's answer redirects to the client, and browsers check form-action on that
+    // redirect. An AI assistant may wait on any https address, so that one origin is allowed on this page only.
+    // Only a cleanly parsed origin goes in, never the raw text, so the policy cannot be bent; the page itself
+    // still refuses addresses the client did not register.
+    internal static string ConsentRedirectOrigin(HttpRequest request)
+    {
+        if (!request.Path.Equals("/oauth/authorize", StringComparison.OrdinalIgnoreCase)
+            || !Uri.TryCreate(request.Query["redirect_uri"].ToString(), UriKind.Absolute, out var uri)
+            || uri.Scheme != Uri.UriSchemeHttps
+            || uri.HostNameType is not (UriHostNameType.Dns or UriHostNameType.IPv4 or UriHostNameType.IPv6))
+        {
+            return string.Empty;
+        }
+
+        return " " + uri.GetLeftPart(UriPartial.Authority);
     }
 }

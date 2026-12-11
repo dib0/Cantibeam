@@ -6,8 +6,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 namespace Cantibeam.Portal.ViewModels;
 
 /// <summary>
-/// The page a Cantibeam app opens to be linked (OAuth authorisation): checks the request, shows what will be
-/// shared, and on approval makes the code the app exchanges for its tokens.
+/// The page a Cantibeam app or an AI assistant opens to be linked (OAuth authorisation): checks the request, shows
+/// what will be shared, and on approval makes the code the client exchanges for its tokens.
 /// </summary>
 public sealed partial class ConsentViewModel(CurrentUser user, AppLinkService links, MemberService members) : ViewModelBase(user)
 {
@@ -18,11 +18,21 @@ public sealed partial class ConsentViewModel(CurrentUser user, AppLinkService li
     [ObservableProperty]
     public partial string? RequestError { get; set; }
 
+    /// <summary>Who asks: the desktop app or an AI assistant, and its name.</summary>
+    [ObservableProperty]
+    public partial ConsentRequest? Request { get; set; }
+
+    /// <summary>True for an AI assistant's request.</summary>
+    public bool ForAssistant => Request?.Kind == Data.Entities.AppLinkKind.Assistant;
+
+    /// <summary>True when the signed-in member may approve this request.</summary>
+    public bool MayApprove => Profile is not null && (ForAssistant ? Profile.AssistantsEnabled : Profile.MayLinkApps);
+
     public async Task LoadAsync(string? clientId, string? redirectUri, string? responseType, string? challenge, string? method)
     {
         try
         {
-            AppLinkService.ValidateRequest(clientId, redirectUri, responseType, challenge, method);
+            Request = await links.ValidateRequestAsync(clientId, redirectUri, responseType, challenge, method).ConfigureAwait(false);
         }
         catch (OAuthException ex)
         {
@@ -34,12 +44,13 @@ public sealed partial class ConsentViewModel(CurrentUser user, AppLinkService li
     }
 
     /// <summary>Approves: returns the URI to send the browser to (the app's loopback address with the code).</summary>
-    public async Task<string?> ApproveAsync(string deviceName, string redirectUri, string challenge, string? state)
+    public async Task<string?> ApproveAsync(string deviceName, string redirectUri, string challenge, string? state, string? clientId = null)
     {
         string? target = null;
         await RunAsync(async id =>
         {
-            var code = await links.CreateCodeAsync(id, string.IsNullOrWhiteSpace(deviceName) ? "Cantibeam" : deviceName.Trim(), redirectUri, challenge).ConfigureAwait(false);
+            var code = await links.CreateCodeAsync(
+                id, string.IsNullOrWhiteSpace(deviceName) ? "Cantibeam" : deviceName.Trim(), redirectUri, challenge, clientId ?? Cantibeam.Sync.Contracts.SyncApi.DesktopClientId).ConfigureAwait(false);
             target = Redirect(redirectUri, ("code", code), ("state", state));
         }).ConfigureAwait(false);
         return target;
@@ -49,5 +60,5 @@ public sealed partial class ConsentViewModel(CurrentUser user, AppLinkService li
     public static string Deny(string redirectUri, string? state) => Redirect(redirectUri, ("error", "access_denied"), ("state", state));
 
     internal static string Redirect(string redirectUri, params (string Name, string? Value)[] values) =>
-        redirectUri + "?" + string.Join('&', values.Where(v => v.Value is not null).Select(v => v.Name + "=" + Uri.EscapeDataString(v.Value!)));
+        redirectUri + (redirectUri.Contains('?', StringComparison.Ordinal) ? "&" : "?") + string.Join('&', values.Where(v => v.Value is not null).Select(v => v.Name + "=" + Uri.EscapeDataString(v.Value!)));
 }

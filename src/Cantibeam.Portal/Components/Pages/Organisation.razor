@@ -1,4 +1,5 @@
 @using Cantibeam.Portal.Services.Security
+@using Cantibeam.Portal.Data.Entities
 @page "/organisation"
 @attribute [Authorize]
 @inherits ViewModelPage<OrganisationViewModel>
@@ -121,11 +122,18 @@ else if (Vm.Organisation is not null)
             }
         </section>
 
-        @if (Vm.Me?.MayLinkApps == true)
+        @if (Vm.ShowsLinks)
         {
             <section class="card" aria-labelledby="apps-heading">
                 <h2 id="apps-heading">@T("Linked apps")</h2>
-                <p class="muted">@F("To link the Cantibeam app, choose Tools > Portal... in the app and enter {0}. The app then opens this portal to ask for your approval.", PortalAddress.AbsoluteUri.TrimEnd('/'))</p>
+                @if (Vm.Me!.MayLinkApps)
+                {
+                    <p class="muted">@F("To link the Cantibeam app, choose Tools > Portal... in the app and enter {0}. The app then opens this portal to ask for your approval.", PortalAddress.AbsoluteUri.TrimEnd('/'))</p>
+                }
+                @if (Vm.Me.AssistantsEnabled)
+                {
+                    <p class="muted">@F("To connect an AI assistant, add {0} as a custom connector (remote MCP server) in your AI system. It then opens this portal to ask for your approval.", McpAddress)</p>
+                }
                 @if (Vm.Links.Count == 0)
                 {
                     <p class="empty">@T("No apps are linked yet.")</p>
@@ -135,14 +143,28 @@ else if (Vm.Organisation is not null)
                     <ul class="item-list">
                         @foreach (var link in Vm.Links)
                         {
-                            <li class="item">
-                                <span class="item-glyph" aria-hidden="true">▭</span>
-                                <span>
-                                    <span class="item-title">@link.DeviceName</span><br />
-                                    <span class="item-kind">@F("Linked by {0}", link.UserName) · @(link.LastSeenAt is { } seen ? F("last sync {0}", seen.ToLocalTime().ToString("g", System.Globalization.CultureInfo.CurrentCulture)) : T("not synced yet"))</span>
-                                </span>
-                                <ConfirmButton Label="@T("Unlink")" Question="@F("Unlink {0}? It stops syncing at once.", link.DeviceName)" OnConfirm="() => Vm.RemoveLinkAsync(link.Id)" />
-                            </li>
+                            @if (link.Kind == AppLinkKind.Assistant)
+                            {
+                                <li class="item">
+                                    <span class="item-glyph" aria-hidden="true">✦</span>
+                                    <span>
+                                        <span class="item-title">@link.DeviceName</span><br />
+                                        <span class="item-kind">@T("AI assistant") · @F("Connected by {0}", link.UserName) · @(link.LastSeenAt is { } used ? F("last used {0}", used.ToLocalTime().ToString("g", System.Globalization.CultureInfo.CurrentCulture)) : T("not used yet"))</span>
+                                    </span>
+                                    <ConfirmButton Label="@T("Disconnect")" Question="@F("Disconnect {0}? It loses access at once.", link.DeviceName)" OnConfirm="() => Vm.RemoveLinkAsync(link.Id)" />
+                                </li>
+                            }
+                            else
+                            {
+                                <li class="item">
+                                    <span class="item-glyph" aria-hidden="true">▭</span>
+                                    <span>
+                                        <span class="item-title">@link.DeviceName</span><br />
+                                        <span class="item-kind">@F("Linked by {0}", link.UserName) · @(link.LastSeenAt is { } seen ? F("last sync {0}", seen.ToLocalTime().ToString("g", System.Globalization.CultureInfo.CurrentCulture)) : T("not synced yet"))</span>
+                                    </span>
+                                    <ConfirmButton Label="@T("Unlink")" Question="@F("Unlink {0}? It stops syncing at once.", link.DeviceName)" OnConfirm="() => Vm.RemoveLinkAsync(link.Id)" />
+                                </li>
+                            }
                         }
                     </ul>
                 }
@@ -222,6 +244,25 @@ else if (Vm.Organisation is not null)
                 </section>
             </div>
 
+            <section class="card" aria-labelledby="assistants-heading">
+                <h2 id="assistants-heading">@T("AI assistants")</h2>
+                <p class="muted">@T("Members can connect an AI system, such as Claude or ChatGPT, to the portal (MCP). The assistant then works as that member: it can search the songs, list the Bibles and media, and create schedules or add to them. It can never delete anything.")</p>
+                @if (Vm.Organisation.McpEnabled)
+                {
+                    <p>@F("Turned on. The address for AI systems is {0}.", McpAddress)</p>
+                    <div class="actions field">
+                        <ConfirmButton Label="@T("Turn off")" Question="@T("Turn off AI assistants? Every connected assistant is disconnected at once.")" OnConfirm="() => Vm.SetAssistantsAsync(false)" />
+                    </div>
+                }
+                else
+                {
+                    <p>@T("Turned off.")</p>
+                    <div class="actions field">
+                        <button type="button" class="btn btn-primary" disabled="@Vm.IsBusy" @onclick="() => Vm.SetAssistantsAsync(true)">@T("Turn on")</button>
+                    </div>
+                }
+            </section>
+
             <section class="card" aria-labelledby="activity-heading">
                 <h2 id="activity-heading">@T("Activity")</h2>
                 <p class="muted">@T("Sign-ins, changes to accounts, members, linked apps and settings, and deleted schedules of the last year. Only owners see this.")</p>
@@ -262,6 +303,9 @@ else if (Vm.Organisation is not null)
     protected override Task LoadAsync() => Vm.LoadAsync();
 
     private Uri PortalAddress => Options.Value.PublicBase(new Uri(Navigation.BaseUri));
+
+    // The address AI systems connect to.
+    private string McpAddress => Cantibeam.Portal.Api.OAuthMetadata.McpUrl(PortalAddress);
 
     private Task InviteAsync() => Vm.InviteAsync(PortalAddress);
 }

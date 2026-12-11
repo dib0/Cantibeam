@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using Cantibeam.Portal.Services.Organisations;
 using Cantibeam.Portal.Services.Planning;
 using Cantibeam.Portal.Services.Security;
+using Cantibeam.Portal.Services.Sync;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -30,6 +31,7 @@ public sealed class RetentionJob(IServiceScopeFactory scopes, TimeProvider clock
         var organisations = await services.GetRequiredService<OrganisationService>().PurgeDeletedAsync(cancellationToken).ConfigureAwait(false);
         var unconfirmed = await services.GetRequiredService<EmailConfirmationService>().PurgeUnconfirmedAsync(cancellationToken).ConfigureAwait(false);
         await services.GetRequiredService<AuditLog>().PurgeAsync(cancellationToken).ConfigureAwait(false);
+        await services.GetRequiredService<AppLinkService>().PurgeUnusedClientsAsync(cancellationToken).ConfigureAwait(false);
         var portal = services.GetRequiredService<PortalDb>();
         var now = clock.GetUtcNow();
         int tokens;

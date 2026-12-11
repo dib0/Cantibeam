@@ -1,3 +1,4 @@
+using Cantibeam.Portal.Mcp;
 using System.Threading.RateLimiting;
 using Cantibeam.Core;
 using Cantibeam.Portal.Api;
@@ -95,6 +96,14 @@ public static class PortalApp
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = 600, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
         });
         builder.Services.AddHealthChecks().AddCheck<PortalHealthCheck>("portal");
+        // The MCP server for AI assistants. Stateless: every request carries its token and is checked on its own.
+        builder.Services.AddMcpServer(o =>
+            {
+                o.ServerInfo = new() { Name = "Cantibeam Portal", Version = typeof(PortalApp).Assembly.GetName().Version?.ToString(3) ?? "1.0.0" };
+                o.ServerInstructions = PortalMcpTools.Instructions;
+            })
+            .WithHttpTransport(o => o.Stateless = true)
+            .WithTools<PortalMcpTools>();
 
         replaceServices?.Invoke(builder.Services);
         var app = builder.Build();
@@ -124,6 +133,11 @@ public static class PortalApp
         app.MapHealthChecks("/health");
         app.MapAccountEndpoints();
         app.MapOAuthEndpoints();
+        app.MapOAuthMetadata();
+        // Only an AI assistant's access token passes; a request without one learns where to sign in.
+        app.UseWhen(c => c.Request.Path.StartsWithSegments(McpAuthentication.Path, StringComparison.OrdinalIgnoreCase),
+            branch => branch.UseMiddleware<McpAuthentication>());
+        app.MapMcp(McpAuthentication.Path).DisableAntiforgery().RequireRateLimiting(RateLimits.Api);
         app.MapSyncApi();
         app.MapDownloads();
         // The security headers middleware already forbids framing; Blazor need not add a second policy.

@@ -65,6 +65,7 @@ public static class PortalRegistration
         services.AddScoped<AppLinkService>();
         services.AddScoped<SyncService>();
         services.AddScoped<EmailConfirmationService>();
+        services.AddScoped<Cantibeam.Portal.Services.Assistants.AssistantPlanner>();
 
         services.AddSingleton<RetentionJob>();
         services.AddHostedService(sp => sp.GetRequiredService<RetentionJob>());

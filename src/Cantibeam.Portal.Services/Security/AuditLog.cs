@@ -101,6 +101,8 @@ public sealed class AuditLog(PortalDb portal, ILogger<AuditLog> logger)
         AuditAction.OrganisationRegistered => "Registered the organisation",
         AuditAction.SettingsChanged => "Changed the settings",
         AuditAction.AiServiceChanged => "Changed the AI service",
+        AuditAction.AssistantsTurnedOn => "Turned on AI assistants",
+        AuditAction.AssistantsTurnedOff => "Turned off AI assistants",
         AuditAction.DeletionRequested => "Asked to delete the organisation",
         AuditAction.DeletionCancelled => "Restored the organisation",
         AuditAction.MemberInvited => "Invited a member",

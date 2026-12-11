@@ -10,6 +10,7 @@
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <!-- QR codes for setting up an authenticator app (MIT). -->
     <PackageReference Include="QRCoder" />
+    <PackageReference Include="ModelContextProtocol.AspNetCore" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Cantibeam.Portal.Services\Cantibeam.Portal.Services.csproj" />

@@ -1,3 +1,4 @@
+using Cantibeam.Portal.Data.Entities;
 using System.Globalization;
 using Cantibeam.Portal.Infrastructure;
 using Cantibeam.Portal.Services;
@@ -141,6 +142,13 @@ public static class SyncApiEndpoints
         {
             http.Response.Headers.WWWAuthenticate = "Bearer error=\"invalid_token\"";
             return Results.Unauthorized();
+        }
+
+        // An AI assistant's token is for the MCP server only: it may never sync or download the library.
+        if (app.Kind != AppLinkKind.Desktop)
+        {
+            http.Response.Headers.WWWAuthenticate = "Bearer error=\"insufficient_scope\"";
+            return Results.StatusCode(StatusCodes.Status403Forbidden);
         }
 
         http.Items[AppKey] = app;

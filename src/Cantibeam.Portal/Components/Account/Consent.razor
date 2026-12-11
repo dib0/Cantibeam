@@ -1,15 +1,42 @@
 @page "/oauth/authorize"
+@using Cantibeam.Portal.Data.Entities
 @attribute [Authorize]
 @inject ConsentViewModel Vm
 @inject NavigationManager Navigation
 
-<PageName Text="@T("Link a Cantibeam app")" />
+<PageName Text="@(Vm.ForAssistant ? T("Connect an AI assistant") : T("Link a Cantibeam app"))" />
 <div class="card narrow">
-    <h1>@T("Link a Cantibeam app")</h1>
+    <h1>@(Vm.ForAssistant ? T("Connect an AI assistant") : T("Link a Cantibeam app"))</h1>
     @if (Vm.RequestError is not null)
     {
         <p class="alert alert-error" role="alert">@T("This link request is not valid. Start linking again from the Cantibeam app.")</p>
         <p class="muted small">@Vm.RequestError</p>
+    }
+    else if (Vm.Profile is not null && Vm.Request is { Kind: AppLinkKind.Assistant } request)
+    {
+        <p>@F("{0} asks to work in {1} as you.", request.ClientName, Vm.Profile.OrganisationName)</p>
+        <p class="muted">@F("After approval you go back to {0}.", request.RedirectHost)</p>
+        <p>@T("It may:")</p>
+        <ul>
+            <li>@T("search and read the songs, and list the Bibles, pictures and videos;")</li>
+            <li>@T("read the schedules, create new ones, change their date, title and status, and add or move items.")</li>
+        </ul>
+        <p class="muted">@T("It can never delete anything. Only approve assistants you trust: whatever it adds counts as your work. You can disconnect it at any time under Linked apps.")</p>
+        <Messages Error="@Vm.Error" />
+        @if (!Vm.MayApprove)
+        {
+            <p class="alert alert-info">@T("AI assistants are not turned on for your organisation. Ask an owner to turn them on.")</p>
+        }
+        <form method="post" @formname="consent" @onsubmit="SubmitAsync">
+            <AntiforgeryToken />
+            <div class="actions field">
+                @if (Vm.MayApprove)
+                {
+                    <button type="submit" name="Decision" value="allow" class="btn btn-primary">@T("Connect")</button>
+                }
+                <button type="submit" name="Decision" value="deny" class="btn">@T("Cancel")</button>
+            </div>
+        </form>
     }
     else if (Vm.Profile is not null)
     {
@@ -85,7 +112,7 @@
             return;
         }
 
-        if (await Vm.ApproveAsync(Device ?? DeviceName ?? string.Empty, RedirectUri, Challenge, State) is { } target)
+        if (await Vm.ApproveAsync(Device ?? DeviceName ?? string.Empty, RedirectUri, Challenge, State, ClientId) is { } target)
         {
             Navigation.NavigateTo(target);
         }

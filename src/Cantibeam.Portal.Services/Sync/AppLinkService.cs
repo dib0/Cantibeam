@@ -7,11 +7,20 @@ using Microsoft.Extensions.Logging;
 
 namespace Cantibeam.Portal.Services.Sync;
 
-/// <summary>A linked app as listed for owners (all) or members (their own).</summary>
-public sealed record AppLinkView(Guid Id, string DeviceName, string UserName, Guid UserId, DateTimeOffset CreatedAt, DateTimeOffset? LastSeenAt);
+/// <summary>A linked app or assistant as listed for owners (all) or members (their own).</summary>
+public sealed record AppLinkView(Guid Id, string DeviceName, string UserName, Guid UserId, DateTimeOffset CreatedAt, DateTimeOffset? LastSeenAt, AppLinkKind Kind = AppLinkKind.Desktop);
 
 /// <summary>The app link an API call is made for, after its access token was checked.</summary>
-public sealed record AppPrincipal(Guid LinkId, Guid OrganisationId, Guid UserId);
+public sealed record AppPrincipal(Guid LinkId, Guid OrganisationId, Guid UserId, AppLinkKind Kind = AppLinkKind.Desktop);
+
+/// <summary>A checked authorisation request: who asks, and for what.</summary>
+/// <param name="Kind">The desktop app, or an AI assistant.</param>
+/// <param name="ClientName">The assistant's registered name (the desktop app's name for the desktop app).</param>
+/// <param name="RedirectHost">Where the browser goes back to after the decision.</param>
+public sealed record ConsentRequest(AppLinkKind Kind, string ClientName, string RedirectHost);
+
+/// <summary>A registered AI client, as the registration endpoint answers (RFC 7591 section 3.2.1).</summary>
+public sealed record RegisteredClient(string ClientId, string ClientName, IReadOnlyList<string> RedirectUris, DateTimeOffset IssuedAt);
 
 /// <summary>Why an OAuth request was refused, in RFC 6749 terms.</summary>
 public sealed class OAuthException(string error, string description) : Exception(description)
@@ -38,8 +47,81 @@ public sealed class AppLinkService(PortalDb portal, AuditLog audit, ILogger<AppL
         && string.IsNullOrEmpty(uri.Query) && string.IsNullOrEmpty(uri.Fragment) && string.IsNullOrEmpty(uri.UserInfo);
 
     /// <summary>
-    /// Checks an authorisation request before the consent page is shown. Throws <see cref="OAuthException"/> for
-    /// a request that must not be answered with a redirect (bad client or redirect address).
+    /// True for a redirect address an AI client may register: https anywhere, or http on this computer (for
+    /// assistants that run locally). Never with a fragment or a user name in it.
+    /// </summary>
+    public static bool IsAllowedAssistantRedirect(string? redirectUri) =>
+        redirectUri is { Length: <= 400 }
+        && Uri.TryCreate(redirectUri, UriKind.Absolute, out var uri)
+        && string.IsNullOrEmpty(uri.Fragment) && string.IsNullOrEmpty(uri.UserInfo)
+        && (uri.Scheme == Uri.UriSchemeHttps
+            || (uri.Scheme == Uri.UriSchemeHttp && (uri.Host is "127.0.0.1" or "[::1]" or "localhost")));
+
+    /// <summary>
+    /// Registers an AI system (OAuth dynamic client registration, RFC 7591). Anyone may register: a client gets
+    /// nothing until a member approves it, and codes only ever go to the addresses it registered.
+    /// </summary>
+    public async Task<RegisteredClient> RegisterClientAsync(string? clientName, IReadOnlyList<string>? redirectUris, CancellationToken cancellationToken = default)
+    {
+        var uris = (redirectUris ?? []).Select(u => u?.Trim() ?? string.Empty).Distinct(StringComparer.Ordinal).ToList();
+        if (uris.Count is 0 or > OAuthClient.MaxRedirectUris)
+        {
+            throw new OAuthException("invalid_redirect_uri", $"Register between 1 and {OAuthClient.MaxRedirectUris} redirect addresses.");
+        }
+
+        if (uris.FirstOrDefault(u => !IsAllowedAssistantRedirect(u)) is { } bad)
+        {
+            throw new OAuthException("invalid_redirect_uri", $"'{bad}' is not allowed: use https, or http on this computer.");
+        }
+
+        var name = string.Concat((clientName ?? string.Empty).Where(c => !char.IsControl(c))).Trim();
+        if (name.Length == 0)
+        {
+            name = new Uri(uris[0]).Host;
+        }
+
+        var client = new OAuthClient
+        {
+            ClientId = "mcp-" + Secrets.NewToken()[..32],
+            Name = name.Length <= 100 ? name : name[..100],
+            RedirectUris = string.Join('\n', uris),
+            CreatedAt = portal.Now,
+        };
+        await using var db = portal.Unscoped();
+        db.OAuthClients.Add(client);
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        logger.LogInformation("AI client {Client} registered", client.ClientId);
+        return new RegisteredClient(client.ClientId, client.Name, client.RedirectUriList, client.CreatedAt);
+    }
+
+    /// <summary>
+    /// Checks an authorisation request before the consent page is shown, for the desktop app or a registered AI
+    /// client. Throws <see cref="OAuthException"/> for a request that must not be answered with a redirect (bad
+    /// client or redirect address).
+    /// </summary>
+    public async Task<ConsentRequest> ValidateRequestAsync(
+        string? clientId, string? redirectUri, string? responseType, string? codeChallenge, string? codeChallengeMethod, CancellationToken cancellationToken = default)
+    {
+        if (clientId == SyncApi.DesktopClientId)
+        {
+            ValidateRequest(clientId, redirectUri, responseType, codeChallenge, codeChallengeMethod);
+            return new ConsentRequest(AppLinkKind.Desktop, "Cantibeam", new Uri(redirectUri!).Host);
+        }
+
+        var client = await FindClientAsync(clientId, cancellationToken).ConfigureAwait(false)
+                     ?? throw new OAuthException("unauthorized_client", "Unknown client.");
+        if (redirectUri is null || !client.RedirectUriList.Contains(redirectUri, StringComparer.Ordinal))
+        {
+            throw new OAuthException("invalid_request", "The redirect address was not registered by this client.");
+        }
+
+        CheckCodeRequest(responseType, codeChallenge, codeChallengeMethod);
+        return new ConsentRequest(AppLinkKind.Assistant, client.Name, new Uri(redirectUri).Host);
+    }
+
+    /// <summary>
+    /// Checks an authorisation request of the desktop app before the consent page is shown. Throws
+    /// <see cref="OAuthException"/> for a request that must not be answered with a redirect.
     /// </summary>
     public static void ValidateRequest(string? clientId, string? redirectUri, string? responseType, string? codeChallenge, string? codeChallengeMethod)
     {
@@ -53,6 +135,11 @@ public sealed class AppLinkService(PortalDb portal, AuditLog audit, ILogger<AppL
             throw new OAuthException("invalid_request", "The redirect address must be on this computer (http://127.0.0.1).");
         }
 
+        CheckCodeRequest(responseType, codeChallenge, codeChallengeMethod);
+    }
+
+    private static void CheckCodeRequest(string? responseType, string? codeChallenge, string? codeChallengeMethod)
+    {
         if (responseType != "code")
         {
             throw new OAuthException("unsupported_response_type", "Only the authorisation code flow is supported.");
@@ -68,20 +155,31 @@ public sealed class AppLinkService(PortalDb portal, AuditLog audit, ILogger<AppL
     /// After the user agreed on the consent page: a one-time code for the app. Only owners and members allowed by
     /// an owner may link apps.
     /// </summary>
-    public async Task<string> CreateCodeAsync(Guid userId, string deviceName, string redirectUri, string codeChallenge, CancellationToken cancellationToken = default)
-    {
-        if (!IsAllowedRedirect(redirectUri))
-        {
-            throw new OAuthException("invalid_request", "The redirect address must be on this computer (http://127.0.0.1).");
-        }
+    public Task<string> CreateCodeAsync(Guid userId, string deviceName, string redirectUri, string codeChallenge, CancellationToken cancellationToken = default) =>
+        CreateCodeAsync(userId, deviceName, redirectUri, codeChallenge, SyncApi.DesktopClientId, cancellationToken);
 
-        var name = Organisations.OrganisationService.RequireText(deviceName, 100, "Enter a name for this computer.");
+    /// <summary>
+    /// As <see cref="CreateCodeAsync(Guid, string, string, string, CancellationToken)"/>, for the desktop app or a
+    /// registered AI client (whose registered name is used instead of <paramref name="deviceName"/>).
+    /// </summary>
+    public async Task<string> CreateCodeAsync(
+        Guid userId, string deviceName, string redirectUri, string codeChallenge, string clientId, CancellationToken cancellationToken = default)
+    {
+        var request = await ValidateRequestAsync(clientId, redirectUri, "code", codeChallenge, "S256", cancellationToken).ConfigureAwait(false);
+        var name = request.Kind == AppLinkKind.Assistant
+            ? request.ClientName
+            : Organisations.OrganisationService.RequireText(deviceName, 100, "Enter a name for this computer.");
         var (db, user) = await portal.OpenForMemberAsync(userId, ownerOnly: false, cancellationToken).ConfigureAwait(false);
         await using (db.ConfigureAwait(false))
         {
-            if (!user.MayLinkApps)
+            if (request.Kind == AppLinkKind.Desktop && !user.MayLinkApps)
             {
                 throw new PortalException(PortalErrorKind.Forbidden, "Only owners, and members an owner allowed, can link a Cantibeam app.");
+            }
+
+            if (request.Kind == AppLinkKind.Assistant && user.Organisation?.McpEnabled != true)
+            {
+                throw new PortalException(PortalErrorKind.Forbidden, "AI assistants are not turned on for your organisation. Ask an owner to turn them on.");
             }
 
             var code = Secrets.NewToken();
@@ -93,6 +191,7 @@ public sealed class AppLinkService(PortalDb portal, AuditLog audit, ILogger<AppL
                 DeviceName = name,
                 CodeChallenge = codeChallenge,
                 RedirectUri = redirectUri,
+                ClientId = clientId,
                 ExpiresAt = portal.Now + AuthorisationCode.Lifetime,
             });
             // Old codes are of no use to anyone.
@@ -109,7 +208,8 @@ public sealed class AppLinkService(PortalDb portal, AuditLog audit, ILogger<AppL
     /// </summary>
     public async Task<TokenResponseDto> ExchangeCodeAsync(string? code, string? codeVerifier, string? redirectUri, string? clientId, CancellationToken cancellationToken = default)
     {
-        if (clientId != SyncApi.DesktopClientId)
+        var assistant = clientId != SyncApi.DesktopClientId;
+        if (assistant && await FindClientAsync(clientId, cancellationToken).ConfigureAwait(false) is null)
         {
             throw new OAuthException("invalid_client", "Unknown client.");
         }
@@ -135,18 +235,35 @@ public sealed class AppLinkService(PortalDb portal, AuditLog audit, ILogger<AppL
         {
             throw new OAuthException("invalid_grant", "The code is not valid (any more).");
         }
-        if (stored.RedirectUri != redirectUri || !Secrets.FixedTimeEquals(Secrets.PkceChallenge(codeVerifier!), stored.CodeChallenge))
+        if (stored.RedirectUri != redirectUri || (stored.ClientId.Length == 0 ? SyncApi.DesktopClientId : stored.ClientId) != clientId
+            || !Secrets.FixedTimeEquals(Secrets.PkceChallenge(codeVerifier!), stored.CodeChallenge))
         {
             throw new OAuthException("invalid_grant", "The code does not belong to this request.");
         }
 
         var user = await db.Users.Include(u => u.Organisation).SingleOrDefaultAsync(u => u.Id == stored.UserId, cancellationToken).ConfigureAwait(false);
-        if (user is not { MayLinkApps: true, Organisation.DeletionRequestedAt: null } || user.OrganisationId != stored.OrganisationId)
+        var kind = assistant ? AppLinkKind.Assistant : AppLinkKind.Desktop;
+        if (user is null || user.OrganisationId != stored.OrganisationId || !MayUse(user, kind))
         {
             throw new OAuthException("invalid_grant", "This account may not link apps.");
         }
 
-        var link = new AppLink { OrganisationId = user.OrganisationId, UserId = user.Id, DeviceName = stored.DeviceName, CreatedAt = portal.Now, LastSeenAt = portal.Now };
+        var link = new AppLink
+        {
+            OrganisationId = user.OrganisationId,
+            UserId = user.Id,
+            DeviceName = stored.DeviceName,
+            Kind = kind,
+            ClientId = assistant ? clientId : null,
+            CreatedAt = portal.Now,
+            LastSeenAt = portal.Now,
+        };
+        if (assistant)
+        {
+            var now = portal.Now;
+            await db.OAuthClients.Where(c => c.ClientId == clientId).ExecuteUpdateAsync(u => u.SetProperty(c => c.LastUsedAt, now), cancellationToken).ConfigureAwait(false);
+        }
+
         db.AppLinks.Add(link);
         var response = IssueTokens(db, link);
         audit.Add(db, user.OrganisationId, user, AuditAction.AppLinked, link.DeviceName);
@@ -161,7 +278,7 @@ public sealed class AppLinkService(PortalDb portal, AuditLog audit, ILogger<AppL
     /// </summary>
     public async Task<TokenResponseDto> RefreshAsync(string? refreshToken, string? clientId, CancellationToken cancellationToken = default)
     {
-        if (clientId != SyncApi.DesktopClientId)
+        if (clientId != SyncApi.DesktopClientId && await FindClientAsync(clientId, cancellationToken).ConfigureAwait(false) is null)
         {
             throw new OAuthException("invalid_client", "Unknown client.");
         }
@@ -178,6 +295,12 @@ public sealed class AppLinkService(PortalDb portal, AuditLog audit, ILogger<AppL
         if (token?.AppLink is null)
         {
             throw new OAuthException("invalid_grant", "The link was removed. Link the app again.");
+        }
+
+        // A token is only refreshed by the client it was issued to; checked before the token is used up.
+        if (clientId != (token.AppLink.Kind == AppLinkKind.Assistant ? token.AppLink.ClientId : SyncApi.DesktopClientId))
+        {
+            throw new OAuthException("invalid_client", "Unknown client.");
         }
 
         // Marking the token used only succeeds while it is unused, so of two requests racing with the same token
@@ -234,7 +357,7 @@ public sealed class AppLinkService(PortalDb portal, AuditLog audit, ILogger<AppL
         var now = portal.Now;
         await db.AppLinks.IgnoreQueryFilters().Where(l => l.Id == token.AppLinkId && (l.LastSeenAt == null || l.LastSeenAt < now.AddMinutes(-1)))
             .ExecuteUpdateAsync(s => s.SetProperty(l => l.LastSeenAt, now), cancellationToken).ConfigureAwait(false);
-        return new AppPrincipal(token.AppLink.Id, token.AppLink.OrganisationId, token.AppLink.UserId);
+        return new AppPrincipal(token.AppLink.Id, token.AppLink.OrganisationId, token.AppLink.UserId, token.AppLink.Kind);
     }
 
     /// <summary>Who and what an app link is, for the app to show.</summary>
@@ -275,7 +398,7 @@ public sealed class AppLinkService(PortalDb portal, AuditLog audit, ILogger<AppL
             var ids = links.Select(l => l.UserId).Distinct().ToList();
             var names = await db.Users.AsNoTracking().Where(u => ids.Contains(u.Id) && u.OrganisationId == user.OrganisationId)
                 .ToDictionaryAsync(u => u.Id, u => u.DisplayName, cancellationToken).ConfigureAwait(false);
-            return [.. links.Select(l => new AppLinkView(l.Id, l.DeviceName, names.GetValueOrDefault(l.UserId) ?? string.Empty, l.UserId, l.CreatedAt, l.LastSeenAt))];
+            return [.. links.Select(l => new AppLinkView(l.Id, l.DeviceName, names.GetValueOrDefault(l.UserId) ?? string.Empty, l.UserId, l.CreatedAt, l.LastSeenAt, l.Kind))];
         }
     }
 
@@ -302,10 +425,40 @@ public sealed class AppLinkService(PortalDb portal, AuditLog audit, ILogger<AppL
         return new TokenResponseDto(access, "Bearer", (int)AppToken.AccessLifetime.TotalSeconds, refresh);
     }
 
-    // The user who linked the app must still exist, still be allowed to link apps, in a living organisation.
+    /// <summary>
+    /// Removes registered AI clients that no link uses and that were not used for
+    /// <see cref="OAuthClient.UnusedLifetime"/>. Returns how many.
+    /// </summary>
+    public async Task<int> PurgeUnusedClientsAsync(CancellationToken cancellationToken = default)
+    {
+        await using var db = portal.Unscoped();
+        var before = portal.Now - OAuthClient.UnusedLifetime;
+        var inUse = db.AppLinks.IgnoreQueryFilters().Where(l => l.ClientId != null).Select(l => l.ClientId);
+        return await db.OAuthClients
+            .Where(c => !inUse.Contains(c.ClientId) && (c.LastUsedAt ?? c.CreatedAt) < before)
+            .ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<OAuthClient?> FindClientAsync(string? clientId, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrEmpty(clientId) || clientId.Length > 64)
+        {
+            return null;
+        }
+
+        await using var db = portal.Unscoped();
+        return await db.OAuthClients.AsNoTracking().SingleOrDefaultAsync(c => c.ClientId == clientId, cancellationToken).ConfigureAwait(false);
+    }
+
+    // Desktop apps need the right to link apps; assistants need the organisation to have turned them on.
+    private static bool MayUse(PortalUser user, AppLinkKind kind) =>
+        user.Organisation is { DeletionRequestedAt: null } organisation
+        && (kind == AppLinkKind.Assistant ? organisation.McpEnabled : user.MayLinkApps);
+
+    // The user who linked the app must still exist and still be allowed to use it, in a living organisation.
     private static async Task<bool> StillAllowedAsync(Data.PortalDbContext db, AppLink link, CancellationToken cancellationToken)
     {
         var user = await db.Users.Include(u => u.Organisation).AsNoTracking().SingleOrDefaultAsync(u => u.Id == link.UserId, cancellationToken).ConfigureAwait(false);
-        return user is { MayLinkApps: true, Organisation.DeletionRequestedAt: null } && user.OrganisationId == link.OrganisationId;
+        return user is not null && user.OrganisationId == link.OrganisationId && MayUse(user, link.Kind);
     }
 }

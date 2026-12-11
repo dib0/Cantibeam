@@ -21,7 +21,8 @@ public sealed record InvitationView(Guid Id, string Email, DateTimeOffset Expire
 public sealed record InvitationInfo(string OrganisationName, string Email, string Language);
 
 /// <summary>The signed-in user's own details.</summary>
-public sealed record ProfileView(Guid Id, string DisplayName, string Email, string? Language, string EffectiveLanguage, bool IsOwner, bool MayLinkApps, string OrganisationName);
+/// <param name="AssistantsEnabled">True when the organisation lets members connect AI assistants.</param>
+public sealed record ProfileView(Guid Id, string DisplayName, string Email, string? Language, string EffectiveLanguage, bool IsOwner, bool MayLinkApps, string OrganisationName, bool AssistantsEnabled = false);
 
 /// <summary>Members, invitations, owners and the members' own profiles.</summary>
 public sealed class MemberService(PortalDb portal, UserManager<PortalUser> users, IMailSender mail, MailThrottle throttle, AuditLog audit, ILogger<MemberService> logger)
@@ -239,7 +240,7 @@ public sealed class MemberService(PortalDb portal, UserManager<PortalUser> users
         await using var db = await OpenAsync(userId, cancellationToken).ConfigureAwait(false);
         var user = await portal.RequireMemberAsync(db, userId, cancellationToken).ConfigureAwait(false);
         return new ProfileView(user.Id, user.DisplayName, user.Email ?? string.Empty, user.Language,
-            PortalText.Normalise(user.Language ?? user.Organisation!.Language), user.IsOwner, user.MayLinkApps, user.Organisation!.Name);
+            PortalText.Normalise(user.Language ?? user.Organisation!.Language), user.IsOwner, user.MayLinkApps, user.Organisation!.Name, user.Organisation.McpEnabled);
     }
 
     /// <summary>Changes the user's name and language (null follows the organisation's language).</summary>

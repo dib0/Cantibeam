@@ -400,6 +400,34 @@ public sealed class ViewModelTests
     }
 
     [Fact]
+    public async Task An_owner_turns_assistants_on_and_off()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        var member = await portal.AddMemberAsync(owner);
+        var vm = new OrganisationViewModel(FixedAuthentication.For(owner), portal.Organisations, portal.Members, portal.Links, portal.Get<AuditLog>());
+        await vm.LoadAsync();
+        Assert.False(vm.Organisation!.McpEnabled);
+
+        await vm.SetAssistantsAsync(true);
+        Assert.True(vm.Organisation!.McpEnabled);
+        Assert.Equal("AI assistants are turned on.", vm.Status);
+
+        // A member without the right to link apps now sees the linked apps, for their assistants.
+        var memberVm = new OrganisationViewModel(FixedAuthentication.For(member), portal.Organisations, portal.Members, portal.Links, portal.Get<AuditLog>());
+        await memberVm.LoadAsync();
+        Assert.True(memberVm.ShowsLinks);
+        await memberVm.SetAssistantsAsync(false);
+        Assert.Equal("You are not allowed to do this.", memberVm.Error);
+
+        await vm.SetAssistantsAsync(false);
+        Assert.False(vm.Organisation!.McpEnabled);
+        Assert.Equal("AI assistants are turned off and disconnected.", vm.Status);
+        await memberVm.LoadAsync();
+        Assert.False(memberVm.ShowsLinks);
+    }
+
+    [Fact]
     public async Task The_consent_page_links_an_app()
     {
         await using var portal = await PortalFixture.CreateAsync();
