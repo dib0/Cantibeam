@@ -364,5 +364,6 @@
   "Your password is never stored, only an Argon2id hash of it, from which the password cannot be read back. Recovery codes are stored as hashes too.": "Je wachtwoord wordt nooit opgeslagen, alleen een Argon2id-hash ervan, waaruit het wachtwoord niet terug te halen is. Herstelcodes worden ook als hash opgeslagen.",
   "Your rights": "Je rechten",
   "Signed in as {0}": "Ingelogd als {0}",
-  "Recipient": "Ontvanger"
+  "Recipient": "Ontvanger",
+  "The invitation was saved, but the e-mail could not be sent. Ask the administrator to check the mail settings, then send the invitation again.": "De uitnodiging is opgeslagen, maar de e-mail kon niet worden verstuurd. Vraag de beheerder de mailinstellingen te controleren en stuur de uitnodiging daarna opnieuw."
 }

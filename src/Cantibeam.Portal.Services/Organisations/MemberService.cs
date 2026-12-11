@@ -77,12 +77,22 @@ public sealed class MemberService(PortalDb portal, UserManager<PortalUser> users
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
         var language = owner.Organisation!.Language;
-        await mail.SendAsync(new MailMessage(
-            address,
-            PortalText.FIn(language, "Invitation to {0} on Cantibeam Portal", owner.Organisation.Name),
-            PortalText.FIn(language, "{0} invites you to plan services with {1} on Cantibeam Portal.\n\nThe invitation is valid for 7 days.", owner.DisplayName, owner.Organisation.Name),
-            acceptUrl(token),
-            PortalText.T(language, "Accept the invitation")), cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await mail.SendAsync(new MailMessage(
+                address,
+                PortalText.FIn(language, "Invitation to {0} on Cantibeam Portal", owner.Organisation.Name),
+                PortalText.FIn(language, "{0} invites you to plan services with {1} on Cantibeam Portal.\n\nThe invitation is valid for 7 days.", owner.DisplayName, owner.Organisation.Name),
+                acceptUrl(token),
+                PortalText.T(language, "Accept the invitation")), cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (MailSender.IsDeliveryFailure(ex))
+        {
+            // The invitation stays (an owner can send it again, which replaces it); the owner is told the mail failed.
+            logger.LogError(ex, "Sending the invitation e-mail failed");
+            throw PortalException.Invalid("The invitation was saved, but the e-mail could not be sent. Ask the administrator to check the mail settings, then send the invitation again.");
+        }
+
         logger.LogInformation("Invitation sent for organisation {Organisation}", owner.OrganisationId);
     }
 

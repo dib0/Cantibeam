@@ -1,3 +1,4 @@
+using Cantibeam.Portal.Services.Hosting;
 using Cantibeam.Portal.Services;
 using Microsoft.EntityFrameworkCore;
 
@@ -31,6 +32,35 @@ public sealed class MemberTests
         await Assert.ThrowsAsync<PortalException>(() => portal.Members.AcceptInvitationAsync(second, "Late", "another good password", Ct));
         Assert.Null(await portal.Members.GetInvitationAsync(string.Empty, Ct));
         Assert.Null(await portal.Members.GetInvitationAsync(new string('x', 101), Ct));
+    }
+
+    [Fact]
+    public async Task A_failed_invitation_mail_is_reported_and_the_invitation_can_be_sent_again()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        portal.Mail.Failure = new System.Net.Sockets.SocketException();
+        var error = await Assert.ThrowsAsync<PortalException>(() => portal.Members.InviteAsync(owner.Id, "new@example.org", t => new Uri("https://portal.test/invite/" + t), Ct));
+        Assert.Contains("could not be sent", error.Message, StringComparison.Ordinal);
+        Assert.Single(await portal.Members.ListInvitationsAsync(owner.Id, Ct));
+
+        portal.Mail.Failure = null;
+        await portal.Members.InviteAsync(owner.Id, "new@example.org", t => new Uri("https://portal.test/invite/" + t), Ct);
+        Assert.Single(portal.Mail.Sent);
+        Assert.Single(await portal.Members.ListInvitationsAsync(owner.Id, Ct));
+    }
+
+    [Fact]
+    public async Task The_health_check_tests_the_database_and_the_data_directory()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var context = new Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckContext();
+        var healthy = new PortalHealthCheck(portal.Portal, Microsoft.Extensions.Options.Options.Create(new PortalOptions { DataDirectory = portal.DataDirectory }));
+        Assert.Equal(Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus.Healthy, (await healthy.CheckHealthAsync(context, Ct)).Status);
+        Assert.Empty(Directory.EnumerateFiles(portal.DataDirectory, ".health-*"));
+
+        var missing = new PortalHealthCheck(portal.Portal, Microsoft.Extensions.Options.Options.Create(new PortalOptions { DataDirectory = Path.Combine(portal.DataDirectory, "does", "not", "exist") }));
+        Assert.Equal(Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus.Unhealthy, (await missing.CheckHealthAsync(context, Ct)).Status);
     }
 
     [Fact]

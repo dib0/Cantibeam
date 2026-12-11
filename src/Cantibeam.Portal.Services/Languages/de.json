@@ -364,5 +364,6 @@
   "Your password is never stored, only an Argon2id hash of it, from which the password cannot be read back. Recovery codes are stored as hashes too.": "Dein Passwort wird nie gespeichert, nur ein Argon2id-Hash davon, aus dem sich das Passwort nicht zurückgewinnen lässt. Wiederherstellungscodes werden ebenfalls als Hash gespeichert.",
   "Your rights": "Deine Rechte",
   "Signed in as {0}": "Angemeldet als {0}",
-  "Recipient": "Empfänger"
+  "Recipient": "Empfänger",
+  "The invitation was saved, but the e-mail could not be sent. Ask the administrator to check the mail settings, then send the invitation again.": "Die Einladung wurde gespeichert, aber die E-Mail konnte nicht gesendet werden. Bitte den Administrator, die Mail-Einstellungen zu prüfen, und sende die Einladung dann erneut."
 }
