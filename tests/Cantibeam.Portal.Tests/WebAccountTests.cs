@@ -63,6 +63,10 @@ public sealed partial class WebAccountTests
         var (status, home) = await web.GetAsync("/?welcome=true");
         Assert.Equal(HttpStatusCode.OK, status);
         Assert.Contains("Welcome, Olivia Owner", home, StringComparison.Ordinal);
+        // Profile, security and signing out sit in the account menu, closed by default.
+        Assert.Contains("<details class=\"user-menu\">", home, StringComparison.Ordinal);
+        Assert.Contains("Signed in as olivia@example.org", home, StringComparison.Ordinal);
+        Assert.Contains("js/portal", home, StringComparison.Ordinal);
 
         var token = TokenPattern().Match((await web.GetAsync("/")).Html).Groups[1].Value;
         using (var content = new FormUrlEncodedContent(new Dictionary<string, string> { ["__RequestVerificationToken"] = WebUtility.HtmlDecode(token) }))

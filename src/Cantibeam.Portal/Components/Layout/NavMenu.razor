@@ -16,18 +16,45 @@
     </NavLink>
     <NavLink href="/organisation">@T("Organisation")</NavLink>
 </nav>
-<nav class="user-menu" aria-label="@T("Your account")">
-    <NavLink href="/account/profile">@T("Profile")</NavLink>
-    <NavLink href="/account/security">@T("Security")</NavLink>
-    <form method="post" action="/account/logout">
-        <AntiforgeryToken />
-        <button type="submit" class="btn btn-small">@T("Sign out")</button>
-    </form>
-</nav>
+@* The account menu: a native disclosure, so it works with a keyboard, a screen reader and without the live
+   connection; js/portal.js closes it on a click outside, on Escape and after choosing an item. *@
+<details class="user-menu">
+    <summary title="@T("Your account")">
+        <svg class="avatar" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="8.5" r="4" />
+            <path d="M4 20.5c1.4-4 4.4-6 8-6s6.6 2 8 6" />
+        </svg>
+        <span class="visually-hidden">@T("Your account")</span>
+    </summary>
+    <div class="menu-panel">
+        @if (!string.IsNullOrEmpty(email))
+        {
+            <p class="menu-who">@F("Signed in as {0}", email)</p>
+        }
+        <nav aria-label="@T("Your account")">
+            <NavLink href="/account/profile">@T("Profile")</NavLink>
+            <NavLink href="/account/security">@T("Security")</NavLink>
+            <form method="post" action="/account/logout">
+                <AntiforgeryToken />
+                <button type="submit" class="menu-item">@T("Sign out")</button>
+            </form>
+        </nav>
+    </div>
+</details>
 
 @code {
+    private string? email;
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? Authentication { get; set; }
+
     protected override async Task OnInitializedAsync()
     {
+        if (Authentication is not null)
+        {
+            email = (await Authentication).User.Identity?.Name;
+        }
+
         Vm.PropertyChanged += OnChanged;
         await Vm.InitializeAsync();
     }
