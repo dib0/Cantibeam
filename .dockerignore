@@ -6,3 +6,6 @@
 .git/
 tests/
 installer/
+**/appsettings.Development.json
+**/secrets.json
+**/*.pfx
