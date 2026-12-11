@@ -1,0 +1,54 @@
+@page "/account/resend-confirmation"
+@inject Cantibeam.Portal.Services.Security.EmailConfirmationService Confirmation
+@inject NavigationManager Navigation
+@inject Microsoft.Extensions.Options.IOptions<Cantibeam.Portal.Services.Hosting.PortalOptions> Options
+
+<PageName Text="@T("Send a new confirmation link")" />
+<div class="card narrow">
+    <h1>@T("Send a new confirmation link")</h1>
+    @if (sent)
+    {
+        <p class="alert alert-ok" role="status">@T("If this address belongs to an account that is not confirmed yet, we sent a new link. The link works for one day.")</p>
+        <p><a href="/account/login">@T("Back to sign in")</a></p>
+    }
+    else
+    {
+        <p class="muted">@T("Enter the e-mail address you registered with. We send you a new link to confirm it.")</p>
+        <EditForm Model="Input" method="post" OnSubmit="SendAsync" FormName="resend">
+            <div class="field">
+                <label for="email">@T("E-mail address")</label>
+                <InputText id="email" type="email" @bind-Value="Input.Email" autocomplete="email" required />
+            </div>
+            <div class="actions field">
+                <button type="submit" class="btn btn-primary">@T("Send the link")</button>
+                <a href="/account/login">@T("Back to sign in")</a>
+            </div>
+        </EditForm>
+    }
+</div>
+
+@code {
+    // Filled from the posted form; empty when the page is first shown.
+    protected override void OnParametersSet()
+    {
+        Input ??= new();
+    }
+
+    private bool sent;
+
+    [SupplyParameterFromForm(FormName = "resend")]
+    private EmailInput Input { get; set; } = default!;
+
+    private async Task SendAsync()
+    {
+        // The answer is the same whatever the address: it must not reveal who has an account.
+        sent = true;
+        var portalBase = Options.Value.PublicBase(new Uri(Navigation.BaseUri));
+        await Confirmation.ResendAsync(Input.Email, (id, code) => AccountEndpoints.ConfirmEmailUrl(portalBase, id, code));
+    }
+
+    private sealed class EmailInput
+    {
+        public string? Email { get; set; }
+    }
+}

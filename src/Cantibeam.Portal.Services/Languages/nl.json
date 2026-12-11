@@ -310,5 +310,17 @@
   "{0} songs used": "{0} liederen gebruikt",
   "{0} took over editing; your unsaved changes could not be kept.": "{0} heeft het bewerken overgenomen; je niet-opgeslagen wijzigingen konden niet bewaard worden.",
   "{0} was added.": "{0} is toegevoegd.",
-  "{0} was removed.": "{0} is verwijderd."
+  "{0} was removed.": "{0} is verwijderd.",
+  "Confirm your e-mail address for Cantibeam Portal": "Bevestig je e-mailadres voor Cantibeam Portal",
+  "Welcome to Cantibeam Portal. Confirm that this is your e-mail address with the button below; after that you can sign in. The link works for one day.\n\nIf you did not register, ignore this e-mail: the account is removed after 7 days.": "Welkom bij Cantibeam Portal. Bevestig met de knop hieronder dat dit jouw e-mailadres is; daarna kun je inloggen. De link werkt één dag.\n\nHeb je je niet aangemeld? Negeer dan deze e-mail: het account wordt na 7 dagen verwijderd.",
+  "Confirm my e-mail address": "Mijn e-mailadres bevestigen",
+  "We sent an e-mail to {0}. Open the link in it to confirm your address; then you can sign in.": "We hebben een e-mail gestuurd naar {0}. Open de link daarin om je adres te bevestigen; daarna kun je inloggen.",
+  "No e-mail after a few minutes? Look in your spam folder, or ask for a new link.": "Na een paar minuten nog geen e-mail? Kijk in je spammap, of vraag een nieuwe link aan.",
+  "Send a new link": "Nieuwe link sturen",
+  "Confirm your e-mail address": "Bevestig je e-mailadres",
+  "Your e-mail address is confirmed. You can sign in now.": "Je e-mailadres is bevestigd. Je kunt nu inloggen.",
+  "Send a new confirmation link": "Nieuwe bevestigingslink sturen",
+  "If this address belongs to an account that is not confirmed yet, we sent a new link. The link works for one day.": "Als dit adres hoort bij een account dat nog niet is bevestigd, hebben we een nieuwe link gestuurd. De link werkt één dag.",
+  "Enter the e-mail address you registered with. We send you a new link to confirm it.": "Vul het e-mailadres in waarmee je je hebt aangemeld. We sturen je een nieuwe link om het te bevestigen.",
+  "Confirm your e-mail address first: open the link in the e-mail we sent when you registered.": "Bevestig eerst je e-mailadres: open de link in de e-mail die we stuurden toen je je aanmeldde."
 }

@@ -21,8 +21,16 @@ public sealed class FakeMail : IMailSender
 {
     public List<MailMessage> Sent { get; } = [];
 
+    /// <summary>When set, sending throws this, like a mail server that cannot be reached.</summary>
+    public Exception? Failure { get; set; }
+
     public Task SendAsync(MailMessage message, CancellationToken cancellationToken = default)
     {
+        if (Failure is not null)
+        {
+            throw Failure;
+        }
+
         Sent.Add(message);
         return Task.CompletedTask;
     }
@@ -102,11 +110,18 @@ public sealed class PortalFixture : IAsyncDisposable
         return new PortalFixture(data, provider);
     }
 
-    /// <summary>Registers an organisation and returns its owner.</summary>
-    public async Task<PortalUser> RegisterAsync(string email = "owner@example.org", string organisation = "St. Example", string language = "en")
+    public EmailConfirmationService Confirmation => Get<EmailConfirmationService>();
+
+    /// <summary>Registers an organisation and returns its owner, with the e-mail address confirmed unless asked not to.</summary>
+    public async Task<PortalUser> RegisterAsync(string email = "owner@example.org", string organisation = "St. Example", string language = "en", bool confirm = true)
     {
         var (user, errors) = await Organisations.RegisterAsync(email, "Olivia Owner", "correct horse battery", organisation, language, TestContext.Current.CancellationToken);
         Assert.Empty(errors);
+        if (confirm)
+        {
+            await Confirmation.MarkConfirmedAsync(user!);
+        }
+
         return user!;
     }
 

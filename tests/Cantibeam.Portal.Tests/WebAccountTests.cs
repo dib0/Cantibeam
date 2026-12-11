@@ -92,6 +92,62 @@ public sealed partial class WebAccountTests
     }
 
     [Fact]
+    public async Task A_new_owner_confirms_the_address_before_signing_in()
+    {
+        await using var web = await WebFixture.CreateAsync();
+        var page = await web.RegisterUnconfirmedAsync();
+        Assert.Contains("We sent an e-mail to olivia@example.org.", page, StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.Redirect, (await web.GetAsync("/")).Status);
+
+        // The hint about confirming needs the right password; a wrong one gets the usual answer.
+        using (var wrong = await web.SignInAsync("olivia@example.org", "wrong password!"))
+        {
+            var html = await wrong.Content.ReadAsStringAsync(Ct);
+            Assert.Contains("The e-mail address or password is not right.", html, StringComparison.Ordinal);
+            Assert.DoesNotContain("Confirm your e-mail address first", html, StringComparison.Ordinal);
+        }
+
+        using (var right = await web.SignInAsync("olivia@example.org", WebFixture.Password))
+        {
+            Assert.Equal(HttpStatusCode.OK, right.StatusCode);
+            Assert.Contains("Confirm your e-mail address first", await right.Content.ReadAsStringAsync(Ct), StringComparison.Ordinal);
+        }
+
+        // Asking for a new link gives the same answer for any address.
+        foreach (var address in new[] { "olivia@example.org", "nobody@example.org" })
+        {
+            using var resend = await web.PostFormAsync("/account/resend-confirmation", "resend", new Dictionary<string, string> { ["Input.Email"] = address });
+            Assert.Contains("If this address belongs to an account that is not confirmed yet", await resend.Content.ReadAsStringAsync(Ct), StringComparison.Ordinal);
+        }
+
+        Assert.Equal(2, web.Mail.Sent.Count);
+        Assert.Contains("Send a new link", (await web.GetAsync("/account/confirm-email?user=x&code=y")).Html, StringComparison.Ordinal);
+        Assert.Contains("Send the link", (await web.GetAsync("/account/resend-confirmation")).Html, StringComparison.Ordinal);
+
+        var confirmed = (await web.GetAsync(web.ConfirmationLink("olivia@example.org"))).Html;
+        Assert.Contains("Your e-mail address is confirmed", confirmed, StringComparison.Ordinal);
+        Assert.Contains("returnUrl=%2F%3Fwelcome%3Dtrue", confirmed, StringComparison.Ordinal);
+        using var signIn = await web.SignInAsync("olivia@example.org", WebFixture.Password);
+        Assert.Equal(HttpStatusCode.Redirect, signIn.StatusCode);
+    }
+
+    [Fact]
+    public async Task A_password_reset_also_confirms_the_address()
+    {
+        await using var web = await WebFixture.CreateAsync();
+        await web.RegisterUnconfirmedAsync();
+        (await web.PostFormAsync("/account/forgot-password", "forgot", new Dictionary<string, string> { ["Input.Email"] = "olivia@example.org" })).Dispose();
+        var reset = web.Mail.Sent[^1].Link!.PathAndQuery;
+        using (var saved = await web.PostFormAsync(reset, "reset", new Dictionary<string, string> { ["Input.Password"] = "a brand new passphrase" }))
+        {
+            Assert.Contains("Your password was changed.", await saved.Content.ReadAsStringAsync(Ct), StringComparison.Ordinal);
+        }
+
+        using var signIn = await web.SignInAsync("olivia@example.org", "a brand new passphrase");
+        Assert.Equal(HttpStatusCode.Redirect, signIn.StatusCode);
+    }
+
+    [Fact]
     public async Task Registration_problems_are_shown_and_registration_can_be_closed()
     {
         await using (var web = await WebFixture.CreateAsync())
@@ -214,6 +270,7 @@ public sealed partial class WebAccountTests
     {
         await using var web = await WebFixture.CreateAsync();
         await web.RegisterAsync();
+        web.Mail.Sent.Clear(); // the confirmation mail of the registration
         var browser = web.NewBrowser();
 
         using (var unknown = await web.PostFormAsync("/account/forgot-password", "forgot", new Dictionary<string, string> { ["Input.Email"] = "nobody@example.org" }, browser))

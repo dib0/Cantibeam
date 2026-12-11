@@ -1,7 +1,8 @@
 @page "/account/register"
 @inject OrganisationService Organisations
-@inject SignInManager<PortalUser> SignIn
+@inject Cantibeam.Portal.Services.Security.EmailConfirmationService Confirmation
 @inject NavigationManager Navigation
+@inject Microsoft.Extensions.Options.IOptions<Cantibeam.Portal.Services.Hosting.PortalOptions> Options
 
 <PageName Text="@T("Register your organisation")" />
 <div class="card narrow">
@@ -9,6 +10,12 @@
     @if (!Organisations.RegistrationEnabled)
     {
         <p class="alert alert-info">@T("Registration is closed on this portal. Ask an owner of your organisation for an invitation.")</p>
+    }
+    else if (registeredEmail is not null)
+    {
+        <p class="alert alert-ok" role="status">@F("We sent an e-mail to {0}. Open the link in it to confirm your address; then you can sign in.", registeredEmail)</p>
+        <p class="muted">@T("No e-mail after a few minutes? Look in your spam folder, or ask for a new link.")</p>
+        <p class="actions"><a class="btn btn-primary" href="/account/login">@T("Sign in")</a> <a href="/account/resend-confirmation">@T("Send a new link")</a></p>
     }
     else
     {
@@ -67,6 +74,7 @@
     }
 
     private string? error;
+    private string? registeredEmail;
     private IReadOnlyList<string> errors = [];
 
     [SupplyParameterFromForm(FormName = "register")]
@@ -85,15 +93,15 @@
                 return;
             }
 
-            await SignIn.SignInAsync(user, isPersistent: false);
+            // No sign-in yet: the address is confirmed first, so nobody can take an address that is not theirs.
+            var portalBase = Options.Value.PublicBase(new Uri(Navigation.BaseUri));
+            await Confirmation.SendAsync(user, (id, code) => AccountEndpoints.ConfirmEmailUrl(portalBase, id, code));
+            registeredEmail = user.Email;
         }
         catch (PortalException ex)
         {
             error = Message(ex);
-            return;
         }
-
-        Navigation.NavigateTo("/?welcome=true", forceLoad: true);
     }
 
     private sealed class RegisterInput

@@ -62,6 +62,7 @@ public static class PortalRegistration
         services.AddScoped<LibraryService>();
         services.AddScoped<AppLinkService>();
         services.AddScoped<SyncService>();
+        services.AddScoped<EmailConfirmationService>();
 
         services.AddSingleton<RetentionJob>();
         services.AddHostedService(sp => sp.GetRequiredService<RetentionJob>());

@@ -50,4 +50,11 @@ public static class AccountEndpoints
         && !returnUrl.Any(char.IsControl)
             ? returnUrl
             : "/";
+
+    /// <summary>The address of the confirmation link for a new account, on the portal's public address.</summary>
+    public static Uri ConfirmEmailUrl(Uri portalBase, Guid userId, string code)
+    {
+        ArgumentNullException.ThrowIfNull(portalBase);
+        return new Uri(portalBase, $"account/confirm-email?user={userId}&code={Uri.EscapeDataString(code ?? string.Empty)}");
+    }
 }

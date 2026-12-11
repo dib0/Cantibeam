@@ -310,5 +310,17 @@
   "{0} songs used": "{0} canciones usadas",
   "{0} took over editing; your unsaved changes could not be kept.": "{0} ha tomado el control de la edición; no se han podido conservar tus cambios sin guardar.",
   "{0} was added.": "Se ha añadido {0}.",
-  "{0} was removed.": "Se ha quitado {0}."
+  "{0} was removed.": "Se ha quitado {0}.",
+  "Confirm your e-mail address for Cantibeam Portal": "Confirma tu dirección de correo para Cantibeam Portal",
+  "Welcome to Cantibeam Portal. Confirm that this is your e-mail address with the button below; after that you can sign in. The link works for one day.\n\nIf you did not register, ignore this e-mail: the account is removed after 7 days.": "Te damos la bienvenida a Cantibeam Portal. Confirma con el botón de abajo que esta es tu dirección de correo; después podrás iniciar sesión. El enlace es válido durante un día.\n\nSi no te registraste, ignora este correo: la cuenta se eliminará después de 7 días.",
+  "Confirm my e-mail address": "Confirmar mi dirección de correo",
+  "We sent an e-mail to {0}. Open the link in it to confirm your address; then you can sign in.": "Hemos enviado un correo a {0}. Abre el enlace que contiene para confirmar tu dirección; después podrás iniciar sesión.",
+  "No e-mail after a few minutes? Look in your spam folder, or ask for a new link.": "¿No ha llegado ningún correo después de unos minutos? Mira en la carpeta de spam o pide un enlace nuevo.",
+  "Send a new link": "Enviar un enlace nuevo",
+  "Confirm your e-mail address": "Confirma tu dirección de correo",
+  "Your e-mail address is confirmed. You can sign in now.": "Tu dirección de correo está confirmada. Ya puedes iniciar sesión.",
+  "Send a new confirmation link": "Enviar un nuevo enlace de confirmación",
+  "If this address belongs to an account that is not confirmed yet, we sent a new link. The link works for one day.": "Si esta dirección pertenece a una cuenta que aún no está confirmada, hemos enviado un enlace nuevo. El enlace es válido durante un día.",
+  "Enter the e-mail address you registered with. We send you a new link to confirm it.": "Escribe la dirección de correo con la que te registraste. Te enviamos un enlace nuevo para confirmarla.",
+  "Confirm your e-mail address first: open the link in the e-mail we sent when you registered.": "Primero confirma tu dirección de correo: abre el enlace del correo que te enviamos al registrarte."
 }

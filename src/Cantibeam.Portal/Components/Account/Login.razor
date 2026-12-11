@@ -1,5 +1,6 @@
 @page "/account/login"
 @inject SignInManager<PortalUser> SignIn
+@inject UserManager<PortalUser> Users
 @inject OrganisationService Organisations
 @inject NavigationManager Navigation
 
@@ -7,6 +8,10 @@
 <div class="card narrow">
     <h1>@T("Sign in")</h1>
     <Messages Error="@error" />
+    @if (unconfirmed)
+    {
+        <p class="alert alert-info" role="alert">@T("Confirm your e-mail address first: open the link in the e-mail we sent when you registered.") <a href="/account/resend-confirmation">@T("Send a new link")</a></p>
+    }
     <EditForm Model="Input" method="post" OnSubmit="SignInAsync" FormName="login">
         <div class="field">
             <label for="email">@T("E-mail address")</label>
@@ -38,6 +43,7 @@
     }
 
     private string? error;
+    private bool unconfirmed;
 
     [SupplyParameterFromForm(FormName = "login")]
     private LoginInput Input { get; set; } = default!;
@@ -60,11 +66,37 @@
         {
             Navigation.NavigateTo($"/account/login-2fa?remember={Input.Remember}&returnUrl={Uri.EscapeDataString(AccountEndpoints.SafeReturnUrl(ReturnUrl))}", forceLoad: true);
         }
+        else if (result.IsNotAllowed && await PasswordMatchesAsync(Input.Email.Trim(), Input.Password))
+        {
+            // Only with the right password: otherwise the hint would tell anyone which addresses registered.
+            unconfirmed = true;
+        }
         else
         {
             // Never say which of the two was wrong: that would reveal who has an account.
             error = result.IsLockedOut ? T("Too many attempts. Try again in 15 minutes.") : T("The e-mail address or password is not right.");
         }
+    }
+
+    /// <summary>
+    /// Checks the password of an account that may not sign in yet (an unconfirmed address). Identity refuses those
+    /// before looking at the password, so this does it here, counting a wrong password towards the lock-out.
+    /// </summary>
+    private async Task<bool> PasswordMatchesAsync(string email, string password)
+    {
+        var user = await Users.FindByEmailAsync(email);
+        if (user is null || await Users.IsLockedOutAsync(user))
+        {
+            return false;
+        }
+
+        if (await Users.CheckPasswordAsync(user, password))
+        {
+            return true;
+        }
+
+        await Users.AccessFailedAsync(user);
+        return false;
     }
 
     private sealed class LoginInput

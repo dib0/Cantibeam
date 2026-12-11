@@ -61,6 +61,15 @@ public sealed class MailSender(IOptions<SmtpOptions> smtp, IOptions<PortalOption
         await client.DisconnectAsync(quit: true, cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// True for the errors a failed delivery raises (no connection, refused login, a rejected address, a full
+    /// disk for the .eml fallback): callers log these and carry on, other errors are bugs and propagate.
+    /// </summary>
+    public static bool IsDeliveryFailure(Exception error) =>
+        error is IOException or InvalidOperationException or System.Net.Sockets.SocketException or UnauthorizedAccessException
+            or MailKit.ServiceNotConnectedException or MailKit.ProtocolException or SmtpCommandException or AuthenticationException
+            or ParseException;
+
     /// <summary>The MIME message: plain text plus a simple, accessible HTML version.</summary>
     internal static MimeMessage Build(MailMessage message, string from)
     {

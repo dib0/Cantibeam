@@ -237,8 +237,8 @@ public sealed class SyncTests
         var song = await portal.Songs.SaveAsync(owner.Id, new Song { Title = "Gone" }, Ct);
         await portal.Songs.DeleteAsync(owner.Id, song, Ct);
         portal.Clock.Advance(TimeSpan.FromDays(100));
-        var (schedules, organisations, tokens) = await portal.Get<RetentionJob>().RunOnceAsync(Ct);
-        Assert.Equal((1, 0), (schedules, organisations));
+        var (schedules, organisations, tokens, unconfirmed) = await portal.Get<RetentionJob>().RunOnceAsync(Ct);
+        Assert.Equal((1, 0, 0), (schedules, organisations, unconfirmed));
         Assert.True(tokens >= 1);
     }
 }

@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Cantibeam.Portal.Services.Organisations;
 using Cantibeam.Portal.Services.Planning;
+using Cantibeam.Portal.Services.Security;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -10,7 +11,7 @@ namespace Cantibeam.Portal.Services.Hosting;
 
 /// <summary>
 /// The clean-up the portal promises: schedules (with files) past their retention, organisations past their
-/// restore period, and expired codes and tokens. Runs shortly after start and then every hour.
+/// restore period, registrations never confirmed, and expired codes and tokens. Runs shortly after start and then every hour.
 /// </summary>
 public sealed class RetentionJob(IServiceScopeFactory scopes, TimeProvider clock, ILogger<RetentionJob> logger) : BackgroundService
 {
@@ -21,12 +22,13 @@ public sealed class RetentionJob(IServiceScopeFactory scopes, TimeProvider clock
     public static readonly TimeSpan TombstoneLifetime = TimeSpan.FromDays(90);
 
     /// <summary>Runs every clean-up once. Returns what was removed, for logging and tests.</summary>
-    public async Task<(int Schedules, int Organisations, int Tokens)> RunOnceAsync(CancellationToken cancellationToken)
+    public async Task<(int Schedules, int Organisations, int Tokens, int Unconfirmed)> RunOnceAsync(CancellationToken cancellationToken)
     {
         await using var scope = scopes.CreateAsyncScope();
         var services = scope.ServiceProvider;
         var schedules = await services.GetRequiredService<ScheduleService>().PurgeExpiredAsync(cancellationToken).ConfigureAwait(false);
         var organisations = await services.GetRequiredService<OrganisationService>().PurgeDeletedAsync(cancellationToken).ConfigureAwait(false);
+        var unconfirmed = await services.GetRequiredService<EmailConfirmationService>().PurgeUnconfirmedAsync(cancellationToken).ConfigureAwait(false);
         var portal = services.GetRequiredService<PortalDb>();
         var now = clock.GetUtcNow();
         int tokens;
@@ -45,7 +47,7 @@ public sealed class RetentionJob(IServiceScopeFactory scopes, TimeProvider clock
             logger.LogInformation("Retention removed {Schedules} schedules and {Organisations} organisations", schedules, organisations);
         }
 
-        return (schedules, organisations, tokens);
+        return (schedules, organisations, tokens, unconfirmed);
     }
 
     [ExcludeFromCodeCoverage(Justification = "The timer loop; RunOnceAsync is tested.")]

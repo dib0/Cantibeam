@@ -1,0 +1,30 @@
+@page "/account/confirm-email"
+@inject Cantibeam.Portal.Services.Security.EmailConfirmationService Confirmation
+
+<PageName Text="@T("Confirm your e-mail address")" />
+<div class="card narrow">
+    <h1>@T("Confirm your e-mail address")</h1>
+    @if (confirmed)
+    {
+        <p class="alert alert-ok" role="status">@T("Your e-mail address is confirmed. You can sign in now.")</p>
+        <p><a class="btn btn-primary" href="/account/login?returnUrl=%2F%3Fwelcome%3Dtrue">@T("Sign in")</a></p>
+    }
+    else
+    {
+        <p class="alert alert-error" role="alert">@T("This link is no longer valid. Ask for a new one.")</p>
+        <p><a class="btn btn-primary" href="/account/resend-confirmation">@T("Send a new link")</a></p>
+    }
+</div>
+
+@code {
+    private bool confirmed;
+
+    [SupplyParameterFromQuery(Name = "user")]
+    private string? UserId { get; set; }
+
+    [SupplyParameterFromQuery]
+    private string? Code { get; set; }
+
+    // Opening the mailed link confirms: the link itself is the proof that the mailbox belongs to this person.
+    protected override async Task OnInitializedAsync() => confirmed = await Confirmation.ConfirmAsync(UserId, Code);
+}

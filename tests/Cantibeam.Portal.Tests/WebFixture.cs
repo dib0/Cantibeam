@@ -97,8 +97,22 @@ public sealed partial class WebFixture : IAsyncDisposable
         return await client.PostAsync(new Uri(path, UriKind.Relative), content, Ct);
     }
 
-    /// <summary>Registers an organisation with its owner, signed in on <see cref="Client"/>.</summary>
+    /// <summary>
+    /// Registers an organisation with its owner, confirms the address through the mailed link and signs in on
+    /// <paramref name="client"/> (or <see cref="Client"/>), as a person would.
+    /// </summary>
     public async Task RegisterAsync(string email = "olivia@example.org", HttpClient? client = null)
+    {
+        await RegisterUnconfirmedAsync(email, client);
+        var (status, html) = await GetAsync(ConfirmationLink(email), client);
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.Contains("Your e-mail address is confirmed", html, StringComparison.Ordinal);
+        using var signIn = await SignInAsync(email, Password, client);
+        Assert.Equal(HttpStatusCode.Redirect, signIn.StatusCode);
+    }
+
+    /// <summary>Posts the registration form; the owner gets a confirmation mail and is not signed in.</summary>
+    public async Task<string> RegisterUnconfirmedAsync(string email = "olivia@example.org", HttpClient? client = null)
     {
         using var response = await PostFormAsync("/account/register", "register", new Dictionary<string, string>
         {
@@ -108,8 +122,13 @@ public sealed partial class WebFixture : IAsyncDisposable
             ["Input.Password"] = Password,
             ["Input.Language"] = "en",
         }, client);
-        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return await response.Content.ReadAsStringAsync(Ct);
     }
+
+    /// <summary>The local path and query of the last confirmation link mailed to <paramref name="email"/>.</summary>
+    public string ConfirmationLink(string email) =>
+        Mail.Sent.Last(m => m.To == email && m.Link?.AbsolutePath == "/account/confirm-email").Link!.PathAndQuery;
 
     public async Task<HttpResponseMessage> SignInAsync(string email, string password, HttpClient? client = null) =>
         await PostFormAsync("/account/login", "login", new Dictionary<string, string>
