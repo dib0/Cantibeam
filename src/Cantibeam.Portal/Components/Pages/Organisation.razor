@@ -124,7 +124,7 @@ else if (Vm.Organisation is not null)
         {
             <section class="card" aria-labelledby="apps-heading">
                 <h2 id="apps-heading">@T("Linked apps")</h2>
-                <p class="muted">@F("To link the Cantibeam app, open its settings, choose Portal, and enter {0}. The app then opens this portal to ask for your approval.", PortalAddress.AbsoluteUri.TrimEnd('/'))</p>
+                <p class="muted">@F("To link the Cantibeam app, choose Tools > Portal... in the app and enter {0}. The app then opens this portal to ask for your approval.", PortalAddress.AbsoluteUri.TrimEnd('/'))</p>
                 @if (Vm.Links.Count == 0)
                 {
                     <p class="empty">@T("No apps are linked yet.")</p>

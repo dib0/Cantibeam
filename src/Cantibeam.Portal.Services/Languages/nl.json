@@ -246,7 +246,7 @@
   "This page does not exist (any more). It may have been deleted, or the link is not complete.": "Deze pagina bestaat niet (meer). Misschien is ze verwijderd, of is de link niet compleet.",
   "This recovery code is not right or was used already.": "Deze herstelcode klopt niet of is al gebruikt.",
   "This schedule is empty.": "Deze liturgie is leeg.",
-  "To link the Cantibeam app, open its settings, choose Portal, and enter {0}. The app then opens this portal to ask for your approval.": "Open om de Cantibeam-app te koppelen de instellingen, kies Portal en vul {0} in. De app opent dan dit portaal om je toestemming te vragen.",
+  "To link the Cantibeam app, choose Tools > Portal... in the app and enter {0}. The app then opens this portal to ask for your approval.": "Kies om de Cantibeam-app te koppelen in de app Extra > Portaal... en vul {0} in. De app opent dan dit portaal om je toestemming te vragen.",
   "To the overview": "Naar het overzicht",
   "To {0}": "Naar {0}",
   "Too many attempts. Try again in 15 minutes.": "Te veel pogingen. Probeer het over 15 minuten opnieuw.",

@@ -246,7 +246,7 @@
   "This page does not exist (any more). It may have been deleted, or the link is not complete.": "Esta página no existe (o ya no existe). Puede que se haya eliminado o que el enlace no esté completo.",
   "This recovery code is not right or was used already.": "Este código de recuperación no es correcto o ya se ha usado.",
   "This schedule is empty.": "Este programa está vacío.",
-  "To link the Cantibeam app, open its settings, choose Portal, and enter {0}. The app then opens this portal to ask for your approval.": "Para vincular la aplicación Cantibeam, abre sus ajustes, elige Portal y escribe {0}. La aplicación abrirá entonces este portal para pedir tu aprobación.",
+  "To link the Cantibeam app, choose Tools > Portal... in the app and enter {0}. The app then opens this portal to ask for your approval.": "Para vincular la aplicación Cantibeam, elige Herramientas > Portal... en la aplicación y escribe {0}. La aplicación abrirá entonces este portal para pedir tu aprobación.",
   "To the overview": "Al resumen",
   "To {0}": "A {0}",
   "Too many attempts. Try again in 15 minutes.": "Demasiados intentos. Inténtalo de nuevo dentro de 15 minutos.",
