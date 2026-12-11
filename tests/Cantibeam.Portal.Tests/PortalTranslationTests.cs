@@ -59,7 +59,7 @@ public sealed partial class PortalTranslationTests
         foreach (var file in sources)
         {
             var source = File.ReadAllText(file);
-            foreach (var pattern in new[] { CallRegex(), LanguageCallRegex(), ExceptionRegex(), RequireTextRegex(), DoneRegex() })
+            foreach (var pattern in new[] { CallRegex(), LanguageCallRegex(), ExceptionRegex(), RequireTextRegex(), DoneRegex(), AuditActionRegex() })
             {
                 foreach (Match m in pattern.Matches(source))
                 {
@@ -128,6 +128,10 @@ public sealed partial class PortalTranslationTests
 
     [GeneratedRegex(@"\?\s*""(?<a>(?:[^""\\]|\\.)+ (?:[^""\\]|\\.)*)""\s*:\s*""(?<b>(?:[^""\\]|\\.)+)""")]
     private static partial Regex ChoiceRegex();
+
+    // The descriptions of activity log entries: AuditAction.X => "text", shown translated.
+    [GeneratedRegex(@"AuditAction\.\w+\s*=>\s*" + Text)]
+    private static partial Regex AuditActionRegex();
 
     [GeneratedRegex(@"\{\d+(?::[^}]+)?\}")]
     private static partial Regex PlaceholderRegex();

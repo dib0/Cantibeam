@@ -248,6 +248,14 @@ einer öffentlichen Adresse.
 
 Wenn jemand eine automatische Übersetzung anfordert, wird der Liedtext an diesen Dienst gesendet. Sonst nichts.
 
+### Aktivität
+
+*Aktivität* zeigt, was im letzten Jahr in der Organisation geschah, das Neueste zuerst: Anmeldungen, nach zu vielen
+falschen Passwörtern gesperrte Konten, geänderte Passwörter und Bestätigung in zwei Schritten, eingeladene und
+entfernte Mitglieder, geänderte Rollen, verknüpfte und getrennte Apps, geänderte Einstellungen und gelöschte Abläufe.
+Jede Zeile nennt wann, wer und was. Nur Inhaber sehen dies. So prüfen Sie, dass niemand sonst ein Konto benutzt: Eine
+Anmeldung, die Sie nicht kennen, ist ein Grund, dieses Passwort zu ändern.
+
 ### Die Organisation löschen
 
 *Organisation löschen* löscht alle Abläufe, Lieder, Dateien und Konten **nach 14 Tagen**. Bis dahin kann ein

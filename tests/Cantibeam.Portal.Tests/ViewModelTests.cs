@@ -324,7 +324,7 @@ public sealed class ViewModelTests
         await using var portal = await PortalFixture.CreateAsync();
         var owner = await portal.RegisterAsync();
         var member = await portal.AddMemberAsync(owner);
-        var vm = new OrganisationViewModel(FixedAuthentication.For(owner), portal.Organisations, portal.Members, portal.Links);
+        var vm = new OrganisationViewModel(FixedAuthentication.For(owner), portal.Organisations, portal.Members, portal.Links, portal.Get<AuditLog>());
         await vm.LoadAsync();
         Assert.True(vm.IsOwner);
         Assert.False(vm.DeletionPending);
@@ -390,7 +390,7 @@ public sealed class ViewModelTests
         await using var portal = await PortalFixture.CreateAsync();
         var owner = await portal.RegisterAsync();
         var member = await portal.AddMemberAsync(owner);
-        var vm = new OrganisationViewModel(FixedAuthentication.For(member), portal.Organisations, portal.Members, portal.Links);
+        var vm = new OrganisationViewModel(FixedAuthentication.For(member), portal.Organisations, portal.Members, portal.Links, portal.Get<AuditLog>());
         await vm.LoadAsync();
         Assert.False(vm.IsOwner);
         Assert.Empty(vm.Invitations);

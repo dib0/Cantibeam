@@ -25,7 +25,7 @@ public sealed record AiSettings(string Provider, string Model, string BaseUrl, s
 
 /// <summary>Creating an organisation, and its settings, deletion and restoring.</summary>
 public sealed class OrganisationService(
-    PortalDb portal, KeyRing keys, EncryptedFileStore files, UserManager<PortalUser> users, IOptions<PortalOptions> options, MailThrottle throttle, ILogger<OrganisationService> logger)
+    PortalDb portal, KeyRing keys, EncryptedFileStore files, UserManager<PortalUser> users, IOptions<PortalOptions> options, MailThrottle throttle, AuditLog audit, ILogger<OrganisationService> logger)
 {
     /// <summary>The shortest and longest schedule retention an owner can set, in days.</summary>
     public const int MinRetentionDays = 1;
@@ -82,6 +82,12 @@ public sealed class OrganisationService(
         var result = await users.CreateAsync(user, password ?? string.Empty).ConfigureAwait(false);
         if (result.Succeeded)
         {
+            await using (var db = portal.For(organisation.Id))
+            {
+                audit.Add(db, organisation.Id, user, AuditAction.OrganisationRegistered, organisation.Name);
+                await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            }
+
             logger.LogInformation("Organisation {Organisation} registered", organisation.Id);
             return (user, []);
         }
@@ -137,6 +143,7 @@ public sealed class OrganisationService(
         organisation.Name = name;
         organisation.Language = settings.Language;
         organisation.RetentionDays = settings.RetentionDays;
+        audit.Add(db, organisationId, owner, AuditAction.SettingsChanged);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
 
@@ -161,7 +168,8 @@ public sealed class OrganisationService(
 
         var organisationId = await OrganisationOfAsync(userId, cancellationToken).ConfigureAwait(false);
         await using var db = portal.For(organisationId);
-        var organisation = (await portal.RequireOwnerAsync(db, userId, cancellationToken).ConfigureAwait(false)).Organisation!;
+        var owner = await portal.RequireOwnerAsync(db, userId, cancellationToken).ConfigureAwait(false);
+        var organisation = owner.Organisation!;
         organisation.AiProvider = provider == AiProvider.None ? string.Empty : provider.ToString();
         organisation.AiModel = Limit(settings.Model?.Trim() ?? string.Empty, 100);
         organisation.AiBaseUrl = provider == AiProvider.Custom ? Limit(baseUrl, 400) : string.Empty;
@@ -174,6 +182,7 @@ public sealed class OrganisationService(
             organisation.AiApiKeyProtected = settings.ApiKey.Trim().Length == 0 ? [] : keys.ProtectSecret(organisation.WrappedDataKey, settings.ApiKey.Trim());
         }
 
+        audit.Add(db, organisationId, owner, AuditAction.AiServiceChanged, provider == AiProvider.None ? string.Empty : provider.ToString());
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
 
@@ -209,8 +218,10 @@ public sealed class OrganisationService(
     {
         var organisationId = await OrganisationOfAsync(userId, cancellationToken).ConfigureAwait(false);
         await using var db = portal.For(organisationId);
-        var organisation = (await portal.RequireOwnerAsync(db, userId, cancellationToken).ConfigureAwait(false)).Organisation!;
+        var owner = await portal.RequireOwnerAsync(db, userId, cancellationToken).ConfigureAwait(false);
+        var organisation = owner.Organisation!;
         organisation.DeletionRequestedAt = portal.Now;
+        audit.Add(db, organisationId, owner, AuditAction.DeletionRequested);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         logger.LogInformation("Deletion of organisation {Organisation} requested", organisationId);
     }
@@ -226,6 +237,7 @@ public sealed class OrganisationService(
         }
 
         user.Organisation.DeletionRequestedAt = null;
+        audit.Add(db, user.OrganisationId, user, AuditAction.DeletionCancelled);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         logger.LogInformation("Organisation {Organisation} restored", user.OrganisationId);
     }
@@ -256,6 +268,7 @@ public sealed class OrganisationService(
         {
             // Filtered to this organisation by the context, so these cannot touch another one.
             await db.Notes.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+            await db.AuditEntries.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
             await db.Schedules.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
             await db.LibraryFiles.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
             await db.StoredFiles.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);

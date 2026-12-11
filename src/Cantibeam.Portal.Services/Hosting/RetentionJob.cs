@@ -29,6 +29,7 @@ public sealed class RetentionJob(IServiceScopeFactory scopes, TimeProvider clock
         var schedules = await services.GetRequiredService<ScheduleService>().PurgeExpiredAsync(cancellationToken).ConfigureAwait(false);
         var organisations = await services.GetRequiredService<OrganisationService>().PurgeDeletedAsync(cancellationToken).ConfigureAwait(false);
         var unconfirmed = await services.GetRequiredService<EmailConfirmationService>().PurgeUnconfirmedAsync(cancellationToken).ConfigureAwait(false);
+        await services.GetRequiredService<AuditLog>().PurgeAsync(cancellationToken).ConfigureAwait(false);
         var portal = services.GetRequiredService<PortalDb>();
         var now = clock.GetUtcNow();
         int tokens;

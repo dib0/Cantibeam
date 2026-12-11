@@ -56,6 +56,9 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options, I
 
     public DbSet<Note> Notes => Set<Note>();
 
+    /// <summary>Security-relevant events per organisation, for its owners.</summary>
+    public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         ArgumentNullException.ThrowIfNull(builder);
@@ -113,6 +116,11 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options, I
         {
             e.Property(s => s.Status).HasConversion<string>().HasMaxLength(20);
             e.HasIndex(s => new { s.OrganisationId, s.Date });
+        });
+        builder.Entity<AuditEntry>(e =>
+        {
+            e.Property(a => a.Action).HasConversion<string>().HasMaxLength(40);
+            e.HasIndex(a => new { a.OrganisationId, a.At });
         });
         builder.Entity<Note>(e =>
         {

@@ -6,6 +6,7 @@
 @inject UserManager<PortalUser> Users
 @inject SignInManager<PortalUser> SignIn
 @inject NavigationManager Navigation
+@inject AuditLog Audit
 
 <PageName Text="@T("Security")" />
 <div class="page-head">
@@ -172,6 +173,7 @@
             return;
         }
 
+        await Audit.RecordAsync(user!.Id, AuditAction.PasswordChanged);
         // The security stamp changed: other sessions end, this one gets a fresh cookie.
         await SignIn.RefreshSignInAsync(user!);
         status = T("Your password was changed. You were signed out everywhere else.");
@@ -188,6 +190,7 @@
         }
 
         await Users.SetTwoFactorEnabledAsync(user!, true);
+        await Audit.RecordAsync(user!.Id, AuditAction.TwoStepTurnedOn);
         recoveryCodes = [.. await Users.GenerateNewTwoFactorRecoveryCodesAsync(user!, 10) ?? []];
         await SignIn.RefreshSignInAsync(user!);
         twoFactorEnabled = true;
@@ -209,6 +212,7 @@
         }
 
         await Users.SetTwoFactorEnabledAsync(user!, false);
+        await Audit.RecordAsync(user!.Id, AuditAction.TwoStepTurnedOff);
         await Users.ResetAuthenticatorKeyAsync(user!);
         await SignIn.RefreshSignInAsync(user!);
         status = T("Two-step verification is off.");

@@ -1,3 +1,4 @@
+using Cantibeam.Portal.Services.Security;
 using Cantibeam.Core.Schedules;
 using Cantibeam.Portal.Data;
 using Cantibeam.Portal.Data.Entities;
@@ -35,7 +36,7 @@ public sealed record LockResult(bool Acquired, string? HolderName, DateTimeOffse
 /// Planning schedules together: one person edits at a time (an edit lock that the editor renews while the page
 /// is open), everyone else reads. Media are stored encrypted with the schedule and deleted with it.
 /// </summary>
-public sealed class ScheduleService(PortalDb portal, OrganisationFiles files, ILogger<ScheduleService> logger)
+public sealed class ScheduleService(PortalDb portal, OrganisationFiles files, AuditLog audit, ILogger<ScheduleService> logger)
 {
     /// <summary>The most items a schedule can hold.</summary>
     public const int MaxItems = 300;
@@ -223,6 +224,9 @@ public sealed class ScheduleService(PortalDb portal, OrganisationFiles files, IL
         var schedule = await FindAsync(db, scheduleId, cancellationToken).ConfigureAwait(false);
         RequireNotLockedByOther(schedule, userId);
         await DeleteScheduleAsync(db, schedule, cancellationToken).ConfigureAwait(false);
+        var user = await db.Users.SingleAsync(u => u.Id == userId, cancellationToken).ConfigureAwait(false);
+        audit.Add(db, user.OrganisationId, user, AuditAction.ScheduleDeleted, $"{schedule.Date:yyyy-MM-dd} {schedule.Title}");
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>

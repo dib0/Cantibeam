@@ -25,7 +25,7 @@ public sealed class OAuthException(string error, string description) : Exception
 /// redirect (RFC 8252 section 7.3). Codes and tokens are random, stored only as hashes, and bound to the link,
 /// so deleting a link revokes everything at once.
 /// </summary>
-public sealed class AppLinkService(PortalDb portal, ILogger<AppLinkService> logger)
+public sealed class AppLinkService(PortalDb portal, AuditLog audit, ILogger<AppLinkService> logger)
 {
     /// <summary>
     /// True for a redirect address the desktop app may use: http on the loopback address with any port
@@ -149,6 +149,7 @@ public sealed class AppLinkService(PortalDb portal, ILogger<AppLinkService> logg
         var link = new AppLink { OrganisationId = user.OrganisationId, UserId = user.Id, DeviceName = stored.DeviceName, CreatedAt = portal.Now, LastSeenAt = portal.Now };
         db.AppLinks.Add(link);
         var response = IssueTokens(db, link);
+        audit.Add(db, user.OrganisationId, user, AuditAction.AppLinked, link.DeviceName);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         logger.LogInformation("App {Link} linked to organisation {Organisation}", link.Id, link.OrganisationId);
         return response;
@@ -187,8 +188,16 @@ public sealed class AppLinkService(PortalDb portal, ILogger<AppLinkService> logg
                 .ExecuteUpdateAsync(u => u.SetProperty(t => t.UsedAt, now), cancellationToken).ConfigureAwait(false) == 1;
         if (!claimed)
         {
-            await db.AppLinks.IgnoreQueryFilters().Where(l => l.Id == token.AppLinkId).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+            var revoked = await db.AppLinks.IgnoreQueryFilters().Where(l => l.Id == token.AppLinkId).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
             logger.LogWarning("Refresh token of app link {Link} was used twice; the link is revoked", token.AppLinkId);
+            if (revoked > 0)
+            {
+                // Told once, by the request that revoked the link; the portal itself acted.
+                db.ChangeTracker.Clear();
+                audit.Add(db, token.AppLink.OrganisationId, null, AuditAction.AppLinkRevokedForSafety, token.AppLink.DeviceName);
+                await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            }
+
             throw new OAuthException("invalid_grant", "The link was revoked for safety. Link the app again.");
         }
 
@@ -243,7 +252,16 @@ public sealed class AppLinkService(PortalDb portal, ILogger<AppLinkService> logg
     {
         ArgumentNullException.ThrowIfNull(app);
         await using var db = portal.For(app.OrganisationId);
+        var link = await db.AppLinks.AsNoTracking().SingleOrDefaultAsync(l => l.Id == app.LinkId, cancellationToken).ConfigureAwait(false);
+        if (link is null)
+        {
+            return;
+        }
+
         await db.AppLinks.Where(l => l.Id == app.LinkId).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+        var user = await db.Users.AsNoTracking().SingleOrDefaultAsync(u => u.Id == link.UserId, cancellationToken).ConfigureAwait(false);
+        audit.Add(db, app.OrganisationId, user, AuditAction.AppUnlinked, link.DeviceName);
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         logger.LogInformation("App {Link} unlinked itself", app.LinkId);
     }
 
@@ -267,11 +285,11 @@ public sealed class AppLinkService(PortalDb portal, ILogger<AppLinkService> logg
         var (db, user) = await portal.OpenForMemberAsync(userId, ownerOnly: false, cancellationToken).ConfigureAwait(false);
         await using (db.ConfigureAwait(false))
         {
-            var deleted = await db.AppLinks.Where(l => l.Id == linkId && (user.IsOwner || l.UserId == userId)).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
-            if (deleted == 0)
-            {
-                throw PortalException.NotFound();
-            }
+            var link = await db.AppLinks.AsNoTracking().SingleOrDefaultAsync(l => l.Id == linkId && (user.IsOwner || l.UserId == userId), cancellationToken).ConfigureAwait(false)
+                       ?? throw PortalException.NotFound();
+            await db.AppLinks.Where(l => l.Id == link.Id).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+            audit.Add(db, user.OrganisationId, user, AuditAction.AppUnlinked, link.DeviceName);
+            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         }
     }
 

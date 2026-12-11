@@ -2,6 +2,7 @@
 @inject SignInManager<PortalUser> SignIn
 @inject UserManager<PortalUser> Users
 @inject OrganisationService Organisations
+@inject AuditLog Audit
 @inject NavigationManager Navigation
 
 <PageName Text="@T("Sign in")" />
@@ -59,6 +60,11 @@
         var result = string.IsNullOrWhiteSpace(Input.Email) || string.IsNullOrEmpty(Input.Password)
             ? Microsoft.AspNetCore.Identity.SignInResult.Failed
             : await SignIn.PasswordSignInAsync(Input.Email.Trim(), Input.Password, Input.Remember, lockoutOnFailure: true);
+        if (result.Succeeded || result.IsLockedOut)
+        {
+            await RecordAsync(Input.Email!.Trim(), result.Succeeded);
+        }
+
         if (result.Succeeded)
         {
             Navigation.NavigateTo(AccountEndpoints.SafeReturnUrl(ReturnUrl), forceLoad: true);
@@ -76,6 +82,24 @@
         {
             // Never say which of the two was wrong: that would reveal who has an account.
             error = result.IsLockedOut ? T("Too many attempts. Try again in 15 minutes.") : T("The e-mail address or password is not right.");
+        }
+    }
+
+    // Tells the account's organisation about a sign-in or a lockout.
+    private async Task RecordAsync(string email, bool signedIn)
+    {
+        if (await Users.FindByEmailAsync(email) is not { } user)
+        {
+            return;
+        }
+
+        if (signedIn)
+        {
+            await Audit.RecordAsync(user.Id, AuditAction.SignedIn);
+        }
+        else
+        {
+            await Audit.RecordLockoutAsync(user.Id);
         }
     }
 

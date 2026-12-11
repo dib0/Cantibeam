@@ -230,6 +230,14 @@ the portal allows it with `Portal__AllowPrivateAiAddresses`; otherwise use a ser
 
 When someone asks for an automatic translation, the song text is sent to this service. Nothing else is.
 
+### Activity
+
+*Activity* lists what happened in the organisation over the last year, newest first: sign-ins, accounts locked
+after too many wrong passwords, changed passwords and two-step verification, invited and removed members, changed
+roles, linked and unlinked apps, changed settings and deleted schedules. Each line says when, who and what. Only
+owners see it. Use it to check that nobody else is using an account: a sign-in you do not recognise is a reason to
+change that password.
+
 ### Deleting the organisation
 
 *Delete the organisation* deletes all schedules, songs, files and accounts **after 14 days**. Until then, an owner

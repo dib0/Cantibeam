@@ -251,6 +251,15 @@ portail l'autorise avec `Portal__AllowPrivateAiAddresses` ; sinon, utilisez un s
 Quand quelqu'un demande une traduction automatique, le texte du chant est envoyé à ce service. Rien d'autre ne
 l'est.
 
+### Activité
+
+*Activité* liste ce qui s'est passé dans l'organisation au cours de l'année écoulée, le plus récent en premier :
+connexions, comptes bloqués après trop de mots de passe erronés, mots de passe et validation en deux étapes modifiés,
+membres invités et retirés, rôles modifiés, applications liées et déliées, réglages modifiés et déroulements
+supprimés. Chaque ligne indique quand, qui et quoi. Seuls les propriétaires la voient. Elle vous permet de vérifier
+que personne d'autre n'utilise un compte : une connexion que vous ne reconnaissez pas est une raison de changer ce mot
+de passe.
+
 ### Supprimer l'organisation
 
 *Supprimer l'organisation* supprime tous les déroulements, chants, fichiers et comptes **au bout de 14 jours**.

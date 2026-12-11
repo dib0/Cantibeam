@@ -245,6 +245,14 @@ portal lo permite con `Portal__AllowPrivateAiAddresses`; si no, use un servicio 
 
 Cuando alguien pide una traducción automática, el texto de la canción se envía a este servicio. Nada más.
 
+### Actividad
+
+*Actividad* muestra lo que ocurrió en la organización durante el último año, lo más reciente primero: inicios de
+sesión, cuentas bloqueadas tras demasiadas contraseñas incorrectas, contraseñas y verificación en dos pasos cambiadas,
+miembros invitados y quitados, roles cambiados, aplicaciones vinculadas y desvinculadas, ajustes cambiados y
+programas eliminados. Cada línea indica cuándo, quién y qué. Solo los propietarios la ven. Sirve para comprobar que
+nadie más usa una cuenta: un inicio de sesión que no reconoce es un motivo para cambiar esa contraseña.
+
 ### Eliminar la organización
 
 *Eliminar la organización* elimina todos los programas, canciones, archivos y cuentas **al cabo de 14 días**. Hasta

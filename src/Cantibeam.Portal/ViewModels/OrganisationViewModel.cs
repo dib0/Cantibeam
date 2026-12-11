@@ -2,6 +2,7 @@ using Cantibeam.Core.Settings;
 using Cantibeam.Portal.Infrastructure;
 using Cantibeam.Portal.Services;
 using Cantibeam.Portal.Services.Organisations;
+using Cantibeam.Portal.Services.Security;
 using Cantibeam.Portal.Services.Sync;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -12,7 +13,7 @@ namespace Cantibeam.Portal.ViewModels;
 /// Everyone sees it; only owners change it (the services refuse others, the page hides the controls).
 /// </summary>
 public sealed partial class OrganisationViewModel(
-    CurrentUser user, OrganisationService organisations, MemberService members, AppLinkService links) : ViewModelBase(user)
+    CurrentUser user, OrganisationService organisations, MemberService members, AppLinkService links, AuditLog audit) : ViewModelBase(user)
 {
     [ObservableProperty]
     public partial OrganisationView? Organisation { get; set; }
@@ -28,6 +29,10 @@ public sealed partial class OrganisationViewModel(
 
     [ObservableProperty]
     public partial IReadOnlyList<AppLinkView> Links { get; set; } = [];
+
+    /// <summary>The organisation's recent activity, newest first (owners only).</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<AuditView> Activity { get; set; } = [];
 
     [ObservableProperty]
     public partial string Name { get; set; } = string.Empty;
@@ -157,5 +162,6 @@ public sealed partial class OrganisationViewModel(
         Members = await members.ListAsync(id).ConfigureAwait(false);
         Invitations = IsOwner ? await members.ListInvitationsAsync(id).ConfigureAwait(false) : [];
         Links = Me.MayLinkApps ? await links.ListAsync(id).ConfigureAwait(false) : [];
+        Activity = IsOwner ? await audit.ListAsync(id).ConfigureAwait(false) : [];
     }
 }

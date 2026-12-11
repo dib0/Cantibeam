@@ -243,6 +243,14 @@ portaal dat toestaat met `Portal__AllowPrivateAiAddresses`; gebruik anders een d
 
 Vraagt iemand om een automatische vertaling, dan wordt de liedtekst naar deze dienst gestuurd. Verder niets.
 
+### Activiteit
+
+*Activiteit* toont wat er het afgelopen jaar in de organisatie gebeurde, het nieuwste eerst: inlogs, accounts die
+geblokkeerd zijn na te veel foute wachtwoorden, gewijzigde wachtwoorden en verificatie in twee stappen, uitgenodigde
+en verwijderde leden, gewijzigde rollen, gekoppelde en ontkoppelde apps, gewijzigde instellingen en verwijderde
+liturgieën. Elke regel zegt wanneer, wie en wat. Alleen eigenaren zien dit. Zo controleer je dat niemand anders een
+account gebruikt: een inlog die je niet herkent is een reden om dat wachtwoord te wijzigen.
+
 ### De organisatie verwijderen
 
 *Organisatie verwijderen* verwijdert alle liturgieën, liederen, bestanden en accounts **na 14 dagen**. Tot die tijd

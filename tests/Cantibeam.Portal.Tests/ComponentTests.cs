@@ -33,6 +33,7 @@ public sealed class ComponentTests
         services.AddSingleton(portal.Members);
         services.AddSingleton(portal.Organisations);
         services.AddSingleton(portal.Links);
+        services.AddSingleton(portal.Get<Cantibeam.Portal.Services.Security.AuditLog>());
         services.AddSingleton(portal.Library);
         services.AddSingleton(portal.Portal);
         services.AddSingleton(portal.Get<IOptions<PortalOptions>>());
@@ -268,6 +269,7 @@ public sealed class ComponentTests
         IRenderedComponent<IComponent> page = context.Render<Components.Pages.Organisation>();
         page.WaitForAssertion(() => Assert.Contains("Mark Member", page.Markup, StringComparison.Ordinal));
         Assert.Contains("no two-step verification", page.Markup, StringComparison.Ordinal);
+        Assert.Contains("Registered the organisation: St. Example", page.Markup, StringComparison.Ordinal);
 
         page.Find("#invite").Change("new@example.org");
         page.FindAll("form").First(f => f.QuerySelector("#invite") is not null).Submit();
@@ -325,6 +327,7 @@ public sealed class ComponentTests
         IRenderedComponent<IComponent> page = context.Render<Components.Pages.Organisation>();
         page.WaitForAssertion(() => Assert.Contains("Only owners can change these settings.", page.Markup, StringComparison.Ordinal));
         Assert.DoesNotContain("Invite someone", page.Markup, StringComparison.Ordinal);
+        Assert.DoesNotContain("activity-heading", page.Markup, StringComparison.Ordinal);
 
         await portal.Organisations.RequestDeletionAsync(owner.Id, Ct);
         IRenderedComponent<IComponent> pending = context.Render<Components.Pages.Organisation>();

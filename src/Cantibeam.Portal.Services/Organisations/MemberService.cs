@@ -24,7 +24,7 @@ public sealed record InvitationInfo(string OrganisationName, string Email, strin
 public sealed record ProfileView(Guid Id, string DisplayName, string Email, string? Language, string EffectiveLanguage, bool IsOwner, bool MayLinkApps, string OrganisationName);
 
 /// <summary>Members, invitations, owners and the members' own profiles.</summary>
-public sealed class MemberService(PortalDb portal, UserManager<PortalUser> users, IMailSender mail, MailThrottle throttle, ILogger<MemberService> logger)
+public sealed class MemberService(PortalDb portal, UserManager<PortalUser> users, IMailSender mail, MailThrottle throttle, AuditLog audit, ILogger<MemberService> logger)
 {
     /// <summary>The members of the user's organisation, owners first.</summary>
     public async Task<IReadOnlyList<MemberView>> ListAsync(Guid userId, CancellationToken cancellationToken = default)
@@ -84,6 +84,7 @@ public sealed class MemberService(PortalDb portal, UserManager<PortalUser> users
             CreatedAt = portal.Now,
             ExpiresAt = portal.Now + Invitation.Lifetime,
         });
+        audit.Add(db, owner.OrganisationId, owner, AuditAction.MemberInvited, address);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
         var language = owner.Organisation!.Language;
@@ -110,8 +111,16 @@ public sealed class MemberService(PortalDb portal, UserManager<PortalUser> users
     public async Task RevokeInvitationAsync(Guid userId, Guid invitationId, CancellationToken cancellationToken = default)
     {
         await using var db = await OpenAsync(userId, cancellationToken).ConfigureAwait(false);
-        await portal.RequireOwnerAsync(db, userId, cancellationToken).ConfigureAwait(false);
+        var owner = await portal.RequireOwnerAsync(db, userId, cancellationToken).ConfigureAwait(false);
+        var email = await db.Invitations.Where(i => i.Id == invitationId).Select(i => i.Email).SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        if (email is null)
+        {
+            return;
+        }
+
         await db.Invitations.Where(i => i.Id == invitationId).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+        audit.Add(db, owner.OrganisationId, owner, AuditAction.InvitationWithdrawn, email);
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>What an invitation link is for; null when it is unknown, used, expired or its organisation is being deleted.</summary>
@@ -149,6 +158,8 @@ public sealed class MemberService(PortalDb portal, UserManager<PortalUser> users
 
         await using var db = portal.For(organisation.Id);
         await db.Invitations.Where(i => i.Id == invitation.Id).ExecuteUpdateAsync(s => s.SetProperty(i => i.AcceptedAt, portal.Now), cancellationToken).ConfigureAwait(false);
+        audit.Add(db, organisation.Id, user, AuditAction.MemberJoined, user.Email);
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return (user, []);
     }
 
@@ -159,7 +170,7 @@ public sealed class MemberService(PortalDb portal, UserManager<PortalUser> users
     public async Task SetOwnerAsync(Guid userId, Guid memberId, bool isOwner, CancellationToken cancellationToken = default)
     {
         await using var db = await OpenAsync(userId, cancellationToken).ConfigureAwait(false);
-        await portal.RequireOwnerAsync(db, userId, cancellationToken).ConfigureAwait(false);
+        var owner = await portal.RequireOwnerAsync(db, userId, cancellationToken).ConfigureAwait(false);
         var member = await FindMemberAsync(db, memberId, cancellationToken).ConfigureAwait(false);
         if (!isOwner && member.IsOwner && await OwnerCountAsync(db, cancellationToken).ConfigureAwait(false) <= 1)
         {
@@ -170,6 +181,7 @@ public sealed class MemberService(PortalDb portal, UserManager<PortalUser> users
         // A new security stamp makes signed-in sessions of this member pick up the new role. Done here rather
         // than through UserManager, whose context may hold an older copy of the account.
         member.SecurityStamp = Guid.NewGuid().ToString("N");
+        audit.Add(db, owner.OrganisationId, owner, isOwner ? AuditAction.OwnerRightsGiven : AuditAction.OwnerRightsTaken, member.Email);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
 
@@ -180,9 +192,10 @@ public sealed class MemberService(PortalDb portal, UserManager<PortalUser> users
     public async Task SetCanLinkAppsAsync(Guid userId, Guid memberId, bool canLink, CancellationToken cancellationToken = default)
     {
         await using var db = await OpenAsync(userId, cancellationToken).ConfigureAwait(false);
-        await portal.RequireOwnerAsync(db, userId, cancellationToken).ConfigureAwait(false);
+        var owner = await portal.RequireOwnerAsync(db, userId, cancellationToken).ConfigureAwait(false);
         var member = await FindMemberAsync(db, memberId, cancellationToken).ConfigureAwait(false);
         member.CanLinkApps = canLink;
+        audit.Add(db, owner.OrganisationId, owner, canLink ? AuditAction.AppLinkingAllowed : AuditAction.AppLinkingTakenAway, member.Email);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         if (!member.MayLinkApps)
         {
@@ -197,7 +210,7 @@ public sealed class MemberService(PortalDb portal, UserManager<PortalUser> users
     public async Task RemoveAsync(Guid userId, Guid memberId, CancellationToken cancellationToken = default)
     {
         await using var db = await OpenAsync(userId, cancellationToken).ConfigureAwait(false);
-        await portal.RequireOwnerAsync(db, userId, cancellationToken).ConfigureAwait(false);
+        var owner = await portal.RequireOwnerAsync(db, userId, cancellationToken).ConfigureAwait(false);
         var member = await FindMemberAsync(db, memberId, cancellationToken).ConfigureAwait(false);
         if (member.IsOwner && await OwnerCountAsync(db, cancellationToken).ConfigureAwait(false) <= 1)
         {
@@ -213,6 +226,9 @@ public sealed class MemberService(PortalDb portal, UserManager<PortalUser> users
         await db.UserClaims.Where(t => t.UserId == memberId).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
         await db.UserRoles.Where(t => t.UserId == memberId).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
         await db.Users.Where(u => u.Id == memberId && u.OrganisationId == db.CurrentOrganisationId).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+        db.Entry(member).State = EntityState.Detached;
+        audit.Add(db, owner.OrganisationId, owner, AuditAction.MemberRemoved, member.Email);
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
         logger.LogInformation("Member {Member} removed from organisation {Organisation}", memberId, member.OrganisationId);
     }
