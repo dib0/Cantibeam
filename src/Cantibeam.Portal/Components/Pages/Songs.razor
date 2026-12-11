@@ -1,0 +1,54 @@
+@page "/songs"
+@attribute [Authorize]
+@inherits ViewModelPage<SongsViewModel>
+
+<PageName Text="@T("Songs")" />
+<div class="page-head">
+    <div>
+        <h1>@T("Songs")</h1>
+        <p>@T("The song library is shared with every linked Cantibeam app: a change here reaches them at their next sync.")</p>
+    </div>
+    <a class="btn btn-primary" href="/songs/new">@T("New song")</a>
+</div>
+<Messages Error="@Vm.Error" />
+<form class="toolbar" role="search" @onsubmit="Vm.SearchAsync">
+    <div class="field">
+        <label for="query">@T("Search by title, author, CCLI number or words")</label>
+        <input id="query" type="search" @bind="Vm.Query" />
+    </div>
+    <button type="submit" class="btn">@T("Search")</button>
+</form>
+<div role="status" aria-live="polite" class="muted small" style="margin-block:12px">@F("{0} songs", Vm.Songs.Count)</div>
+@if (Vm.Songs.Count == 0)
+{
+    <p class="empty">@T("No songs found.")</p>
+}
+else
+{
+    <div class="table-wrap">
+        <table>
+            <caption class="visually-hidden">@T("Songs")</caption>
+            <thead>
+                <tr>
+                    <th scope="col">@T("Title")</th>
+                    <th scope="col">@T("Author")</th>
+                    <th scope="col">CCLI</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var song in Vm.Songs)
+                {
+                    <tr>
+                        <th scope="row"><a href="/songs/@song.Id">@song.Title</a></th>
+                        <td>@song.Author</td>
+                        <td>@song.Ccli</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    protected override Task LoadAsync() => Vm.SearchAsync();
+}

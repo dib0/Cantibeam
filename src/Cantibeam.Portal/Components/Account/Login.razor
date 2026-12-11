@@ -1,0 +1,76 @@
+@page "/account/login"
+@inject SignInManager<PortalUser> SignIn
+@inject OrganisationService Organisations
+@inject NavigationManager Navigation
+
+<PageName Text="@T("Sign in")" />
+<div class="card narrow">
+    <h1>@T("Sign in")</h1>
+    <Messages Error="@error" />
+    <EditForm Model="Input" method="post" OnSubmit="SignInAsync" FormName="login">
+        <div class="field">
+            <label for="email">@T("E-mail address")</label>
+            <InputText id="email" type="email" @bind-Value="Input.Email" autocomplete="username" required aria-invalid="@Invalid" />
+        </div>
+        <div class="field">
+            <label for="password">@T("Password")</label>
+            <InputText id="password" type="password" @bind-Value="Input.Password" autocomplete="current-password" required aria-invalid="@Invalid" />
+        </div>
+        <div class="field">
+            <label class="check" for="remember"><InputCheckbox id="remember" @bind-Value="Input.Remember" /> @T("Keep me signed in on this device")</label>
+        </div>
+        <div class="actions field">
+            <button type="submit" class="btn btn-primary">@T("Sign in")</button>
+            <a href="/account/forgot-password">@T("Forgot your password?")</a>
+        </div>
+    </EditForm>
+    @if (Organisations.RegistrationEnabled)
+    {
+        <p class="muted">@T("New to the portal?") <a href="/account/register">@T("Register your church or organisation")</a></p>
+    }
+</div>
+
+@code {
+    // Filled from the posted form; empty when the page is first shown.
+    protected override void OnParametersSet()
+    {
+        Input ??= new();
+    }
+
+    private string? error;
+
+    [SupplyParameterFromForm(FormName = "login")]
+    private LoginInput Input { get; set; } = default!;
+
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    private string? Invalid => error is null ? null : "true";
+
+    private async Task SignInAsync()
+    {
+        var result = string.IsNullOrWhiteSpace(Input.Email) || string.IsNullOrEmpty(Input.Password)
+            ? Microsoft.AspNetCore.Identity.SignInResult.Failed
+            : await SignIn.PasswordSignInAsync(Input.Email.Trim(), Input.Password, Input.Remember, lockoutOnFailure: true);
+        if (result.Succeeded)
+        {
+            Navigation.NavigateTo(AccountEndpoints.SafeReturnUrl(ReturnUrl), forceLoad: true);
+        }
+        else if (result.RequiresTwoFactor)
+        {
+            Navigation.NavigateTo($"/account/login-2fa?remember={Input.Remember}&returnUrl={Uri.EscapeDataString(AccountEndpoints.SafeReturnUrl(ReturnUrl))}", forceLoad: true);
+        }
+        else
+        {
+            // Never say which of the two was wrong: that would reveal who has an account.
+            error = result.IsLockedOut ? T("Too many attempts. Try again in 15 minutes.") : T("The e-mail address or password is not right.");
+        }
+    }
+
+    private sealed class LoginInput
+    {
+        public string Email { get; set; } = string.Empty;
+        public string Password { get; set; } = string.Empty;
+        public bool Remember { get; set; }
+    }
+}

@@ -1,0 +1,38 @@
+@implements IDisposable
+@inject NavMenuViewModel Vm
+
+<nav class="nav" aria-label="@T("Main")">
+    <NavLink href="/" Match="NavLinkMatch.All">@T("Overview")</NavLink>
+    <NavLink href="/schedules">@T("Schedules")</NavLink>
+    <NavLink href="/songs">@T("Songs")</NavLink>
+    <NavLink href="/library">@T("Library")</NavLink>
+    <NavLink href="/statistics">@T("Statistics")</NavLink>
+    <NavLink href="/notes">
+        @T("Notes")
+        @if (Vm.UnreadNotes > 0)
+        {
+            <span class="badge">@Vm.UnreadNotes<span class="visually-hidden"> @T("unread")</span></span>
+        }
+    </NavLink>
+    <NavLink href="/organisation">@T("Organisation")</NavLink>
+</nav>
+<nav class="user-menu" aria-label="@T("Your account")">
+    <NavLink href="/account/profile">@T("Profile")</NavLink>
+    <NavLink href="/account/security">@T("Security")</NavLink>
+    <form method="post" action="/account/logout">
+        <AntiforgeryToken />
+        <button type="submit" class="btn btn-small">@T("Sign out")</button>
+    </form>
+</nav>
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        Vm.PropertyChanged += OnChanged;
+        await Vm.InitializeAsync();
+    }
+
+    private void OnChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Vm.PropertyChanged -= OnChanged;
+}

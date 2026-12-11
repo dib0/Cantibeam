@@ -1,0 +1,71 @@
+@page "/statistics"
+@attribute [Authorize]
+@inherits ViewModelPage<StatisticsViewModel>
+
+<PageName Text="@T("Statistics")" />
+<div class="page-head">
+    <div>
+        <h1>@T("Song statistics")</h1>
+        <p>@T("How often each song was used, from all linked Cantibeam apps. Useful for copyright reporting, such as CCLI.")</p>
+    </div>
+    <a class="btn" href="@Vm.CsvUrl" download>@T("Download as CSV")</a>
+</div>
+<Messages Error="@Vm.Error" />
+<form class="toolbar" @onsubmit="Vm.LoadAsync">
+    <div class="field">
+        <label for="from">@T("From")</label>
+        <input id="from" type="date" value="@Vm.From.ToString("yyyy-MM-dd")" @onchange="e => Set(e, d => Vm.From = d)" />
+    </div>
+    <div class="field">
+        <label for="to">@T("To")</label>
+        <input id="to" type="date" value="@Vm.To.ToString("yyyy-MM-dd")" @onchange="e => Set(e, d => Vm.To = d)" />
+    </div>
+    <button type="submit" class="btn">@T("Show")</button>
+</form>
+<div style="margin-top:20px">
+    @if (Vm.Report.Count == 0)
+    {
+        <p class="empty">@T("No songs were used in this period.")</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table>
+                <caption>@F("{0} songs used", Vm.Report.Count)</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@T("Title")</th>
+                        <th scope="col">@T("Author")</th>
+                        <th scope="col">CCLI</th>
+                        <th scope="col" class="num">@T("Times")</th>
+                        <th scope="col">@T("Last used")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Vm.Report)
+                    {
+                        <tr>
+                            <th scope="row">@row.Title</th>
+                            <td>@row.Author</td>
+                            <td>@row.Ccli</td>
+                            <td class="num">@row.Times</td>
+                            <td>@row.LastUsed.ToLocalTime().ToString("d", System.Globalization.CultureInfo.CurrentCulture)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@code {
+    protected override Task LoadAsync() => Vm.InitializeAsync();
+
+    private static void Set(ChangeEventArgs e, Action<DateOnly> set)
+    {
+        if (DateOnly.TryParse(e.Value?.ToString(), System.Globalization.CultureInfo.InvariantCulture, out var date))
+        {
+            set(date);
+        }
+    }
+}

@@ -1,0 +1,110 @@
+@page "/notes"
+@attribute [Authorize]
+@inherits ViewModelPage<NotesViewModel>
+
+<PageName Text="@T("Notes")" />
+<div class="page-head">
+    <div>
+        <h1>@T("Notes")</h1>
+        <p>@T("Leave a note for someone in your organisation, or for yourself.")</p>
+    </div>
+</div>
+<Messages Error="@Vm.Error" Status="@Vm.Status" />
+
+<div class="split">
+    <section aria-labelledby="list-heading" class="stack">
+        <h2 id="list-heading">@T("Your notes")</h2>
+        @if (Vm.Notes.Count == 0)
+        {
+            <p class="empty">@T("No notes yet.")</p>
+        }
+        else
+        {
+            <ul class="item-list">
+                @foreach (var note in Vm.Notes)
+                {
+                    <li class="item">
+                        <span class="item-glyph" aria-hidden="true">@(note.IsRead ? "✉" : "★")</span>
+                        <span>
+                            <span class="item-title">
+                                @if (note.SentByMe && note.ToMe)
+                                {
+                                    @T("Note to yourself")
+                                }
+                                else if (note.SentByMe)
+                                {
+                                    @F("To {0}", note.RecipientName)
+                                }
+                                else
+                                {
+                                    @F("From {0}", note.AuthorName)
+                                }
+                            </span>
+                            @if (!note.IsRead && note.ToMe)
+                            {
+                                <span class="pill pill-draft">@T("Unread")</span>
+                            }
+                            <br />
+                            <span style="white-space:pre-wrap">@note.Text</span><br />
+                            <span class="item-kind">
+                                @note.CreatedAt.ToLocalTime().ToString("g", System.Globalization.CultureInfo.CurrentCulture)
+                                @if (note.ScheduleId is { } sid)
+                                {
+                                    <text> · <a href="/schedules/@sid">@note.ScheduleTitle</a></text>
+                                }
+                            </span>
+                        </span>
+                        <span class="item-actions">
+                            @if (!note.IsRead && note.ToMe)
+                            {
+                                <button type="button" class="btn btn-small" @onclick="() => Vm.MarkReadAsync(note.Id)">@T("Mark as read")</button>
+                            }
+                            <ConfirmButton Label="@T("Delete")" Question="@T("Delete this note?")" OnConfirm="() => Vm.DeleteAsync(note.Id)" />
+                        </span>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+    <section class="card" aria-labelledby="new-heading">
+        <h2 id="new-heading">@T("New note")</h2>
+        <form @onsubmit="Vm.SendAsync">
+            <div class="field">
+                <label for="to">@T("To")</label>
+                <select id="to" @bind="Vm.RecipientId">
+                    @foreach (var m in Vm.Members)
+                    {
+                        <option value="@m.Id">@(m.Id == Vm.Members[0].Id ? F("{0} (yourself)", m.DisplayName) : m.DisplayName)</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="about">@T("About (optional)")</label>
+                <select id="about" @bind="ScheduleChoice">
+                    <option value="">@T("No schedule")</option>
+                    @foreach (var s in Vm.Schedules)
+                    {
+                        <option value="@s.Id">@s.Date.ToString("d", System.Globalization.CultureInfo.CurrentCulture) @s.Title</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="text">@T("Note")</label>
+                <textarea id="text" @bind="Vm.Text" maxlength="4000" rows="5" required></textarea>
+            </div>
+            <div class="actions field">
+                <button type="submit" class="btn btn-primary" disabled="@Vm.IsBusy">@T("Send")</button>
+            </div>
+        </form>
+    </section>
+</div>
+
+@code {
+    protected override Task LoadAsync() => Vm.LoadAsync();
+
+    private string ScheduleChoice
+    {
+        get => Vm.ScheduleId?.ToString() ?? string.Empty;
+        set => Vm.ScheduleId = Guid.TryParse(value, out var id) ? id : null;
+    }
+}

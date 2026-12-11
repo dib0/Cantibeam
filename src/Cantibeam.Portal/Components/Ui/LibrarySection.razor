@@ -1,0 +1,73 @@
+@* One part of the library (Bibles, or media): the files, uploading and deleting. *@
+<section class="card" aria-labelledby="@headingId">
+    <h2 id="@headingId">@Heading</h2>
+    <div class="field">
+        <label for="@inputId">@T("Add files")</label>
+        <InputFile id="@inputId" OnChange="UploadAsync" multiple accept="@Accept" aria-describedby="@(inputId + "-hint")" />
+        <p class="hint" id="@(inputId + "-hint")">@Hint @F("Up to {0} MB a file.", MaxMegabytes)</p>
+    </div>
+    @if (Files.Count == 0)
+    {
+        <p class="empty">@T("No files yet.")</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table>
+                <caption class="visually-hidden">@Heading</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@T("Name")</th>
+                        <th scope="col" class="num">@T("Size")</th>
+                        <th scope="col">@T("Changed")</th>
+                        <th scope="col"><span class="visually-hidden">@T("Actions")</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var file in Files)
+                    {
+                        <tr>
+                            <th scope="row"><a href="@Link(file.Name)" download>@file.Name</a></th>
+                            <td class="num">@Size(file.Size)</td>
+                            <td>@file.Modified.ToLocalTime().ToString("g", System.Globalization.CultureInfo.CurrentCulture)</td>
+                            <td><ConfirmButton Label="@T("Delete")" Question="@F("Delete {0}?", file.Name)" OnConfirm="() => OnDelete.InvokeAsync(file.Name)" /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+@code {
+    private readonly string headingId = "lib-" + Guid.NewGuid().ToString("N")[..8];
+    private readonly string inputId = "upload-" + Guid.NewGuid().ToString("N")[..8];
+
+    [Parameter, EditorRequired] public string Heading { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public IReadOnlyList<LibraryFileDto> Files { get; set; } = [];
+    [Parameter] public LibraryFileKind Kind { get; set; }
+    [Parameter] public string? Accept { get; set; }
+    [Parameter] public string? Hint { get; set; }
+    [Parameter] public int MaxMegabytes { get; set; }
+    [Parameter] public EventCallback<(string Name, Stream Content)> OnUpload { get; set; }
+    [Parameter] public EventCallback<string> OnDelete { get; set; }
+
+    private string Link(string name) => $"/download/library/{(Kind == LibraryFileKind.Bible ? "bible" : "media")}/{string.Join('/', name.Split('/').Select(Uri.EscapeDataString))}";
+
+    internal static string Size(long bytes) => bytes switch
+    {
+        < 1024 => F("{0} bytes", bytes),
+        < 1024 * 1024 => F("{0:0.#} kB", bytes / 1024d),
+        _ => F("{0:0.#} MB", bytes / (1024d * 1024)),
+    };
+
+    private async Task UploadAsync(InputFileChangeEventArgs e)
+    {
+        var max = (long)MaxMegabytes * 1024 * 1024;
+        foreach (var file in e.GetMultipleFiles(50))
+        {
+            await using var stream = file.OpenReadStream(max);
+            await OnUpload.InvokeAsync((file.Name, stream));
+        }
+    }
+}

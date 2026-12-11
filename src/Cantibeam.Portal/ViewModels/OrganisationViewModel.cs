@@ -1,0 +1,161 @@
+using Cantibeam.Core.Settings;
+using Cantibeam.Portal.Infrastructure;
+using Cantibeam.Portal.Services;
+using Cantibeam.Portal.Services.Organisations;
+using Cantibeam.Portal.Services.Sync;
+using CommunityToolkit.Mvvm.ComponentModel;
+
+namespace Cantibeam.Portal.ViewModels;
+
+/// <summary>
+/// The organisation: settings, AI service, members and invitations, linked apps, and deleting or restoring it.
+/// Everyone sees it; only owners change it (the services refuse others, the page hides the controls).
+/// </summary>
+public sealed partial class OrganisationViewModel(
+    CurrentUser user, OrganisationService organisations, MemberService members, AppLinkService links) : ViewModelBase(user)
+{
+    [ObservableProperty]
+    public partial OrganisationView? Organisation { get; set; }
+
+    [ObservableProperty]
+    public partial ProfileView? Me { get; set; }
+
+    [ObservableProperty]
+    public partial IReadOnlyList<MemberView> Members { get; set; } = [];
+
+    [ObservableProperty]
+    public partial IReadOnlyList<InvitationView> Invitations { get; set; } = [];
+
+    [ObservableProperty]
+    public partial IReadOnlyList<AppLinkView> Links { get; set; } = [];
+
+    [ObservableProperty]
+    public partial string Name { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string Language { get; set; } = "en";
+
+    [ObservableProperty]
+    public partial int RetentionDays { get; set; }
+
+    [ObservableProperty]
+    public partial string AiProviderName { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string AiModel { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string AiBaseUrl { get; set; } = string.Empty;
+
+    /// <summary>A new key; empty keeps the stored one.</summary>
+    [ObservableProperty]
+    public partial string AiKey { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string InviteEmail { get; set; } = string.Empty;
+
+    /// <summary>The AI services to choose from (empty: none).</summary>
+    public static IReadOnlyList<AiProvider> Providers { get; } = Enum.GetValues<AiProvider>();
+
+    public bool IsOwner => Organisation?.ViewerIsOwner == true;
+
+    /// <summary>True while the organisation waits to be deleted: only restoring is possible.</summary>
+    public bool DeletionPending => Organisation?.DeletionDueAt is not null;
+
+    public Task LoadAsync() => RunAsync(LoadAsync);
+
+    public async Task SaveSettingsAsync()
+    {
+        if (await RunAsync(id => organisations.UpdateSettingsAsync(id, new OrganisationSettings(Name, Language, RetentionDays)), "The settings were saved.").ConfigureAwait(false))
+        {
+            await ReloadAsync().ConfigureAwait(false);
+        }
+    }
+
+    public async Task SaveAiAsync()
+    {
+        var provider = AiProviderName == nameof(AiProvider.None) ? string.Empty : AiProviderName;
+        if (await RunAsync(id => organisations.UpdateAiAsync(id, new AiSettings(provider, AiModel, AiBaseUrl, AiKey.Length == 0 ? null : AiKey)), "The AI service was saved.").ConfigureAwait(false))
+        {
+            AiKey = string.Empty;
+            await ReloadAsync().ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>Removes the stored AI key.</summary>
+    public async Task ClearAiKeyAsync()
+    {
+        var provider = AiProviderName == nameof(AiProvider.None) ? string.Empty : AiProviderName;
+        if (await RunAsync(id => organisations.UpdateAiAsync(id, new AiSettings(provider, AiModel, AiBaseUrl, string.Empty)), "The key was removed.").ConfigureAwait(false))
+        {
+            await ReloadAsync().ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>Invites someone by e-mail; <paramref name="baseUri"/> is the portal's address for the link.</summary>
+    public async Task InviteAsync(Uri baseUri)
+    {
+        ArgumentNullException.ThrowIfNull(baseUri);
+        var email = InviteEmail;
+        if (await RunAsync(id => members.InviteAsync(id, email, token => new Uri(baseUri, "account/invitation?token=" + Uri.EscapeDataString(token))), "The invitation was sent.").ConfigureAwait(false))
+        {
+            InviteEmail = string.Empty;
+            await ReloadAsync().ConfigureAwait(false);
+        }
+    }
+
+    public Task RevokeInvitationAsync(Guid invitationId) => ActAsync(id => members.RevokeInvitationAsync(id, invitationId), "The invitation was withdrawn.");
+
+    public Task SetOwnerAsync(Guid memberId, bool isOwner) =>
+        ActAsync(id => members.SetOwnerAsync(id, memberId, isOwner), isOwner ? "They are now an owner." : "They are no longer an owner.");
+
+    public Task SetCanLinkAppsAsync(Guid memberId, bool canLink) =>
+        ActAsync(id => members.SetCanLinkAppsAsync(id, memberId, canLink), canLink ? "They may now link apps." : "They may no longer link apps; their links were removed.");
+
+    /// <summary>Removes a member: their account is deleted at once.</summary>
+    public Task RemoveMemberAsync(Guid memberId) => ActAsync(id => members.RemoveAsync(id, memberId), "The member and their account were removed.");
+
+    public Task RemoveLinkAsync(Guid linkId) => ActAsync(id => links.RemoveAsync(id, linkId), "The app was unlinked.");
+
+    /// <summary>Asks to delete the organisation; it can be restored for 14 days.</summary>
+    public Task RequestDeletionAsync() => ActAsync(id => organisations.RequestDeletionAsync(id), "The organisation will be deleted. You can restore it until then.");
+
+    public Task RestoreAsync() => ActAsync(id => organisations.RestoreAsync(id), "The organisation was restored.");
+
+    private async Task ActAsync(Func<Guid, Task> action, string done)
+    {
+        if (await RunAsync(action, done).ConfigureAwait(false))
+        {
+            await ReloadAsync().ConfigureAwait(false);
+        }
+    }
+
+    private async Task ReloadAsync()
+    {
+        var status = Status;
+        await RunAsync(LoadAsync).ConfigureAwait(false);
+        Status ??= status;
+    }
+
+    private async Task LoadAsync(Guid id)
+    {
+        Organisation = await organisations.GetAsync(id).ConfigureAwait(false);
+        OnPropertyChanged(nameof(IsOwner));
+        OnPropertyChanged(nameof(DeletionPending));
+        if (DeletionPending)
+        {
+            return;
+        }
+
+        Me = await members.GetProfileAsync(id).ConfigureAwait(false);
+        Name = Organisation.Name;
+        Language = Organisation.Language;
+        RetentionDays = Organisation.RetentionDays;
+        AiProviderName = Organisation.AiProvider.Length == 0 ? nameof(AiProvider.None) : Organisation.AiProvider;
+        AiModel = Organisation.AiModel;
+        AiBaseUrl = Organisation.AiBaseUrl;
+        Members = await members.ListAsync(id).ConfigureAwait(false);
+        Invitations = IsOwner ? await members.ListInvitationsAsync(id).ConfigureAwait(false) : [];
+        Links = Me.MayLinkApps ? await links.ListAsync(id).ConfigureAwait(false) : [];
+    }
+}

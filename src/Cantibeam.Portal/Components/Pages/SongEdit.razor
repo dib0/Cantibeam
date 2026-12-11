@@ -1,0 +1,114 @@
+@page "/songs/new"
+@page "/songs/{Id:guid}"
+@attribute [Authorize]
+@inherits ViewModelPage<SongEditorViewModel>
+@inject NavigationManager Navigation
+
+<PageName Text="@(Vm.Exists ? Vm.Song.Title : T("New song"))" />
+<div class="page-head">
+    <div>
+        <p class="eyebrow"><a href="/songs">@T("Songs")</a></p>
+        <h1>@(Vm.Exists ? Vm.Song.Title : T("New song"))</h1>
+    </div>
+    <div class="actions">
+        <button type="button" class="btn btn-primary" @onclick="SaveAsync" disabled="@Vm.IsBusy">@T("Save")</button>
+        @if (Vm.Exists)
+        {
+            <ConfirmButton Label="@T("Delete")" Question="@F("Delete the song {0}?", Vm.Song.Title)" OnConfirm="DeleteAsync" />
+        }
+    </div>
+</div>
+<Messages Error="@Vm.Error" Status="@Vm.Status" />
+
+<div class="split">
+    <section class="card" aria-labelledby="lyrics-heading">
+        <h2 id="lyrics-heading" class="visually-hidden">@T("Lyrics")</h2>
+        <div class="field">
+            <label for="title">@T("Title")</label>
+            <input id="title" type="text" @bind="Vm.Song.Title" maxlength="400" required />
+        </div>
+        <div class="field">
+            <label for="lyrics">@T("Lyrics")</label>
+            <textarea id="lyrics" class="lyrics" @bind="Vm.Song.Lyrics" aria-describedby="lyrics-hint" spellcheck="true"></textarea>
+            <p class="hint" id="lyrics-hint">@T("An empty line starts a new slide. A line such as [Chorus] names a section.")</p>
+        </div>
+        @foreach (var language in Vm.Song.Translations.Keys.ToList())
+        {
+            var id = "translation-" + Math.Abs(StringComparer.Ordinal.GetHashCode(language));
+            <div class="field">
+                <div class="actions">
+                    <label for="@id">@F("Translation: {0}", language)</label>
+                    <ConfirmButton Label="@T("Remove")" Question="@F("Remove the {0} translation?", language)" OnConfirm="() => Vm.RemoveTranslation(language)" />
+                </div>
+                <textarea id="@id" class="lyrics" value="@Vm.Song.Translations[language]" @onchange="e => Vm.SetTranslation(language, e.Value?.ToString())"></textarea>
+            </div>
+        }
+    </section>
+    <aside class="stack">
+        <section class="card" aria-labelledby="details-heading">
+            <h3 id="details-heading">@T("Details")</h3>
+            <div class="field"><label for="author">@T("Author")</label><input id="author" type="text" @bind="Vm.Song.Author" maxlength="400" /></div>
+            <div class="field"><label for="ccli">@T("CCLI number")</label><input id="ccli" type="text" @bind="Vm.Song.Ccli" maxlength="50" inputmode="numeric" /></div>
+            <div class="field"><label for="copyright">@T("Copyright")</label><input id="copyright" type="text" @bind="Vm.Song.Copyright" maxlength="400" /></div>
+            <div class="grid-2">
+                <div class="field"><label for="year">@T("Year")</label><input id="year" type="text" @bind="Vm.Song.Year" maxlength="20" /></div>
+                <div class="field"><label for="key">@T("Key")</label><input id="key" type="text" @bind="Vm.Song.Key" maxlength="20" /></div>
+            </div>
+            <div class="field"><label for="publisher">@T("Publisher")</label><input id="publisher" type="text" @bind="Vm.Song.Publisher" maxlength="400" /></div>
+            <div class="field"><label for="sequence">@T("Order of sections")</label><input id="sequence" type="text" @bind="Vm.Song.Sequence" maxlength="400" /></div>
+            <div class="field"><label for="notes">@T("Notes")</label><textarea id="notes" @bind="Vm.Song.Notes" rows="3"></textarea></div>
+        </section>
+        <section class="card" aria-labelledby="reformat-heading">
+            <h3 id="reformat-heading">@T("Reformat")</h3>
+            <p class="hint">@T("Splits the lyrics and all translations into slides of the same number of lines.")</p>
+            <div class="field">
+                <label for="lines">@T("Lines per slide")</label>
+                <input id="lines" type="number" min="@Vm.MinLines" max="@Vm.MaxLines" @bind="Vm.LinesPerBlock" />
+            </div>
+            <div class="field"><label class="check"><input type="checkbox" @bind="Vm.FirstLineIsTitle" /> @T("The first line is the title")</label></div>
+            <button type="button" class="btn" @onclick="Vm.Reformat">@T("Reformat")</button>
+        </section>
+        <section class="card" aria-labelledby="translate-heading">
+            <h3 id="translate-heading">@T("Translations")</h3>
+            <div class="field">
+                <label for="language">@T("Language")</label>
+                <input id="language" type="text" @bind="Vm.NewLanguage" placeholder="@T("For example: Dutch")" maxlength="60" />
+            </div>
+            <div class="actions">
+                <button type="button" class="btn" @onclick="Vm.AddTranslation">@T("Add a translation")</button>
+                @if (Vm.CanTranslate)
+                {
+                    <button type="button" class="btn" @onclick="Vm.TranslateAsync" disabled="@Vm.IsBusy">@(Vm.IsBusy ? T("Translating…") : T("Translate automatically"))</button>
+                }
+            </div>
+            @if (!Vm.CanTranslate)
+            {
+                <p class="hint">@T("Automatic translation becomes available when an owner sets up an AI service for the organisation.")</p>
+            }
+        </section>
+    </aside>
+</div>
+
+@code {
+    [Parameter]
+    public Guid? Id { get; set; }
+
+    protected override Task LoadAsync() => Vm.LoadAsync(Id);
+
+    private async Task SaveAsync()
+    {
+        var wasNew = !Vm.Exists;
+        if (await Vm.SaveAsync() && wasNew)
+        {
+            Navigation.NavigateTo($"/songs/{Vm.Song.SyncId}", replace: true);
+        }
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (await Vm.DeleteAsync())
+        {
+            Navigation.NavigateTo("/songs");
+        }
+    }
+}

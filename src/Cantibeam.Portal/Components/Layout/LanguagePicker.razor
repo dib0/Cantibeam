@@ -1,0 +1,14 @@
+@inject NavigationManager Navigation
+
+@* A plain list of links: works without the live connection and for every assistive technology. *@
+<nav class="nav" aria-label="@T("Language")">
+    @foreach (var language in Languages)
+    {
+        <a href="/language/@language.Code?returnUrl=@Uri.EscapeDataString(ReturnUrl)" lang="@language.Code" hreflang="@language.Code"
+           aria-current="@(language.Code == Current ? "true" : null)" class="@(language.Code == Current ? "active" : null)">@language.Name</a>
+    }
+</nav>
+
+@code {
+    private string ReturnUrl => "/" + Navigation.ToBaseRelativePath(Navigation.Uri);
+}

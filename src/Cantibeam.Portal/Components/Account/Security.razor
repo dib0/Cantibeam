@@ -1,0 +1,233 @@
+@page "/account/security"
+@attribute [Authorize]
+@using System.Globalization
+@using System.Text
+@using QRCoder
+@inject UserManager<PortalUser> Users
+@inject SignInManager<PortalUser> SignIn
+@inject NavigationManager Navigation
+
+<PageName Text="@T("Security")" />
+<div class="page-head">
+    <div>
+        <p class="eyebrow">@T("Your account")</p>
+        <h1>@T("Security")</h1>
+    </div>
+</div>
+<Messages Error="@error" Status="@status" />
+
+@if (user is not null)
+{
+    <div class="grid-2">
+        <section class="card" aria-labelledby="password-heading">
+            <h2 id="password-heading">@T("Password")</h2>
+            <EditForm Model="PasswordForm" method="post" OnSubmit="ChangePasswordAsync" FormName="password">
+                <input type="text" value="@user.Email" autocomplete="username" hidden readonly />
+                <div class="field">
+                    <label for="current">@T("Current password")</label>
+                    <InputText id="current" type="password" @bind-Value="PasswordForm.Current" autocomplete="current-password" required />
+                </div>
+                <div class="field">
+                    <label for="new">@T("New password")</label>
+                    <InputText id="new" type="password" @bind-Value="PasswordForm.New" autocomplete="new-password" required minlength="10" aria-describedby="new-hint" />
+                    <p class="hint" id="new-hint">@T("At least 10 characters. A few unrelated words make a strong password that is easy to remember.")</p>
+                </div>
+                <div class="actions field">
+                    <button type="submit" class="btn btn-primary">@T("Change the password")</button>
+                </div>
+            </EditForm>
+        </section>
+
+        <section class="card" aria-labelledby="twofactor-heading">
+            <h2 id="twofactor-heading">@T("Two-step verification")</h2>
+            @if (recoveryCodes is not null)
+            {
+                <div class="alert alert-info" role="status">
+                    <p><strong>@T("Save these recovery codes now.")</strong> @T("They are shown only once. Each one lets you sign in once when you do not have your phone.")</p>
+                </div>
+                <ul class="codes" aria-label="@T("Recovery codes")">
+                    @foreach (var recoveryCode in recoveryCodes)
+                    {
+                        <li>@recoveryCode</li>
+                    }
+                </ul>
+            }
+            else if (twoFactorEnabled)
+            {
+                <p>@T("Two-step verification is on: signing in asks for a code from your authenticator app.")</p>
+                <p class="muted">@F("Recovery codes left: {0}", recoveryLeft)</p>
+                <EditForm Model="Confirm" method="post" OnSubmit="NewCodesAsync" FormName="new-codes">
+                    <button type="submit" class="btn">@T("Make new recovery codes")</button>
+                </EditForm>
+                <EditForm Model="Confirm" method="post" OnSubmit="DisableAsync" FormName="disable-2fa">
+                    <div class="field">
+                        <label for="disable-password">@T("Your password, to turn it off")</label>
+                        <InputText id="disable-password" type="password" @bind-Value="Confirm.Password" autocomplete="current-password" required />
+                    </div>
+                    <div class="actions field">
+                        <button type="submit" class="btn btn-danger">@T("Turn off two-step verification")</button>
+                    </div>
+                </EditForm>
+            }
+            else
+            {
+                <p>@T("Protect your account with a code from an authenticator app on your phone, such as Microsoft Authenticator, Google Authenticator or a password manager.")</p>
+                <ol class="stack">
+                    <li>
+                        @T("Scan this QR code with the app, or type in the key.")
+                        <div class="qr"><img src="@qrImage" alt="@T("QR code for your authenticator app. If you cannot scan it, type in the key shown below.")" width="196" height="196" /></div>
+                        <p>@T("Key"): <code aria-label="@SpokenKey">@FormattedKey</code></p>
+                    </li>
+                    <li>
+                        <EditForm Model="EnableForm" method="post" OnSubmit="EnableAsync" FormName="enable-2fa">
+                            <div class="field">
+                                <label for="code">@T("Enter the six-digit code the app shows")</label>
+                                <InputText id="code" @bind-Value="EnableForm.Code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required />
+                            </div>
+                            <div class="actions field">
+                                <button type="submit" class="btn btn-primary">@T("Turn on two-step verification")</button>
+                            </div>
+                        </EditForm>
+                    </li>
+                </ol>
+            }
+        </section>
+    </div>
+}
+
+@code {
+    // Filled from the posted form; empty when the page is first shown.
+    protected override void OnParametersSet()
+    {
+        PasswordForm ??= new();
+        EnableForm ??= new();
+        Confirm ??= new();
+    }
+
+    private PortalUser? user;
+    private bool twoFactorEnabled;
+    private int recoveryLeft;
+    private string? key;
+    private string? qrImage;
+    private IReadOnlyList<string>? recoveryCodes;
+    private string? error;
+    private string? status;
+
+    [SupplyParameterFromForm(FormName = "password")]
+    private PasswordInput PasswordForm { get; set; } = default!;
+
+    [SupplyParameterFromForm(FormName = "enable-2fa")]
+    private CodeInput EnableForm { get; set; } = default!;
+
+    [SupplyParameterFromForm(FormName = "disable-2fa")]
+    private ConfirmInput Confirm { get; set; } = default!;
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    // Groups of four, as authenticator apps show keys.
+    private string FormattedKey => string.Join(' ', (key ?? string.Empty).Chunk(4).Select(c => new string(c))).ToLowerInvariant();
+
+    // Read letter by letter by screen readers.
+    private string SpokenKey => string.Join(' ', (key ?? string.Empty).ToCharArray());
+
+    protected override async Task OnInitializedAsync()
+    {
+        user = await Users.GetUserAsync(HttpContext.User);
+        if (user is null)
+        {
+            Navigation.NavigateTo("/account/login", forceLoad: true);
+            return;
+        }
+
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        twoFactorEnabled = await Users.GetTwoFactorEnabledAsync(user!);
+        recoveryLeft = await Users.CountRecoveryCodesAsync(user!);
+        if (!twoFactorEnabled)
+        {
+            key = await Users.GetAuthenticatorKeyAsync(user!);
+            if (string.IsNullOrEmpty(key))
+            {
+                await Users.ResetAuthenticatorKeyAsync(user!);
+                key = await Users.GetAuthenticatorKeyAsync(user!);
+            }
+
+            var uri = string.Create(CultureInfo.InvariantCulture,
+                $"otpauth://totp/{Uri.EscapeDataString("Cantibeam Portal")}:{Uri.EscapeDataString(user!.Email!)}?secret={key}&issuer={Uri.EscapeDataString("Cantibeam Portal")}&digits=6");
+            using var data = QRCodeGenerator.GenerateQrCode(uri, QRCodeGenerator.ECCLevel.Q);
+            qrImage = "data:image/png;base64," + Convert.ToBase64String(new PngByteQRCode(data).GetGraphic(8));
+        }
+    }
+
+    private async Task ChangePasswordAsync()
+    {
+        var result = await Users.ChangePasswordAsync(user!, PasswordForm.Current ?? string.Empty, PasswordForm.New ?? string.Empty);
+        if (!result.Succeeded)
+        {
+            error = string.Join(' ', result.Errors.Select(e => e.Description));
+            return;
+        }
+
+        // The security stamp changed: other sessions end, this one gets a fresh cookie.
+        await SignIn.RefreshSignInAsync(user!);
+        status = T("Your password was changed. You were signed out everywhere else.");
+    }
+
+    private async Task EnableAsync()
+    {
+        var code = (EnableForm.Code ?? string.Empty).Replace(" ", string.Empty, StringComparison.Ordinal).Replace("-", string.Empty, StringComparison.Ordinal);
+        if (!await Users.VerifyTwoFactorTokenAsync(user!, Users.Options.Tokens.AuthenticatorTokenProvider, code))
+        {
+            error = T("This code is not right. Codes change every 30 seconds.");
+            await LoadAsync();
+            return;
+        }
+
+        await Users.SetTwoFactorEnabledAsync(user!, true);
+        recoveryCodes = [.. await Users.GenerateNewTwoFactorRecoveryCodesAsync(user!, 10) ?? []];
+        await SignIn.RefreshSignInAsync(user!);
+        twoFactorEnabled = true;
+        status = T("Two-step verification is on.");
+    }
+
+    private async Task NewCodesAsync()
+    {
+        recoveryCodes = [.. await Users.GenerateNewTwoFactorRecoveryCodesAsync(user!, 10) ?? []];
+        status = T("New recovery codes were made; the old ones no longer work.");
+    }
+
+    private async Task DisableAsync()
+    {
+        if (!await Users.CheckPasswordAsync(user!, Confirm.Password ?? string.Empty))
+        {
+            error = T("The password is not right.");
+            return;
+        }
+
+        await Users.SetTwoFactorEnabledAsync(user!, false);
+        await Users.ResetAuthenticatorKeyAsync(user!);
+        await SignIn.RefreshSignInAsync(user!);
+        status = T("Two-step verification is off.");
+        await LoadAsync();
+    }
+
+    private sealed class PasswordInput
+    {
+        public string? Current { get; set; }
+        public string? New { get; set; }
+    }
+
+    private sealed class CodeInput
+    {
+        public string? Code { get; set; }
+    }
+
+    private sealed class ConfirmInput
+    {
+        public string? Password { get; set; }
+    }
+}

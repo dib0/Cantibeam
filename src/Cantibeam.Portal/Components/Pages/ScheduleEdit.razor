@@ -1,0 +1,314 @@
+@page "/schedules/{Id:guid}"
+@attribute [Authorize]
+@inherits ViewModelPage<ScheduleEditorViewModel>
+@using Microsoft.Extensions.Options
+@using Cantibeam.Portal.Services.Hosting
+@using Cantibeam.Portal.Services.Storage
+@inject IOptions<PortalOptions> Options
+
+<PageName Text="@(Vm.Schedule?.Title ?? T("Schedule"))" />
+@if (Vm.Schedule is { } schedule)
+{
+    <div class="page-head">
+        <div>
+            <p class="eyebrow">@schedule.Date.ToString("D", System.Globalization.CultureInfo.CurrentCulture)</p>
+            <h1>@schedule.Title</h1>
+            <p>
+                <StatusPill Status="schedule.Status" />
+                @if (schedule.LockedBy is not null && !Vm.IsEditing)
+                {
+                    <span class="pill pill-lock">@F("{0} is editing", schedule.LockedBy)</span>
+                }
+                <span class="muted small">@F("Last changed by {0}", schedule.ModifiedBy)</span>
+            </p>
+        </div>
+        <div class="actions">
+            @if (Vm.IsEditing)
+            {
+                <button type="button" class="btn btn-primary" @onclick="Vm.SaveAsync" disabled="@Vm.IsBusy">@T("Save")</button>
+                <button type="button" class="btn" @onclick="Vm.CancelAsync" disabled="@Vm.IsBusy">@T("Cancel")</button>
+            }
+            else
+            {
+                <button type="button" class="btn btn-primary" @onclick="BeginEditAsync" disabled="@Vm.IsBusy">@T("Edit")</button>
+                @if (schedule.Status == ScheduleStatus.Draft)
+                {
+                    <button type="button" class="btn" @onclick="() => Vm.SetStatusAsync(ScheduleStatus.Final)" disabled="@Vm.IsBusy">@T("Make final")</button>
+                }
+                else
+                {
+                    <button type="button" class="btn" @onclick="() => Vm.SetStatusAsync(ScheduleStatus.Draft)" disabled="@Vm.IsBusy">@T("Back to draft")</button>
+                }
+                <a class="btn" href="/download/schedule/@schedule.Id" download>@T("Download")</a>
+            }
+        </div>
+    </div>
+}
+<Messages Error="@Vm.Error" Status="@(Vm.Status ?? announcement)" />
+
+@if (Vm.Schedule is not null)
+{
+    <div class="@(Vm.IsEditing ? "split" : null)">
+        <section aria-labelledby="items-heading" class="stack">
+            @if (Vm.IsEditing)
+            {
+                <div class="card">
+                    <div class="grid-2">
+                        <div class="field">
+                            <label for="date">@T("Date")</label>
+                            <input id="date" type="date" value="@Vm.Date.ToString("yyyy-MM-dd")" @onchange="SetDate" />
+                        </div>
+                        <div class="field">
+                            <label for="title">@T("Title")</label>
+                            <input id="title" type="text" @bind="Vm.Title" @bind:after="Touch" maxlength="200" />
+                        </div>
+                    </div>
+                </div>
+            }
+            <h2 id="items-heading">@T("Items")</h2>
+            @if (Vm.Items.Count == 0)
+            {
+                <p class="empty">@(Vm.IsEditing ? T("Add songs, announcements, a countdown or files with the panel.") : T("This schedule is empty."))</p>
+            }
+            else
+            {
+                <ol class="item-list" aria-label="@T("Items")">
+                    @for (var i = 0; i < Vm.Items.Count; i++)
+                    {
+                        var index = i;
+                        var item = Vm.Items[index];
+                        var fileId = FileOf(item);
+                        <li class="item">
+                            <span class="item-glyph" aria-hidden="true">@ScheduleEditorViewModel.Glyph(item)</span>
+                            <span>
+                                <span class="item-title">@item.Title</span><br />
+                                <span class="item-kind">@(index + 1). @ScheduleEditorViewModel.KindName(item)</span>
+                                @if (fileId is { } f)
+                                {
+                                    <span class="item-kind"> · <a href="/download/schedule/@Id/file/@f" download>@T("Download")</a></span>
+                                }
+                                @if (item is TextItem text && !string.IsNullOrEmpty(text.Text))
+                                {
+                                    <br /><span class="item-kind">@text.Text</span>
+                                }
+                            </span>
+                            @if (Vm.IsEditing)
+                            {
+                                <span class="item-actions">
+                                    <button type="button" class="icon-btn" disabled="@(index == 0)" @onclick="() => Move(index, -1)" aria-label="@F("Move {0} up", item.Title)">↑</button>
+                                    <button type="button" class="icon-btn" disabled="@(index == Vm.Items.Count - 1)" @onclick="() => Move(index, 1)" aria-label="@F("Move {0} down", item.Title)">↓</button>
+                                    <button type="button" class="icon-btn" @onclick="() => Remove(index)" aria-label="@F("Remove {0}", item.Title)">✕</button>
+                                </span>
+                            }
+                            else
+                            {
+                                <span></span>
+                            }
+                        </li>
+                    }
+                </ol>
+            }
+            @if (Vm.IsEditing && Vm.HasChanges)
+            {
+                <p class="alert alert-info">@T("You have changes that are not saved yet.")</p>
+            }
+        </section>
+
+        @if (Vm.IsEditing)
+        {
+            <aside class="stack" aria-label="@T("Add to the schedule")">
+                <section class="card" aria-labelledby="add-song">
+                    <h3 id="add-song">@T("Song")</h3>
+                    <form class="toolbar" role="search" @onsubmit="() => Vm.SearchSongsAsync(songQuery)">
+                        <div class="field">
+                            <label for="song-query">@T("Search the song library")</label>
+                            <input id="song-query" type="search" @bind="songQuery" />
+                        </div>
+                        <button type="submit" class="btn">@T("Search")</button>
+                    </form>
+                    @if (Vm.SongResults.Count > 0)
+                    {
+                        <ul class="item-list" aria-label="@T("Songs found")">
+                            @foreach (var song in Vm.SongResults.Take(30))
+                            {
+                                <li class="item">
+                                    <span class="item-glyph" aria-hidden="true">♫</span>
+                                    <span><span class="item-title">@song.Title</span><br /><span class="item-kind">@song.Author</span></span>
+                                    <button type="button" class="btn btn-small" @onclick="() => AddSongAsync(song)" aria-label="@F("Add {0}", song.Title)">@T("Add")</button>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </section>
+                <section class="card" aria-labelledby="add-text">
+                    <h3 id="add-text">@T("Announcement")</h3>
+                    <div class="field">
+                        <label for="text-title">@T("Title")</label>
+                        <input id="text-title" type="text" @bind="textTitle" maxlength="200" />
+                    </div>
+                    <div class="field">
+                        <label for="text-body">@T("Text")</label>
+                        <textarea id="text-body" @bind="textBody" rows="4"></textarea>
+                    </div>
+                    <button type="button" class="btn" @onclick="AddText">@T("Add")</button>
+                </section>
+                <section class="card" aria-labelledby="add-countdown">
+                    <h3 id="add-countdown">@T("Countdown")</h3>
+                    <div class="field">
+                        <label for="countdown-minutes">@T("Minutes")</label>
+                        <input id="countdown-minutes" type="number" min="1" max="600" @bind="countdownMinutes" />
+                    </div>
+                    <button type="button" class="btn" @onclick="AddCountdown">@T("Add")</button>
+                </section>
+                <section class="card" aria-labelledby="add-file">
+                    <h3 id="add-file">@T("Picture, video, music or presentation")</h3>
+                    <div class="field">
+                        <label for="file">@T("Choose files")</label>
+                        <InputFile id="file" OnChange="UploadAsync" multiple accept=".jpg,.jpeg,.png,.gif,.bmp,.webp,.mp4,.mov,.mkv,.avi,.webm,.wmv,.m4v,.mp3,.wav,.ogg,.flac,.m4a,.aac,.wma,.pdf,.ppt,.pptx,.odp" aria-describedby="file-hint" />
+                        <p class="hint" id="file-hint">@F("Up to {0} MB a file. Stored encrypted.", Options.Value.MaxUploadMegabytes)</p>
+                    </div>
+                </section>
+            </aside>
+        }
+    </div>
+}
+
+@code {
+    private string? songQuery;
+    private string textTitle = string.Empty;
+    private string textBody = string.Empty;
+    private int countdownMinutes = 5;
+    private string? announcement;
+    private CancellationTokenSource? renewing;
+
+    [Parameter]
+    public Guid Id { get; set; }
+
+    [SupplyParameterFromQuery]
+    private bool Edit { get; set; }
+
+    protected override async Task LoadAsync()
+    {
+        await Vm.LoadAsync(Id);
+        if (Edit)
+        {
+            await BeginEditAsync();
+        }
+    }
+
+    private async Task BeginEditAsync()
+    {
+        if (await Vm.BeginEditAsync())
+        {
+            StartRenewing();
+        }
+    }
+
+    // Renews the edit lock while the page is open in edit mode.
+    private void StartRenewing()
+    {
+        renewing?.Cancel();
+        renewing = new CancellationTokenSource();
+        var token = renewing.Token;
+        _ = Task.Run(async () =>
+        {
+            using var timer = new PeriodicTimer(ScheduleEditorViewModel.RenewInterval);
+            try
+            {
+                while (await timer.WaitForNextTickAsync(token) && Vm.IsEditing)
+                {
+                    await InvokeAsync(Vm.RenewAsync);
+                }
+            }
+            catch (OperationCanceledException)
+            {
+            }
+        }, token);
+    }
+
+    private static Guid? FileOf(ScheduleItem item) => item switch
+    {
+        ImageItem i => OrganisationFiles.FileIdOf(i.Path),
+        VideoItem v => OrganisationFiles.FileIdOf(v.Path),
+        AudioItem a => OrganisationFiles.FileIdOf(a.Path),
+        PresentationItem p => OrganisationFiles.FileIdOf(p.Path),
+        _ => null,
+    };
+
+    private void Touch() => Vm.HasChanges = true;
+
+    private void SetDate(ChangeEventArgs e)
+    {
+        if (DateOnly.TryParse(e.Value?.ToString(), System.Globalization.CultureInfo.InvariantCulture, out var date))
+        {
+            Vm.Date = date;
+            Touch();
+        }
+    }
+
+    private void Move(int index, int offset)
+    {
+        var title = Vm.Items[index].Title;
+        Vm.Move(index, offset);
+        announcement = F(offset < 0 ? "{0} moved up to place {1}." : "{0} moved down to place {1}.", title, index + offset + 1);
+    }
+
+    private void Remove(int index)
+    {
+        var title = Vm.Items[index].Title;
+        Vm.Remove(index);
+        announcement = F("{0} was removed.", title);
+    }
+
+    private async Task AddSongAsync(SongListItem song)
+    {
+        await Vm.AddSongAsync(song.Id);
+        announcement = Vm.Error is null ? F("{0} was added.", song.Title) : null;
+    }
+
+    private void AddText()
+    {
+        Vm.AddText(textTitle, textBody);
+        if (Vm.Error is null)
+        {
+            announcement = F("{0} was added.", textTitle);
+            textTitle = textBody = string.Empty;
+        }
+    }
+
+    private void AddCountdown()
+    {
+        Vm.AddCountdown(string.Empty, countdownMinutes);
+        announcement = Vm.Error is null ? T("The countdown was added.") : null;
+    }
+
+    private async Task UploadAsync(InputFileChangeEventArgs e)
+    {
+        var max = (long)Options.Value.MaxUploadMegabytes * 1024 * 1024;
+        foreach (var file in e.GetMultipleFiles(20))
+        {
+            if (file.Size > max)
+            {
+                Vm.Error = F("{0} is too large: at most {1} MB.", file.Name, Options.Value.MaxUploadMegabytes);
+                return;
+            }
+
+            await using var stream = file.OpenReadStream(max);
+            await Vm.AddFileAsync(stream, file.Name, file.ContentType);
+            if (Vm.Error is not null)
+            {
+                return;
+            }
+
+            announcement = F("{0} was added.", file.Name);
+        }
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        renewing?.Cancel();
+        renewing?.Dispose();
+        // Give up the lock when the page closes (fire and forget: the lock also runs out by itself).
+        _ = Vm.LeaveAsync();
+    }
+}

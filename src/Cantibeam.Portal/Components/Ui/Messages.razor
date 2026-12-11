@@ -1,0 +1,21 @@
+@* The outcome of the last action: errors are announced at once, other messages politely. *@
+<div role="alert" aria-atomic="true">
+    @if (!string.IsNullOrEmpty(Error))
+    {
+        <p class="alert alert-error">@Error</p>
+    }
+</div>
+<div role="status" aria-live="polite" aria-atomic="true">
+    @if (!string.IsNullOrEmpty(Status))
+    {
+        <p class="alert alert-ok">@Status</p>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public string? Error { get; set; }
+
+    [Parameter]
+    public string? Status { get; set; }
+}

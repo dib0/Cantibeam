@@ -1,0 +1,70 @@
+@page "/account/login-2fa"
+@inject SignInManager<PortalUser> SignIn
+@inject NavigationManager Navigation
+
+<PageName Text="@T("Two-step verification")" />
+<div class="card narrow">
+    <h1>@T("Two-step verification")</h1>
+    <p class="muted">@T("Enter the six-digit code from your authenticator app.")</p>
+    <Messages Error="@error" />
+    <EditForm Model="Input" method="post" OnSubmit="VerifyAsync" FormName="login-2fa">
+        <div class="field">
+            <label for="code">@T("Code")</label>
+            <InputText id="code" @bind-Value="Input.Code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required aria-invalid="@(error is null ? null : "true")" />
+        </div>
+        <div class="field">
+            <label class="check" for="machine"><InputCheckbox id="machine" @bind-Value="Input.RememberMachine" /> @T("Do not ask again on this device")</label>
+        </div>
+        <div class="actions field">
+            <button type="submit" class="btn btn-primary">@T("Verify")</button>
+        </div>
+    </EditForm>
+    <p class="muted">@T("Lost your phone?") <a href="/account/login-recovery?returnUrl=@Uri.EscapeDataString(AccountEndpoints.SafeReturnUrl(ReturnUrl))">@T("Use a recovery code")</a></p>
+</div>
+
+@code {
+    // Filled from the posted form; empty when the page is first shown.
+    protected override void OnParametersSet()
+    {
+        Input ??= new();
+    }
+
+    private string? error;
+
+    [SupplyParameterFromForm(FormName = "login-2fa")]
+    private CodeInput Input { get; set; } = default!;
+
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    [SupplyParameterFromQuery]
+    private bool Remember { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Only reachable after the password step.
+        if (await SignIn.GetTwoFactorAuthenticationUserAsync() is null)
+        {
+            Navigation.NavigateTo("/account/login", forceLoad: true);
+        }
+    }
+
+    private async Task VerifyAsync()
+    {
+        var code = (Input.Code ?? string.Empty).Replace(" ", string.Empty, StringComparison.Ordinal).Replace("-", string.Empty, StringComparison.Ordinal);
+        var result = await SignIn.TwoFactorAuthenticatorSignInAsync(code, Remember, Input.RememberMachine);
+        if (result.Succeeded)
+        {
+            Navigation.NavigateTo(AccountEndpoints.SafeReturnUrl(ReturnUrl), forceLoad: true);
+            return;
+        }
+
+        error = result.IsLockedOut ? T("Too many attempts. Try again in 15 minutes.") : T("This code is not right. Codes change every 30 seconds.");
+    }
+
+    private sealed class CodeInput
+    {
+        public string? Code { get; set; }
+        public bool RememberMachine { get; set; }
+    }
+}

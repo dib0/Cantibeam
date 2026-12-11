@@ -1,0 +1,21 @@
+@page "/error"
+@layout Layout.MainLayout
+@using System.Diagnostics
+
+<PageName Text="@T("Something went wrong")" />
+<div class="card narrow">
+    <h1>@T("Something went wrong")</h1>
+    <p>@T("The portal could not finish this. Please try again; if it keeps happening, tell the person who runs this portal.")</p>
+    @if (RequestId is not null)
+    {
+        <p class="muted small">@T("Reference"): <code>@RequestId</code></p>
+    }
+    <p><a class="btn btn-primary" href="/">@T("To the overview")</a></p>
+</div>
+
+@code {
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    private string? RequestId => Activity.Current?.Id ?? HttpContext?.TraceIdentifier;
+}

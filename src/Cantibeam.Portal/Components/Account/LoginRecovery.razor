@@ -1,0 +1,60 @@
+@page "/account/login-recovery"
+@inject SignInManager<PortalUser> SignIn
+@inject NavigationManager Navigation
+
+<PageName Text="@T("Use a recovery code")" />
+<div class="card narrow">
+    <h1>@T("Use a recovery code")</h1>
+    <p class="muted">@T("Each recovery code works once. After signing in, set up your authenticator app again under Security.")</p>
+    <Messages Error="@error" />
+    <EditForm Model="Input" method="post" OnSubmit="VerifyAsync" FormName="login-recovery">
+        <div class="field">
+            <label for="code">@T("Recovery code")</label>
+            <InputText id="code" @bind-Value="Input.Code" autocomplete="off" required aria-invalid="@(error is null ? null : "true")" />
+        </div>
+        <div class="actions field">
+            <button type="submit" class="btn btn-primary">@T("Sign in")</button>
+        </div>
+    </EditForm>
+</div>
+
+@code {
+    // Filled from the posted form; empty when the page is first shown.
+    protected override void OnParametersSet()
+    {
+        Input ??= new();
+    }
+
+    private string? error;
+
+    [SupplyParameterFromForm(FormName = "login-recovery")]
+    private CodeInput Input { get; set; } = default!;
+
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (await SignIn.GetTwoFactorAuthenticationUserAsync() is null)
+        {
+            Navigation.NavigateTo("/account/login", forceLoad: true);
+        }
+    }
+
+    private async Task VerifyAsync()
+    {
+        var result = await SignIn.TwoFactorRecoveryCodeSignInAsync((Input.Code ?? string.Empty).Replace(" ", string.Empty, StringComparison.Ordinal));
+        if (result.Succeeded)
+        {
+            Navigation.NavigateTo(AccountEndpoints.SafeReturnUrl(ReturnUrl), forceLoad: true);
+            return;
+        }
+
+        error = result.IsLockedOut ? T("Too many attempts. Try again in 15 minutes.") : T("This recovery code is not right or was used already.");
+    }
+
+    private sealed class CodeInput
+    {
+        public string? Code { get; set; }
+    }
+}

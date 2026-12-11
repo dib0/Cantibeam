@@ -1,0 +1,28 @@
+@page "/library"
+@attribute [Authorize]
+@inherits ViewModelPage<LibraryViewModel>
+@using Microsoft.Extensions.Options
+@using Cantibeam.Portal.Services.Hosting
+@inject IOptions<PortalOptions> Options
+
+<PageName Text="@T("Library")" />
+<div class="page-head">
+    <div>
+        <h1>@T("Library")</h1>
+        <p>@T("Bibles, pictures and videos shared with every linked Cantibeam app.")</p>
+    </div>
+</div>
+<Messages Error="@Vm.Error" Status="@Vm.Status" />
+
+<div class="stack">
+    <LibrarySection Heading="@T("Bibles")" Files="Vm.Bibles" Kind="LibraryFileKind.Bible" Accept=".xml,.xmm,.zefania,.osis,.json,.usfx,.txt"
+                    Hint="@T("Bible files in a format Cantibeam reads, such as Zefania XML.")" MaxMegabytes="Options.Value.MaxUploadMegabytes"
+                    OnUpload="(f) => Vm.UploadAsync(LibraryFileKind.Bible, f.Name, f.Content)" OnDelete="(n) => Vm.DeleteAsync(LibraryFileKind.Bible, n)" />
+    <LibrarySection Heading="@T("Pictures and videos")" Files="Vm.Media" Kind="LibraryFileKind.Media" Accept="image/*,video/*"
+                    Hint="@T("Backgrounds and other media. Pictures go to images, videos to videos.")" MaxMegabytes="Options.Value.MaxUploadMegabytes"
+                    OnUpload="(f) => Vm.UploadAsync(LibraryFileKind.Media, f.Name, f.Content)" OnDelete="(n) => Vm.DeleteAsync(LibraryFileKind.Media, n)" />
+</div>
+
+@code {
+    protected override Task LoadAsync() => Vm.LoadAsync();
+}

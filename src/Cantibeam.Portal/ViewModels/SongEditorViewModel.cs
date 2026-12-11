@@ -1,0 +1,122 @@
+using Cantibeam.Core.Lyrics;
+using Cantibeam.Core.Songs;
+using Cantibeam.Portal.Infrastructure;
+using Cantibeam.Portal.Services;
+using Cantibeam.Portal.Services.Library;
+using CommunityToolkit.Mvvm.ComponentModel;
+
+namespace Cantibeam.Portal.ViewModels;
+
+/// <summary>
+/// Editing a song the way the desktop app does: details, lyrics, reformatting into blocks and translations, with
+/// automatic translation when the organisation has set up an AI service.
+/// </summary>
+public sealed partial class SongEditorViewModel(CurrentUser user, SongLibraryService songs) : ViewModelBase(user)
+{
+    /// <summary>The song being edited; a new one has an empty <see cref="Song.SyncId"/>.</summary>
+    [ObservableProperty]
+    public partial Song Song { get; set; } = new();
+
+    [ObservableProperty]
+    public partial bool CanTranslate { get; set; }
+
+    /// <summary>Lines per block for reformatting.</summary>
+    [ObservableProperty]
+    public partial int LinesPerBlock { get; set; } = 4;
+
+    [ObservableProperty]
+    public partial bool FirstLineIsTitle { get; set; }
+
+    /// <summary>The language a new translation is for, such as "Dutch".</summary>
+    [ObservableProperty]
+    public partial string NewLanguage { get; set; } = string.Empty;
+
+    /// <summary>True when the song is saved in the library (not new).</summary>
+    public bool Exists => Song.SyncId != Guid.Empty;
+
+    public int MinLines => LyricsFormatter.MinLines;
+
+    public int MaxLines => LyricsFormatter.MaxLines;
+
+    public Task LoadAsync(Guid? songId) => RunAsync(async id =>
+    {
+        Song = songId is { } existing ? await songs.GetAsync(id, existing).ConfigureAwait(false) : new Song();
+        CanTranslate = await songs.CanTranslateAsync(id).ConfigureAwait(false);
+    });
+
+    public async Task<bool> SaveAsync()
+    {
+        if (string.IsNullOrWhiteSpace(Song.Title))
+        {
+            Error = PortalText.T("Enter a title.");
+            return false;
+        }
+
+        return await RunAsync(async id =>
+        {
+            Song.SyncId = await songs.SaveAsync(id, Song).ConfigureAwait(false);
+            OnPropertyChanged(nameof(Exists));
+        }, "The song was saved.").ConfigureAwait(false);
+    }
+
+    public Task<bool> DeleteAsync() => RunAsync(id => songs.DeleteAsync(id, Song.SyncId), "The song was deleted.");
+
+    /// <summary>Splits the lyrics and all translations into blocks of <see cref="LinesPerBlock"/> lines.</summary>
+    public void Reformat()
+    {
+        Error = null;
+        try
+        {
+            Song = SongLibraryService.Reformat(Song, LinesPerBlock, FirstLineIsTitle);
+            Status = PortalText.T("The lyrics were reformatted. Save to keep them.");
+        }
+        catch (PortalException ex)
+        {
+            Error = PortalText.Message(ex);
+        }
+    }
+
+    /// <summary>Adds an empty translation for <see cref="NewLanguage"/>, to type in.</summary>
+    public void AddTranslation()
+    {
+        var language = NewLanguage.Trim();
+        if (language.Length == 0 || Song.Translations.ContainsKey(language))
+        {
+            Error = PortalText.T("Enter a language that the song has no translation in yet.");
+            return;
+        }
+
+        Song.Translations[language] = string.Empty;
+        NewLanguage = string.Empty;
+        OnPropertyChanged(nameof(Song));
+    }
+
+    /// <summary>Translates the lyrics into <see cref="NewLanguage"/> with the organisation's AI service.</summary>
+    public Task TranslateAsync()
+    {
+        var language = NewLanguage.Trim();
+        return RunAsync(async id =>
+        {
+            Song.Translations[language] = await songs.TranslateAsync(id, Song, language).ConfigureAwait(false);
+            NewLanguage = string.Empty;
+            OnPropertyChanged(nameof(Song));
+        }, "The translation was added. Check it, then save.");
+    }
+
+    public void RemoveTranslation(string language)
+    {
+        if (Song.Translations.Remove(language))
+        {
+            OnPropertyChanged(nameof(Song));
+        }
+    }
+
+    /// <summary>Changes a translation's text (from the page's text area).</summary>
+    public void SetTranslation(string language, string? text)
+    {
+        if (Song.Translations.ContainsKey(language))
+        {
+            Song.Translations[language] = text ?? string.Empty;
+        }
+    }
+}

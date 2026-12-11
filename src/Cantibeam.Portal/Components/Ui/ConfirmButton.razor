@@ -1,0 +1,60 @@
+@* A button for an action that cannot be undone: asks first, in the page itself (no browser dialog, so it works the
+   same for keyboard and screen reader users). *@
+@if (asking)
+{
+    <span class="actions" role="group" aria-label="@Question">
+        <span>@Question</span>
+        <button type="button" class="btn btn-small btn-danger" @onclick="ConfirmAsync" @ref="yes">@T("Yes")</button>
+        <button type="button" class="btn btn-small" @onclick="() => asking = false">@T("No")</button>
+    </span>
+}
+else
+{
+    <button type="button" class="btn btn-small @(Danger ? "btn-danger" : null)" @onclick="Ask" aria-label="@Question">@Label</button>
+}
+
+@code {
+    private bool asking;
+    private bool focusPending;
+    private ElementReference yes;
+
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string Question { get; set; } = string.Empty;
+
+    [Parameter]
+    public bool Danger { get; set; } = true;
+
+    [Parameter]
+    public EventCallback OnConfirm { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (asking && focusPending)
+        {
+            focusPending = false;
+            // Move focus to the question, so it is read out and Enter answers it.
+            try
+            {
+                await yes.FocusAsync();
+            }
+            catch (InvalidOperationException)
+            {
+            }
+        }
+    }
+
+    private void Ask()
+    {
+        asking = true;
+        focusPending = true;
+    }
+
+    private async Task ConfirmAsync()
+    {
+        asking = false;
+        await OnConfirm.InvokeAsync();
+    }
+}

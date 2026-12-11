@@ -1,0 +1,105 @@
+@page "/schedules"
+@attribute [Authorize]
+@inherits ViewModelPage<SchedulesViewModel>
+@inject NavigationManager Navigation
+
+<PageName Text="@T("Schedules")" />
+<div class="page-head">
+    <div>
+        <h1>@T("Schedules")</h1>
+        <p>@T("Plan services together. Everyone can edit, one person at a time. Linked apps download a schedule once it is final.")</p>
+    </div>
+</div>
+<Messages Error="@Vm.Error" Status="@Vm.Status" />
+
+<section class="card card-highlight" aria-labelledby="new-heading">
+    <h2 id="new-heading">@T("New schedule")</h2>
+    <form class="toolbar" @onsubmit="CreateAsync">
+        <div class="field">
+            <label for="new-date">@T("Date")</label>
+            <input id="new-date" type="date" value="@Vm.NewDate.ToString("yyyy-MM-dd")" @onchange="SetDate" required />
+        </div>
+        <div class="field">
+            <label for="new-title">@T("Title")</label>
+            <input id="new-title" type="text" @bind="Vm.NewTitle" placeholder="@T("Morning service")" maxlength="200" required />
+        </div>
+        <button type="submit" class="btn btn-primary" disabled="@Vm.IsBusy">@T("Create")</button>
+    </form>
+</section>
+
+<section class="stack" aria-labelledby="list-heading" style="margin-top:28px">
+    <div class="actions">
+        <h2 id="list-heading">@(Vm.ShowPast ? T("All schedules") : T("Coming schedules"))</h2>
+        <label class="check"><input type="checkbox" checked="@Vm.ShowPast" @onchange="TogglePast" /> @T("Show past schedules")</label>
+    </div>
+    @if (Vm.Schedules.Count == 0)
+    {
+        <p class="empty">@T("No schedules planned yet.")</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table>
+                <caption class="visually-hidden">@T("Schedules")</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@T("Date")</th>
+                        <th scope="col">@T("Title")</th>
+                        <th scope="col">@T("Status")</th>
+                        <th scope="col" class="num">@T("Items")</th>
+                        <th scope="col"><span class="visually-hidden">@T("Actions")</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Vm.Schedules)
+                    {
+                        <tr>
+                            <td>@s.Date.ToString("D", System.Globalization.CultureInfo.CurrentCulture)</td>
+                            <th scope="row"><a href="/schedules/@s.Id">@s.Title</a></th>
+                            <td>
+                                <StatusPill Status="s.Status" />
+                                @if (s.LockedBy is not null)
+                                {
+                                    <span class="pill pill-lock">@F("{0} is editing", s.LockedBy)</span>
+                                }
+                            </td>
+                            <td class="num">@s.ItemCount</td>
+                            <td>
+                                <div class="item-actions">
+                                    <a class="btn btn-small" href="/download/schedule/@s.Id" download aria-label="@F("Download {0}", s.Title)">@T("Download")</a>
+                                    <ConfirmButton Label="@T("Delete")" Question="@F("Delete the schedule {0}?", s.Title)" OnConfirm="() => Vm.DeleteAsync(s.Id)" />
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+@code {
+    protected override Task LoadAsync() => Vm.InitializeAsync();
+
+    private async Task CreateAsync()
+    {
+        if (await Vm.CreateAsync() && Vm.Created is { } id)
+        {
+            Navigation.NavigateTo($"/schedules/{id}?edit=1");
+        }
+    }
+
+    private void SetDate(ChangeEventArgs e)
+    {
+        if (DateOnly.TryParse(e.Value?.ToString(), System.Globalization.CultureInfo.InvariantCulture, out var date))
+        {
+            Vm.NewDate = date;
+        }
+    }
+
+    private Task TogglePast(ChangeEventArgs e)
+    {
+        Vm.ShowPast = e.Value is true;
+        return Vm.LoadAsync();
+    }
+}

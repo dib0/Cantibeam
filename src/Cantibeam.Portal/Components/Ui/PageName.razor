@@ -1,0 +1,7 @@
+@* The browser tab and the page heading say the same, so the page is known by one name. *@
+<PageTitle>@Text · Cantibeam Portal</PageTitle>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Text { get; set; } = string.Empty;
+}

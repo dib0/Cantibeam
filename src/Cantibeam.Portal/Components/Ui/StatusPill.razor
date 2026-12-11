@@ -1,0 +1,13 @@
+@if (Status == ScheduleStatus.Final)
+{
+    <span class="pill pill-final">@T("Final")</span>
+}
+else
+{
+    <span class="pill pill-draft">@T("Draft")</span>
+}
+
+@code {
+    [Parameter]
+    public ScheduleStatus Status { get; set; }
+}

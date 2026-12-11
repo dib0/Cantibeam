@@ -1,0 +1,56 @@
+@page "/account/profile"
+@attribute [Authorize]
+@inherits ViewModelPage<ProfileViewModel>
+@inject NavigationManager Navigation
+
+<PageName Text="@T("Profile")" />
+<div class="page-head">
+    <div>
+        <p class="eyebrow">@T("Your account")</p>
+        <h1>@T("Profile")</h1>
+    </div>
+</div>
+<Messages Error="@Vm.Error" Status="@Vm.Status" />
+@if (Vm.Profile is { } me)
+{
+    <section class="card narrow" style="margin-inline:0">
+        <form @onsubmit="SaveAsync">
+            <div class="field">
+                <label for="email">@T("E-mail address")</label>
+                <input id="email" type="email" value="@me.Email" readonly />
+            </div>
+            <div class="field">
+                <label for="name">@T("Your name")</label>
+                <input id="name" type="text" @bind="Vm.DisplayName" maxlength="200" autocomplete="name" required />
+            </div>
+            <div class="field">
+                <label for="language">@T("Language")</label>
+                <select id="language" @bind="Vm.Language" aria-describedby="language-hint">
+                    <option value="">@T("The organisation's language")</option>
+                    @foreach (var language in Languages)
+                    {
+                        <option value="@language.Code" lang="@language.Code">@language.Name</option>
+                    }
+                </select>
+                <p class="hint" id="language-hint">@T("The language the portal and its e-mails use for you.")</p>
+            </div>
+            <div class="actions field">
+                <button type="submit" class="btn btn-primary" disabled="@Vm.IsBusy">@T("Save")</button>
+                <a href="/account/security">@T("Password and two-step verification")</a>
+            </div>
+        </form>
+    </section>
+}
+
+@code {
+    protected override Task LoadAsync() => Vm.LoadAsync();
+
+    private async Task SaveAsync()
+    {
+        if (await Vm.SaveAsync())
+        {
+            // The language changed: load the page again in the new language.
+            Navigation.NavigateTo("/account/profile", forceLoad: true);
+        }
+    }
+}

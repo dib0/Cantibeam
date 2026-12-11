@@ -1,0 +1,76 @@
+@page "/"
+@attribute [Authorize]
+@inherits ViewModelPage<DashboardViewModel>
+
+<PageName Text="@T("Overview")" />
+@if (Vm.Profile is { } me)
+{
+    <div class="page-head">
+        <div>
+            <p class="eyebrow">@me.OrganisationName</p>
+            <h1>@F("Welcome, {0}", me.DisplayName)</h1>
+            @if (Welcome)
+            {
+                <p>@T("Your account is ready. Plan a schedule, or link the Cantibeam app on your church computer under Organisation.")</p>
+            }
+        </div>
+        <a class="btn btn-primary" href="/schedules">@T("Plan a schedule")</a>
+    </div>
+}
+<Messages Error="@Vm.Error" />
+
+<div class="grid-2">
+    <section class="card" aria-labelledby="upcoming">
+        <h2 id="upcoming">@T("Coming schedules")</h2>
+        @if (Vm.Upcoming.Count == 0)
+        {
+            <p class="empty">@T("No schedules planned yet.")</p>
+        }
+        else
+        {
+            <ul class="item-list">
+                @foreach (var s in Vm.Upcoming)
+                {
+                    <li class="item">
+                        <span class="item-glyph" aria-hidden="true">▤</span>
+                        <span>
+                            <a class="item-title" href="/schedules/@s.Id">@s.Title</a><br />
+                            <span class="item-kind">@s.Date.ToString("D", System.Globalization.CultureInfo.CurrentCulture) · @F("{0} items", s.ItemCount)</span>
+                        </span>
+                        <StatusPill Status="s.Status" />
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+    <section class="card" aria-labelledby="unread">
+        <h2 id="unread">@T("Unread notes")</h2>
+        @if (Vm.UnreadNotes.Count == 0)
+        {
+            <p class="empty">@T("No unread notes.")</p>
+        }
+        else
+        {
+            <ul class="item-list">
+                @foreach (var n in Vm.UnreadNotes)
+                {
+                    <li class="item">
+                        <span class="item-glyph" aria-hidden="true">✉</span>
+                        <span><span class="item-title">@n.AuthorName</span><br /><span class="item-kind">@Shorten(n.Text)</span></span>
+                        <span></span>
+                    </li>
+                }
+            </ul>
+            <p><a href="/notes">@T("All notes")</a></p>
+        }
+    </section>
+</div>
+
+@code {
+    [SupplyParameterFromQuery]
+    private bool Welcome { get; set; }
+
+    protected override Task LoadAsync() => Vm.InitializeAsync();
+
+    private static string Shorten(string text) => text.Length <= 120 ? text : text[..117] + "…";
+}

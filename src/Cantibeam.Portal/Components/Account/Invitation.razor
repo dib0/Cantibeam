@@ -1,0 +1,92 @@
+@page "/account/invitation"
+@inject MemberService Members
+@inject SignInManager<PortalUser> SignIn
+@inject NavigationManager Navigation
+
+<PageName Text="@T("Accept the invitation")" />
+<div class="card narrow">
+    <h1>@T("Accept the invitation")</h1>
+    @if (invitation is null)
+    {
+        <p class="alert alert-error" role="alert">@T("This invitation is no longer valid. Ask for a new one.")</p>
+    }
+    else
+    {
+        <p>@F("You are invited to join {0}. Choose your name and a password.", invitation.OrganisationName)</p>
+        @if (errors.Count > 0)
+        {
+            <ul class="validation-errors" role="alert">
+                @foreach (var e in errors)
+                {
+                    <li>@e</li>
+                }
+            </ul>
+        }
+        <EditForm Model="Input" method="post" OnSubmit="AcceptAsync" FormName="invitation">
+            <div class="field">
+                <label for="email">@T("E-mail address")</label>
+                <input id="email" type="email" value="@invitation.Email" readonly autocomplete="username" />
+            </div>
+            <div class="field">
+                <label for="name">@T("Your name")</label>
+                <InputText id="name" @bind-Value="Input.Name" autocomplete="name" required maxlength="200" />
+            </div>
+            <div class="field">
+                <label for="password">@T("Password")</label>
+                <InputText id="password" type="password" @bind-Value="Input.Password" autocomplete="new-password" required minlength="10" aria-describedby="password-hint" />
+                <p class="hint" id="password-hint">@T("At least 10 characters. A few unrelated words make a strong password that is easy to remember.")</p>
+            </div>
+            <div class="actions field">
+                <button type="submit" class="btn btn-primary">@T("Join")</button>
+            </div>
+        </EditForm>
+    }
+</div>
+
+@code {
+    // Filled from the posted form; empty when the page is first shown.
+    protected override void OnParametersSet()
+    {
+        Input ??= new();
+    }
+
+    private InvitationInfo? invitation;
+    private IReadOnlyList<string> errors = [];
+
+    [SupplyParameterFromQuery]
+    private string? Token { get; set; }
+
+    [SupplyParameterFromForm(FormName = "invitation")]
+    private AcceptInput Input { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync() =>
+        invitation = string.IsNullOrEmpty(Token) ? null : await Members.GetInvitationAsync(Token);
+
+    private async Task AcceptAsync()
+    {
+        try
+        {
+            var (user, problems) = await Members.AcceptInvitationAsync(Token ?? string.Empty, Input.Name ?? string.Empty, Input.Password ?? string.Empty);
+            if (user is null)
+            {
+                errors = problems;
+                return;
+            }
+
+            await SignIn.SignInAsync(user, isPersistent: false);
+        }
+        catch (PortalException ex)
+        {
+            errors = [Message(ex)];
+            return;
+        }
+
+        Navigation.NavigateTo("/?welcome=true", forceLoad: true);
+    }
+
+    private sealed class AcceptInput
+    {
+        public string? Name { get; set; }
+        public string? Password { get; set; }
+    }
+}

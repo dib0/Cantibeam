@@ -1,0 +1,107 @@
+@page "/account/register"
+@inject OrganisationService Organisations
+@inject SignInManager<PortalUser> SignIn
+@inject NavigationManager Navigation
+
+<PageName Text="@T("Register your organisation")" />
+<div class="card narrow">
+    <h1>@T("Register your organisation")</h1>
+    @if (!Organisations.RegistrationEnabled)
+    {
+        <p class="alert alert-info">@T("Registration is closed on this portal. Ask an owner of your organisation for an invitation.")</p>
+    }
+    else
+    {
+        <p class="muted">@T("You become the owner of the new organisation: you invite the others and manage its settings.")</p>
+        <Messages Error="@error" />
+        @if (errors.Count > 0)
+        {
+            <ul class="validation-errors" role="alert">
+                @foreach (var e in errors)
+                {
+                    <li>@e</li>
+                }
+            </ul>
+        }
+        <EditForm Model="Input" method="post" OnSubmit="RegisterAsync" FormName="register">
+            <div class="field">
+                <label for="organisation">@T("Name of your church or organisation")</label>
+                <InputText id="organisation" @bind-Value="Input.Organisation" autocomplete="organization" required maxlength="200" />
+            </div>
+            <div class="field">
+                <label for="name">@T("Your name")</label>
+                <InputText id="name" @bind-Value="Input.Name" autocomplete="name" required maxlength="200" />
+            </div>
+            <div class="field">
+                <label for="email">@T("E-mail address")</label>
+                <InputText id="email" type="email" @bind-Value="Input.Email" autocomplete="email" required />
+            </div>
+            <div class="field">
+                <label for="password">@T("Password")</label>
+                <InputText id="password" type="password" @bind-Value="Input.Password" autocomplete="new-password" required minlength="10" aria-describedby="password-hint" />
+                <p class="hint" id="password-hint">@T("At least 10 characters. A few unrelated words make a strong password that is easy to remember.")</p>
+            </div>
+            <div class="field">
+                <label for="language">@T("Language")</label>
+                <InputSelect id="language" @bind-Value="Input.Language">
+                    @foreach (var language in Languages)
+                    {
+                        <option value="@language.Code" lang="@language.Code">@language.Name</option>
+                    }
+                </InputSelect>
+            </div>
+            <div class="actions field">
+                <button type="submit" class="btn btn-primary">@T("Register")</button>
+                <a href="/account/login">@T("I already have an account")</a>
+            </div>
+        </EditForm>
+    }
+</div>
+
+@code {
+    // Filled from the posted form; empty when the page is first shown.
+    protected override void OnParametersSet()
+    {
+        Input ??= new();
+        Input.Language ??= Current;
+    }
+
+    private string? error;
+    private IReadOnlyList<string> errors = [];
+
+    [SupplyParameterFromForm(FormName = "register")]
+    private RegisterInput Input { get; set; } = default!;
+
+    private async Task RegisterAsync()
+    {
+        error = null;
+        try
+        {
+            var (user, problems) = await Organisations.RegisterAsync(Input.Email ?? string.Empty, Input.Name ?? string.Empty, Input.Password ?? string.Empty,
+                Input.Organisation ?? string.Empty, Input.Language ?? Current);
+            if (user is null)
+            {
+                errors = problems;
+                return;
+            }
+
+            await SignIn.SignInAsync(user, isPersistent: false);
+        }
+        catch (PortalException ex)
+        {
+            error = Message(ex);
+            return;
+        }
+
+        Navigation.NavigateTo("/?welcome=true", forceLoad: true);
+    }
+
+    private sealed class RegisterInput
+    {
+        public string? Organisation { get; set; }
+        public string? Name { get; set; }
+        public string? Email { get; set; }
+        public string? Password { get; set; }
+        public string? Language { get; set; }
+    }
+}

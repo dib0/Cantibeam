@@ -1,0 +1,93 @@
+@page "/oauth/authorize"
+@attribute [Authorize]
+@inject ConsentViewModel Vm
+@inject NavigationManager Navigation
+
+<PageName Text="@T("Link a Cantibeam app")" />
+<div class="card narrow">
+    <h1>@T("Link a Cantibeam app")</h1>
+    @if (Vm.RequestError is not null)
+    {
+        <p class="alert alert-error" role="alert">@T("This link request is not valid. Start linking again from the Cantibeam app.")</p>
+        <p class="muted small">@Vm.RequestError</p>
+    }
+    else if (Vm.Profile is not null)
+    {
+        <p>@F("The Cantibeam app on this computer asks to connect to {0}.", Vm.Profile.OrganisationName)</p>
+        <p class="muted">@T("Once linked, it keeps songs, Bibles, media and song statistics in step with the portal, and can download the schedules. You can unlink it at any time, here or in the app.")</p>
+        <Messages Error="@Vm.Error" />
+        @if (!Vm.Profile.MayLinkApps)
+        {
+            <p class="alert alert-info">@T("You may not link apps. Ask an owner of your organisation to allow it.")</p>
+        }
+        <form method="post" @formname="consent" @onsubmit="SubmitAsync">
+            <AntiforgeryToken />
+            <div class="field">
+                <label for="device">@T("Name of this computer")</label>
+                <input id="device" name="Device" value="@(Device ?? DeviceName ?? "Cantibeam")" maxlength="100" />
+                <p class="hint">@T("So you can tell your linked apps apart.")</p>
+            </div>
+            <div class="actions field">
+                @if (Vm.Profile.MayLinkApps)
+                {
+                    <button type="submit" name="Decision" value="allow" class="btn btn-primary">@T("Link the app")</button>
+                }
+                <button type="submit" name="Decision" value="deny" class="btn">@T("Cancel")</button>
+            </div>
+        </form>
+    }
+    else
+    {
+        <Messages Error="@Vm.Error" />
+    }
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "client_id")]
+    private string? ClientId { get; set; }
+
+    [SupplyParameterFromQuery(Name = "redirect_uri")]
+    private string? RedirectUri { get; set; }
+
+    [SupplyParameterFromQuery(Name = "response_type")]
+    private string? ResponseType { get; set; }
+
+    [SupplyParameterFromQuery(Name = "code_challenge")]
+    private string? Challenge { get; set; }
+
+    [SupplyParameterFromQuery(Name = "code_challenge_method")]
+    private string? Method { get; set; }
+
+    [SupplyParameterFromQuery(Name = "state")]
+    private string? State { get; set; }
+
+    [SupplyParameterFromQuery(Name = "device_name")]
+    private string? DeviceName { get; set; }
+
+    [SupplyParameterFromForm(FormName = "consent")]
+    private string? Decision { get; set; }
+
+    [SupplyParameterFromForm(FormName = "consent")]
+    private string? Device { get; set; }
+
+    protected override Task OnInitializedAsync() => Vm.LoadAsync(ClientId, RedirectUri, ResponseType, Challenge, Method);
+
+    private async Task SubmitAsync()
+    {
+        if (Vm.RequestError is not null || RedirectUri is null || Challenge is null)
+        {
+            return;
+        }
+
+        if (Decision != "allow")
+        {
+            Navigation.NavigateTo(ConsentViewModel.Deny(RedirectUri, State));
+            return;
+        }
+
+        if (await Vm.ApproveAsync(Device ?? DeviceName ?? string.Empty, RedirectUri, Challenge, State) is { } target)
+        {
+            Navigation.NavigateTo(target);
+        }
+    }
+}

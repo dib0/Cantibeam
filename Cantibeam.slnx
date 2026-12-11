@@ -6,6 +6,7 @@
     <Project Path="src/Cantibeam.Import.Quelea/Cantibeam.Import.Quelea.csproj" />
     <Project Path="src/Cantibeam.Import.Songs/Cantibeam.Import.Songs.csproj" />
     <Project Path="src/Cantibeam.Mcp/Cantibeam.Mcp.csproj" />
+    <Project Path="src/Cantibeam.Portal/Cantibeam.Portal.csproj" />
     <Project Path="src/Cantibeam.Portal.Data/Cantibeam.Portal.Data.csproj" />
     <Project Path="src/Cantibeam.Portal.Data.MySql/Cantibeam.Portal.Data.MySql.csproj" />
     <Project Path="src/Cantibeam.Portal.Data.Sqlite/Cantibeam.Portal.Data.Sqlite.csproj" />

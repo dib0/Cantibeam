@@ -1,0 +1,265 @@
+using System.Collections.ObjectModel;
+using Cantibeam.Core.Schedules;
+using Cantibeam.Portal.Infrastructure;
+using Cantibeam.Portal.Services;
+using Cantibeam.Portal.Services.Library;
+using Cantibeam.Portal.Services.Planning;
+using Cantibeam.Sync.Contracts;
+using CommunityToolkit.Mvvm.ComponentModel;
+
+namespace Cantibeam.Portal.ViewModels;
+
+/// <summary>
+/// One schedule: read by everyone, edited by one person at a time. Entering edit mode takes the edit lock; the
+/// page renews it every <see cref="RenewInterval"/> while open, and gives it up on save, cancel or leaving.
+/// </summary>
+public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleService schedules, SongLibraryService songs) : ViewModelBase(user)
+{
+    /// <summary>How often an open editor renews its lock (the lock itself lasts two minutes).</summary>
+    public static readonly TimeSpan RenewInterval = TimeSpan.FromSeconds(30);
+
+    private Guid _id;
+    private int _version;
+
+    [ObservableProperty]
+    public partial ScheduleDetail? Schedule { get; set; }
+
+    /// <summary>True while the user holds the lock and may change the schedule.</summary>
+    [ObservableProperty]
+    public partial bool IsEditing { get; set; }
+
+    /// <summary>True when there are changes not saved yet.</summary>
+    [ObservableProperty]
+    public partial bool HasChanges { get; set; }
+
+    [ObservableProperty]
+    public partial DateOnly Date { get; set; }
+
+    [ObservableProperty]
+    public partial string Title { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial ScheduleStatus ScheduleState { get; set; }
+
+    /// <summary>The items while editing (a copy of the schedule's).</summary>
+    public ObservableCollection<ScheduleItem> Items { get; } = [];
+
+    /// <summary>Songs found by <see cref="SearchSongsAsync"/>.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<SongListItem> SongResults { get; set; } = [];
+
+    public Task LoadAsync(Guid scheduleId)
+    {
+        _id = scheduleId;
+        return RunAsync(async id => Show(await schedules.GetAsync(id, scheduleId).ConfigureAwait(false)));
+    }
+
+    /// <summary>Takes the edit lock. Says who is editing when someone else is.</summary>
+    public async Task<bool> BeginEditAsync()
+    {
+        LockResult? result = null;
+        await RunAsync(async id =>
+        {
+            result = await schedules.AcquireLockAsync(id, _id).ConfigureAwait(false);
+            if (result.Acquired)
+            {
+                // Edit the latest version, which may be newer than the one on screen.
+                Show(await schedules.GetAsync(id, _id).ConfigureAwait(false));
+                _version = result.Version;
+            }
+        }).ConfigureAwait(false);
+
+        if (result is { Acquired: false })
+        {
+            Error = PortalText.F("{0} is editing this schedule. Try again when they are done.", result.HolderName ?? "?");
+        }
+
+        IsEditing = result?.Acquired == true;
+        HasChanges = false;
+        return IsEditing;
+    }
+
+    /// <summary>Renews the lock (called by a timer while editing). Leaves edit mode when the lock was lost.</summary>
+    public async Task RenewAsync()
+    {
+        if (!IsEditing)
+        {
+            return;
+        }
+
+        try
+        {
+            var result = await schedules.AcquireLockAsync(await User.IdAsync().ConfigureAwait(false), _id).ConfigureAwait(false);
+            if (result.Acquired)
+            {
+                _version = result.Version;
+                return;
+            }
+
+            IsEditing = false;
+            Error = PortalText.F("{0} took over editing; your unsaved changes could not be kept.", result.HolderName ?? "?");
+        }
+        catch (PortalException ex)
+        {
+            IsEditing = false;
+            Error = PortalText.Message(ex);
+        }
+    }
+
+    public async Task SaveAsync()
+    {
+        if (!IsEditing)
+        {
+            return;
+        }
+
+        if (await RunAsync(async id =>
+            {
+                _version = await schedules.SaveAsync(id, _id, _version, Date, Title, ScheduleState, [.. Items]).ConfigureAwait(false);
+                await schedules.ReleaseLockAsync(id, _id).ConfigureAwait(false);
+                Show(await schedules.GetAsync(id, _id).ConfigureAwait(false));
+            }, "The schedule was saved.").ConfigureAwait(false))
+        {
+            IsEditing = false;
+            HasChanges = false;
+        }
+    }
+
+    /// <summary>Leaves edit mode without saving.</summary>
+    public async Task CancelAsync()
+    {
+        if (!IsEditing)
+        {
+            return;
+        }
+
+        await RunAsync(async id =>
+        {
+            await schedules.ReleaseLockAsync(id, _id).ConfigureAwait(false);
+            Show(await schedules.GetAsync(id, _id).ConfigureAwait(false));
+        }).ConfigureAwait(false);
+        IsEditing = false;
+        HasChanges = false;
+    }
+
+    /// <summary>Gives up the lock when the page closes; never throws.</summary>
+    public async Task LeaveAsync()
+    {
+        if (!IsEditing)
+        {
+            return;
+        }
+
+        IsEditing = false;
+        try
+        {
+            await schedules.ReleaseLockAsync(await User.IdAsync().ConfigureAwait(false), _id).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is PortalException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            // The lock runs out by itself.
+        }
+    }
+
+    /// <summary>Marks the schedule final (apps may then download it) or back to draft, without edit mode.</summary>
+    public Task SetStatusAsync(ScheduleStatus status) => RunAsync(async id =>
+    {
+        await schedules.SetStatusAsync(id, _id, status).ConfigureAwait(false);
+        Show(await schedules.GetAsync(id, _id).ConfigureAwait(false));
+    }, status == ScheduleStatus.Final ? "The schedule is final: linked apps can download it." : "The schedule is a draft again.");
+
+    public void Move(int index, int offset)
+    {
+        var target = index + offset;
+        if (!IsEditing || index < 0 || index >= Items.Count || target < 0 || target >= Items.Count)
+        {
+            return;
+        }
+
+        Items.Move(index, target);
+        Changed();
+    }
+
+    public void Remove(int index)
+    {
+        if (IsEditing && index >= 0 && index < Items.Count)
+        {
+            Items.RemoveAt(index);
+            Changed();
+        }
+    }
+
+    public void AddText(string title, string text)
+    {
+        if (!IsEditing || string.IsNullOrWhiteSpace(title))
+        {
+            Error = PortalText.T("Enter a title.");
+            return;
+        }
+
+        Add(new TextItem(title.Trim(), text ?? string.Empty));
+    }
+
+    /// <summary>Adds a countdown of <paramref name="minutes"/> minutes.</summary>
+    public void AddCountdown(string title, int minutes)
+    {
+        if (!IsEditing || minutes is < 1 or > 600)
+        {
+            Error = PortalText.F("Choose between {0} and {1} minutes.", 1, 600);
+            return;
+        }
+
+        Add(new CountdownItem(string.IsNullOrWhiteSpace(title) ? PortalText.T("Countdown") : title.Trim(), new CountdownSpec { Duration = TimeSpan.FromMinutes(minutes) }));
+    }
+
+    public Task SearchSongsAsync(string? query) => RunAsync(async id => SongResults = await songs.SearchAsync(id, query).ConfigureAwait(false));
+
+    /// <summary>Adds a library song (a snapshot, like the desktop app does).</summary>
+    public Task AddSongAsync(Guid songId) => IsEditing
+        ? RunAsync(async id => Add(new SongItem(await songs.GetAsync(id, songId).ConfigureAwait(false))))
+        : Task.CompletedTask;
+
+    /// <summary>Uploads a picture, video, music, PDF or PowerPoint file as a new item.</summary>
+    public Task AddFileAsync(Stream content, string fileName, string? contentType) => IsEditing
+        ? RunAsync(async id => Add(await schedules.AddFileAsync(id, _id, content, fileName, contentType).ConfigureAwait(false)))
+        : Task.CompletedTask;
+
+    /// <summary>The name of an item kind in the user's language.</summary>
+    public static string KindName(ScheduleItem item) => ScheduleItemTypes.Of((item ?? throw new ArgumentNullException(nameof(item))).Kind).DisplayName();
+
+    /// <summary>A symbol for an item kind (hidden from screen readers; the kind name is read instead).</summary>
+    public static string Glyph(ScheduleItem item) => ScheduleItemTypes.Of((item ?? throw new ArgumentNullException(nameof(item))).Kind).Glyph;
+
+    private void Add(ScheduleItem item)
+    {
+        if (Items.Count >= ScheduleService.MaxItems)
+        {
+            Error = PortalText.F("A schedule holds at most {0} items.", ScheduleService.MaxItems);
+            return;
+        }
+
+        Items.Add(item);
+        Changed();
+    }
+
+    private void Changed()
+    {
+        HasChanges = true;
+        Status = null;
+        OnPropertyChanged(nameof(Items));
+    }
+
+    private void Show(ScheduleDetail detail)
+    {
+        Schedule = detail;
+        _version = detail.Version;
+        Date = detail.Date;
+        Title = detail.Title;
+        ScheduleState = detail.Status;
+        Items.Clear();
+        foreach (var item in detail.Items)
+        {
+            Items.Add(item);
+        }
+    }
+}

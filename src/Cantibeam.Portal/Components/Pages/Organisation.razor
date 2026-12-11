@@ -1,0 +1,236 @@
+@page "/organisation"
+@attribute [Authorize]
+@inherits ViewModelPage<OrganisationViewModel>
+@using Cantibeam.Core.Settings
+@inject NavigationManager Navigation
+
+<PageName Text="@T("Organisation")" />
+<div class="page-head">
+    <div>
+        <h1>@(Vm.Organisation?.Name ?? T("Organisation"))</h1>
+        @if (!Vm.IsOwner && !Vm.DeletionPending)
+        {
+            <p>@T("Only owners can change these settings.")</p>
+        }
+    </div>
+</div>
+<Messages Error="@Vm.Error" Status="@Vm.Status" />
+
+@if (Vm.DeletionPending)
+{
+    <section class="card card-highlight">
+        <h2>@T("This organisation will be deleted")</h2>
+        <p>@F("Everything is deleted on {0}: schedules, songs, files and all accounts.", Vm.Organisation!.DeletionDueAt!.Value.ToLocalTime().ToString("f", System.Globalization.CultureInfo.CurrentCulture))</p>
+        @if (Vm.IsOwner)
+        {
+            <button type="button" class="btn btn-primary" @onclick="Vm.RestoreAsync">@T("Restore the organisation")</button>
+        }
+        else
+        {
+            <p>@T("An owner can still restore it until then.")</p>
+        }
+    </section>
+}
+else if (Vm.Organisation is not null)
+{
+    <div class="stack">
+        <section class="card" aria-labelledby="members-heading">
+            <h2 id="members-heading">@T("Members")</h2>
+            <div class="table-wrap">
+                <table>
+                    <caption class="visually-hidden">@T("Members")</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">@T("Name")</th>
+                            <th scope="col">@T("E-mail address")</th>
+                            <th scope="col">@T("Role")</th>
+                            @if (Vm.IsOwner)
+                            {
+                                <th scope="col">@T("May link apps")</th>
+                                <th scope="col"><span class="visually-hidden">@T("Actions")</span></th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var m in Vm.Members)
+                        {
+                            var isMe = m.Id == Vm.Me?.Id;
+                            <tr>
+                                <th scope="row">@m.DisplayName @(isMe ? T("(you)") : null)</th>
+                                <td>@m.Email</td>
+                                <td>@(m.IsOwner ? T("Owner") : T("Member")) @(m.TwoFactorEnabled ? null : (MarkupString)$"<span class=\"muted small\">· {System.Net.WebUtility.HtmlEncode(T("no two-step verification"))}</span>")</td>
+                                @if (Vm.IsOwner)
+                                {
+                                    <td>
+                                        @if (m.IsOwner)
+                                        {
+                                            <span class="muted">@T("Always")</span>
+                                        }
+                                        else
+                                        {
+                                            <label class="check"><input type="checkbox" checked="@m.CanLinkApps" @onchange="e => Vm.SetCanLinkAppsAsync(m.Id, e.Value is true)" /> <span class="visually-hidden">@F("{0} may link apps", m.DisplayName)</span></label>
+                                        }
+                                    </td>
+                                    <td>
+                                        <div class="item-actions">
+                                            @if (m.IsOwner)
+                                            {
+                                                <ConfirmButton Label="@T("Make member")" Danger="false" Question="@F("Make {0} a member instead of an owner?", m.DisplayName)" OnConfirm="() => Vm.SetOwnerAsync(m.Id, false)" />
+                                            }
+                                            else
+                                            {
+                                                <ConfirmButton Label="@T("Make owner")" Danger="false" Question="@F("Make {0} an owner? Owners manage settings, members and deletion.", m.DisplayName)" OnConfirm="() => Vm.SetOwnerAsync(m.Id, true)" />
+                                            }
+                                            @if (!isMe)
+                                            {
+                                                <ConfirmButton Label="@T("Remove")" Question="@F("Remove {0}? Their account is deleted at once.", m.DisplayName)" OnConfirm="() => Vm.RemoveMemberAsync(m.Id)" />
+                                            }
+                                        </div>
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @if (Vm.IsOwner)
+            {
+                <form class="toolbar" @onsubmit="InviteAsync">
+                    <div class="field">
+                        <label for="invite">@T("Invite someone by e-mail")</label>
+                        <input id="invite" type="email" @bind="Vm.InviteEmail" autocomplete="off" required />
+                    </div>
+                    <button type="submit" class="btn btn-primary" disabled="@Vm.IsBusy">@T("Send invitation")</button>
+                </form>
+                @if (Vm.Invitations.Count > 0)
+                {
+                    <h3>@T("Open invitations")</h3>
+                    <ul class="item-list">
+                        @foreach (var invitation in Vm.Invitations)
+                        {
+                            <li class="item">
+                                <span class="item-glyph" aria-hidden="true">✉</span>
+                                <span><span class="item-title">@invitation.Email</span><br /><span class="item-kind">@F("Valid until {0}", invitation.ExpiresAt.ToLocalTime().ToString("g", System.Globalization.CultureInfo.CurrentCulture))</span></span>
+                                <ConfirmButton Label="@T("Withdraw")" Question="@F("Withdraw the invitation for {0}?", invitation.Email)" OnConfirm="() => Vm.RevokeInvitationAsync(invitation.Id)" />
+                            </li>
+                        }
+                    </ul>
+                }
+            }
+        </section>
+
+        @if (Vm.Me?.MayLinkApps == true)
+        {
+            <section class="card" aria-labelledby="apps-heading">
+                <h2 id="apps-heading">@T("Linked apps")</h2>
+                <p class="muted">@F("To link the Cantibeam app, open its settings, choose Portal, and enter {0}. The app then opens this portal to ask for your approval.", Navigation.BaseUri.TrimEnd('/'))</p>
+                @if (Vm.Links.Count == 0)
+                {
+                    <p class="empty">@T("No apps are linked yet.")</p>
+                }
+                else
+                {
+                    <ul class="item-list">
+                        @foreach (var link in Vm.Links)
+                        {
+                            <li class="item">
+                                <span class="item-glyph" aria-hidden="true">▭</span>
+                                <span>
+                                    <span class="item-title">@link.DeviceName</span><br />
+                                    <span class="item-kind">@F("Linked by {0}", link.UserName) · @(link.LastSeenAt is { } seen ? F("last sync {0}", seen.ToLocalTime().ToString("g", System.Globalization.CultureInfo.CurrentCulture)) : T("not synced yet"))</span>
+                                </span>
+                                <ConfirmButton Label="@T("Unlink")" Question="@F("Unlink {0}? It stops syncing at once.", link.DeviceName)" OnConfirm="() => Vm.RemoveLinkAsync(link.Id)" />
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+        }
+
+        @if (Vm.IsOwner)
+        {
+            <div class="grid-2">
+                <section class="card" aria-labelledby="settings-heading">
+                    <h2 id="settings-heading">@T("Settings")</h2>
+                    <form @onsubmit="Vm.SaveSettingsAsync">
+                        <div class="field">
+                            <label for="org-name">@T("Name")</label>
+                            <input id="org-name" type="text" @bind="Vm.Name" maxlength="200" required />
+                        </div>
+                        <div class="field">
+                            <label for="org-language">@T("Language")</label>
+                            <select id="org-language" @bind="Vm.Language" aria-describedby="org-language-hint">
+                                @foreach (var language in Languages)
+                                {
+                                    <option value="@language.Code" lang="@language.Code">@language.Name</option>
+                                }
+                            </select>
+                            <p class="hint" id="org-language-hint">@T("Used for everyone who has not chosen a language of their own.")</p>
+                        </div>
+                        <div class="field">
+                            <label for="retention">@T("Delete schedules after (days)")</label>
+                            <input id="retention" type="number" min="1" max="3650" @bind="Vm.RetentionDays" aria-describedby="retention-hint" />
+                            <p class="hint" id="retention-hint">@T("Schedules and their files are deleted this many days after their date.")</p>
+                        </div>
+                        <div class="actions field">
+                            <button type="submit" class="btn btn-primary" disabled="@Vm.IsBusy">@T("Save")</button>
+                        </div>
+                    </form>
+                </section>
+                <section class="card" aria-labelledby="ai-heading">
+                    <h2 id="ai-heading">@T("AI service")</h2>
+                    <p class="muted">@T("For automatic translation of songs. The key is stored encrypted and never shown again.")</p>
+                    <form @onsubmit="Vm.SaveAiAsync">
+                        <div class="field">
+                            <label for="ai-provider">@T("Service")</label>
+                            <select id="ai-provider" @bind="Vm.AiProviderName">
+                                @foreach (var provider in OrganisationViewModel.Providers)
+                                {
+                                    <option value="@provider">@(provider == AiProvider.None ? T("None") : provider == AiProvider.Custom ? T("Other (OpenAI-compatible)") : provider.ToString())</option>
+                                }
+                            </select>
+                        </div>
+                        @if (Vm.AiProviderName != nameof(AiProvider.None))
+                        {
+                            <div class="field">
+                                <label for="ai-model">@T("Model")</label>
+                                <input id="ai-model" type="text" @bind="Vm.AiModel" maxlength="200" placeholder="@T("Leave empty for the default")" />
+                            </div>
+                            @if (Vm.AiProviderName == nameof(AiProvider.Custom))
+                            {
+                                <div class="field">
+                                    <label for="ai-url">@T("Address")</label>
+                                    <input id="ai-url" type="url" @bind="Vm.AiBaseUrl" maxlength="400" placeholder="http://localhost:11434/v1/" />
+                                </div>
+                            }
+                            <div class="field">
+                                <label for="ai-key">@T("API key")</label>
+                                <input id="ai-key" type="password" @bind="Vm.AiKey" autocomplete="off" aria-describedby="ai-key-hint" />
+                                <p class="hint" id="ai-key-hint">@(Vm.Organisation.HasAiKey ? T("A key is stored. Leave empty to keep it.") : T("No key is stored yet."))</p>
+                            </div>
+                        }
+                        <div class="actions field">
+                            <button type="submit" class="btn btn-primary" disabled="@Vm.IsBusy">@T("Save")</button>
+                            @if (Vm.Organisation.HasAiKey)
+                            {
+                                <ConfirmButton Label="@T("Remove the key")" Question="@T("Remove the stored key?")" OnConfirm="Vm.ClearAiKeyAsync" />
+                            }
+                        </div>
+                    </form>
+                </section>
+            </div>
+
+            <section class="card" aria-labelledby="delete-heading">
+                <h2 id="delete-heading">@T("Delete the organisation")</h2>
+                <p>@T("Deletes all schedules, songs, files and accounts after 14 days. Until then an owner can restore it.")</p>
+                <ConfirmButton Label="@T("Delete the organisation")" Question="@T("Delete the organisation and everything in it?")" OnConfirm="Vm.RequestDeletionAsync" />
+            </section>
+        }
+    </div>
+}
+
+@code {
+    protected override Task LoadAsync() => Vm.LoadAsync();
+
+    private Task InviteAsync() => Vm.InviteAsync(new Uri(Navigation.BaseUri));
+}
