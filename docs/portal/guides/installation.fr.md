@@ -252,8 +252,36 @@ location / {
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_set_header X-Forwarded-Proto $scheme;
     client_max_body_size 1100m;
+    proxy_request_buffering off;
 }
 ```
+
+### Plusieurs instances
+
+Avec MySQL ou SQL Server, plusieurs instances du portail peuvent tourner derrière un même répartiteur de charge,
+pour plus de capacité ou pour garder le portail disponible pendant une mise à jour :
+
+- Chaque instance utilise la même base de données, le même dossier de données (un volume partagé) et la même clé
+  principale.
+- Activez l'affinité de session (« sticky sessions ») : les pages interactives gardent une connexion avec une
+  instance.
+- Le nettoyage horaire s'exécute sur une seule instance à la fois, et les limites sur les e-mails de compte et les
+  inscriptions valent pour le portail dans son ensemble. Rien n'est à configurer pour cela.
+- Les limites sur les tentatives de connexion, le point de jeton et l'API des applications sont comptées par chaque
+  instance séparément : avec trois instances, une personne obtient trois fois plus de tentatives. Pour les garder
+  strictes, fixez aussi la limite dans le répartiteur de charge ou le proxy inverse, par exemple avec nginx :
+
+```nginx
+limit_req_zone $binary_remote_addr zone=portal_strict:10m rate=20r/m;
+
+location ~ ^/(account|oauth/token) {
+    limit_req zone=portal_strict burst=10 nodelay;
+    proxy_pass http://portal_instances;
+    # ...the same proxy_set_header lines as above
+}
+```
+
+SQLite ne peut pas être partagé entre plusieurs instances : avec SQLite, faites tourner une seule instance.
 
 ## 9. Lier les applications Cantibeam
 

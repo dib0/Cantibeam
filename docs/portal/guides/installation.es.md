@@ -246,8 +246,36 @@ location / {
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_set_header X-Forwarded-Proto $scheme;
     client_max_body_size 1100m;
+    proxy_request_buffering off;
 }
 ```
+
+### Varias instancias
+
+Con MySQL o SQL Server pueden funcionar varias instancias del portal detrás de un mismo balanceador de carga, para
+tener más capacidad o mantener el portal disponible durante una actualización:
+
+- Todas las instancias usan la misma base de datos, la misma carpeta de datos (un volumen compartido) y la misma
+  clave maestra.
+- Active la afinidad de sesión («sticky sessions»): las páginas interactivas mantienen una conexión con una
+  instancia.
+- La limpieza de cada hora se ejecuta en una sola instancia a la vez, y los límites de correos de cuenta y de
+  registros valen para el portal en su conjunto. No hay que configurar nada para ello.
+- Los límites de intentos de inicio de sesión, del punto de tokens y de la API de las aplicaciones los cuenta cada
+  instancia por separado: con tres instancias, alguien obtiene tres veces más intentos. Para mantenerlos estrictos,
+  fije también el límite en el balanceador de carga o el proxy inverso, por ejemplo con nginx:
+
+```nginx
+limit_req_zone $binary_remote_addr zone=portal_strict:10m rate=20r/m;
+
+location ~ ^/(account|oauth/token) {
+    limit_req zone=portal_strict burst=10 nodelay;
+    proxy_pass http://portal_instances;
+    # ...the same proxy_set_header lines as above
+}
+```
+
+SQLite no se puede compartir entre varias instancias: con SQLite, use una sola instancia.
 
 ## 9. Vincular las aplicaciones de Cantibeam
 

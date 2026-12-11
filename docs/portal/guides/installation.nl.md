@@ -246,8 +246,34 @@ location / {
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_set_header X-Forwarded-Proto $scheme;
     client_max_body_size 1100m;
+    proxy_request_buffering off;
 }
 ```
+
+### Meerdere instanties
+
+Met MySQL of SQL Server kunnen meerdere instanties van de portal achter één load balancer draaien, voor meer
+capaciteit of om de portal bereikbaar te houden tijdens een update:
+
+- Elke instantie gebruikt dezelfde database, dezelfde gegevensmap (een gedeeld volume) en dezelfde hoofdsleutel.
+- Zet sessie-affiniteit ("sticky sessions") aan: de interactieve pagina's houden een verbinding met één instantie.
+- De opschoning van elk uur draait op één instantie tegelijk, en de limieten op account-e-mails en registraties
+  gelden voor de portal als geheel. Hiervoor hoeft niets ingesteld te worden.
+- De limieten op aanmeldpogingen, het token-adres en de API voor de apps telt elke instantie apart: met drie
+  instanties krijgt iemand drie keer zoveel pogingen. Wil je ze strikt houden, stel de limiet dan ook in de load
+  balancer of reverse proxy in, bijvoorbeeld met nginx:
+
+```nginx
+limit_req_zone $binary_remote_addr zone=portal_strict:10m rate=20r/m;
+
+location ~ ^/(account|oauth/token) {
+    limit_req zone=portal_strict burst=10 nodelay;
+    proxy_pass http://portal_instances;
+    # ...the same proxy_set_header lines as above
+}
+```
+
+SQLite kan niet door meerdere instanties gedeeld worden: draai met SQLite één instantie.
 
 ## 9. De Cantibeam-apps koppelen
 

@@ -254,8 +254,36 @@ location / {
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_set_header X-Forwarded-Proto $scheme;
     client_max_body_size 1100m;
+    proxy_request_buffering off;
 }
 ```
+
+### Mehrere Instanzen
+
+Mit MySQL oder SQL Server können mehrere Instanzen des Portals hinter einem Load Balancer laufen, für mehr
+Kapazität oder damit das Portal während eines Updates erreichbar bleibt:
+
+- Jede Instanz verwendet dieselbe Datenbank, denselben Datenordner (ein gemeinsames Volume) und denselben
+  Hauptschlüssel.
+- Schalten Sie die Sitzungsaffinität („Sticky Sessions“) ein: Die interaktiven Seiten halten eine Verbindung zu
+  einer Instanz.
+- Die stündliche Bereinigung läuft jeweils auf einer Instanz, und die Grenzen für Konto-E-Mails und Registrierungen
+  gelten für das Portal als Ganzes. Dafür muss nichts eingerichtet werden.
+- Die Grenzen für Anmeldeversuche, den Token-Endpunkt und die App-API zählt jede Instanz für sich: Bei drei
+  Instanzen bekommt jemand dreimal so viele Versuche. Um sie streng zu halten, setzen Sie die Grenze zusätzlich im
+  Load Balancer oder Reverse Proxy, zum Beispiel mit nginx:
+
+```nginx
+limit_req_zone $binary_remote_addr zone=portal_strict:10m rate=20r/m;
+
+location ~ ^/(account|oauth/token) {
+    limit_req zone=portal_strict burst=10 nodelay;
+    proxy_pass http://portal_instances;
+    # ...the same proxy_set_header lines as above
+}
+```
+
+SQLite kann nicht von mehreren Instanzen geteilt werden: Betreiben Sie mit SQLite eine Instanz.
 
 ## 9. Die Cantibeam-Apps verbinden
 

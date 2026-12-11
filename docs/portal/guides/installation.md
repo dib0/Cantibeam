@@ -243,8 +243,34 @@ location / {
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_set_header X-Forwarded-Proto $scheme;
     client_max_body_size 1100m;
+    proxy_request_buffering off;
 }
 ```
+
+### Several instances
+
+With MySQL or SQL Server, several instances of the portal can run behind one load balancer, for more capacity or
+to keep the portal up during an update:
+
+- Every instance uses the same database, the same data folder (a shared volume) and the same master key.
+- Turn on session affinity ("sticky sessions"): the interactive pages keep a connection to one instance.
+- The hourly clean-up runs on one instance at a time, and the limits on account e-mails and registrations count
+  for the portal as a whole. Nothing has to be set up for this.
+- The limits on sign-in attempts, the token endpoint and the app API are counted by each instance on its own: with
+  three instances, someone gets three times as many attempts. To keep them strict, set the limit in the load
+  balancer or reverse proxy as well, for example with nginx:
+
+```nginx
+limit_req_zone $binary_remote_addr zone=portal_strict:10m rate=20r/m;
+
+location ~ ^/(account|oauth/token) {
+    limit_req zone=portal_strict burst=10 nodelay;
+    proxy_pass http://portal_instances;
+    # ...the same proxy_set_header lines as above
+}
+```
+
+SQLite cannot be shared between instances: with SQLite, run one instance.
 
 ## 9. Linking the Cantibeam apps
 

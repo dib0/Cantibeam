@@ -188,8 +188,10 @@ as a member of that organisation only.
 A member opens a schedule (`ScheduleEdit.razor`, `ScheduleEditorViewModel`) over an interactive Blazor Server
 circuit. Editing takes a lock in the database (`ScheduleService.AcquireLockAsync`, 2 minutes, renewed every 30
 seconds by the page). Others see who is editing and can only read. Saving checks the schedule's version
-(optimistic concurrency), so a save based on an older version is refused. Media are streamed through
-`OrganisationFiles` into encrypted files. A member marks the schedule Final when it is ready.
+(optimistic concurrency), so a save based on an older version is refused. Media are uploaded by the page's
+script as plain HTTP requests (`Uploads`, `/upload/schedule/{id}`), not over the circuit, and streamed through
+`OrganisationFiles` into encrypted files; the page shows progress and stays usable. A member marks the schedule
+Final when it is ready.
 
 ### S4 Link a desktop app
 
@@ -339,7 +341,7 @@ flowchart TB
     subgraph Presentation
         Pages[Blazor pages and account pages]
         PVMs[View models]
-        Api[Sync API, OAuth endpoints and metadata, downloads]
+        Api[Sync API, OAuth endpoints and metadata, downloads and uploads]
         Mcp[MCP server: PortalMcpTools, McpAuthentication]
     end
     subgraph Business["Business services"]
@@ -458,6 +460,8 @@ erDiagram
 | `AppLink`, `AppToken`, `AuthorisationCode` | Kind (desktop app or AI assistant), device or assistant name, client id, user, last seen; token and code hashes with expiry | Deleting a link deletes its tokens. Codes and refresh tokens only work for the client they were issued to. |
 | `OAuthClient` | Client id, name, registered redirect addresses, last use | AI systems that registered themselves; not tied to an organisation until a member approves one. Removed after 90 days unused. |
 | `AuditEntry` | Time, actor (id and name at the time), action, subject (an address, device or schedule) | The activity log owners see; kept for a year. |
+| `JobLease` | Job name, holding instance, expiry | Not tied to an organisation. Lets one instance at a time run the retention job. |
+| `MailCount` | Kind (account mail or registration), SHA-256 of the address, time | Not tied to an organisation. Makes the mail limits hold across instances; kept a day. |
 
 ### 4.6 Responsibilities
 
@@ -505,8 +509,9 @@ erDiagram
 | `OAuthMetadata` | Protected resource and authorization server metadata, and dynamic client registration. |
 | `SyncService` | The sync API's logic: song and usage cursors, file manifests, uploads, downloads, schedules for apps. |
 | `AuditLog` | The activity log: records sign-ins, lockouts, account, member, app link and settings changes and deleted schedules, in the same save as the action; lists them for owners. |
-| `MailThrottle` | At most three account mails per address a day and `MaxRegistrationsPerHour` registrations an hour, in memory per instance. |
-| `RetentionJob` | Hourly clean-up (S8). |
+| `MailThrottle` | At most three account mails per address a day and `MaxRegistrationsPerHour` registrations an hour, counted in the database (`MailCount`) for all instances together. |
+| `RetentionJob`, `JobLeases` | Hourly clean-up (S8), run by the instance that holds the job's lease in the database. |
+| `Uploads`, `FileUpload` | File uploads from the pages as streamed HTTP requests with the page's antiforgery token, with progress in the page. |
 | `PortalDb` | Creates short-lived contexts for one organisation and checks that a user is (still) a member or owner. |
 | `KeyRing` | Master key, data keys, encryption of small secrets. |
 | `EncryptedFileStore` | Streams files into and out of AES-256-GCM chunked files. |
@@ -538,7 +543,7 @@ The app is **one operating system process** per data folder (a second start hand
 The portal is **one operating system process** (Kestrel), with:
 
 - **HTTP requests**: account pages (static server rendering), the OAuth endpoints, the sync API, the MCP server
-  (stateless: every request carries its token) and downloads.
+  (stateless: every request carries its token), downloads, and uploads from the pages (streamed request bodies).
   Each request gets a DI scope.
 - **Blazor Server circuits**: one per open interactive page, over a WebSocket (SignalR). A circuit keeps its view
   models in memory as long as the page is open. Services open a new `PortalDbContext` per operation, so a long-lived
@@ -560,6 +565,8 @@ The portal is **one operating system process** (Kestrel), with:
 | Two apps sync at once | Each organisation has a `ChangeCounter` concurrency token; `PortalDb.RetryOnConflictAsync` retries up to five times, so change versions stay unique and ordered. |
 | A refresh token is replayed | The token is marked used at the first exchange; a second use revokes the whole link. |
 | Several portal instances start at once | The master key file is created with `FileMode.CreateNew`; migrations run before requests are served. |
+| Several instances run the clean-up | A lease row (`JobLease`) is taken with one conditional update; only its holder runs the job, about once an hour for all instances. |
+| Several instances send account mail | Each attempt is stored before the window is counted (`MailCount`), so instances acting at the same moment never pass a limit together. |
 
 ### 5.4 Flows
 
@@ -799,8 +806,10 @@ flowchart LR
 - Azure App Service (Linux container) behind Azure's front end, `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true`.
 - `/data` on an Azure Files share (encrypted files, data protection keys).
 - Azure SQL (`SqlServer`) or MySQL instead of SQLite; the master key in Key Vault, passed as `Portal__MasterKey`.
-- Several instances are possible with a database server: locks, versions and tokens live in the database; the data
-  protection keys are shared through the data directory. Blazor circuits need session affinity (ARR affinity).
+- Several instances are possible with a database server: locks, versions, tokens, the retention job's lease and
+  the mail counts live in the database; the data protection keys are shared through the data directory. Blazor
+  circuits need session affinity (ARR affinity). The rate limits on sign-in, the token endpoint and the API are
+  counted per instance; for strict limits, set them in the load balancer as well.
 
 ### 7.4 Data at rest
 
@@ -875,6 +884,9 @@ only the lyrics page loosens it when the operator adds custom HTML.
 - **Quelea's CACHED tables cannot be read.** They are stored in HSQLDB's binary `.data` file; the importer warns.
 - **Single writer database for SQLite** on the portal. SQLite serialises writes; this suits one church or a small
   shared portal. Larger installations should use a database server.
+- **Rate limits are per instance.** With several portal instances, each counts sign-in attempts, token requests
+  and API calls on its own; strict limits belong in the load balancer. The mail limits and the clean-up do hold
+  for all instances together.
 - **Blazor Server needs a live connection.** Interactive portal pages stop working when the WebSocket drops; account
   pages and downloads do not depend on it.
 - **Texts in the portal database are not encrypted separately** (only files and the AI key are); they rely on the
