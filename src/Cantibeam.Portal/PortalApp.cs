@@ -10,7 +10,6 @@ using Cantibeam.Portal.Services.Hosting;
 using Cantibeam.Portal.Services.Security;
 using Cantibeam.Portal.ViewModels;
 using Microsoft.AspNetCore.Components.Authorization;
-using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
@@ -76,13 +75,9 @@ public static class PortalApp
         builder.Services.AddAntiforgery();
 
         builder.Services.Configure<KestrelServerOptions>(o => o.Limits.MaxRequestBodySize = (long)portal.MaxUploadMegabytes * 1024 * 1024 + 1024 * 1024);
-        builder.Services.Configure<ForwardedHeadersOptions>(o =>
-        {
-            // Behind a reverse proxy or Azure's front end: the original scheme and client address.
-            o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost;
-            o.KnownIPNetworks.Clear();
-            o.KnownProxies.Clear();
-        });
+        // Behind a reverse proxy or Azure's front end, set ASPNETCORE_FORWARDEDHEADERS_ENABLED=true so the
+        // original scheme and client address are used. It is off by default: trusting those headers from anyone
+        // would let a client pick its own address and slip past the rate limits.
         builder.Services.AddRateLimiter(o =>
         {
             o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -105,7 +100,6 @@ public static class PortalApp
         var app = builder.Build();
         await app.Services.MigratePortalDatabaseAsync().ConfigureAwait(false);
 
-        app.UseForwardedHeaders();
         if (!app.Environment.IsDevelopment())
         {
             app.UseExceptionHandler("/error", createScopeForErrors: true);
