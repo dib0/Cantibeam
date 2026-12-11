@@ -93,7 +93,7 @@ public sealed class NoteAndSongTests
     [Fact]
     public async Task Translating_needs_an_ai_service_and_uses_it()
     {
-        await using var portal = await PortalFixture.CreateAsync();
+        await using var portal = await PortalFixture.CreateAsync(AllowLocalAi);
         var owner = await portal.RegisterAsync();
         var song = new Song { Title = "Song", Lyrics = "Verse 1\nHello world" };
         Assert.False(await portal.Songs.CanTranslateAsync(owner.Id, Ct));
@@ -109,4 +109,17 @@ public sealed class NoteAndSongTests
         var failed = await Assert.ThrowsAsync<PortalException>(() => portal.Songs.TranslateAsync(owner.Id, song, "Dutch", Ct));
         Assert.Equal("Translating did not work: {0}", failed.Message);
     }
+
+    [Fact]
+    public async Task Ai_servers_on_the_portals_own_network_are_refused_unless_allowed()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        foreach (var address in new[] { "http://127.0.0.1:11434/v1", "http://169.254.169.254/latest", "http://[::1]/v1", "http://ollama/v1", "http://ai.internal/v1", "http://10.0.0.5/v1" })
+        {
+            await Assert.ThrowsAsync<PortalException>(() => portal.Organisations.UpdateAiAsync(owner.Id, new AiSettings("Custom", "m", address, null), Ct));
+        }
+    }
+
+    internal static void AllowLocalAi(Dictionary<string, string?> settings) => settings["Portal:AllowPrivateAiAddresses"] = "true";
 }

@@ -225,6 +225,9 @@ For automatic translation of songs, choose a *Service*, optionally a *Model*, an
 service. For a service on your own network, choose *Other (OpenAI-compatible)* and fill in its *Address*. The key is
 stored encrypted and is never shown again; *Remove the key* deletes it.
 
+An address on a private network (such as `http://192.168.1.10:11434/v1`) only works when the administrator of
+the portal allows it with `Portal__AllowPrivateAiAddresses`; otherwise use a service with a public address.
+
 When someone asks for an automatic translation, the song text is sent to this service. Nothing else is.
 
 ### Deleting the organisation

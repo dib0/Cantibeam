@@ -1,5 +1,6 @@
 using System.Net.Http.Headers;
 using System.Net;
+using System.Net.Sockets;
 using System.Text.Json.Nodes;
 using System.Text.Json;
 using System.Text;
@@ -59,7 +60,42 @@ public static class AiClient
         "claude-fable-5-2", "claude-fable-5-1", "claude-opus-5-5", "claude-opus-5", "claude-sonnet-5-5",
     };
 
-    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(5) };
+    private static readonly HttpClient Http = new(new SocketsHttpHandler
+    {
+        ConnectCallback = ConnectAsync,
+        PooledConnectionLifetime = TimeSpan.FromMinutes(5),
+    })
+    {
+        Timeout = TimeSpan.FromMinutes(5),
+    };
+
+    // The address filter of a request (AiConfig.AllowAddress), read when its connection is opened.
+    private static readonly HttpRequestOptionsKey<Func<IPAddress, bool>?> AllowAddressKey = new("Cantibeam.AllowAddress");
+
+    // Opens the connection for the OpenAI-compatible calls, only to addresses AllowAddress accepts.
+    internal static async ValueTask<Stream> ConnectAsync(SocketsHttpConnectionContext context, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        context.InitialRequestMessage.Options.TryGetValue(AllowAddressKey, out var filter);
+        var addresses = await Dns.GetHostAddressesAsync(context.DnsEndPoint.Host, cancellationToken).ConfigureAwait(false);
+        var allowed = filter is null ? addresses : Array.FindAll(addresses, a => filter(a));
+        if (allowed.Length == 0)
+        {
+            throw new HttpRequestException(CoreText.T("This server does not allow the AI service's address."));
+        }
+
+        var socket = new Socket(SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
+        try
+        {
+            await socket.ConnectAsync(allowed, context.DnsEndPoint.Port, cancellationToken).ConfigureAwait(false);
+            return new NetworkStream(socket, ownsSocket: true);
+        }
+        catch
+        {
+            socket.Dispose();
+            throw;
+        }
+    }
 
     /// <summary>Sends instructions and a message (with optional pictures) and returns the reply text.</summary>
     public static Task<string> CompleteAsync(AiConfig config, string instructions, string message, IReadOnlyList<AiImage>? images = null, CancellationToken cancellationToken = default) =>
@@ -258,7 +294,7 @@ public static class AiClient
                 body["tools"] = toolDefinitions.DeepClone();
             }
 
-            var reply = await PostAsync(baseUrl, config.ApiKey, body, cancellationToken).ConfigureAwait(false);
+            var reply = await PostAsync(baseUrl, config.ApiKey, config.AllowAddress, body, cancellationToken).ConfigureAwait(false);
             var choice = reply["choices"] is JsonArray { Count: > 0 } choices ? choices[0] : null;
             var finish = choice?["finish_reason"]?.GetValue<string>();
             if (finish == "content_filter")
@@ -335,7 +371,7 @@ public static class AiClient
         return document.RootElement.Clone();
     }
 
-    private static async Task<JsonNode> PostAsync(Uri baseUrl, string? apiKey, JsonObject body, CancellationToken cancellationToken)
+    private static async Task<JsonNode> PostAsync(Uri baseUrl, string? apiKey, Func<IPAddress, bool>? allowAddress, JsonObject body, CancellationToken cancellationToken)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(baseUrl, "chat/completions"))
         {
@@ -345,6 +381,9 @@ public static class AiClient
         {
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
         }
+
+        // Pooled connections are shared per host and port; the portal gives every request the same filter.
+        request.Options.Set(AllowAddressKey, allowAddress);
 
         string json;
         HttpStatusCode status;

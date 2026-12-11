@@ -888,5 +888,6 @@
   "The link was removed.": "De koppeling is verwijderd.",
   "“{0}” is on the portal as a draft for {1}.": "“{0}” staat op het portaal als concept voor {1}.",
   "Folder for schedules from the portal": "Map voor liturgieën van het portaal",
-  "No schedules on the portal in these dates.": "Geen liturgieën op het portaal tussen deze data."
+  "No schedules on the portal in these dates.": "Geen liturgieën op het portaal tussen deze data.",
+  "This server does not allow the AI service's address.": "Deze server staat het adres van de AI-dienst niet toe."
 }

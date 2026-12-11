@@ -240,6 +240,9 @@ Para la traducción automática de canciones, elija un *Servicio*, si lo desea u
 de ese servicio. Para un servicio en su propia red, elija *Otro (compatible con OpenAI)* y rellene su *Dirección*. La
 clave se guarda cifrada y no se vuelve a mostrar nunca; *Quitar la clave* la elimina.
 
+Una dirección en una red privada (como `http://192.168.1.10:11434/v1`) solo funciona si el administrador del
+portal lo permite con `Portal__AllowPrivateAiAddresses`; si no, use un servicio con una dirección pública.
+
 Cuando alguien pide una traducción automática, el texto de la canción se envía a este servicio. Nada más.
 
 ### Eliminar la organización

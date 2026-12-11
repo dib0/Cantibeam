@@ -102,6 +102,7 @@ einen Abschnitt von einer Einstellung: `Smtp__Host` ist die Einstellung `Host` i
 | `Portal__RegistrationEnabled` | `true`: Jeder kann eine Gemeinde registrieren. `false`: Nur eingeladene Personen können beitreten | `true` |
 | `Portal__Operator` | Wer dieses Portal betreibt, genannt in der Datenschutzerklärung | leer |
 | `Portal__PrivacyContact` | E-Mail-Adresse für Fragen zum Datenschutz, angezeigt in der Datenschutzerklärung | leer |
+| `Portal__AllowPrivateAiAddresses` | `true` erlaubt Inhabern einen KI-Server in einem privaten Netzwerk, etwa Ollama neben dem Portal. Bei offener Registrierung ausgeschaltet lassen | `false` |
 | `Portal__MasterKey` | Der Schlüssel, der die verschlüsselten Dateien schützt (siehe Abschnitt 6) | im Datenordner erzeugt |
 | `Portal__MaxUploadMegabytes` | Die größte Datei, die hochgeladen werden kann | `1024` |
 | `Portal__DataDirectory` | Wo der Datenordner liegt | `/data` in Docker |

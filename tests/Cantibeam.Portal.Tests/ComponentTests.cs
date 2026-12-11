@@ -295,7 +295,7 @@ public sealed class ComponentTests
 
         page.Find("#ai-provider").Change("Custom");
         page.WaitForAssertion(() => Assert.NotNull(page.Find("#ai-url")));
-        page.Find("#ai-url").Change("http://localhost:11434/v1/");
+        page.Find("#ai-url").Change("https://ai.example.org/v1/");
         page.Find("#ai-key").Change("secret");
         page.FindAll("form").First(f => f.QuerySelector("#ai-provider") is not null).Submit();
         page.WaitForAssertion(() => Assert.Contains("A key is stored.", page.Markup, StringComparison.Ordinal));

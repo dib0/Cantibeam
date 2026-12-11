@@ -888,5 +888,6 @@
   "The link was removed.": "La liaison a été supprimée.",
   "“{0}” is on the portal as a draft for {1}.": "« {0} » est sur le portail comme brouillon pour le {1}.",
   "Folder for schedules from the portal": "Dossier des déroulements du portail",
-  "No schedules on the portal in these dates.": "Aucun déroulement sur le portail entre ces dates."
+  "No schedules on the portal in these dates.": "Aucun déroulement sur le portail entre ces dates.",
+  "This server does not allow the AI service's address.": "Ce serveur n'autorise pas l'adresse du service d'IA."
 }

@@ -99,6 +99,7 @@ scheiden een sectie van een instelling: `Smtp__Host` is de instelling `Host` in 
 | `Portal__RegistrationEnabled` | `true`: iedereen kan een kerk registreren. `false`: alleen uitgenodigde mensen kunnen meedoen | `true` |
 | `Portal__Operator` | Wie dit portaal beheert, genoemd in de privacyverklaring | leeg |
 | `Portal__PrivacyContact` | E-mailadres voor vragen over privacy, getoond in de privacyverklaring | leeg |
+| `Portal__AllowPrivateAiAddresses` | `true` laat eigenaren een AI-server op een privénetwerk gebruiken, zoals Ollama naast het portaal. Laat dit uit op een portaal met open registratie | `false` |
 | `Portal__MasterKey` | De sleutel die de versleutelde bestanden beschermt (zie paragraaf 6) | aangemaakt in de datamap |
 | `Portal__MaxUploadMegabytes` | Het grootste bestand dat geüpload kan worden | `1024` |
 | `Portal__DataDirectory` | Waar de datamap staat | `/data` in Docker |

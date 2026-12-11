@@ -100,9 +100,9 @@ public sealed class OrganisationTests
         await portal.Organisations.UpdateAiAsync(owner.Id, new AiSettings("OpenAI", string.Empty, string.Empty, string.Empty), Ct);
         Assert.Null(await portal.Organisations.GetAiConfigAsync(owner.OrganisationId, Ct));
 
-        await portal.Organisations.UpdateAiAsync(owner.Id, new AiSettings("Custom", "llama", "http://localhost:11434/v1/", null), Ct);
+        await portal.Organisations.UpdateAiAsync(owner.Id, new AiSettings("Custom", "llama", "https://ai.example.org/v1/", null), Ct);
         var custom = await portal.Organisations.GetAiConfigAsync(owner.OrganisationId, Ct);
-        Assert.Equal(new Uri("http://localhost:11434/v1/"), custom!.BaseUrl);
+        Assert.Equal(new Uri("https://ai.example.org/v1/"), custom!.BaseUrl);
         Assert.Null(custom.ApiKey);
 
         await portal.Organisations.UpdateAiAsync(owner.Id, new AiSettings(string.Empty, string.Empty, string.Empty, "ignored"), Ct);

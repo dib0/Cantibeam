@@ -365,5 +365,6 @@
   "Your rights": "Je rechten",
   "Signed in as {0}": "Ingelogd als {0}",
   "Recipient": "Ontvanger",
-  "The invitation was saved, but the e-mail could not be sent. Ask the administrator to check the mail settings, then send the invitation again.": "De uitnodiging is opgeslagen, maar de e-mail kon niet worden verstuurd. Vraag de beheerder de mailinstellingen te controleren en stuur de uitnodiging daarna opnieuw."
+  "The invitation was saved, but the e-mail could not be sent. Ask the administrator to check the mail settings, then send the invitation again.": "De uitnodiging is opgeslagen, maar de e-mail kon niet worden verstuurd. Vraag de beheerder de mailinstellingen te controleren en stuur de uitnodiging daarna opnieuw.",
+  "This portal does not allow AI servers on a private network. Use a public address.": "Dit portaal staat geen AI-servers op een privénetwerk toe. Gebruik een openbaar adres."
 }

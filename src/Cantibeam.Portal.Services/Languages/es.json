@@ -365,5 +365,6 @@
   "Your rights": "Tus derechos",
   "Signed in as {0}": "Sesión iniciada como {0}",
   "Recipient": "Destinatario",
-  "The invitation was saved, but the e-mail could not be sent. Ask the administrator to check the mail settings, then send the invitation again.": "La invitación se guardó, pero no se pudo enviar el correo. Pide al administrador que revise los ajustes de correo y vuelve a enviar la invitación."
+  "The invitation was saved, but the e-mail could not be sent. Ask the administrator to check the mail settings, then send the invitation again.": "La invitación se guardó, pero no se pudo enviar el correo. Pide al administrador que revise los ajustes de correo y vuelve a enviar la invitación.",
+  "This portal does not allow AI servers on a private network. Use a public address.": "Este portal no permite servidores de IA en una red privada. Use una dirección pública."
 }

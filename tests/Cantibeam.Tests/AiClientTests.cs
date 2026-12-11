@@ -139,6 +139,15 @@ public sealed class AiClientTests
         Assert.Equal(expected, error.Message);
     }
 
+    [Fact]
+    public async Task Addresses_the_filter_refuses_are_never_connected_to()
+    {
+        using var server = new ScriptedAiServer((200, """{"choices":[{"finish_reason":"stop","message":{"role":"assistant","content":"Hi"}}]}"""));
+        var refused = await Assert.ThrowsAsync<AiException>(() => AiClient.CompleteAsync(server.OpenAi with { AllowAddress = _ => false }, "i", "m", cancellationToken: Ct));
+        Assert.Contains("does not allow the AI service's address", refused.Message, StringComparison.Ordinal);
+        Assert.Equal("Hi", await AiClient.CompleteAsync(server.OpenAi with { AllowAddress = IPAddress.IsLoopback }, "i", "m", cancellationToken: Ct));
+    }
+
     [Theory]
     [InlineData("""{"role":"assistant","content":[{"type":"text","text":"Hello "},{"type":"text","text":"there"},{"type":"image"}]}""", "Hello there")]
     [InlineData("""{"role":"assistant","content":null}""", "")]

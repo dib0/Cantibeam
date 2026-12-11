@@ -191,7 +191,7 @@ public sealed class ViewModelTests
     [Fact]
     public async Task The_song_editor_saves_reformats_and_translates()
     {
-        await using var portal = await PortalFixture.CreateAsync();
+        await using var portal = await PortalFixture.CreateAsync(NoteAndSongTests.AllowLocalAi);
         var owner = await portal.RegisterAsync();
         var editor = new SongEditorViewModel(FixedAuthentication.For(owner), portal.Songs);
         await editor.LoadAsync(null);

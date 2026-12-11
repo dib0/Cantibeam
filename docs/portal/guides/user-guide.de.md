@@ -242,6 +242,10 @@ Für die automatische Übersetzung von Liedern wählen Sie einen *Dienst*, bei B
 (OpenAI-kompatibel)* und geben dessen *Adresse* ein. Der Schlüssel wird verschlüsselt gespeichert und nie wieder
 angezeigt; *Schlüssel entfernen* löscht ihn.
 
+Eine Adresse in einem privaten Netzwerk (etwa `http://192.168.1.10:11434/v1`) funktioniert nur, wenn der
+Administrator des Portals sie mit `Portal__AllowPrivateAiAddresses` erlaubt; verwenden Sie sonst einen Dienst mit
+einer öffentlichen Adresse.
+
 Wenn jemand eine automatische Übersetzung anfordert, wird der Liedtext an diesen Dienst gesendet. Sonst nichts.
 
 ### Die Organisation löschen

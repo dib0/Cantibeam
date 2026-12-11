@@ -238,6 +238,9 @@ Voor het automatisch vertalen van liederen kies je een *Dienst*, eventueel een *
 van die dienst in. Voor een dienst op je eigen netwerk kies je *Anders (OpenAI-compatibel)* en vul je het *Adres*
 in. De sleutel wordt versleuteld opgeslagen en nooit meer getoond; *Sleutel verwijderen* verwijdert hem.
 
+Een adres op een privénetwerk (zoals `http://192.168.1.10:11434/v1`) werkt alleen als de beheerder van het
+portaal dat toestaat met `Portal__AllowPrivateAiAddresses`; gebruik anders een dienst met een openbaar adres.
+
 Vraagt iemand om een automatische vertaling, dan wordt de liedtekst naar deze dienst gestuurd. Verder niets.
 
 ### De organisatie verwijderen

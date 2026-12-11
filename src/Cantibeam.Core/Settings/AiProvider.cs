@@ -62,4 +62,12 @@ public sealed record AiConfig(AiProvider Provider, string? ApiKey, string Model,
 {
     /// <summary>The model to ask: the one set in the options, or the provider's default.</summary>
     public string EffectiveModel => string.IsNullOrWhiteSpace(Model) ? AiProviders.DefaultModel(Provider) : Model.Trim();
+
+    /// <summary>
+    /// Which network addresses the OpenAI-compatible calls may connect to, checked when each connection opens
+    /// (after the name is looked up, so redirects and changing names cannot get around it). Null allows every
+    /// address, as in the desktop app; the portal allows only public addresses, so a server address typed into its
+    /// settings cannot reach the portal's own network.
+    /// </summary>
+    public Func<System.Net.IPAddress, bool>? AllowAddress { get; init; }
 }

@@ -23,6 +23,12 @@ public sealed class PortalOptions
     /// <summary>The largest file that can be uploaded, in megabytes.</summary>
     public int MaxUploadMegabytes { get; set; } = 1024;
 
+    /// <summary>
+    /// True to let owners use an AI server on a private network (such as Ollama on the church's own network). Off by
+    /// default: on a portal open to registration, it would let anyone make the portal connect into its own network.
+    /// </summary>
+    public bool AllowPrivateAiAddresses { get; set; }
+
     /// <summary>Who runs this portal (a person, church or company), named in the privacy statement. Empty: not named.</summary>
     public string Operator { get; set; } = string.Empty;
 

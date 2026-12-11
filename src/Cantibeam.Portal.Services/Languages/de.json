@@ -365,5 +365,6 @@
   "Your rights": "Deine Rechte",
   "Signed in as {0}": "Angemeldet als {0}",
   "Recipient": "Empfänger",
-  "The invitation was saved, but the e-mail could not be sent. Ask the administrator to check the mail settings, then send the invitation again.": "Die Einladung wurde gespeichert, aber die E-Mail konnte nicht gesendet werden. Bitte den Administrator, die Mail-Einstellungen zu prüfen, und sende die Einladung dann erneut."
+  "The invitation was saved, but the e-mail could not be sent. Ask the administrator to check the mail settings, then send the invitation again.": "Die Einladung wurde gespeichert, aber die E-Mail konnte nicht gesendet werden. Bitte den Administrator, die Mail-Einstellungen zu prüfen, und sende die Einladung dann erneut.",
+  "This portal does not allow AI servers on a private network. Use a public address.": "Dieses Portal erlaubt keine KI-Server in einem privaten Netzwerk. Verwenden Sie eine öffentliche Adresse."
 }

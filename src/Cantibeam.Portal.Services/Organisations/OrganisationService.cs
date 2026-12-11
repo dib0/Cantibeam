@@ -135,6 +135,12 @@ public sealed class OrganisationService(
             throw PortalException.Invalid("Enter the address of the AI server, starting with https:// or http://.");
         }
 
+        if (provider == AiProvider.Custom && !options.Value.AllowPrivateAiAddresses && IsPrivateHost(new Uri(baseUrl)))
+        {
+            // Checked again for every connection (AiClient.AllowAddress); this gives a clear message early.
+            throw PortalException.Invalid("This portal does not allow AI servers on a private network. Use a public address.");
+        }
+
         var organisationId = await OrganisationOfAsync(userId, cancellationToken).ConfigureAwait(false);
         await using var db = portal.For(organisationId);
         var organisation = (await portal.RequireOwnerAsync(db, userId, cancellationToken).ConfigureAwait(false)).Organisation!;
@@ -170,7 +176,11 @@ public sealed class OrganisationService(
         }
 
         return new AiConfig(provider, key.Length == 0 ? null : key, organisation.AiModel,
-            provider == AiProvider.Custom && Uri.TryCreate(organisation.AiBaseUrl, UriKind.Absolute, out var baseUrl) ? baseUrl : null);
+            provider == AiProvider.Custom && Uri.TryCreate(organisation.AiBaseUrl, UriKind.Absolute, out var baseUrl) ? baseUrl : null)
+        {
+            // Server-side request forgery: an owner's AI server address must not reach into the portal's network.
+            AllowAddress = options.Value.AllowPrivateAiAddresses ? null : NetworkAddresses.IsPublic,
+        };
     }
 
     /// <summary>
@@ -267,4 +277,12 @@ public sealed class OrganisationService(
 
     private static bool IsHttpUrl(string text) =>
         Uri.TryCreate(text, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp);
+
+    // An address that is plainly not on the public internet: a private or local IP address, or a local name.
+    private static bool IsPrivateHost(Uri address) =>
+        System.Net.IPAddress.TryParse(address.IdnHost.Trim('[', ']'), out var ip)
+            ? !NetworkAddresses.IsPublic(ip)
+            : address.IsLoopback || address.IdnHost.EndsWith(".local", StringComparison.OrdinalIgnoreCase)
+              || address.IdnHost.EndsWith(".internal", StringComparison.OrdinalIgnoreCase)
+              || !address.IdnHost.Contains('.', StringComparison.Ordinal);
 }

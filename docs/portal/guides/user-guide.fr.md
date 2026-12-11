@@ -245,6 +245,9 @@ Pour la traduction automatique des chants, choisissez un *Service*, éventuellem
 *Clé API* de ce service. Pour un service sur votre propre réseau, choisissez *Autre (compatible OpenAI)* et
 indiquez son *Adresse*. La clé est stockée chiffrée et n'est plus jamais affichée ; *Supprimer la clé* la supprime.
 
+Une adresse sur un réseau privé (comme `http://192.168.1.10:11434/v1`) ne fonctionne que si l'administrateur du
+portail l'autorise avec `Portal__AllowPrivateAiAddresses` ; sinon, utilisez un service avec une adresse publique.
+
 Quand quelqu'un demande une traduction automatique, le texte du chant est envoyé à ce service. Rien d'autre ne
 l'est.
 
