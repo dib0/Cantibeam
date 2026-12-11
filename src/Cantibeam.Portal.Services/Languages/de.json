@@ -363,5 +363,6 @@
   "Your organisation: its name, language and settings, and who its owners are.": "Deine Organisation: ihr Name, ihre Sprache und Einstellungen, und wer ihre Eigentümer sind.",
   "Your password is never stored, only an Argon2id hash of it, from which the password cannot be read back. Recovery codes are stored as hashes too.": "Dein Passwort wird nie gespeichert, nur ein Argon2id-Hash davon, aus dem sich das Passwort nicht zurückgewinnen lässt. Wiederherstellungscodes werden ebenfalls als Hash gespeichert.",
   "Your rights": "Deine Rechte",
-  "Signed in as {0}": "Angemeldet als {0}"
+  "Signed in as {0}": "Angemeldet als {0}",
+  "Recipient": "Empfänger"
 }

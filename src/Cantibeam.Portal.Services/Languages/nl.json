@@ -363,5 +363,6 @@
   "Your organisation: its name, language and settings, and who its owners are.": "Je organisatie: haar naam, taal en instellingen, en wie de eigenaren zijn.",
   "Your password is never stored, only an Argon2id hash of it, from which the password cannot be read back. Recovery codes are stored as hashes too.": "Je wachtwoord wordt nooit opgeslagen, alleen een Argon2id-hash ervan, waaruit het wachtwoord niet terug te halen is. Herstelcodes worden ook als hash opgeslagen.",
   "Your rights": "Je rechten",
-  "Signed in as {0}": "Ingelogd als {0}"
+  "Signed in as {0}": "Ingelogd als {0}",
+  "Recipient": "Ontvanger"
 }

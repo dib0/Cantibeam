@@ -70,7 +70,7 @@
         <h2 id="new-heading">@T("New note")</h2>
         <form @onsubmit="Vm.SendAsync">
             <div class="field">
-                <label for="to">@T("To")</label>
+                <label for="to">@T("Recipient")</label>
                 <select id="to" @bind="Vm.RecipientId">
                     @foreach (var m in Vm.Members)
                     {
