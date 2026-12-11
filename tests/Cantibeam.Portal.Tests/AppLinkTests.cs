@@ -76,6 +76,35 @@ public sealed class AppLinkTests
     }
 
     [Fact]
+    public async Task A_code_or_refresh_token_sent_twice_at_once_gives_tokens_once()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        var code = await portal.Links.CreateCodeAsync(owner.Id, "PC", Redirect, Secrets.PkceChallenge(Verifier), Ct);
+        var exchanges = await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => Task.Run(() => Outcome(() => portal.Links.ExchangeCodeAsync(code, Verifier, Redirect, SyncApi.DesktopClientId, Ct)))));
+        var tokens = Assert.Single(exchanges, e => e is not null)!;
+        Assert.Single(await portal.Links.ListAsync(owner.Id, Ct));
+
+        // Of refreshes racing with one token, one may win; the others count as reuse and revoke the link.
+        var refreshes = await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => Task.Run(() => Outcome(() => portal.Links.RefreshAsync(tokens.RefreshToken, SyncApi.DesktopClientId, Ct)))));
+        Assert.True(refreshes.Count(r => r is not null) <= 1);
+        Assert.Empty(await portal.Links.ListAsync(owner.Id, Ct));
+    }
+
+    // The tokens, or null when the portal refused with an OAuth error.
+    private static async Task<TokenResponseDto?> Outcome(Func<Task<TokenResponseDto>> call)
+    {
+        try
+        {
+            return await call();
+        }
+        catch (OAuthException)
+        {
+            return null;
+        }
+    }
+
+    [Fact]
     public async Task Codes_are_used_once_and_bound_to_the_verifier_and_redirect()
     {
         await using var portal = await PortalFixture.CreateAsync();

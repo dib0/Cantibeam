@@ -127,9 +127,14 @@ public sealed class AppLinkService(PortalDb portal, ILogger<AppLinkService> logg
             throw new OAuthException("invalid_grant", "The code is not valid (any more).");
         }
 
-        // A code is used once, also when the rest of the request is wrong.
-        stored.Used = true;
-        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        // A code is used once, also when the rest of the request is wrong. The update only succeeds while the code
+        // is unused, so two requests racing with the same code cannot both get tokens.
+        var claimed = await db.AuthorisationCodes.Where(c => c.Id == stored.Id && !c.Used)
+            .ExecuteUpdateAsync(u => u.SetProperty(c => c.Used, true), cancellationToken).ConfigureAwait(false);
+        if (claimed == 0)
+        {
+            throw new OAuthException("invalid_grant", "The code is not valid (any more).");
+        }
         if (stored.RedirectUri != redirectUri || !Secrets.FixedTimeEquals(Secrets.PkceChallenge(codeVerifier!), stored.CodeChallenge))
         {
             throw new OAuthException("invalid_grant", "The code does not belong to this request.");
@@ -174,19 +179,24 @@ public sealed class AppLinkService(PortalDb portal, ILogger<AppLinkService> logg
             throw new OAuthException("invalid_grant", "The link was removed. Link the app again.");
         }
 
-        if (token.UsedAt is not null)
+        // Marking the token used only succeeds while it is unused, so of two requests racing with the same token
+        // one wins and the other counts as reuse.
+        var now = portal.Now;
+        var claimed = token.UsedAt is null
+            && await db.AppTokens.IgnoreQueryFilters().Where(t => t.Id == token.Id && t.UsedAt == null)
+                .ExecuteUpdateAsync(u => u.SetProperty(t => t.UsedAt, now), cancellationToken).ConfigureAwait(false) == 1;
+        if (!claimed)
         {
             await db.AppLinks.IgnoreQueryFilters().Where(l => l.Id == token.AppLinkId).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
             logger.LogWarning("Refresh token of app link {Link} was used twice; the link is revoked", token.AppLinkId);
             throw new OAuthException("invalid_grant", "The link was revoked for safety. Link the app again.");
         }
 
-        if (token.ExpiresAt <= portal.Now || !await StillAllowedAsync(db, token.AppLink, cancellationToken).ConfigureAwait(false))
+        if (token.ExpiresAt <= now || !await StillAllowedAsync(db, token.AppLink, cancellationToken).ConfigureAwait(false))
         {
             throw new OAuthException("invalid_grant", "The link has expired. Link the app again.");
         }
 
-        token.UsedAt = portal.Now;
         // Earlier access tokens of the link go: only the newest pair is valid.
         await db.AppTokens.Where(t => t.AppLinkId == token.AppLinkId && t.Kind == AppTokenKind.Access).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
         var response = IssueTokens(db, token.AppLink);
