@@ -92,7 +92,7 @@ public static class Csv
     {
         ArgumentNullException.ThrowIfNull(value);
         value = value.Replace("\r", " ", StringComparison.Ordinal).Replace("\n", " ", StringComparison.Ordinal);
-        if (value.Length > 0 && value[0] is '=' or '+' or '-' or '@')
+        if (value.Length > 0 && value[0] is '=' or '+' or '-' or '@' or '\t')
         {
             value = "'" + value;
         }

@@ -121,6 +121,7 @@ public sealed class UsageReportsTests
         Assert.Equal("\"Title\",\"Artist\",\"CCLI number\",\"Times used\",\"First used\",\"Last used\"", lines[0]);
         Assert.Equal("\"'=HYPERLINK(\"\"x\"\")\",\"Smith, \"\"Jr\"\"\",\"\",1,\"2026-11-01\",\"2026-11-01\"", lines[1]);
         Assert.Equal("\"'-1\"", Csv.Quote("-1"));
+        Assert.Equal("\"'\t=1+1\"", Csv.Quote("\t=1+1"));
         Assert.Equal("\"a b\"", Csv.Quote("a\r\nb").Replace("  ", " ", StringComparison.Ordinal));
     }
 
