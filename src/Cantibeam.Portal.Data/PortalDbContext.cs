@@ -1,0 +1,155 @@
+using System.Linq.Expressions;
+using Cantibeam.Portal.Data.Entities;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+
+namespace Cantibeam.Portal.Data;
+
+/// <summary>Tells the data layer which organisation the current request works for.</summary>
+public interface IOrganisationContext
+{
+    /// <summary>
+    /// The organisation of the signed-in user or linked app; null when there is none (then organisation data
+    /// cannot be read at all).
+    /// </summary>
+    Guid? OrganisationId { get; }
+}
+
+/// <summary>An organisation context fixed at creation, for background work and tests.</summary>
+public sealed class FixedOrganisationContext(Guid? organisationId) : IOrganisationContext
+{
+    public Guid? OrganisationId { get; } = organisationId;
+}
+
+/// <summary>
+/// The portal's database. Every entity that belongs to an organisation is filtered to
+/// <see cref="IOrganisationContext.OrganisationId"/>, so no query can see another organisation's data unless it
+/// explicitly calls <c>IgnoreQueryFilters()</c> (only the retention job and sign-in do).
+/// </summary>
+public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options, IOrganisationContext organisation)
+    : IdentityDbContext<PortalUser, IdentityRole<Guid>, Guid>(options)
+{
+    /// <summary>The organisation queries are filtered to; <see cref="Guid.Empty"/> matches nothing.</summary>
+    public Guid CurrentOrganisationId => organisation.OrganisationId ?? Guid.Empty;
+
+    public DbSet<Organisation> Organisations => Set<Organisation>();
+
+    public DbSet<Invitation> Invitations => Set<Invitation>();
+
+    public DbSet<AppLink> AppLinks => Set<AppLink>();
+
+    public DbSet<AppToken> AppTokens => Set<AppToken>();
+
+    public DbSet<AuthorisationCode> AuthorisationCodes => Set<AuthorisationCode>();
+
+    public DbSet<LibrarySong> Songs => Set<LibrarySong>();
+
+    public DbSet<LibraryFile> LibraryFiles => Set<LibraryFile>();
+
+    public DbSet<SongUseRecord> SongUses => Set<SongUseRecord>();
+
+    public DbSet<StoredFile> StoredFiles => Set<StoredFile>();
+
+    public DbSet<PortalSchedule> Schedules => Set<PortalSchedule>();
+
+    public DbSet<Note> Notes => Set<Note>();
+
+    protected override void OnModelCreating(ModelBuilder builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        base.OnModelCreating(builder);
+
+        builder.Entity<PortalUser>(e =>
+        {
+            e.HasOne(u => u.Organisation).WithMany().HasForeignKey(u => u.OrganisationId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(u => u.OrganisationId);
+        });
+
+        builder.Entity<Invitation>(e =>
+        {
+            e.HasIndex(i => i.TokenHash).IsUnique();
+            e.HasIndex(i => new { i.OrganisationId, i.Email });
+        });
+
+        builder.Entity<AppLink>(e =>
+        {
+            e.HasIndex(l => l.OrganisationId);
+            e.HasMany(l => l.Tokens).WithOne(t => t.AppLink).HasForeignKey(t => t.AppLinkId).OnDelete(DeleteBehavior.Cascade);
+        });
+        builder.Entity<AppToken>(e =>
+        {
+            e.HasIndex(t => t.TokenHash).IsUnique();
+            e.Property(t => t.Kind).HasConversion<string>().HasMaxLength(20);
+        });
+        builder.Entity<AuthorisationCode>().HasIndex(c => c.CodeHash).IsUnique();
+
+        builder.Entity<LibrarySong>(e =>
+        {
+            e.Property(s => s.Id).ValueGeneratedNever();
+            e.HasIndex(s => new { s.OrganisationId, s.ChangeVersion });
+            e.HasIndex(s => new { s.OrganisationId, s.Title });
+        });
+        builder.Entity<LibraryFile>(e =>
+        {
+            e.Property(f => f.Kind).HasConversion<string>().HasMaxLength(20);
+            e.HasIndex(f => new { f.OrganisationId, f.Kind, f.Name }).IsUnique();
+            e.HasIndex(f => new { f.OrganisationId, f.ChangeVersion });
+            e.HasOne(f => f.StoredFile).WithMany().HasForeignKey(f => f.StoredFileId).OnDelete(DeleteBehavior.SetNull);
+        });
+        builder.Entity<SongUseRecord>(e =>
+        {
+            e.Property(u => u.Id).ValueGeneratedNever();
+            e.HasIndex(u => new { u.OrganisationId, u.ChangeVersion });
+            e.HasIndex(u => new { u.OrganisationId, u.UsedAt });
+        });
+        builder.Entity<StoredFile>().HasIndex(f => new { f.OrganisationId, f.ScheduleId });
+
+        builder.Entity<PortalSchedule>(e =>
+        {
+            e.Property(s => s.Status).HasConversion<string>().HasMaxLength(20);
+            e.HasIndex(s => new { s.OrganisationId, s.Date });
+        });
+        builder.Entity<Note>(e =>
+        {
+            e.HasIndex(n => new { n.OrganisationId, n.RecipientId });
+            e.HasIndex(n => new { n.OrganisationId, n.ScheduleId });
+        });
+
+        foreach (var type in builder.Model.GetEntityTypes().Where(t => typeof(IOrganisationOwned).IsAssignableFrom(t.ClrType)))
+        {
+            builder.Entity(type.ClrType).HasQueryFilter(OrganisationFilter(type.ClrType));
+        }
+
+        if (string.Equals(Database.ProviderName, "Microsoft.EntityFrameworkCore.Sqlite", StringComparison.Ordinal))
+        {
+            // SQLite cannot compare or sort DateTimeOffset text; store UTC ticks instead.
+            foreach (var property in builder.Model.GetEntityTypes().SelectMany(t => t.GetProperties())
+                         .Where(p => p.ClrType == typeof(DateTimeOffset) || p.ClrType == typeof(DateTimeOffset?)))
+            {
+                property.SetValueConverter(new DateTimeOffsetToBinaryConverter());
+            }
+        }
+        else if (string.Equals(Database.ProviderName, "MySql.EntityFrameworkCore", StringComparison.Ordinal))
+        {
+            // MySQL's datetime drops fractions of a second unless told otherwise; sync compares exact times.
+            foreach (var property in builder.Model.GetEntityTypes().SelectMany(t => t.GetProperties())
+                         .Where(p => p.ClrType == typeof(DateTimeOffset) || p.ClrType == typeof(DateTimeOffset?)))
+            {
+                property.SetPrecision(6);
+            }
+        }
+    }
+
+    // e => e.OrganisationId == this.CurrentOrganisationId, built per entity type. Referencing the context
+    // makes EF read the property at every query instead of baking a value into the cached model.
+    private LambdaExpression OrganisationFilter(Type type)
+    {
+        var entity = Expression.Parameter(type, "e");
+        var body = Expression.Equal(
+            Expression.Property(entity, nameof(IOrganisationOwned.OrganisationId)),
+            Expression.Property(Expression.Constant(this), nameof(CurrentOrganisationId)));
+        return Expression.Lambda(body, entity);
+    }
+}

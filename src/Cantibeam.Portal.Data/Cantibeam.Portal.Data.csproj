@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The portal's data model: entities and the EF Core context, without a database provider. -->
+  <PropertyGroup>
+    <RootNamespace>Cantibeam.Portal.Data</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Cantibeam.Sync\Cantibeam.Sync.csproj" />
+  </ItemGroup>
+</Project>

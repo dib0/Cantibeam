@@ -1,0 +1,65 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace Cantibeam.Portal.Data.Entities;
+
+/// <summary>Anything stored for one organisation. Every query on these is filtered to the current organisation.</summary>
+public interface IOrganisationOwned
+{
+    /// <summary>The organisation the record belongs to.</summary>
+    Guid OrganisationId { get; set; }
+}
+
+/// <summary>A church or team: its members, schedules, library and settings, kept strictly apart from all others.</summary>
+public sealed class Organisation
+{
+    /// <summary>The default number of days a schedule is kept after its date.</summary>
+    public const int DefaultRetentionDays = 14;
+
+    /// <summary>How long a deleted organisation can still be restored.</summary>
+    public static readonly TimeSpan RestorePeriod = TimeSpan.FromDays(14);
+
+    public Guid Id { get; set; } = Guid.NewGuid();
+
+    [MaxLength(200)]
+    public string Name { get; set; } = string.Empty;
+
+    /// <summary>The language of the portal for members who did not choose their own ("en", "nl", ...).</summary>
+    [MaxLength(10)]
+    public string Language { get; set; } = "en";
+
+    /// <summary>Days a schedule is kept after its date, with its files.</summary>
+    public int RetentionDays { get; set; } = DefaultRetentionDays;
+
+    /// <summary>The organisation's file key, encrypted with the portal's master key.</summary>
+    [MaxLength(512)]
+    public byte[] WrappedDataKey { get; set; } = [];
+
+    /// <summary>The AI service for automatic translation: "Claude", "OpenAI" or "Custom"; empty when none.</summary>
+    [MaxLength(40)]
+    public string AiProvider { get; set; } = string.Empty;
+
+    [MaxLength(100)]
+    public string AiModel { get; set; } = string.Empty;
+
+    [MaxLength(400)]
+    public string AiBaseUrl { get; set; } = string.Empty;
+
+    /// <summary>The AI service's API key, encrypted with the organisation's data key; empty when none.</summary>
+    [MaxLength(4096)]
+    public byte[] AiApiKeyProtected { get; set; } = [];
+
+    /// <summary>
+    /// Counts every change to the organisation's synced library (songs, files, uses), so a device asks for the
+    /// changes after the number it last saw. A concurrency token: two writers cannot hand out the same number.
+    /// </summary>
+    [ConcurrencyCheck]
+    public long ChangeCounter { get; set; }
+
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+
+    /// <summary>When an owner asked to delete the organisation; it is removed <see cref="RestorePeriod"/> later.</summary>
+    public DateTimeOffset? DeletionRequestedAt { get; set; }
+
+    /// <summary>When the organisation will be removed, or null when no deletion is pending.</summary>
+    public DateTimeOffset? DeletionDueAt => DeletionRequestedAt + RestorePeriod;
+}

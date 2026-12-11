@@ -1,0 +1,74 @@
+using System.ComponentModel.DataAnnotations;
+using Cantibeam.Sync.Contracts;
+
+namespace Cantibeam.Portal.Data.Entities;
+
+/// <summary>An order of service planned together on the portal.</summary>
+public sealed class PortalSchedule : IOrganisationOwned
+{
+    /// <summary>How long an edit lock lasts without being renewed.</summary>
+    public static readonly TimeSpan LockLifetime = TimeSpan.FromMinutes(2);
+
+    public Guid Id { get; set; } = Guid.NewGuid();
+
+    public Guid OrganisationId { get; set; }
+
+    /// <summary>The day of the service.</summary>
+    public DateOnly Date { get; set; }
+
+    [MaxLength(200)]
+    public string Title { get; set; } = string.Empty;
+
+    public ScheduleStatus Status { get; set; } = ScheduleStatus.Draft;
+
+    /// <summary>The items, in the desktop schedule format; media paths are <c>portal-file:&lt;id&gt;</c>.</summary>
+    public string ItemsJson { get; set; } = """{"version":1,"items":[]}""";
+
+    /// <summary>The number of items, kept for lists.</summary>
+    public int ItemCount { get; set; }
+
+    public Guid CreatedById { get; set; }
+
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+
+    public Guid ModifiedById { get; set; }
+
+    public DateTimeOffset Modified { get; set; } = DateTimeOffset.UtcNow;
+
+    /// <summary>The user editing the schedule, while <see cref="LockedUntil"/> is in the future.</summary>
+    public Guid? LockedById { get; set; }
+
+    public DateTimeOffset? LockedUntil { get; set; }
+
+    /// <summary>Raised at every save; a save based on an older version is refused.</summary>
+    [ConcurrencyCheck]
+    public int Version { get; set; }
+
+    /// <summary>True when someone holds the edit lock at <paramref name="now"/>.</summary>
+    public bool IsLocked(DateTimeOffset now) => LockedById is not null && LockedUntil > now;
+}
+
+/// <summary>A note from one member to another, or to themselves; optionally about a schedule.</summary>
+public sealed class Note : IOrganisationOwned
+{
+    /// <summary>The longest note accepted.</summary>
+    public const int MaxLength = 4000;
+
+    public Guid Id { get; set; } = Guid.NewGuid();
+
+    public Guid OrganisationId { get; set; }
+
+    public Guid AuthorId { get; set; }
+
+    public Guid RecipientId { get; set; }
+
+    /// <summary>The schedule the note is about, if any; the note is deleted with it.</summary>
+    public Guid? ScheduleId { get; set; }
+
+    [MaxLength(MaxLength)]
+    public string Text { get; set; } = string.Empty;
+
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+
+    public DateTimeOffset? ReadAt { get; set; }
+}

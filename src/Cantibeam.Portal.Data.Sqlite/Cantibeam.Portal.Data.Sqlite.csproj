@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The portal's database migrations for Sqlite; see docs/portal/development.md for how to add one. -->
+  <PropertyGroup>
+    <RootNamespace>Cantibeam.Portal.Data.Sqlite</RootNamespace>
+    <!-- Generated migration code. -->
+    <NoWarn>$(NoWarn);CA1861;CA1062;CA1515</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Cantibeam.Portal.Data\Cantibeam.Portal.Data.csproj" />
+  </ItemGroup>
+</Project>
