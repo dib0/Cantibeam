@@ -36,7 +36,8 @@ public sealed class OrganisationService(
 
     /// <summary>
     /// Creates an organisation with the new user as its owner. Returns the user, or the reasons Identity refused
-    /// (password rules, address already in use).
+    /// (password rules; an address already in use gets only a general message, so registering cannot be used to
+    /// find out who has an account).
     /// </summary>
     public async Task<(PortalUser? User, IReadOnlyList<string> Errors)> RegisterAsync(
         string email, string displayName, string password, string organisationName, string language, CancellationToken cancellationToken = default)
@@ -84,8 +85,18 @@ public sealed class OrganisationService(
             await db.Organisations.Where(o => o.Id == organisation.Id).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
         }
 
+        // Whether an address has an account is nobody's business: a taken address gets a general message.
+        if (result.Errors.Any(e => e.Code is nameof(IdentityErrorDescriber.DuplicateEmail) or nameof(IdentityErrorDescriber.DuplicateUserName)))
+        {
+            logger.LogInformation("Registration refused: the address already has an account");
+            return (null, [PortalText.T(SomethingWentWrong)]);
+        }
+
         return (null, [.. result.Errors.Select(e => e.Description)]);
     }
+
+    /// <summary>The general message for a refusal whose reason would tell whether an e-mail address has an account.</summary>
+    public const string SomethingWentWrong = "Something went wrong. Please try again.";
 
     /// <summary>The user's organisation; also while its deletion is pending, so owners can restore it.</summary>
     public async Task<OrganisationView> GetAsync(Guid userId, CancellationToken cancellationToken = default)

@@ -297,7 +297,6 @@
   "{0:0.#} MB": "{0:0.#} MB",
   "{0:0.#} kB": "{0:0.#} kB",
   "{0} (yourself)": "{0} (jijzelf)",
-  "{0} already has an account on this portal.": "{0} heeft al een account op dit portaal.",
   "{0} bytes": "{0} bytes",
   "{0} invites you to plan services with {1} on Cantibeam Portal.\n\nThe invitation is valid for 7 days.": "{0} nodigt je uit om samen met {1} diensten te plannen op Cantibeam Portal.\n\nDe uitnodiging is 7 dagen geldig.",
   "{0} is editing": "{0} is aan het bewerken",
@@ -366,5 +365,6 @@
   "Signed in as {0}": "Ingelogd als {0}",
   "Recipient": "Ontvanger",
   "The invitation was saved, but the e-mail could not be sent. Ask the administrator to check the mail settings, then send the invitation again.": "De uitnodiging is opgeslagen, maar de e-mail kon niet worden verstuurd. Vraag de beheerder de mailinstellingen te controleren en stuur de uitnodiging daarna opnieuw.",
-  "This portal does not allow AI servers on a private network. Use a public address.": "Dit portaal staat geen AI-servers op een privénetwerk toe. Gebruik een openbaar adres."
+  "This portal does not allow AI servers on a private network. Use a public address.": "Dit portaal staat geen AI-servers op een privénetwerk toe. Gebruik een openbaar adres.",
+  "{0} is already a member of your organisation.": "{0} is al lid van je organisatie."
 }

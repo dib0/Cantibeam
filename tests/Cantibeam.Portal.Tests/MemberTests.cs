@@ -1,3 +1,4 @@
+using Cantibeam.Portal.Services.Organisations;
 using Cantibeam.Portal.Services.Hosting;
 using Cantibeam.Portal.Services;
 using Microsoft.EntityFrameworkCore;
@@ -61,6 +62,22 @@ public sealed class MemberTests
 
         var missing = new PortalHealthCheck(portal.Portal, Microsoft.Extensions.Options.Options.Create(new PortalOptions { DataDirectory = Path.Combine(portal.DataDirectory, "does", "not", "exist") }));
         Assert.Equal(Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus.Unhealthy, (await missing.CheckHealthAsync(context, Ct)).Status);
+    }
+
+    [Fact]
+    public async Task Inviting_or_registering_a_taken_address_does_not_tell_where_it_is_used()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        var other = await portal.RegisterAsync(email: "elsewhere@example.org", organisation: "Other church");
+        var mine = await Assert.ThrowsAsync<PortalException>(() => portal.Members.InviteAsync(owner.Id, owner.Email!, t => new Uri("https://p/" + t), Ct));
+        Assert.Equal("{0} is already a member of your organisation.", mine.Message);
+        var elsewhere = await Assert.ThrowsAsync<PortalException>(() => portal.Members.InviteAsync(owner.Id, other.Email!, t => new Uri("https://p/" + t), Ct));
+        Assert.Equal(OrganisationService.SomethingWentWrong, elsewhere.Message);
+
+        var (user, errors) = await portal.Organisations.RegisterAsync(other.Email!, "Someone", "a good long password", "Third church", "en", Ct);
+        Assert.Null(user);
+        Assert.Equal([OrganisationService.SomethingWentWrong], errors);
     }
 
     [Fact]

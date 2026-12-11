@@ -297,7 +297,6 @@
   "{0:0.#} MB": "{0:0.#} MB",
   "{0:0.#} kB": "{0:0.#} kB",
   "{0} (yourself)": "{0} (tú)",
-  "{0} already has an account on this portal.": "{0} ya tiene una cuenta en este portal.",
   "{0} bytes": "{0} bytes",
   "{0} invites you to plan services with {1} on Cantibeam Portal.\n\nThe invitation is valid for 7 days.": "{0} te invita a planificar cultos con {1} en Cantibeam Portal.\n\nLa invitación es válida durante 7 días.",
   "{0} is editing": "{0} está editando",
@@ -366,5 +365,6 @@
   "Signed in as {0}": "Sesión iniciada como {0}",
   "Recipient": "Destinatario",
   "The invitation was saved, but the e-mail could not be sent. Ask the administrator to check the mail settings, then send the invitation again.": "La invitación se guardó, pero no se pudo enviar el correo. Pide al administrador que revise los ajustes de correo y vuelve a enviar la invitación.",
-  "This portal does not allow AI servers on a private network. Use a public address.": "Este portal no permite servidores de IA en una red privada. Use una dirección pública."
+  "This portal does not allow AI servers on a private network. Use a public address.": "Este portal no permite servidores de IA en una red privada. Use una dirección pública.",
+  "{0} is already a member of your organisation.": "{0} ya es miembro de su organización."
 }

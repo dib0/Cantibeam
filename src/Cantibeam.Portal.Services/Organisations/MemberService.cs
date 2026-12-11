@@ -49,7 +49,8 @@ public sealed class MemberService(PortalDb portal, UserManager<PortalUser> users
 
     /// <summary>
     /// Invites someone by e-mail (owners only). <paramref name="acceptUrl"/> makes the link from the token.
-    /// An address that already has an account is refused: an account belongs to one organisation.
+    /// An address that already has an account is refused, since an account belongs to one organisation; only for
+    /// the owner's own members does the message say why.
     /// </summary>
     public async Task InviteAsync(Guid userId, string email, Func<string, Uri> acceptUrl, CancellationToken cancellationToken = default)
     {
@@ -57,9 +58,13 @@ public sealed class MemberService(PortalDb portal, UserManager<PortalUser> users
         var address = NormaliseEmail(email);
         await using var db = await OpenAsync(userId, cancellationToken).ConfigureAwait(false);
         var owner = await portal.RequireOwnerAsync(db, userId, cancellationToken).ConfigureAwait(false);
-        if (await users.FindByEmailAsync(address).ConfigureAwait(false) is not null)
+        if (await users.FindByEmailAsync(address).ConfigureAwait(false) is { } existing)
         {
-            throw PortalException.Invalid("{0} already has an account on this portal.", address);
+            // Members of the owner's own organisation are listed for the owner anyway; about anyone else the answer
+            // is general, so inviting cannot be used to find out who has an account elsewhere on the portal.
+            throw existing.OrganisationId == owner.OrganisationId
+                ? PortalException.Invalid("{0} is already a member of your organisation.", address)
+                : PortalException.Invalid(OrganisationService.SomethingWentWrong);
         }
 
         // A new invitation replaces an earlier one to the same address.
