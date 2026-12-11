@@ -55,6 +55,12 @@ public sealed class Organisation
     [ConcurrencyCheck]
     public long ChangeCounter { get; set; }
 
+    /// <summary>
+    /// True when an owner turned on AI assistants: members may then connect an AI system to the portal's MCP
+    /// server, which acts for them with limited rights. Turning it off removes those connections.
+    /// </summary>
+    public bool McpEnabled { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
 
     /// <summary>When an owner asked to delete the organisation; it is removed <see cref="RestorePeriod"/> later.</summary>

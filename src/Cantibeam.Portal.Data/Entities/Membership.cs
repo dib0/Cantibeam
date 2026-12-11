@@ -28,7 +28,17 @@ public sealed class Invitation : IOrganisationOwned
     public DateTimeOffset? AcceptedAt { get; set; }
 }
 
-/// <summary>A Cantibeam app linked to an organisation. Deleting it revokes the app's tokens.</summary>
+/// <summary>What is linked through an <see cref="AppLink"/>.</summary>
+public enum AppLinkKind
+{
+    /// <summary>The Cantibeam desktop app: syncs the library and downloads schedules.</summary>
+    Desktop,
+
+    /// <summary>An AI assistant using the MCP server: reads the library, creates and adds to schedules.</summary>
+    Assistant,
+}
+
+/// <summary>A Cantibeam app or AI assistant linked to an organisation. Deleting it revokes its tokens.</summary>
 public sealed class AppLink : IOrganisationOwned
 {
     public Guid Id { get; set; } = Guid.NewGuid();
@@ -40,6 +50,12 @@ public sealed class AppLink : IOrganisationOwned
 
     [MaxLength(100)]
     public string DeviceName { get; set; } = string.Empty;
+
+    public AppLinkKind Kind { get; set; } = AppLinkKind.Desktop;
+
+    /// <summary>For an assistant: the <see cref="OAuthClient.ClientId"/> it registered with.</summary>
+    [MaxLength(64)]
+    public string? ClientId { get; set; }
 
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
 
@@ -114,7 +130,46 @@ public sealed class AuthorisationCode
     [MaxLength(400)]
     public string RedirectUri { get; set; } = string.Empty;
 
+    /// <summary>The client that asked: the desktop app's fixed id, or a registered assistant's.</summary>
+    [MaxLength(64)]
+    public string ClientId { get; set; } = string.Empty;
+
     public DateTimeOffset ExpiresAt { get; set; } = DateTimeOffset.UtcNow + Lifetime;
 
     public bool Used { get; set; }
+}
+
+/// <summary>
+/// An AI system that registered itself to use the MCP server (OAuth dynamic client registration, RFC 7591). It is
+/// a public client: it proves itself with PKCE, and a code is only ever sent to one of its registered addresses.
+/// It belongs to no organisation until a member approves it on the consent page.
+/// </summary>
+public sealed class OAuthClient
+{
+    /// <summary>Clients that were never used, or not for this long, are removed.</summary>
+    public static readonly TimeSpan UnusedLifetime = TimeSpan.FromDays(90);
+
+    /// <summary>The most redirect addresses a client may register.</summary>
+    public const int MaxRedirectUris = 5;
+
+    public Guid Id { get; set; } = Guid.NewGuid();
+
+    /// <summary>The random public id the client sends as client_id.</summary>
+    [MaxLength(64)]
+    public string ClientId { get; set; } = string.Empty;
+
+    /// <summary>The name the client gave, shown on the consent page and in the linked apps.</summary>
+    [MaxLength(100)]
+    public string Name { get; set; } = string.Empty;
+
+    /// <summary>The registered redirect addresses, one per line; a request must use one of them exactly.</summary>
+    [MaxLength(2100)]
+    public string RedirectUris { get; set; } = string.Empty;
+
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+
+    public DateTimeOffset? LastUsedAt { get; set; }
+
+    /// <summary>The registered redirect addresses.</summary>
+    public IReadOnlyList<string> RedirectUriList => RedirectUris.Split('\n', StringSplitOptions.RemoveEmptyEntries);
 }

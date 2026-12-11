@@ -8,6 +8,8 @@ public enum AuditAction
     OrganisationRegistered,
     SettingsChanged,
     AiServiceChanged,
+    AssistantsTurnedOn,
+    AssistantsTurnedOff,
     DeletionRequested,
     DeletionCancelled,
     MemberInvited,

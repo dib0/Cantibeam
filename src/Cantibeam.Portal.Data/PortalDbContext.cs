@@ -56,6 +56,9 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options, I
 
     public DbSet<Note> Notes => Set<Note>();
 
+    /// <summary>AI systems registered to use the MCP server.</summary>
+    public DbSet<OAuthClient> OAuthClients => Set<OAuthClient>();
+
     /// <summary>Security-relevant events per organisation, for its owners.</summary>
     public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
 
@@ -87,6 +90,8 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options, I
             e.Property(t => t.Kind).HasConversion<string>().HasMaxLength(20);
         });
         builder.Entity<AuthorisationCode>().HasIndex(c => c.CodeHash).IsUnique();
+        builder.Entity<AppLink>().Property(l => l.Kind).HasConversion<string>().HasMaxLength(20);
+        builder.Entity<OAuthClient>().HasIndex(c => c.ClientId).IsUnique();
 
         builder.Entity<LibrarySong>(e =>
         {
