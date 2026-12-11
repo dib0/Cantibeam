@@ -1,0 +1,205 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Security.Cryptography;
+using System.Text.RegularExpressions;
+using Cantibeam.Portal.Services.Mail;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+
+namespace Cantibeam.Portal.Tests;
+
+/// <summary>
+/// The whole portal on a test server with a fresh data directory, and a browser-like client that keeps cookies
+/// and does not follow redirects (so tests see where they go). One per test.
+/// </summary>
+public sealed partial class WebFixture : IAsyncDisposable
+{
+    public const string Password = "correct horse battery";
+
+    private readonly WebApplication _app;
+    private readonly CookieContainer _cookies = new();
+
+    private WebFixture(string dataDirectory, WebApplication app)
+    {
+        DataDirectory = dataDirectory;
+        _app = app;
+        Client = new HttpClient(new CookieHandler(_cookies) { InnerHandler = app.GetTestServer().CreateHandler() })
+        {
+            BaseAddress = new Uri("http://localhost/"),
+        };
+    }
+
+    public string DataDirectory { get; }
+
+    public HttpClient Client { get; }
+
+    public FakeMail Mail => (FakeMail)_app.Services.GetRequiredService<IMailSender>();
+
+    public IServiceProvider Services => _app.Services;
+
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    public static async Task<WebFixture> CreateAsync(bool registration = true)
+    {
+        var dir = Directory.CreateTempSubdirectory("cantibeam-portal-web-").FullName;
+        var app = await PortalApp.BuildAsync(["--environment=Testing"], builder =>
+        {
+            builder.WebHost.UseTestServer();
+            builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Portal:DataDirectory"] = dir,
+                ["Portal:RegistrationEnabled"] = registration ? "true" : "false",
+                ["Portal:MaxUploadMegabytes"] = "1",
+            });
+        }, services =>
+        {
+            services.RemoveAll<IMailSender>();
+            services.AddSingleton<IMailSender, FakeMail>();
+            // Cheap hashing keeps the tests fast; the real parameters are tested on their own.
+            services.RemoveAll<Microsoft.AspNetCore.Identity.IPasswordHasher<Data.Entities.PortalUser>>();
+            services.AddSingleton<Microsoft.AspNetCore.Identity.IPasswordHasher<Data.Entities.PortalUser>>(
+                new Services.Security.Argon2PasswordHasher(new Services.Security.Argon2Parameters(64, 1, 1)));
+        });
+        await app.StartAsync(Ct);
+        return new WebFixture(dir, app);
+    }
+
+    /// <summary>Same portal, a second browser (its own cookies).</summary>
+    public HttpClient NewBrowser() =>
+        new(new CookieHandler(new CookieContainer()) { InnerHandler = _app.GetTestServer().CreateHandler() }) { BaseAddress = new Uri("http://localhost/") };
+
+    public async Task<(HttpStatusCode Status, string Html)> GetAsync(string path, HttpClient? client = null)
+    {
+        using var response = await (client ?? Client).GetAsync(new Uri(path, UriKind.Relative), Ct);
+        return (response.StatusCode, await response.Content.ReadAsStringAsync(Ct));
+    }
+
+    /// <summary>
+    /// Fills in a server-rendered form as a browser would: reads the page for its anti-forgery token, then posts
+    /// the fields with the form's name. Returns the answer (redirects not followed).
+    /// </summary>
+    public async Task<HttpResponseMessage> PostFormAsync(string path, string formName, IDictionary<string, string> fields, HttpClient? client = null)
+    {
+        client ??= Client;
+        var (_, html) = await GetAsync(path, client);
+        var token = TokenPattern().Match(html);
+        Assert.True(token.Success, "No anti-forgery token on " + path);
+        var values = new Dictionary<string, string>(fields)
+        {
+            ["_handler"] = formName,
+            ["__RequestVerificationToken"] = WebUtility.HtmlDecode(token.Groups[1].Value),
+        };
+        using var content = new FormUrlEncodedContent(values);
+        return await client.PostAsync(new Uri(path, UriKind.Relative), content, Ct);
+    }
+
+    /// <summary>Registers an organisation with its owner, signed in on <see cref="Client"/>.</summary>
+    public async Task RegisterAsync(string email = "olivia@example.org", HttpClient? client = null)
+    {
+        using var response = await PostFormAsync("/account/register", "register", new Dictionary<string, string>
+        {
+            ["Input.Organisation"] = "St. Example",
+            ["Input.Name"] = "Olivia Owner",
+            ["Input.Email"] = email,
+            ["Input.Password"] = Password,
+            ["Input.Language"] = "en",
+        }, client);
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+    }
+
+    public async Task<HttpResponseMessage> SignInAsync(string email, string password, HttpClient? client = null) =>
+        await PostFormAsync("/account/login", "login", new Dictionary<string, string>
+        {
+            ["Input.Email"] = email,
+            ["Input.Password"] = password,
+        }, client);
+
+    /// <summary>The current code of an authenticator app for <paramref name="base32Key"/> (RFC 6238).</summary>
+    public static string Totp(string base32Key)
+    {
+        var key = Base32(base32Key);
+        var counter = DateTimeOffset.UtcNow.ToUnixTimeSeconds() / 30;
+        var bytes = BitConverter.GetBytes(counter);
+        if (BitConverter.IsLittleEndian)
+        {
+            Array.Reverse(bytes);
+        }
+
+#pragma warning disable CA5350 // TOTP is defined on HMAC-SHA1.
+        var hash = HMACSHA1.HashData(key, bytes);
+#pragma warning restore CA5350
+        var offset = hash[^1] & 0x0f;
+        var code = ((hash[offset] & 0x7f) << 24) | (hash[offset + 1] << 16) | (hash[offset + 2] << 8) | hash[offset + 3];
+        return (code % 1_000_000).ToString("D6", System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    private static byte[] Base32(string text)
+    {
+        const string alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+        var bits = 0;
+        var value = 0;
+        var output = new List<byte>();
+        foreach (var c in text.ToUpperInvariant().Replace(" ", string.Empty, StringComparison.Ordinal).TrimEnd('='))
+        {
+            value = (value << 5) | alphabet.IndexOf(c, StringComparison.Ordinal);
+            bits += 5;
+            if (bits >= 8)
+            {
+                output.Add((byte)(value >> (bits - 8)));
+                bits -= 8;
+            }
+        }
+
+        return [.. output];
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        Client.Dispose();
+        await _app.StopAsync();
+        await _app.DisposeAsync();
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+        try
+        {
+            Directory.Delete(DataDirectory, recursive: true);
+        }
+        catch (IOException)
+        {
+        }
+    }
+
+    [GeneratedRegex("name=\"__RequestVerificationToken\" (?:type=\"hidden\" )?value=\"([^\"]+)\"")]
+    private static partial Regex TokenPattern();
+
+    /// <summary>Keeps cookies between requests, like a browser.</summary>
+    private sealed class CookieHandler(CookieContainer cookies) : DelegatingHandler
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var uri = request.RequestUri!.IsAbsoluteUri ? request.RequestUri : new Uri(new Uri("http://localhost/"), request.RequestUri);
+            var header = cookies.GetCookieHeader(uri);
+            if (header.Length > 0)
+            {
+                request.Headers.Add("Cookie", header);
+            }
+
+            var response = await base.SendAsync(request, cancellationToken);
+            if (response.Headers.TryGetValues("Set-Cookie", out var values))
+            {
+                foreach (var value in values)
+                {
+                    cookies.SetCookies(uri, value);
+                }
+            }
+
+            return response;
+        }
+    }
+
+    /// <summary>A bearer token header for the sync API.</summary>
+    public static AuthenticationHeaderValue Bearer(string token) => new("Bearer", token);
+}
