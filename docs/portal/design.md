@@ -34,7 +34,7 @@ Cantibeam.Portal.Services      business rules: organisations, members, schedules
 Cantibeam.Portal               ASP.NET Core host: Blazor components + view models, OAuth and sync API endpoints
 ```
 
-Every query in the services layer goes through `OrganisationScope`: an organisation id taken from the signed-in
+Every query in the services layer goes through `PortalDb` (`OpenForMemberAsync`, `For`): an organisation id taken from the signed-in
 user (or the app link's token), never from the request. Entities that belong to an organisation carry its id and
 a global query filter on it, so a forgotten `Where` cannot leak data between organisations.
 
@@ -97,4 +97,4 @@ a global query filter on it, so a forgotten `Where` cannot leak data between org
 | `Portal:MasterKey` | `Portal__MasterKey` | generated in `<data>/keys` |
 | `Database:Provider` | `Database__Provider` | `Sqlite` (`MySql`, `SqlServer`) |
 | `Database:ConnectionString` | `Database__ConnectionString` | `Data Source=<data>/portal.db` |
-| `Smtp:Host`, `Port`, `UserName`, `Password`, `From`, `UseStartTls` | `Smtp__Host` ... | none: mail is written to `<data>/mail` |
+| `Smtp:Host`, `Port`, `UserName`, `Password`, `From`, `Security` | `Smtp__Host` ... | none: mail is written to `<data>/mail` |
