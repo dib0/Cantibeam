@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The portal sync: the API contracts shared by the portal and the desktop app, and the app's sync client. -->
+  <PropertyGroup>
+    <RootNamespace>Cantibeam.Sync</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Cantibeam.Core\Cantibeam.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Cantibeam.Tests" />
+    <InternalsVisibleTo Include="Cantibeam.Portal.Tests" />
+  </ItemGroup>
+</Project>
