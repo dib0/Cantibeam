@@ -130,8 +130,8 @@ record and file by the `RetentionJob`.
 ### S8 Retention
 
 Every hour the `RetentionJob` removes schedules (with their notes and files) `RetentionDays` after their date,
-organisations past their restore period, unconfirmed registrations, expired codes and tokens, and tombstones older
-than 90 days.
+organisations past their restore period, unconfirmed registrations, expired codes and tokens, tombstones older
+than 90 days, and activity log entries older than a year.
 
 ## 4. Logical view
 
@@ -188,6 +188,7 @@ erDiagram
     Organisation ||--o{ SongUseRecord : collects
     Organisation ||--o{ StoredFile : stores
     Organisation ||--o{ AppLink : links
+    Organisation ||--o{ AuditEntry : records
     PortalUser ||--o{ AppLink : "made by"
     AppLink ||--o{ AppToken : has
     PortalUser ||--o{ Note : writes
@@ -208,6 +209,7 @@ erDiagram
 | `SongUseRecord` | Song title, author, CCLI, copyright, time used, sending app link | Keyed by (organisation, device-made id), so a resend is harmless. |
 | `StoredFile` | File name, content type, size, hash | Content encrypted on disk. |
 | `AppLink`, `AppToken`, `AuthorisationCode` | Device name, user, last seen; token and code hashes with expiry | Deleting a link deletes its tokens. |
+| `AuditEntry` | Time, actor (id and name at the time), action, subject (an address, device or schedule) | The activity log owners see; kept for a year. |
 
 ### 4.2 Responsibilities
 
@@ -224,6 +226,8 @@ erDiagram
 | `LibraryService` | Bible and media files in the browser, usage statistics and CSV. |
 | `AppLinkService` | OAuth: request validation, codes, token exchange, rotation, authentication, link management. |
 | `SyncService` | The sync API's logic: song and usage cursors, file manifests, uploads, downloads, schedules for apps. |
+| `AuditLog` | The activity log: records sign-ins, lockouts, account, member, app link and settings changes and deleted schedules, in the same save as the action; lists them for owners. |
+| `MailThrottle` | At most three account mails per address a day and `MaxRegistrationsPerHour` registrations an hour, in memory per instance. |
 | `RetentionJob` | Hourly clean-up (S8). |
 | `PortalDb` | Creates short-lived contexts for one organisation and checks that a user is (still) a member or owner. |
 | `KeyRing` | Master key, data keys, encryption of small secrets. |
