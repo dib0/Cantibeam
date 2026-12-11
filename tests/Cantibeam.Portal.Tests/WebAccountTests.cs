@@ -19,6 +19,7 @@ public sealed partial class WebAccountTests
 
         using var login = await web.Client.GetAsync(new Uri("/account/login", UriKind.Relative), Ct);
         Assert.Contains("frame-ancestors 'none'", login.Headers.GetValues("Content-Security-Policy").Single(), StringComparison.Ordinal);
+        Assert.Contains("connect-src 'self';", login.Headers.GetValues("Content-Security-Policy").Single(), StringComparison.Ordinal);
         Assert.Equal("nosniff", login.Headers.GetValues("X-Content-Type-Options").Single());
         var html = await login.Content.ReadAsStringAsync(Ct);
         Assert.Contains("<html lang=\"en\"", html, StringComparison.Ordinal);
