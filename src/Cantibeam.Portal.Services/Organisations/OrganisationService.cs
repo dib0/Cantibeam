@@ -1,3 +1,4 @@
+using Cantibeam.Portal.Services.Mail;
 using Cantibeam.Core.Settings;
 using Cantibeam.Portal.Data.Entities;
 using Cantibeam.Portal.Services.Hosting;
@@ -24,7 +25,7 @@ public sealed record AiSettings(string Provider, string Model, string BaseUrl, s
 
 /// <summary>Creating an organisation, and its settings, deletion and restoring.</summary>
 public sealed class OrganisationService(
-    PortalDb portal, KeyRing keys, EncryptedFileStore files, UserManager<PortalUser> users, IOptions<PortalOptions> options, ILogger<OrganisationService> logger)
+    PortalDb portal, KeyRing keys, EncryptedFileStore files, UserManager<PortalUser> users, IOptions<PortalOptions> options, MailThrottle throttle, ILogger<OrganisationService> logger)
 {
     /// <summary>The shortest and longest schedule retention an owner can set, in days.</summary>
     public const int MinRetentionDays = 1;
@@ -49,6 +50,12 @@ public sealed class OrganisationService(
 
         var name = RequireText(organisationName, 200, "Enter the name of your organisation.");
         var person = RequireText(displayName, 200, "Enter your name.");
+        if (!throttle.TryRegister())
+        {
+            logger.LogWarning("Registration refused: more than {Limit} registrations this hour", options.Value.MaxRegistrationsPerHour);
+            throw PortalException.Invalid("Many organisations registered in the last hour. Please try again later.");
+        }
+
         var organisation = new Organisation
         {
             Name = name,

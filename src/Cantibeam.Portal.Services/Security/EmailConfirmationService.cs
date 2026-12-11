@@ -19,7 +19,7 @@ namespace Cantibeam.Portal.Services.Security;
 /// <see cref="UnconfirmedLifetime"/>, so nobody can hold someone else's address.
 /// </summary>
 public sealed class EmailConfirmationService(
-    PortalDb portal, UserManager<PortalUser> users, IMailSender mail, MemberService members, OrganisationService organisations,
+    PortalDb portal, UserManager<PortalUser> users, IMailSender mail, MailThrottle throttle, MemberService members, OrganisationService organisations,
     ILogger<EmailConfirmationService> logger)
 {
     /// <summary>How long a registration may stay unconfirmed before it is removed.</summary>
@@ -27,7 +27,8 @@ public sealed class EmailConfirmationService(
 
     /// <summary>
     /// Mails <paramref name="user"/> a confirmation link. <paramref name="confirmUrl"/> builds the link from the user id
-    /// and the code. Returns false (and logs) when the mail could not be sent: the person can ask for a new one.
+    /// and the code. Returns false (and logs) when the mail could not be sent, or the address had its share of
+    /// account mails today (<see cref="MailThrottle"/>): the person can ask for a new one later.
     /// </summary>
     public async Task<bool> SendAsync(PortalUser user, Func<Guid, string, Uri> confirmUrl, CancellationToken cancellationToken = default)
     {
@@ -35,6 +36,12 @@ public sealed class EmailConfirmationService(
         ArgumentNullException.ThrowIfNull(confirmUrl);
         if (user.EmailConfirmed || string.IsNullOrEmpty(user.Email))
         {
+            return false;
+        }
+
+        if (!throttle.TryMail(user.Email))
+        {
+            logger.LogWarning("Confirmation e-mail not sent: the address had {Limit} account e-mails today", MailThrottle.MailsPerAddressPerDay);
             return false;
         }
 

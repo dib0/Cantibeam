@@ -366,5 +366,7 @@
   "Recipient": "Ontvanger",
   "The invitation was saved, but the e-mail could not be sent. Ask the administrator to check the mail settings, then send the invitation again.": "De uitnodiging is opgeslagen, maar de e-mail kon niet worden verstuurd. Vraag de beheerder de mailinstellingen te controleren en stuur de uitnodiging daarna opnieuw.",
   "This portal does not allow AI servers on a private network. Use a public address.": "Dit portaal staat geen AI-servers op een privénetwerk toe. Gebruik een openbaar adres.",
-  "{0} is already a member of your organisation.": "{0} is al lid van je organisatie."
+  "{0} is already a member of your organisation.": "{0} is al lid van je organisatie.",
+  "Many organisations registered in the last hour. Please try again later.": "Er hebben zich het afgelopen uur veel organisaties geregistreerd. Probeer het later opnieuw.",
+  "This address already got several e-mails from the portal today. Please try again tomorrow.": "Dit adres heeft vandaag al meerdere e-mails van het portaal gekregen. Probeer het morgen opnieuw."
 }

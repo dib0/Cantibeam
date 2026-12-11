@@ -96,6 +96,7 @@ sección de un ajuste: `Smtp__Host` es el ajuste `Host` de la sección `Smtp`.
 | --- | --- | --- |
 | `Portal__PublicUrl` | La dirección que usan las personas, para los enlaces de los correos | se toma de la solicitud |
 | `Portal__RegistrationEnabled` | `true`: cualquiera puede registrar una iglesia. `false`: solo pueden unirse las personas invitadas | `true` |
+| `Portal__MaxRegistrationsPerHour` | Número máximo de registros nuevos por hora, para todos los visitantes juntos, para que un portal abierto no pueda usarse para enviar muchos correos. Además, cada dirección recibe como máximo 3 correos de cuenta al día | `20` |
 | `Portal__Operator` | Quién gestiona este portal, mencionado en la declaración de privacidad | vacío |
 | `Portal__PrivacyContact` | Dirección de correo para preguntas sobre privacidad, mostrada en la declaración de privacidad | vacío |
 | `Portal__AllowPrivateAiAddresses` | `true` permite a los propietarios usar un servidor de IA en una red privada, como Ollama junto al portal. Déjelo desactivado en un portal con registro abierto | `false` |

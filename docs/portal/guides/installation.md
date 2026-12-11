@@ -96,6 +96,7 @@ section from a setting: `Smtp__Host` is the setting `Host` in the section `Smtp`
 | --- | --- | --- |
 | `Portal__PublicUrl` | The address people use, for links in e-mails | taken from the request |
 | `Portal__RegistrationEnabled` | `true`: anyone can register a church. `false`: only invited people can join | `true` |
+| `Portal__MaxRegistrationsPerHour` | The most new registrations in an hour, over all visitors together, so an open portal cannot be used to send many mails. Each address also gets at most 3 account e-mails a day | `20` |
 | `Portal__Operator` | Who runs this portal, named in the privacy statement | empty |
 | `Portal__PrivacyContact` | E-mail address for questions about privacy, shown in the privacy statement | empty |
 | `Portal__AllowPrivateAiAddresses` | `true` lets owners use an AI server on a private network, such as Ollama next to the portal. Leave it off on a portal open to registration | `false` |

@@ -100,6 +100,7 @@ Deux tirets bas séparent une section d'un paramètre : `Smtp__Host` est le para
 | --- | --- | --- |
 | `Portal__PublicUrl` | L'adresse utilisée par les gens, pour les liens dans les e-mails | déduite de la requête |
 | `Portal__RegistrationEnabled` | `true` : tout le monde peut inscrire une église. `false` : seules les personnes invitées peuvent rejoindre le portail | `true` |
+| `Portal__MaxRegistrationsPerHour` | Nombre maximal de nouvelles inscriptions par heure, pour tous les visiteurs ensemble, afin qu'un portail ouvert ne puisse pas servir à envoyer de nombreux e-mails. Chaque adresse reçoit en outre au plus 3 e-mails de compte par jour | `20` |
 | `Portal__Operator` | Qui gère ce portail, nommé dans la déclaration de confidentialité | vide |
 | `Portal__PrivacyContact` | Adresse e-mail pour les questions de confidentialité, affichée dans la déclaration de confidentialité | vide |
 | `Portal__AllowPrivateAiAddresses` | `true` permet aux propriétaires d'utiliser un serveur d'IA sur un réseau privé, comme Ollama à côté du portail. À laisser désactivé sur un portail ouvert à l'inscription | `false` |

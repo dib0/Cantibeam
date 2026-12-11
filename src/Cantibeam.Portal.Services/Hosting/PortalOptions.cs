@@ -20,6 +20,12 @@ public sealed class PortalOptions
     /// </summary>
     public string MasterKey { get; set; } = string.Empty;
 
+    /// <summary>
+    /// The most new registrations the portal accepts in an hour, over all visitors together. It keeps an open
+    /// portal from being used to send confirmation mails to many addresses.
+    /// </summary>
+    public int MaxRegistrationsPerHour { get; set; } = 20;
+
     /// <summary>The largest file that can be uploaded, in megabytes.</summary>
     public int MaxUploadMegabytes { get; set; } = 1024;
 

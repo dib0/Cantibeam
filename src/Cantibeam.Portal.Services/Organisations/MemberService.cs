@@ -24,7 +24,7 @@ public sealed record InvitationInfo(string OrganisationName, string Email, strin
 public sealed record ProfileView(Guid Id, string DisplayName, string Email, string? Language, string EffectiveLanguage, bool IsOwner, bool MayLinkApps, string OrganisationName);
 
 /// <summary>Members, invitations, owners and the members' own profiles.</summary>
-public sealed class MemberService(PortalDb portal, UserManager<PortalUser> users, IMailSender mail, ILogger<MemberService> logger)
+public sealed class MemberService(PortalDb portal, UserManager<PortalUser> users, IMailSender mail, MailThrottle throttle, ILogger<MemberService> logger)
 {
     /// <summary>The members of the user's organisation, owners first.</summary>
     public async Task<IReadOnlyList<MemberView>> ListAsync(Guid userId, CancellationToken cancellationToken = default)
@@ -65,6 +65,11 @@ public sealed class MemberService(PortalDb portal, UserManager<PortalUser> users
             throw existing.OrganisationId == owner.OrganisationId
                 ? PortalException.Invalid("{0} is already a member of your organisation.", address)
                 : PortalException.Invalid(OrganisationService.SomethingWentWrong);
+        }
+
+        if (!throttle.TryMail(address))
+        {
+            throw PortalException.Invalid("This address already got several e-mails from the portal today. Please try again tomorrow.");
         }
 
         // A new invitation replaces an earlier one to the same address.

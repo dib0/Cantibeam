@@ -52,6 +52,7 @@ public static class PortalRegistration
         services.AddSingleton<EncryptedFileStore>();
         services.AddSingleton<OrganisationFiles>();
         services.AddSingleton<IMailSender, MailSender>();
+        services.AddSingleton<MailThrottle>();
         services.AddSingleton<IPasswordHasher<PortalUser>, Argon2PasswordHasher>();
 
         services.AddScoped<OrganisationService>();

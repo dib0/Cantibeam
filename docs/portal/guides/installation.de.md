@@ -100,6 +100,7 @@ einen Abschnitt von einer Einstellung: `Smtp__Host` ist die Einstellung `Host` i
 | --- | --- | --- |
 | `Portal__PublicUrl` | Die Adresse, die die Leute verwenden, für Links in E-Mails | aus der Anfrage übernommen |
 | `Portal__RegistrationEnabled` | `true`: Jeder kann eine Gemeinde registrieren. `false`: Nur eingeladene Personen können beitreten | `true` |
+| `Portal__MaxRegistrationsPerHour` | Höchstzahl neuer Registrierungen pro Stunde, für alle Besucher zusammen, damit ein offenes Portal nicht zum Versand vieler E-Mails missbraucht werden kann. Jede Adresse erhält außerdem höchstens 3 Konto-E-Mails pro Tag | `20` |
 | `Portal__Operator` | Wer dieses Portal betreibt, genannt in der Datenschutzerklärung | leer |
 | `Portal__PrivacyContact` | E-Mail-Adresse für Fragen zum Datenschutz, angezeigt in der Datenschutzerklärung | leer |
 | `Portal__AllowPrivateAiAddresses` | `true` erlaubt Inhabern einen KI-Server in einem privaten Netzwerk, etwa Ollama neben dem Portal. Bei offener Registrierung ausgeschaltet lassen | `false` |

@@ -339,6 +339,15 @@ public sealed partial class WebAccountTests
 
         using var signIn = await web.SignInAsync("olivia@example.org", "another fine password", browser);
         Assert.Equal(HttpStatusCode.Redirect, signIn.StatusCode);
+
+        // The confirmation and the first reset mail count too: one more today, then the same answer but no mail.
+        (await web.PostFormAsync("/account/forgot-password", "forgot", new Dictionary<string, string> { ["Input.Email"] = "olivia@example.org" }, browser)).Dispose();
+        using (var many = await web.PostFormAsync("/account/forgot-password", "forgot", new Dictionary<string, string> { ["Input.Email"] = "olivia@example.org" }, browser))
+        {
+            Assert.Contains("If there is an account", await many.Content.ReadAsStringAsync(Ct), StringComparison.Ordinal);
+        }
+
+        Assert.Equal(2, web.Mail.Sent.Count);
     }
 
     [Fact]

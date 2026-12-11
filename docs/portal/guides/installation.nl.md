@@ -97,6 +97,7 @@ scheiden een sectie van een instelling: `Smtp__Host` is de instelling `Host` in 
 | --- | --- | --- |
 | `Portal__PublicUrl` | Het adres dat mensen gebruiken, voor links in e-mails | uit het verzoek gehaald |
 | `Portal__RegistrationEnabled` | `true`: iedereen kan een kerk registreren. `false`: alleen uitgenodigde mensen kunnen meedoen | `true` |
+| `Portal__MaxRegistrationsPerHour` | Het maximale aantal nieuwe registraties per uur, voor alle bezoekers samen, zodat een open portaal niet gebruikt kan worden om veel mail te versturen. Elk adres krijgt daarnaast hoogstens 3 accountmails per dag | `20` |
 | `Portal__Operator` | Wie dit portaal beheert, genoemd in de privacyverklaring | leeg |
 | `Portal__PrivacyContact` | E-mailadres voor vragen over privacy, getoond in de privacyverklaring | leeg |
 | `Portal__AllowPrivateAiAddresses` | `true` laat eigenaren een AI-server op een privénetwerk gebruiken, zoals Ollama naast het portaal. Laat dit uit op een portaal met open registratie | `false` |

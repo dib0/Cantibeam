@@ -366,5 +366,7 @@
   "Recipient": "Destinataire",
   "The invitation was saved, but the e-mail could not be sent. Ask the administrator to check the mail settings, then send the invitation again.": "L'invitation a été enregistrée, mais l'e-mail n'a pas pu être envoyé. Demandez à l'administrateur de vérifier les réglages de messagerie, puis renvoyez l'invitation.",
   "This portal does not allow AI servers on a private network. Use a public address.": "Ce portail n'autorise pas les serveurs d'IA sur un réseau privé. Utilisez une adresse publique.",
-  "{0} is already a member of your organisation.": "{0} est déjà membre de votre organisation."
+  "{0} is already a member of your organisation.": "{0} est déjà membre de votre organisation.",
+  "Many organisations registered in the last hour. Please try again later.": "De nombreuses organisations se sont inscrites au cours de la dernière heure. Veuillez réessayer plus tard.",
+  "This address already got several e-mails from the portal today. Please try again tomorrow.": "Cette adresse a déjà reçu plusieurs e-mails du portail aujourd'hui. Veuillez réessayer demain."
 }
