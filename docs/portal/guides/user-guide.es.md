@@ -109,7 +109,8 @@ Mientras edita, use *Añadir al programa*. Cada tipo de elemento tiene su propia
 
 | Elemento | Cómo |
 | --- | --- |
-| Canción | Escriba parte del título, el autor, el número CCLI o la letra en *Buscar en la biblioteca de canciones*, elija *Buscar* y después *Añadir* junto a la canción. *Vista previa* muestra antes la letra, para comprobar que es la correcta. ¿No está en la biblioteca? Abra *¿No está en la biblioteca? Añada una canción nueva* (se abre sola cuando no se encuentra nada), escriba el título y la letra y elija *Añadir a la biblioteca y al programa*: la canción se guarda de inmediato en la biblioteca de canciones. |
+| Canción | Escriba parte del título, el autor, el número CCLI o la letra en *Buscar en la biblioteca de canciones*, las canciones encontradas aparecen mientras escribe (o pulse Intro); elija después *Añadir* junto a la canción. *Vista previa* muestra antes la letra, para comprobar que es la correcta. ¿No está en la biblioteca? Abra *¿No está en la biblioteca? Añada una canción nueva* (se abre sola cuando no se encuentra nada), escriba el título y la letra y elija *Añadir a la biblioteca y al programa*: la canción se guarda de inmediato en la biblioteca de canciones. |
+| Pasaje bíblico | Escriba una referencia con el nombre inglés del libro, por ejemplo *John 3:16-18* o *Psalm 23*, y elija *Añadir*. Si la biblioteca tiene varias Biblias, elija primero la *Biblia*. Si aún no hay ninguna, añada una en la página *Biblioteca*. |
 | Aviso | Escriba el texto y elija *Añadir*. |
 | Cuenta atrás | Rellene el número de minutos y elija *Añadir*. |
 | Imagen, vídeo, música o presentación | Elija *Elegir archivos* y seleccione uno o varios archivos de su ordenador. Se guardan cifrados. |

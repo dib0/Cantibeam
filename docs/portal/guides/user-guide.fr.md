@@ -111,7 +111,8 @@ Pendant la modification, utilisez *Ajouter au déroulement*. Chaque type d'élé
 
 | Élément | Comment |
 | --- | --- |
-| Chant | Saisissez une partie du titre, l'auteur, le numéro CCLI ou des paroles dans *Rechercher dans la bibliothèque de chants*, choisissez *Rechercher*, puis *Ajouter* à côté du chant. *Aperçu* affiche d'abord les paroles, pour vérifier que c'est le bon. Absent de la bibliothèque ? Ouvrez *Absent de la bibliothèque ? Ajoutez un nouveau chant* (cela s'ouvre tout seul quand rien n'est trouvé), saisissez le titre et les paroles et choisissez *Ajouter à la bibliothèque et au déroulement* : le chant est enregistré tout de suite dans la bibliothèque de chants. |
+| Chant | Saisissez une partie du titre, l'auteur, le numéro CCLI ou des paroles dans *Rechercher dans la bibliothèque de chants*, les chants trouvés s'affichent pendant la saisie (ou appuyez sur Entrée) ; choisissez ensuite *Ajouter* à côté du chant. *Aperçu* affiche d'abord les paroles, pour vérifier que c'est le bon. Absent de la bibliothèque ? Ouvrez *Absent de la bibliothèque ? Ajoutez un nouveau chant* (cela s'ouvre tout seul quand rien n'est trouvé), saisissez le titre et les paroles et choisissez *Ajouter à la bibliothèque et au déroulement* : le chant est enregistré tout de suite dans la bibliothèque de chants. |
+| Passage biblique | Saisissez une référence avec le nom anglais du livre, par exemple *John 3:16-18* ou *Psalm 23*, et choisissez *Ajouter*. Si la bibliothèque contient plusieurs Bibles, choisissez d'abord la *Bible*. S'il n'y en a pas encore, ajoutez-en une sur la page *Bibliothèque*. |
 | Annonce | Saisissez le texte et choisissez *Ajouter*. |
 | Compte à rebours | Indiquez le nombre de minutes et choisissez *Ajouter*. |
 | Image, vidéo, musique ou présentation | Choisissez *Choisir des fichiers* et sélectionnez un ou plusieurs fichiers sur votre ordinateur. Ils sont stockés chiffrés. |

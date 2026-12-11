@@ -104,7 +104,8 @@ While editing, use *Add to the schedule*. Each kind of item has its own section:
 
 | Item | How |
 | --- | --- |
-| Song | Type part of the title, author, CCLI number or words in *Search the song library*, choose *Search*, then *Add* next to the song. *Preview* shows its lyrics first, to check it is the right one. Not in the library? Open *Not in the library? Add a new song* (it opens by itself when nothing is found), fill in the title and lyrics and choose *Add to the library and the schedule*: the song is saved in the song library straight away. |
+| Song | Type part of the title, author, CCLI number or words in *Search the song library*, the songs found appear while you type (or press Enter), then choose *Add* next to the song. *Preview* shows its lyrics first, to check it is the right one. Not in the library? Open *Not in the library? Add a new song* (it opens by itself when nothing is found), fill in the title and lyrics and choose *Add to the library and the schedule*: the song is saved in the song library straight away. |
+| Bible passage | Type a reference with the English book name, such as *John 3:16-18* or *Psalm 23*, and choose *Add*. With more than one Bible in the library, choose the *Bible* first. With none yet, add one on the *Library* page. |
 | Announcement | Type the text and choose *Add*. |
 | Countdown | Fill in the number of minutes and choose *Add*. |
 | Picture, video, music or presentation | Choose *Choose files* and pick one or more files from your computer. They are stored encrypted. |

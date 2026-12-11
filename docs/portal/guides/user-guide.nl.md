@@ -107,7 +107,8 @@ Gebruik tijdens het bewerken *Aan de liturgie toevoegen*. Elk soort onderdeel he
 
 | Onderdeel | Hoe |
 | --- | --- |
-| Lied | Typ een deel van de titel, de auteur, het CCLI-nummer of de tekst in *Liederenbibliotheek doorzoeken*, kies *Zoeken* en daarna *Toevoegen* naast het lied. *Voorbeeld* toont eerst de tekst, zodat je kunt controleren of het het goede lied is. Staat het lied er niet tussen? Open *Staat het lied er niet tussen? Voeg een nieuw lied toe* (dat gaat vanzelf open als er niets gevonden is), vul de titel en de tekst in en kies *Toevoegen aan de bibliotheek en de liturgie*: het lied wordt meteen in de liederenbibliotheek opgeslagen. |
+| Lied | Typ een deel van de titel, de auteur, het CCLI-nummer of de tekst in *Liederenbibliotheek doorzoeken*, de gevonden liederen verschijnen terwijl je typt (of druk op Enter); kies daarna *Toevoegen* naast het lied. *Voorbeeld* toont eerst de tekst, zodat je kunt controleren of het het goede lied is. Staat het lied er niet tussen? Open *Staat het lied er niet tussen? Voeg een nieuw lied toe* (dat gaat vanzelf open als er niets gevonden is), vul de titel en de tekst in en kies *Toevoegen aan de bibliotheek en de liturgie*: het lied wordt meteen in de liederenbibliotheek opgeslagen. |
+| Bijbelgedeelte | Typ een tekstverwijzing met de Engelse boeknaam, zoals *John 3:16-18* of *Psalm 23*, en kies *Toevoegen*. Staan er meerdere bijbels in de bibliotheek, kies dan eerst de *Bijbel*. Is er nog geen, voeg er dan een toe op de pagina *Bibliotheek*. |
 | Mededeling | Typ de tekst en kies *Toevoegen*. |
 | Aftelklok | Vul het aantal minuten in en kies *Toevoegen*. |
 | Afbeelding, video, muziek of presentatie | Kies *Bestanden kiezen* en selecteer een of meer bestanden op je computer. Ze worden versleuteld opgeslagen. |
