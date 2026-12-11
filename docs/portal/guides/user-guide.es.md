@@ -105,11 +105,11 @@ de trabajar durante unos minutos, o cierra la página, el programa vuelve a qued
 
 ### Añadir elementos
 
-Mientras edita, use *Añadir al programa*:
+Mientras edita, use *Añadir al programa*. Cada tipo de elemento tiene su propia sección: elija su título para abrirla o cerrarla.
 
 | Elemento | Cómo |
 | --- | --- |
-| Canción | Escriba parte del título, el autor, el número CCLI o la letra en *Buscar en la biblioteca de canciones*, elija *Buscar* y después *Añadir* junto a la canción. *Vista previa* muestra antes la letra, para comprobar que es la correcta. |
+| Canción | Escriba parte del título, el autor, el número CCLI o la letra en *Buscar en la biblioteca de canciones*, elija *Buscar* y después *Añadir* junto a la canción. *Vista previa* muestra antes la letra, para comprobar que es la correcta. ¿No está en la biblioteca? Abra *¿No está en la biblioteca? Añada una canción nueva* (se abre sola cuando no se encuentra nada), escriba el título y la letra y elija *Añadir a la biblioteca y al programa*: la canción se guarda de inmediato en la biblioteca de canciones. |
 | Aviso | Escriba el texto y elija *Añadir*. |
 | Cuenta atrás | Rellene el número de minutos y elija *Añadir*. |
 | Imagen, vídeo, música o presentación | Elija *Elegir archivos* y seleccione uno o varios archivos de su ordenador. Se guardan cifrados. |

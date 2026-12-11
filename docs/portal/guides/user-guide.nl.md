@@ -103,11 +103,11 @@ opgeslagen.* Werk je een paar minuten niet, of sluit je de pagina, dan is de lit
 
 ### Onderdelen toevoegen
 
-Gebruik tijdens het bewerken *Aan de liturgie toevoegen*:
+Gebruik tijdens het bewerken *Aan de liturgie toevoegen*. Elk soort onderdeel heeft een eigen deel: kies de kop om het te openen of te sluiten.
 
 | Onderdeel | Hoe |
 | --- | --- |
-| Lied | Typ een deel van de titel, de auteur, het CCLI-nummer of de tekst in *Liederenbibliotheek doorzoeken*, kies *Zoeken* en daarna *Toevoegen* naast het lied. *Voorbeeld* toont eerst de tekst, zodat je kunt controleren of het het goede lied is. |
+| Lied | Typ een deel van de titel, de auteur, het CCLI-nummer of de tekst in *Liederenbibliotheek doorzoeken*, kies *Zoeken* en daarna *Toevoegen* naast het lied. *Voorbeeld* toont eerst de tekst, zodat je kunt controleren of het het goede lied is. Staat het lied er niet tussen? Open *Staat het lied er niet tussen? Voeg een nieuw lied toe* (dat gaat vanzelf open als er niets gevonden is), vul de titel en de tekst in en kies *Toevoegen aan de bibliotheek en de liturgie*: het lied wordt meteen in de liederenbibliotheek opgeslagen. |
 | Mededeling | Typ de tekst en kies *Toevoegen*. |
 | Aftelklok | Vul het aantal minuten in en kies *Toevoegen*. |
 | Afbeelding, video, muziek of presentatie | Kies *Bestanden kiezen* en selecteer een of meer bestanden op je computer. Ze worden versleuteld opgeslagen. |

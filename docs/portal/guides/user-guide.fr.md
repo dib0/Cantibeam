@@ -107,11 +107,11 @@ redevient libre pour les autres.
 
 ### Ajouter des éléments
 
-Pendant la modification, utilisez *Ajouter au déroulement* :
+Pendant la modification, utilisez *Ajouter au déroulement*. Chaque type d'élément a sa propre section : choisissez son titre pour l'ouvrir ou la fermer.
 
 | Élément | Comment |
 | --- | --- |
-| Chant | Saisissez une partie du titre, l'auteur, le numéro CCLI ou des paroles dans *Rechercher dans la bibliothèque de chants*, choisissez *Rechercher*, puis *Ajouter* à côté du chant. *Aperçu* affiche d'abord les paroles, pour vérifier que c'est le bon. |
+| Chant | Saisissez une partie du titre, l'auteur, le numéro CCLI ou des paroles dans *Rechercher dans la bibliothèque de chants*, choisissez *Rechercher*, puis *Ajouter* à côté du chant. *Aperçu* affiche d'abord les paroles, pour vérifier que c'est le bon. Absent de la bibliothèque ? Ouvrez *Absent de la bibliothèque ? Ajoutez un nouveau chant* (cela s'ouvre tout seul quand rien n'est trouvé), saisissez le titre et les paroles et choisissez *Ajouter à la bibliothèque et au déroulement* : le chant est enregistré tout de suite dans la bibliothèque de chants. |
 | Annonce | Saisissez le texte et choisissez *Ajouter*. |
 | Compte à rebours | Indiquez le nombre de minutes et choisissez *Ajouter*. |
 | Image, vidéo, musique ou présentation | Choisissez *Choisir des fichiers* et sélectionnez un ou plusieurs fichiers sur votre ordinateur. Ils sont stockés chiffrés. |

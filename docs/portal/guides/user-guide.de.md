@@ -106,11 +106,11 @@ frei für andere.
 
 ### Elemente hinzufügen
 
-Während des Bearbeitens verwenden Sie *Zum Ablauf hinzufügen*:
+Während des Bearbeitens verwenden Sie *Zum Ablauf hinzufügen*. Jede Art von Element hat einen eigenen Abschnitt: Wählen Sie seine Überschrift, um ihn zu öffnen oder zu schließen.
 
 | Element | So geht es |
 | --- | --- |
-| Lied | Geben Sie einen Teil des Titels, den Autor, die CCLI-Nummer oder Worte aus dem Text in *Liedbibliothek durchsuchen* ein, wählen Sie *Suchen* und dann *Hinzufügen* neben dem Lied. *Vorschau* zeigt vorher den Liedtext, damit Sie prüfen können, ob es das richtige ist. |
+| Lied | Geben Sie einen Teil des Titels, den Autor, die CCLI-Nummer oder Worte aus dem Text in *Liedbibliothek durchsuchen* ein, wählen Sie *Suchen* und dann *Hinzufügen* neben dem Lied. *Vorschau* zeigt vorher den Liedtext, damit Sie prüfen können, ob es das richtige ist. Nicht in der Bibliothek? Öffnen Sie *Nicht in der Bibliothek? Neues Lied hinzufügen* (das öffnet sich von selbst, wenn nichts gefunden wurde), füllen Sie Titel und Liedtext aus und wählen Sie *Zur Bibliothek und zum Ablauf hinzufügen*: Das Lied wird sofort in der Liedbibliothek gespeichert. |
 | Ankündigung | Geben Sie den Text ein und wählen Sie *Hinzufügen*. |
 | Countdown | Geben Sie die Anzahl der Minuten ein und wählen Sie *Hinzufügen*. |
 | Bild, Video, Musik oder Präsentation | Wählen Sie *Dateien auswählen* und wählen Sie eine oder mehrere Dateien auf Ihrem Computer aus. Sie werden verschlüsselt gespeichert. |

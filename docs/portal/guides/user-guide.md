@@ -100,11 +100,11 @@ stop working for a few minutes, or close the page, the schedule is free again fo
 
 ### Adding items
 
-While editing, use *Add to the schedule*:
+While editing, use *Add to the schedule*. Each kind of item has its own section: choose its heading to open or close it.
 
 | Item | How |
 | --- | --- |
-| Song | Type part of the title, author, CCLI number or words in *Search the song library*, choose *Search*, then *Add* next to the song. *Preview* shows its lyrics first, to check it is the right one. |
+| Song | Type part of the title, author, CCLI number or words in *Search the song library*, choose *Search*, then *Add* next to the song. *Preview* shows its lyrics first, to check it is the right one. Not in the library? Open *Not in the library? Add a new song* (it opens by itself when nothing is found), fill in the title and lyrics and choose *Add to the library and the schedule*: the song is saved in the song library straight away. |
 | Announcement | Type the text and choose *Add*. |
 | Countdown | Fill in the number of minutes and choose *Add*. |
 | Picture, video, music or presentation | Choose *Choose files* and pick one or more files from your computer. They are stored encrypted. |
