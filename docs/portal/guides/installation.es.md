@@ -169,7 +169,15 @@ leer los archivos. Para una mayor separación, guarde la clave en otro lugar:
 3. Pásela como `Portal__MasterKey`.
 
 Si pierde la clave maestra, todos los archivos guardados quedan ilegibles. Cambiarla más adelante también deja
-ilegibles los archivos existentes, así que decídalo antes de que se suban archivos.
+ilegibles los archivos existentes, así que decídalo antes de que se suban archivos. El portal no permite cambiar la clave maestra: es un riesgo
+aceptado, así que una buena copia de seguridad de la clave importa tanto como la de los datos:
+
+- Guarde una copia de la clave maestra **aparte** de la copia de seguridad de los datos (por ejemplo, en un gestor
+  de contraseñas o una caja fuerte), para que una copia robada no se pueda leer por sí sola y un servidor perdido se
+  pueda restaurar igualmente.
+- Si la clave se pasa como `Portal__MasterKey`, **no** está en la carpeta de datos: una copia solo de la carpeta no
+  se puede restaurar sin ella.
+- Pruebe de vez en cuando una restauración, con la clave tomada de donde la guarda.
 
 ## 7. Actualización
 

@@ -170,7 +170,14 @@ bestanden lezen. Voor meer scheiding bewaar je de sleutel ergens anders:
 3. Geef hem op als `Portal__MasterKey`.
 
 Raak je de hoofdsleutel kwijt, dan zijn alle opgeslagen bestanden onleesbaar. Hem later wijzigen maakt bestaande
-bestanden ook onleesbaar, dus kies voordat er bestanden geüpload worden.
+bestanden ook onleesbaar, dus kies voordat er bestanden geüpload worden. De portal kan de hoofdsleutel niet wijzigen: dit is een
+geaccepteerd risico, dus een goede back-up van de sleutel is net zo belangrijk als die van de gegevens:
+
+- Bewaar een kopie van de hoofdsleutel **los van** de back-up van de gegevens (bijvoorbeeld in een wachtwoordkluis
+  of een kluis), zodat een gestolen back-up alleen niet te lezen is en een verloren server toch te herstellen is.
+- Geef je de sleutel op als `Portal__MasterKey`, dan staat hij **niet** in de gegevensmap: een back-up van alleen
+  de map is zonder de sleutel niet te herstellen.
+- Probeer af en toe een herstel, met de sleutel van de plek waar je hem bewaart.
 
 ## 7. Bijwerken
 

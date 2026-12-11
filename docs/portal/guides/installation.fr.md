@@ -175,7 +175,15 @@ principale peut lire les fichiers. Pour mieux les séparer, conservez la clé ai
 3. Transmettez-la via `Portal__MasterKey`.
 
 Perdre la clé principale rend illisibles tous les fichiers enregistrés. La changer plus tard rend aussi illisibles
-les fichiers existants ; faites donc votre choix avant d'envoyer des fichiers.
+les fichiers existants ; faites donc votre choix avant d'envoyer des fichiers. Le portail ne permet pas de changer la clé principale :
+c'est un risque accepté, et une bonne sauvegarde de la clé compte donc autant que celle des données :
+
+- Conservez une copie de la clé principale **à part** de la sauvegarde des données (par exemple dans un gestionnaire
+  de mots de passe ou un coffre), afin qu'une sauvegarde volée seule soit illisible et qu'un serveur perdu puisse
+  quand même être restauré.
+- Si la clé est transmise via `Portal__MasterKey`, elle n'est **pas** dans le dossier de données : une sauvegarde du
+  seul dossier ne peut pas être restaurée sans elle.
+- Testez de temps en temps une restauration, avec la clé prise là où vous la conservez.
 
 ## 7. Mise à jour
 

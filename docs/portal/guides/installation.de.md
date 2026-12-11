@@ -175,7 +175,15 @@ kann die Dateien lesen. Für eine stärkere Trennung bewahren Sie den Schlüssel
 3. Übergeben Sie ihn als `Portal__MasterKey`.
 
 Geht der Hauptschlüssel verloren, sind alle gespeicherten Dateien unlesbar. Auch ein späteres Ändern macht
-vorhandene Dateien unlesbar; entscheiden Sie sich also, bevor Dateien hochgeladen werden.
+vorhandene Dateien unlesbar; entscheiden Sie sich also, bevor Dateien hochgeladen werden. Das Portal kann den Hauptschlüssel nicht ändern:
+Dies ist ein akzeptiertes Risiko, daher ist eine gute Sicherung des Schlüssels so wichtig wie die der Daten:
+
+- Bewahren Sie eine Kopie des Hauptschlüssels **getrennt von** der Datensicherung auf (zum Beispiel in einem
+  Passwortmanager oder einem Tresor), damit eine gestohlene Sicherung allein nicht lesbar ist und ein verlorener
+  Server trotzdem wiederhergestellt werden kann.
+- Wird der Schlüssel als `Portal__MasterKey` übergeben, liegt er **nicht** im Datenordner: Eine Sicherung nur des
+  Ordners lässt sich ohne ihn nicht wiederherstellen.
+- Testen Sie ab und zu eine Wiederherstellung, mit dem Schlüssel von dem Ort, an dem Sie ihn aufbewahren.
 
 ## 7. Aktualisieren
 

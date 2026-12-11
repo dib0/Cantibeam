@@ -168,7 +168,14 @@ files. For more separation, keep the key elsewhere:
 3. Pass it as `Portal__MasterKey`.
 
 Losing the master key makes all stored files unreadable. Changing it later also makes existing files unreadable,
-so choose before files are uploaded.
+so choose before files are uploaded. The portal has no way to change the master key: this is an accepted risk, so
+a good backup of the key matters as much as the backup of the data:
+
+- Keep a copy of the master key **apart from** the data backup (for example in a password manager or a safe), so a
+  stolen backup alone cannot be read, and a lost server can still be restored.
+- When the key is passed as `Portal__MasterKey`, it is **not** in the data folder: a backup of the folder alone
+  cannot be restored without it.
+- Test a restore now and then, with the key from where you keep it.
 
 ## 7. Updating
 

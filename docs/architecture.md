@@ -879,6 +879,8 @@ only the lyrics page loosens it when the operator adds custom HTML.
   pages and downloads do not depend on it.
 - **Texts in the portal database are not encrypted separately** (only files and the AI key are); they rely on the
   protection of the database server and its backups.
+- **The master key cannot be changed** (accepted risk). It wraps every organisation's data key; changing it makes
+  stored files unreadable. Operators keep a copy of the key apart from the data backup and test restores.
 - **Last change wins** for songs edited in two places between two syncs.
 - **Portal client registration is open.** Any AI system can register itself; it gets nothing until a member
   approves it, registration is rate limited, and unused clients are removed after 90 days. A member who approves an
