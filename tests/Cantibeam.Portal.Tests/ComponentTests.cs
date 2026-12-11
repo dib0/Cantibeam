@@ -89,6 +89,22 @@ public sealed class ComponentTests
         page.WaitForAssertion(() => Labelled(page, "Add Joy to the World").Click());
         page.WaitForAssertion(() => Assert.Contains("Joy to the World was added.", page.Markup, StringComparison.Ordinal));
 
+        // A song that is not in the library: the new-song form opens with the searched title, and adds it to both.
+        Assert.Null(page.Find("details.new-song").GetAttribute("open"));
+        page.Find("#song-query").Change("O Holy Night");
+        page.Find("form[role=search]").Submit();
+        page.WaitForAssertion(() => Assert.Contains("No songs found.", page.Markup, StringComparison.Ordinal));
+        Assert.NotNull(page.Find("details.new-song").GetAttribute("open"));
+        Assert.Equal("O Holy Night", page.Find("#new-song-title").GetAttribute("value"));
+        page.Find("#new-song-author").Change("Adolphe Adam");
+        page.Find("#new-song-lyrics").Change("O holy night, the stars are brightly shining");
+        Button(page, "Add to the library and the schedule").Click();
+        page.WaitForAssertion(() => Assert.Contains("O Holy Night was added to the library and the schedule.", page.Markup, StringComparison.Ordinal));
+        Assert.Equal(string.Empty, page.Find("#new-song-title").GetAttribute("value"));
+        Assert.Equal("Adolphe Adam", Assert.Single(await portal.Songs.SearchAsync(owner.Id, "Holy", Ct)).Author);
+        Button(page, "Add to the library and the schedule").Click();
+        page.WaitForAssertion(() => Assert.Contains("Enter the title of the song.", page.Markup, StringComparison.Ordinal));
+
         page.Find("#countdown-minutes").Change("10");
         page.FindAll("button").Where(b => b.TextContent.Trim() == "Add").Last().Click();
         page.WaitForAssertion(() => Assert.Contains("The countdown was added.", page.Markup, StringComparison.Ordinal));
@@ -115,7 +131,7 @@ public sealed class ComponentTests
         Button(page, "Save").Click();
         page.WaitForAssertion(() => Assert.Contains("The schedule was saved.", page.Markup, StringComparison.Ordinal));
         var saved = await portal.Schedules.GetAsync(owner.Id, id, Ct);
-        Assert.Equal(("Christmas Eve", new DateOnly(2026, 12, 24), 3), (saved.Title, saved.Date, saved.Items.Count));
+        Assert.Equal(("Christmas Eve", new DateOnly(2026, 12, 24), 4), (saved.Title, saved.Date, saved.Items.Count));
 
         Button(page, "Make final").Click();
         page.WaitForAssertion(() => Assert.NotNull(page.FindAll("button").FirstOrDefault(b => b.TextContent.Trim() == "Back to draft")));

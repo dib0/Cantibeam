@@ -49,6 +49,10 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
     [ObservableProperty]
     public partial IReadOnlyList<SongListItem> SongResults { get; set; } = [];
 
+    /// <summary>The text of the last song search, so the page can say when nothing was found; null before any search.</summary>
+    [ObservableProperty]
+    public partial string? SearchedQuery { get; set; }
+
     /// <summary>The found song whose lyrics are shown for a quick check before adding it; null when none.</summary>
     [ObservableProperty]
     public partial Song? PreviewSong { get; set; }
@@ -223,6 +227,7 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
     public Task SearchSongsAsync(string? query) => RunAsync(async id =>
     {
         SongResults = await songs.SearchAsync(id, query).ConfigureAwait(false);
+        SearchedQuery = query?.Trim() ?? string.Empty;
         PreviewSongId = null;
         PreviewSong = null;
     });
@@ -250,6 +255,41 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
         ? RunAsync(async id => Add(new SongItem(await songs.GetAsync(id, songId).ConfigureAwait(false))))
         : Task.CompletedTask;
 
+    /// <summary>
+    /// Adds a song that is not in the library yet: saves it in the song library straight away (linked apps get it
+    /// at their next sync, even when the schedule is not saved) and adds it to the schedule. Returns true when
+    /// both happened, so the page can clear its form.
+    /// </summary>
+    public async Task<bool> AddNewSongAsync(string? title, string? author, string? lyrics)
+    {
+        if (!IsEditing)
+        {
+            return false;
+        }
+
+        if (string.IsNullOrWhiteSpace(title))
+        {
+            Error = PortalText.T("Enter the title of the song.");
+            return false;
+        }
+
+        if (Items.Count >= ScheduleService.MaxItems)
+        {
+            Error = PortalText.F("A schedule holds at most {0} items.", ScheduleService.MaxItems);
+            return false;
+        }
+
+        var added = false;
+        await RunAsync(async id =>
+        {
+            var song = new Song { Title = title.Trim(), Author = author?.Trim() ?? string.Empty, Lyrics = lyrics ?? string.Empty };
+            var songId = await songs.SaveAsync(id, song).ConfigureAwait(false);
+            Add(new SongItem(await songs.GetAsync(id, songId).ConfigureAwait(false)));
+            added = true;
+        }).ConfigureAwait(false);
+        return added;
+    }
+
     /// <summary>Uploads a picture, video, music, PDF or PowerPoint file as a new item.</summary>
     public Task AddFileAsync(Stream content, string fileName, string? contentType) => IsEditing
         ? RunAsync(async id => Add(await schedules.AddFileAsync(id, _id, content, fileName, contentType).ConfigureAwait(false)))
@@ -270,6 +310,7 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
         }
 
         Items.Add(item);
+        Error = null; // An earlier mistake no longer applies once something was added.
         Changed();
     }
 

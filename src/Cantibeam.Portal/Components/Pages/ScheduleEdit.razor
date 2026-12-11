@@ -117,9 +117,10 @@
         @if (Vm.IsEditing)
         {
             <aside class="stack" aria-label="@T("Add to the schedule")">
-                <section class="card" aria-labelledby="add-song">
-                    <h3 id="add-song">@T("Song")</h3>
-                    <form class="toolbar" role="search" @onsubmit="() => Vm.SearchSongsAsync(songQuery)">
+                @* Each kind of item folds open on its own, so the panel stays short; the song search is open at first. *@
+                <details class="card panel" open>
+                    <summary><h3>@T("Song")</h3></summary>
+                    <form class="toolbar" role="search" @onsubmit="SearchSongsAsync">
                         <div class="field">
                             <label for="song-query">@T("Search the song library")</label>
                             <input id="song-query" type="search" @bind="songQuery" />
@@ -139,39 +140,62 @@
                                                 aria-expanded="@(Vm.PreviewSongId == song.Id ? "true" : "false")" aria-controls="@("preview-" + song.Id)">@T("Preview")</button>
                                         <button type="button" class="btn btn-small" @onclick="() => AddSongAsync(song)" aria-label="@F("Add {0}", song.Title)">@T("Add")</button>
                                     </span>
-                                    @if (Vm.PreviewSong is { } preview && Vm.PreviewSongId == song.Id)
-                                    {
-                                        <div class="song-preview" id="@("preview-" + song.Id)" role="region" aria-label="@F("Lyrics of {0}", preview.Title)">
-                                            @if (!string.IsNullOrWhiteSpace(preview.Copyright) || !string.IsNullOrWhiteSpace(preview.Ccli))
-                                            {
-                                                <p class="item-kind">@string.Join(" · ", new[] { preview.Copyright, string.IsNullOrWhiteSpace(preview.Ccli) ? null : "CCLI " + preview.Ccli }.Where(t => !string.IsNullOrWhiteSpace(t)))</p>
-                                            }
-                                            @{ var sections = preview.GetSections(); }
-                                            @if (sections.Count == 0)
-                                            {
-                                                <p class="empty">@T("This song has no lyrics yet.")</p>
-                                            }
-                                            @foreach (var section in sections)
-                                            {
-                                                @if (!string.IsNullOrWhiteSpace(section.Title))
+                                        @if (Vm.PreviewSong is { } preview && Vm.PreviewSongId == song.Id)
+                                        {
+                                            <div class="song-preview" id="@("preview-" + song.Id)" role="region" aria-label="@F("Lyrics of {0}", preview.Title)">
+                                                @if (!string.IsNullOrWhiteSpace(preview.Copyright) || !string.IsNullOrWhiteSpace(preview.Ccli))
                                                 {
-                                                    <h4>@section.Title</h4>
+                                                    <p class="item-kind">@string.Join(" · ", new[] { preview.Copyright, string.IsNullOrWhiteSpace(preview.Ccli) ? null : "CCLI " + preview.Ccli }.Where(t => !string.IsNullOrWhiteSpace(t)))</p>
                                                 }
-                                                <p>@for (var i = 0; i < section.Lines.Count; i++)
+                                                @{ var sections = preview.GetSections(); }
+                                                @if (sections.Count == 0)
                                                 {
-                                                    @if (i > 0) { <br /> }
-                                                    @section.Lines[i]
-                                                }</p>
-                                            }
-                                        </div>
-                                    }
+                                                    <p class="empty">@T("This song has no lyrics yet.")</p>
+                                                }
+                                                @foreach (var section in sections)
+                                                {
+                                                    @if (!string.IsNullOrWhiteSpace(section.Title))
+                                                    {
+                                                        <h4>@section.Title</h4>
+                                                    }
+                                                    <p>@for (var i = 0; i < section.Lines.Count; i++)
+                                                    {
+                                                        @if (i > 0) { <br /> }
+                                                        @section.Lines[i]
+                                                    }</p>
+                                                }
+                                            </div>
+                                        }
                                 </li>
                             }
                         </ul>
                     }
-                </section>
-                <section class="card" aria-labelledby="add-text">
-                    <h3 id="add-text">@T("Announcement")</h3>
+                    else if (Vm.SearchedQuery is not null)
+                    {
+                        <p class="muted" role="status">@T("No songs found.")</p>
+                    }
+                    @* A song that is not in the library can be written here, without leaving the schedule. It opens by itself when a search finds nothing. *@
+                    <details class="new-song" open="@NothingFound">
+                        <summary>@T("Not in the library? Add a new song")</summary>
+                        <p class="hint" id="new-song-hint">@T("The song is saved in the song library straight away and added to the schedule.")</p>
+                        <div class="field">
+                            <label for="new-song-title">@T("Title")</label>
+                            <input id="new-song-title" type="text" @bind="newSongTitle" maxlength="400" aria-describedby="new-song-hint" />
+                        </div>
+                        <div class="field">
+                            <label for="new-song-author">@T("Author")</label>
+                            <input id="new-song-author" type="text" @bind="newSongAuthor" maxlength="400" />
+                        </div>
+                        <div class="field">
+                            <label for="new-song-lyrics">@T("Lyrics")</label>
+                            <textarea id="new-song-lyrics" @bind="newSongLyrics" rows="8" spellcheck="true" aria-describedby="new-song-lyrics-hint"></textarea>
+                            <p class="hint" id="new-song-lyrics-hint">@T("An empty line starts a new slide. A line such as [Chorus] names a section.")</p>
+                        </div>
+                        <button type="button" class="btn" @onclick="AddNewSongAsync" disabled="@Vm.IsBusy">@T("Add to the library and the schedule")</button>
+                    </details>
+                </details>
+                <details class="card panel">
+                    <summary><h3>@T("Announcement")</h3></summary>
                     <div class="field">
                         <label for="text-title">@T("Title")</label>
                         <input id="text-title" type="text" @bind="textTitle" maxlength="200" />
@@ -181,23 +205,23 @@
                         <textarea id="text-body" @bind="textBody" rows="4"></textarea>
                     </div>
                     <button type="button" class="btn" @onclick="AddText">@T("Add")</button>
-                </section>
-                <section class="card" aria-labelledby="add-countdown">
-                    <h3 id="add-countdown">@T("Countdown")</h3>
+                </details>
+                <details class="card panel">
+                    <summary><h3>@T("Countdown")</h3></summary>
                     <div class="field">
                         <label for="countdown-minutes">@T("Minutes")</label>
                         <input id="countdown-minutes" type="number" min="1" max="600" @bind="countdownMinutes" />
                     </div>
                     <button type="button" class="btn" @onclick="AddCountdown">@T("Add")</button>
-                </section>
-                <section class="card" aria-labelledby="add-file">
-                    <h3 id="add-file">@T("Picture, video, music or presentation")</h3>
+                </details>
+                <details class="card panel">
+                    <summary><h3>@T("Picture, video, music or presentation")</h3></summary>
                     <div class="field">
                         <label for="file">@T("Choose files")</label>
                         <InputFile id="file" OnChange="UploadAsync" multiple accept=".jpg,.jpeg,.png,.gif,.bmp,.webp,.mp4,.mov,.mkv,.avi,.webm,.wmv,.m4v,.mp3,.wav,.ogg,.flac,.m4a,.aac,.wma,.pdf,.ppt,.pptx,.odp" aria-describedby="file-hint" />
                         <p class="hint" id="file-hint">@F("Up to {0} MB a file. Stored encrypted.", Options.Value.MaxUploadMegabytes)</p>
                     </div>
-                </section>
+                </details>
             </aside>
         }
     </div>
@@ -208,6 +232,9 @@
     private string textTitle = string.Empty;
     private string textBody = string.Empty;
     private int countdownMinutes = 5;
+    private string newSongTitle = string.Empty;
+    private string newSongAuthor = string.Empty;
+    private string newSongLyrics = string.Empty;
     private string? announcement;
     private CancellationTokenSource? renewing;
 
@@ -288,6 +315,28 @@
         var title = Vm.Items[index].Title;
         Vm.Remove(index);
         announcement = F("{0} was removed.", title);
+    }
+
+    // True after a search that found nothing: the new-song form then opens by itself.
+    private bool NothingFound => Vm.SearchedQuery is { Length: > 0 } && Vm.SongResults.Count == 0;
+
+    private async Task SearchSongsAsync()
+    {
+        await Vm.SearchSongsAsync(songQuery);
+        if (NothingFound && string.IsNullOrWhiteSpace(newSongTitle))
+        {
+            newSongTitle = Vm.SearchedQuery!;
+        }
+    }
+
+    private async Task AddNewSongAsync()
+    {
+        var title = newSongTitle.Trim();
+        if (await Vm.AddNewSongAsync(newSongTitle, newSongAuthor, newSongLyrics))
+        {
+            announcement = F("{0} was added to the library and the schedule.", title);
+            newSongTitle = newSongAuthor = newSongLyrics = string.Empty;
+        }
     }
 
     private async Task AddSongAsync(SongListItem song)

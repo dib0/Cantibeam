@@ -107,6 +107,52 @@ public sealed class ViewModelTests
     }
 
     [Fact]
+    public async Task A_song_not_in_the_library_is_added_from_the_schedule_editor()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        var id = await portal.Schedules.CreateAsync(owner.Id, new DateOnly(2026, 12, 13), "Advent", cancellationToken: Ct);
+        var editor = Editor(portal, owner);
+        await editor.LoadAsync(id);
+        Assert.Null(editor.SearchedQuery);
+
+        // Outside edit mode nothing happens.
+        Assert.False(await editor.AddNewSongAsync("Amazing Grace", null, null));
+        Assert.Empty(await portal.Songs.SearchAsync(owner.Id, null, Ct));
+
+        Assert.True(await editor.BeginEditAsync());
+        await editor.SearchSongsAsync("  Amazing grace ");
+        Assert.Empty(editor.SongResults);
+        Assert.Equal("Amazing grace", editor.SearchedQuery);
+
+        Assert.False(await editor.AddNewSongAsync(" ", "John Newton", "x"));
+        Assert.Equal("Enter the title of the song.", editor.Error);
+        Assert.Empty(editor.Items);
+
+        Assert.True(await editor.AddNewSongAsync(" Amazing Grace ", " John Newton ", "Amazing grace, how sweet the sound"));
+        var item = Assert.IsType<SongItem>(Assert.Single(editor.Items));
+        Assert.Equal("Amazing Grace", item.Title);
+        Assert.True(editor.HasChanges);
+
+        // The song is in the library straight away, even before the schedule is saved.
+        var found = Assert.Single(await portal.Songs.SearchAsync(owner.Id, "Amazing", Ct));
+        Assert.Equal("John Newton", found.Author);
+        await editor.CancelAsync();
+        Assert.Single(await portal.Songs.SearchAsync(owner.Id, "Amazing", Ct));
+
+        // A full schedule takes no more songs.
+        Assert.True(await editor.BeginEditAsync());
+        for (var i = 0; i < Cantibeam.Portal.Services.Planning.ScheduleService.MaxItems; i++)
+        {
+            editor.AddText("Item " + i, string.Empty);
+        }
+
+        Assert.False(await editor.AddNewSongAsync("One too many", null, null));
+        Assert.Contains("at most", editor.Error, StringComparison.Ordinal);
+        Assert.Single(await portal.Songs.SearchAsync(owner.Id, null, Ct));
+    }
+
+    [Fact]
     public async Task The_schedule_editor_notices_a_lost_lock()
     {
         await using var portal = await PortalFixture.CreateAsync();
