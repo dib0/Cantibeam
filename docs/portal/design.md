@@ -52,7 +52,7 @@ a global query filter on it, so a forgotten `Where` cannot leak data between org
 - A schedule has a date, a title, a status (Draft or Final) and items.
 - Editing takes a lock (user, expiry 2 minutes, renewed every 30 seconds while the editor is open). Others see who
   is editing and can only read.
-- Cantibeam apps only download Final schedules. Every schedule can be downloaded as a `.cbschedule` package.
+- Cantibeam apps download only Final schedules by themselves (the schedule for today on start). A user can still pick any schedule, draft or final, in the app to download it. Every schedule can also be downloaded from the portal as a `.cbschedule` package.
 - Retention: a schedule, with its files, is deleted `RetentionDays` (default 14, set by an owner) after its date.
 
 ## Sync API (`/api/v1`, bearer token of an app link)
@@ -67,7 +67,7 @@ a global query filter on it, so a forgotten `Where` cannot leak data between org
 | `GET  /api/v1/library/files/{kind}/{name}` | Download a library file |
 | `DELETE /api/v1/library/files/{kind}/{name}` | Delete a library file |
 | `POST /api/v1/sync/usage` | Upload song uses (by device id + local row id, so a resend is harmless), receive the organisation's other uses |
-| `GET  /api/v1/schedules?from&to` | Final schedules in a date range |
+| `GET  /api/v1/schedules?from&to[&drafts=true]` | Final schedules in a date range; with `drafts=true` also drafts |
 | `GET  /api/v1/schedules/{id}/package` | The schedule as a `.cbschedule` file |
 | `POST /api/v1/schedules` | Upload a local schedule (only when the user asks) |
 

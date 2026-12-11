@@ -11,9 +11,10 @@ using Microsoft.Extensions.Options;
 namespace Cantibeam.Portal.Services.Organisations;
 
 /// <summary>An organisation's settings as shown to its members.</summary>
+/// <param name="ViewerIsOwner">True when the member asking is an owner (also while deletion is pending).</param>
 public sealed record OrganisationView(
     Guid Id, string Name, string Language, int RetentionDays, string AiProvider, string AiModel, string AiBaseUrl, bool HasAiKey,
-    DateTimeOffset? DeletionDueAt);
+    DateTimeOffset? DeletionDueAt, bool ViewerIsOwner);
 
 /// <summary>The settings an owner can change.</summary>
 public sealed record OrganisationSettings(string Name, string Language, int RetentionDays);
@@ -93,7 +94,7 @@ public sealed class OrganisationService(
         var user = await db.Users.Include(u => u.Organisation).SingleOrDefaultAsync(u => u.Id == userId, cancellationToken).ConfigureAwait(false)
                    ?? throw PortalException.Forbidden();
         var o = user.Organisation!;
-        return new OrganisationView(o.Id, o.Name, o.Language, o.RetentionDays, o.AiProvider, o.AiModel, o.AiBaseUrl, o.AiApiKeyProtected.Length > 0, o.DeletionDueAt);
+        return new OrganisationView(o.Id, o.Name, o.Language, o.RetentionDays, o.AiProvider, o.AiModel, o.AiBaseUrl, o.AiApiKeyProtected.Length > 0, o.DeletionDueAt, user.IsOwner);
     }
 
     /// <summary>Changes the name, language and schedule retention (owners only).</summary>

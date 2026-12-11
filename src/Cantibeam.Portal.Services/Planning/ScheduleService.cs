@@ -28,7 +28,8 @@ public sealed record ScheduleDetail(
 /// <param name="Acquired">True when the user now holds the lock.</param>
 /// <param name="HolderName">Who holds it otherwise.</param>
 /// <param name="Until">When the lock ends unless renewed.</param>
-public sealed record LockResult(bool Acquired, string? HolderName, DateTimeOffset? Until);
+/// <param name="Version">The schedule's version after taking the lock: what the next save must pass.</param>
+public sealed record LockResult(bool Acquired, string? HolderName, DateTimeOffset? Until, int Version);
 
 /// <summary>
 /// Planning schedules together: one person edits at a time (an edit lock that the editor renews while the page
@@ -101,7 +102,7 @@ public sealed class ScheduleService(PortalDb portal, OrganisationFiles files, IL
         if (schedule.IsLocked(now) && schedule.LockedById != userId)
         {
             var names = await NamesAsync(db, [schedule.LockedById!.Value], cancellationToken).ConfigureAwait(false);
-            return new LockResult(false, names.GetValueOrDefault(schedule.LockedById!.Value), schedule.LockedUntil);
+            return new LockResult(false, names.GetValueOrDefault(schedule.LockedById!.Value), schedule.LockedUntil, schedule.Version);
         }
 
         schedule.LockedById = userId;
@@ -117,7 +118,7 @@ public sealed class ScheduleService(PortalDb portal, OrganisationFiles files, IL
             return await AcquireLockAsync(userId, scheduleId, cancellationToken).ConfigureAwait(false);
         }
 
-        return new LockResult(true, null, schedule.LockedUntil);
+        return new LockResult(true, null, schedule.LockedUntil, schedule.Version);
     }
 
     /// <summary>Gives up the edit lock, if the user holds it.</summary>
