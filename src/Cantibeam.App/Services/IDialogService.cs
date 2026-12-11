@@ -65,6 +65,12 @@ public interface IDialogService
     /// </summary>
     Task<Core.Schedules.ScheduleItem?> ShowServiceCheckAsync(Func<Task<IReadOnlyList<Core.Schedules.CheckFinding>>> check);
 
+    /// <summary>Opens a web page in the user's browser.</summary>
+    Task OpenWebPageAsync(Uri address);
+
+    /// <summary>Shows the Portal window: the link with a Cantibeam Portal and its schedules.</summary>
+    Task ShowPortalAsync(ViewModels.PortalViewModel portal);
+
     /// <summary>Opens a file in the program the system associates with it (a PDF viewer, for example).</summary>
     Task OpenExternallyAsync(string path);
 

@@ -177,6 +177,22 @@ internal sealed class FakeDialogs : IDialogService
         }
     }
 
+    /// <summary>Plays the browser: gets the address the app wanted to open.</summary>
+    public Func<Uri, Task> OpenWebPage { get; set; } = _ => throw new InvalidOperationException("No browser in tests.");
+
+    public Task OpenWebPageAsync(Uri address) => OpenWebPage(address);
+
+    /// <summary>Plays the user in the Portal window.</summary>
+    public Func<PortalViewModel, Task> Portal { get; set; } = _ => Task.CompletedTask;
+
+    public int PortalShown { get; private set; }
+
+    public async Task ShowPortalAsync(PortalViewModel portal)
+    {
+        PortalShown++;
+        await Portal(portal);
+    }
+
     public Task OpenExternallyAsync(string path)
     {
         OpenedExternally.Add(path);

@@ -138,6 +138,7 @@
           <MenuItem Header="_Themes..." Command="{Binding ShowThemesCommand}" >
             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Palette}" /></MenuItem.Icon>
           </MenuItem>
+          <MenuItem Header="_Portal..." Command="{Binding ShowPortalCommand}" />
           <MenuItem Header="_Options..." Command="{Binding ShowOptionsCommand}" >
             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Settings}" /></MenuItem.Icon>
           </MenuItem>
@@ -232,6 +233,10 @@
                 </DockPanel>
               </Flyout>
             </Button.Flyout>
+          </Button>
+          <Button DockPanel.Dock="Right" x:Name="PortalStatusButton" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center" Command="{Binding SyncPortalCommand}"
+                  ToolTip.Tip="Sync with the portal now" AutomationProperties.Name="Sync with the portal now">
+            <TextBlock Text="{Binding PortalStatus}" FontSize="13" />
           </Button>
           <TextBlock Text="{Binding StatusText}" Classes="subtle" FontSize="13" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
         </DockPanel>

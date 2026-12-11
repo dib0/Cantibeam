@@ -1,0 +1,67 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Cantibeam.App.ViewModels"
+        x:Class="Cantibeam.App.Views.PortalWindow"
+        x:DataType="vm:PortalViewModel"
+        Title="Cantibeam Portal" Width="680" Height="640" MinWidth="520" MinHeight="480"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <DockPanel Margin="16">
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
+      <Button IsCancel="True" Click="OnClose"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Close}" /><TextBlock Text="Close" /></StackPanel></Button>
+    </StackPanel>
+
+    <!-- The link -->
+    <TextBlock DockPanel.Dock="Top" Classes="h2" Text="LINK" Margin="0,0,0,6" />
+    <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Classes="subtle" Margin="0,0,0,8"
+               Text="Link this computer to your organisation on a Cantibeam Portal (such as portal.cantibeam.com) to share songs, Bibles, media, song usage and schedules. Your browser opens to sign in and approve." />
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="140,*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="8">
+      <TextBlock Text="Portal address" VerticalAlignment="Center" />
+      <TextBox x:Name="AddressBox" Grid.Column="1" Text="{Binding Address}" IsEnabled="{Binding IsNotLinked}" AutomationProperties.Name="Portal address" />
+      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+        <Button x:Name="LinkButton" Classes="accent" Command="{Binding LinkCommand}" IsVisible="{Binding IsNotLinked}"><TextBlock Text="Link" /></Button>
+        <Button x:Name="UnlinkButton" Command="{Binding UnlinkCommand}" IsVisible="{Binding IsLinked}"><TextBlock Text="Remove link" /></Button>
+      </StackPanel>
+      <TextBlock Grid.Row="1" Text="Organisation" VerticalAlignment="Center" IsVisible="{Binding IsLinked}" />
+      <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Organisation}" VerticalAlignment="Center" FontWeight="SemiBold" IsVisible="{Binding IsLinked}" />
+      <Button Grid.Row="1" Grid.Column="2" x:Name="SyncButton" Command="{Binding SyncNowCommand}" IsVisible="{Binding IsLinked}"><TextBlock Text="Sync now" /></Button>
+      <TextBlock Grid.Row="2" Text="Schedules folder" VerticalAlignment="Center" />
+      <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding DownloadFolder}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+      <Button Grid.Row="2" Grid.Column="2" Command="{Binding ChooseFolderCommand}"><TextBlock Text="Choose..." /></Button>
+    </Grid>
+    <TextBlock DockPanel.Dock="Top" x:Name="StatusLine" Text="{Binding Status}" TextWrapping="Wrap" Classes="subtle" Margin="0,10,0,0"
+               AutomationProperties.LiveSetting="Polite" />
+
+    <!-- Send the open schedule -->
+    <StackPanel DockPanel.Dock="Bottom" IsVisible="{Binding IsLinked}" Margin="0,14,0,0" Spacing="8">
+      <TextBlock Classes="h2" Text="SEND THE OPEN SCHEDULE" />
+      <TextBlock Classes="subtle" TextWrapping="Wrap" IsVisible="{Binding !CanSendSchedule}" Text="The open schedule is empty: there is nothing to send." />
+      <Grid ColumnDefinitions="140,*,Auto" RowDefinitions="Auto,Auto" RowSpacing="8" ColumnSpacing="8" IsVisible="{Binding CanSendSchedule}">
+        <TextBlock Text="Title" VerticalAlignment="Center" />
+        <TextBox Grid.Column="1" Text="{Binding SendTitle}" AutomationProperties.Name="Title" />
+        <TextBlock Grid.Row="1" Text="Date" VerticalAlignment="Center" />
+        <CalendarDatePicker Grid.Row="1" Grid.Column="1" SelectedDate="{Binding SendDate}" AutomationProperties.Name="Date" />
+        <Button Grid.Row="1" Grid.Column="2" x:Name="SendButton" Command="{Binding SendCommand}"><TextBlock Text="Send as draft" /></Button>
+      </Grid>
+    </StackPanel>
+
+    <!-- Schedules on the portal -->
+    <StackPanel DockPanel.Dock="Top" IsVisible="{Binding IsLinked}" Margin="0,14,0,6" Spacing="8">
+      <TextBlock Classes="h2" Text="SCHEDULES ON THE PORTAL" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBlock Text="From" VerticalAlignment="Center" />
+        <CalendarDatePicker SelectedDate="{Binding From}" AutomationProperties.Name="From" />
+        <TextBlock Text="to" VerticalAlignment="Center" />
+        <CalendarDatePicker SelectedDate="{Binding To}" AutomationProperties.Name="To" />
+        <CheckBox IsChecked="{Binding IncludeDrafts}" Content="Drafts too" />
+        <Button Command="{Binding FindSchedulesCommand}"><TextBlock Text="Find" /></Button>
+      </StackPanel>
+    </StackPanel>
+    <DockPanel IsVisible="{Binding IsLinked}">
+      <Button DockPanel.Dock="Bottom" HorizontalAlignment="Left" Margin="0,8,0,0" x:Name="DownloadButton" Command="{Binding DownloadCommand}">
+        <TextBlock Text="Download and open" />
+      </Button>
+      <ListBox x:Name="ScheduleList" ItemsSource="{Binding Schedules}" SelectedItem="{Binding SelectedSchedule}" AutomationProperties.Name="Schedules on the portal"
+               DoubleTapped="OnScheduleDoubleTapped" />
+    </DockPanel>
+  </DockPanel>
+</Window>

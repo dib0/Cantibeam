@@ -9,7 +9,7 @@ internal sealed class MainHarness : IDisposable
     private MainHarness(TestData data)
     {
         Data = data;
-        Composition = AppComposition.Create(data.Services, Dialogs);
+        Composition = AppComposition.Create(data.Services, Dialogs, Portal);
         Vm = Composition.ViewModel;
         Vm.AttachProjector(Projector);
     }
@@ -19,6 +19,9 @@ internal sealed class MainHarness : IDisposable
     public FakeDialogs Dialogs { get; } = new();
 
     public FakeProjector Projector { get; } = new();
+
+    /// <summary>The portal the app talks to; not linked until a test links it.</summary>
+    public FakePortal Portal { get; } = new();
 
     public AppComposition Composition { get; }
 
@@ -49,5 +52,6 @@ internal sealed class MainHarness : IDisposable
         Data.Services.Recovery.Close();
         Composition.Dispose();
         Data.Dispose();
+        Portal.Dispose();
     }
 }

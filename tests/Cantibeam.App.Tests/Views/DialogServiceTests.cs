@@ -91,6 +91,47 @@ public sealed class DialogServiceTests
     });
 
     [Fact]
+    public Task The_portal_window_links_lists_and_downloads() => UI.Run(async () =>
+    {
+        using var h = await Harness.CreateAsync();
+        using var portal = new FakePortal();
+        using var connection = new PortalConnection(h.Data.Services, portal);
+        portal.Schedules.Add(new Cantibeam.Sync.Contracts.ScheduleSummaryDto(Guid.NewGuid(), DateOnly.FromDateTime(DateTime.Today), "Morning",
+            Cantibeam.Sync.Contracts.ScheduleStatus.Final, DateTimeOffset.UtcNow, 1));
+        var schedulePath = h.Data.File("p" + ScheduleFile.Extension);
+        var schedule = new Schedule();
+        schedule.Items.Add(new TextItem("Hello", "Hi"));
+        await ScheduleFile.SaveAsync(schedule, schedulePath, embedMedia: true, TestContext.Current.CancellationToken);
+        portal.Package = await File.ReadAllBytesAsync(schedulePath, TestContext.Current.CancellationToken);
+        await connection.LinkAsync(new Uri("https://portal.example.org/"), u => FakePortal.ApproveAsync(u), TestContext.Current.CancellationToken);
+
+        string? opened = null;
+        var vm = new PortalViewModel(connection, h.Data.Services, h.Dialogs, path =>
+        {
+            opened = path;
+            return Task.CompletedTask;
+        }, null, null);
+        var shown = h.Dialogs.ShowPortalAsync(vm);
+        var window = await Find.Dialog<PortalWindow>(h.Owner);
+        var list = Find.Named<ListBox>(window, "ScheduleList");
+        await UI.WaitFor(() => list.ItemCount == 1, what: "the schedules");
+        Assert.False(Find.Named<Button>(window, "LinkButton").IsVisible);
+        Assert.True(Find.Named<Button>(window, "UnlinkButton").IsVisible);
+        Find.Named<Button>(window, "DownloadButton").Command!.Execute(null);
+        await shown.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken); // Closes once the schedule is opened.
+        Assert.NotNull(opened);
+
+        // Not linked: the address can be typed and Link is offered.
+        await connection.UnlinkAsync(TestContext.Current.CancellationToken);
+        shown = h.Dialogs.ShowPortalAsync(new PortalViewModel(connection, h.Data.Services, h.Dialogs, _ => Task.CompletedTask, null, null));
+        window = await Find.Dialog<PortalWindow>(h.Owner);
+        Assert.True(Find.Named<Button>(window, "LinkButton").IsVisible);
+        Assert.True(Find.Named<TextBox>(window, "AddressBox").IsEnabled);
+        Find.Click(window, "Close");
+        await shown;
+    });
+
+    [Fact]
     public Task The_song_usage_window_lists_the_songs_used() => UI.Run(async () =>
     {
         using var h = await Harness.CreateAsync();

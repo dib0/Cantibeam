@@ -80,6 +80,7 @@
     <ProjectReference Include="..\Cantibeam.Import.Quelea\Cantibeam.Import.Quelea.csproj" />
     <ProjectReference Include="..\Cantibeam.Import.Songs\Cantibeam.Import.Songs.csproj" />
     <ProjectReference Include="..\Cantibeam.Mcp\Cantibeam.Mcp.csproj" />
+    <ProjectReference Include="..\Cantibeam.Sync\Cantibeam.Sync.csproj" />
   </ItemGroup>
   <!-- VLC loads its libraries and plugins from disk, so they stay next to the program instead of inside the single file. -->
   <Target Name="KeepVlcOutsideSingleFile" AfterTargets="ComputeResolvedFilesToPublishList">

@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using Avalonia.Threading;
 using Cantibeam.App.Services;
+using Cantibeam.Sync.Client;
 using Cantibeam.Core.Lyrics;
 using Cantibeam.Core.Schedules;
 using Cantibeam.Core.Songs;
@@ -28,6 +29,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     private readonly IDialogService _dialogs;
     private readonly NetworkServers _network;
     private readonly AiWorkflows _ai;
+    private readonly PortalConnection _portal;
     private IProjectorHost? _projector;
 
     /// <summary>
@@ -36,8 +38,12 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     /// network are in <see cref="NetworkServers"/> and the AI service is used through <see cref="AiWorkflows"/>.
     /// They are made by <see cref="AppComposition"/>.
     /// </summary>
-    public MainWindowViewModel(AppServices services, IDialogService dialogs, ScheduleDocument document, LiveController live, NetworkServers network, AiWorkflows ai, ProblemList problems)
+    public MainWindowViewModel(AppServices services, IDialogService dialogs, ScheduleDocument document, LiveController live, NetworkServers network, AiWorkflows ai, ProblemList problems, PortalConnection portal)
     {
+        _portal = portal;
+        PortalStatus = PortalViewModel.SyncLine(portal.Sync);
+        portal.Sync.StatusChanged += OnPortalStatusChanged;
+        portal.Sync.LibraryChanged += OnPortalLibraryChanged;
         _services = services;
         _dialogs = dialogs;
         Problems = problems;
@@ -347,6 +353,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
                 await ImportQueleaAsync();
             }
         }
+
+        await StartPortalAsync();
 
         // In the background, once the start is over: the service can begin while the backup is written. Not
         // straight after a restore, which would only push an older backup out.
@@ -1016,6 +1024,109 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         }
     }
 
+    /// <summary>How the sync with the portal stands, for the status bar.</summary>
+    [ObservableProperty]
+    public partial string PortalStatus { get; private set; }
+
+    /// <summary>
+    /// When linked: starts the sync (now and every ten minutes), and offers to open today's final schedule from the
+    /// portal. Drafts are never opened by themselves.
+    /// </summary>
+    private async Task StartPortalAsync()
+    {
+        if (!_portal.IsLinked)
+        {
+            return;
+        }
+
+        _portal.Start();
+        if (await PortalSync.TodaysScheduleAsync(_portal.Client, DateOnly.FromDateTime(DateTime.Today)) is not { } today)
+        {
+            return;
+        }
+
+        if (!await _dialogs.ConfirmAsync(Loc.T("Today's schedule"), Loc.F("The portal has a schedule for today: “{0}”. Open it?", today.Title), Loc.T("Open")))
+        {
+            return;
+        }
+
+        if (!await ConfirmDiscardAsync())
+        {
+            return;
+        }
+
+        try
+        {
+            await OpenScheduleFileAsync(await PortalSync.DownloadScheduleAsync(_portal.Client!, today, _portal.DownloadFolder));
+        }
+        catch (Exception ex) when (ex is PortalClientException or IOException or UnauthorizedAccessException)
+        {
+            await _dialogs.ShowMessageAsync(Loc.T("Could not open schedule"), ex is PortalClientException portalError ? PortalViewModel.Describe(portalError) : ex.Message);
+        }
+    }
+
+    /// <summary>Tools > Portal: the link with the portal, its schedules, and sending the open schedule.</summary>
+    [RelayCommand]
+    private async Task ShowPortalAsync()
+    {
+        Func<string, Task<bool>>? save = ScheduleItems.Count == 0 ? null : async path =>
+        {
+            // A copy for sending: the open schedule keeps its own file and unsaved state.
+            var schedule = Document.Schedule;
+            var (file, modified) = (schedule.FilePath, schedule.IsModified);
+            try
+            {
+                await ScheduleFile.SaveAsync(schedule, path, embedMedia: true);
+            }
+            finally
+            {
+                (schedule.FilePath, schedule.IsModified) = (file, modified);
+            }
+
+            return true;
+        };
+        var vm = new PortalViewModel(_portal, _services, _dialogs, async path =>
+        {
+            if (await ConfirmDiscardAsync())
+            {
+                await OpenScheduleFileAsync(path);
+            }
+        }, save, Document.FilePath is { } file ? Path.GetFileNameWithoutExtension(file) : null);
+        await _dialogs.ShowPortalAsync(vm);
+        PortalStatus = PortalViewModel.SyncLine(_portal.Sync);
+    }
+
+    /// <summary>Syncs with the portal now, from the status bar.</summary>
+    [RelayCommand]
+    private async Task SyncPortalAsync()
+    {
+        if (!_portal.IsLinked)
+        {
+            await ShowPortalAsync();
+            return;
+        }
+
+        await _portal.Sync.SyncNowAsync();
+        if (_portal.Sync.LastError is { } error)
+        {
+            StatusText = Loc.F("The sync with the portal failed: {0}", error);
+        }
+    }
+
+    private void OnPortalStatusChanged(object? sender, EventArgs e) =>
+        Avalonia.Threading.Dispatcher.UIThread.Post(() => PortalStatus = PortalViewModel.SyncLine(_portal.Sync));
+
+    // Songs, Bibles or media came from the portal: show them.
+    private void OnPortalLibraryChanged(object? sender, SyncReport report) =>
+        Avalonia.Threading.Dispatcher.UIThread.Post(async () =>
+        {
+            await Library.RefreshAsync();
+            if (report.FilesDownloaded > 0 || report.FilesDeleted > 0)
+            {
+                await _services.LoadBiblesAsync();
+            }
+        });
+
     public async Task<bool> ConfirmDiscardAsync() =>
         !Document.IsModified || ScheduleItems.Count == 0
         || await _dialogs.ConfirmAsync(Loc.T("Unsaved schedule"), Loc.T("The current schedule has unsaved changes. Discard them?"), Loc.T("Discard"));
@@ -1640,6 +1751,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     public void Dispose()
     {
         ErrorHandling.Reported -= OnErrorReported;
+        _portal.Sync.StatusChanged -= OnPortalStatusChanged;
+        _portal.Sync.LibraryChanged -= OnPortalLibraryChanged;
         Stage.Dispose();
         Bible.Dispose();
         Library.Dispose();

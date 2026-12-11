@@ -30,6 +30,9 @@ internal sealed class TestData : IDisposable
 
         // No backup at every start of a test; the tests of backups turn it on.
         services.Settings.AutoBackup = false;
+
+        // Schedules from the portal go into the temporary folder, never into Documents.
+        services.Settings.PortalDownloadFolder = Path.Combine(root, "portal-downloads");
         return new TestData(root, services);
     }
 

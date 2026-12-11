@@ -193,6 +193,23 @@ public sealed class DialogService(Window owner, AppServices services) : IDialogS
 
     public Task<bool> RestartAsync() => owner is MainWindow main ? main.RestartAsync() : Task.FromResult(false);
 
+    public async Task OpenWebPageAsync(Uri address)
+    {
+        ArgumentNullException.ThrowIfNull(address);
+        if (address.Scheme is not ("http" or "https") || !await owner.Launcher.LaunchUriAsync(address))
+        {
+            throw new InvalidOperationException(Loc.F("No browser could be opened. Open {0} yourself.", address.AbsoluteUri));
+        }
+    }
+
+    public async Task ShowPortalAsync(PortalViewModel portal)
+    {
+        var window = new PortalWindow { DataContext = portal };
+        window.Opened += async (_, _) => await portal.LoadCommand.ExecuteAsync(null);
+        portal.ScheduleOpened += (_, _) => window.Close(true);
+        await window.ShowDialog<bool>(owner);
+    }
+
     public async Task OpenExternallyAsync(string path) =>
         await owner.Launcher.LaunchFileInfoAsync(new FileInfo(path));
 

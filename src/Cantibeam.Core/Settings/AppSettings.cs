@@ -214,6 +214,35 @@ public sealed class AppSettings
 
     public string? LastScheduleDirectory { get; set; }
 
+    /// <summary>The address of the Cantibeam Portal this app is linked to (such as https://portal.cantibeam.com/), or null.</summary>
+    public string? PortalAddress { get; set; }
+
+    /// <summary>
+    /// The portal's refresh token, as stored: protected by <see cref="Security.ApiKeyProtector"/>. Use
+    /// <see cref="PortalTokenValue"/> to read or set the token itself. Null when the app is not linked.
+    /// </summary>
+    public string? PortalToken { get; set; }
+
+    /// <summary>The portal's refresh token, or null when there is none or it cannot be decrypted (then the app links again).</summary>
+    [JsonIgnore]
+    public string? PortalTokenValue
+    {
+        get => Security.ApiKeyProtector.Unprotect(PortalToken);
+        set => PortalToken = string.IsNullOrEmpty(value) ? null : Security.ApiKeyProtector.Protect(value);
+    }
+
+    /// <summary>Where schedules from the portal are saved; null for <see cref="DefaultPortalDownloadFolder"/>.</summary>
+    public string? PortalDownloadFolder { get; set; }
+
+    /// <summary>The standard folder for schedules from the portal: Documents\Cantibeam.</summary>
+    public static string DefaultPortalDownloadFolder =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Cantibeam");
+
+    /// <summary>The folder schedules from the portal are saved in now.</summary>
+    [JsonIgnore]
+    public string PortalDownloadFolderOrDefault =>
+        string.IsNullOrWhiteSpace(PortalDownloadFolder) ? DefaultPortalDownloadFolder : PortalDownloadFolder;
+
     public bool QueleaImportOffered { get; set; }
 
     public const int CurrentVersion = 3;
