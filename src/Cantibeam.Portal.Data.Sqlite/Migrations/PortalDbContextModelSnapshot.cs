@@ -222,6 +222,9 @@ namespace Cantibeam.Portal.Data.Sqlite.Migrations
 
             modelBuilder.Entity("Cantibeam.Portal.Data.Entities.LibrarySong", b =>
                 {
+                    b.Property<Guid>("OrganisationId")
+                        .HasColumnType("TEXT");
+
                     b.Property<Guid>("Id")
                         .HasColumnType("TEXT");
 
@@ -267,9 +270,6 @@ namespace Cantibeam.Portal.Data.Sqlite.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<Guid>("OrganisationId")
-                        .HasColumnType("TEXT");
-
                     b.Property<string>("Publisher")
                         .IsRequired()
                         .HasMaxLength(400)
@@ -298,7 +298,7 @@ namespace Cantibeam.Portal.Data.Sqlite.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("TEXT");
 
-                    b.HasKey("Id");
+                    b.HasKey("OrganisationId", "Id");
 
                     b.HasIndex("OrganisationId", "ChangeVersion");
 
@@ -552,6 +552,9 @@ namespace Cantibeam.Portal.Data.Sqlite.Migrations
 
             modelBuilder.Entity("Cantibeam.Portal.Data.Entities.SongUseRecord", b =>
                 {
+                    b.Property<Guid>("OrganisationId")
+                        .HasColumnType("TEXT");
+
                     b.Property<Guid>("Id")
                         .HasColumnType("TEXT");
 
@@ -576,9 +579,6 @@ namespace Cantibeam.Portal.Data.Sqlite.Migrations
                         .HasMaxLength(400)
                         .HasColumnType("TEXT");
 
-                    b.Property<Guid>("OrganisationId")
-                        .HasColumnType("TEXT");
-
                     b.Property<Guid?>("SongId")
                         .HasColumnType("TEXT");
 
@@ -590,7 +590,7 @@ namespace Cantibeam.Portal.Data.Sqlite.Migrations
                     b.Property<long>("UsedAt")
                         .HasColumnType("INTEGER");
 
-                    b.HasKey("Id");
+                    b.HasKey("OrganisationId", "Id");
 
                     b.HasIndex("OrganisationId", "ChangeVersion");
 

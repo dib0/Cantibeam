@@ -1,0 +1,521 @@
+using Cantibeam.Core.Schedules;
+using Cantibeam.Portal.Data;
+using Cantibeam.Portal.Data.Entities;
+using Cantibeam.Portal.Services.Hosting;
+using Cantibeam.Portal.Services.Storage;
+using Cantibeam.Sync.Contracts;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Schedule = Cantibeam.Core.Schedules.Schedule;
+
+namespace Cantibeam.Portal.Services.Planning;
+
+/// <summary>A schedule in a list.</summary>
+public sealed record ScheduleListItem(Guid Id, DateOnly Date, string Title, ScheduleStatus Status, int ItemCount, DateTimeOffset Modified, string? LockedBy);
+
+/// <summary>A media file of a schedule.</summary>
+public sealed record ScheduleFileView(Guid Id, string FileName, long Size, string Path);
+
+/// <summary>A schedule opened for viewing or editing.</summary>
+/// <param name="Version">Pass back to <see cref="ScheduleService.SaveAsync"/>; a save based on an older version is refused.</param>
+/// <param name="LockedBy">The name of the person editing it, when that is someone else.</param>
+/// <param name="LockedByMe">True when the current user holds the edit lock.</param>
+public sealed record ScheduleDetail(
+    Guid Id, DateOnly Date, string Title, ScheduleStatus Status, IReadOnlyList<ScheduleItem> Items, IReadOnlyList<ScheduleFileView> Files,
+    int Version, string? LockedBy, bool LockedByMe, DateTimeOffset Modified, string ModifiedBy);
+
+/// <summary>The outcome of asking for the edit lock.</summary>
+/// <param name="Acquired">True when the user now holds the lock.</param>
+/// <param name="HolderName">Who holds it otherwise.</param>
+/// <param name="Until">When the lock ends unless renewed.</param>
+public sealed record LockResult(bool Acquired, string? HolderName, DateTimeOffset? Until);
+
+/// <summary>
+/// Planning schedules together: one person edits at a time (an edit lock that the editor renews while the page
+/// is open), everyone else reads. Media are stored encrypted with the schedule and deleted with it.
+/// </summary>
+public sealed class ScheduleService(PortalDb portal, OrganisationFiles files, ILogger<ScheduleService> logger)
+{
+    /// <summary>The most items a schedule can hold.</summary>
+    public const int MaxItems = 300;
+
+    /// <summary>The organisation's schedules from <paramref name="from"/> on (all when null), by date.</summary>
+    public async Task<IReadOnlyList<ScheduleListItem>> ListAsync(Guid userId, DateOnly? from, DateOnly? to, CancellationToken cancellationToken = default)
+    {
+        await using var db = await MemberDbAsync(userId, cancellationToken).ConfigureAwait(false);
+        var query = db.Schedules.AsNoTracking();
+        if (from is { } start)
+        {
+            query = query.Where(s => s.Date >= start);
+        }
+
+        if (to is { } end)
+        {
+            query = query.Where(s => s.Date <= end);
+        }
+
+        var schedules = await query.OrderBy(s => s.Date).ThenBy(s => s.Title).Take(1000).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var names = await NamesAsync(db, schedules.Where(s => s.IsLocked(portal.Now) && s.LockedById != userId).Select(s => s.LockedById!.Value), cancellationToken).ConfigureAwait(false);
+        return [.. schedules.Select(s => new ScheduleListItem(s.Id, s.Date, s.Title, s.Status, s.ItemCount, s.Modified,
+            s.IsLocked(portal.Now) && s.LockedById != userId ? names.GetValueOrDefault(s.LockedById!.Value) : null))];
+    }
+
+    /// <summary>Creates an empty schedule (as a draft unless said otherwise) and returns its id.</summary>
+    public async Task<Guid> CreateAsync(Guid userId, DateOnly date, string title, ScheduleStatus status = ScheduleStatus.Draft, CancellationToken cancellationToken = default)
+    {
+        var name = Organisations.OrganisationService.RequireText(title, 200, "Enter a title for the schedule.");
+        await using var db = await MemberDbAsync(userId, cancellationToken).ConfigureAwait(false);
+        var schedule = new PortalSchedule
+        {
+            OrganisationId = db.CurrentOrganisationId,
+            Date = date,
+            Title = name,
+            Status = Enum.IsDefined(status) ? status : ScheduleStatus.Draft,
+            CreatedById = userId,
+            CreatedAt = portal.Now,
+            ModifiedById = userId,
+            Modified = portal.Now,
+        };
+        db.Schedules.Add(schedule);
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return schedule.Id;
+    }
+
+    /// <summary>A schedule with its items and files.</summary>
+    public async Task<ScheduleDetail> GetAsync(Guid userId, Guid scheduleId, CancellationToken cancellationToken = default)
+    {
+        await using var db = await MemberDbAsync(userId, cancellationToken).ConfigureAwait(false);
+        var schedule = await FindAsync(db, scheduleId, cancellationToken).ConfigureAwait(false);
+        return await DetailAsync(db, schedule, userId, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Asks for the edit lock. Granted when nobody else holds it (or their lock ran out); the holder gets it
+    /// renewed. Otherwise says who is editing.
+    /// </summary>
+    public async Task<LockResult> AcquireLockAsync(Guid userId, Guid scheduleId, CancellationToken cancellationToken = default)
+    {
+        await using var db = await MemberDbAsync(userId, cancellationToken).ConfigureAwait(false);
+        var schedule = await FindAsync(db, scheduleId, cancellationToken).ConfigureAwait(false);
+        var now = portal.Now;
+        if (schedule.IsLocked(now) && schedule.LockedById != userId)
+        {
+            var names = await NamesAsync(db, [schedule.LockedById!.Value], cancellationToken).ConfigureAwait(false);
+            return new LockResult(false, names.GetValueOrDefault(schedule.LockedById!.Value), schedule.LockedUntil);
+        }
+
+        schedule.LockedById = userId;
+        schedule.LockedUntil = now + PortalSchedule.LockLifetime;
+        try
+        {
+            // The version check makes two people asking at the same moment end with one lock holder.
+            schedule.Version++;
+            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return await AcquireLockAsync(userId, scheduleId, cancellationToken).ConfigureAwait(false);
+        }
+
+        return new LockResult(true, null, schedule.LockedUntil);
+    }
+
+    /// <summary>Gives up the edit lock, if the user holds it.</summary>
+    public async Task ReleaseLockAsync(Guid userId, Guid scheduleId, CancellationToken cancellationToken = default)
+    {
+        await using var db = await MemberDbAsync(userId, cancellationToken).ConfigureAwait(false);
+        await db.Schedules.Where(s => s.Id == scheduleId && s.LockedById == userId)
+            .ExecuteUpdateAsync(s => s.SetProperty(x => x.LockedById, (Guid?)null).SetProperty(x => x.LockedUntil, (DateTimeOffset?)null), cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Saves the date, title, status and items. The user must hold the edit lock and have read the latest
+    /// version. Media files no longer used by any item are deleted. Returns the new version.
+    /// </summary>
+    public async Task<int> SaveAsync(Guid userId, Guid scheduleId, int version, DateOnly date, string title, ScheduleStatus status, IReadOnlyList<ScheduleItem> items, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        var name = Organisations.OrganisationService.RequireText(title, 200, "Enter a title for the schedule.");
+        if (items.Count > MaxItems)
+        {
+            throw PortalException.Invalid("A schedule can hold at most {0} items.", MaxItems);
+        }
+
+        if (!Enum.IsDefined(status))
+        {
+            throw PortalException.Invalid("Choose draft or final.");
+        }
+
+        await using var db = await MemberDbAsync(userId, cancellationToken).ConfigureAwait(false);
+        var schedule = await FindAsync(db, scheduleId, cancellationToken).ConfigureAwait(false);
+        RequireLock(schedule, userId);
+        if (schedule.Version != version)
+        {
+            throw PortalException.Conflict("Someone else changed this schedule in the meantime. Open it again to see their changes.");
+        }
+
+        var own = await db.StoredFiles.Where(f => f.ScheduleId == scheduleId).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var ownIds = own.Select(f => f.Id).ToHashSet();
+        var used = new HashSet<Guid>();
+        foreach (var path in items.SelectMany(i => i.Files))
+        {
+            // Only this schedule's own files: a path cannot point at another schedule's (or organisation's) file.
+            if (OrganisationFiles.FileIdOf(path) is not { } id || !ownIds.Contains(id))
+            {
+                throw PortalException.Invalid("An item refers to a file that is not part of this schedule.");
+            }
+
+            used.Add(id);
+        }
+
+        schedule.Date = date;
+        schedule.Title = name;
+        schedule.Status = status;
+        schedule.ItemsJson = ScheduleFile.ItemsToJson(items, p => p);
+        schedule.ItemCount = items.Count;
+        schedule.Modified = portal.Now;
+        schedule.ModifiedById = userId;
+        schedule.LockedUntil = portal.Now + PortalSchedule.LockLifetime;
+        schedule.Version++;
+        var unused = own.Where(f => !used.Contains(f.Id)).ToList();
+        db.StoredFiles.RemoveRange(unused);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (DbUpdateConcurrencyException ex)
+        {
+            throw new PortalException(PortalErrorKind.Conflict, "Someone else changed this schedule in the meantime. Open it again to see their changes.", ex);
+        }
+
+        foreach (var file in unused)
+        {
+            files.Delete(file.OrganisationId, file.Id);
+        }
+
+        return schedule.Version;
+    }
+
+    /// <summary>Marks a schedule draft or final. Refused while someone else is editing it.</summary>
+    public async Task SetStatusAsync(Guid userId, Guid scheduleId, ScheduleStatus status, CancellationToken cancellationToken = default)
+    {
+        if (!Enum.IsDefined(status))
+        {
+            throw PortalException.Invalid("Choose draft or final.");
+        }
+
+        await using var db = await MemberDbAsync(userId, cancellationToken).ConfigureAwait(false);
+        var schedule = await FindAsync(db, scheduleId, cancellationToken).ConfigureAwait(false);
+        RequireNotLockedByOther(schedule, userId);
+        schedule.Status = status;
+        schedule.Modified = portal.Now;
+        schedule.ModifiedById = userId;
+        schedule.Version++;
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Deletes a schedule with its files and notes. Refused while someone else is editing it.</summary>
+    public async Task DeleteAsync(Guid userId, Guid scheduleId, CancellationToken cancellationToken = default)
+    {
+        await using var db = await MemberDbAsync(userId, cancellationToken).ConfigureAwait(false);
+        var schedule = await FindAsync(db, scheduleId, cancellationToken).ConfigureAwait(false);
+        RequireNotLockedByOther(schedule, userId);
+        await DeleteScheduleAsync(db, schedule, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Stores a media file for the schedule and returns the item that shows it (picture, video, audio or
+    /// presentation), for the editor to add. The user must hold the edit lock.
+    /// </summary>
+    public async Task<ScheduleItem> AddFileAsync(Guid userId, Guid scheduleId, Stream content, string fileName, string? contentType, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        if (ScheduleItemTypes.ForFile(fileName ?? string.Empty) is null)
+        {
+            throw PortalException.Invalid("Cantibeam cannot show this kind of file. Add pictures, videos, music, PDF or PowerPoint files.");
+        }
+
+        await using var db = await MemberDbAsync(userId, cancellationToken).ConfigureAwait(false);
+        var schedule = await FindAsync(db, scheduleId, cancellationToken).ConfigureAwait(false);
+        RequireLock(schedule, userId);
+        var organisation = await db.Organisations.SingleAsync(o => o.Id == db.CurrentOrganisationId, cancellationToken).ConfigureAwait(false);
+        var stored = await files.AddAsync(db, organisation, content, fileName!, contentType, scheduleId, cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch
+        {
+            files.Delete(organisation.Id, stored.Id);
+            throw;
+        }
+
+        return ItemFor(OrganisationFiles.SchedulePath(stored), stored.FileName);
+    }
+
+    /// <summary>Opens a media file of a schedule (for previews and downloads); null when it is not the schedule's.</summary>
+    public async Task<(Stream Content, string FileName, string ContentType)?> OpenFileAsync(Guid userId, Guid scheduleId, Guid fileId, CancellationToken cancellationToken = default)
+    {
+        await using var db = await MemberDbAsync(userId, cancellationToken).ConfigureAwait(false);
+        var file = await db.StoredFiles.AsNoTracking().SingleOrDefaultAsync(f => f.Id == fileId && f.ScheduleId == scheduleId, cancellationToken).ConfigureAwait(false);
+        if (file is null)
+        {
+            return null;
+        }
+
+        var organisation = await db.Organisations.AsNoTracking().SingleAsync(o => o.Id == db.CurrentOrganisationId, cancellationToken).ConfigureAwait(false);
+        var stream = files.Open(organisation, file.Id);
+        return stream is null ? null : (stream, file.FileName, file.ContentType);
+    }
+
+    /// <summary>Writes the schedule as a Cantibeam schedule file (.cbschedule) with its media, for a member.</summary>
+    public async Task<string> WritePackageAsync(Guid userId, Guid scheduleId, Stream output, CancellationToken cancellationToken = default)
+    {
+        await using var db = await MemberDbAsync(userId, cancellationToken).ConfigureAwait(false);
+        return await WritePackageAsync(db, scheduleId, onlyFinal: false, output, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>The schedules a linked app may see: final ones only, unless <paramref name="includeDrafts"/>.</summary>
+    internal async Task<IReadOnlyList<ScheduleSummaryDto>> ListForAppAsync(PortalDbContext db, DateOnly from, DateOnly to, bool includeDrafts, CancellationToken cancellationToken)
+    {
+        var query = db.Schedules.AsNoTracking().Where(s => s.Date >= from && s.Date <= to);
+        if (!includeDrafts)
+        {
+            query = query.Where(s => s.Status == ScheduleStatus.Final);
+        }
+
+        var list = await query.OrderBy(s => s.Date).ThenBy(s => s.Title).Take(500).ToListAsync(cancellationToken).ConfigureAwait(false);
+        return [.. list.Select(s => new ScheduleSummaryDto(s.Id, s.Date, s.Title, s.Status, s.Modified, s.ItemCount))];
+    }
+
+    /// <summary>Writes a schedule file; returns a file name for it. With <paramref name="onlyFinal"/>, drafts are not found.</summary>
+    internal async Task<string> WritePackageAsync(PortalDbContext db, Guid scheduleId, bool onlyFinal, Stream output, CancellationToken cancellationToken)
+    {
+        var schedule = await FindAsync(db, scheduleId, cancellationToken).ConfigureAwait(false);
+        if (onlyFinal && schedule.Status != ScheduleStatus.Final)
+        {
+            throw PortalException.NotFound();
+        }
+
+        var organisation = await db.Organisations.AsNoTracking().SingleAsync(o => o.Id == db.CurrentOrganisationId, cancellationToken).ConfigureAwait(false);
+        var own = await db.StoredFiles.AsNoTracking().Where(f => f.ScheduleId == scheduleId).Select(f => f.Id).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var package = new Schedule();
+        foreach (var item in ScheduleFile.ItemsFromJson(schedule.ItemsJson, p => p))
+        {
+            package.Items.Add(item);
+        }
+
+        await ScheduleFile.WritePackageAsync(package, output, (path, _) =>
+            Task.FromResult(OrganisationFiles.FileIdOf(path) is { } id && own.Contains(id) ? files.Open(organisation, id) : null), cancellationToken).ConfigureAwait(false);
+        return PackageFileName(schedule);
+    }
+
+    /// <summary>Uploads a schedule file from an app as a new draft. Returns its id.</summary>
+    internal async Task<Guid> ImportPackageAsync(PortalDbContext db, Guid userId, Stream package, DateOnly date, string title, string scratchDirectory, CancellationToken cancellationToken)
+    {
+        var organisation = await db.Organisations.SingleAsync(o => o.Id == db.CurrentOrganisationId, cancellationToken).ConfigureAwait(false);
+        var work = Path.Combine(scratchDirectory, Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(work);
+        var stored = new List<StoredFile>();
+        try
+        {
+            var file = Path.Combine(work, "upload" + ScheduleFile.Extension);
+            await using (var target = File.Create(file))
+            {
+                await CopyLimitedAsync(package, target, files.MaxBytes, cancellationToken).ConfigureAwait(false);
+            }
+
+            Schedule loaded;
+            try
+            {
+                loaded = await ScheduleFile.LoadAsync(file, Path.Combine(work, "media"), cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is InvalidDataException or System.Text.Json.JsonException)
+            {
+                throw new PortalException(PortalErrorKind.Invalid, "This is not a Cantibeam schedule file.", ex);
+            }
+
+            var schedule = new PortalSchedule
+            {
+                OrganisationId = organisation.Id,
+                Date = date,
+                Title = Organisations.OrganisationService.RequireText(title, 200, "Enter a title for the schedule."),
+                CreatedById = userId,
+                CreatedAt = portal.Now,
+                ModifiedById = userId,
+                Modified = portal.Now,
+            };
+            var paths = new Dictionary<string, string>(StringComparer.Ordinal);
+            var mediaRoot = Path.GetFullPath(Path.Combine(work, "media")) + Path.DirectorySeparatorChar;
+            foreach (var path in loaded.Items.SelectMany(i => i.Files).Distinct(StringComparer.Ordinal))
+            {
+                // Only media that came inside the package; a path to the uploader's own disk is left as it is.
+                if (!Path.GetFullPath(path).StartsWith(mediaRoot, StringComparison.Ordinal) || !File.Exists(path))
+                {
+                    continue;
+                }
+
+                var name = loaded.Items.Select(i => DisplayName(i, path)).FirstOrDefault(n => n is not null) ?? Path.GetFileName(path);
+                await using var input = File.OpenRead(path);
+                var record = await files.AddAsync(db, organisation, input, name, null, schedule.Id, cancellationToken).ConfigureAwait(false);
+                stored.Add(record);
+                paths[path] = OrganisationFiles.SchedulePath(record);
+            }
+
+            var items = ScheduleFile.ItemsFromJson(ScheduleFile.ItemsToJson(loaded.Items, p => paths.GetValueOrDefault(p, p)), p => p)
+                .Where(i => i.Files.All(p => OrganisationFiles.FileIdOf(p) is not null)).Take(MaxItems).ToList();
+            schedule.ItemsJson = ScheduleFile.ItemsToJson(items, p => p);
+            schedule.ItemCount = items.Count;
+            db.Schedules.Add(schedule);
+            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            return schedule.Id;
+        }
+        catch
+        {
+            foreach (var file in stored)
+            {
+                files.Delete(organisation.Id, file.Id);
+            }
+
+            throw;
+        }
+        finally
+        {
+            Directory.Delete(work, recursive: true);
+        }
+    }
+
+    /// <summary>
+    /// Deletes schedules whose date is more than the organisation's retention days ago, with their files and
+    /// notes, across all organisations. Returns how many.
+    /// </summary>
+    public async Task<int> PurgeExpiredAsync(CancellationToken cancellationToken = default)
+    {
+        List<(Guid Id, int Days)> organisations;
+        await using (var db = portal.Unscoped())
+        {
+            organisations = [.. (await db.Organisations.AsNoTracking().Select(o => new { o.Id, o.RetentionDays }).ToListAsync(cancellationToken).ConfigureAwait(false))
+                .Select(o => (o.Id, o.RetentionDays))];
+        }
+
+        var today = DateOnly.FromDateTime(portal.Now.UtcDateTime);
+        var count = 0;
+        foreach (var (id, days) in organisations)
+        {
+            await using var db = portal.For(id);
+            var last = today.AddDays(-Math.Max(1, days));
+            var expired = await db.Schedules.Where(s => s.Date < last).ToListAsync(cancellationToken).ConfigureAwait(false);
+            foreach (var schedule in expired)
+            {
+                await DeleteScheduleAsync(db, schedule, cancellationToken).ConfigureAwait(false);
+                count++;
+            }
+        }
+
+        return count;
+    }
+
+    private async Task DeleteScheduleAsync(PortalDbContext db, PortalSchedule schedule, CancellationToken cancellationToken)
+    {
+        var own = await db.StoredFiles.Where(f => f.ScheduleId == schedule.Id).ToListAsync(cancellationToken).ConfigureAwait(false);
+        await db.Notes.Where(n => n.ScheduleId == schedule.Id).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+        db.StoredFiles.RemoveRange(own);
+        db.Schedules.Remove(schedule);
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        foreach (var file in own)
+        {
+            files.Delete(file.OrganisationId, file.Id);
+        }
+
+        logger.LogInformation("Schedule {Schedule} deleted with {Files} files", schedule.Id, own.Count);
+    }
+
+    private async Task<ScheduleDetail> DetailAsync(PortalDbContext db, PortalSchedule schedule, Guid userId, CancellationToken cancellationToken)
+    {
+        var now = portal.Now;
+        var lockedByOther = schedule.IsLocked(now) && schedule.LockedById != userId;
+        var names = await NamesAsync(db, lockedByOther ? [schedule.LockedById!.Value, schedule.ModifiedById] : [schedule.ModifiedById], cancellationToken).ConfigureAwait(false);
+        var own = await db.StoredFiles.AsNoTracking().Where(f => f.ScheduleId == schedule.Id).ToListAsync(cancellationToken).ConfigureAwait(false);
+        return new ScheduleDetail(
+            schedule.Id, schedule.Date, schedule.Title, schedule.Status, ScheduleFile.ItemsFromJson(schedule.ItemsJson, p => p),
+            [.. own.OrderBy(f => f.FileName, StringComparer.CurrentCultureIgnoreCase).Select(f => new ScheduleFileView(f.Id, f.FileName, f.Size, OrganisationFiles.SchedulePath(f)))],
+            schedule.Version, lockedByOther ? names.GetValueOrDefault(schedule.LockedById!.Value) : null,
+            schedule.IsLocked(now) && schedule.LockedById == userId, schedule.Modified, names.GetValueOrDefault(schedule.ModifiedById) ?? string.Empty);
+    }
+
+    private void RequireLock(PortalSchedule schedule, Guid userId)
+    {
+        if (!(schedule.LockedById == userId && schedule.LockedUntil > portal.Now))
+        {
+            throw PortalException.Conflict("Start editing first; someone else may be editing this schedule.");
+        }
+    }
+
+    private void RequireNotLockedByOther(PortalSchedule schedule, Guid userId)
+    {
+        if (schedule.IsLocked(portal.Now) && schedule.LockedById != userId)
+        {
+            throw PortalException.Conflict("Someone else is editing this schedule.");
+        }
+    }
+
+    private async Task<PortalDbContext> MemberDbAsync(Guid userId, CancellationToken cancellationToken) =>
+        (await portal.OpenForMemberAsync(userId, ownerOnly: false, cancellationToken).ConfigureAwait(false)).Db;
+
+    private static async Task<PortalSchedule> FindAsync(PortalDbContext db, Guid scheduleId, CancellationToken cancellationToken) =>
+        await db.Schedules.SingleOrDefaultAsync(s => s.Id == scheduleId, cancellationToken).ConfigureAwait(false) ?? throw PortalException.NotFound();
+
+    private static async Task<Dictionary<Guid, string>> NamesAsync(PortalDbContext db, IEnumerable<Guid> ids, CancellationToken cancellationToken)
+    {
+        var list = ids.Distinct().ToList();
+        return list.Count == 0
+            ? []
+            : await db.Users.AsNoTracking().Where(u => list.Contains(u.Id) && u.OrganisationId == db.CurrentOrganisationId)
+                .ToDictionaryAsync(u => u.Id, u => u.DisplayName, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>A file name for a downloaded schedule: date and title, with only safe characters.</summary>
+    internal static string PackageFileName(PortalSchedule schedule)
+    {
+        var title = new string([.. schedule.Title.Select(c => char.IsLetterOrDigit(c) || c is ' ' or '-' ? c : '_')]).Trim();
+        return $"{schedule.Date:yyyy-MM-dd} {(title.Length > 60 ? title[..60] : title)}{ScheduleFile.Extension}";
+    }
+
+    /// <summary>The item that shows a stored file, under the name the user knows it by (the stored path is an id).</summary>
+    internal static ScheduleItem ItemFor(string path, string fileName) => ScheduleItemTypes.ForFile(path)?.Kind switch
+    {
+        ScheduleItemKind.Image => new ImageItem(path) { FileName = fileName },
+        ScheduleItemKind.Video => new VideoItem(path) { FileName = fileName },
+        ScheduleItemKind.Audio => new AudioItem(path) { FileName = fileName },
+        ScheduleItemKind.Presentation => new PresentationItem(path) { FileName = fileName },
+        _ => throw PortalException.Invalid("Cantibeam cannot show this kind of file. Add pictures, videos, music, PDF or PowerPoint files."),
+    };
+
+    private static string? DisplayName(ScheduleItem item, string path) => item switch
+    {
+        ImageItem i when i.Path == path => i.FileName,
+        VideoItem v when v.Path == path => v.FileName,
+        AudioItem a when a.Path == path => a.FileName,
+        PresentationItem p when p.Path == path => p.FileName,
+        ImageGroupItem g => g.Paths.Select((p, k) => (p, k)).Where(x => x.p == path).Select(x => g.FileNames.ElementAtOrDefault(x.k)).FirstOrDefault(),
+        _ => null,
+    };
+
+    private static async Task CopyLimitedAsync(Stream input, Stream output, long maxBytes, CancellationToken cancellationToken)
+    {
+        var buffer = new byte[81920];
+        long total = 0;
+        int read;
+        while ((read = await input.ReadAsync(buffer, cancellationToken).ConfigureAwait(false)) > 0)
+        {
+            total += read;
+            if (total > maxBytes)
+            {
+                throw PortalException.Invalid("The file is larger than {0} MB.", maxBytes / (1024 * 1024));
+            }
+
+            await output.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
+        }
+    }
+}

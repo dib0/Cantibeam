@@ -227,6 +227,9 @@ namespace Cantibeam.Portal.Data.SqlServer.Migrations
 
             modelBuilder.Entity("Cantibeam.Portal.Data.Entities.LibrarySong", b =>
                 {
+                    b.Property<Guid>("OrganisationId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<Guid>("Id")
                         .HasColumnType("uniqueidentifier");
 
@@ -272,9 +275,6 @@ namespace Cantibeam.Portal.Data.SqlServer.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<Guid>("OrganisationId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<string>("Publisher")
                         .IsRequired()
                         .HasMaxLength(400)
@@ -303,7 +303,7 @@ namespace Cantibeam.Portal.Data.SqlServer.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
-                    b.HasKey("Id");
+                    b.HasKey("OrganisationId", "Id");
 
                     b.HasIndex("OrganisationId", "ChangeVersion");
 
@@ -558,6 +558,9 @@ namespace Cantibeam.Portal.Data.SqlServer.Migrations
 
             modelBuilder.Entity("Cantibeam.Portal.Data.Entities.SongUseRecord", b =>
                 {
+                    b.Property<Guid>("OrganisationId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<Guid>("Id")
                         .HasColumnType("uniqueidentifier");
 
@@ -582,9 +585,6 @@ namespace Cantibeam.Portal.Data.SqlServer.Migrations
                         .HasMaxLength(400)
                         .HasColumnType("nvarchar(400)");
 
-                    b.Property<Guid>("OrganisationId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<Guid?>("SongId")
                         .HasColumnType("uniqueidentifier");
 
@@ -596,7 +596,7 @@ namespace Cantibeam.Portal.Data.SqlServer.Migrations
                     b.Property<DateTimeOffset>("UsedAt")
                         .HasColumnType("datetimeoffset");
 
-                    b.HasKey("Id");
+                    b.HasKey("OrganisationId", "Id");
 
                     b.HasIndex("OrganisationId", "ChangeVersion");
 

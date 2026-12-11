@@ -1,0 +1,14 @@
+{
+  "codeCoverage": {
+    "Configuration": {
+      "CodeCoverage": {
+        "Sources": {
+          "Exclude": [
+            ".*\\.g\\.cs$",
+            ".*[\\\\/]Migrations[\\\\/].*"
+          ]
+        }
+      }
+    }
+  }
+}

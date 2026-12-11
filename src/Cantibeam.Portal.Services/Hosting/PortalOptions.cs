@@ -1,0 +1,62 @@
+namespace Cantibeam.Portal.Services.Hosting;
+
+/// <summary>The "Portal" section of the settings (environment variables <c>Portal__*</c>).</summary>
+public sealed class PortalOptions
+{
+    public const string Section = "Portal";
+
+    /// <summary>Where the database (SQLite), the encrypted files, the keys and unsent mail are kept.</summary>
+    public string DataDirectory { get; set; } = "data";
+
+    /// <summary>The address people use to reach the portal, for links in e-mails; empty takes it from the request.</summary>
+    public string PublicUrl { get; set; } = string.Empty;
+
+    /// <summary>True when anyone may create an account and an organisation; otherwise only invited people join.</summary>
+    public bool RegistrationEnabled { get; set; } = true;
+
+    /// <summary>
+    /// The master key (32 bytes, base64) that protects the organisations' file keys. Empty: a key is generated
+    /// once into <c>&lt;data&gt;/keys/master.key</c>. Set it (from a secret store) to keep it apart from the data.
+    /// </summary>
+    public string MasterKey { get; set; } = string.Empty;
+
+    /// <summary>The largest file that can be uploaded, in megabytes.</summary>
+    public int MaxUploadMegabytes { get; set; } = 1024;
+
+    /// <summary>The full path of <see cref="DataDirectory"/>.</summary>
+    public string DataPath => Path.GetFullPath(DataDirectory);
+}
+
+/// <summary>The "Database" section.</summary>
+public sealed class DatabaseOptions
+{
+    public const string Section = "Database";
+
+    /// <summary>Sqlite (default), MySql or SqlServer.</summary>
+    public string Provider { get; set; } = "Sqlite";
+
+    /// <summary>The connection string; empty for SQLite uses <c>&lt;data&gt;/portal.db</c>.</summary>
+    public string ConnectionString { get; set; } = string.Empty;
+}
+
+/// <summary>The "Smtp" section. Without a host, mail is written to <c>&lt;data&gt;/mail</c> as .eml files.</summary>
+public sealed class SmtpOptions
+{
+    public const string Section = "Smtp";
+
+    public string Host { get; set; } = string.Empty;
+
+    public int Port { get; set; } = 587;
+
+    public string UserName { get; set; } = string.Empty;
+
+    public string Password { get; set; } = string.Empty;
+
+    /// <summary>The sender address, such as <c>Cantibeam Portal &lt;portal@example.org&gt;</c>.</summary>
+    public string From { get; set; } = "Cantibeam Portal <portal@localhost>";
+
+    /// <summary>
+    /// "StartTls" (default, port 587), "SslOnConnect" (port 465) or "None" (only for a relay on the same host).
+    /// </summary>
+    public string Security { get; set; } = "StartTls";
+}

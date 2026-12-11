@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The portal's business rules, independent of the web pages. -->
+  <PropertyGroup>
+    <RootNamespace>Cantibeam.Portal.Services</RootNamespace>
+    <!-- Plain logging calls are fine at the portal's volume. -->
+    <NoWarn>$(NoWarn);CA1848;CA1873;CA1822</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <!-- Argon2id password hashing (MIT). -->
+    <PackageReference Include="Konscious.Security.Cryptography.Argon2" />
+    <!-- SMTP (MIT). -->
+    <PackageReference Include="MailKit" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Cantibeam.Ai\Cantibeam.Ai.csproj" />
+    <ProjectReference Include="..\Cantibeam.Core\Cantibeam.Core.csproj" />
+    <ProjectReference Include="..\Cantibeam.Portal.Data\Cantibeam.Portal.Data.csproj" />
+    <ProjectReference Include="..\Cantibeam.Portal.Data.MySql\Cantibeam.Portal.Data.MySql.csproj" />
+    <ProjectReference Include="..\Cantibeam.Portal.Data.Sqlite\Cantibeam.Portal.Data.Sqlite.csproj" />
+    <ProjectReference Include="..\Cantibeam.Portal.Data.SqlServer\Cantibeam.Portal.Data.SqlServer.csproj" />
+    <ProjectReference Include="..\Cantibeam.Sync\Cantibeam.Sync.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Translations: the portal's own, and the desktop app's for texts that come from Cantibeam.Core. -->
+    <EmbeddedResource Include="Languages\*.json" LogicalName="Cantibeam.Portal.Services.Languages.%(Filename).json" />
+    <EmbeddedResource Include="..\Cantibeam.App\Languages\*.json" LogicalName="Cantibeam.Portal.Services.AppLanguages.%(Filename).json" Link="AppLanguages\%(Filename).json" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Cantibeam.Portal.Tests" />
+  </ItemGroup>
+</Project>

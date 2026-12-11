@@ -87,6 +87,8 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options, I
 
         builder.Entity<LibrarySong>(e =>
         {
+            // Keyed per organisation: the same library restored on devices of two organisations keeps its ids in both.
+            e.HasKey(s => new { s.OrganisationId, s.Id });
             e.Property(s => s.Id).ValueGeneratedNever();
             e.HasIndex(s => new { s.OrganisationId, s.ChangeVersion });
             e.HasIndex(s => new { s.OrganisationId, s.Title });
@@ -100,6 +102,7 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options, I
         });
         builder.Entity<SongUseRecord>(e =>
         {
+            e.HasKey(u => new { u.OrganisationId, u.Id });
             e.Property(u => u.Id).ValueGeneratedNever();
             e.HasIndex(u => new { u.OrganisationId, u.ChangeVersion });
             e.HasIndex(u => new { u.OrganisationId, u.UsedAt });

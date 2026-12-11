@@ -10,10 +10,12 @@
     <Project Path="src/Cantibeam.Portal.Data.MySql/Cantibeam.Portal.Data.MySql.csproj" />
     <Project Path="src/Cantibeam.Portal.Data.Sqlite/Cantibeam.Portal.Data.Sqlite.csproj" />
     <Project Path="src/Cantibeam.Portal.Data.SqlServer/Cantibeam.Portal.Data.SqlServer.csproj" />
+    <Project Path="src/Cantibeam.Portal.Services/Cantibeam.Portal.Services.csproj" />
     <Project Path="src/Cantibeam.Sync/Cantibeam.Sync.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Cantibeam.App.Tests/Cantibeam.App.Tests.csproj" />
+    <Project Path="tests/Cantibeam.Portal.Tests/Cantibeam.Portal.Tests.csproj" />
     <Project Path="tests/Cantibeam.Tests/Cantibeam.Tests.csproj" />
   </Folder>
 </Solution>

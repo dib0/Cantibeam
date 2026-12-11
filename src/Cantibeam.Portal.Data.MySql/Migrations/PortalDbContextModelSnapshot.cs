@@ -233,6 +233,9 @@ namespace Cantibeam.Portal.Data.MySql.Migrations
 
             modelBuilder.Entity("Cantibeam.Portal.Data.Entities.LibrarySong", b =>
                 {
+                    b.Property<Guid>("OrganisationId")
+                        .HasColumnType("char(36)");
+
                     b.Property<Guid>("Id")
                         .HasColumnType("char(36)");
 
@@ -279,9 +282,6 @@ namespace Cantibeam.Portal.Data.MySql.Migrations
                         .IsRequired()
                         .HasColumnType("longtext");
 
-                    b.Property<Guid>("OrganisationId")
-                        .HasColumnType("char(36)");
-
                     b.Property<string>("Publisher")
                         .IsRequired()
                         .HasMaxLength(400)
@@ -310,7 +310,7 @@ namespace Cantibeam.Portal.Data.MySql.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("varchar(20)");
 
-                    b.HasKey("Id");
+                    b.HasKey("OrganisationId", "Id");
 
                     b.HasIndex("OrganisationId", "ChangeVersion");
 
@@ -573,6 +573,9 @@ namespace Cantibeam.Portal.Data.MySql.Migrations
 
             modelBuilder.Entity("Cantibeam.Portal.Data.Entities.SongUseRecord", b =>
                 {
+                    b.Property<Guid>("OrganisationId")
+                        .HasColumnType("char(36)");
+
                     b.Property<Guid>("Id")
                         .HasColumnType("char(36)");
 
@@ -597,9 +600,6 @@ namespace Cantibeam.Portal.Data.MySql.Migrations
                         .HasMaxLength(400)
                         .HasColumnType("varchar(400)");
 
-                    b.Property<Guid>("OrganisationId")
-                        .HasColumnType("char(36)");
-
                     b.Property<Guid?>("SongId")
                         .HasColumnType("char(36)");
 
@@ -612,7 +612,7 @@ namespace Cantibeam.Portal.Data.MySql.Migrations
                         .HasPrecision(6)
                         .HasColumnType("datetime(6)");
 
-                    b.HasKey("Id");
+                    b.HasKey("OrganisationId", "Id");
 
                     b.HasIndex("OrganisationId", "ChangeVersion");
 

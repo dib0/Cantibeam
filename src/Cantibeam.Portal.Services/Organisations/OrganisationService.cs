@@ -1,0 +1,269 @@
+using Cantibeam.Core.Settings;
+using Cantibeam.Portal.Data.Entities;
+using Cantibeam.Portal.Services.Hosting;
+using Cantibeam.Portal.Services.Security;
+using Cantibeam.Portal.Services.Storage;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+
+namespace Cantibeam.Portal.Services.Organisations;
+
+/// <summary>An organisation's settings as shown to its members.</summary>
+public sealed record OrganisationView(
+    Guid Id, string Name, string Language, int RetentionDays, string AiProvider, string AiModel, string AiBaseUrl, bool HasAiKey,
+    DateTimeOffset? DeletionDueAt);
+
+/// <summary>The settings an owner can change.</summary>
+public sealed record OrganisationSettings(string Name, string Language, int RetentionDays);
+
+/// <summary>The AI service for automatic translation. A null key keeps the stored one; an empty key removes it.</summary>
+public sealed record AiSettings(string Provider, string Model, string BaseUrl, string? ApiKey);
+
+/// <summary>Creating an organisation, and its settings, deletion and restoring.</summary>
+public sealed class OrganisationService(
+    PortalDb portal, KeyRing keys, EncryptedFileStore files, UserManager<PortalUser> users, IOptions<PortalOptions> options, ILogger<OrganisationService> logger)
+{
+    /// <summary>The shortest and longest schedule retention an owner can set, in days.</summary>
+    public const int MinRetentionDays = 1;
+
+    public const int MaxRetentionDays = 3650;
+
+    /// <summary>True when people may create an account and organisation themselves.</summary>
+    public bool RegistrationEnabled => options.Value.RegistrationEnabled;
+
+    /// <summary>
+    /// Creates an organisation with the new user as its owner. Returns the user, or the reasons Identity refused
+    /// (password rules, address already in use).
+    /// </summary>
+    public async Task<(PortalUser? User, IReadOnlyList<string> Errors)> RegisterAsync(
+        string email, string displayName, string password, string organisationName, string language, CancellationToken cancellationToken = default)
+    {
+        if (!RegistrationEnabled)
+        {
+            throw new PortalException(PortalErrorKind.Forbidden, "Registration is closed on this portal.");
+        }
+
+        var name = RequireText(organisationName, 200, "Enter the name of your organisation.");
+        var person = RequireText(displayName, 200, "Enter your name.");
+        var organisation = new Organisation
+        {
+            Name = name,
+            Language = PortalText.Normalise(language),
+            WrappedDataKey = keys.NewWrappedDataKey(),
+            CreatedAt = portal.Now,
+        };
+
+        await using (var db = portal.Unscoped())
+        {
+            db.Organisations.Add(organisation);
+            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+
+        var user = new PortalUser
+        {
+            UserName = email?.Trim(),
+            Email = email?.Trim(),
+            DisplayName = person,
+            OrganisationId = organisation.Id,
+            IsOwner = true,
+            CreatedAt = portal.Now,
+        };
+        var result = await users.CreateAsync(user, password ?? string.Empty).ConfigureAwait(false);
+        if (result.Succeeded)
+        {
+            logger.LogInformation("Organisation {Organisation} registered", organisation.Id);
+            return (user, []);
+        }
+
+        // No owner, no organisation: take it away again.
+        await using (var db = portal.Unscoped())
+        {
+            await db.Organisations.Where(o => o.Id == organisation.Id).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+        }
+
+        return (null, [.. result.Errors.Select(e => e.Description)]);
+    }
+
+    /// <summary>The user's organisation; also while its deletion is pending, so owners can restore it.</summary>
+    public async Task<OrganisationView> GetAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        await using var db = portal.Unscoped();
+        var user = await db.Users.Include(u => u.Organisation).SingleOrDefaultAsync(u => u.Id == userId, cancellationToken).ConfigureAwait(false)
+                   ?? throw PortalException.Forbidden();
+        var o = user.Organisation!;
+        return new OrganisationView(o.Id, o.Name, o.Language, o.RetentionDays, o.AiProvider, o.AiModel, o.AiBaseUrl, o.AiApiKeyProtected.Length > 0, o.DeletionDueAt);
+    }
+
+    /// <summary>Changes the name, language and schedule retention (owners only).</summary>
+    public async Task UpdateSettingsAsync(Guid userId, OrganisationSettings settings, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        var name = RequireText(settings.Name, 200, "Enter the name of your organisation.");
+        if (!PortalText.IsSupported(settings.Language))
+        {
+            throw PortalException.Invalid("Choose one of the languages in the list.");
+        }
+
+        if (settings.RetentionDays is < MinRetentionDays or > MaxRetentionDays)
+        {
+            throw PortalException.Invalid("Keep schedules between {0} and {1} days.", MinRetentionDays, MaxRetentionDays);
+        }
+
+        var organisationId = await OrganisationOfAsync(userId, cancellationToken).ConfigureAwait(false);
+        await using var db = portal.For(organisationId);
+        var owner = await portal.RequireOwnerAsync(db, userId, cancellationToken).ConfigureAwait(false);
+        var organisation = owner.Organisation!;
+        organisation.Name = name;
+        organisation.Language = settings.Language;
+        organisation.RetentionDays = settings.RetentionDays;
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Sets the AI service used for automatic translation (owners only). The key is stored encrypted.</summary>
+    public async Task UpdateAiAsync(Guid userId, AiSettings settings, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        var provider = string.IsNullOrWhiteSpace(settings.Provider) ? AiProvider.None
+            : Enum.TryParse<AiProvider>(settings.Provider, ignoreCase: false, out var p) && Enum.IsDefined(p) ? p
+            : throw PortalException.Invalid("Choose one of the AI services in the list.");
+        var baseUrl = settings.BaseUrl?.Trim() ?? string.Empty;
+        if (provider == AiProvider.Custom && !IsHttpUrl(baseUrl))
+        {
+            throw PortalException.Invalid("Enter the address of the AI server, starting with https:// or http://.");
+        }
+
+        var organisationId = await OrganisationOfAsync(userId, cancellationToken).ConfigureAwait(false);
+        await using var db = portal.For(organisationId);
+        var organisation = (await portal.RequireOwnerAsync(db, userId, cancellationToken).ConfigureAwait(false)).Organisation!;
+        organisation.AiProvider = provider == AiProvider.None ? string.Empty : provider.ToString();
+        organisation.AiModel = Limit(settings.Model?.Trim() ?? string.Empty, 100);
+        organisation.AiBaseUrl = provider == AiProvider.Custom ? Limit(baseUrl, 400) : string.Empty;
+        if (provider == AiProvider.None)
+        {
+            organisation.AiApiKeyProtected = [];
+        }
+        else if (settings.ApiKey is not null)
+        {
+            organisation.AiApiKeyProtected = settings.ApiKey.Trim().Length == 0 ? [] : keys.ProtectSecret(organisation.WrappedDataKey, settings.ApiKey.Trim());
+        }
+
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>How to reach the organisation's AI service, or null when none is set up (or it lacks a key it needs).</summary>
+    public async Task<AiConfig?> GetAiConfigAsync(Guid organisationId, CancellationToken cancellationToken = default)
+    {
+        await using var db = portal.Unscoped();
+        var organisation = await db.Organisations.AsNoTracking().SingleOrDefaultAsync(o => o.Id == organisationId, cancellationToken).ConfigureAwait(false);
+        if (organisation is null || !Enum.TryParse<AiProvider>(organisation.AiProvider, out var provider) || provider == AiProvider.None)
+        {
+            return null;
+        }
+
+        var key = keys.UnprotectSecret(organisation.WrappedDataKey, organisation.AiApiKeyProtected);
+        if (AiProviders.NeedsKey(provider) && key.Length == 0)
+        {
+            return null;
+        }
+
+        return new AiConfig(provider, key.Length == 0 ? null : key, organisation.AiModel,
+            provider == AiProvider.Custom && Uri.TryCreate(organisation.AiBaseUrl, UriKind.Absolute, out var baseUrl) ? baseUrl : null);
+    }
+
+    /// <summary>
+    /// Marks the organisation for deletion (owners only). Members lose access at once; owners can restore it
+    /// until <see cref="Organisation.RestorePeriod"/> has passed.
+    /// </summary>
+    public async Task RequestDeletionAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        var organisationId = await OrganisationOfAsync(userId, cancellationToken).ConfigureAwait(false);
+        await using var db = portal.For(organisationId);
+        var organisation = (await portal.RequireOwnerAsync(db, userId, cancellationToken).ConfigureAwait(false)).Organisation!;
+        organisation.DeletionRequestedAt = portal.Now;
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        logger.LogInformation("Deletion of organisation {Organisation} requested", organisationId);
+    }
+
+    /// <summary>Cancels a pending deletion (owners only).</summary>
+    public async Task RestoreAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        await using var db = portal.Unscoped();
+        var user = await db.Users.Include(u => u.Organisation).SingleOrDefaultAsync(u => u.Id == userId, cancellationToken).ConfigureAwait(false);
+        if (user is not { IsOwner: true, Organisation: not null })
+        {
+            throw PortalException.Forbidden();
+        }
+
+        user.Organisation.DeletionRequestedAt = null;
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        logger.LogInformation("Organisation {Organisation} restored", user.OrganisationId);
+    }
+
+    /// <summary>Removes the organisations whose restore period is over: all their data, files and accounts. Returns how many.</summary>
+    public async Task<int> PurgeDeletedAsync(CancellationToken cancellationToken = default)
+    {
+        var due = portal.Now - Organisation.RestorePeriod;
+        List<Guid> ids;
+        await using (var db = portal.Unscoped())
+        {
+            ids = await db.Organisations.Where(o => o.DeletionRequestedAt != null && o.DeletionRequestedAt <= due)
+                .Select(o => o.Id).ToListAsync(cancellationToken).ConfigureAwait(false);
+        }
+
+        foreach (var id in ids)
+        {
+            await PurgeAsync(id, cancellationToken).ConfigureAwait(false);
+        }
+
+        return ids.Count;
+    }
+
+    /// <summary>Removes one organisation and everything of it, at once.</summary>
+    internal async Task PurgeAsync(Guid organisationId, CancellationToken cancellationToken)
+    {
+        await using (var db = portal.For(organisationId))
+        {
+            // Filtered to this organisation by the context, so these cannot touch another one.
+            await db.Notes.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+            await db.Schedules.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+            await db.LibraryFiles.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+            await db.StoredFiles.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+            await db.Songs.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+            await db.SongUses.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+            await db.Invitations.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+            await db.AppLinks.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+            await db.AuthorisationCodes.Where(c => c.OrganisationId == organisationId).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+            var userIds = await db.Users.Where(u => u.OrganisationId == organisationId).Select(u => u.Id).ToListAsync(cancellationToken).ConfigureAwait(false);
+            await db.UserTokens.Where(t => userIds.Contains(t.UserId)).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+            await db.UserLogins.Where(t => userIds.Contains(t.UserId)).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+            await db.UserClaims.Where(t => userIds.Contains(t.UserId)).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+            await db.Users.Where(u => u.OrganisationId == organisationId).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+            await db.Organisations.Where(o => o.Id == organisationId).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+        }
+
+        files.DeleteOrganisation(organisationId);
+        logger.LogInformation("Organisation {Organisation} purged", organisationId);
+    }
+
+    /// <summary>The organisation of a user; refuses users that do not exist.</summary>
+    internal Task<Guid> OrganisationOfAsync(Guid userId, CancellationToken cancellationToken) => portal.OrganisationOfAsync(userId, cancellationToken);
+
+    internal static string RequireText(string? text, int maxLength, string missingMessage)
+    {
+        var trimmed = text?.Trim() ?? string.Empty;
+        if (trimmed.Length == 0)
+        {
+            throw PortalException.Invalid(missingMessage);
+        }
+
+        return trimmed.Length <= maxLength ? trimmed : throw PortalException.Invalid("Use at most {0} characters.", maxLength);
+    }
+
+    private static string Limit(string text, int maxLength) =>
+        text.Length <= maxLength ? text : throw PortalException.Invalid("Use at most {0} characters.", maxLength);
+
+    private static bool IsHttpUrl(string text) =>
+        Uri.TryCreate(text, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp);
+}

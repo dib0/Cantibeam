@@ -1,0 +1,112 @@
+using Cantibeam.Core.Songs;
+using Cantibeam.Portal.Services;
+using Cantibeam.Portal.Services.Library;
+using Cantibeam.Portal.Services.Organisations;
+
+namespace Cantibeam.Portal.Tests;
+
+public sealed class NoteAndSongTests
+{
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task Notes_go_to_members_or_oneself_and_are_marked_read()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        var member = await portal.AddMemberAsync(owner);
+        var schedule = await portal.Schedules.CreateAsync(owner.Id, new DateOnly(2026, 12, 13), "Advent", cancellationToken: Ct);
+        var note = await portal.Notes.SendAsync(owner.Id, member.Id, "Can you lead the songs?", schedule, Ct);
+        await portal.Notes.SendAsync(owner.Id, owner.Id, "Bring the candles", null, Ct);
+
+        Assert.Equal(1, await portal.Notes.UnreadCountAsync(member.Id, Ct));
+        Assert.Equal(0, await portal.Notes.UnreadCountAsync(owner.Id, Ct));
+        var received = Assert.Single(await portal.Notes.ListAsync(member.Id, cancellationToken: Ct));
+        Assert.Equal(("Olivia Owner", "Mark Member", "2026-12-13 Advent"), (received.AuthorName, received.RecipientName, received.ScheduleTitle));
+        Assert.True(received.ToMe);
+        Assert.False(received.SentByMe);
+        Assert.Equal(2, (await portal.Notes.ListAsync(owner.Id, cancellationToken: Ct)).Count);
+        Assert.Single(await portal.Notes.ListAsync(owner.Id, schedule, Ct));
+
+        await portal.Notes.MarkReadAsync(member.Id, note, Ct);
+        Assert.Equal(0, await portal.Notes.UnreadCountAsync(member.Id, Ct));
+        await portal.Notes.DeleteAsync(member.Id, note, Ct);
+        await Assert.ThrowsAsync<PortalException>(() => portal.Notes.DeleteAsync(member.Id, note, Ct));
+        Assert.Empty(await portal.Notes.ListAsync(member.Id, cancellationToken: Ct));
+    }
+
+    [Fact]
+    public async Task Notes_are_checked()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        var stranger = await portal.RegisterAsync("other@example.org", "Other");
+        await Assert.ThrowsAsync<PortalException>(() => portal.Notes.SendAsync(owner.Id, owner.Id, "  ", null, Ct));
+        await Assert.ThrowsAsync<PortalException>(() => portal.Notes.SendAsync(owner.Id, owner.Id, new string('x', 4001), null, Ct));
+        await Assert.ThrowsAsync<PortalException>(() => portal.Notes.SendAsync(owner.Id, stranger.Id, "Hi", null, Ct));
+        await Assert.ThrowsAsync<PortalException>(() => portal.Notes.SendAsync(owner.Id, owner.Id, "Hi", Guid.NewGuid(), Ct));
+    }
+
+    [Fact]
+    public async Task Songs_are_added_found_edited_and_deleted()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        var id = await portal.Songs.SaveAsync(owner.Id, new Song { Title = "Amazing Grace", Author = "John Newton", Ccli = "22025", Lyrics = "Amazing grace" }, Ct);
+        await portal.Songs.SaveAsync(owner.Id, new Song { Title = "100% Grace_", Lyrics = "x" }, Ct);
+
+        Assert.Equal(2, (await portal.Songs.SearchAsync(owner.Id, null, Ct)).Count);
+        Assert.Equal("Amazing Grace", Assert.Single(await portal.Songs.SearchAsync(owner.Id, "newton", Ct)).Title);
+        Assert.Single(await portal.Songs.SearchAsync(owner.Id, "22025", Ct));
+        Assert.Single(await portal.Songs.SearchAsync(owner.Id, "100%", Ct));
+        Assert.Single(await portal.Songs.SearchAsync(owner.Id, "grace_", Ct));
+
+        var song = await portal.Songs.GetAsync(owner.Id, id, Ct);
+        song.Translations["Nederlands"] = "Verbazend";
+        song.Title = "Amazing Grace (My Chains)";
+        await portal.Songs.SaveAsync(owner.Id, song, Ct);
+        var saved = await portal.Songs.GetAsync(owner.Id, id, Ct);
+        Assert.Equal("Amazing Grace (My Chains)", saved.Title);
+        Assert.Equal("Verbazend", saved.Translations["Nederlands"]);
+
+        await portal.Songs.DeleteAsync(owner.Id, id, Ct);
+        await Assert.ThrowsAsync<PortalException>(() => portal.Songs.GetAsync(owner.Id, id, Ct));
+        await Assert.ThrowsAsync<PortalException>(() => portal.Songs.DeleteAsync(owner.Id, id, Ct));
+        await Assert.ThrowsAsync<PortalException>(() => portal.Songs.SaveAsync(owner.Id, saved, Ct));
+        await Assert.ThrowsAsync<PortalException>(() => portal.Songs.SaveAsync(owner.Id, new Song(), Ct));
+
+        var stranger = await portal.RegisterAsync("other@example.org", "Other");
+        Assert.Empty(await portal.Songs.SearchAsync(stranger.Id, null, Ct));
+    }
+
+    [Fact]
+    public void Reformat_applies_to_lyrics_and_translations()
+    {
+        var song = new Song { Title = "T", Lyrics = "one\ntwo\nthree\nfour", Translations = { ["Nederlands"] = "een\ntwee\ndrie\nvier" } };
+        var formatted = SongLibraryService.Reformat(song, 2, firstLineIsTitle: false);
+        Assert.Equal("one\ntwo\n\nthree\nfour", formatted.Lyrics.ReplaceLineEndings("\n"));
+        Assert.Equal("een\ntwee\n\ndrie\nvier", formatted.Translations["Nederlands"].ReplaceLineEndings("\n"));
+        Assert.Equal("one\ntwo\nthree\nfour", song.Lyrics);
+        Assert.Throws<PortalException>(() => SongLibraryService.Reformat(song, 0, false));
+    }
+
+    [Fact]
+    public async Task Translating_needs_an_ai_service_and_uses_it()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        var song = new Song { Title = "Song", Lyrics = "Verse 1\nHello world" };
+        Assert.False(await portal.Songs.CanTranslateAsync(owner.Id, Ct));
+        await Assert.ThrowsAsync<PortalException>(() => portal.Songs.TranslateAsync(owner.Id, song, "Dutch", Ct));
+
+        using var ai = new FakeAiServer("Verse 1\nHallo wereld");
+        await portal.Organisations.UpdateAiAsync(owner.Id, new AiSettings("Custom", "test", ai.BaseUrl, null), Ct);
+        Assert.True(await portal.Songs.CanTranslateAsync(owner.Id, Ct));
+        Assert.Equal("Verse 1\nHallo wereld", await portal.Songs.TranslateAsync(owner.Id, song, "Dutch", Ct));
+        await Assert.ThrowsAsync<PortalException>(() => portal.Songs.TranslateAsync(owner.Id, song, " ", Ct));
+
+        ai.Reply = "Sure! Here it is.";
+        var failed = await Assert.ThrowsAsync<PortalException>(() => portal.Songs.TranslateAsync(owner.Id, song, "Dutch", Ct));
+        Assert.Equal("Translating did not work: {0}", failed.Message);
+    }
+}

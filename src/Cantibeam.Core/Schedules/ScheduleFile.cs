@@ -240,7 +240,8 @@ public static class ScheduleFile
         return final;
     }
 
-    internal static string SanitiseExtension(string? extension)
+    /// <summary>A safe lower-case file extension (".mp4") for stored media, or ".bin" for anything unusual.</summary>
+    public static string SanitiseExtension(string? extension)
     {
         if (string.IsNullOrEmpty(extension) || extension.Length > 10)
         {

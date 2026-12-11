@@ -167,7 +167,7 @@ namespace Cantibeam.Portal.Data.Sqlite.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Songs", x => x.Id);
+                    table.PrimaryKey("PK_Songs", x => new { x.OrganisationId, x.Id });
                 });
 
             migrationBuilder.CreateTable(
@@ -187,7 +187,7 @@ namespace Cantibeam.Portal.Data.Sqlite.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_SongUses", x => x.Id);
+                    table.PrimaryKey("PK_SongUses", x => new { x.OrganisationId, x.Id });
                 });
 
             migrationBuilder.CreateTable(
