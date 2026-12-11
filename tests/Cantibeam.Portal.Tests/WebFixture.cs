@@ -43,7 +43,8 @@ public sealed partial class WebFixture : IAsyncDisposable
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    public static async Task<WebFixture> CreateAsync(bool registration = true)
+    /// <summary>Starts a portal; <paramref name="settings"/> adds or overrides configuration values.</summary>
+    public static async Task<WebFixture> CreateAsync(bool registration = true, IDictionary<string, string?>? settings = null)
     {
         var dir = Directory.CreateTempSubdirectory("cantibeam-portal-web-").FullName;
         var app = await PortalApp.BuildAsync(["--environment=Testing"], builder =>
@@ -55,6 +56,10 @@ public sealed partial class WebFixture : IAsyncDisposable
                 ["Portal:RegistrationEnabled"] = registration ? "true" : "false",
                 ["Portal:MaxUploadMegabytes"] = "1",
             });
+            if (settings is not null)
+            {
+                builder.Configuration.AddInMemoryCollection(settings);
+            }
         }, services =>
         {
             services.RemoveAll<IMailSender>();

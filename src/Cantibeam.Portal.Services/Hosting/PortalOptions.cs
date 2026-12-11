@@ -23,6 +23,12 @@ public sealed class PortalOptions
     /// <summary>The largest file that can be uploaded, in megabytes.</summary>
     public int MaxUploadMegabytes { get; set; } = 1024;
 
+    /// <summary>Who runs this portal (a person, church or company), named in the privacy statement. Empty: not named.</summary>
+    public string Operator { get; set; } = string.Empty;
+
+    /// <summary>The e-mail address for privacy questions and requests, shown in the privacy statement. Empty: none shown.</summary>
+    public string PrivacyContact { get; set; } = string.Empty;
+
     /// <summary>
     /// The portal's address for links in e-mails and instructions: <see cref="PublicUrl"/> when it is a valid
     /// http(s) address, else <paramref name="requestBase"/> (the address the current request came in on).

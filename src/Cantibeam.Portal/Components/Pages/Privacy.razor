@@ -1,0 +1,82 @@
+@page "/privacy"
+@* Readable without signing in, and without the interactive connection: a plain page. *@
+@attribute [ExcludeFromInteractiveRouting]
+@inject Microsoft.Extensions.Options.IOptions<Cantibeam.Portal.Services.Hosting.PortalOptions> Options
+
+<PageName Text="@T("Privacy")" />
+<article class="card prose">
+    <h1>@T("Privacy")</h1>
+    <p class="lead">@T("This portal stores as little as it can, only to let your church plan services together. Your data belongs to your organisation, not to us.")</p>
+
+    <h2>@T("Who runs this portal")</h2>
+    @if (!string.IsNullOrWhiteSpace(Operator))
+    {
+        <p>@F("This portal is run by {0}.", Operator)</p>
+    }
+    <p>@T("Cantibeam Portal is free, open-source software: anyone can run their own portal, and the source code shows exactly what it does with your data.")</p>
+    @if (Contact is not null)
+    {
+        <p>@T("Questions or requests about your data:") <a href="mailto:@Contact">@Contact</a></p>
+    }
+
+    <h2>@T("Your data is yours")</h2>
+    <ul>
+        <li>@T("Everything your organisation puts in the portal (songs, schedules, notes, media and Bibles) belongs to your organisation. We do not own it.")</li>
+        <li>@T("It is used only to run the portal for you: never sold, never shared for advertising, and never used to train AI.")</li>
+        <li>@T("Organisations are strictly separated: only the members of your organisation can see its data.")</li>
+    </ul>
+
+    <h2>@T("What is stored")</h2>
+    <ul>
+        <li>@T("Your account: your name, e-mail address, preferred language and, if you turn it on, the key for two-step verification.")</li>
+        <li>@T("Your password is never stored, only an Argon2id hash of it, from which the password cannot be read back. Recovery codes are stored as hashes too.")</li>
+        <li>@T("Your organisation: its name, language and settings, and who its owners are.")</li>
+        <li>@T("What you plan: schedules, notes, the song library, and song statistics (which song was used and when).")</li>
+        <li>@T("Linked Cantibeam apps: the computer's name and when it last synced. Only hashes of their access keys are stored.")</li>
+    </ul>
+
+    <h2>@T("What is not stored or done")</h2>
+    <ul>
+        <li>@T("No tracking, no analytics and no advertising.")</li>
+        <li>@T("Nothing is loaded from other websites: no external scripts, fonts or images.")</li>
+        <li>@T("The portal does not store IP addresses. They are only kept briefly in memory, to slow down password guessing.")</li>
+    </ul>
+
+    <h2>@T("Security")</h2>
+    <ul>
+        <li>@T("Files (media, presentations and Bibles) are stored encrypted (AES-256-GCM) with a key of your organisation. Without the portal's master key, a copy of the files cannot be read.")</li>
+        <li>@T("An AI key your organisation enters is stored encrypted as well.")</li>
+        <li>@T("Texts in the database, such as songs, schedules and notes, are protected by the server's security but are not encrypted separately.")</li>
+        <li>@T("Sign-in can be protected with two-step verification, and repeated wrong passwords lock the account for 15 minutes.")</li>
+    </ul>
+
+    <h2>@T("Who else receives data")</h2>
+    <ul>
+        <li>@T("The mail server of this portal, to send invitations, confirmation links and password resets.")</li>
+        <li>@T("The AI service your organisation chose, but only when someone asks for an AI translation of a song: then the song text is sent to it.")</li>
+        <li>@T("Nobody else.")</li>
+    </ul>
+
+    <h2>@T("Cookies")</h2>
+    <p>@T("The portal only uses the cookies it needs to work: to keep you signed in, to remember your language, to protect forms against misuse and, if you choose so, to remember this device for two-step verification. There are no tracking cookies, so there is no cookie banner.")</p>
+
+    <h2>@T("How long data is kept")</h2>
+    <ul>
+        <li>@T("Schedules, with their notes and media, are removed 14 days after their date. Owners can change this period.")</li>
+        <li>@T("Someone removed from an organisation is deleted at once, with their notes and linked apps.")</li>
+        <li>@T("A deleted organisation is removed completely 14 days after the request; until then an owner can undo it.")</li>
+        <li>@T("Registrations whose e-mail address is never confirmed are removed after 7 days.")</li>
+        <li>@T("A record of deleted songs and files is kept for 90 days, so linked apps delete them too.")</li>
+    </ul>
+
+    <h2>@T("Your rights")</h2>
+    <p>@T("You can see and change your name, language and password under Profile. Owners can remove members and delete the organisation; ask an owner if you want your account removed. Under the GDPR you may also ask to see, correct or delete your data.")</p>
+</article>
+
+@code {
+    private string Operator => Options.Value.Operator.Trim();
+
+    // Only a real address becomes a mailto link.
+    private string? Contact =>
+        System.Net.Mail.MailAddress.TryCreate(Options.Value.PrivacyContact.Trim(), out var address) ? address.Address : null;
+}

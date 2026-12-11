@@ -92,6 +92,40 @@ public sealed partial class WebAccountTests
     }
 
     [Fact]
+    public async Task The_privacy_statement_is_open_to_everyone_and_linked_from_the_account_pages()
+    {
+        await using (var web = await WebFixture.CreateAsync())
+        {
+            var (status, html) = await web.GetAsync("/privacy");
+            Assert.Equal(HttpStatusCode.OK, status);
+            Assert.Contains("Your data is yours", html, StringComparison.Ordinal);
+            Assert.Contains("AES-256-GCM", html, StringComparison.Ordinal);
+            // Without settings, no operator and no contact are named.
+            Assert.DoesNotContain("This portal is run by", html, StringComparison.Ordinal);
+            Assert.DoesNotContain("mailto:", html, StringComparison.Ordinal);
+            foreach (var page in new[] { "/account/login", "/account/register" })
+            {
+                Assert.Contains("href=\"/privacy\"", (await web.GetAsync(page)).Html, StringComparison.Ordinal);
+            }
+        }
+
+        await using (var named = await WebFixture.CreateAsync(settings: new Dictionary<string, string?>
+        {
+            ["Portal:Operator"] = "St. Example Church",
+            ["Portal:PrivacyContact"] = "privacy@example.org",
+        }))
+        {
+            var html = (await named.GetAsync("/privacy")).Html;
+            Assert.Contains("This portal is run by St. Example Church.", html, StringComparison.Ordinal);
+            Assert.Contains("href=\"mailto:privacy@example.org\"", html, StringComparison.Ordinal);
+        }
+
+        // Something that is not an e-mail address never becomes a link.
+        await using var broken = await WebFixture.CreateAsync(settings: new Dictionary<string, string?> { ["Portal:PrivacyContact"] = "javascript:alert(1)" });
+        Assert.DoesNotContain("mailto:", (await broken.GetAsync("/privacy")).Html, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task A_new_owner_confirms_the_address_before_signing_in()
     {
         await using var web = await WebFixture.CreateAsync();

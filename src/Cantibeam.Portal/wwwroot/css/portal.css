@@ -100,6 +100,10 @@ main:focus { outline: none; }
 .card { background: var(--pew); border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(18px, 3vw, 28px); }
 .card > * + * { margin-top: 16px; }
 .card.narrow { max-width: 480px; margin-inline: auto; }
+.card.prose { max-width: 760px; margin-inline: auto; line-height: 1.65; }
+.prose h2 { margin-top: 28px; font-size: 1.25rem; }
+.prose ul { padding-left: 1.3em; display: grid; gap: 8px; }
+.prose .lead { font-size: 1.1rem; color: var(--lamp); }
 .card-highlight { border-color: rgba(243, 181, 86, .45); background: linear-gradient(rgba(243, 181, 86, .07), rgba(243, 181, 86, .02)), var(--pew); }
 .muted { color: var(--muted); }
 .small { font-size: .88rem; }

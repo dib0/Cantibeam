@@ -36,6 +36,7 @@
                 <InputText id="password" type="password" @bind-Value="Input.Password" autocomplete="new-password" required minlength="10" aria-describedby="password-hint" />
                 <p class="hint" id="password-hint">@T("At least 10 characters. A few unrelated words make a strong password that is easy to remember.")</p>
             </div>
+            <p class="hint">@T("This portal stores only what it needs, and your data stays yours.") <a href="/privacy">@T("Read how your data is handled")</a></p>
             <div class="actions field">
                 <button type="submit" class="btn btn-primary">@T("Join")</button>
             </div>
