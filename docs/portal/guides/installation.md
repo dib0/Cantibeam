@@ -1,0 +1,258 @@
+# Installing the Cantibeam Portal
+
+*Languages: English · [Nederlands](installation.nl.md) · [Deutsch](installation.de.md) · [Français](installation.fr.md) · [Español](installation.es.md)*
+
+This guide is for the person who installs and looks after a Cantibeam Portal: a volunteer with some experience
+with servers, or the IT person of a church. It explains how to put the portal online, how to set it up and how to
+keep it running. Using the portal is explained in the [user guide](user-guide.md).
+
+## 1. What you need
+
+- **A server** that is reachable from the internet: a small Linux virtual server (1 CPU, 1 GB of memory and a few
+  GB of disk space is enough for a church), Azure App Service, or any computer that can run Docker.
+- **A domain name** for the portal, such as `portal.yourchurch.org`, pointing to that server.
+- **An e-mail account for sending** (SMTP): the portal sends invitations, confirmation links and password reset
+  links. An account such as `noreply@yourchurch.org` at your e-mail provider works.
+- **Docker** (recommended), or the ASP.NET Core 10 runtime.
+
+The portal stores everything in one **data folder**: the database, the encrypted files and the keys. Plan where
+that folder lives and how it is backed up.
+
+## 2. Quick start with Docker and automatic HTTPS
+
+This setup uses two containers: the portal, and [Caddy](https://caddyserver.com), a web server that gets and
+renews an HTTPS certificate on its own.
+
+1. Make a folder for the portal on the server and go into it:
+
+   ```sh
+   mkdir -p /srv/cantibeam-portal/data && cd /srv/cantibeam-portal
+   ```
+
+2. Let the portal (which runs as user id 1654, not as root) write to the data folder:
+
+   ```sh
+   sudo chown 1654 data
+   ```
+
+3. Create a file `Caddyfile` with your domain name:
+
+   ```
+   portal.yourchurch.org {
+       reverse_proxy portal:8080
+   }
+   ```
+
+4. Create a file `compose.yaml`, and fill in your own domain name and e-mail settings:
+
+   ```yaml
+   services:
+     portal:
+       image: ghcr.io/dib0/cantibeam-portal:latest
+       restart: unless-stopped
+       volumes:
+         - ./data:/data
+       environment:
+         Portal__PublicUrl: https://portal.yourchurch.org
+         Portal__Operator: Your Church
+         Portal__PrivacyContact: privacy@yourchurch.org
+         ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+         Smtp__Host: smtp.yourprovider.com
+         Smtp__Port: "587"
+         Smtp__UserName: noreply@yourchurch.org
+         Smtp__Password: "your-mail-password"
+         Smtp__From: "Your Church Portal <noreply@yourchurch.org>"
+     caddy:
+       image: caddy:2
+       restart: unless-stopped
+       ports:
+         - "80:80"
+         - "443:443"
+       volumes:
+         - ./Caddyfile:/etc/caddy/Caddyfile
+         - caddy-data:/data
+   volumes:
+     caddy-data:
+   ```
+
+5. Start both containers:
+
+   ```sh
+   docker compose up -d
+   ```
+
+6. Open `https://portal.yourchurch.org`. The first start creates the database; this takes a few seconds.
+
+The portal itself is not published on a port of the server: only Caddy is. Keep it that way, because the portal
+trusts the forwarded headers it gets from Caddy (`ASPNETCORE_FORWARDEDHEADERS_ENABLED`). If the portal were
+reachable directly, anyone could pretend to come from another address.
+
+## 3. Settings
+
+All settings can be given as environment variables, as in the example above. Two underscores separate a
+section from a setting: `Smtp__Host` is the setting `Host` in the section `Smtp`.
+
+| Environment variable | What it does | Default |
+| --- | --- | --- |
+| `Portal__PublicUrl` | The address people use, for links in e-mails | taken from the request |
+| `Portal__RegistrationEnabled` | `true`: anyone can register a church. `false`: only invited people can join | `true` |
+| `Portal__Operator` | Who runs this portal, named in the privacy statement | empty |
+| `Portal__PrivacyContact` | E-mail address for questions about privacy, shown in the privacy statement | empty |
+| `Portal__MasterKey` | The key that protects the encrypted files (see section 6) | generated in the data folder |
+| `Portal__MaxUploadMegabytes` | The largest file that can be uploaded | `1024` |
+| `Portal__DataDirectory` | Where the data folder is | `/data` in Docker |
+| `Database__Provider` | `Sqlite`, `MySql` or `SqlServer` | `Sqlite` |
+| `Database__ConnectionString` | How to reach the database server | a file in the data folder |
+| `Smtp__Host`, `Smtp__Port` | The mail server and its port | none, port `587` |
+| `Smtp__UserName`, `Smtp__Password` | The mail account | empty |
+| `Smtp__From` | The sender, such as `Portal <noreply@yourchurch.org>` | `Cantibeam Portal <portal@localhost>` |
+| `Smtp__Security` | `StartTls` (port 587), `SslOnConnect` (port 465) or `None` | `StartTls` |
+| `ASPNETCORE_FORWARDEDHEADERS_ENABLED` | `true` behind a reverse proxy, such as Caddy or Azure | off |
+
+After changing a setting, restart the portal: `docker compose up -d`.
+
+## 4. E-mail
+
+The portal needs working e-mail: new owners confirm their address with a link, and people are invited by e-mail.
+
+- Ask your e-mail provider for the **SMTP server name**, the **port** and whether it uses **STARTTLS (587)** or
+  **SSL/TLS (465)**.
+- Use the server name that is on the server's **certificate**. Shared hosting often gives a name of its own, such
+  as `shared12.provider.net`; a name of your own domain that points to the same server is refused when the
+  certificate does not mention it.
+- Set `Smtp__From` to an address of the same account, so the mail is not marked as spam.
+
+Without `Smtp__Host`, the portal does not send mail but writes each message as a file into `data/mail`. That is
+handy for a test installation: open the `.eml` file to find the link.
+
+**Test it:** on the sign-in page, choose *Forgot your password?* and enter your own address. If nothing arrives,
+look at the portal's log (`docker compose logs portal`) for a line starting with *Sending the ... e-mail failed*;
+the line after it says why.
+
+## 5. The first organisation
+
+1. Open the portal and choose *Register your church or organisation*.
+2. Fill in the name of your church, your name, your e-mail address and a password.
+3. Open the link in the confirmation e-mail, then sign in. You are now the **owner**.
+4. Invite the others on the *Organisation* page.
+
+**A portal for your own church only:** after registering, set `Portal__RegistrationEnabled` to `false` and restart.
+Nobody can register a new organisation any more; owners can still invite people.
+
+**A portal for several churches:** leave registration on. Each church registers its own organisation; the data of
+organisations is strictly separated. Fill in `Portal__Operator` and `Portal__PrivacyContact`, and agree with the
+churches how you handle their data (in the EU: a data processing agreement).
+
+## 6. Keys and backups
+
+The data folder holds:
+
+| Folder or file | Contents |
+| --- | --- |
+| `portal.db` | The database (when SQLite is used) |
+| `organisations/` | The files of each organisation, encrypted |
+| `keys/master.key` | The master key that protects the files |
+| `keys/dataprotection/` | The keys of sign-in cookies |
+| `mail/` | Mail that was not sent (only without an SMTP server) |
+
+**Back up the whole data folder**, for example every night. With SQLite, stop the portal for a moment or use
+`sqlite3 portal.db ".backup backup.db"` for a consistent copy of the database.
+
+**The master key** is created on the first start. Whoever has both the data folder and the master key can read the
+files. For more separation, keep the key elsewhere:
+
+1. Create a key **before** the first start: `openssl rand -base64 32`.
+2. Store it in a password manager or secret store.
+3. Pass it as `Portal__MasterKey`.
+
+Losing the master key makes all stored files unreadable. Changing it later also makes existing files unreadable,
+so choose before files are uploaded.
+
+## 7. Updating
+
+The portal updates its database by itself when it starts.
+
+```sh
+docker compose pull
+docker compose up -d
+```
+
+Make a backup first. Images:
+
+- `ghcr.io/dib0/cantibeam-portal:latest`: the newest release.
+- `ghcr.io/dib0/cantibeam-portal:<version>`: a fixed version, for example `2026.4`.
+- `ghcr.io/dib0/cantibeam-portal:test`: the development version; only for testing.
+
+## 8. Other ways to run it
+
+### With MySQL or SQL Server
+
+For larger installations, use a database server. The files stay in the data folder, so still map it.
+
+```yaml
+      Database__Provider: MySql
+      Database__ConnectionString: "Server=db;Database=cantibeam;User=cantibeam;Password=..."
+```
+
+```yaml
+      Database__Provider: SqlServer
+      Database__ConnectionString: "Server=db;Database=cantibeam;User Id=cantibeam;Password=...;TrustServerCertificate=True"
+```
+
+### On Azure App Service
+
+1. Create a Web App for Containers (Linux) with the image `ghcr.io/dib0/cantibeam-portal:latest`.
+2. Add the settings as *Application settings*, plus `WEBSITES_PORT=8080` and
+   `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true`.
+3. Mount an Azure Files share at `/data`.
+4. Turn on *ARR affinity* (the interactive pages keep a connection to one instance) and *WebSockets*.
+5. Use `/health` as the health check path.
+6. With more than one instance, use Azure SQL (`SqlServer`) and keep the master key in Key Vault.
+
+### Without Docker
+
+Install the ASP.NET Core 10 runtime, then build and run the portal:
+
+```sh
+dotnet publish src/Cantibeam.Portal -c Release -o /opt/cantibeam-portal
+cd /opt/cantibeam-portal
+ASPNETCORE_URLS=http://127.0.0.1:8080 Portal__DataDirectory=/var/lib/cantibeam-portal dotnet Cantibeam.Portal.dll
+```
+
+Run it as a service (systemd on Linux, a Windows service on Windows), behind a web server that provides HTTPS
+(Caddy, nginx, IIS), and set `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true`.
+
+With nginx, pass the WebSocket upgrade on:
+
+```nginx
+location / {
+    proxy_pass http://127.0.0.1:8080;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    client_max_body_size 1100m;
+}
+```
+
+## 9. Linking the Cantibeam apps
+
+On each computer with Cantibeam: *Tools > Portal...*, enter the portal's address and choose *Link*. The browser
+opens; sign in and approve. Only owners, and members an owner allowed, can link an app. See the
+[user guide](user-guide.md#linking-a-cantibeam-app).
+
+## 10. Troubleshooting
+
+| Problem | What to check |
+| --- | --- |
+| The page does not load | `docker compose ps` and `docker compose logs`; is the domain name pointing to the server; are ports 80 and 443 open? |
+| *Access denied* on the data folder at start | `sudo chown -R 1654 data` |
+| Pages load, but buttons do nothing | The reverse proxy must pass WebSockets on (Caddy does this by itself). |
+| Links in e-mails point to `localhost` or `http` | Set `Portal__PublicUrl`. |
+| No e-mail arrives | See section 4. |
+| Everyone gets *Too many attempts* | Behind a proxy, set `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true`, otherwise all visitors seem to come from the proxy's address. |
+| *Portal:MasterKey must be 32 bytes in base64* | The key is not a valid key: create one with `openssl rand -base64 32`. |
+| Uploads of large videos fail | Raise `Portal__MaxUploadMegabytes`, and the upload limit of the reverse proxy (`client_max_body_size` for nginx). |
+| Is the portal healthy? | `https://portal.yourchurch.org/health` answers `Healthy`. |

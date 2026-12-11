@@ -1,0 +1,260 @@
+# Instalación del Portal de Cantibeam
+
+*Idiomas: [English](installation.md) · [Nederlands](installation.nl.md) · [Deutsch](installation.de.md) · [Français](installation.fr.md) · Español*
+
+Esta guía es para la persona que instala y mantiene un Portal de Cantibeam: un voluntario con algo de experiencia
+con servidores, o la persona de informática de una iglesia. Explica cómo poner el portal en línea, cómo configurarlo y
+cómo mantenerlo en funcionamiento. El uso del portal se explica en la [guía del usuario](user-guide.es.md).
+
+## 1. Qué necesita
+
+- **Un servidor** accesible desde internet: un pequeño servidor virtual Linux (1 CPU, 1 GB de memoria y unos pocos
+  GB de espacio en disco bastan para una iglesia), Azure App Service, o cualquier ordenador que pueda ejecutar Docker.
+- **Un nombre de dominio** para el portal, como `portal.yourchurch.org`, que apunte a ese servidor.
+- **Una cuenta de correo para enviar** (SMTP): el portal envía invitaciones, enlaces de confirmación y enlaces para
+  restablecer la contraseña. Sirve una cuenta como `noreply@yourchurch.org` en su proveedor de correo.
+- **Docker** (recomendado), o el entorno de ejecución ASP.NET Core 10.
+
+El portal guarda todo en una sola **carpeta de datos**: la base de datos, los archivos cifrados y las claves. Decida
+dónde estará esa carpeta y cómo se hará su copia de seguridad.
+
+## 2. Inicio rápido con Docker y HTTPS automático
+
+Esta configuración usa dos contenedores: el portal y [Caddy](https://caddyserver.com), un servidor web que obtiene y
+renueva un certificado HTTPS por sí mismo.
+
+1. Cree una carpeta para el portal en el servidor y entre en ella:
+
+   ```sh
+   mkdir -p /srv/cantibeam-portal/data && cd /srv/cantibeam-portal
+   ```
+
+2. Permita que el portal (que se ejecuta como el usuario con id 1654, no como root) escriba en la carpeta de datos:
+
+   ```sh
+   sudo chown 1654 data
+   ```
+
+3. Cree un archivo `Caddyfile` con su nombre de dominio:
+
+   ```
+   portal.yourchurch.org {
+       reverse_proxy portal:8080
+   }
+   ```
+
+4. Cree un archivo `compose.yaml` y rellene su propio nombre de dominio y los datos de correo:
+
+   ```yaml
+   services:
+     portal:
+       image: ghcr.io/dib0/cantibeam-portal:latest
+       restart: unless-stopped
+       volumes:
+         - ./data:/data
+       environment:
+         Portal__PublicUrl: https://portal.yourchurch.org
+         Portal__Operator: Your Church
+         Portal__PrivacyContact: privacy@yourchurch.org
+         ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+         Smtp__Host: smtp.yourprovider.com
+         Smtp__Port: "587"
+         Smtp__UserName: noreply@yourchurch.org
+         Smtp__Password: "your-mail-password"
+         Smtp__From: "Your Church Portal <noreply@yourchurch.org>"
+     caddy:
+       image: caddy:2
+       restart: unless-stopped
+       ports:
+         - "80:80"
+         - "443:443"
+       volumes:
+         - ./Caddyfile:/etc/caddy/Caddyfile
+         - caddy-data:/data
+   volumes:
+     caddy-data:
+   ```
+
+5. Inicie los dos contenedores:
+
+   ```sh
+   docker compose up -d
+   ```
+
+6. Abra `https://portal.yourchurch.org`. El primer inicio crea la base de datos; esto tarda unos segundos.
+
+El portal en sí no se publica en ningún puerto del servidor: solo Caddy lo está. Manténgalo así, porque el portal
+confía en las cabeceras reenviadas que recibe de Caddy (`ASPNETCORE_FORWARDEDHEADERS_ENABLED`). Si el portal fuera
+accesible directamente, cualquiera podría fingir que viene de otra dirección.
+
+## 3. Configuración
+
+Todos los ajustes se pueden dar como variables de entorno, como en el ejemplo anterior. Dos guiones bajos separan una
+sección de un ajuste: `Smtp__Host` es el ajuste `Host` de la sección `Smtp`.
+
+| Variable de entorno | Qué hace | Valor predeterminado |
+| --- | --- | --- |
+| `Portal__PublicUrl` | La dirección que usan las personas, para los enlaces de los correos | se toma de la solicitud |
+| `Portal__RegistrationEnabled` | `true`: cualquiera puede registrar una iglesia. `false`: solo pueden unirse las personas invitadas | `true` |
+| `Portal__Operator` | Quién gestiona este portal, mencionado en la declaración de privacidad | vacío |
+| `Portal__PrivacyContact` | Dirección de correo para preguntas sobre privacidad, mostrada en la declaración de privacidad | vacío |
+| `Portal__MasterKey` | La clave que protege los archivos cifrados (vea la sección 6) | se genera en la carpeta de datos |
+| `Portal__MaxUploadMegabytes` | El archivo más grande que se puede subir | `1024` |
+| `Portal__DataDirectory` | Dónde está la carpeta de datos | `/data` en Docker |
+| `Database__Provider` | `Sqlite`, `MySql` o `SqlServer` | `Sqlite` |
+| `Database__ConnectionString` | Cómo llegar al servidor de base de datos | un archivo en la carpeta de datos |
+| `Smtp__Host`, `Smtp__Port` | El servidor de correo y su puerto | ninguno, puerto `587` |
+| `Smtp__UserName`, `Smtp__Password` | La cuenta de correo | vacío |
+| `Smtp__From` | El remitente, como `Portal <noreply@yourchurch.org>` | `Cantibeam Portal <portal@localhost>` |
+| `Smtp__Security` | `StartTls` (puerto 587), `SslOnConnect` (puerto 465) o `None` | `StartTls` |
+| `ASPNETCORE_FORWARDEDHEADERS_ENABLED` | `true` detrás de un proxy inverso, como Caddy o Azure | desactivado |
+
+Después de cambiar un ajuste, reinicie el portal: `docker compose up -d`.
+
+## 4. Correo electrónico
+
+El portal necesita un correo que funcione: los nuevos propietarios confirman su dirección con un enlace, y las personas
+reciben su invitación por correo.
+
+- Pida a su proveedor de correo el **nombre del servidor SMTP**, el **puerto** y si usa **STARTTLS (587)** o
+  **SSL/TLS (465)**.
+- Use el nombre de servidor que figura en el **certificado** del servidor. El alojamiento compartido suele dar un
+  nombre propio, como `shared12.provider.net`; un nombre de su propio dominio que apunte al mismo servidor se rechaza
+  si el certificado no lo menciona.
+- Ponga en `Smtp__From` una dirección de la misma cuenta, para que el correo no se marque como spam.
+
+Sin `Smtp__Host`, el portal no envía correo, sino que escribe cada mensaje como un archivo en `data/mail`. Esto es
+práctico para una instalación de prueba: abra el archivo `.eml` para encontrar el enlace.
+
+**Pruébelo:** en la página de inicio de sesión, elija *¿Has olvidado tu contraseña?* e introduzca su propia dirección.
+Si no llega nada, mire el registro del portal (`docker compose logs portal`) y busque una línea que empiece por
+*Sending the ... e-mail failed*; la línea siguiente indica el motivo.
+
+## 5. La primera organización
+
+1. Abra el portal y elija *Registra tu iglesia u organización*.
+2. Rellene el nombre de su iglesia, su nombre, su dirección de correo y una contraseña.
+3. Abra el enlace del correo de confirmación y luego inicie sesión. Ahora usted es el **propietario**.
+4. Invite a los demás en la página *Organización*.
+
+**Un portal solo para su propia iglesia:** después de registrarse, ponga `Portal__RegistrationEnabled` en `false` y
+reinicie. Nadie podrá ya registrar una organización nueva; los propietarios pueden seguir invitando a personas.
+
+**Un portal para varias iglesias:** deje el registro activado. Cada iglesia registra su propia organización; los datos
+de las organizaciones están estrictamente separados. Rellene `Portal__Operator` y `Portal__PrivacyContact`, y acuerde
+con las iglesias cómo trata usted sus datos (en la UE: un contrato de encargo del tratamiento).
+
+## 6. Claves y copias de seguridad
+
+La carpeta de datos contiene:
+
+| Carpeta o archivo | Contenido |
+| --- | --- |
+| `portal.db` | La base de datos (cuando se usa SQLite) |
+| `organisations/` | Los archivos de cada organización, cifrados |
+| `keys/master.key` | La clave maestra que protege los archivos |
+| `keys/dataprotection/` | Las claves de las cookies de inicio de sesión |
+| `mail/` | El correo que no se envió (solo sin servidor SMTP) |
+
+**Haga una copia de seguridad de toda la carpeta de datos**, por ejemplo cada noche. Con SQLite, detenga el portal un
+momento o use `sqlite3 portal.db ".backup backup.db"` para obtener una copia coherente de la base de datos.
+
+**La clave maestra** se crea en el primer inicio. Quien tenga a la vez la carpeta de datos y la clave maestra puede
+leer los archivos. Para una mayor separación, guarde la clave en otro lugar:
+
+1. Cree una clave **antes** del primer inicio: `openssl rand -base64 32`.
+2. Guárdela en un gestor de contraseñas o en un almacén de secretos.
+3. Pásela como `Portal__MasterKey`.
+
+Si pierde la clave maestra, todos los archivos guardados quedan ilegibles. Cambiarla más adelante también deja
+ilegibles los archivos existentes, así que decídalo antes de que se suban archivos.
+
+## 7. Actualización
+
+El portal actualiza su base de datos por sí mismo al iniciarse.
+
+```sh
+docker compose pull
+docker compose up -d
+```
+
+Haga antes una copia de seguridad. Imágenes:
+
+- `ghcr.io/dib0/cantibeam-portal:latest`: la versión publicada más reciente.
+- `ghcr.io/dib0/cantibeam-portal:<version>`: una versión fija, por ejemplo `2026.4`.
+- `ghcr.io/dib0/cantibeam-portal:test`: la versión de desarrollo; solo para pruebas.
+
+## 8. Otras formas de ejecutarlo
+
+### Con MySQL o SQL Server
+
+Para instalaciones más grandes, use un servidor de base de datos. Los archivos siguen en la carpeta de datos, así que
+debe seguir montándola.
+
+```yaml
+      Database__Provider: MySql
+      Database__ConnectionString: "Server=db;Database=cantibeam;User=cantibeam;Password=..."
+```
+
+```yaml
+      Database__Provider: SqlServer
+      Database__ConnectionString: "Server=db;Database=cantibeam;User Id=cantibeam;Password=...;TrustServerCertificate=True"
+```
+
+### En Azure App Service
+
+1. Cree una Web App for Containers (Linux) con la imagen `ghcr.io/dib0/cantibeam-portal:latest`.
+2. Añada los ajustes como *Application settings*, además de `WEBSITES_PORT=8080` y
+   `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true`.
+3. Monte un recurso compartido de Azure Files en `/data`.
+4. Active *ARR affinity* (las páginas interactivas mantienen una conexión con una sola instancia) y *WebSockets*.
+5. Use `/health` como ruta de comprobación de estado.
+6. Con más de una instancia, use Azure SQL (`SqlServer`) y guarde la clave maestra en Key Vault.
+
+### Sin Docker
+
+Instale el entorno de ejecución ASP.NET Core 10 y luego compile y ejecute el portal:
+
+```sh
+dotnet publish src/Cantibeam.Portal -c Release -o /opt/cantibeam-portal
+cd /opt/cantibeam-portal
+ASPNETCORE_URLS=http://127.0.0.1:8080 Portal__DataDirectory=/var/lib/cantibeam-portal dotnet Cantibeam.Portal.dll
+```
+
+Ejecútelo como servicio (systemd en Linux, un servicio de Windows en Windows), detrás de un servidor web que ofrezca
+HTTPS (Caddy, nginx, IIS), y ponga `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true`.
+
+Con nginx, deje pasar la actualización a WebSocket:
+
+```nginx
+location / {
+    proxy_pass http://127.0.0.1:8080;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    client_max_body_size 1100m;
+}
+```
+
+## 9. Vincular las aplicaciones de Cantibeam
+
+En cada ordenador con Cantibeam: *Herramientas > Portal...*, introduzca la dirección del portal y elija *Vincular*. Se
+abre el navegador; inicie sesión y apruebe. Solo los propietarios, y los miembros a los que un propietario se lo haya
+permitido, pueden vincular una aplicación. Vea la [guía del usuario](user-guide.es.md).
+
+## 10. Solución de problemas
+
+| Problema | Qué comprobar |
+| --- | --- |
+| La página no carga | `docker compose ps` y `docker compose logs`; ¿apunta el nombre de dominio al servidor?; ¿están abiertos los puertos 80 y 443? |
+| *Access denied* en la carpeta de datos al iniciar | `sudo chown -R 1654 data` |
+| Las páginas cargan, pero los botones no hacen nada | El proxy inverso debe dejar pasar los WebSockets (Caddy lo hace por sí mismo). |
+| Los enlaces de los correos apuntan a `localhost` o `http` | Configure `Portal__PublicUrl`. |
+| No llega ningún correo | Vea la sección 4. |
+| Todos reciben *Demasiados intentos* | Detrás de un proxy, ponga `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true`; si no, parece que todos los visitantes vienen de la dirección del proxy. |
+| *Portal:MasterKey must be 32 bytes in base64* | La clave no es válida: cree una con `openssl rand -base64 32`. |
+| Falla la subida de vídeos grandes | Aumente `Portal__MaxUploadMegabytes` y el límite de subida del proxy inverso (`client_max_body_size` en nginx). |
+| ¿Está bien el portal? | `https://portal.yourchurch.org/health` responde `Healthy`. |
