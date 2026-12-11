@@ -1,0 +1,350 @@
+# Guide d'utilisation du portail Cantibeam
+
+*Langues : [English](user-guide.md) · [Nederlands](user-guide.nl.md) · [Deutsch](user-guide.de.md) · Français · [Español](user-guide.es.md)*
+
+Le portail Cantibeam est l'endroit où les membres de votre église préparent ensemble les cultes. Les chants, les
+Bibles et les médias sont partagés avec tous les ordinateurs Cantibeam de votre église, et le déroulement d'un culte
+est prêt sur l'ordinateur de l'église dès son démarrage. Ce guide explique comment utiliser le portail et comment y
+connecter Cantibeam. L'installation d'un portail est expliquée dans le [guide d'installation](installation.fr.md).
+
+## Sommaire
+
+1. [Premiers pas](#premiers-pas)
+2. [La vue d'ensemble](#la-vue-densemble)
+3. [Déroulements](#déroulements)
+4. [Chants](#chants)
+5. [Bibliothèque : Bibles, images et vidéos](#bibliothèque--bibles-images-et-vidéos)
+6. [Notes](#notes)
+7. [Statistiques](#statistiques)
+8. [Organisation (pour les propriétaires)](#organisation-pour-les-propriétaires)
+9. [Votre profil et la sécurité](#votre-profil-et-la-sécurité)
+10. [Lier une application Cantibeam](#lier-une-application-cantibeam)
+11. [Utiliser le portail au clavier ou avec un lecteur d'écran](#utiliser-le-portail-au-clavier-ou-avec-un-lecteur-décran)
+12. [Confidentialité](#confidentialité)
+
+## Premiers pas
+
+### Propriétaires et membres
+
+Chaque personne sur le portail appartient à une **organisation**, en général votre église. Il existe deux rôles :
+
+- Les **membres** planifient les déroulements, modifient les chants, ajoutent des fichiers et écrivent des notes.
+- Les **propriétaires** peuvent en plus gérer l'organisation : inviter et retirer des personnes, choisir qui peut
+  lier des applications Cantibeam, modifier les réglages et, si nécessaire, supprimer l'organisation. Une
+  organisation peut avoir plusieurs propriétaires.
+
+Les données de votre organisation ne sont visibles que par ses propres membres.
+
+### Inscrire votre église
+
+La personne qui commence à utiliser le portail pour une église inscrit l'organisation et en devient le premier
+propriétaire.
+
+1. Ouvrez le portail et choisissez *Inscrivez votre église ou organisation*.
+2. Indiquez le nom de votre église, votre nom, votre adresse e-mail, un mot de passe et votre langue.
+3. Choisissez *S'inscrire*. Le portail vous envoie un e-mail.
+4. Ouvrez le lien de cet e-mail pour confirmer votre adresse, puis connectez-vous.
+
+Pas d'e-mail ? Regardez dans votre dossier de courrier indésirable, ou choisissez *Envoyer un nouveau lien* sur la
+page de connexion. Une inscription qui n'est pas confirmée dans les 7 jours est supprimée.
+
+Sur certains portails, l'inscription est fermée ; dans ce cas, un propriétaire de votre église vous invite.
+
+### Accepter une invitation
+
+Un propriétaire vous invite par e-mail. Ouvrez le lien de l'invitation dans les 7 jours, indiquez votre nom et un
+mot de passe, puis choisissez *Rejoindre*. Vous êtes aussitôt connecté.
+
+### Se connecter et se déconnecter
+
+Connectez-vous avec votre adresse e-mail et votre mot de passe. Ne cochez *Rester connecté sur cet appareil* que sur
+votre propre ordinateur.
+
+Pour vous déconnecter, choisissez l'**icône de profil** ronde en haut à droite, puis *Se déconnecter*. Ce même menu
+indique avec quelle adresse vous êtes connecté et mène à *Profil* et *Sécurité*.
+
+Après cinq mots de passe erronés, le compte est bloqué pendant 15 minutes. Vous avez oublié votre mot de passe ?
+Choisissez *Mot de passe oublié ?* sur la page de connexion ; l'e-mail que vous recevez contient un lien pour en
+choisir un nouveau, valable un jour.
+
+### Langue
+
+Avant de vous connecter, choisissez votre langue en haut de la page. Une fois connecté, le portail utilise la
+langue de votre organisation, sauf si vous choisissez la vôtre sous *Profil*. Les e-mails du portail utilisent la
+même langue.
+
+## La vue d'ensemble
+
+*Vue d'ensemble* affiche les prochains déroulements et vos notes non lues. Choisissez *Planifier un déroulement*
+pour en commencer un nouveau.
+
+## Déroulements
+
+Un déroulement est l'ordre d'un culte : les chants, les lectures bibliques, les annonces, les images, les vidéos et
+les présentations, dans l'ordre où ils sont affichés.
+
+### Créer un déroulement
+
+1. Allez dans *Déroulements*.
+2. Sous *Nouveau déroulement*, choisissez la date et saisissez un titre, par exemple *Culte du matin*.
+3. Choisissez *Créer*. Le déroulement s'ouvre.
+
+Les nouveaux déroulements sont des **brouillons**. Les ordinateurs Cantibeam ne récupèrent pas les brouillons
+d'eux-mêmes ; vous pouvez donc travailler sur un déroulement en toute tranquillité.
+
+### Modifier : une personne à la fois
+
+Tout le monde dans votre organisation peut modifier chaque déroulement, mais une seule personne à la fois.
+
+1. Ouvrez le déroulement et choisissez *Modifier*.
+2. Pendant que vous le modifiez, les autres voient *{nom} modifie* et peuvent seulement lire le déroulement.
+3. Choisissez *Enregistrer* pour garder vos modifications, ou *Annuler* pour les abandonner.
+
+Si vous quittez la page sans enregistrer, le portail vous le rappelle : *Vous avez des modifications non
+enregistrées.* Si vous arrêtez de travailler pendant quelques minutes, ou si vous fermez la page, le déroulement
+redevient libre pour les autres.
+
+### Ajouter des éléments
+
+Pendant la modification, utilisez *Ajouter au déroulement* :
+
+| Élément | Comment |
+| --- | --- |
+| Chant | Saisissez une partie du titre, l'auteur, le numéro CCLI ou des paroles dans *Rechercher dans la bibliothèque de chants*, choisissez *Rechercher*, puis *Ajouter* à côté du chant. |
+| Annonce | Saisissez le texte et choisissez *Ajouter*. |
+| Compte à rebours | Indiquez le nombre de minutes et choisissez *Ajouter*. |
+| Image, vidéo, musique ou présentation | Choisissez *Choisir des fichiers* et sélectionnez un ou plusieurs fichiers sur votre ordinateur. Ils sont stockés chiffrés. |
+
+Modifiez l'ordre avec les boutons fléchés (*Monter*, *Descendre*), et retirez un élément avec *Retirer*.
+
+### Définitif ou brouillon
+
+Quand le déroulement est prêt, choisissez *Rendre définitif*. À partir de ce moment, les ordinateurs Cantibeam de
+votre église peuvent le récupérer : le jour du culte, Cantibeam propose de l'ouvrir au démarrage. Pour que les
+ordinateurs ne le récupèrent pas pendant que vous le retravaillez, choisissez *Repasser en brouillon*.
+
+### Télécharger et supprimer
+
+- *Télécharger* fournit le déroulement sous forme de fichier de déroulement Cantibeam (`.cbschedule`), avec ses
+  médias. Ouvrez-le dans Cantibeam avec *Fichier > Ouvrir un déroulement...*.
+- *Supprimer* supprime le déroulement avec ses fichiers et les notes qui le concernent.
+
+Les déroulements sont supprimés automatiquement quelque temps après leur date : au bout de 14 jours, sauf si un
+propriétaire a choisi une autre durée.
+
+## Chants
+
+La bibliothèque de chants est partagée avec toutes les applications Cantibeam liées : une modification sur le
+portail arrive sur les ordinateurs de l'église à leur prochaine synchronisation, et un chant ajouté dans Cantibeam
+apparaît sur le portail.
+
+### Trouver et ajouter des chants
+
+- Recherchez par titre, auteur, numéro CCLI ou paroles, et choisissez *Rechercher*.
+- Choisissez *Nouveau chant* pour en ajouter un.
+
+### Écrire les paroles
+
+Dans *Paroles* :
+
+- Une **ligne vide** commence une nouvelle diapositive.
+- Une ligne comme `[Verse 1]` ou `[Chorus]` donne un nom à une section.
+
+Sous *Détails*, vous pouvez indiquer l'auteur, le numéro CCLI, le copyright, l'année, la tonalité, l'éditeur,
+l'ordre des sections (par exemple `Verse 1, Chorus, Verse 2, Chorus`) et des notes.
+
+### Remettre en forme
+
+*Remettre en forme* répartit les paroles, et toutes les traductions, en diapositives ayant le même nombre de
+lignes. Choisissez ce nombre dans *Lignes par diapositive*. Cochez *La première ligne est le titre* quand la
+première ligne de chaque bloc est un titre de section.
+
+### Traductions
+
+Un chant peut avoir des traductions, que Cantibeam peut afficher à côté ou en dessous de l'original.
+
+1. Sous *Traductions*, saisissez la langue, par exemple *néerlandais*.
+2. Choisissez *Ajouter une traduction* et saisissez la traduction, diapositive par diapositive, ou choisissez
+   *Traduire automatiquement*.
+
+*Traduire automatiquement* apparaît quand un propriétaire a configuré un service d'IA pour l'organisation. Vérifiez
+une traduction automatique avant de l'utiliser : c'est un brouillon, pas une traduction terminée.
+
+Choisissez *Enregistrer* pour garder vos modifications, ou *Supprimer* pour supprimer le chant (également des
+applications liées, à leur prochaine synchronisation).
+
+## Bibliothèque : Bibles, images et vidéos
+
+*Bibliothèque* contient les Bibles et les médias que reçoit chaque application Cantibeam liée.
+
+- **Bibles** : des fichiers de Bible dans un format que Cantibeam lit, comme Zefania XML.
+- **Images et vidéos** : des arrière-plans et d'autres médias. Les images vont dans *images*, les vidéos dans
+  *vidéos*.
+
+Choisissez *Ajouter des fichiers* pour envoyer des fichiers, et *Supprimer* pour supprimer un fichier (également
+des applications liées). Les fichiers sont stockés chiffrés.
+
+## Notes
+
+Sous *Notes*, vous laissez un message à quelqu'un de votre organisation, ou à vous-même.
+
+1. Sous *Nouvelle note*, choisissez la personne dans *Destinataire* (ou vous-même).
+2. Si vous le souhaitez, choisissez le déroulement concerné dans *À propos (facultatif)*.
+3. Saisissez la note et choisissez *Envoyer*.
+
+Le menu indique combien de notes vous n'avez pas encore lues. Choisissez *Marquer comme lu* quand vous avez lu une
+note, et *Supprimer* pour la supprimer. Les notes concernant un déroulement sont supprimées en même temps que le
+déroulement.
+
+## Statistiques
+
+*Statistiques* indique combien de fois chaque chant a été utilisé, d'après toutes les applications Cantibeam liées.
+Cela aide pour les déclarations de droits d'auteur, par exemple pour CCLI.
+
+1. Choisissez la période avec *Du* et *Au*, puis choisissez *Afficher*.
+2. Choisissez *Télécharger en CSV* pour ouvrir la liste dans un tableur.
+
+## Organisation (pour les propriétaires)
+
+Les membres peuvent consulter cette page ; seuls les propriétaires peuvent y modifier quelque chose.
+
+### Membres
+
+La liste affiche toutes les personnes de l'organisation, leur rôle et si elles peuvent lier des applications.
+
+- *Nommer propriétaire* et *Nommer membre* changent le rôle d'une personne. Il y a toujours au moins un
+  propriétaire.
+- *Peut lier des applications* permet à un membre de lier un ordinateur Cantibeam. Les propriétaires le peuvent
+  toujours.
+- *Retirer* retire une personne de l'organisation. **Son compte est supprimé immédiatement**, avec ses notes et ses
+  applications liées.
+
+La liste indique aussi qui n'a pas encore activé la vérification en deux étapes ; demandez-leur de l'activer.
+
+### Inviter des personnes
+
+Indiquez une adresse e-mail sous *Inviter quelqu'un par e-mail* et choisissez *Envoyer l'invitation*. L'invitation
+est valable 7 jours. *Invitations en attente* affiche les invitations qui n'ont pas encore été acceptées ;
+*Retirer* en annule une.
+
+### Applications liées
+
+*Applications liées* affiche chaque ordinateur Cantibeam lié, qui l'a lié et quand il s'est synchronisé pour la
+dernière fois. *Délier* empêche immédiatement un ordinateur de se synchroniser. Les membres voient leurs propres
+applications liées et peuvent les délier.
+
+### Réglages
+
+- **Langue** : utilisée pour toutes les personnes qui n'ont pas choisi leur propre langue, et pour les e-mails.
+- **Supprimer les déroulements après (jours)** : les déroulements et leurs fichiers sont supprimés ce nombre de
+  jours après leur date.
+
+### Service d'IA
+
+Pour la traduction automatique des chants, choisissez un *Service*, éventuellement un *Modèle*, et indiquez la
+*Clé API* de ce service. Pour un service sur votre propre réseau, choisissez *Autre (compatible OpenAI)* et
+indiquez son *Adresse*. La clé est stockée chiffrée et n'est plus jamais affichée ; *Supprimer la clé* la supprime.
+
+Quand quelqu'un demande une traduction automatique, le texte du chant est envoyé à ce service. Rien d'autre ne
+l'est.
+
+### Supprimer l'organisation
+
+*Supprimer l'organisation* supprime tous les déroulements, chants, fichiers et comptes **au bout de 14 jours**.
+D'ici là, un propriétaire peut choisir *Restaurer l'organisation*. Pendant ces 14 jours, personne ne peut
+travailler dans le portail.
+
+## Votre profil et la sécurité
+
+Ouvrez l'icône de profil en haut à droite.
+
+### Profil
+
+Modifiez *Votre nom* et *Langue*. Votre adresse e-mail ne peut pas être modifiée ; si nécessaire, demandez à un
+propriétaire d'inviter votre nouvelle adresse.
+
+### Mot de passe
+
+Sous *Sécurité*, indiquez votre mot de passe actuel et votre nouveau mot de passe, puis choisissez *Changer le mot
+de passe*. Utilisez au moins 10 caractères ; quelques mots sans rapport entre eux forment un mot de passe solide et
+facile à retenir. Après un changement, vous êtes déconnecté partout ailleurs.
+
+### Vérification en deux étapes
+
+La vérification en deux étapes protège votre compte avec un code fourni par une application sur votre téléphone,
+comme Microsoft Authenticator, Google Authenticator ou un gestionnaire de mots de passe. Les propriétaires, en
+particulier, devraient l'activer.
+
+1. Sous *Sécurité*, scannez le code QR avec l'application, ou saisissez la clé.
+2. Indiquez le code à six chiffres affiché par l'application et choisissez *Activer la vérification en deux
+   étapes*.
+3. **Conservez les codes de récupération** qui s'affichent : ils ne sont montrés qu'une seule fois. Chaque code vous
+   permet de vous connecter une fois sans votre téléphone. Imprimez-les, ou gardez-les dans un gestionnaire de mots
+   de passe.
+
+Ensuite, la connexion vous demande un code de l'application. Vous avez perdu votre téléphone ? Choisissez *Utiliser
+un code de récupération* lors de la connexion. *Créer de nouveaux codes de récupération* remplace tous les codes.
+
+## Lier une application Cantibeam
+
+La liaison connecte un ordinateur Cantibeam à votre organisation. Ensuite, il :
+
+- garde les chants, les Bibles et les médias synchronisés avec le portail, dans les deux sens ;
+- envoie l'utilisation des chants au portail, pour les statistiques ;
+- propose le déroulement définitif du jour au démarrage de Cantibeam ;
+- vous permet de télécharger n'importe quel déroulement, et d'envoyer le déroulement ouvert au portail.
+
+Seuls les propriétaires, et les membres qu'un propriétaire a autorisés, peuvent lier une application.
+
+### Lier
+
+1. Dans Cantibeam, choisissez *Outils > Portail...*.
+2. Indiquez l'*Adresse du portail*, par exemple `portal.yourchurch.org`, et choisissez *Lier*.
+3. Votre navigateur s'ouvre. Connectez-vous si nécessaire, vérifiez le *Nom de cet ordinateur* et choisissez *Lier
+   l'application*.
+4. Revenez dans Cantibeam : il affiche l'organisation, et la première synchronisation commence.
+
+### Synchroniser
+
+Cantibeam se synchronise au démarrage, puis toutes les 10 minutes. La barre d'état affiche le résultat, par exemple
+*Portail : synchronisé à 10:42*. Cliquez dessus, ou choisissez *Synchroniser maintenant* dans la fenêtre *Portail
+Cantibeam*, pour synchroniser immédiatement.
+
+- Un chant modifié sur le portail et dans Cantibeam entre deux synchronisations : la modification la plus récente
+  est conservée.
+- Un fichier supprimé d'un côté est aussi supprimé de l'autre côté.
+
+### Les déroulements dans Cantibeam
+
+- **Le déroulement du jour** : quand Cantibeam démarre et que le portail a un déroulement définitif pour
+  aujourd'hui, Cantibeam demande s'il faut l'ouvrir.
+- **N'importe quel déroulement** : dans la fenêtre *Portail Cantibeam*, sous *Déroulements sur le portail*,
+  choisissez les dates avec *Du* et *à*, cochez *Brouillons aussi* si nécessaire, puis choisissez *Rechercher*.
+  Sélectionnez un déroulement et choisissez *Télécharger et ouvrir*. Les déroulements téléchargés sont conservés
+  dans le *Dossier des déroulements* (normalement *Documents\Cantibeam*) ; *Choisir...* en choisit un autre.
+- **Envoyer un déroulement** : un déroulement créé dans Cantibeam n'est envoyé au portail que si vous le demandez.
+  Sous *Envoyer le déroulement ouvert*, vérifiez le titre et la date, puis choisissez *Envoyer comme brouillon*. Il
+  arrive sur le portail comme brouillon.
+
+### Supprimer la liaison
+
+Dans Cantibeam, choisissez *Supprimer la liaison* dans la fenêtre *Portail Cantibeam*. Les chants, les Bibles et
+les médias restent sur l'ordinateur. Un propriétaire peut aussi délier un ordinateur sur la page *Organisation* ;
+Cantibeam affiche alors *Portail : non lié*.
+
+## Utiliser le portail au clavier ou avec un lecteur d'écran
+
+Le portail est conçu pour fonctionner sans souris et avec des lecteurs d'écran.
+
+- Appuyez sur **Tab** juste après l'ouverture d'une page pour atteindre *Aller au contenu*, qui permet de passer le
+  menu.
+- Après le choix d'un élément du menu, le focus va sur le titre de la nouvelle page.
+- Chaque champ a une étiquette ; les messages après l'enregistrement sont lus par les lecteurs d'écran.
+- Le menu du profil s'ouvre avec **Entrée** ou **Espace** et se ferme avec **Échap**.
+- Le portail peut être agrandi à 200 % et plus sans perte de contenu.
+
+## Confidentialité
+
+Le portail stocke le moins de données possible, et vos données appartiennent à votre organisation. Choisissez
+*Confidentialité* en bas de n'importe quelle page pour savoir ce qui est stocké, comment c'est protégé, qui le
+reçoit et combien de temps c'est conservé.

@@ -1,0 +1,337 @@
+# Guía del usuario del Portal de Cantibeam
+
+*Idiomas: [English](user-guide.md) · [Nederlands](user-guide.nl.md) · [Deutsch](user-guide.de.md) · [Français](user-guide.fr.md) · Español*
+
+El Portal de Cantibeam es el lugar donde las personas de su iglesia planifican juntas los cultos. Las canciones, las
+Biblias y los medios se comparten con todos los ordenadores de Cantibeam de su iglesia, y el programa de un culto
+está listo en el ordenador de la iglesia cuando este se inicia. Esta guía explica cómo usar el portal y cómo conectar
+Cantibeam a él. La instalación de un portal se explica en la [guía de instalación](installation.es.md).
+
+## Contenido
+
+1. [Primeros pasos](#primeros-pasos)
+2. [El resumen](#el-resumen)
+3. [Programas](#programas)
+4. [Canciones](#canciones)
+5. [Biblioteca: Biblias, imágenes y vídeos](#biblioteca-biblias-imágenes-y-vídeos)
+6. [Notas](#notas)
+7. [Estadísticas](#estadísticas)
+8. [Organización (para propietarios)](#organización-para-propietarios)
+9. [Su perfil y seguridad](#su-perfil-y-seguridad)
+10. [Vincular una aplicación de Cantibeam](#vincular-una-aplicación-de-cantibeam)
+11. [Usar el portal con teclado o lector de pantalla](#usar-el-portal-con-teclado-o-lector-de-pantalla)
+12. [Privacidad](#privacidad)
+
+## Primeros pasos
+
+### Propietarios y miembros
+
+Todas las personas del portal pertenecen a una **organización**, normalmente su iglesia. Hay dos funciones:
+
+- Los **miembros** planifican programas, editan canciones, añaden archivos y escriben notas.
+- Los **propietarios** también pueden gestionar la organización: invitar y quitar personas, elegir quién puede
+  vincular aplicaciones de Cantibeam, cambiar los ajustes y, si hace falta, eliminar la organización. Una
+  organización puede tener varios propietarios.
+
+Los datos de su organización solo son visibles para sus propios miembros.
+
+### Registrar su iglesia
+
+La persona que empieza a usar el portal para una iglesia registra la organización y se convierte en su primer
+propietario.
+
+1. Abra el portal y elija *Registra tu iglesia u organización*.
+2. Rellene el nombre de su iglesia, su nombre, su dirección de correo electrónico, una contraseña y su idioma.
+3. Elija *Registrarse*. El portal le envía un correo electrónico.
+4. Abra el enlace de ese correo para confirmar su dirección y, después, inicie sesión.
+
+¿No ha recibido ningún correo? Mire en su carpeta de correo no deseado, o elija *Enviar un enlace nuevo* en la página
+de inicio de sesión. Un registro que no se confirma en 7 días se elimina.
+
+En algunos portales el registro está cerrado; en ese caso, un propietario de su iglesia le invita.
+
+### Aceptar una invitación
+
+Un propietario le invita por correo electrónico. Abra el enlace de la invitación en un plazo de 7 días, rellene su
+nombre y una contraseña y elija *Unirse*. La sesión se inicia en ese mismo momento.
+
+### Iniciar y cerrar sesión
+
+Inicie sesión con su dirección de correo electrónico y su contraseña. Marque *Mantener la sesión iniciada en este
+dispositivo* solo en su propio ordenador.
+
+Para cerrar sesión, elija el **icono de perfil** redondo arriba a la derecha y después *Cerrar sesión*. El mismo menú
+muestra con qué dirección ha iniciado sesión y lleva a *Perfil* y *Seguridad*.
+
+Después de cinco contraseñas incorrectas, la cuenta se bloquea durante 15 minutos. ¿Ha olvidado su contraseña? Elija
+*¿Has olvidado tu contraseña?* en la página de inicio de sesión; el correo que recibe contiene un enlace para elegir
+una nueva, válido durante un día.
+
+### Idioma
+
+Antes de iniciar sesión, elija su idioma en la parte superior de la página. Después de iniciar sesión, el portal usa
+el idioma de su organización, a menos que elija el suyo propio en *Perfil*. Los correos del portal usan el mismo
+idioma.
+
+## El resumen
+
+*Resumen* muestra los próximos programas y sus notas sin leer. Elija *Planificar un programa* para empezar uno nuevo.
+
+## Programas
+
+Un programa es el orden de un culto: las canciones, las lecturas de la Biblia, los avisos, las imágenes, los vídeos
+y las presentaciones, en el orden en que se muestran.
+
+### Crear un programa
+
+1. Vaya a *Programas*.
+2. En *Nuevo programa*, elija la fecha y escriba un título, como *Culto de la mañana*.
+3. Elija *Crear*. El programa se abre.
+
+Los programas nuevos son **borradores**. Los ordenadores de Cantibeam no recogen los borradores por sí mismos, así
+que puede trabajar en un programa con tranquilidad.
+
+### Editar: una persona cada vez
+
+Todas las personas de su organización pueden editar cualquier programa, pero solo una persona cada vez.
+
+1. Abra el programa y elija *Editar*.
+2. Mientras usted edita, los demás ven *{nombre} está editando* y solo pueden leer el programa.
+3. Elija *Guardar* para conservar sus cambios, o *Cancelar* para descartarlos.
+
+Si sale de la página sin guardar, el portal se lo recuerda: *Tienes cambios que aún no se han guardado.* Cuando deja
+de trabajar durante unos minutos, o cierra la página, el programa vuelve a quedar libre para los demás.
+
+### Añadir elementos
+
+Mientras edita, use *Añadir al programa*:
+
+| Elemento | Cómo |
+| --- | --- |
+| Canción | Escriba parte del título, el autor, el número CCLI o la letra en *Buscar en la biblioteca de canciones*, elija *Buscar* y después *Añadir* junto a la canción. |
+| Aviso | Escriba el texto y elija *Añadir*. |
+| Cuenta atrás | Rellene el número de minutos y elija *Añadir*. |
+| Imagen, vídeo, música o presentación | Elija *Elegir archivos* y seleccione uno o varios archivos de su ordenador. Se guardan cifrados. |
+
+Cambie el orden con los botones de flecha (*Subir*, *Bajar*) y saque un elemento con *Quitar*.
+
+### Definitivo o borrador
+
+Cuando el programa esté listo, elija *Hacer definitivo*. A partir de ese momento, los ordenadores de Cantibeam de su
+iglesia pueden recogerlo: el día del culto, Cantibeam ofrece abrirlo al iniciarse. Para evitar que los ordenadores lo
+recojan mientras lo modifica, elija *Volver a borrador*.
+
+### Descargar y eliminar
+
+- *Descargar* le da el programa como archivo de programa de Cantibeam (`.cbschedule`), con sus medios. Ábralo en
+  Cantibeam con *Archivo > Abrir programa...*.
+- *Eliminar* borra el programa con sus archivos y las notas sobre él.
+
+Los programas se eliminan automáticamente algún tiempo después de su fecha: a los 14 días, salvo que un propietario
+haya fijado otro plazo.
+
+## Canciones
+
+La biblioteca de canciones se comparte con todas las aplicaciones de Cantibeam vinculadas: un cambio en el portal
+llega a los ordenadores de la iglesia en su siguiente sincronización, y una canción añadida en Cantibeam aparece en el
+portal.
+
+### Buscar y añadir canciones
+
+- Busque por título, autor, número CCLI o letra, y elija *Buscar*.
+- Elija *Nuevo canto* para añadir una.
+
+### Escribir la letra
+
+En *Letra*:
+
+- Una **línea vacía** empieza una diapositiva nueva.
+- Una línea como `[Verse 1]` o `[Chorus]` da nombre a una sección.
+
+En *Detalles* puede rellenar el autor, el número CCLI, los derechos de autor, el año, la tonalidad, la editorial, el
+orden de las secciones (por ejemplo `Verse 1, Chorus, Verse 2, Chorus`) y notas.
+
+### Reorganizar
+
+*Reorganizar* divide la letra, y todas las traducciones, en diapositivas con el mismo número de líneas. Elija el
+número en *Líneas por diapositiva*. Marque *La primera línea es el título* cuando la primera línea de cada bloque sea
+el título de una sección.
+
+### Traducciones
+
+Una canción puede tener traducciones, que Cantibeam puede mostrar junto al original o debajo de él.
+
+1. En *Traducciones*, escriba el idioma, por ejemplo *Neerlandés*.
+2. Elija *Añadir una traducción* y escriba la traducción, diapositiva por diapositiva, o elija *Traducir
+   automáticamente*.
+
+*Traducir automáticamente* aparece cuando un propietario ha configurado un servicio de IA para la organización.
+Revise una traducción automática antes de usarla: es un borrador, no una traducción terminada.
+
+Elija *Guardar* para conservar sus cambios, o *Eliminar* para borrar la canción (también de las aplicaciones
+vinculadas, en su siguiente sincronización).
+
+## Biblioteca: Biblias, imágenes y vídeos
+
+*Biblioteca* contiene las Biblias y los medios que recibe cada aplicación de Cantibeam vinculada.
+
+- **Biblias**: archivos de Biblia en un formato que Cantibeam lee, como Zefania XML.
+- **Imágenes y vídeos**: fondos y otros medios. Las imágenes van a *imágenes*, los vídeos a *vídeos*.
+
+Elija *Añadir archivos* para subir archivos, y *Eliminar* para borrar un archivo (también de las aplicaciones
+vinculadas). Los archivos se guardan cifrados.
+
+## Notas
+
+En *Notas* deja un mensaje para alguien de su organización, o para usted mismo.
+
+1. En *Nueva nota*, elija a la persona en *Destinatario* (o a usted mismo).
+2. Si lo desea, elija en *Acerca de (opcional)* el programa del que trata.
+3. Escriba la nota y elija *Enviar*.
+
+El menú muestra cuántas notas aún no ha leído. Elija *Marcar como leída* cuando haya leído una nota, y *Eliminar*
+para borrarla. Las notas sobre un programa se eliminan junto con el programa.
+
+## Estadísticas
+
+*Estadísticas* muestra con qué frecuencia se usó cada canción, contando desde todas las aplicaciones de Cantibeam
+vinculadas. Esto ayuda con los informes de derechos de autor, por ejemplo para CCLI.
+
+1. Elija el periodo con *Desde* y *Hasta*, y elija *Mostrar*.
+2. Elija *Descargar como CSV* para abrir la lista en una hoja de cálculo.
+
+## Organización (para propietarios)
+
+Los miembros pueden ver esta página; solo los propietarios pueden cambiar cosas.
+
+### Miembros
+
+La lista muestra a todas las personas de la organización, su función y si pueden vincular aplicaciones.
+
+- *Hacer propietario* y *Hacer miembro* cambian la función de una persona. Siempre hay al menos un propietario.
+- *Puede vincular aplicaciones* permite a un miembro vincular un ordenador de Cantibeam. Los propietarios siempre
+  pueden.
+- *Quitar* saca a una persona de la organización. **Su cuenta se elimina inmediatamente**, con sus notas y sus
+  aplicaciones vinculadas.
+
+La lista también muestra quién no tiene todavía la verificación en dos pasos; pídales que la activen.
+
+### Invitar a personas
+
+Rellene una dirección de correo electrónico en *Invitar a alguien por correo electrónico* y elija *Enviar
+invitación*. La invitación es válida durante 7 días. *Invitaciones pendientes* muestra las invitaciones que aún no se
+han aceptado; *Retirar* anula una.
+
+### Aplicaciones vinculadas
+
+*Aplicaciones vinculadas* muestra cada ordenador de Cantibeam vinculado, quién lo vinculó y cuándo se sincronizó por
+última vez. *Desvincular* hace que un ordenador deje de sincronizarse inmediatamente. Los miembros ven sus propias
+aplicaciones vinculadas y pueden desvincularlas.
+
+### Ajustes
+
+- **Idioma**: se usa para todas las personas que no han elegido un idioma propio, y para los correos electrónicos.
+- **Eliminar programas después de (días)**: los programas y sus archivos se eliminan este número de días después de
+  su fecha.
+
+### Servicio de IA
+
+Para la traducción automática de canciones, elija un *Servicio*, si lo desea un *Modelo*, y rellene la *Clave de API*
+de ese servicio. Para un servicio en su propia red, elija *Otro (compatible con OpenAI)* y rellene su *Dirección*. La
+clave se guarda cifrada y no se vuelve a mostrar nunca; *Quitar la clave* la elimina.
+
+Cuando alguien pide una traducción automática, el texto de la canción se envía a este servicio. Nada más.
+
+### Eliminar la organización
+
+*Eliminar la organización* elimina todos los programas, canciones, archivos y cuentas **al cabo de 14 días**. Hasta
+entonces, un propietario puede elegir *Restaurar la organización*. Durante esos 14 días nadie puede trabajar en el
+portal.
+
+## Su perfil y seguridad
+
+Abra el icono de perfil arriba a la derecha.
+
+### Perfil
+
+Cambie *Tu nombre* e *Idioma*. Su dirección de correo electrónico no se puede cambiar; si hace falta, pida a un
+propietario que invite a su nueva dirección.
+
+### Contraseña
+
+En *Seguridad*, rellene su contraseña actual y la nueva y elija *Cambiar la contraseña*. Use al menos 10 caracteres;
+unas cuantas palabras sin relación entre sí forman una contraseña segura y fácil de recordar. Después de un cambio, se
+cierra su sesión en todos los demás lugares.
+
+### Verificación en dos pasos
+
+La verificación en dos pasos protege su cuenta con un código de una aplicación de su teléfono, como Microsoft
+Authenticator, Google Authenticator o un gestor de contraseñas. Sobre todo los propietarios deberían activarla.
+
+1. En *Seguridad*, escanee el código QR con la aplicación, o escriba la clave.
+2. Rellene el código de seis cifras que muestra la aplicación y elija *Activar la verificación en dos pasos*.
+3. **Guarde los códigos de recuperación** que aparecen: solo se muestran una vez. Cada código le permite iniciar
+   sesión una vez sin su teléfono. Imprímalos o guárdelos en un gestor de contraseñas.
+
+A partir de entonces, al iniciar sesión se le pide un código de la aplicación. ¿Ha perdido su teléfono? Elija *Usar un
+código de recuperación* al iniciar sesión. *Crear nuevos códigos de recuperación* sustituye todos los códigos.
+
+## Vincular una aplicación de Cantibeam
+
+La vinculación conecta un ordenador de Cantibeam con su organización. A partir de entonces:
+
+- mantiene las canciones, las Biblias y los medios al día con el portal, en ambos sentidos;
+- envía al portal el uso de las canciones, para las estadísticas;
+- ofrece el programa definitivo del día cuando Cantibeam se inicia;
+- le permite descargar cualquier programa y enviar al portal el programa abierto.
+
+Solo los propietarios, y los miembros a los que un propietario lo ha permitido, pueden vincular una aplicación.
+
+### Vincular
+
+1. En Cantibeam, elija *Herramientas > Portal...*.
+2. Rellene la *Dirección del portal*, por ejemplo `portal.yourchurch.org`, y elija *Vincular*.
+3. Se abre su navegador. Inicie sesión si hace falta, compruebe el *Nombre de este ordenador* y elija *Vincular la
+   aplicación*.
+4. Vuelva a Cantibeam: muestra la organización y comienza la primera sincronización.
+
+### Sincronizar
+
+Cantibeam se sincroniza al iniciarse y después cada 10 minutos. La barra de estado muestra el resultado, por ejemplo
+*Portal: sincronizado a las 10:42*. Haga clic en ella, o elija *Sincronizar ahora* en la ventana Portal, para
+sincronizar inmediatamente.
+
+- Una canción cambiada en el portal y en Cantibeam entre dos sincronizaciones: se conserva el cambio más reciente.
+- Un archivo eliminado en un lado también se elimina en el otro.
+
+### Programas en Cantibeam
+
+- **El programa de hoy**: cuando Cantibeam se inicia y el portal tiene un programa definitivo para hoy, Cantibeam
+  pregunta si desea abrirlo.
+- **Cualquier programa**: en la ventana Portal, en *Programas en el portal*, elija las fechas con *Desde* y *a*,
+  marque *También borradores* si hace falta, y elija *Buscar*. Seleccione un programa y elija *Descargar y abrir*.
+  Los programas descargados se guardan en la *Carpeta de programas* (normalmente *Documents\Cantibeam*); *Elegir...*
+  selecciona otra.
+- **Enviar un programa**: un programa creado en Cantibeam solo va al portal cuando usted lo pide. En *Enviar el
+  programa abierto*, compruebe el título y la fecha y elija *Enviar como borrador*. Llega al portal como borrador.
+
+### Quitar la vinculación
+
+En Cantibeam, elija *Quitar vinculación* en la ventana Portal. Las canciones, las Biblias y los medios se quedan en
+el ordenador. Un propietario también puede desvincular un ordenador en la página *Organización*; Cantibeam muestra
+entonces *Portal: no vinculado*.
+
+## Usar el portal con teclado o lector de pantalla
+
+El portal está hecho para funcionar sin ratón y con lectores de pantalla.
+
+- Pulse **Tab** justo después de abrirse una página para llegar a *Ir al contenido*, que salta el menú.
+- Después de elegir un elemento del menú, el foco va al encabezado de la nueva página.
+- Cada campo tiene una etiqueta; los lectores de pantalla leen en voz alta los mensajes que aparecen al guardar.
+- El menú de perfil se abre con **Intro** o **Espacio** y se cierra con **Escape**.
+- El portal se puede ampliar al 200 % o más sin perder contenido.
+
+## Privacidad
+
+El portal guarda lo mínimo posible, y sus datos pertenecen a su organización. Elija *Privacidad* al pie de cualquier
+página para ver qué se guarda, cómo se protege, quién lo recibe y cuánto tiempo se conserva.

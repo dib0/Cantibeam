@@ -1,0 +1,317 @@
+# Cantibeam Portal user guide
+
+*Languages: English · [Nederlands](user-guide.nl.md) · [Deutsch](user-guide.de.md) · [Français](user-guide.fr.md) · [Español](user-guide.es.md)*
+
+The Cantibeam Portal is the place where the people of your church plan services together. Songs, Bibles and media
+are shared with every Cantibeam computer of your church, and the schedule for a service is ready on the church
+computer when it starts. This guide explains how to use the portal and how to connect Cantibeam to it. Installing
+a portal is explained in the [installation guide](installation.md).
+
+## Contents
+
+1. [Getting started](#getting-started)
+2. [The overview](#the-overview)
+3. [Schedules](#schedules)
+4. [Songs](#songs)
+5. [Library: Bibles, pictures and videos](#library-bibles-pictures-and-videos)
+6. [Notes](#notes)
+7. [Statistics](#statistics)
+8. [Organisation (for owners)](#organisation-for-owners)
+9. [Your profile and security](#your-profile-and-security)
+10. [Linking a Cantibeam app](#linking-a-cantibeam-app)
+11. [Using the portal with a keyboard or screen reader](#using-the-portal-with-a-keyboard-or-screen-reader)
+12. [Privacy](#privacy)
+
+## Getting started
+
+### Owners and members
+
+Everyone on the portal belongs to one **organisation**, usually your church. There are two roles:
+
+- **Members** plan schedules, edit songs, add files and write notes.
+- **Owners** can also manage the organisation: invite and remove people, choose who may link Cantibeam apps,
+  change the settings and, if needed, delete the organisation. An organisation can have several owners.
+
+The data of your organisation is visible only to its own members.
+
+### Registering your church
+
+The person who starts with the portal for a church registers the organisation and becomes its first owner.
+
+1. Open the portal and choose *Register your church or organisation*.
+2. Fill in the name of your church, your name, your e-mail address, a password and your language.
+3. Choose *Register*. The portal sends you an e-mail.
+4. Open the link in that e-mail to confirm your address, then sign in.
+
+No e-mail? Look in your spam folder, or choose *Send a new link* on the sign-in page. A registration that is not
+confirmed within 7 days is removed.
+
+On some portals registration is closed; then an owner of your church invites you instead.
+
+### Accepting an invitation
+
+An owner invites you by e-mail. Open the link in the invitation within 7 days, fill in your name and a password and
+choose *Join*. You are signed in straight away.
+
+### Signing in and out
+
+Sign in with your e-mail address and password. Tick *Keep me signed in on this device* only on your own computer.
+
+To sign out, choose the round **profile icon** at the top right and then *Sign out*. The same menu shows with which
+address you are signed in and leads to *Profile* and *Security*.
+
+After five wrong passwords, the account is locked for 15 minutes. Forgot your password? Choose *Forgot your
+password?* on the sign-in page; the e-mail you get has a link to choose a new one, valid for one day.
+
+### Language
+
+Before signing in, choose your language at the top of the page. After signing in, the portal uses the language of
+your organisation, unless you choose your own under *Profile*. E-mails from the portal use the same language.
+
+## The overview
+
+*Overview* shows the coming schedules and your unread notes. Choose *Plan a schedule* to start a new one.
+
+## Schedules
+
+A schedule is the order of one service: the songs, Bible readings, announcements, pictures, videos and
+presentations, in the order they are shown.
+
+### Making a schedule
+
+1. Go to *Schedules*.
+2. Under *New schedule*, choose the date and type a title, such as *Morning service*.
+3. Choose *Create*. The schedule opens.
+
+New schedules are **drafts**. Cantibeam computers do not pick up drafts by themselves, so you can work on a
+schedule in peace.
+
+### Editing: one person at a time
+
+Everyone in your organisation can edit every schedule, but only one person at a time.
+
+1. Open the schedule and choose *Edit*.
+2. While you edit, others see *{name} is editing* and can only read the schedule.
+3. Choose *Save* to keep your changes, or *Cancel* to throw them away.
+
+If you leave the page without saving, the portal reminds you: *You have changes that are not saved yet.* When you
+stop working for a few minutes, or close the page, the schedule is free again for others.
+
+### Adding items
+
+While editing, use *Add to the schedule*:
+
+| Item | How |
+| --- | --- |
+| Song | Type part of the title, author, CCLI number or words in *Search the song library*, choose *Search*, then *Add* next to the song. |
+| Announcement | Type the text and choose *Add*. |
+| Countdown | Fill in the number of minutes and choose *Add*. |
+| Picture, video, music or presentation | Choose *Choose files* and pick one or more files from your computer. They are stored encrypted. |
+
+Change the order with the arrow buttons (*Move up*, *Move down*), and take an item out with *Remove*.
+
+### Final or draft
+
+When the schedule is ready, choose *Make final*. From then on the Cantibeam computers of your church can pick it
+up: on the day of the service, Cantibeam offers to open it when it starts. To keep the computers from picking it
+up while you rework it, choose *Back to draft*.
+
+### Downloading and deleting
+
+- *Download* gives the schedule as a Cantibeam schedule file (`.cbschedule`), with its media. Open it in Cantibeam
+  with *File > Open schedule...*.
+- *Delete* removes the schedule with its files and the notes about it.
+
+Schedules are removed automatically some time after their date: 14 days, unless an owner set another period.
+
+## Songs
+
+The song library is shared with every linked Cantibeam app: a change on the portal reaches the church computers at
+their next sync, and a song added in Cantibeam appears on the portal.
+
+### Finding and adding songs
+
+- Search by title, author, CCLI number or words, and choose *Search*.
+- Choose *New song* to add one.
+
+### Writing lyrics
+
+In *Lyrics*:
+
+- An **empty line** starts a new slide.
+- A line such as `[Verse 1]` or `[Chorus]` names a section.
+
+Under *Details* you can fill in the author, CCLI number, copyright, year, key, publisher, the order of sections (for
+example `Verse 1, Chorus, Verse 2, Chorus`) and notes.
+
+### Reformatting
+
+*Reformat* splits the lyrics, and all translations, into slides with the same number of lines. Choose the number
+in *Lines per slide*. Tick *The first line is the title* when the first line of each block is a section title.
+
+### Translations
+
+A song can have translations, which Cantibeam can show next to or below the original.
+
+1. Under *Translations*, type the language, for example *Dutch*.
+2. Choose *Add a translation* and type the translation, slide by slide, or choose *Translate automatically*.
+
+*Translate automatically* appears when an owner set up an AI service for the organisation. Check an automatic
+translation before you use it: it is a draft, not a finished translation.
+
+Choose *Save* to keep your changes, or *Delete* to remove the song (also from the linked apps, at their next sync).
+
+## Library: Bibles, pictures and videos
+
+*Library* holds the Bibles and media that every linked Cantibeam app gets.
+
+- **Bibles**: Bible files in a format Cantibeam reads, such as Zefania XML.
+- **Pictures and videos**: backgrounds and other media. Pictures go to *images*, videos to *videos*.
+
+Choose *Add files* to upload, and *Delete* to remove a file (also from the linked apps). Files are stored encrypted.
+
+## Notes
+
+Under *Notes* you leave a message for someone in your organisation, or for yourself.
+
+1. Under *New note*, choose the person in *Recipient* (or yourself).
+2. Optionally choose the schedule it is about in *About (optional)*.
+3. Type the note and choose *Send*.
+
+The menu shows how many notes you have not read yet. Choose *Mark as read* when you have read a note, and *Delete*
+to remove it. Notes about a schedule are removed together with the schedule.
+
+## Statistics
+
+*Statistics* shows how often each song was used, counted from all linked Cantibeam apps. This helps with copyright
+reporting, such as for CCLI.
+
+1. Choose the period with *From* and *To*, and choose *Show*.
+2. Choose *Download as CSV* to open the list in a spreadsheet.
+
+## Organisation (for owners)
+
+Members can look at this page; only owners can change things.
+
+### Members
+
+The list shows everyone in the organisation, their role and whether they may link apps.
+
+- *Make owner* and *Make member* change someone's role. There is always at least one owner.
+- *May link apps* lets a member link a Cantibeam computer. Owners always may.
+- *Remove* removes someone from the organisation. **Their account is deleted at once**, with their notes and linked
+  apps.
+
+The list also shows who has no two-step verification yet; ask them to turn it on.
+
+### Inviting people
+
+Fill in an e-mail address under *Invite someone by e-mail* and choose *Send invitation*. The invitation is valid for
+7 days. *Open invitations* shows the invitations that were not accepted yet; *Withdraw* cancels one.
+
+### Linked apps
+
+*Linked apps* shows every Cantibeam computer that is linked, who linked it and when it last synced. *Unlink* stops a
+computer from syncing at once. Members see and can unlink their own linked apps.
+
+### Settings
+
+- **Language**: used for everyone who has not chosen a language of their own, and for e-mails.
+- **Delete schedules after (days)**: schedules and their files are deleted this many days after their date.
+
+### AI service
+
+For automatic translation of songs, choose a *Service*, optionally a *Model*, and fill in the *API key* from that
+service. For a service on your own network, choose *Other (OpenAI-compatible)* and fill in its *Address*. The key is
+stored encrypted and is never shown again; *Remove the key* deletes it.
+
+When someone asks for an automatic translation, the song text is sent to this service. Nothing else is.
+
+### Deleting the organisation
+
+*Delete the organisation* deletes all schedules, songs, files and accounts **after 14 days**. Until then, an owner
+can choose *Restore the organisation*. During those 14 days nobody can work in the portal.
+
+## Your profile and security
+
+Open the profile icon at the top right.
+
+### Profile
+
+Change *Your name* and *Language*. Your e-mail address cannot be changed; ask an owner to invite your new address
+if needed.
+
+### Password
+
+Under *Security*, fill in your current and your new password and choose *Change the password*. Use at least 10
+characters; a few unrelated words make a strong password that is easy to remember. After a change, you are signed
+out everywhere else.
+
+### Two-step verification
+
+Two-step verification protects your account with a code from an app on your phone, such as Microsoft
+Authenticator, Google Authenticator or a password manager. Owners in particular should turn it on.
+
+1. Under *Security*, scan the QR code with the app, or type in the key.
+2. Fill in the six-digit code the app shows and choose *Turn on two-step verification*.
+3. **Save the recovery codes** that appear: they are shown only once. Each code lets you sign in once without your
+   phone. Print them, or keep them in a password manager.
+
+From then on, signing in asks for a code from the app. Lost your phone? Choose *Use a recovery code* when signing
+in. *Make new recovery codes* replaces all codes.
+
+## Linking a Cantibeam app
+
+Linking connects a Cantibeam computer to your organisation. It then:
+
+- keeps songs, Bibles and media in step with the portal, both ways;
+- sends song usage to the portal, for the statistics;
+- offers the final schedule of the day when Cantibeam starts;
+- lets you download any schedule, and send the open schedule to the portal.
+
+Only owners, and members an owner allowed, can link an app.
+
+### Linking
+
+1. In Cantibeam, choose *Tools > Portal...*.
+2. Fill in the *Portal address*, for example `portal.yourchurch.org`, and choose *Link*.
+3. Your browser opens. Sign in if needed, check the *Name of this computer* and choose *Link the app*.
+4. Go back to Cantibeam: it shows the organisation, and the first sync starts.
+
+### Syncing
+
+Cantibeam syncs when it starts and then every 10 minutes. The status bar shows the result, for example *Portal:
+synced at 10:42*. Click it, or choose *Sync now* in the Portal window, to sync at once.
+
+- A song changed on the portal and in Cantibeam between two syncs: the newest change is kept.
+- A file deleted on one side is also deleted on the other side.
+
+### Schedules in Cantibeam
+
+- **Today's schedule**: when Cantibeam starts and the portal has a final schedule for today, Cantibeam asks whether
+  to open it.
+- **Any schedule**: in the Portal window, under *Schedules on the portal*, choose the dates with *From* and *to*,
+  tick *Drafts too* if needed, and choose *Find*. Pick a schedule and choose *Download and open*. Downloaded
+  schedules are kept in the *Schedules folder* (normally *Documents\Cantibeam*); *Choose...* picks another one.
+- **Sending a schedule**: a schedule made in Cantibeam goes to the portal only when you ask for it. Under *Send the
+  open schedule*, check the title and date and choose *Send as draft*. It arrives on the portal as a draft.
+
+### Removing the link
+
+In Cantibeam, choose *Remove link* in the Portal window. Songs, Bibles and media stay on the computer. An owner can
+also unlink a computer on the *Organisation* page; Cantibeam then shows *Portal: not linked*.
+
+## Using the portal with a keyboard or screen reader
+
+The portal is made to work without a mouse and with screen readers.
+
+- Press **Tab** right after a page opens to reach *Skip to content*, which jumps over the menu.
+- After choosing a menu item, the focus goes to the heading of the new page.
+- Every field has a label; messages after saving are read out by screen readers.
+- The profile menu opens with **Enter** or **Space** and closes with **Escape**.
+- The portal can be zoomed to 200 % and more without losing content.
+
+## Privacy
+
+The portal stores as little as it can, and your data belongs to your organisation. Choose *Privacy* at the bottom of
+any page for what is stored, how it is protected, who receives it and how long it is kept.

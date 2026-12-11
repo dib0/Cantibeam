@@ -1,0 +1,336 @@
+# Gebruikershandleiding Cantibeam Portal
+
+*Talen: [English](user-guide.md) · Nederlands · [Deutsch](user-guide.de.md) · [Français](user-guide.fr.md) · [Español](user-guide.es.md)*
+
+Het Cantibeam Portal is de plek waar de mensen van je kerk samen diensten voorbereiden. Liederen, bijbels en media
+worden gedeeld met elke Cantibeam-computer van je kerk, en de liturgie voor een dienst staat klaar op de
+kerkcomputer zodra die opstart. Deze handleiding legt uit hoe je het portaal gebruikt en hoe je Cantibeam ermee
+verbindt. Het installeren van een portaal staat in de [installatiehandleiding](installation.nl.md).
+
+## Inhoud
+
+1. [Aan de slag](#aan-de-slag)
+2. [Het overzicht](#het-overzicht)
+3. [Liturgieën](#liturgieën)
+4. [Liederen](#liederen)
+5. [Bibliotheek: bijbels, afbeeldingen en video's](#bibliotheek-bijbels-afbeeldingen-en-videos)
+6. [Notities](#notities)
+7. [Statistieken](#statistieken)
+8. [Organisatie (voor eigenaren)](#organisatie-voor-eigenaren)
+9. [Je profiel en beveiliging](#je-profiel-en-beveiliging)
+10. [Een Cantibeam-app koppelen](#een-cantibeam-app-koppelen)
+11. [Het portaal gebruiken met een toetsenbord of schermlezer](#het-portaal-gebruiken-met-een-toetsenbord-of-schermlezer)
+12. [Privacy](#privacy)
+
+## Aan de slag
+
+### Eigenaren en leden
+
+Iedereen op het portaal hoort bij één **organisatie**, meestal je kerk. Er zijn twee rollen:
+
+- **Leden** plannen liturgieën, bewerken liederen, voegen bestanden toe en schrijven notities.
+- **Eigenaren** kunnen daarnaast de organisatie beheren: mensen uitnodigen en verwijderen, kiezen wie
+  Cantibeam-apps mag koppelen, de instellingen wijzigen en zo nodig de organisatie verwijderen. Een organisatie
+  kan meerdere eigenaren hebben.
+
+De gegevens van je organisatie zijn alleen zichtbaar voor de eigen leden.
+
+### Je kerk registreren
+
+Wie voor een kerk met het portaal begint, registreert de organisatie en wordt de eerste eigenaar.
+
+1. Open het portaal en kies *Registreer je kerk of organisatie*.
+2. Vul de naam van je kerk, je naam, je e-mailadres, een wachtwoord en je taal in.
+3. Kies *Registreren*. Het portaal stuurt je een e-mail.
+4. Open de link in die e-mail om je adres te bevestigen en log daarna in.
+
+Geen e-mail gekregen? Kijk in je map met spam, of kies *Nieuwe link sturen* op de inlogpagina. Een registratie die
+niet binnen 7 dagen is bevestigd, wordt verwijderd.
+
+Op sommige portalen is registreren gesloten; dan nodigt een eigenaar van je kerk je uit.
+
+### Een uitnodiging aannemen
+
+Een eigenaar nodigt je uit per e-mail. Open de link in de uitnodiging binnen 7 dagen, vul je naam en een wachtwoord
+in en kies *Meedoen*. Je bent dan meteen ingelogd.
+
+### Inloggen en uitloggen
+
+Log in met je e-mailadres en wachtwoord. Vink *Ingelogd blijven op dit apparaat* alleen aan op je eigen computer.
+
+Om uit te loggen kies je het ronde **profielicoon** rechtsboven en daarna *Uitloggen*. Hetzelfde menu laat zien met
+welk adres je bent ingelogd en leidt naar *Profiel* en *Beveiliging*.
+
+Na vijf keer een verkeerd wachtwoord wordt het account 15 minuten geblokkeerd. Wachtwoord vergeten? Kies
+*Wachtwoord vergeten?* op de inlogpagina; in de e-mail die je krijgt staat een link om een nieuw wachtwoord te
+kiezen. Die link is één dag geldig.
+
+### Taal
+
+Kies vóór het inloggen je taal bovenaan de pagina. Na het inloggen gebruikt het portaal de taal van je organisatie,
+tenzij je onder *Profiel* een eigen taal kiest. E-mails van het portaal gebruiken dezelfde taal.
+
+## Het overzicht
+
+*Overzicht* toont de komende liturgieën en je ongelezen notities. Kies *Liturgie plannen* om een nieuwe te
+beginnen.
+
+## Liturgieën
+
+Een liturgie is de volgorde van één dienst: de liederen, bijbellezingen, mededelingen, afbeeldingen, video's en
+presentaties, in de volgorde waarin ze worden getoond.
+
+### Een liturgie maken
+
+1. Ga naar *Liturgieën*.
+2. Kies onder *Nieuwe liturgie* de datum en typ een titel, bijvoorbeeld *Ochtenddienst*.
+3. Kies *Aanmaken*. De liturgie gaat open.
+
+Nieuwe liturgieën zijn **concepten**. Cantibeam-computers halen concepten niet zelf op, dus je kunt rustig aan een
+liturgie werken.
+
+### Bewerken: één persoon tegelijk
+
+Iedereen in je organisatie kan elke liturgie bewerken, maar maar één persoon tegelijk.
+
+1. Open de liturgie en kies *Bewerken*.
+2. Terwijl jij bewerkt, zien anderen *{naam} is aan het bewerken* en kunnen ze de liturgie alleen lezen.
+3. Kies *Opslaan* om je wijzigingen te bewaren, of *Annuleren* om ze weg te gooien.
+
+Verlaat je de pagina zonder op te slaan, dan herinnert het portaal je eraan: *Je hebt wijzigingen die nog niet zijn
+opgeslagen.* Werk je een paar minuten niet, of sluit je de pagina, dan is de liturgie weer vrij voor anderen.
+
+### Onderdelen toevoegen
+
+Gebruik tijdens het bewerken *Aan de liturgie toevoegen*:
+
+| Onderdeel | Hoe |
+| --- | --- |
+| Lied | Typ een deel van de titel, de auteur, het CCLI-nummer of de tekst in *Liederenbibliotheek doorzoeken*, kies *Zoeken* en daarna *Toevoegen* naast het lied. |
+| Mededeling | Typ de tekst en kies *Toevoegen*. |
+| Aftelklok | Vul het aantal minuten in en kies *Toevoegen*. |
+| Afbeelding, video, muziek of presentatie | Kies *Bestanden kiezen* en selecteer een of meer bestanden op je computer. Ze worden versleuteld opgeslagen. |
+
+Verander de volgorde met de pijlknoppen (*Omhoog verplaatsen*, *Omlaag verplaatsen*) en haal een onderdeel weg
+met *Verwijderen*.
+
+### Definitief of concept
+
+Is de liturgie klaar, kies dan *Definitief maken*. Vanaf dat moment kunnen de Cantibeam-computers van je kerk hem
+ophalen: op de dag van de dienst biedt Cantibeam bij het opstarten aan om hem te openen. Wil je voorkomen dat de
+computers hem ophalen terwijl je hem nog aanpast, kies dan *Terug naar concept*.
+
+### Downloaden en verwijderen
+
+- *Downloaden* geeft de liturgie als Cantibeam-liturgiebestand (`.cbschedule`), met de media erbij. Open het in
+  Cantibeam met *Bestand > Liturgie openen...*.
+- *Verwijderen* verwijdert de liturgie met de bestanden en de notities die erover gaan.
+
+Liturgieën worden enige tijd na hun datum automatisch verwijderd: na 14 dagen, tenzij een eigenaar een andere
+termijn heeft ingesteld.
+
+## Liederen
+
+De liederenbibliotheek wordt gedeeld met elke gekoppelde Cantibeam-app: een wijziging op het portaal komt bij de
+volgende synchronisatie op de kerkcomputers aan, en een lied dat je in Cantibeam toevoegt, verschijnt op het
+portaal.
+
+### Liederen zoeken en toevoegen
+
+- Zoek op titel, auteur, CCLI-nummer of tekst en kies *Zoeken*.
+- Kies *Nieuw lied* om er een toe te voegen.
+
+### Liedteksten schrijven
+
+In *Liedtekst*:
+
+- Een **lege regel** begint een nieuwe dia.
+- Een regel zoals `[Verse 1]` of `[Chorus]` geeft een onderdeel een naam.
+
+Onder *Gegevens* kun je de auteur, het CCLI-nummer, het copyright, het jaar, de toonsoort, de uitgever, de
+volgorde van de onderdelen (bijvoorbeeld `Verse 1, Chorus, Verse 2, Chorus`) en notities invullen.
+
+### Opnieuw indelen
+
+*Opnieuw indelen* verdeelt de liedtekst, en alle vertalingen, over dia's met hetzelfde aantal regels. Kies het
+aantal bij *Regels per dia*. Vink *De eerste regel is de titel* aan als de eerste regel van elk blok de titel van
+een onderdeel is.
+
+### Vertalingen
+
+Een lied kan vertalingen hebben, die Cantibeam naast of onder het origineel kan tonen.
+
+1. Typ onder *Vertalingen* de taal, bijvoorbeeld *Engels*.
+2. Kies *Vertaling toevoegen* en typ de vertaling, dia voor dia, of kies *Automatisch vertalen*.
+
+*Automatisch vertalen* verschijnt als een eigenaar een AI-dienst voor de organisatie heeft ingesteld. Controleer
+een automatische vertaling voordat je hem gebruikt: het is een eerste versie, geen afgeronde vertaling.
+
+Kies *Opslaan* om je wijzigingen te bewaren, of *Verwijderen* om het lied te verwijderen (ook uit de gekoppelde
+apps, bij hun volgende synchronisatie).
+
+## Bibliotheek: bijbels, afbeeldingen en video's
+
+*Bibliotheek* bevat de bijbels en media die elke gekoppelde Cantibeam-app krijgt.
+
+- **Bijbels**: bijbelbestanden in een formaat dat Cantibeam kan lezen, zoals Zefania XML.
+- **Afbeeldingen en video's**: achtergronden en andere media. Afbeeldingen gaan naar *afbeeldingen*, video's naar
+  *video's*.
+
+Kies *Bestanden toevoegen* om te uploaden, en *Verwijderen* om een bestand te verwijderen (ook uit de gekoppelde
+apps). Bestanden worden versleuteld opgeslagen.
+
+## Notities
+
+Onder *Notities* laat je een bericht achter voor iemand in je organisatie, of voor jezelf.
+
+1. Kies onder *Nieuwe notitie* bij *Ontvanger* de persoon (of jezelf).
+2. Kies eventueel bij *Over (optioneel)* de liturgie waar de notitie over gaat.
+3. Typ de notitie en kies *Versturen*.
+
+Het menu laat zien hoeveel notities je nog niet hebt gelezen. Kies *Markeren als gelezen* als je een notitie hebt
+gelezen, en *Verwijderen* om hem weg te halen. Notities over een liturgie worden samen met de liturgie verwijderd.
+
+## Statistieken
+
+*Statistieken* laat zien hoe vaak elk lied is gebruikt, geteld over alle gekoppelde Cantibeam-apps. Dat helpt bij
+het melden van auteursrechtelijk gebruik, bijvoorbeeld aan CCLI.
+
+1. Kies de periode met *Van* en *Tot en met*, en kies *Tonen*.
+2. Kies *Downloaden als CSV* om de lijst in een spreadsheet te openen.
+
+## Organisatie (voor eigenaren)
+
+Leden kunnen deze pagina bekijken; alleen eigenaren kunnen er iets wijzigen.
+
+### Leden
+
+De lijst toont iedereen in de organisatie, hun rol en of ze apps mogen koppelen.
+
+- *Eigenaar maken* en *Lid maken* veranderen iemands rol. Er is altijd minstens één eigenaar.
+- *Mag apps koppelen* laat een lid een Cantibeam-computer koppelen. Eigenaren mogen dat altijd.
+- *Verwijderen* haalt iemand uit de organisatie. **Het account wordt meteen verwijderd**, met de notities en
+  gekoppelde apps.
+
+De lijst laat ook zien wie nog geen tweestapsverificatie heeft; vraag hen die aan te zetten.
+
+### Mensen uitnodigen
+
+Vul onder *Iemand uitnodigen per e-mail* een e-mailadres in en kies *Uitnodiging versturen*. De uitnodiging is 7
+dagen geldig. *Openstaande uitnodigingen* toont de uitnodigingen die nog niet zijn aangenomen; met *Intrekken*
+trek je er een in.
+
+### Gekoppelde apps
+
+*Gekoppelde apps* toont elke gekoppelde Cantibeam-computer, wie hem heeft gekoppeld en wanneer hij voor het laatst
+heeft gesynchroniseerd. *Ontkoppelen* laat een computer meteen stoppen met synchroniseren. Leden zien hun eigen
+gekoppelde apps en kunnen die ontkoppelen.
+
+### Instellingen
+
+- **Taal**: wordt gebruikt voor iedereen die geen eigen taal heeft gekozen, en voor e-mails.
+- **Liturgieën verwijderen na (dagen)**: liturgieën en hun bestanden worden dit aantal dagen na hun datum
+  verwijderd.
+
+### AI-dienst
+
+Voor het automatisch vertalen van liederen kies je een *Dienst*, eventueel een *Model*, en vul je de *API-sleutel*
+van die dienst in. Voor een dienst op je eigen netwerk kies je *Anders (OpenAI-compatibel)* en vul je het *Adres*
+in. De sleutel wordt versleuteld opgeslagen en nooit meer getoond; *Sleutel verwijderen* verwijdert hem.
+
+Vraagt iemand om een automatische vertaling, dan wordt de liedtekst naar deze dienst gestuurd. Verder niets.
+
+### De organisatie verwijderen
+
+*Organisatie verwijderen* verwijdert alle liturgieën, liederen, bestanden en accounts **na 14 dagen**. Tot die tijd
+kan een eigenaar *Organisatie herstellen* kiezen. Tijdens die 14 dagen kan niemand in het portaal werken.
+
+## Je profiel en beveiliging
+
+Open het profielicoon rechtsboven.
+
+### Profiel
+
+Wijzig *Je naam* en *Taal*. Je e-mailadres kun je niet wijzigen; vraag zo nodig een eigenaar om je nieuwe adres uit
+te nodigen.
+
+### Wachtwoord
+
+Vul onder *Beveiliging* je huidige en je nieuwe wachtwoord in en kies *Wachtwoord wijzigen*. Gebruik minstens 10
+tekens; een paar woorden die niets met elkaar te maken hebben, vormen een sterk wachtwoord dat makkelijk te
+onthouden is. Na een wijziging word je overal anders uitgelogd.
+
+### Tweestapsverificatie
+
+Tweestapsverificatie beschermt je account met een code uit een app op je telefoon, zoals Microsoft Authenticator,
+Google Authenticator of een wachtwoordmanager. Vooral eigenaren doen er goed aan dit aan te zetten.
+
+1. Scan onder *Beveiliging* de QR-code met de app, of typ de sleutel over.
+2. Vul de code van zes cijfers in die de app toont en kies *Tweestapsverificatie aanzetten*.
+3. **Bewaar de herstelcodes** die verschijnen: ze worden maar één keer getoond. Met elke code kun je één keer
+   inloggen zonder je telefoon. Print ze, of bewaar ze in een wachtwoordmanager.
+
+Vanaf dan vraagt het inloggen om een code uit de app. Telefoon kwijt? Kies bij het inloggen *Herstelcode
+gebruiken*. *Nieuwe herstelcodes maken* vervangt alle codes.
+
+## Een Cantibeam-app koppelen
+
+Koppelen verbindt een Cantibeam-computer met je organisatie. Die computer dan:
+
+- houdt liederen, bijbels en media gelijk met het portaal, in beide richtingen;
+- stuurt het liedgebruik naar het portaal, voor de statistieken;
+- biedt bij het opstarten van Cantibeam de definitieve liturgie van die dag aan;
+- laat je elke liturgie downloaden, en de geopende liturgie naar het portaal sturen.
+
+Alleen eigenaren, en leden die een eigenaar daarvoor toestemming heeft gegeven, kunnen een app koppelen.
+
+### Koppelen
+
+1. Kies in Cantibeam *Extra > Portaal...*.
+2. Vul het *Adres van het portaal* in, bijvoorbeeld `portal.yourchurch.org`, en kies *Koppelen*.
+3. Je browser gaat open. Log zo nodig in, controleer de *Naam van deze computer* en kies *App koppelen*.
+4. Ga terug naar Cantibeam: het toont de organisatie, en de eerste synchronisatie begint.
+
+### Synchroniseren
+
+Cantibeam synchroniseert bij het opstarten en daarna elke 10 minuten. De statusbalk toont het resultaat,
+bijvoorbeeld *Portaal: gesynchroniseerd om 10:42*. Klik erop, of kies *Nu synchroniseren* in het venster Portaal,
+om meteen te synchroniseren.
+
+- Is een lied tussen twee synchronisaties zowel op het portaal als in Cantibeam gewijzigd, dan blijft de nieuwste
+  wijziging bewaard.
+- Een bestand dat aan de ene kant wordt verwijderd, wordt ook aan de andere kant verwijderd.
+
+### Liturgieën in Cantibeam
+
+- **De liturgie van vandaag**: start Cantibeam en heeft het portaal een definitieve liturgie voor vandaag, dan
+  vraagt Cantibeam of je die wilt openen.
+- **Elke liturgie**: kies in het venster Portaal, onder *Liturgieën op het portaal*, de datums met *Van* en *tot*,
+  vink zo nodig *Ook concepten* aan en kies *Zoeken*. Selecteer een liturgie en kies *Downloaden en openen*.
+  Gedownloade liturgieën worden bewaard in de *Map voor liturgieën* (normaal *Documenten\Cantibeam*); met
+  *Kiezen...* kies je een andere map.
+- **Een liturgie versturen**: een liturgie die je in Cantibeam hebt gemaakt, gaat alleen naar het portaal als je
+  daarom vraagt. Controleer onder *De open liturgie versturen* de titel en datum en kies *Als concept versturen*.
+  Hij komt op het portaal aan als concept.
+
+### De koppeling verwijderen
+
+Kies in Cantibeam *Koppeling verwijderen* in het venster Portaal. Liederen, bijbels en media blijven op de computer
+staan. Een eigenaar kan een computer ook ontkoppelen op de pagina *Organisatie*; Cantibeam toont dan *Portaal: niet
+gekoppeld*.
+
+## Het portaal gebruiken met een toetsenbord of schermlezer
+
+Het portaal is gemaakt om te werken zonder muis en met schermlezers.
+
+- Druk direct nadat een pagina opent op **Tab** om bij *Naar de inhoud* te komen, waarmee je over het menu springt.
+- Na het kiezen van een menu-item gaat de focus naar de kop van de nieuwe pagina.
+- Elk veld heeft een label; meldingen na het opslaan worden voorgelezen door schermlezers.
+- Het profielmenu gaat open met **Enter** of **Spatie** en sluit met **Escape**.
+- Je kunt het portaal tot 200 % en verder inzoomen zonder dat er inhoud verloren gaat.
+
+## Privacy
+
+Het portaal bewaart zo weinig mogelijk, en je gegevens zijn van je organisatie. Kies *Privacy* onderaan een
+willekeurige pagina om te lezen wat er wordt bewaard, hoe het wordt beschermd, wie het ontvangt en hoe lang het
+wordt bewaard.

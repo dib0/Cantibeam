@@ -1,0 +1,344 @@
+# Benutzerhandbuch für das Cantibeam-Portal
+
+*Sprachen: [English](user-guide.md) · [Nederlands](user-guide.nl.md) · Deutsch · [Français](user-guide.fr.md) · [Español](user-guide.es.md)*
+
+Im Cantibeam-Portal planen die Menschen Ihrer Gemeinde gemeinsam Gottesdienste. Lieder, Bibeln und Medien werden
+mit jedem Cantibeam-Computer Ihrer Gemeinde geteilt, und der Ablauf eines Gottesdienstes liegt beim Start schon auf
+dem Gemeindecomputer bereit. Dieses Handbuch erklärt, wie Sie das Portal benutzen und Cantibeam damit verbinden. Wie
+man ein Portal installiert, steht in der [Installationsanleitung](installation.de.md).
+
+## Inhalt
+
+1. [Erste Schritte](#erste-schritte)
+2. [Die Übersicht](#die-übersicht)
+3. [Abläufe](#abläufe)
+4. [Lieder](#lieder)
+5. [Bibliothek: Bibeln, Bilder und Videos](#bibliothek-bibeln-bilder-und-videos)
+6. [Notizen](#notizen)
+7. [Statistik](#statistik)
+8. [Organisation (für Inhaber)](#organisation-für-inhaber)
+9. [Ihr Profil und Sicherheit](#ihr-profil-und-sicherheit)
+10. [Eine Cantibeam-App verknüpfen](#eine-cantibeam-app-verknüpfen)
+11. [Das Portal mit Tastatur oder Screenreader benutzen](#das-portal-mit-tastatur-oder-screenreader-benutzen)
+12. [Datenschutz](#datenschutz)
+
+## Erste Schritte
+
+### Inhaber und Mitglieder
+
+Alle im Portal gehören zu einer **Organisation**, meist Ihrer Gemeinde. Es gibt zwei Rollen:
+
+- **Mitglieder** planen Abläufe, bearbeiten Lieder, fügen Dateien hinzu und schreiben Notizen.
+- **Inhaber** können außerdem die Organisation verwalten: Personen einladen und entfernen, festlegen, wer
+  Cantibeam-Apps verknüpfen darf, die Einstellungen ändern und, falls nötig, die Organisation löschen. Eine
+  Organisation kann mehrere Inhaber haben.
+
+Die Daten Ihrer Organisation sind nur für ihre eigenen Mitglieder sichtbar.
+
+### Ihre Gemeinde registrieren
+
+Wer für eine Gemeinde mit dem Portal beginnt, registriert die Organisation und wird ihr erster Inhaber.
+
+1. Öffnen Sie das Portal und wählen Sie *Registriere deine Gemeinde oder Organisation*.
+2. Geben Sie den Namen Ihrer Gemeinde, Ihren Namen, Ihre E-Mail-Adresse, ein Passwort und Ihre Sprache ein.
+3. Wählen Sie *Registrieren*. Das Portal schickt Ihnen eine E-Mail.
+4. Öffnen Sie den Link in dieser E-Mail, um Ihre Adresse zu bestätigen, und melden Sie sich dann an.
+
+Keine E-Mail bekommen? Sehen Sie in Ihrem Spam-Ordner nach, oder wählen Sie auf der Anmeldeseite *Neuen Link
+senden*. Eine Registrierung, die nicht innerhalb von 7 Tagen bestätigt wird, wird entfernt.
+
+Auf manchen Portalen ist die Registrierung geschlossen; dann lädt ein Inhaber Ihrer Gemeinde Sie stattdessen ein.
+
+### Eine Einladung annehmen
+
+Ein Inhaber lädt Sie per E-Mail ein. Öffnen Sie den Link in der Einladung innerhalb von 7 Tagen, geben Sie Ihren
+Namen und ein Passwort ein und wählen Sie *Beitreten*. Sie sind dann sofort angemeldet.
+
+### Anmelden und abmelden
+
+Melden Sie sich mit Ihrer E-Mail-Adresse und Ihrem Passwort an. Setzen Sie das Häkchen bei *Auf diesem Gerät
+angemeldet bleiben* nur auf Ihrem eigenen Computer.
+
+Zum Abmelden wählen Sie oben rechts das runde **Profilsymbol** und dann *Abmelden*. Dasselbe Menü zeigt, mit
+welcher Adresse Sie angemeldet sind, und führt zu *Profil* und *Sicherheit*.
+
+Nach fünf falschen Passwörtern wird das Konto für 15 Minuten gesperrt. Passwort vergessen? Wählen Sie auf der
+Anmeldeseite *Passwort vergessen?*; die E-Mail, die Sie dann bekommen, enthält einen Link, mit dem Sie ein neues
+Passwort wählen. Der Link gilt einen Tag.
+
+### Sprache
+
+Vor dem Anmelden wählen Sie Ihre Sprache oben auf der Seite. Nach dem Anmelden verwendet das Portal die Sprache
+Ihrer Organisation, es sei denn, Sie wählen unter *Profil* eine eigene. E-Mails vom Portal kommen in derselben
+Sprache.
+
+## Die Übersicht
+
+*Übersicht* zeigt die kommenden Abläufe und Ihre ungelesenen Notizen. Wählen Sie *Ablauf planen*, um einen neuen
+Ablauf zu beginnen.
+
+## Abläufe
+
+Ein Ablauf ist die Reihenfolge eines Gottesdienstes: die Lieder, Bibellesungen, Ankündigungen, Bilder, Videos und
+Präsentationen, in der Reihenfolge, in der sie gezeigt werden.
+
+### Einen Ablauf erstellen
+
+1. Gehen Sie zu *Abläufe*.
+2. Wählen Sie unter *Neuer Ablauf* das Datum und geben Sie einen Titel ein, etwa *Morgengottesdienst*.
+3. Wählen Sie *Erstellen*. Der Ablauf öffnet sich.
+
+Neue Abläufe sind **Entwürfe**. Cantibeam-Computer holen Entwürfe nicht von selbst ab, sodass Sie in Ruhe an einem
+Ablauf arbeiten können.
+
+### Bearbeiten: immer eine Person gleichzeitig
+
+Alle in Ihrer Organisation können jeden Ablauf bearbeiten, aber immer nur eine Person gleichzeitig.
+
+1. Öffnen Sie den Ablauf und wählen Sie *Bearbeiten*.
+2. Während Sie bearbeiten, sehen andere *{Name} bearbeitet gerade* und können den Ablauf nur lesen.
+3. Wählen Sie *Speichern*, um Ihre Änderungen zu behalten, oder *Abbrechen*, um sie zu verwerfen.
+
+Wenn Sie die Seite verlassen, ohne zu speichern, erinnert das Portal Sie daran: *Du hast Änderungen, die noch nicht
+gespeichert sind.* Wenn Sie ein paar Minuten nicht weiterarbeiten oder die Seite schließen, ist der Ablauf wieder
+frei für andere.
+
+### Elemente hinzufügen
+
+Während des Bearbeitens verwenden Sie *Zum Ablauf hinzufügen*:
+
+| Element | So geht es |
+| --- | --- |
+| Lied | Geben Sie einen Teil des Titels, den Autor, die CCLI-Nummer oder Worte aus dem Text in *Liedbibliothek durchsuchen* ein, wählen Sie *Suchen* und dann *Hinzufügen* neben dem Lied. |
+| Ankündigung | Geben Sie den Text ein und wählen Sie *Hinzufügen*. |
+| Countdown | Geben Sie die Anzahl der Minuten ein und wählen Sie *Hinzufügen*. |
+| Bild, Video, Musik oder Präsentation | Wählen Sie *Dateien auswählen* und wählen Sie eine oder mehrere Dateien auf Ihrem Computer aus. Sie werden verschlüsselt gespeichert. |
+
+Die Reihenfolge ändern Sie mit den Pfeiltasten (*Nach oben verschieben*, *Nach unten verschieben*), und mit
+*Entfernen* nehmen Sie ein Element heraus.
+
+### Endgültig oder Entwurf
+
+Wenn der Ablauf fertig ist, wählen Sie *Endgültig machen*. Ab dann können die Cantibeam-Computer Ihrer Gemeinde
+ihn abholen: Am Tag des Gottesdienstes bietet Cantibeam beim Start an, ihn zu öffnen. Damit die Computer ihn nicht
+abholen, während Sie ihn überarbeiten, wählen Sie *Zurück zum Entwurf*.
+
+### Herunterladen und löschen
+
+- *Herunterladen* liefert den Ablauf als Cantibeam-Ablaufdatei (`.cbschedule`) mit seinen Medien. Öffnen Sie sie in
+  Cantibeam mit *Datei > Ablauf öffnen...*.
+- *Löschen* entfernt den Ablauf mit seinen Dateien und den Notizen dazu.
+
+Abläufe werden einige Zeit nach ihrem Datum automatisch entfernt: nach 14 Tagen, es sei denn, ein Inhaber hat einen
+anderen Zeitraum eingestellt.
+
+## Lieder
+
+Die Liedbibliothek wird mit jeder verknüpften Cantibeam-App geteilt: Eine Änderung im Portal erreicht die
+Gemeindecomputer bei ihrer nächsten Synchronisierung, und ein in Cantibeam hinzugefügtes Lied erscheint im Portal.
+
+### Lieder finden und hinzufügen
+
+- Suchen Sie nach Titel, Autor, CCLI-Nummer oder Text, und wählen Sie *Suchen*.
+- Wählen Sie *Neues Lied*, um ein Lied hinzuzufügen.
+
+### Liedtext schreiben
+
+Unter *Liedtext* gilt:
+
+- Eine **Leerzeile** beginnt eine neue Folie.
+- Eine Zeile wie `[Verse 1]` oder `[Chorus]` benennt einen Abschnitt.
+
+Unter *Details* können Sie den Autor, die CCLI-Nummer, das Copyright, das Jahr, die Tonart, den Verlag, die
+Reihenfolge der Abschnitte (zum Beispiel `Verse 1, Chorus, Verse 2, Chorus`) und Notizen eintragen.
+
+### Neu gliedern
+
+*Neu gliedern* teilt den Liedtext und alle Übersetzungen in Folien mit gleich vielen Zeilen auf. Wählen Sie die
+Anzahl bei *Zeilen pro Folie*. Setzen Sie das Häkchen bei *Die erste Zeile ist der Titel*, wenn die erste Zeile
+jedes Blocks ein Abschnittstitel ist.
+
+### Übersetzungen
+
+Ein Lied kann Übersetzungen haben, die Cantibeam neben oder unter dem Original zeigen kann.
+
+1. Geben Sie unter *Übersetzungen* die Sprache ein, zum Beispiel *Niederländisch*.
+2. Wählen Sie *Übersetzung hinzufügen* und geben Sie die Übersetzung Folie für Folie ein, oder wählen Sie
+   *Automatisch übersetzen*.
+
+*Automatisch übersetzen* erscheint, wenn ein Inhaber einen KI-Dienst für die Organisation eingerichtet hat. Prüfen
+Sie eine automatische Übersetzung, bevor Sie sie verwenden: Sie ist ein Entwurf, keine fertige Übersetzung.
+
+Wählen Sie *Speichern*, um Ihre Änderungen zu behalten, oder *Löschen*, um das Lied zu entfernen (auch aus den
+verknüpften Apps, bei ihrer nächsten Synchronisierung).
+
+## Bibliothek: Bibeln, Bilder und Videos
+
+*Bibliothek* enthält die Bibeln und Medien, die jede verknüpfte Cantibeam-App bekommt.
+
+- **Bibeln**: Bibeldateien in einem Format, das Cantibeam lesen kann, etwa Zefania XML.
+- **Bilder und Videos**: Hintergründe und andere Medien. Bilder kommen zu *Bilder*, Videos zu *Videos*.
+
+Wählen Sie *Dateien hinzufügen*, um hochzuladen, und *Löschen*, um eine Datei zu entfernen (auch aus den verknüpften
+Apps). Dateien werden verschlüsselt gespeichert.
+
+## Notizen
+
+Unter *Notizen* hinterlassen Sie eine Nachricht für jemanden in Ihrer Organisation oder für sich selbst.
+
+1. Wählen Sie unter *Neue Notiz* bei *Empfänger* die Person (oder sich selbst).
+2. Wählen Sie bei Bedarf unter *Über (optional)* den Ablauf, um den es geht.
+3. Geben Sie die Notiz ein und wählen Sie *Senden*.
+
+Das Menü zeigt, wie viele Notizen Sie noch nicht gelesen haben. Wählen Sie *Als gelesen markieren*, wenn Sie eine
+Notiz gelesen haben, und *Löschen*, um sie zu entfernen. Notizen zu einem Ablauf werden zusammen mit dem Ablauf
+entfernt.
+
+## Statistik
+
+*Statistik* zeigt, wie oft jedes Lied verwendet wurde, gezählt aus allen verknüpften Cantibeam-Apps. Das hilft bei
+Urheberrechtsmeldungen, etwa an CCLI.
+
+1. Wählen Sie den Zeitraum mit *Von* und *Bis*, und wählen Sie *Zeigen*.
+2. Wählen Sie *Als CSV herunterladen*, um die Liste in einer Tabellenkalkulation zu öffnen.
+
+## Organisation (für Inhaber)
+
+Mitglieder können diese Seite ansehen; nur Inhaber können etwas ändern.
+
+### Mitglieder
+
+Die Liste zeigt alle in der Organisation, ihre Rolle und ob sie Apps verknüpfen dürfen.
+
+- *Zum Inhaber machen* und *Zum Mitglied machen* ändern die Rolle einer Person. Es gibt immer mindestens einen
+  Inhaber.
+- *Darf Apps verknüpfen* erlaubt einem Mitglied, einen Cantibeam-Computer zu verknüpfen. Inhaber dürfen das immer.
+- *Entfernen* entfernt eine Person aus der Organisation. **Ihr Konto wird sofort gelöscht**, mit ihren Notizen und
+  verknüpften Apps.
+
+Die Liste zeigt auch, wer noch keine Zwei-Schritt-Verifizierung hat; bitten Sie diese Personen, sie einzuschalten.
+
+### Personen einladen
+
+Geben Sie unter *Jemanden per E-Mail einladen* eine E-Mail-Adresse ein und wählen Sie *Einladung senden*. Die
+Einladung ist 7 Tage gültig. *Offene Einladungen* zeigt die Einladungen, die noch nicht angenommen wurden; mit
+*Zurückziehen* widerrufen Sie eine.
+
+### Verknüpfte Apps
+
+*Verknüpfte Apps* zeigt jeden verknüpften Cantibeam-Computer, wer ihn verknüpft hat und wann er zuletzt
+synchronisiert hat. *Verknüpfung aufheben* beendet die Synchronisierung eines Computers sofort. Mitglieder sehen
+ihre eigenen verknüpften Apps und können deren Verknüpfung aufheben.
+
+### Einstellungen
+
+- **Sprache**: gilt für alle, die keine eigene Sprache gewählt haben, und für E-Mails.
+- **Abläufe löschen nach (Tagen)**: Abläufe und ihre Dateien werden so viele Tage nach ihrem Datum gelöscht.
+
+### KI-Dienst
+
+Für die automatische Übersetzung von Liedern wählen Sie einen *Dienst*, bei Bedarf ein *Modell*, und geben den
+*API-Schlüssel* dieses Dienstes ein. Für einen Dienst in Ihrem eigenen Netzwerk wählen Sie *Andere
+(OpenAI-kompatibel)* und geben dessen *Adresse* ein. Der Schlüssel wird verschlüsselt gespeichert und nie wieder
+angezeigt; *Schlüssel entfernen* löscht ihn.
+
+Wenn jemand eine automatische Übersetzung anfordert, wird der Liedtext an diesen Dienst gesendet. Sonst nichts.
+
+### Die Organisation löschen
+
+*Organisation löschen* löscht alle Abläufe, Lieder, Dateien und Konten **nach 14 Tagen**. Bis dahin kann ein
+Inhaber *Organisation wiederherstellen* wählen. Während dieser 14 Tage kann niemand im Portal arbeiten.
+
+## Ihr Profil und Sicherheit
+
+Öffnen Sie das Profilsymbol oben rechts.
+
+### Profil
+
+Ändern Sie *Dein Name* und *Sprache*. Ihre E-Mail-Adresse lässt sich nicht ändern; bitten Sie bei Bedarf einen
+Inhaber, Ihre neue Adresse einzuladen.
+
+### Passwort
+
+Geben Sie unter *Sicherheit* Ihr aktuelles und Ihr neues Passwort ein und wählen Sie *Passwort ändern*. Verwenden
+Sie mindestens 10 Zeichen; ein paar zusammenhanglose Wörter ergeben ein starkes Passwort, das leicht zu merken ist.
+Nach einer Änderung werden Sie überall sonst abgemeldet.
+
+### Zwei-Schritt-Verifizierung
+
+Die Zwei-Schritt-Verifizierung schützt Ihr Konto mit einem Code aus einer App auf Ihrem Handy, etwa Microsoft
+Authenticator, Google Authenticator oder einem Passwortmanager. Vor allem Inhaber sollten sie einschalten.
+
+1. Scannen Sie unter *Sicherheit* den QR-Code mit der App, oder geben Sie den Schlüssel ein.
+2. Geben Sie den sechsstelligen Code ein, den die App anzeigt, und wählen Sie *Zwei-Schritt-Verifizierung
+   einschalten*.
+3. **Speichern Sie die Wiederherstellungscodes**, die dann erscheinen: Sie werden nur einmal angezeigt. Mit jedem
+   Code können Sie sich einmal ohne Ihr Handy anmelden. Drucken Sie sie aus, oder bewahren Sie sie in einem
+   Passwortmanager auf.
+
+Ab dann wird bei der Anmeldung ein Code aus der App abgefragt. Handy verloren? Wählen Sie bei der Anmeldung
+*Wiederherstellungscode verwenden*. *Neue Wiederherstellungscodes erstellen* ersetzt alle Codes.
+
+## Eine Cantibeam-App verknüpfen
+
+Das Verknüpfen verbindet einen Cantibeam-Computer mit Ihrer Organisation. Er dann:
+
+- hält Lieder, Bibeln und Medien mit dem Portal abgeglichen, in beide Richtungen;
+- sendet die Liednutzung an das Portal, für die Statistik;
+- bietet beim Start von Cantibeam den endgültigen Ablauf des Tages an;
+- lässt Sie jeden Ablauf herunterladen und den offenen Ablauf an das Portal senden.
+
+Nur Inhaber und Mitglieder, denen ein Inhaber es erlaubt hat, können eine App verknüpfen.
+
+### Verknüpfen
+
+1. Wählen Sie in Cantibeam *Extras > Portal...*.
+2. Geben Sie die *Adresse des Portals* ein, zum Beispiel `portal.yourchurch.org`, und wählen Sie *Verbinden*.
+3. Ihr Browser öffnet sich. Melden Sie sich bei Bedarf an, prüfen Sie den *Name dieses Computers* und wählen Sie
+   *App verknüpfen*.
+4. Gehen Sie zurück zu Cantibeam: Es zeigt die Organisation, und die erste Synchronisierung beginnt.
+
+### Synchronisieren
+
+Cantibeam synchronisiert beim Start und danach alle 10 Minuten. Die Statusleiste zeigt das Ergebnis, zum Beispiel
+*Portal: synchronisiert um 10:42*. Klicken Sie darauf, oder wählen Sie im Portal-Fenster *Jetzt synchronisieren*,
+um sofort zu synchronisieren.
+
+- Ein Lied wurde zwischen zwei Synchronisierungen sowohl im Portal als auch in Cantibeam geändert: Die neueste
+  Änderung bleibt erhalten.
+- Eine Datei, die auf einer Seite gelöscht wird, wird auch auf der anderen Seite gelöscht.
+
+### Abläufe in Cantibeam
+
+- **Heutiger Ablauf**: Wenn Cantibeam startet und das Portal einen endgültigen Ablauf für heute hat, fragt
+  Cantibeam, ob er geöffnet werden soll.
+- **Ein beliebiger Ablauf**: Wählen Sie im Portal-Fenster unter *Abläufe auf dem Portal* die Daten mit *Von* und
+  *bis*, setzen Sie bei Bedarf das Häkchen bei *Auch Entwürfe*, und wählen Sie *Suchen*. Wählen Sie einen Ablauf aus
+  und dann *Herunterladen und öffnen*. Heruntergeladene Abläufe werden im *Ordner für Abläufe* gespeichert
+  (normalerweise *Dokumente\Cantibeam*); mit *Wählen...* wählen Sie einen anderen.
+- **Einen Ablauf senden**: Ein in Cantibeam erstellter Ablauf geht nur dann an das Portal, wenn Sie es möchten.
+  Prüfen Sie unter *Den offenen Ablauf senden* Titel und Datum und wählen Sie *Als Entwurf senden*. Er kommt im
+  Portal als Entwurf an.
+
+### Die Verknüpfung entfernen
+
+Wählen Sie in Cantibeam im Portal-Fenster *Verbindung entfernen*. Lieder, Bibeln und Medien bleiben auf dem
+Computer. Ein Inhaber kann einen Computer auch auf der Seite *Organisation* von der Organisation
+trennen; Cantibeam zeigt dann *Portal: nicht verbunden*.
+
+## Das Portal mit Tastatur oder Screenreader benutzen
+
+Das Portal ist so gemacht, dass es ohne Maus und mit Screenreadern funktioniert.
+
+- Drücken Sie gleich nach dem Öffnen einer Seite die **Tab**-Taste, um zu *Zum Inhalt springen* zu gelangen; das
+  überspringt das Menü.
+- Nach der Wahl eines Menüpunkts springt der Fokus zur Überschrift der neuen Seite.
+- Jedes Feld hat eine Beschriftung; Meldungen nach dem Speichern werden von Screenreadern vorgelesen.
+- Das Profilmenü öffnet sich mit **Enter** oder **Leertaste** und schließt sich mit **Escape**.
+- Das Portal lässt sich auf 200 % und mehr vergrößern, ohne dass Inhalte verloren gehen.
+
+## Datenschutz
+
+Das Portal speichert so wenig wie möglich, und Ihre Daten gehören Ihrer Organisation. Wählen Sie unten auf jeder
+Seite *Datenschutz*, um zu lesen, was gespeichert wird, wie es geschützt ist, wer es erhält und wie lange es
+aufbewahrt wird.
