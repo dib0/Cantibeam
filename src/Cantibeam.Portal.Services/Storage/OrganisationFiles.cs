@@ -29,7 +29,7 @@ public sealed class OrganisationFiles(KeyRing keys, EncryptedFileStore store, IO
             OrganisationId = organisation.Id,
             ScheduleId = scheduleId,
             FileName = SafeDisplayName(fileName),
-            ContentType = string.IsNullOrWhiteSpace(contentType) || contentType.Length > 100 ? "application/octet-stream" : contentType,
+            ContentType = SafeContentType(contentType),
             CreatedAt = clock.GetUtcNow(),
         };
         var key = keys.UnwrapDataKey(organisation.WrappedDataKey);
@@ -39,6 +39,41 @@ public sealed class OrganisationFiles(KeyRing keys, EncryptedFileStore store, IO
         db.StoredFiles.Add(record);
         return record;
     }
+
+    /// <summary>
+    /// The browser's content type for a file when it is a plain media, PDF or presentation type, otherwise
+    /// <c>application/octet-stream</c>. The type is served back on download, so a crafted one (such as
+    /// <c>text/html</c> or <c>image/svg+xml</c>) must not be kept.
+    /// </summary>
+    public static string SafeContentType(string? contentType)
+    {
+        const string Fallback = "application/octet-stream";
+        var type = contentType?.Split(';', 2)[0].Trim().ToLowerInvariant() ?? string.Empty;
+        if (AllowedApplicationTypes.Contains(type))
+        {
+            return type;
+        }
+
+        if (type.Length > 100 || type.Contains("svg", StringComparison.Ordinal) || type.Contains("xml", StringComparison.Ordinal))
+        {
+            return Fallback;
+        }
+
+        var slash = type.IndexOf('/', StringComparison.Ordinal);
+        var media = slash > 0 ? type[..slash] : string.Empty;
+        var subtype = slash > 0 ? type[(slash + 1)..] : string.Empty;
+        var plain = subtype.Length > 0 && subtype.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '+' or '-');
+        return plain && media is "image" or "video" or "audio" ? type : Fallback;
+    }
+
+    private static readonly HashSet<string> AllowedApplicationTypes = new(StringComparer.Ordinal)
+    {
+        "application/pdf",
+        "application/vnd.ms-powerpoint",
+        "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        "application/vnd.oasis.opendocument.presentation",
+        "application/zip",
+    };
 
     /// <summary>The decrypted content of a file, or null when it is missing.</summary>
     public Stream? Open(Organisation organisation, Guid fileId)
