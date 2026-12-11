@@ -22,6 +22,11 @@ public sealed class ComponentTests
 {
     private static CancellationToken Ct => Xunit.TestContext.Current.CancellationToken;
 
+    /// <summary>The Add button of the editor panel that holds <paramref name="field"/>.</summary>
+    private static IElement PanelButton(IRenderedComponent<IComponent> page, string field) =>
+        page.FindAll("details.panel").Single(p => p.QuerySelector(field) is not null)
+            .QuerySelectorAll("button").Single(b => b.TextContent.Trim() == "Add");
+
     /// <summary>A bUnit context whose pages talk to <paramref name="portal"/> as <paramref name="user"/>.</summary>
     private static BunitContext Context(PortalFixture portal, PortalUser user)
     {
@@ -57,6 +62,7 @@ public sealed class ComponentTests
         var owner = await portal.RegisterAsync();
         await portal.Songs.SaveAsync(owner.Id, new Song { Title = "Joy to the World", Ccli = "12345", Lyrics = "Verse 1\nJoy to the world, the Lord is come\nLet earth receive her King" }, Ct);
         await portal.Songs.SaveAsync(owner.Id, new Song { Title = "Joyful, joyful" }, Ct);
+        await portal.Library.UploadAsync(owner.Id, LibraryFileKind.Bible, "Test.xml", new MemoryStream(System.Text.Encoding.UTF8.GetBytes(TestBibles.Xml)), Ct);
         var id = await portal.Schedules.CreateAsync(owner.Id, new DateOnly(2026, 12, 20), "Christmas", cancellationToken: Ct);
         using var context = Context(portal, owner);
         IRenderedComponent<IComponent> page = context.Render<ScheduleEdit>(p => p.Add(x => x.Id, id));
@@ -70,13 +76,14 @@ public sealed class ComponentTests
 
         page.Find("#text-title").Change("Welcome");
         page.Find("#text-body").Change("Merry Christmas");
-        page.FindAll("button").Where(b => b.TextContent.Trim() == "Add").First().Click();
+        PanelButton(page, "#text-body").Click();
         page.WaitForAssertion(() => Assert.Contains("Welcome was added.", page.Markup, StringComparison.Ordinal));
-        page.FindAll("button").Where(b => b.TextContent.Trim() == "Add").First().Click();
+        PanelButton(page, "#text-body").Click();
         page.WaitForAssertion(() => Assert.Contains("Enter a title.", page.Markup, StringComparison.Ordinal));
 
-        page.Find("#song-query").Change("Joy");
-        page.Find("form[role=search]").Submit();
+        // Results follow the typing, without Search or Enter.
+        page.Find("#song-query").Input("Joy");
+        page.WaitForAssertion(() => Assert.Contains("2 songs found.", page.Markup, StringComparison.Ordinal), TimeSpan.FromSeconds(5));
 
         // A quick look at the lyrics before adding: shown under the song, hidden again with the same button.
         page.WaitForAssertion(() => Labelled(page, "Preview Joy to the World").Click());
@@ -94,8 +101,10 @@ public sealed class ComponentTests
 
         // A song that is not in the library: the new-song form opens with the searched title, and adds it to both.
         Assert.Null(page.Find("details.new-song").GetAttribute("open"));
-        page.Find("#song-query").Change("O Holy Night");
-        page.Find("form[role=search]").Submit();
+        page.Find("#song-query").Input("O Holy");
+        page.WaitForAssertion(() => Assert.Equal("O Holy", page.Find("#new-song-title").GetAttribute("value")), TimeSpan.FromSeconds(5));
+        page.Find("#song-query").Input("O Holy Night");
+        page.Find("form[role=search]").Submit(); // Enter searches at once.
         page.WaitForAssertion(() => Assert.Contains("No songs found.", page.Markup, StringComparison.Ordinal));
         Assert.NotNull(page.Find("details.new-song").GetAttribute("open"));
         Assert.Equal("O Holy Night", page.Find("#new-song-title").GetAttribute("value"));
@@ -108,11 +117,22 @@ public sealed class ComponentTests
         Button(page, "Add to the library and the schedule").Click();
         page.WaitForAssertion(() => Assert.Contains("Enter the title of the song.", page.Markup, StringComparison.Ordinal));
 
+        // A Bible passage from the library's only Bible.
+        Assert.Contains("From Test.", page.Markup, StringComparison.Ordinal);
+        page.Find("#passage-reference").Change("John 3:16-17");
+        PanelButton(page, "#passage-reference").Click();
+        page.WaitForAssertion(() => Assert.Matches("John 3:16.?17 .* was added\\.", page.Markup));
+        Assert.Equal(string.Empty, page.Find("#passage-reference").GetAttribute("value"));
+
+        // Emptying the search field clears the results.
+        page.Find("#song-query").Input(string.Empty);
+        page.WaitForAssertion(() => Assert.DoesNotContain("No songs found.", page.Markup, StringComparison.Ordinal), TimeSpan.FromSeconds(5));
+
         page.Find("#countdown-minutes").Change("10");
-        page.FindAll("button").Where(b => b.TextContent.Trim() == "Add").Last().Click();
+        PanelButton(page, "#countdown-minutes").Click();
         page.WaitForAssertion(() => Assert.Contains("The countdown was added.", page.Markup, StringComparison.Ordinal));
         page.Find("#countdown-minutes").Change("0");
-        page.FindAll("button").Where(b => b.TextContent.Trim() == "Add").Last().Click();
+        PanelButton(page, "#countdown-minutes").Click();
         page.WaitForAssertion(() => Assert.Contains("Choose between 1 and 600 minutes.", page.Markup, StringComparison.Ordinal));
 
         // Files go up as plain HTTP requests from the page's script (see WebUploadTests); here the page's side.
@@ -149,7 +169,7 @@ public sealed class ComponentTests
         Button(page, "Save").Click();
         page.WaitForAssertion(() => Assert.Contains("The schedule was saved.", page.Markup, StringComparison.Ordinal));
         var saved = await portal.Schedules.GetAsync(owner.Id, id, Ct);
-        Assert.Equal(("Christmas Eve", new DateOnly(2026, 12, 24), 4), (saved.Title, saved.Date, saved.Items.Count));
+        Assert.Equal(("Christmas Eve", new DateOnly(2026, 12, 24), 5), (saved.Title, saved.Date, saved.Items.Count));
 
         Button(page, "Make final").Click();
         page.WaitForAssertion(() => Assert.NotNull(page.FindAll("button").FirstOrDefault(b => b.TextContent.Trim() == "Back to draft")));

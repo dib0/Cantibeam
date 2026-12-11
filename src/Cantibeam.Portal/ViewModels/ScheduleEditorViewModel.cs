@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using Cantibeam.Core.Bible;
 using Cantibeam.Core.Schedules;
 using Cantibeam.Core.Songs;
 using Cantibeam.Portal.Infrastructure;
@@ -14,13 +15,16 @@ namespace Cantibeam.Portal.ViewModels;
 /// One schedule: read by everyone, edited by one person at a time. Entering edit mode takes the edit lock; the
 /// page renews it every <see cref="RenewInterval"/> while open, and gives it up on save, cancel or leaving.
 /// </summary>
-public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleService schedules, SongLibraryService songs) : ViewModelBase(user)
+public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleService schedules, SongLibraryService songs, LibraryService library) : ViewModelBase(user)
 {
     /// <summary>How often an open editor renews its lock (the lock itself lasts two minutes).</summary>
     public static readonly TimeSpan RenewInterval = TimeSpan.FromSeconds(30);
 
     private Guid _id;
     private int _version;
+
+    // Bibles read for passages, by file name, so adding several passages reads each file once.
+    private readonly Dictionary<string, Bible> _bibles = new(StringComparer.OrdinalIgnoreCase);
 
     [ObservableProperty]
     public partial ScheduleDetail? Schedule { get; set; }
@@ -56,6 +60,10 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
     /// <summary>The found song whose lyrics are shown for a quick check before adding it; null when none.</summary>
     [ObservableProperty]
     public partial Song? PreviewSong { get; set; }
+
+    /// <summary>The Bible files in the library, for Bible passages; empty until <see cref="LoadBiblesAsync"/>.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<string> Bibles { get; set; } = [];
 
     /// <summary>The library id of <see cref="PreviewSong"/>.</summary>
     public Guid? PreviewSongId { get; private set; }
@@ -231,6 +239,72 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
         PreviewSongId = null;
         PreviewSong = null;
     });
+
+    /// <summary>Forgets the last search, as when the search field is emptied.</summary>
+    public void ClearSearch()
+    {
+        SongResults = [];
+        SearchedQuery = null;
+        PreviewSongId = null;
+        PreviewSong = null;
+    }
+
+    /// <summary>Lists the Bible files in the library, for the passage form.</summary>
+    public Task LoadBiblesAsync() => RunAsync(async id =>
+        Bibles = [.. (await library.ListFilesAsync(id, LibraryFileKind.Bible).ConfigureAwait(false))
+            .Select(f => f.Name).Order(StringComparer.OrdinalIgnoreCase)]);
+
+    /// <summary>
+    /// Adds a Bible passage, such as "John 3:16-18", from a Bible in the library (the only one when
+    /// <paramref name="bibleName"/> is empty). Returns false, with <see cref="ViewModelBase.Error"/> set, when the
+    /// reference cannot be read or is not in that Bible.
+    /// </summary>
+    public async Task<bool> AddPassageAsync(string? bibleName, string? reference)
+    {
+        if (!IsEditing)
+        {
+            return false;
+        }
+
+        if (!BibleReferenceParser.TryParse(reference, out var parsed))
+        {
+            Error = PortalText.T("Enter a reference such as John 3:16-18 or Psalm 23.");
+            return false;
+        }
+
+        var name = string.IsNullOrWhiteSpace(bibleName) ? (Bibles.Count == 1 ? Bibles[0] : null) : bibleName.Trim();
+        if (name is null)
+        {
+            Error = PortalText.T(Bibles.Count == 0 ? "The library has no Bibles yet. Add one on the Library page." : "Choose a Bible.");
+            return false;
+        }
+
+        BiblePassageItem? item = null;
+        var loaded = await RunAsync(async id =>
+        {
+            if (!_bibles.TryGetValue(name, out var bible))
+            {
+                bible = await library.LoadBibleAsync(id, name).ConfigureAwait(false);
+                _bibles[name] = bible;
+            }
+
+            item = BiblePassageItem.Create(bible, parsed);
+        }).ConfigureAwait(false);
+        if (!loaded)
+        {
+            return false;
+        }
+
+        if (item is null)
+        {
+            Error = PortalText.F("{0} was not found in this Bible.", reference!.Trim());
+            return false;
+        }
+
+        var count = Items.Count;
+        Add(item);
+        return Items.Count > count;
+    }
 
     /// <summary>Shows the lyrics of a found song, or hides them when that song is already shown.</summary>
     public Task TogglePreviewAsync(Guid songId)

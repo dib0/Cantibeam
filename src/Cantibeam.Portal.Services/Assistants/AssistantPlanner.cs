@@ -339,19 +339,9 @@ public sealed class AssistantPlanner(SongLibraryService songs, LibraryService li
             return cached;
         }
 
-        var opened = await Guard(() => library.OpenAsync(userId, LibraryFileKind.Bible, file.Name, cancellationToken)).ConfigureAwait(false)
-                     ?? throw new AssistantException($"The Bible {file.Name} could not be opened.");
-        try
-        {
-            await using var content = opened.Content;
-            var bible = await BibleLoader.LoadAsync(content, file.Name, cancellationToken).ConfigureAwait(false);
-            loaded[file.Name] = bible;
-            return bible;
-        }
-        catch (Exception ex) when (ex is FormatException or System.Xml.XmlException or InvalidDataException)
-        {
-            throw new AssistantException($"The Bible {file.Name} could not be read.", ex);
-        }
+        var bible = await Guard(() => library.LoadBibleAsync(userId, file.Name, cancellationToken), $"The Bible {file.Name} could not be opened.").ConfigureAwait(false);
+        loaded[file.Name] = bible;
+        return bible;
     }
 
     private async Task<IReadOnlyList<AssistantFile>> ListFilesAsync(Guid userId, LibraryFileKind kind, CancellationToken cancellationToken) =>

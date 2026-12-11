@@ -28,7 +28,7 @@ public sealed class ViewModelTests
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    private static ScheduleEditorViewModel Editor(PortalFixture portal, PortalUser user) => new(FixedAuthentication.For(user), portal.Schedules, portal.Songs);
+    private static ScheduleEditorViewModel Editor(PortalFixture portal, PortalUser user) => new(FixedAuthentication.For(user), portal.Schedules, portal.Songs, portal.Library);
 
     [Fact]
     public async Task The_schedule_editor_edits_one_person_at_a_time()
@@ -530,5 +530,58 @@ public sealed class ViewModelTests
         var menu = new NavMenuViewModel(nobody, portal.Notes);
         await Assert.ThrowsAsync<UnauthorizedAccessException>(menu.InitializeAsync);
         Assert.False(menu.IsBusy);
+    }
+
+    [Fact]
+    public async Task A_bible_passage_is_added_from_a_bible_in_the_library()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        var id = await portal.Schedules.CreateAsync(owner.Id, new DateOnly(2026, 12, 13), "Advent", cancellationToken: Ct);
+        var editor = Editor(portal, owner);
+        await editor.LoadAsync(id);
+        await editor.LoadBiblesAsync();
+        Assert.Empty(editor.Bibles);
+        Assert.False(await editor.AddPassageAsync(null, "John 3:16")); // Not editing.
+        Assert.True(await editor.BeginEditAsync());
+
+        Assert.False(await editor.AddPassageAsync(null, "John 3:16"));
+        Assert.Contains("no Bibles", editor.Error, StringComparison.Ordinal);
+
+        await portal.Library.UploadAsync(owner.Id, LibraryFileKind.Bible, "Test.xml", new MemoryStream(System.Text.Encoding.UTF8.GetBytes(TestBibles.Xml)), Ct);
+        await editor.LoadBiblesAsync();
+        Assert.Equal(["Test.xml"], editor.Bibles);
+        foreach (var bad in new[] { null, "", "not a reference" })
+        {
+            Assert.False(await editor.AddPassageAsync(null, bad));
+            Assert.Contains("John 3:16-18", editor.Error, StringComparison.Ordinal);
+        }
+
+        Assert.True(await editor.AddPassageAsync(null, "John 3:16-17"));
+        Assert.Null(editor.Error);
+        var passage = Assert.IsType<Cantibeam.Core.Schedules.BiblePassageItem>(Assert.Single(editor.Items));
+        Assert.Equal(2, passage.Verses.Count);
+        Assert.True(editor.HasChanges);
+        Assert.False(await editor.AddPassageAsync("Test.xml", "Revelation 22:21"));
+        Assert.Contains("was not found in this Bible", editor.Error, StringComparison.Ordinal);
+
+        // With two Bibles one must be chosen; one that cannot be read or no longer exists is refused.
+        await portal.Library.UploadAsync(owner.Id, LibraryFileKind.Bible, "Broken.xml", new MemoryStream("<XMLBIBLE><BIBLEBOOK"u8.ToArray()), Ct);
+        await editor.LoadBiblesAsync();
+        Assert.Equal(["Broken.xml", "Test.xml"], editor.Bibles);
+        Assert.False(await editor.AddPassageAsync(" ", "John 3:16"));
+        Assert.Equal("Choose a Bible.", editor.Error);
+        Assert.False(await editor.AddPassageAsync("Broken.xml", "John 3:16"));
+        Assert.Contains("could not be read", editor.Error, StringComparison.Ordinal);
+        Assert.False(await editor.AddPassageAsync("Gone.xml", "John 3:16"));
+        Assert.NotNull(editor.Error);
+        Assert.True(await editor.AddPassageAsync(" Test.xml ", "John 3:16"));
+        Assert.Equal(2, editor.Items.Count);
+
+        // Search: an emptied field forgets the last search.
+        await editor.SearchSongsAsync("x");
+        editor.ClearSearch();
+        Assert.Null(editor.SearchedQuery);
+        Assert.Empty(editor.SongResults);
     }
 }

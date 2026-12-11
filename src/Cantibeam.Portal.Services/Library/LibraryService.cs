@@ -37,6 +37,26 @@ public sealed class LibraryService(PortalDb portal, SyncService sync)
         return await sync.OpenFileAsync(organisationId, kind, name, cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// Reads a Bible from the library, for Bible passages in schedules. Throws a not-found refusal when the file
+    /// is not there, and an invalid one when it cannot be read as a Bible.
+    /// </summary>
+    public async Task<Cantibeam.Core.Bible.Bible> LoadBibleAsync(Guid userId, string name, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        var opened = await OpenAsync(userId, LibraryFileKind.Bible, name, cancellationToken).ConfigureAwait(false)
+                     ?? throw PortalException.NotFound();
+        await using var content = opened.Content;
+        try
+        {
+            return await Cantibeam.Core.Bible.BibleLoader.LoadAsync(content, opened.File.Name, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is FormatException or System.Xml.XmlException or InvalidDataException)
+        {
+            throw PortalException.Invalid("The Bible {0} could not be read.", opened.File.Name);
+        }
+    }
+
     /// <summary>Deletes a library file; linked apps delete it at their next sync.</summary>
     public async Task DeleteAsync(Guid userId, LibraryFileKind kind, string name, CancellationToken cancellationToken = default)
     {
