@@ -371,6 +371,7 @@ een koppelen.
 | Tool | Wat het doet |
 | --- | --- |
 | `search_songs`, `get_song` | Zoekt liederen op titel, auteur, CCLI-nummer of tekst, en leest er een |
+| `add_song` | Voegt een nieuw lied toe met tekst en vertalingen; bestaande liederen worden nooit gewijzigd |
 | `list_bibles`, `list_media` | Somt de bijbels, afbeeldingen en video's in de bibliotheek op |
 | `list_schedules`, `get_schedule` | Somt de liturgieën op en leest er een |
 | `create_schedule` | Maakt een nieuwe liturgie, als concept, met liederen, bijbelgedeelten, teksten en aftellers |
@@ -382,6 +383,7 @@ Goed om te weten:
 
 - De assistent werkt als jou, met jouw rechten. Wat hij toevoegt, geldt als jouw werk.
 - Hij kan niets verwijderen of weghalen. Verwijderen doe je op het portaal.
+- Hij kan liederen toevoegen, maar een lied dat er al is niet wijzigen. Controleer wat hij toevoegde in de liederenbibliotheek.
 - Hij kan geen afbeeldingen of video's aan een liturgie toevoegen; doe dat op het portaal of in Cantibeam.
 - Zolang iemand een liturgie op het portaal bewerkt, kan de assistent die niet wijzigen. Dat geldt ook voor jou:
   bewaar of annuleer eerst in de editor.

@@ -213,6 +213,36 @@ public sealed class AssistantTests
     }
 
     [Fact]
+    public async Task The_planner_adds_new_songs_but_never_changes_one()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        var existing = await portal.Songs.SaveAsync(owner.Id, new Song { Title = "Amazing Grace", Author = "John Newton", Lyrics = "Amazing grace" }, Ct);
+        var planner = Planner(portal);
+
+        var added = await planner.AddSongAsync(owner.Id, " 10,000 Reasons ", "Verse 1  \r\nBless the Lord\r\n\r\nChorus\r\nO my soul\r\n\r\n", "Matt Redman", "6016351", null,
+            new Dictionary<string, string> { ["Nederlands"] = "Loof de Heer\r\n" }, Ct);
+        Assert.Equal(("10,000 Reasons", "Matt Redman", "6016351"), (added.Title, added.Author, added.Ccli));
+        Assert.Equal("Verse 1\nBless the Lord\n\nChorus\nO my soul", added.Lyrics);
+        Assert.Equal(["Nederlands"], added.Translations);
+        Assert.Equal("Loof de Heer", (await portal.Songs.GetAsync(owner.Id, added.Id, Ct)).Translations["Nederlands"]);
+        Assert.Equal(2, (await planner.SearchSongsAsync(owner.Id, null, Ct)).Count);
+
+        // The same title and author is refused and the song there stays as it was; another author is a new song.
+        var same = await Assert.ThrowsAsync<AssistantException>(() => planner.AddSongAsync(owner.Id, "amazing grace", "Other words", "john newton", null, null, null, Ct));
+        Assert.Contains(existing.ToString(), same.Message, StringComparison.Ordinal);
+        Assert.Equal("Amazing grace", (await portal.Songs.GetAsync(owner.Id, existing, Ct)).Lyrics);
+        await planner.AddSongAsync(owner.Id, "Amazing Grace", "Another tune", "Chris Tomlin", null, null, null, Ct);
+
+        Assert.Equal("title is required.", (await Assert.ThrowsAsync<AssistantException>(() => planner.AddSongAsync(owner.Id, " ", "x", null, null, null, null, Ct))).Message);
+        Assert.Equal("lyrics are required.", (await Assert.ThrowsAsync<AssistantException>(() => planner.AddSongAsync(owner.Id, "x", "\n", null, null, null, null, Ct))).Message);
+        await Assert.ThrowsAsync<AssistantException>(() => planner.AddSongAsync(owner.Id, "x", new string('a', AssistantPlanner.MaxLyricsLength + 1), null, null, null, null, Ct));
+        await Assert.ThrowsAsync<AssistantException>(() => planner.AddSongAsync(owner.Id, "x", "y", null, null, null, new Dictionary<string, string> { [" "] = "z" }, Ct));
+        await Assert.ThrowsAsync<AssistantException>(() => planner.AddSongAsync(Guid.NewGuid(), "x", "y", null, null, null, null, Ct));
+        Assert.Equal(3, (await planner.SearchSongsAsync(owner.Id, null, Ct)).Count);
+    }
+
+    [Fact]
     public async Task The_planner_creates_schedules_with_checked_items()
     {
         await using var portal = await PortalFixture.CreateAsync();

@@ -386,6 +386,7 @@ membre peut en connecter un.
 | Outil | Ce qu'il fait |
 | --- | --- |
 | `search_songs`, `get_song` | Cherche les chants par titre, auteur, numéro CCLI ou paroles, et en lit un |
+| `add_song` | Ajoute un nouveau chant avec ses paroles et traductions ; les chants existants ne sont jamais modifiés |
 | `list_bibles`, `list_media` | Liste les Bibles, images et vidéos de la bibliothèque |
 | `list_schedules`, `get_schedule` | Liste les déroulements et en lit un |
 | `create_schedule` | Crée un nouveau déroulement, comme brouillon, avec chants, passages bibliques, textes et comptes à rebours |
@@ -397,6 +398,7 @@ Bon à savoir :
 
 - L'assistant agit en votre nom, avec vos droits. Ce qu'il ajoute compte comme votre travail.
 - Il ne peut rien supprimer ni retirer. La suppression se fait sur le portail.
+- Il peut ajouter des chants, mais pas modifier un chant existant. Vérifiez ce qu'il a ajouté dans la bibliothèque de chants.
 - Il ne peut pas ajouter d'images ou de vidéos à un déroulement ; faites-le sur le portail ou dans Cantibeam.
 - Tant que quelqu'un modifie un déroulement sur le portail, l'assistant ne peut pas le changer. Cela vaut aussi pour
   vous : enregistrez ou annulez d'abord dans l'éditeur.

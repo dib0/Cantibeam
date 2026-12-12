@@ -380,6 +380,7 @@ Mitglied einen verbinden.
 | Werkzeug | Was es tut |
 | --- | --- |
 | `search_songs`, `get_song` | Sucht Lieder nach Titel, Autor, CCLI-Nummer oder Text und liest eines |
+| `add_song` | Fügt ein neues Lied mit Text und Übersetzungen hinzu; vorhandene Lieder werden nie geändert |
 | `list_bibles`, `list_media` | Listet die Bibeln, Bilder und Videos der Bibliothek auf |
 | `list_schedules`, `get_schedule` | Listet die Abläufe auf und liest einen |
 | `create_schedule` | Erstellt einen neuen Ablauf als Entwurf, mit Liedern, Bibelstellen, Texten und Countdowns |
@@ -391,6 +392,7 @@ Gut zu wissen:
 
 - Der Assistent arbeitet als Sie, mit Ihren Rechten. Was er hinzufügt, gilt als Ihre Arbeit.
 - Er kann nichts löschen oder entfernen. Gelöscht wird im Portal.
+- Er kann Lieder hinzufügen, aber ein vorhandenes Lied nicht ändern. Prüfen Sie, was er hinzugefügt hat, in der Liedbibliothek.
 - Er kann einem Ablauf keine Bilder oder Videos hinzufügen; tun Sie das im Portal oder in Cantibeam.
 - Solange jemand einen Ablauf im Portal bearbeitet, kann der Assistent ihn nicht ändern. Das gilt auch für Sie:
   Speichern oder verwerfen Sie zuerst im Editor.

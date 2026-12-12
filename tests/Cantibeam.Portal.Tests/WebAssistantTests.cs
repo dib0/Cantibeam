@@ -272,12 +272,13 @@ public sealed class WebAssistantTests
         using (listed)
         {
             var names = tools!["result"]!["tools"]!.AsArray().Select(t => t!["name"]!.GetValue<string>()).Order(StringComparer.Ordinal).ToList();
-            Assert.Equal(["add_schedule_items", "create_schedule", "get_schedule", "get_song", "list_bibles", "list_media", "list_schedules", "move_schedule_item", "search_songs", "update_schedule"], names);
+            Assert.Equal(["add_schedule_items", "add_song", "create_schedule", "get_schedule", "get_song", "list_bibles", "list_media", "list_schedules", "move_schedule_item", "search_songs", "update_schedule"], names);
             Assert.DoesNotContain(names, n => n.Contains("delete", StringComparison.Ordinal) || n.Contains("remove", StringComparison.Ordinal));
         }
 
         Assert.Contains("Amazing Grace", Text(await CallAsync(web, token, "search_songs", new { query = "grace" })), StringComparison.Ordinal);
         Assert.Contains("Amazing grace", Text(await CallAsync(web, token, "get_song", new { id = songId })), StringComparison.Ordinal);
+        Assert.Contains("Blessed Assurance", Text(await CallAsync(web, token, "add_song", new { title = "Blessed Assurance", lyrics = "Blessed assurance", translations = new Dictionary<string, string> { ["Nederlands"] = "Gezegende zekerheid" } })), StringComparison.Ordinal);
         Assert.Equal("[]", Text(await CallAsync(web, token, "list_bibles", new { })));
         Assert.Equal("[]", Text(await CallAsync(web, token, "list_media", new { })));
 

@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Globalization;
 using Cantibeam.Core.Bible;
 using Cantibeam.Core.Schedules;
+using Cantibeam.Core.Songs;
 using Cantibeam.Portal.Services.Library;
 using Cantibeam.Portal.Services.Planning;
 using Cantibeam.Sync.Contracts;
@@ -69,9 +70,9 @@ public sealed record AssistantItemSpec
 
 /// <summary>
 /// What an AI assistant may do through the MCP server, always as the member who connected it and with that
-/// member's rights: read the song, Bible and media library, read schedules, create schedules, change their date,
-/// title and status, add items and move them. It can never delete or remove anything: every change keeps all
-/// existing items, and there are no delete operations.
+/// member's rights: read the song, Bible and media library, add new songs, read schedules, create schedules, change
+/// their date, title and status, add items and move them. It can never delete or remove anything: every change keeps
+/// all existing items, songs it did not add are never changed, and there are no delete operations.
 /// </summary>
 public sealed class AssistantPlanner(SongLibraryService songs, LibraryService library, ScheduleService schedules)
 {
@@ -92,6 +93,59 @@ public sealed class AssistantPlanner(SongLibraryService songs, LibraryService li
         var song = await Guard(() => songs.GetAsync(userId, songId, cancellationToken), $"There is no song with id {songId}.").ConfigureAwait(false);
         return new AssistantSongDetail(songId, song.Title, song.Author, song.Ccli, song.Copyright, song.Lyrics, [.. song.Translations.Keys.Order(StringComparer.Ordinal)]);
     }
+
+    /// <summary>
+    /// Adds a new song to the library; linked apps receive it at their next sync. Never changes a song that is
+    /// there: a song with the same title and author is refused, with its id.
+    /// </summary>
+    public async Task<AssistantSongDetail> AddSongAsync(
+        Guid userId, string title, string lyrics, string? author, string? ccli, string? copyright,
+        IReadOnlyDictionary<string, string>? translations, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(title))
+        {
+            throw new AssistantException("title is required.");
+        }
+
+        if (string.IsNullOrWhiteSpace(lyrics))
+        {
+            throw new AssistantException("lyrics are required.");
+        }
+
+        if (lyrics.Length > MaxLyricsLength || translations?.Values.Any(t => t?.Length > MaxLyricsLength) == true)
+        {
+            throw new AssistantException($"Lyrics may be at most {MaxLyricsLength} characters.");
+        }
+
+        var song = new Song
+        {
+            Title = title.Trim(), Author = author?.Trim() ?? string.Empty, Ccli = ccli?.Trim() ?? string.Empty,
+            Copyright = copyright?.Trim() ?? string.Empty, Lyrics = NormaliseLyrics(lyrics),
+        };
+        foreach (var (language, text) in translations ?? new Dictionary<string, string>())
+        {
+            if (string.IsNullOrWhiteSpace(language) || string.IsNullOrWhiteSpace(text))
+            {
+                throw new AssistantException("Every translation needs a language name and lyrics.");
+            }
+
+            song.Translations[Limit(language.Trim(), 60)] = NormaliseLyrics(text);
+        }
+
+        var same = (await Guard(() => songs.SearchAsync(userId, song.Title, cancellationToken)).ConfigureAwait(false))
+            .FirstOrDefault(s => string.Equals(s.Title.Trim(), song.Title, StringComparison.OrdinalIgnoreCase)
+                                 && string.Equals(s.Author.Trim(), song.Author, StringComparison.OrdinalIgnoreCase));
+        if (same is not null)
+        {
+            throw new AssistantException($"The library already has '{same.Title}'{(same.Author.Length > 0 ? $" by {same.Author}" : string.Empty)}, with id {same.Id}. Use that song; changing it is done on the portal.");
+        }
+
+        var id = await Guard(() => songs.SaveAsync(userId, song, cancellationToken)).ConfigureAwait(false);
+        return await GetSongAsync(userId, id, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>The longest lyrics, or translation, an assistant may add.</summary>
+    public const int MaxLyricsLength = 20_000;
 
     /// <summary>The Bible files in the library.</summary>
     public Task<IReadOnlyList<AssistantFile>> ListBiblesAsync(Guid userId, CancellationToken cancellationToken = default) =>
@@ -382,4 +436,8 @@ public sealed class AssistantPlanner(SongLibraryService songs, LibraryService li
     private static string Status(ScheduleStatus status) => status == ScheduleStatus.Final ? "final" : "draft";
 
     private static string Limit(string text, int length) => text.Length <= length ? text : text[..length];
+
+    // Line ends as the desktop editor writes them, without trailing spaces or blank lines around the lyrics.
+    private static string NormaliseLyrics(string text) =>
+        string.Join('\n', text.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n').Split('\n').Select(l => l.TrimEnd())).Trim('\n');
 }

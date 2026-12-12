@@ -373,6 +373,7 @@ cada miembro puede conectar uno.
 | Herramienta | Qué hace |
 | --- | --- |
 | `search_songs`, `get_song` | Busca canciones por título, autor, número CCLI o letra, y lee una |
+| `add_song` | Añade una canción nueva con su letra y traducciones; las canciones existentes nunca se modifican |
 | `list_bibles`, `list_media` | Lista las Biblias, imágenes y vídeos de la biblioteca |
 | `list_schedules`, `get_schedule` | Lista los programas y lee uno |
 | `create_schedule` | Crea un programa nuevo, como borrador, con canciones, pasajes bíblicos, textos y cuentas atrás |
@@ -384,6 +385,7 @@ Conviene saber:
 
 - El asistente trabaja como usted, con sus permisos. Lo que añade cuenta como su trabajo.
 - No puede eliminar ni quitar nada. Eliminar se hace en el portal.
+- Puede añadir canciones, pero no cambiar una que ya existe. Revise lo que añadió en la biblioteca de canciones.
 - No puede añadir imágenes ni vídeos a un programa; hágalo en el portal o en Cantibeam.
 - Mientras alguien edita un programa en el portal, el asistente no puede cambiarlo. Eso le incluye a usted: guarde
   o cancele primero en el editor.

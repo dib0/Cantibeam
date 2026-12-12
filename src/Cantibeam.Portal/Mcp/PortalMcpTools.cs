@@ -26,6 +26,8 @@ public sealed class PortalMcpTools(IHttpContextAccessor http, AssistantPlanner p
            Use text items for announcements, prayers or the welcome when they should be on screen.
         You cannot delete schedules or remove items; ask the user to do that on the portal. Report songs you could not
         find instead of guessing. New schedules are drafts; set status final only when the user asks.
+        add_song adds a song the library lacks, but only with lyrics the user gave you or asked you to add; never
+        write lyrics from memory. It cannot change songs that are there.
         """;
 
     [McpServerTool(Name = "search_songs", ReadOnly = true, Idempotent = true)]
@@ -41,6 +43,18 @@ public sealed class PortalMcpTools(IHttpContextAccessor http, AssistantPlanner p
         [Description("The id from search_songs.")] Guid id,
         CancellationToken cancellationToken = default) =>
         Run(user => planner.GetSongAsync(user, id, cancellationToken));
+
+    [McpServerTool(Name = "add_song", Destructive = false)]
+    [Description("Adds a new song to the library; the church computers receive it at their next sync. Search first: a song with the same title and author is refused. Existing songs cannot be changed.")]
+    public Task<AssistantSongDetail> AddSong(
+        [Description("The title.")] string title,
+        [Description("The lyrics: one line per line on screen, a blank line between slides. A line such as 'Verse 1' or 'Chorus' on its own before a block names that section.")] string lyrics,
+        [Description("The author or authors.")] string? author = null,
+        [Description("The CCLI song number, if known.")] string? ccli = null,
+        [Description("The copyright line, if known.")] string? copyright = null,
+        [Description("Optional translations: the language name (such as 'Nederlands') with its lyrics, laid out block for block like the lyrics.")] IReadOnlyDictionary<string, string>? translations = null,
+        CancellationToken cancellationToken = default) =>
+        Run(user => planner.AddSongAsync(user, title, lyrics, author, ccli, copyright, translations, cancellationToken));
 
     [McpServerTool(Name = "list_bibles", ReadOnly = true, Idempotent = true)]
     [Description("Lists the Bible files in the library, for bible items.")]

@@ -235,7 +235,7 @@ When someone asks for an automatic translation, the song text is sent to this se
 ### AI assistants
 
 Members can connect an AI system, such as Claude or ChatGPT, to the portal through MCP (the Model Context
-Protocol). The assistant then works in the portal as that member: it can search and read the songs, list the
+Protocol). The assistant then works in the portal as that member: it can search, read and add songs, list the
 Bibles, pictures and videos, read the schedules, create schedules, change their date, title and status, and add or
 move items. It can never delete anything: no schedule, no item, no song and no file.
 
@@ -351,6 +351,7 @@ An owner must first turn AI assistants on (see [AI assistants](#ai-assistants)).
 | Tool | What it does |
 | --- | --- |
 | `search_songs`, `get_song` | Searches the songs by title, author, CCLI number or lyrics, and reads one |
+| `add_song` | Adds a new song with its lyrics and translations; songs already there are never changed |
 | `list_bibles`, `list_media` | Lists the Bibles, pictures and videos in the library |
 | `list_schedules`, `get_schedule` | Lists the schedules and reads one |
 | `create_schedule` | Makes a new schedule, as a draft, with songs, Bible passages, texts and countdowns |
@@ -362,6 +363,7 @@ Good to know:
 
 - The assistant works as you, with your rights. What it adds counts as your work.
 - It cannot delete or remove anything. Deleting is done on the portal.
+- It can add songs, but cannot change a song that is already there. Check what it added in the song library.
 - It cannot add pictures or videos to a schedule; do that on the portal or in Cantibeam.
 - While someone edits a schedule on the portal, the assistant cannot change it. That includes you: save or
   cancel in the editor first.
