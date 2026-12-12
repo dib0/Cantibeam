@@ -1232,947 +1232,989 @@
  },
  {
   "id": 370,
-  "text": "Um der Liedtextseite eigene Inhalte hinzuzufügen, etwa ein Statistikskript, das Besucher zählt (Plausible, Matomo, Google Analytics), oder einen Hinweis, füllen Sie Zusätzliches HTML für die Liedtextseite unter Optionen > Netzwerk aus. Es wird unverändert am Ende der Seite eingefügt. Ein Statistikskript zählt einen Besuch pro Person und Gottesdienst, weil die Seite den Live-Folien ohne Neuladen folgt."
+  "text": "Unter Inhalt der Liedtextseite in Optionen > Netzwerk wählen Sie, was die Liedtextseite neben dem Text zeigt. Titel über dem Text anzeigen zeigt oben den Titel des live gezeigten Liedes oder Elements. Kontrollkästchen Akkorde anbieten lässt Besucher Akkorde einschalten; ohne das Kontrollkästchen werden nie Akkorde gezeigt, ein Lied erscheint also immer mit seiner Übersetzung unter jeder Zeile. Text, wenn nichts angezeigt wird, etwa ein Willkommensgruß, erscheint vor Beginn des Gottesdienstes, nach Leeren und solange der Bildschirm schwarz oder der Text ausgeblendet ist."
  },
  {
   "id": 371,
-  "text": "Solange das Feld ausgefüllt ist, darf die Liedtextseite Skripte ausführen und Skripte, Stile und Bilder von anderen Websites laden; die Fernbedienung behält ihre strengen Einstellungen. Fügen Sie nur Code ein, dem Sie vertrauen. Weil die Fernbedienung auf einem anderen Port liegt, kann sich ein Skript auf der Liedtextseite nicht bei ihr anmelden oder ihr Befehle geben."
+  "text": "Um der Liedtextseite eigene Inhalte hinzuzufügen, etwa ein Statistikskript, das Besucher zählt (Plausible, Matomo, Google Analytics), oder einen Hinweis, füllen Sie Zusätzliches HTML für die Liedtextseite unter Optionen > Netzwerk aus. Es wird unverändert am Ende der Seite eingefügt. Ein Statistikskript zählt einen Besuch pro Person und Gottesdienst, weil die Seite den Live-Folien ohne Neuladen folgt."
  },
  {
   "id": 372,
-  "text": "KI-Assistenten"
+  "text": "Solange das Feld ausgefüllt ist, darf die Liedtextseite Skripte ausführen und Skripte, Stile und Bilder von anderen Websites laden; die Fernbedienung behält ihre strengen Einstellungen. Fügen Sie nur Code ein, dem Sie vertrauen. Weil die Fernbedienung auf einem anderen Port liegt, kann sich ein Skript auf der Liedtextseite nicht bei ihr anmelden oder ihr Befehle geben."
  },
  {
   "id": 373,
-  "text": "Cantibeam kann einen KI-Assistenten auf demselben Computer, etwa Claude Code, Codex oder OpenCode, einen Ablauf für Sie erstellen lassen, zum Beispiel aus einer Gottesdienstordnung in einem Word-Dokument. Der Assistent spricht über das Model Context Protocol (MCP) mit Cantibeam. So richten Sie es ein:"
+  "text": "KI-Assistenten"
  },
  {
   "id": 374,
-  "text": "Schalten Sie es unter <b>Extras > Optionen > Erweitert</b> ein: Haken Sie <b>KI-Assistenten auf diesem Computer, etwa Claude Code oder Codex, Abläufe erstellen lassen</b> an und drücken Sie <b>OK</b>. Cantibeam erstellt ein Token für Sie und startet die Verbindung, wann immer es läuft."
+  "text": "Cantibeam kann einen KI-Assistenten auf demselben Computer, etwa Claude Code, Codex oder OpenCode, einen Ablauf für Sie erstellen lassen, zum Beispiel aus einer Gottesdienstordnung in einem Word-Dokument. Der Assistent spricht über das Model Context Protocol (MCP) mit Cantibeam. So richten Sie es ein:"
  },
  {
   "id": 375,
-  "text": "<b>Claude Code</b>: Drücken Sie Für Claude Code kopieren und fügen Sie den Befehl in ein Terminal ein (Eingabeaufforderung oder PowerShell unter Windows). Das müssen Sie nur einmal tun."
+  "text": "Schalten Sie es unter <b>Extras > Optionen > Erweitert</b> ein: Haken Sie <b>KI-Assistenten auf diesem Computer, etwa Claude Code oder Codex, Abläufe erstellen lassen</b> an und drücken Sie <b>OK</b>. Cantibeam erstellt ein Token für Sie und startet die Verbindung, wann immer es läuft."
  },
  {
   "id": 376,
-  "text": "<b>Codex</b>: Drücken Sie Für Codex kopieren und fügen Sie die kopierten Zeilen in die Datei config.toml im Ordner .codex in Ihrem Benutzerordner ein."
+  "text": "<b>Claude Code</b>: Drücken Sie Für Claude Code kopieren und fügen Sie den Befehl in ein Terminal ein (Eingabeaufforderung oder PowerShell unter Windows). Das müssen Sie nur einmal tun."
  },
  {
   "id": 377,
-  "text": "<b>OpenCode</b>: Drücken Sie Für OpenCode kopieren und speichern Sie den kopierten Text als opencode.json im Ordner .config/opencode in Ihrem Benutzerordner. Wenn diese Datei schon existiert, fügen Sie den cantibeam-Teil in sie ein."
+  "text": "<b>Codex</b>: Drücken Sie Für Codex kopieren und fügen Sie die kopierten Zeilen in die Datei config.toml im Ordner .codex in Ihrem Benutzerordner ein."
  },
  {
   "id": 378,
-  "text": "Bitten Sie den Assistenten dann zum Beispiel: „Erstelle einen Cantibeam-Ablauf aus der Gottesdienstordnung in Sunday.docx in meinem Ordner Dokumente.“ Er liest das Dokument, sucht die Lieder und Bibelstellen heraus, fügt wo sinnvoll Textfolien hinzu und speichert den Ablauf im Ablaufordner von Cantibeam. Öffnen Sie ihn mit Datei > Ablauf öffnen und prüfen Sie ihn vor dem Gottesdienst."
+  "text": "<b>OpenCode</b>: Drücken Sie Für OpenCode kopieren und speichern Sie den kopierten Text als opencode.json im Ordner .config/opencode in Ihrem Benutzerordner. Wenn diese Datei schon existiert, fügen Sie den cantibeam-Teil in sie ein."
  },
  {
   "id": 379,
-  "text": "Der Assistent kann Word-Dokumente lesen, die Liedbibliothek und die Bibeln durchsuchen, fehlende Lieder hinzufügen, Designs auflisten und Abläufe speichern. Was auf dem Live-Bildschirm ist, kann er nicht ändern. Nur Programme auf diesem Computer können sich verbinden, und nur mit dem Token, das unter Windows für Ihr Windows-Konto verschlüsselt gespeichert wird. Wenn andere das Token gesehen haben könnten, drücken Sie Neues Token und richten Sie die Assistenten neu ein. Cantibeam muss laufen, während der Assistent arbeitet. Ohne einen solchen Assistenten erledigt Datei > Neuer Ablauf aus Gottesdienstordnung (KI)... dasselbe innerhalb von Cantibeam mit dem in den Optionen gewählten KI-Dienst (Kapitel 7)."
+  "text": "Bitten Sie den Assistenten dann zum Beispiel: „Erstelle einen Cantibeam-Ablauf aus der Gottesdienstordnung in Sunday.docx in meinem Ordner Dokumente.“ Er liest das Dokument, sucht die Lieder und Bibelstellen heraus, fügt wo sinnvoll Textfolien hinzu und speichert den Ablauf im Ablaufordner von Cantibeam. Öffnen Sie ihn mit Datei > Ablauf öffnen und prüfen Sie ihn vor dem Gottesdienst."
  },
  {
   "id": 380,
-  "text": "11. NDI-Ausgabe"
+  "text": "Der Assistent kann Word-Dokumente lesen, die Liedbibliothek und die Bibeln durchsuchen, fehlende Lieder hinzufügen, Designs auflisten und Abläufe speichern. Was auf dem Live-Bildschirm ist, kann er nicht ändern. Nur Programme auf diesem Computer können sich verbinden, und nur mit dem Token, das unter Windows für Ihr Windows-Konto verschlüsselt gespeichert wird. Wenn andere das Token gesehen haben könnten, drücken Sie Neues Token und richten Sie die Assistenten neu ein. Cantibeam muss laufen, während der Assistent arbeitet. Ohne einen solchen Assistenten erledigt Datei > Neuer Ablauf aus Gottesdienstordnung (KI)... dasselbe innerhalb von Cantibeam mit dem in den Optionen gewählten KI-Dienst (Kapitel 7)."
  },
  {
   "id": 381,
-  "text": "NDI sendet Video über das lokale Netzwerk. Wenn die NDI-Ausgabe unter <b>Optionen > Netzwerk</b> eingeschaltet ist, sendet Cantibeam das Projektorbild, einschließlich Laufschriften und Logo, als NDI-Quelle, die OBS, vMix, ein Streaming-Computer oder ein NDI-Monitor empfangen kann. Das funktioniert mit oder ohne Projektorfenster."
+  "text": "11. NDI-Ausgabe"
  },
  {
   "id": 382,
-  "text": "Installieren Sie <b>NDI Tools</b> oder die kostenlose <b>NDI Runtime</b> von ndi.video auf dem Cantibeam-Computer."
+  "text": "NDI sendet Video über das lokale Netzwerk. Wenn die NDI-Ausgabe unter <b>Optionen > Netzwerk</b> eingeschaltet ist, sendet Cantibeam das Projektorbild, einschließlich Laufschriften und Logo, als NDI-Quelle, die OBS, vMix, ein Streaming-Computer oder ein NDI-Monitor empfangen kann. Das funktioniert mit oder ohne Projektorfenster."
  },
  {
   "id": 383,
-  "text": "Haken Sie in den Optionen <b>Das Projektorbild als NDI-Quelle über das Netzwerk senden</b> an und ändern Sie, wenn Sie möchten, den <b>Name der Quelle</b> (Standard „Cantibeam“)."
+  "text": "Installieren Sie <b>NDI Tools</b> oder die kostenlose <b>NDI Runtime</b> von ndi.video auf dem Cantibeam-Computer."
  },
  {
   "id": 384,
-  "text": "Fügen Sie in OBS, vMix oder einem anderen NDI-Empfänger eine NDI-Quelle hinzu und wählen Sie die Cantibeam-Quelle."
+  "text": "Haken Sie in den Optionen <b>Das Projektorbild als NDI-Quelle über das Netzwerk senden</b> an und ändern Sie, wenn Sie möchten, den <b>Name der Quelle</b> (Standard „Cantibeam“)."
  },
  {
   "id": 385,
-  "text": "Das Bild hat 1920 x 1080 Pixel bei 30 Bildern pro Sekunde. Die Statusleiste zeigt „NDI: <name>“, während gesendet wird, oder eine Meldung, wenn die NDI Runtime fehlt."
+  "text": "Fügen Sie in OBS, vMix oder einem anderen NDI-Empfänger eine NDI-Quelle hinzu und wählen Sie die Cantibeam-Quelle."
  },
  {
   "id": 386,
-  "text": "NDI® ist eine eingetragene Marke der Vizrt NDI AB. Cantibeam enthält kein NDI; es verwendet die NDI Runtime, die Sie installiert haben."
+  "text": "Das Bild hat 1920 x 1080 Pixel bei 30 Bildern pro Sekunde. Die Statusleiste zeigt „NDI: <name>“, während gesendet wird, oder eine Meldung, wenn die NDI Runtime fehlt."
  },
  {
   "id": 387,
-  "text": "12. Sprachen"
+  "text": "NDI® ist eine eingetragene Marke der Vizrt NDI AB. Cantibeam enthält kein NDI; es verwendet die NDI Runtime, die Sie installiert haben."
  },
  {
   "id": 388,
-  "text": "Das Programm, die Liedtextseite und die Fernbedienung gibt es auf Englisch, Niederländisch, Deutsch, Französisch und Spanisch. Cantibeam folgt der Systemsprache; wählen Sie eine andere unter <b>Optionen > Allgemein > Sprache</b>. Die neue Sprache wird nach einem Neustart von Cantibeam verwendet."
+  "text": "12. Sprachen"
  },
  {
   "id": 389,
+  "text": "Das Programm, die Liedtextseite und die Fernbedienung gibt es auf Englisch, Niederländisch, Deutsch, Französisch und Spanisch. Cantibeam folgt der Systemsprache; wählen Sie eine andere unter <b>Optionen > Allgemein > Sprache</b>. Die neue Sprache wird nach einem Neustart von Cantibeam verwendet."
+ },
+ {
+  "id": 390,
   "text": "13. Optionen"
  },
  {
-  "id": 391,
+  "id": 392,
   "text": "Extras > Optionen, Registerkarte Allgemein.",
   "style": "i"
  },
  {
-  "id": 392,
+  "id": 393,
   "text": "Öffnen Sie <b>Extras > Optionen...</b>. Die Optionen sind auf sieben Registerkarten verteilt: Allgemein, Anzeige, Text, Bibel, KI, Netzwerk und Erweitert. Drücken Sie <b>OK</b>, um die Änderungen auf allen Registerkarten zu speichern, oder <b>Abbrechen</b>, um sie zu verwerfen."
  },
  {
-  "id": 393,
+  "id": 394,
   "text": "Registerkarte Allgemein"
  },
  {
-  "id": 394,
+  "id": 395,
   "text": "Erscheinungsbild"
  },
  {
-  "id": 395,
-  "text": "Option",
-  "style": "b"
- },
- {
   "id": 396,
-  "text": "Funktion",
+  "text": "Option",
   "style": "b"
  },
  {
   "id": 397,
-  "text": "Farbschema des Programms"
- },
- {
-  "id": 398,
-  "text": "Wie Cantibeam selbst aussieht: <b>Wie das System</b>, <b>Hell</b> oder <b>Dunkel</b>."
- },
- {
-  "id": 399,
-  "text": "Sprache"
- },
- {
-  "id": 400,
-  "text": "<b>Automatisch (Systemsprache)</b> oder Englisch, Niederländisch, Deutsch, Französisch oder Spanisch. Wird nach einem Neustart übernommen."
- },
- {
-  "id": 402,
-  "text": "Verhalten"
- },
- {
-  "id": 403,
-  "text": "Option",
+  "text": "Funktion",
   "style": "b"
  },
  {
+  "id": 398,
+  "text": "Farbschema des Programms"
+ },
+ {
+  "id": 399,
+  "text": "Wie Cantibeam selbst aussieht: <b>Wie das System</b>, <b>Hell</b> oder <b>Dunkel</b>."
+ },
+ {
+  "id": 400,
+  "text": "Sprache"
+ },
+ {
+  "id": 401,
+  "text": "<b>Automatisch (Systemsprache)</b> oder Englisch, Niederländisch, Deutsch, Französisch oder Spanisch. Wird nach einem Neustart übernommen."
+ },
+ {
+  "id": 403,
+  "text": "Verhalten"
+ },
+ {
   "id": 404,
-  "text": "Funktion",
+  "text": "Option",
   "style": "b"
  },
  {
   "id": 405,
-  "text": "Nach der letzten Folie mit dem nächsten Element des Ablaufs weitermachen"
- },
- {
-  "id": 406,
-  "text": "Weiter auf der letzten Folie schaltet das nächste Element des Ablaufs live."
- },
- {
-  "id": 407,
-  "text": "Live-Bildschirm leeren, wenn sein Element entfernt oder ein anderer Ablauf geöffnet wird"
- },
- {
-  "id": 408,
-  "text": "Wenn das Live-Element aus dem Ablauf entfernt wird, wird auch der Projektor geleert."
- },
- {
-  "id": 410,
-  "text": "Berichte"
- },
- {
-  "id": 411,
-  "text": "Option",
+  "text": "Funktion",
   "style": "b"
  },
  {
+  "id": 406,
+  "text": "Nach der letzten Folie mit dem nächsten Element des Ablaufs weitermachen"
+ },
+ {
+  "id": 407,
+  "text": "Weiter auf der letzten Folie schaltet das nächste Element des Ablaufs live."
+ },
+ {
+  "id": 408,
+  "text": "Live-Bildschirm leeren, wenn sein Element entfernt oder ein anderer Ablauf geöffnet wird"
+ },
+ {
+  "id": 409,
+  "text": "Wenn das Live-Element aus dem Ablauf entfernt wird, wird auch der Projektor geleert."
+ },
+ {
+  "id": 411,
+  "text": "Berichte"
+ },
+ {
   "id": 412,
-  "text": "Funktion",
+  "text": "Option",
   "style": "b"
  },
  {
   "id": 413,
-  "text": "Standardzeitraum für Berichte"
- },
- {
-  "id": 414,
-  "text": "Der Zeitraum, mit dem ein Bericht öffnet: Letzter Monat, Letzte 3 Monate, Letzte 6 Monate, Letzte 12 Monate, Dieses Jahr, Letztes Jahr oder Alles. Standard: Letzte 12 Monate. Im Bericht selbst kann ein anderer Zeitraum gewählt werden."
- },
- {
-  "id": 415,
-  "text": "Liednutzung aufbewahren (Jahre)"
- },
- {
-  "id": 416,
-  "text": "Lieder, deren Verwendung länger zurückliegt, werden beim Start von Cantibeam aus dem Liednutzungsprotokoll entfernt, von 1 bis 100 Jahre. Standard: 5."
- },
- {
-  "id": 418,
-  "text": "Sicherungen"
- },
- {
-  "id": 419,
-  "text": "Option",
+  "text": "Funktion",
   "style": "b"
  },
  {
+  "id": 414,
+  "text": "Standardzeitraum für Berichte"
+ },
+ {
+  "id": 415,
+  "text": "Der Zeitraum, mit dem ein Bericht öffnet: Letzter Monat, Letzte 3 Monate, Letzte 6 Monate, Letzte 12 Monate, Dieses Jahr, Letztes Jahr oder Alles. Standard: Letzte 12 Monate. Im Bericht selbst kann ein anderer Zeitraum gewählt werden."
+ },
+ {
+  "id": 416,
+  "text": "Liednutzung aufbewahren (Jahre)"
+ },
+ {
+  "id": 417,
+  "text": "Lieder, deren Verwendung länger zurückliegt, werden beim Start von Cantibeam aus dem Liednutzungsprotokoll entfernt, von 1 bis 100 Jahre. Standard: 5."
+ },
+ {
+  "id": 419,
+  "text": "Sicherungen"
+ },
+ {
   "id": 420,
-  "text": "Funktion",
+  "text": "Option",
   "style": "b"
  },
  {
   "id": 421,
-  "text": "Bei jedem Start von Cantibeam eine Sicherung der Bibliothek erstellen"
- },
- {
-  "id": 422,
-  "text": "Standardmäßig eingeschaltet. Einige Sekunden nach dem Start speichert Cantibeam eine Sicherung der Bibliothek (Kapitel 15)."
- },
- {
-  "id": 423,
-  "text": "Aufzubewahrende Sicherungen"
- },
- {
-  "id": 424,
-  "text": "Wie viele automatische Sicherungen aufbewahrt werden, von 1 bis 365. Standard: 10. Gibt es mehr, werden die ältesten gelöscht; von Hand erstellte Sicherungen und solche vor einer Wiederherstellung bleiben erhalten."
- },
- {
-  "id": 425,
-  "text": "Sicherungsordner"
- },
- {
-  "id": 426,
-  "text": "Wo automatische Sicherungen gespeichert werden: anfangs im Ordner backups im Datenordner. Wählen... wählt einen anderen, etwa einen Ordner auf einem anderen Laufwerk oder in der Cloud; das Kreuz kehrt zum Standard zurück."
- },
- {
-  "id": 428,
-  "text": "Registerkarte Anzeige"
- },
- {
-  "id": 429,
-  "text": "Option",
+  "text": "Funktion",
   "style": "b"
  },
  {
+  "id": 422,
+  "text": "Bei jedem Start von Cantibeam eine Sicherung der Bibliothek erstellen"
+ },
+ {
+  "id": 423,
+  "text": "Standardmäßig eingeschaltet. Einige Sekunden nach dem Start speichert Cantibeam eine Sicherung der Bibliothek (Kapitel 15)."
+ },
+ {
+  "id": 424,
+  "text": "Aufzubewahrende Sicherungen"
+ },
+ {
+  "id": 425,
+  "text": "Wie viele automatische Sicherungen aufbewahrt werden, von 1 bis 365. Standard: 10. Gibt es mehr, werden die ältesten gelöscht; von Hand erstellte Sicherungen und solche vor einer Wiederherstellung bleiben erhalten."
+ },
+ {
+  "id": 426,
+  "text": "Sicherungsordner"
+ },
+ {
+  "id": 427,
+  "text": "Wo automatische Sicherungen gespeichert werden: anfangs im Ordner backups im Datenordner. Wählen... wählt einen anderen, etwa einen Ordner auf einem anderen Laufwerk oder in der Cloud; das Kreuz kehrt zum Standard zurück."
+ },
+ {
+  "id": 429,
+  "text": "Registerkarte Anzeige"
+ },
+ {
   "id": 430,
-  "text": "Funktion",
+  "text": "Option",
   "style": "b"
  },
  {
   "id": 431,
-  "text": "Projektionsbildschirm"
- },
- {
-  "id": 432,
-  "text": "Automatisch (erster Bildschirm, der nicht der Hauptbildschirm ist), Keiner (kein Projektorfenster, zum Beispiel wenn nur NDI verwendet wird) oder ein bestimmter Bildschirm. Ein gewählter Bildschirm wird anhand seines Namens und seiner Auflösung gemerkt, und die Wahl bleibt erhalten, solange dieser Bildschirm nicht angeschlossen ist."
- },
- {
-  "id": 433,
-  "text": "Bildschirm für die Bühnenansicht"
- },
- {
-  "id": 434,
-  "text": "<b>Keiner</b> oder der Bildschirm für die Bühnenansicht für Musiker."
- },
- {
-  "id": 435,
-  "text": "Überblendung (ms)"
- },
- {
-  "id": 436,
-  "text": "Die Überblendung zwischen Folien, von 0 (sofort) bis 3000 Millisekunden. Standard: 250."
- },
- {
-  "id": 437,
-  "text": "Akkorde in der Bühnenansicht zeigen"
- },
- {
-  "id": 438,
-  "text": "Zeigt Akkordzeilen über dem Liedtext in der Bühnenansicht."
- },
- {
-  "id": 439,
-  "text": "Die Uhr auf der Bühnenansicht zeigen"
- },
- {
-  "id": 440,
-  "text": "Zeigt die Uhrzeit über dem Liedtext in der Bühnenansicht. Standardmäßig eingeschaltet."
- },
- {
-  "id": 441,
-  "text": "Auf der Bühnenansicht zeigen, wie lange der Punkt und der Gottesdienst schon laufen"
- },
- {
-  "id": 442,
-  "text": "Zeigt in der Bühnenansicht, wie lange das Live-Element schon zu sehen ist, und den Gottesdienst-Timer. Standardmäßig eingeschaltet."
- },
- {
-  "id": 443,
-  "text": "Logo"
- },
- {
-  "id": 444,
-  "text": "Das Bild für die Logoanzeige. <b>Wählen...</b> wählt es aus, das Kreuz entfernt es."
- },
- {
-  "id": 445,
-  "text": "Logogröße (% des Bildschirms)"
- },
- {
-  "id": 446,
-  "text": "Wie groß das Logo ist, von 5 bis 100 % des Bildschirms. Standard: 50."
- },
- {
-  "id": 448,
-  "text": "Registerkarte Text"
- },
- {
-  "id": 449,
-  "text": "Option",
+  "text": "Funktion",
   "style": "b"
  },
  {
+  "id": 432,
+  "text": "Projektionsbildschirm"
+ },
+ {
+  "id": 433,
+  "text": "Automatisch (erster Bildschirm, der nicht der Hauptbildschirm ist), Keiner (kein Projektorfenster, zum Beispiel wenn nur NDI verwendet wird) oder ein bestimmter Bildschirm. Ein gewählter Bildschirm wird anhand seines Namens und seiner Auflösung gemerkt, und die Wahl bleibt erhalten, solange dieser Bildschirm nicht angeschlossen ist."
+ },
+ {
+  "id": 434,
+  "text": "Bildschirm für die Bühnenansicht"
+ },
+ {
+  "id": 435,
+  "text": "<b>Keiner</b> oder der Bildschirm für die Bühnenansicht für Musiker."
+ },
+ {
+  "id": 436,
+  "text": "Überblendung (ms)"
+ },
+ {
+  "id": 437,
+  "text": "Die Überblendung zwischen Folien, von 0 (sofort) bis 3000 Millisekunden. Standard: 250."
+ },
+ {
+  "id": 438,
+  "text": "Akkorde in der Bühnenansicht zeigen"
+ },
+ {
+  "id": 439,
+  "text": "Zeigt Akkordzeilen über dem Liedtext in der Bühnenansicht."
+ },
+ {
+  "id": 440,
+  "text": "Die Uhr auf der Bühnenansicht zeigen"
+ },
+ {
+  "id": 441,
+  "text": "Zeigt die Uhrzeit über dem Liedtext in der Bühnenansicht. Standardmäßig eingeschaltet."
+ },
+ {
+  "id": 442,
+  "text": "Auf der Bühnenansicht zeigen, wie lange der Punkt und der Gottesdienst schon laufen"
+ },
+ {
+  "id": 443,
+  "text": "Zeigt in der Bühnenansicht, wie lange das Live-Element schon zu sehen ist, und den Gottesdienst-Timer. Standardmäßig eingeschaltet."
+ },
+ {
+  "id": 444,
+  "text": "Logo"
+ },
+ {
+  "id": 445,
+  "text": "Das Bild für die Logoanzeige. <b>Wählen...</b> wählt es aus, das Kreuz entfernt es."
+ },
+ {
+  "id": 446,
+  "text": "Logogröße (% des Bildschirms)"
+ },
+ {
+  "id": 447,
+  "text": "Wie groß das Logo ist, von 5 bis 100 % des Bildschirms. Standard: 50."
+ },
+ {
+  "id": 449,
+  "text": "Registerkarte Text"
+ },
+ {
   "id": 450,
-  "text": "Funktion",
+  "text": "Option",
   "style": "b"
  },
  {
   "id": 451,
-  "text": "Standarddesign für Lieder"
- },
- {
-  "id": 452,
-  "text": "Das Design für Lieder ohne eigenes Design."
- },
- {
-  "id": 453,
-  "text": "Ein für ein Lied gewähltes Design hat Vorrang vor dem Standard"
- },
- {
-  "id": 454,
-  "text": "Wenn eingeschaltet, hat das eigene Design eines Liedes Vorrang; wenn ausgeschaltet, verwendet jedes Lied das Standarddesign für Lieder."
- },
- {
-  "id": 455,
-  "text": "Standarddesign für die Bibel"
- },
- {
-  "id": 456,
-  "text": "Das Design für Bibelstellen oder <b>(wie bei Liedern)</b>."
- },
- {
-  "id": 457,
-  "text": "Schriftgröße (pt bei 1080p)"
- },
- {
-  "id": 458,
-  "text": "Die kleinste und größte Textgröße. Der Text wird innerhalb dieses Bereichs so groß gemacht, wie er auf die Folie passt. Standard: 24 bis 96."
- },
- {
-  "id": 459,
-  "text": "Max. Zeilen pro Folie"
- },
- {
-  "id": 460,
-  "text": "Lange Abschnitte werden auf mehrere Folien mit höchstens so vielen Zeilen verteilt. 0 bedeutet keine Begrenzung. Standard: 8."
- },
- {
-  "id": 461,
-  "text": "CCLI-Lizenz der Gemeinde"
- },
- {
-  "id": 462,
-  "text": "Die CCLI-Lizenznummer Ihrer Gemeinde, die in der Fußzeile des Liedes gezeigt wird."
- },
- {
-  "id": 463,
-  "text": "Liedtitel, Autor und Copyright auf den Folien zeigen"
- },
- {
-  "id": 464,
-  "text": "Zeigt eine kleine Fußzeile mit Titel, Autor, Copyright und CCLI-Angaben."
- },
- {
-  "id": 465,
-  "text": "Nur auf der ersten Folie eines Liedes"
- },
- {
-  "id": 466,
-  "text": "Zeigt zusammen mit der Option darüber die Fußzeile nur auf der ersten Folie eines Liedes; die übrigen Folien zeigen nur den Liedtext."
- },
- {
-  "id": 467,
-  "text": "Jede Zeile mit einem Großbuchstaben beginnen"
- },
- {
-  "id": 468,
-  "text": "Beginnt jede projizierte Zeile mit einem Großbuchstaben."
- },
- {
-  "id": 469,
-  "text": "Protokoll der gezeigten Lieder führen, für CCLI-Meldungen und das Menü Berichte"
- },
- {
-  "id": 470,
-  "text": "Standardmäßig eingeschaltet. Notiert jedes Lied, wenn es live geht, für das Menü Berichte (Kapitel 3)."
- },
- {
-  "id": 472,
-  "text": "Registerkarte Bibel"
- },
- {
-  "id": 473,
-  "text": "Option",
+  "text": "Funktion",
   "style": "b"
  },
  {
+  "id": 452,
+  "text": "Standarddesign für Lieder"
+ },
+ {
+  "id": 453,
+  "text": "Das Design für Lieder ohne eigenes Design."
+ },
+ {
+  "id": 454,
+  "text": "Ein für ein Lied gewähltes Design hat Vorrang vor dem Standard"
+ },
+ {
+  "id": 455,
+  "text": "Wenn eingeschaltet, hat das eigene Design eines Liedes Vorrang; wenn ausgeschaltet, verwendet jedes Lied das Standarddesign für Lieder."
+ },
+ {
+  "id": 456,
+  "text": "Standarddesign für die Bibel"
+ },
+ {
+  "id": 457,
+  "text": "Das Design für Bibelstellen oder <b>(wie bei Liedern)</b>."
+ },
+ {
+  "id": 458,
+  "text": "Schriftgröße (pt bei 1080p)"
+ },
+ {
+  "id": 459,
+  "text": "Die kleinste und größte Textgröße. Der Text wird innerhalb dieses Bereichs so groß gemacht, wie er auf die Folie passt. Standard: 24 bis 96."
+ },
+ {
+  "id": 460,
+  "text": "Max. Zeilen pro Folie"
+ },
+ {
+  "id": 461,
+  "text": "Lange Abschnitte werden auf mehrere Folien mit höchstens so vielen Zeilen verteilt. 0 bedeutet keine Begrenzung. Standard: 8."
+ },
+ {
+  "id": 462,
+  "text": "CCLI-Lizenz der Gemeinde"
+ },
+ {
+  "id": 463,
+  "text": "Die CCLI-Lizenznummer Ihrer Gemeinde, die in der Fußzeile des Liedes gezeigt wird."
+ },
+ {
+  "id": 464,
+  "text": "Liedtitel, Autor und Copyright auf den Folien zeigen"
+ },
+ {
+  "id": 465,
+  "text": "Zeigt eine kleine Fußzeile mit Titel, Autor, Copyright und CCLI-Angaben."
+ },
+ {
+  "id": 466,
+  "text": "Nur auf der ersten Folie eines Liedes"
+ },
+ {
+  "id": 467,
+  "text": "Zeigt zusammen mit der Option darüber die Fußzeile nur auf der ersten Folie eines Liedes; die übrigen Folien zeigen nur den Liedtext."
+ },
+ {
+  "id": 468,
+  "text": "Jede Zeile mit einem Großbuchstaben beginnen"
+ },
+ {
+  "id": 469,
+  "text": "Beginnt jede projizierte Zeile mit einem Großbuchstaben."
+ },
+ {
+  "id": 470,
+  "text": "Protokoll der gezeigten Lieder führen, für CCLI-Meldungen und das Menü Berichte"
+ },
+ {
+  "id": 471,
+  "text": "Standardmäßig eingeschaltet. Notiert jedes Lied, wenn es live geht, für das Menü Berichte (Kapitel 3)."
+ },
+ {
+  "id": 473,
+  "text": "Registerkarte Bibel"
+ },
+ {
   "id": 474,
-  "text": "Funktion",
+  "text": "Option",
   "style": "b"
  },
  {
   "id": 475,
-  "text": "Standardbibel"
- },
- {
-  "id": 476,
-  "text": "Die Bibel, die beim Start von Cantibeam ausgewählt ist."
- },
- {
-  "id": 477,
-  "text": "Max. Verse pro Folie"
- },
- {
-  "id": 478,
-  "text": "Wie viele Verse auf eine Folie kommen, von 1 bis 20. Standard: 2."
- },
- {
-  "id": 480,
-  "text": "Registerkarte KI"
- },
- {
-  "id": 481,
-  "text": "Wählt den KI-Dienst für Automatisch übersetzen und Abschnitte erkennen (Kapitel 3, Lied-Editor), Neues Lied aus Bild oder PDF (Kapitel 3) und Neuer Ablauf aus Gottesdienstordnung (Kapitel 7). Woran er arbeiten soll (Liedtexte, Bilder, die Gottesdienstordnung und die Titel von Liedern aus Ihrer Bibliothek), wird an den gewählten Dienst gesendet, zu dessen Bedingungen, und er kann jede Anfrage Ihrem Konto berechnen."
- },
- {
-  "id": 482,
-  "text": "Option",
+  "text": "Funktion",
   "style": "b"
  },
  {
+  "id": 476,
+  "text": "Standardbibel"
+ },
+ {
+  "id": 477,
+  "text": "Die Bibel, die beim Start von Cantibeam ausgewählt ist."
+ },
+ {
+  "id": 478,
+  "text": "Max. Verse pro Folie"
+ },
+ {
+  "id": 479,
+  "text": "Wie viele Verse auf eine Folie kommen, von 1 bis 20. Standard: 2."
+ },
+ {
+  "id": 481,
+  "text": "Registerkarte KI"
+ },
+ {
+  "id": 482,
+  "text": "Wählt den KI-Dienst für Automatisch übersetzen und Abschnitte erkennen (Kapitel 3, Lied-Editor), Neues Lied aus Bild oder PDF (Kapitel 3) und Neuer Ablauf aus Gottesdienstordnung (Kapitel 7). Woran er arbeiten soll (Liedtexte, Bilder, die Gottesdienstordnung und die Titel von Liedern aus Ihrer Bibliothek), wird an den gewählten Dienst gesendet, zu dessen Bedingungen, und er kann jede Anfrage Ihrem Konto berechnen."
+ },
+ {
   "id": 483,
-  "text": "Funktion",
+  "text": "Option",
   "style": "b"
  },
  {
   "id": 484,
-  "text": "Dienst"
- },
- {
-  "id": 485,
-  "text": "Der KI-Dienst: Aus, Claude (Anthropic), ChatGPT (OpenAI), Gemini (Google), DeepSeek, Mistral, OpenRouter oder Anderer Server für jeden Server mit einer OpenAI-kompatiblen API, etwa Ollama oder LM Studio auf Ihrem eigenen Computer. Aus schaltet die KI-Funktionen aus und blendet ihre Schaltflächen aus."
- },
- {
-  "id": 486,
-  "text": "Serveradresse"
- },
- {
-  "id": 487,
-  "text": "Nur für Anderer Server: die Adresse der API des Servers, etwa http://localhost:11434/v1 für Ollama."
- },
- {
-  "id": 488,
-  "text": "API-Schlüssel"
- },
- {
-  "id": 489,
-  "text": "Der Schlüssel aus Ihrem Konto bei dem Dienst; Einen Schlüssel erhalten Sie unter zeigt, wo Sie einen erstellen. Jeder Dienst behält seinen eigenen Schlüssel. Lassen Sie das Feld leer, um den aktuellen Schlüssel zu behalten; die Kreuz-Schaltfläche entfernt ihn. Ein Server auf Ihrem eigenen Computer braucht meist keinen Schlüssel. Unter Windows wird der Schlüssel für Ihr Windows-Konto verschlüsselt gespeichert; unter Linux wird er nur kodiert, halten Sie Ihren Benutzerordner also privat."
- },
- {
-  "id": 490,
-  "text": "Modell"
- },
- {
-  "id": 491,
-  "text": "Das zu verwendende Modell. Lassen Sie das Feld leer für das Standardmodell des Dienstes, das im Feld angezeigt wird. Anderer Server braucht einen Modellnamen, etwa llama3.1."
- },
- {
-  "id": 492,
-  "text": "Anweisungen für das Übersetzen"
- },
- {
-  "id": 493,
-  "text": "Die Anweisungen, die mit zu übersetzenden Liedtexten gesendet werden. {language}, {title} und {author} werden durch die gewünschte Sprache sowie Titel und Autor des Liedes ersetzt. Behalten Sie die Regel bei, dass Abschnittstitel unverändert bleiben, sonst folgen Übersetzungen nicht der Reihenfolge des Liedes. Auf Standard zurücksetzen stellt die ursprünglichen Anweisungen wieder her."
- },
- {
-  "id": 495,
-  "text": "Registerkarte Netzwerk"
- },
- {
-  "id": 496,
-  "text": "NDI-Ausgabe"
- },
- {
-  "id": 497,
-  "text": "Option",
+  "text": "Funktion",
   "style": "b"
  },
  {
+  "id": 485,
+  "text": "Dienst"
+ },
+ {
+  "id": 486,
+  "text": "Der KI-Dienst: Aus, Claude (Anthropic), ChatGPT (OpenAI), Gemini (Google), DeepSeek, Mistral, OpenRouter oder Anderer Server für jeden Server mit einer OpenAI-kompatiblen API, etwa Ollama oder LM Studio auf Ihrem eigenen Computer. Aus schaltet die KI-Funktionen aus und blendet ihre Schaltflächen aus."
+ },
+ {
+  "id": 487,
+  "text": "Serveradresse"
+ },
+ {
+  "id": 488,
+  "text": "Nur für Anderer Server: die Adresse der API des Servers, etwa http://localhost:11434/v1 für Ollama."
+ },
+ {
+  "id": 489,
+  "text": "API-Schlüssel"
+ },
+ {
+  "id": 490,
+  "text": "Der Schlüssel aus Ihrem Konto bei dem Dienst; Einen Schlüssel erhalten Sie unter zeigt, wo Sie einen erstellen. Jeder Dienst behält seinen eigenen Schlüssel. Lassen Sie das Feld leer, um den aktuellen Schlüssel zu behalten; die Kreuz-Schaltfläche entfernt ihn. Ein Server auf Ihrem eigenen Computer braucht meist keinen Schlüssel. Unter Windows wird der Schlüssel für Ihr Windows-Konto verschlüsselt gespeichert; unter Linux wird er nur kodiert, halten Sie Ihren Benutzerordner also privat."
+ },
+ {
+  "id": 491,
+  "text": "Modell"
+ },
+ {
+  "id": 492,
+  "text": "Das zu verwendende Modell. Lassen Sie das Feld leer für das Standardmodell des Dienstes, das im Feld angezeigt wird. Anderer Server braucht einen Modellnamen, etwa llama3.1."
+ },
+ {
+  "id": 493,
+  "text": "Anweisungen für das Übersetzen"
+ },
+ {
+  "id": 494,
+  "text": "Die Anweisungen, die mit zu übersetzenden Liedtexten gesendet werden. {language}, {title} und {author} werden durch die gewünschte Sprache sowie Titel und Autor des Liedes ersetzt. Behalten Sie die Regel bei, dass Abschnittstitel unverändert bleiben, sonst folgen Übersetzungen nicht der Reihenfolge des Liedes. Auf Standard zurücksetzen stellt die ursprünglichen Anweisungen wieder her."
+ },
+ {
+  "id": 496,
+  "text": "Registerkarte Netzwerk"
+ },
+ {
+  "id": 497,
+  "text": "NDI-Ausgabe"
+ },
+ {
   "id": 498,
-  "text": "Funktion",
+  "text": "Option",
   "style": "b"
  },
  {
   "id": 499,
-  "text": "Das Projektorbild als NDI-Quelle über das Netzwerk senden"
- },
- {
-  "id": 500,
-  "text": "Schaltet die NDI-Ausgabe ein oder aus (Kapitel 11)."
- },
- {
-  "id": 501,
-  "text": "Name der Quelle"
- },
- {
-  "id": 502,
-  "text": "Der Name, den Empfänger sehen. Standard: „Cantibeam“."
- },
- {
-  "id": 504,
-  "text": "Telefone und Tablets"
- },
- {
-  "id": 505,
-  "text": "Option",
+  "text": "Funktion",
   "style": "b"
  },
  {
+  "id": 500,
+  "text": "Das Projektorbild als NDI-Quelle über das Netzwerk senden"
+ },
+ {
+  "id": 501,
+  "text": "Schaltet die NDI-Ausgabe ein oder aus (Kapitel 11)."
+ },
+ {
+  "id": 502,
+  "text": "Name der Quelle"
+ },
+ {
+  "id": 503,
+  "text": "Der Name, den Empfänger sehen. Standard: „Cantibeam“."
+ },
+ {
+  "id": 505,
+  "text": "Telefone und Tablets"
+ },
+ {
   "id": 506,
-  "text": "Funktion",
+  "text": "Option",
   "style": "b"
  },
  {
   "id": 507,
-  "text": "Liedtexte und eine Fernbedienung auf Telefonen und Tablets in diesem Netzwerk anbieten"
- },
- {
-  "id": 508,
-  "text": "Schaltet die Liedtextseite und die Fernbedienung ein oder aus (Kapitel 10)."
- },
- {
-  "id": 509,
-  "text": "Port der Liedtextseite"
- },
- {
-  "id": 510,
-  "text": "Der Port der Liedtextseite, von 1024 bis 65535. Standard: 1111."
- },
- {
-  "id": 511,
-  "text": "Port der Fernbedienung"
- },
- {
-  "id": 512,
-  "text": "Der Port der Fernbedienung, von 1024 bis 65535. Standard: 1113. Verwenden Sie einen anderen Port als für die Liedtextseite."
- },
- {
-  "id": 513,
-  "text": "Passwort für die Fernbedienung"
- },
- {
-  "id": 514,
-  "text": "Das Passwort für die Fernbedienung. Lassen Sie das Feld leer, um das aktuelle Passwort zu behalten."
- },
- {
-  "id": 515,
-  "text": "Die Fernbedienung verschlüsseln (HTTPS)"
- },
- {
-  "id": 516,
-  "text": "Standardmäßig eingeschaltet: Die Fernbedienung verwendet HTTPS mit dem eigenen Zertifikat von Cantibeam, dessen Fingerabdruck unter der Option gezeigt wird (Kapitel 10). Schalten Sie sie nur aus, wenn ein Telefon die Fernbedienung nicht öffnen kann; das Passwort kann dann im Netzwerk mitgelesen werden."
- },
- {
-  "id": 517,
-  "text": "Zusätzliches HTML für die Liedtextseite"
- },
- {
-  "id": 518,
-  "text": "HTML, das unverändert am Ende der Liedtextseite eingefügt wird, etwa ein Statistikskript oder ein Hinweis. Solange es ausgefüllt ist, darf die Liedtextseite Skripte von anderen Websites laden; fügen Sie nur Code ein, dem Sie vertrauen (Kapitel 10)."
- },
- {
-  "id": 520,
-  "text": "Aussehen der Liedtextseite"
- },
- {
-  "id": 521,
-  "text": "Option",
+  "text": "Funktion",
   "style": "b"
  },
  {
+  "id": 508,
+  "text": "Liedtexte und eine Fernbedienung auf Telefonen und Tablets in diesem Netzwerk anbieten"
+ },
+ {
+  "id": 509,
+  "text": "Schaltet die Liedtextseite und die Fernbedienung ein oder aus (Kapitel 10)."
+ },
+ {
+  "id": 510,
+  "text": "Port der Liedtextseite"
+ },
+ {
+  "id": 511,
+  "text": "Der Port der Liedtextseite, von 1024 bis 65535. Standard: 1111."
+ },
+ {
+  "id": 512,
+  "text": "Port der Fernbedienung"
+ },
+ {
+  "id": 513,
+  "text": "Der Port der Fernbedienung, von 1024 bis 65535. Standard: 1113. Verwenden Sie einen anderen Port als für die Liedtextseite."
+ },
+ {
+  "id": 514,
+  "text": "Passwort für die Fernbedienung"
+ },
+ {
+  "id": 515,
+  "text": "Das Passwort für die Fernbedienung. Lassen Sie das Feld leer, um das aktuelle Passwort zu behalten."
+ },
+ {
+  "id": 516,
+  "text": "Die Fernbedienung verschlüsseln (HTTPS)"
+ },
+ {
+  "id": 517,
+  "text": "Standardmäßig eingeschaltet: Die Fernbedienung verwendet HTTPS mit dem eigenen Zertifikat von Cantibeam, dessen Fingerabdruck unter der Option gezeigt wird (Kapitel 10). Schalten Sie sie nur aus, wenn ein Telefon die Fernbedienung nicht öffnen kann; das Passwort kann dann im Netzwerk mitgelesen werden."
+ },
+ {
+  "id": 518,
+  "text": "Zusätzliches HTML für die Liedtextseite"
+ },
+ {
+  "id": 519,
+  "text": "HTML, das unverändert am Ende der Liedtextseite eingefügt wird, etwa ein Statistikskript oder ein Hinweis. Solange es ausgefüllt ist, darf die Liedtextseite Skripte von anderen Websites laden; fügen Sie nur Code ein, dem Sie vertrauen (Kapitel 10)."
+ },
+ {
+  "id": 521,
+  "text": "Aussehen der Liedtextseite"
+ },
+ {
   "id": 522,
-  "text": "Funktion",
+  "text": "Option",
   "style": "b"
  },
  {
   "id": 523,
-  "text": "Schriftart"
- },
- {
-  "id": 524,
-  "text": "(die eigene Schrift des Geräts), eine verbreitete Schriftart wie Arial, Verdana, Georgia oder Times New Roman oder ein eingetippter Schriftname. Eine Schriftart wird nur verwendet, wenn das Telefon oder Tablet sie hat."
- },
- {
-  "id": 525,
-  "text": "Textgröße (%)"
- },
- {
-  "id": 526,
-  "text": "Die Größe des Liedtexts, von 50 bis 300 %. Standard: 100."
- },
- {
-  "id": 527,
-  "text": "Textfarbe, Hintergrundfarbe"
- },
- {
-  "id": 528,
-  "text": "Die Farben der Liedtextseite. Standard: heller Text auf dunklem Hintergrund."
- },
- {
-  "id": 529,
-  "text": "Auf Standard zurücksetzen"
- },
- {
-  "id": 530,
-  "text": "Setzt Schriftart, Größe und Farben auf die Standardwerte zurück."
- },
- {
-  "id": 532,
-  "text": "Registerkarte Erweitert"
- },
- {
-  "id": 533,
-  "text": "Einstellungen, die die meisten Gemeinden nie brauchen. Ändern Sie sie nur, wenn Sie wissen, wofür sie sind."
- },
- {
-  "id": 534,
-  "text": "KI-Assistenten"
- },
- {
-  "id": 535,
-  "text": "Option",
-  "style": "b"
- },
- {
-  "id": 536,
   "text": "Funktion",
   "style": "b"
  },
  {
+  "id": 524,
+  "text": "Schriftart"
+ },
+ {
+  "id": 525,
+  "text": "(die eigene Schrift des Geräts), eine verbreitete Schriftart wie Arial, Verdana, Georgia oder Times New Roman oder ein eingetippter Schriftname. Eine Schriftart wird nur verwendet, wenn das Telefon oder Tablet sie hat."
+ },
+ {
+  "id": 526,
+  "text": "Textgröße (%)"
+ },
+ {
+  "id": 527,
+  "text": "Die Größe des Liedtexts, von 50 bis 300 %. Standard: 100."
+ },
+ {
+  "id": 528,
+  "text": "Textfarbe, Hintergrundfarbe"
+ },
+ {
+  "id": 529,
+  "text": "Die Farben der Liedtextseite. Standard: heller Text auf dunklem Hintergrund."
+ },
+ {
+  "id": 530,
+  "text": "Auf Standard zurücksetzen"
+ },
+ {
+  "id": 531,
+  "text": "Setzt Schriftart, Größe und Farben auf die Standardwerte zurück."
+ },
+ {
+  "id": 533,
+  "text": "Inhalt der Liedtextseite"
+ },
+ {
+  "id": 534,
+  "text": "Option",
+  "style": "b"
+ },
+ {
+  "id": 535,
+  "text": "Funktion",
+  "style": "b"
+ },
+ {
+  "id": 536,
+  "text": "Titel über dem Text anzeigen"
+ },
+ {
   "id": 537,
-  "text": "KI-Assistenten auf diesem Computer, etwa Claude Code oder Codex, Abläufe erstellen lassen"
+  "text": "Standardmäßig an: Der Titel des live gezeigten Liedes oder Elements steht oben auf der Liedtextseite."
  },
  {
   "id": 538,
-  "text": "Schaltet die Verbindung für KI-Assistenten ein oder aus (Kapitel 10). Cantibeam erstellt beim ersten Mal ein Token."
+  "text": "Kontrollkästchen Akkorde anbieten"
  },
  {
   "id": 539,
-  "text": "Port"
+  "text": "Standardmäßig an. Ohne das Kontrollkästchen zeigt die Liedtextseite nie Akkorde, Lieder erscheinen also immer mit ihrer Übersetzung unter jeder Zeile."
  },
  {
   "id": 540,
-  "text": "Der Port auf diesem Computer, von 1024 bis 65535. Standard: 1112."
+  "text": "Text, wenn nichts angezeigt wird"
  },
  {
   "id": 541,
-  "text": "Adresse"
- },
- {
-  "id": 542,
-  "text": "Die Adresse, mit der sich Assistenten verbinden, etwa http://localhost:1112/mcp."
+  "text": "Wird auf der Liedtextseite vor Beginn des Gottesdienstes, nach Leeren und solange der Bildschirm schwarz oder der Text ausgeblendet ist angezeigt, zum Beispiel ein Willkommensgruß. Bis zu 1000 Zeichen; leer lassen, um nichts anzuzeigen."
  },
  {
   "id": 543,
-  "text": "Token"
+  "text": "Registerkarte Erweitert"
  },
  {
   "id": 544,
-  "text": "Das Geheimnis, das Assistenten senden müssen. Kopieren legt es in die Zwischenablage; Neues Token erstellt ein neues, wonach Assistenten neu eingerichtet werden müssen."
+  "text": "Einstellungen, die die meisten Gemeinden nie brauchen. Ändern Sie sie nur, wenn Sie wissen, wofür sie sind."
  },
  {
   "id": 545,
-  "text": "Assistent einrichten"
+  "text": "KI-Assistenten"
  },
  {
   "id": 546,
-  "text": "Für Claude Code kopieren kopiert einen Befehl zum Einfügen in ein Terminal; Für Codex kopieren kopiert die Zeilen für die config.toml von Codex; Für OpenCode kopieren kopiert eine opencode.json (Kapitel 10)."
+  "text": "Option",
+  "style": "b"
+ },
+ {
+  "id": 547,
+  "text": "Funktion",
+  "style": "b"
  },
  {
   "id": 548,
-  "text": "14. Tastenkürzel"
+  "text": "KI-Assistenten auf diesem Computer, etwa Claude Code oder Codex, Abläufe erstellen lassen"
  },
  {
   "id": 549,
-  "text": "<b>Hilfe > Tastenkürzel</b> zeigt diese Tabelle auch im Programm."
+  "text": "Schaltet die Verbindung für KI-Assistenten ein oder aus (Kapitel 10). Cantibeam erstellt beim ersten Mal ein Token."
  },
  {
   "id": 550,
+  "text": "Port"
+ },
+ {
+  "id": 551,
+  "text": "Der Port auf diesem Computer, von 1024 bis 65535. Standard: 1112."
+ },
+ {
+  "id": 552,
+  "text": "Adresse"
+ },
+ {
+  "id": 553,
+  "text": "Die Adresse, mit der sich Assistenten verbinden, etwa http://localhost:1112/mcp."
+ },
+ {
+  "id": 554,
+  "text": "Token"
+ },
+ {
+  "id": 555,
+  "text": "Das Geheimnis, das Assistenten senden müssen. Kopieren legt es in die Zwischenablage; Neues Token erstellt ein neues, wonach Assistenten neu eingerichtet werden müssen."
+ },
+ {
+  "id": 556,
+  "text": "Assistent einrichten"
+ },
+ {
+  "id": 557,
+  "text": "Für Claude Code kopieren kopiert einen Befehl zum Einfügen in ein Terminal; Für Codex kopieren kopiert die Zeilen für die config.toml von Codex; Für OpenCode kopieren kopiert eine opencode.json (Kapitel 10)."
+ },
+ {
+  "id": 559,
+  "text": "14. Tastenkürzel"
+ },
+ {
+  "id": 560,
+  "text": "<b>Hilfe > Tastenkürzel</b> zeigt diese Tabelle auch im Programm."
+ },
+ {
+  "id": 561,
   "text": "Tasten",
   "style": "b"
  },
  {
-  "id": 551,
+  "id": 562,
   "text": "Aktion",
   "style": "b"
  },
  {
-  "id": 552,
+  "id": 563,
   "text": "Ctrl+F"
  },
  {
-  "id": 553,
+  "id": 564,
   "text": "Lieder suchen"
  },
  {
-  "id": 554,
+  "id": 565,
   "text": "Enter"
  },
  {
-  "id": 555,
+  "id": 566,
   "text": "Das ausgewählte Lied oder den ausgewählten Abschnitt zum Ablauf hinzufügen"
  },
  {
-  "id": 556,
+  "id": 567,
   "text": "F5, Ctrl+Enter"
  },
  {
-  "id": 557,
+  "id": 568,
   "text": "Das Element in der Vorschau live schalten"
  },
  {
-  "id": 558,
+  "id": 569,
   "text": "F7"
  },
  {
-  "id": 559,
+  "id": 570,
   "text": "Vor dem Gottesdienst prüfen"
  },
  {
-  "id": 560,
+  "id": 571,
   "text": "Page Down, Ctrl+Right; Space im Live-Bereich"
  },
  {
-  "id": 561,
+  "id": 572,
   "text": "Nächste Folie"
  },
  {
-  "id": 562,
+  "id": 573,
   "text": "Page Up, Ctrl+Left"
  },
  {
-  "id": 563,
+  "id": 574,
   "text": "Vorherige Folie"
  },
  {
-  "id": 564,
+  "id": 575,
   "text": "B, Punkt, Ctrl+B"
  },
  {
-  "id": 565,
+  "id": 576,
   "text": "Schwarzbild"
  },
  {
-  "id": 566,
+  "id": 577,
   "text": "Shift+Buchstabe, dann eine Zahl"
  },
  {
-  "id": 567,
+  "id": 578,
   "text": "Zu einem Abschnitt des Live-Lieds springen: Shift+C Refrain, Shift+V dann 2 Strophe 2"
  },
  {
-  "id": 568,
+  "id": 579,
   "text": "Ctrl+T"
  },
  {
-  "id": 569,
+  "id": 580,
   "text": "Text ausblenden, Hintergrund behalten"
  },
  {
-  "id": 570,
+  "id": 581,
   "text": "Ctrl+L"
  },
  {
-  "id": 571,
+  "id": 582,
   "text": "Logo zeigen"
  },
  {
-  "id": 572,
+  "id": 583,
   "text": "Esc (im Live-Bereich)"
  },
  {
-  "id": 573,
+  "id": 584,
   "text": "Den Live-Bildschirm leeren"
  },
  {
-  "id": 574,
+  "id": 585,
   "text": "Ctrl+Z"
  },
  {
-  "id": 575,
+  "id": 586,
   "text": "Die letzte Änderung am Ablauf oder Live leeren rückgängig machen, je nachdem, was zuletzt kam"
  },
  {
-  "id": 576,
+  "id": 587,
   "text": "Ctrl+Y, Ctrl+Shift+Z"
  },
  {
-  "id": 577,
+  "id": 588,
   "text": "Wiederholen"
  },
  {
-  "id": 578,
+  "id": 589,
   "text": "Shift+F10"
  },
  {
-  "id": 579,
+  "id": 590,
   "text": "Das Menü des ausgewählten Liedes oder Elements im Ablauf öffnen"
  },
  {
-  "id": 580,
+  "id": 591,
   "text": "Ctrl+Shift+P"
  },
  {
-  "id": 581,
+  "id": 592,
   "text": "Das Projektorfenster ein- oder ausblenden"
  },
  {
-  "id": 582,
+  "id": 593,
   "text": "Ctrl+P"
  },
  {
-  "id": 583,
+  "id": 594,
   "text": "Das Liedblatt des ausgewählten Liedes drucken"
  },
  {
-  "id": 584,
+  "id": 595,
   "text": "Alt+Up, Alt+Down"
  },
  {
-  "id": 585,
+  "id": 596,
   "text": "Das ausgewählte Element im Ablauf verschieben (oder ziehen)"
  },
  {
-  "id": 586,
+  "id": 597,
   "text": "Delete"
  },
  {
-  "id": 587,
+  "id": 598,
   "text": "Das ausgewählte Element aus dem Ablauf entfernen"
  },
  {
-  "id": 588,
+  "id": 599,
   "text": "Ctrl+N"
  },
  {
-  "id": 589,
+  "id": 600,
   "text": "Neues Lied"
  },
  {
-  "id": 590,
+  "id": 601,
   "text": "Ctrl+O, Ctrl+S, Ctrl+Shift+S"
  },
  {
-  "id": 591,
+  "id": 602,
   "text": "Ablauf öffnen, speichern, speichern unter"
  },
  {
-  "id": 593,
+  "id": 604,
   "text": "15. Wo Ihre Daten gespeichert sind"
  },
  {
-  "id": 594,
+  "id": 605,
   "text": "Plattform",
   "style": "b"
  },
  {
-  "id": 595,
+  "id": 606,
   "text": "Ordner",
   "style": "b"
  },
  {
-  "id": 596,
+  "id": 607,
   "text": "Windows"
  },
  {
-  "id": 597,
+  "id": 608,
   "text": "%APPDATA%\\Cantibeam (meist C:\\Users\\<name>\\AppData\\Roaming\\Cantibeam)"
  },
  {
-  "id": 598,
+  "id": 609,
   "text": "Linux"
  },
  {
-  "id": 599,
+  "id": 610,
   "text": "~/.config/Cantibeam"
  },
  {
-  "id": 601,
+  "id": 612,
   "text": "Der Ordner enthält die Liederdatenbank (cantibeam.db), settings.json, die Ordner bibles und media, gespeicherte Abläufe, Protokolldateien, das Zertifikat der Fernbedienung und den Ordner recovery mit Kopien ungespeicherter Arbeit (Kapitel 7). Sichern Sie ihn, um Ihre Lieder zu schützen (siehe Sicherungen unten). Ein unerwarteter Fehler schließt weder Cantibeam noch den Projektor: Er wird in der Statusleiste gezeigt, zur Liste der Probleme hinzugefügt (Kapitel 2) und in eine datierte Datei im Ordner logs geschrieben (<b>Hilfe > Protokollordner öffnen</b>). Protokolle, die älter als 30 Tage sind, werden entfernt."
  },
  {
-  "id": 602,
+  "id": 613,
   "text": "Portable Nutzung"
  },
  {
-  "id": 603,
+  "id": 614,
   "text": "Um alles an einem anderen Ort aufzubewahren, zum Beispiel auf einem USB-Stick, legen Sie eine leere Datei namens portable neben die Programmdatei von Cantibeam; die Daten werden dann neben dem Programm gespeichert. Alternativ setzen Sie die Umgebungsvariable CANTIBEAM_HOME auf den gewünschten Ordner."
  },
  {
-  "id": 604,
+  "id": 615,
   "text": "Sicherungen"
  },
  {
-  "id": 605,
+  "id": 616,
   "text": "Cantibeam erstellt bei jedem Start eine Sicherung der Bibliothek, einige Sekunden nachdem sich das Hauptfenster öffnet. Die zehn neuesten automatischen Sicherungen werden im Ordner backups im Datenordner aufbewahrt; ältere werden gelöscht. Wie viele aufbewahrt werden und der Ordner werden unter Optionen > Allgemein bei Sicherungen eingestellt. Ein Ordner auf einem anderen Laufwerk oder in der Cloud schützt sie auch, wenn dieser Computer ausfällt. Solange die Bibliothek noch leer ist, wird nichts gesichert."
  },
  {
-  "id": 606,
+  "id": 617,
   "text": "Um selbst eine Sicherung zu erstellen, wählen Sie Datei > Bibliothek sichern... und wählen Sie, wo die ZIP-Datei gespeichert werden soll, zum Beispiel auf einem USB-Stick oder in einem Cloud-Ordner; sie muss außerhalb des Datenordners liegen, abgesehen von dessen Ordner backups. Die Sicherung enthält die Liederdatenbank, Einstellungen, Bibeln, Medien, Bilder aus geöffneten Abläufen und den Ordner schedules. Die Datenbank wird sicher kopiert, sodass Sie sichern können, während Cantibeam läuft. Protokolldateien, wiederherstellbare Dateien und Kopien ungespeicherter Arbeit werden ausgelassen."
  },
  {
-  "id": 607,
+  "id": 618,
   "text": "KI-Schlüssel und das Token für Assistenten sind nicht in der Sicherung, sodass ein verlorener USB-Stick niemandem Ihre Schlüssel gibt. Eine Wiederherstellung behält die Schlüssel, die dieser Computer bereits hat; auf einem anderen Computer geben Sie sie in den Optionen erneut ein. Das Zertifikat der Fernbedienung wird ebenfalls ausgelassen; Cantibeam erstellt ein neues, und Telefone warnen dann noch einmal davor."
  },
  {
-  "id": 608,
+  "id": 619,
   "text": "Um zu einer Sicherung zurückzukehren, wählen Sie Datei > Sicherung wiederherstellen... Das Fenster listet die Sicherungen im Sicherungsordner auf, die neuesten zuerst; Andere Sicherungsdatei... öffnet eine an einem anderen Ort gespeicherte, etwa auf einem USB-Stick. Wählen Sie eine Sicherung und drücken Sie Wiederherstellen... Nach Ihrer Bestätigung schließt sich Cantibeam, setzt Lieder, Einstellungen, Bibeln, Medien und Abläufe aus der Sicherung ein und startet neu. Der vorherige Stand wird zuerst als Sicherung vor einer Wiederherstellung gespeichert, sodass eine Wiederherstellung auf dieselbe Weise rückgängig gemacht werden kann."
  },
  {
-  "id": 609,
+  "id": 620,
   "text": "Lieder exportieren"
  },
  {
-  "id": 610,
+  "id": 621,
   "text": "Um Ihre Lieder in ein anderes Programm mitzunehmen oder sie in lesbarer Form aufzubewahren, wählen Sie <b>Bibliothek > Lieder exportieren</b> und dann <b>Als OpenLyrics (OpenLP und andere)...</b> oder <b>Als ChordPro...</b> und wählen Sie einen Ordner. Jedes Lied der Bibliothek wird eine eigene Datei, benannt nach Titel und Autor. OpenLyrics-Dateien behalten Titel, Autoren, Copyright, CCLI-Nummer, Tonart, Notizen, Reihenfolge und Übersetzungen; ChordPro-Dateien behalten die wichtigsten Angaben und den Liedtext. In beiden werden Akkorde in den Text geschrieben, wie in [G]Amazing [C]grace. Cantibeam liest beide Formate mit Datei > Lieder aus anderen Programmen importieren... wieder ein."
  },
  {
-  "id": 611,
+  "id": 622,
   "text": "16. Hilfe und Rückmeldungen"
  },
  {
-  "id": 612,
+  "id": 623,
   "text": "Haben Sie ein Problem gefunden oder einen Vorschlag? Eröffnen Sie ein Issue auf der Projektseite von Cantibeam auf GitHub, https://github.com/dib0/Cantibeam (<b>Hilfe > Über Cantibeam</b> zeigt die Adresse ebenfalls), und beschreiben Sie Schritt für Schritt, wie das Problem nach dem Start von Cantibeam auftritt. Je mehr Details, desto leichter lässt es sich beheben."
  },
  {
-  "id": 613,
+  "id": 624,
   "text": "Cantibeam ist freie Software unter der GNU General Public License v3.0. Es ist eine Portierung von Quelea und verdankt sein Design, seine Formate und jahrelange Praxiserfahrung Quelea und allen, die dazu beigetragen haben."
  }
 ]

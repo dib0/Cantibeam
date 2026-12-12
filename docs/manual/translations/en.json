@@ -1232,947 +1232,989 @@
  },
  {
   "id": 370,
-  "text": "To add your own content to the lyrics page, such as a statistics script that counts visitors (Plausible, Matomo, Google Analytics) or a notice, fill in Extra HTML for the lyrics page in Options > Network. It is added unchanged at the end of the page. A statistics script counts one visit per person per service, because the page follows the live slides without reloading."
+  "text": "Under Lyrics page content in Options > Network you choose what the lyrics page shows besides the lyrics. Show the title above the lyrics shows the title of the live song or item at the top. Offer a Chords check box lets people turn chords on; without it chords are never shown, so a song is always shown with its translation under each line. Text when nothing is shown, such as a welcome, appears before the service starts, after Clear, and while the screen is black or the text is hidden."
  },
  {
   "id": 371,
-  "text": "While the field is filled in, the lyrics page may run scripts and load scripts, styles and pictures from other sites; the remote control keeps its strict settings. Only add code you trust. Because the remote control is on another port, a script on the lyrics page cannot sign in to it or give it commands."
+  "text": "To add your own content to the lyrics page, such as a statistics script that counts visitors (Plausible, Matomo, Google Analytics) or a notice, fill in Extra HTML for the lyrics page in Options > Network. It is added unchanged at the end of the page. A statistics script counts one visit per person per service, because the page follows the live slides without reloading."
  },
  {
   "id": 372,
-  "text": "AI assistants"
+  "text": "While the field is filled in, the lyrics page may run scripts and load scripts, styles and pictures from other sites; the remote control keeps its strict settings. Only add code you trust. Because the remote control is on another port, a script on the lyrics page cannot sign in to it or give it commands."
  },
  {
   "id": 373,
-  "text": "Cantibeam can let an AI assistant on the same computer, such as Claude Code, Codex or OpenCode, build a schedule for you, for example from an order of service in a Word document. The assistant talks to Cantibeam through the Model Context Protocol (MCP). To set it up:"
+  "text": "AI assistants"
  },
  {
   "id": 374,
-  "text": "Turn it on in <b>Tools > Options > Advanced</b>: tick <b>Let AI assistants on this computer, such as Claude Code or Codex, build schedules</b> and press <b>OK</b>. Cantibeam makes a token for you and starts the connection whenever it runs."
+  "text": "Cantibeam can let an AI assistant on the same computer, such as Claude Code, Codex or OpenCode, build a schedule for you, for example from an order of service in a Word document. The assistant talks to Cantibeam through the Model Context Protocol (MCP). To set it up:"
  },
  {
   "id": 375,
-  "text": "<b>Claude Code</b>: press Copy for Claude Code and paste the command into a terminal (Command Prompt or PowerShell on Windows). You only need to do this once."
+  "text": "Turn it on in <b>Tools > Options > Advanced</b>: tick <b>Let AI assistants on this computer, such as Claude Code or Codex, build schedules</b> and press <b>OK</b>. Cantibeam makes a token for you and starts the connection whenever it runs."
  },
  {
   "id": 376,
-  "text": "<b>Codex</b>: press Copy for Codex and add the copied lines to the file config.toml in the .codex folder in your home folder."
+  "text": "<b>Claude Code</b>: press Copy for Claude Code and paste the command into a terminal (Command Prompt or PowerShell on Windows). You only need to do this once."
  },
  {
   "id": 377,
-  "text": "<b>OpenCode</b>: press Copy for OpenCode and save the copied text as opencode.json in the .config/opencode folder in your home folder. If that file already exists, add the cantibeam part to it."
+  "text": "<b>Codex</b>: press Copy for Codex and add the copied lines to the file config.toml in the .codex folder in your home folder."
  },
  {
   "id": 378,
-  "text": "Then ask the assistant, for example: “Make a Cantibeam schedule from the order of service in Sunday.docx in my Documents folder.” It reads the document, looks up the songs and Bible passages, adds text slides where useful, and saves the schedule in Cantibeam's schedules folder. Open it with File > Open schedule and check it before the service."
+  "text": "<b>OpenCode</b>: press Copy for OpenCode and save the copied text as opencode.json in the .config/opencode folder in your home folder. If that file already exists, add the cantibeam part to it."
  },
  {
   "id": 379,
-  "text": "The assistant can read Word documents, search the song library and the Bibles, add songs that are missing, list themes and save schedules. It cannot change what is on the live screen. Only programs on this computer can connect, and only with the token, which on Windows is stored encrypted for your Windows account. If others may have seen the token, press New token and set up the assistants again. Cantibeam must be running while the assistant works. Without such an assistant, File > New schedule from order of service (AI)... does the same inside Cantibeam with the AI service chosen in the options (chapter 7)."
+  "text": "Then ask the assistant, for example: “Make a Cantibeam schedule from the order of service in Sunday.docx in my Documents folder.” It reads the document, looks up the songs and Bible passages, adds text slides where useful, and saves the schedule in Cantibeam's schedules folder. Open it with File > Open schedule and check it before the service."
  },
  {
   "id": 380,
-  "text": "11. NDI output"
+  "text": "The assistant can read Word documents, search the song library and the Bibles, add songs that are missing, list themes and save schedules. It cannot change what is on the live screen. Only programs on this computer can connect, and only with the token, which on Windows is stored encrypted for your Windows account. If others may have seen the token, press New token and set up the assistants again. Cantibeam must be running while the assistant works. Without such an assistant, File > New schedule from order of service (AI)... does the same inside Cantibeam with the AI service chosen in the options (chapter 7)."
  },
  {
   "id": 381,
-  "text": "NDI sends video over the local network. With NDI output turned on in <b>Options > Network</b>, Cantibeam sends the projector picture, notices and logo included, as an NDI source that OBS, vMix, a streaming computer or an NDI monitor can pick up. It works with or without a projector window."
+  "text": "11. NDI output"
  },
  {
   "id": 382,
-  "text": "Install <b>NDI Tools</b> or the free <b>NDI Runtime</b> from ndi.video on the Cantibeam computer."
+  "text": "NDI sends video over the local network. With NDI output turned on in <b>Options > Network</b>, Cantibeam sends the projector picture, notices and logo included, as an NDI source that OBS, vMix, a streaming computer or an NDI monitor can pick up. It works with or without a projector window."
  },
  {
   "id": 383,
-  "text": "In Options, tick <b>Send the projector picture over the network as an NDI source</b> and, if you like, change the <b>Source name</b> (default \"Cantibeam\")."
+  "text": "Install <b>NDI Tools</b> or the free <b>NDI Runtime</b> from ndi.video on the Cantibeam computer."
  },
  {
   "id": 384,
-  "text": "In OBS, vMix or another NDI receiver, add an NDI source and pick the Cantibeam source."
+  "text": "In Options, tick <b>Send the projector picture over the network as an NDI source</b> and, if you like, change the <b>Source name</b> (default \"Cantibeam\")."
  },
  {
   "id": 385,
-  "text": "The picture is 1920 x 1080 at 30 frames per second. The status bar shows \"NDI: <name>\" while it is sending, or a message when the NDI runtime is missing."
+  "text": "In OBS, vMix or another NDI receiver, add an NDI source and pick the Cantibeam source."
  },
  {
   "id": 386,
-  "text": "NDI® is a registered trademark of Vizrt NDI AB. Cantibeam does not include NDI; it uses the NDI runtime you have installed."
+  "text": "The picture is 1920 x 1080 at 30 frames per second. The status bar shows \"NDI: <name>\" while it is sending, or a message when the NDI runtime is missing."
  },
  {
   "id": 387,
-  "text": "12. Languages"
+  "text": "NDI® is a registered trademark of Vizrt NDI AB. Cantibeam does not include NDI; it uses the NDI runtime you have installed."
  },
  {
   "id": 388,
-  "text": "The program, the lyrics page and the remote control are available in English, Dutch, German, French and Spanish. Cantibeam follows the system language; choose another under <b>Options > General > Language</b>. The new language is used after restarting Cantibeam."
+  "text": "12. Languages"
  },
  {
   "id": 389,
+  "text": "The program, the lyrics page and the remote control are available in English, Dutch, German, French and Spanish. Cantibeam follows the system language; choose another under <b>Options > General > Language</b>. The new language is used after restarting Cantibeam."
+ },
+ {
+  "id": 390,
   "text": "13. Options"
  },
  {
-  "id": 391,
+  "id": 392,
   "text": "Tools > Options, General tab.",
   "style": "i"
  },
  {
-  "id": 392,
+  "id": 393,
   "text": "Open <b>Tools > Options...</b>. The options are grouped in seven tabs: General, Display, Text, Bible, AI, Network and Advanced. Press <b>OK</b> to save the changes in all tabs, or <b>Cancel</b> to discard them."
  },
  {
-  "id": 393,
+  "id": 394,
   "text": "General tab"
  },
  {
-  "id": 394,
+  "id": 395,
   "text": "Appearance"
  },
  {
-  "id": 395,
-  "text": "Option",
-  "style": "b"
- },
- {
   "id": 396,
-  "text": "What it does",
+  "text": "Option",
   "style": "b"
  },
  {
   "id": 397,
-  "text": "Application theme"
- },
- {
-  "id": 398,
-  "text": "How Cantibeam itself looks: <b>Same as the system</b>, <b>Light</b> or <b>Dark</b>."
- },
- {
-  "id": 399,
-  "text": "Language"
- },
- {
-  "id": 400,
-  "text": "<b>Automatic (system language)</b> or English, Dutch, German, French or Spanish. Applied after a restart."
- },
- {
-  "id": 402,
-  "text": "Behaviour"
- },
- {
-  "id": 403,
-  "text": "Option",
+  "text": "What it does",
   "style": "b"
  },
  {
+  "id": 398,
+  "text": "Application theme"
+ },
+ {
+  "id": 399,
+  "text": "How Cantibeam itself looks: <b>Same as the system</b>, <b>Light</b> or <b>Dark</b>."
+ },
+ {
+  "id": 400,
+  "text": "Language"
+ },
+ {
+  "id": 401,
+  "text": "<b>Automatic (system language)</b> or English, Dutch, German, French or Spanish. Applied after a restart."
+ },
+ {
+  "id": 403,
+  "text": "Behaviour"
+ },
+ {
   "id": 404,
-  "text": "What it does",
+  "text": "Option",
   "style": "b"
  },
  {
   "id": 405,
-  "text": "Continue to the next schedule item after the last slide"
- },
- {
-  "id": 406,
-  "text": "Next on the last slide puts the next schedule item live."
- },
- {
-  "id": 407,
-  "text": "Clear the live screen when its item is removed or another schedule is opened"
- },
- {
-  "id": 408,
-  "text": "Removing the live item from the schedule also clears the projector."
- },
- {
-  "id": 410,
-  "text": "Reports"
- },
- {
-  "id": 411,
-  "text": "Option",
+  "text": "What it does",
   "style": "b"
  },
  {
+  "id": 406,
+  "text": "Continue to the next schedule item after the last slide"
+ },
+ {
+  "id": 407,
+  "text": "Next on the last slide puts the next schedule item live."
+ },
+ {
+  "id": 408,
+  "text": "Clear the live screen when its item is removed or another schedule is opened"
+ },
+ {
+  "id": 409,
+  "text": "Removing the live item from the schedule also clears the projector."
+ },
+ {
+  "id": 411,
+  "text": "Reports"
+ },
+ {
   "id": 412,
-  "text": "What it does",
+  "text": "Option",
   "style": "b"
  },
  {
   "id": 413,
-  "text": "Default reporting period"
- },
- {
-  "id": 414,
-  "text": "The period a report opens on: Last month, Last 3 months, Last 6 months, Last 12 months, This year, Last year or Everything. Default Last 12 months. Another period can be chosen in the report itself."
- },
- {
-  "id": 415,
-  "text": "Keep song usage for (years)"
- },
- {
-  "id": 416,
-  "text": "Songs used longer ago are removed from the song usage log when Cantibeam starts, from 1 to 100 years. Default 5."
- },
- {
-  "id": 418,
-  "text": "Backups"
- },
- {
-  "id": 419,
-  "text": "Option",
+  "text": "What it does",
   "style": "b"
  },
  {
+  "id": 414,
+  "text": "Default reporting period"
+ },
+ {
+  "id": 415,
+  "text": "The period a report opens on: Last month, Last 3 months, Last 6 months, Last 12 months, This year, Last year or Everything. Default Last 12 months. Another period can be chosen in the report itself."
+ },
+ {
+  "id": 416,
+  "text": "Keep song usage for (years)"
+ },
+ {
+  "id": 417,
+  "text": "Songs used longer ago are removed from the song usage log when Cantibeam starts, from 1 to 100 years. Default 5."
+ },
+ {
+  "id": 419,
+  "text": "Backups"
+ },
+ {
   "id": 420,
-  "text": "What it does",
+  "text": "Option",
   "style": "b"
  },
  {
   "id": 421,
-  "text": "Make a backup of the library each time Cantibeam starts"
- },
- {
-  "id": 422,
-  "text": "On by default. A few seconds after starting, Cantibeam saves a backup of the library (chapter 15)."
- },
- {
-  "id": 423,
-  "text": "Backups to keep"
- },
- {
-  "id": 424,
-  "text": "How many automatic backups are kept, from 1 to 365. Default 10. When there are more, the oldest are deleted; backups made by hand and those made before a restore are kept."
- },
- {
-  "id": 425,
-  "text": "Backup folder"
- },
- {
-  "id": 426,
-  "text": "Where automatic backups are saved: at first the backups folder in the data folder. Choose... picks another, such as a folder on another disk or a cloud drive; the cross goes back to the default."
- },
- {
-  "id": 428,
-  "text": "Display tab"
- },
- {
-  "id": 429,
-  "text": "Option",
+  "text": "What it does",
   "style": "b"
  },
  {
+  "id": 422,
+  "text": "Make a backup of the library each time Cantibeam starts"
+ },
+ {
+  "id": 423,
+  "text": "On by default. A few seconds after starting, Cantibeam saves a backup of the library (chapter 15)."
+ },
+ {
+  "id": 424,
+  "text": "Backups to keep"
+ },
+ {
+  "id": 425,
+  "text": "How many automatic backups are kept, from 1 to 365. Default 10. When there are more, the oldest are deleted; backups made by hand and those made before a restore are kept."
+ },
+ {
+  "id": 426,
+  "text": "Backup folder"
+ },
+ {
+  "id": 427,
+  "text": "Where automatic backups are saved: at first the backups folder in the data folder. Choose... picks another, such as a folder on another disk or a cloud drive; the cross goes back to the default."
+ },
+ {
+  "id": 429,
+  "text": "Display tab"
+ },
+ {
   "id": 430,
-  "text": "What it does",
+  "text": "Option",
   "style": "b"
  },
  {
   "id": 431,
-  "text": "Projector screen"
- },
- {
-  "id": 432,
-  "text": "Automatic (first non-primary screen), None (no projector window, for example when only NDI is used), or a specific screen. A chosen screen is remembered by its name and resolution, and the choice is kept while that screen is not connected."
- },
- {
-  "id": 433,
-  "text": "Stage view screen"
- },
- {
-  "id": 434,
-  "text": "<b>None</b> or the screen for the stage view for musicians."
- },
- {
-  "id": 435,
-  "text": "Fade (ms)"
- },
- {
-  "id": 436,
-  "text": "The crossfade between slides, from 0 (instant) to 3000 milliseconds. Default 250."
- },
- {
-  "id": 437,
-  "text": "Show chords on the stage view"
- },
- {
-  "id": 438,
-  "text": "Shows chord lines above the lyrics on the stage view."
- },
- {
-  "id": 439,
-  "text": "Show the clock on the stage view"
- },
- {
-  "id": 440,
-  "text": "Shows the time of day above the lyrics on the stage view. On by default."
- },
- {
-  "id": 441,
-  "text": "Show how long the item and the service have been going"
- },
- {
-  "id": 442,
-  "text": "Shows the time the live item has been on screen and the service timer on the stage view. On by default."
- },
- {
-  "id": 443,
-  "text": "Logo"
- },
- {
-  "id": 444,
-  "text": "The picture for the logo screen. <b>Choose...</b> picks it, the cross removes it."
- },
- {
-  "id": 445,
-  "text": "Logo size (% of screen)"
- },
- {
-  "id": 446,
-  "text": "How large the logo is, from 5 to 100% of the screen. Default 50."
- },
- {
-  "id": 448,
-  "text": "Text tab"
- },
- {
-  "id": 449,
-  "text": "Option",
+  "text": "What it does",
   "style": "b"
  },
  {
+  "id": 432,
+  "text": "Projector screen"
+ },
+ {
+  "id": 433,
+  "text": "Automatic (first non-primary screen), None (no projector window, for example when only NDI is used), or a specific screen. A chosen screen is remembered by its name and resolution, and the choice is kept while that screen is not connected."
+ },
+ {
+  "id": 434,
+  "text": "Stage view screen"
+ },
+ {
+  "id": 435,
+  "text": "<b>None</b> or the screen for the stage view for musicians."
+ },
+ {
+  "id": 436,
+  "text": "Fade (ms)"
+ },
+ {
+  "id": 437,
+  "text": "The crossfade between slides, from 0 (instant) to 3000 milliseconds. Default 250."
+ },
+ {
+  "id": 438,
+  "text": "Show chords on the stage view"
+ },
+ {
+  "id": 439,
+  "text": "Shows chord lines above the lyrics on the stage view."
+ },
+ {
+  "id": 440,
+  "text": "Show the clock on the stage view"
+ },
+ {
+  "id": 441,
+  "text": "Shows the time of day above the lyrics on the stage view. On by default."
+ },
+ {
+  "id": 442,
+  "text": "Show how long the item and the service have been going"
+ },
+ {
+  "id": 443,
+  "text": "Shows the time the live item has been on screen and the service timer on the stage view. On by default."
+ },
+ {
+  "id": 444,
+  "text": "Logo"
+ },
+ {
+  "id": 445,
+  "text": "The picture for the logo screen. <b>Choose...</b> picks it, the cross removes it."
+ },
+ {
+  "id": 446,
+  "text": "Logo size (% of screen)"
+ },
+ {
+  "id": 447,
+  "text": "How large the logo is, from 5 to 100% of the screen. Default 50."
+ },
+ {
+  "id": 449,
+  "text": "Text tab"
+ },
+ {
   "id": 450,
-  "text": "What it does",
+  "text": "Option",
   "style": "b"
  },
  {
   "id": 451,
-  "text": "Default song theme"
- },
- {
-  "id": 452,
-  "text": "The theme for songs without a theme of their own."
- },
- {
-  "id": 453,
-  "text": "A theme chosen for a song overrides the default"
- },
- {
-  "id": 454,
-  "text": "When on, a song's own theme wins; when off, every song uses the default song theme."
- },
- {
-  "id": 455,
-  "text": "Default Bible theme"
- },
- {
-  "id": 456,
-  "text": "The theme for Bible passages, or <b>(same as songs)</b>."
- },
- {
-  "id": 457,
-  "text": "Font size range (pt @1080p)"
- },
- {
-  "id": 458,
-  "text": "The smallest and largest text size. Text is made as large as fits on the slide within this range. Default 24 to 96."
- },
- {
-  "id": 459,
-  "text": "Max lines per slide"
- },
- {
-  "id": 460,
-  "text": "Long sections are split over several slides with at most this many lines. 0 means no limit. Default 8."
- },
- {
-  "id": 461,
-  "text": "Church CCLI licence"
- },
- {
-  "id": 462,
-  "text": "Your church's CCLI licence number, shown in the song footer."
- },
- {
-  "id": 463,
-  "text": "Show song title, author and copyright on slides"
- },
- {
-  "id": 464,
-  "text": "Shows a small footer with title, author, copyright and CCLI details."
- },
- {
-  "id": 465,
-  "text": "Only on the first slide of a song"
- },
- {
-  "id": 466,
-  "text": "With the option above, shows the footer on a song's first slide only; the other slides show just the lyrics."
- },
- {
-  "id": 467,
-  "text": "Capitalise the first letter of each line"
- },
- {
-  "id": 468,
-  "text": "Starts every projected line with a capital letter."
- },
- {
-  "id": 469,
-  "text": "Keep a log of the songs shown, for CCLI reporting and the Reports menu"
- },
- {
-  "id": 470,
-  "text": "On by default. Notes each song when it goes live, for the Reports menu (chapter 3)."
- },
- {
-  "id": 472,
-  "text": "Bible tab"
- },
- {
-  "id": 473,
-  "text": "Option",
+  "text": "What it does",
   "style": "b"
  },
  {
+  "id": 452,
+  "text": "Default song theme"
+ },
+ {
+  "id": 453,
+  "text": "The theme for songs without a theme of their own."
+ },
+ {
+  "id": 454,
+  "text": "A theme chosen for a song overrides the default"
+ },
+ {
+  "id": 455,
+  "text": "When on, a song's own theme wins; when off, every song uses the default song theme."
+ },
+ {
+  "id": 456,
+  "text": "Default Bible theme"
+ },
+ {
+  "id": 457,
+  "text": "The theme for Bible passages, or <b>(same as songs)</b>."
+ },
+ {
+  "id": 458,
+  "text": "Font size range (pt @1080p)"
+ },
+ {
+  "id": 459,
+  "text": "The smallest and largest text size. Text is made as large as fits on the slide within this range. Default 24 to 96."
+ },
+ {
+  "id": 460,
+  "text": "Max lines per slide"
+ },
+ {
+  "id": 461,
+  "text": "Long sections are split over several slides with at most this many lines. 0 means no limit. Default 8."
+ },
+ {
+  "id": 462,
+  "text": "Church CCLI licence"
+ },
+ {
+  "id": 463,
+  "text": "Your church's CCLI licence number, shown in the song footer."
+ },
+ {
+  "id": 464,
+  "text": "Show song title, author and copyright on slides"
+ },
+ {
+  "id": 465,
+  "text": "Shows a small footer with title, author, copyright and CCLI details."
+ },
+ {
+  "id": 466,
+  "text": "Only on the first slide of a song"
+ },
+ {
+  "id": 467,
+  "text": "With the option above, shows the footer on a song's first slide only; the other slides show just the lyrics."
+ },
+ {
+  "id": 468,
+  "text": "Capitalise the first letter of each line"
+ },
+ {
+  "id": 469,
+  "text": "Starts every projected line with a capital letter."
+ },
+ {
+  "id": 470,
+  "text": "Keep a log of the songs shown, for CCLI reporting and the Reports menu"
+ },
+ {
+  "id": 471,
+  "text": "On by default. Notes each song when it goes live, for the Reports menu (chapter 3)."
+ },
+ {
+  "id": 473,
+  "text": "Bible tab"
+ },
+ {
   "id": 474,
-  "text": "What it does",
+  "text": "Option",
   "style": "b"
  },
  {
   "id": 475,
-  "text": "Default Bible"
- },
- {
-  "id": 476,
-  "text": "The Bible selected when Cantibeam starts."
- },
- {
-  "id": 477,
-  "text": "Max verses per slide"
- },
- {
-  "id": 478,
-  "text": "How many verses go on one slide, from 1 to 20. Default 2."
- },
- {
-  "id": 480,
-  "text": "AI tab"
- },
- {
-  "id": 481,
-  "text": "Chooses the AI service for Auto translate and Detect sections (chapter 3, song editor), New song from picture or PDF (chapter 3) and New schedule from order of service (chapter 7). What you ask it to work on (lyrics, pictures, the order of service, and the titles of songs from your library) is sent to the chosen service, under that service's terms, and it may charge your account for each request."
- },
- {
-  "id": 482,
-  "text": "Option",
+  "text": "What it does",
   "style": "b"
  },
  {
+  "id": 476,
+  "text": "Default Bible"
+ },
+ {
+  "id": 477,
+  "text": "The Bible selected when Cantibeam starts."
+ },
+ {
+  "id": 478,
+  "text": "Max verses per slide"
+ },
+ {
+  "id": 479,
+  "text": "How many verses go on one slide, from 1 to 20. Default 2."
+ },
+ {
+  "id": 481,
+  "text": "AI tab"
+ },
+ {
+  "id": 482,
+  "text": "Chooses the AI service for Auto translate and Detect sections (chapter 3, song editor), New song from picture or PDF (chapter 3) and New schedule from order of service (chapter 7). What you ask it to work on (lyrics, pictures, the order of service, and the titles of songs from your library) is sent to the chosen service, under that service's terms, and it may charge your account for each request."
+ },
+ {
   "id": 483,
-  "text": "What it does",
+  "text": "Option",
   "style": "b"
  },
  {
   "id": 484,
-  "text": "Service"
- },
- {
-  "id": 485,
-  "text": "The AI service: Off, Claude (Anthropic), ChatGPT (OpenAI), Gemini (Google), DeepSeek, Mistral, OpenRouter, or Other server for any server with an OpenAI-compatible API, such as Ollama or LM Studio on your own computer. Off turns the AI features off and hides their buttons."
- },
- {
-  "id": 486,
-  "text": "Server address"
- },
- {
-  "id": 487,
-  "text": "Only for Other server: the address of the server's API, such as http://localhost:11434/v1 for Ollama."
- },
- {
-  "id": 488,
-  "text": "API key"
- },
- {
-  "id": 489,
-  "text": "The key from your account with the service; Get a key at shows where to make one. Each service keeps its own key. Leave the field empty to keep the current key; the cross button removes it. A server on your own computer usually needs no key. On Windows the key is stored encrypted for your Windows account; on Linux it is only encoded, so keep your home folder private."
- },
- {
-  "id": 490,
-  "text": "Model"
- },
- {
-  "id": 491,
-  "text": "The model to use. Leave it empty for the service's default, which the field shows. Other server needs a model name, such as llama3.1."
- },
- {
-  "id": 492,
-  "text": "Instructions for translating"
- },
- {
-  "id": 493,
-  "text": "The instructions sent with lyrics to translate. {language}, {title} and {author} are replaced by the language asked for and the song's title and author. Keep the rule that section titles stay unchanged, or translations will not follow the song's sequence. Reset to default brings back the original instructions."
- },
- {
-  "id": 495,
-  "text": "Network tab"
- },
- {
-  "id": 496,
-  "text": "NDI output"
- },
- {
-  "id": 497,
-  "text": "Option",
+  "text": "What it does",
   "style": "b"
  },
  {
+  "id": 485,
+  "text": "Service"
+ },
+ {
+  "id": 486,
+  "text": "The AI service: Off, Claude (Anthropic), ChatGPT (OpenAI), Gemini (Google), DeepSeek, Mistral, OpenRouter, or Other server for any server with an OpenAI-compatible API, such as Ollama or LM Studio on your own computer. Off turns the AI features off and hides their buttons."
+ },
+ {
+  "id": 487,
+  "text": "Server address"
+ },
+ {
+  "id": 488,
+  "text": "Only for Other server: the address of the server's API, such as http://localhost:11434/v1 for Ollama."
+ },
+ {
+  "id": 489,
+  "text": "API key"
+ },
+ {
+  "id": 490,
+  "text": "The key from your account with the service; Get a key at shows where to make one. Each service keeps its own key. Leave the field empty to keep the current key; the cross button removes it. A server on your own computer usually needs no key. On Windows the key is stored encrypted for your Windows account; on Linux it is only encoded, so keep your home folder private."
+ },
+ {
+  "id": 491,
+  "text": "Model"
+ },
+ {
+  "id": 492,
+  "text": "The model to use. Leave it empty for the service's default, which the field shows. Other server needs a model name, such as llama3.1."
+ },
+ {
+  "id": 493,
+  "text": "Instructions for translating"
+ },
+ {
+  "id": 494,
+  "text": "The instructions sent with lyrics to translate. {language}, {title} and {author} are replaced by the language asked for and the song's title and author. Keep the rule that section titles stay unchanged, or translations will not follow the song's sequence. Reset to default brings back the original instructions."
+ },
+ {
+  "id": 496,
+  "text": "Network tab"
+ },
+ {
+  "id": 497,
+  "text": "NDI output"
+ },
+ {
   "id": 498,
-  "text": "What it does",
+  "text": "Option",
   "style": "b"
  },
  {
   "id": 499,
-  "text": "Send the projector picture over the network as an NDI source"
- },
- {
-  "id": 500,
-  "text": "Turns NDI output on or off (chapter 11)."
- },
- {
-  "id": 501,
-  "text": "Source name"
- },
- {
-  "id": 502,
-  "text": "The name receivers see. Default \"Cantibeam\"."
- },
- {
-  "id": 504,
-  "text": "Phones and tablets"
- },
- {
-  "id": 505,
-  "text": "Option",
+  "text": "What it does",
   "style": "b"
  },
  {
+  "id": 500,
+  "text": "Send the projector picture over the network as an NDI source"
+ },
+ {
+  "id": 501,
+  "text": "Turns NDI output on or off (chapter 11)."
+ },
+ {
+  "id": 502,
+  "text": "Source name"
+ },
+ {
+  "id": 503,
+  "text": "The name receivers see. Default \"Cantibeam\"."
+ },
+ {
+  "id": 505,
+  "text": "Phones and tablets"
+ },
+ {
   "id": 506,
-  "text": "What it does",
+  "text": "Option",
   "style": "b"
  },
  {
   "id": 507,
-  "text": "Show the lyrics and a remote control on phones and tablets on this network"
- },
- {
-  "id": 508,
-  "text": "Turns the lyrics page and the remote control on or off (chapter 10)."
- },
- {
-  "id": 509,
-  "text": "Lyrics page port"
- },
- {
-  "id": 510,
-  "text": "The port of the lyrics page, from 1024 to 65535. Default 1111."
- },
- {
-  "id": 511,
-  "text": "Remote control port"
- },
- {
-  "id": 512,
-  "text": "The port of the remote control, from 1024 to 65535. Default 1113. Use a different port than the lyrics page."
- },
- {
-  "id": 513,
-  "text": "Remote control password"
- },
- {
-  "id": 514,
-  "text": "The password for the remote control. Leave the field empty to keep the current password."
- },
- {
-  "id": 515,
-  "text": "Encrypt the remote control (HTTPS)"
- },
- {
-  "id": 516,
-  "text": "On by default: the remote control uses HTTPS with Cantibeam’s own certificate, whose fingerprint is shown below the option (chapter 10). Turn it off only when a phone cannot open the remote control; the password can then be read on the network."
- },
- {
-  "id": 517,
-  "text": "Extra HTML for the lyrics page"
- },
- {
-  "id": 518,
-  "text": "HTML added unchanged at the end of the lyrics page, such as a statistics script or a notice. While it is filled in, the lyrics page may load scripts from other sites; only add code you trust (chapter 10)."
- },
- {
-  "id": 520,
-  "text": "Lyrics page look"
- },
- {
-  "id": 521,
-  "text": "Option",
+  "text": "What it does",
   "style": "b"
  },
  {
+  "id": 508,
+  "text": "Show the lyrics and a remote control on phones and tablets on this network"
+ },
+ {
+  "id": 509,
+  "text": "Turns the lyrics page and the remote control on or off (chapter 10)."
+ },
+ {
+  "id": 510,
+  "text": "Lyrics page port"
+ },
+ {
+  "id": 511,
+  "text": "The port of the lyrics page, from 1024 to 65535. Default 1111."
+ },
+ {
+  "id": 512,
+  "text": "Remote control port"
+ },
+ {
+  "id": 513,
+  "text": "The port of the remote control, from 1024 to 65535. Default 1113. Use a different port than the lyrics page."
+ },
+ {
+  "id": 514,
+  "text": "Remote control password"
+ },
+ {
+  "id": 515,
+  "text": "The password for the remote control. Leave the field empty to keep the current password."
+ },
+ {
+  "id": 516,
+  "text": "Encrypt the remote control (HTTPS)"
+ },
+ {
+  "id": 517,
+  "text": "On by default: the remote control uses HTTPS with Cantibeam’s own certificate, whose fingerprint is shown below the option (chapter 10). Turn it off only when a phone cannot open the remote control; the password can then be read on the network."
+ },
+ {
+  "id": 518,
+  "text": "Extra HTML for the lyrics page"
+ },
+ {
+  "id": 519,
+  "text": "HTML added unchanged at the end of the lyrics page, such as a statistics script or a notice. While it is filled in, the lyrics page may load scripts from other sites; only add code you trust (chapter 10)."
+ },
+ {
+  "id": 521,
+  "text": "Lyrics page look"
+ },
+ {
   "id": 522,
-  "text": "What it does",
+  "text": "Option",
   "style": "b"
  },
  {
   "id": 523,
-  "text": "Font"
- },
- {
-  "id": 524,
-  "text": "(the device’s own font), a common font such as Arial, Verdana, Georgia or Times New Roman, or a font name typed in. A font is only used when the phone or tablet has it."
- },
- {
-  "id": 525,
-  "text": "Text size (%)"
- },
- {
-  "id": 526,
-  "text": "The size of the lyrics, from 50 to 300%. Default 100."
- },
- {
-  "id": 527,
-  "text": "Text colour, Background colour"
- },
- {
-  "id": 528,
-  "text": "The colours of the lyrics page. Default light text on a dark background."
- },
- {
-  "id": 529,
-  "text": "Reset to default"
- },
- {
-  "id": 530,
-  "text": "Puts the font, size and colours back to the defaults."
- },
- {
-  "id": 532,
-  "text": "Advanced tab"
- },
- {
-  "id": 533,
-  "text": "Settings most churches never need. Change them only when you know what they are for."
- },
- {
-  "id": 534,
-  "text": "AI assistants"
- },
- {
-  "id": 535,
-  "text": "Option",
-  "style": "b"
- },
- {
-  "id": 536,
   "text": "What it does",
   "style": "b"
  },
  {
+  "id": 524,
+  "text": "Font"
+ },
+ {
+  "id": 525,
+  "text": "(the device’s own font), a common font such as Arial, Verdana, Georgia or Times New Roman, or a font name typed in. A font is only used when the phone or tablet has it."
+ },
+ {
+  "id": 526,
+  "text": "Text size (%)"
+ },
+ {
+  "id": 527,
+  "text": "The size of the lyrics, from 50 to 300%. Default 100."
+ },
+ {
+  "id": 528,
+  "text": "Text colour, Background colour"
+ },
+ {
+  "id": 529,
+  "text": "The colours of the lyrics page. Default light text on a dark background."
+ },
+ {
+  "id": 530,
+  "text": "Reset to default"
+ },
+ {
+  "id": 531,
+  "text": "Puts the font, size and colours back to the defaults."
+ },
+ {
+  "id": 533,
+  "text": "Lyrics page content"
+ },
+ {
+  "id": 534,
+  "text": "Option",
+  "style": "b"
+ },
+ {
+  "id": 535,
+  "text": "What it does",
+  "style": "b"
+ },
+ {
+  "id": 536,
+  "text": "Show the title above the lyrics"
+ },
+ {
   "id": 537,
-  "text": "Let AI assistants on this computer, such as Claude Code or Codex, build schedules"
+  "text": "On by default: the title of the live song or item is shown at the top of the lyrics page."
  },
  {
   "id": 538,
-  "text": "Turns the connection for AI assistants on or off (chapter 10). Cantibeam makes a token the first time."
+  "text": "Offer a Chords check box"
  },
  {
   "id": 539,
-  "text": "Port"
+  "text": "On by default. Without it the lyrics page never shows chords, so songs are always shown with their translation under each line."
  },
  {
   "id": 540,
-  "text": "The port on this computer, from 1024 to 65535. Default 1112."
+  "text": "Text when nothing is shown"
  },
  {
   "id": 541,
-  "text": "Address"
- },
- {
-  "id": 542,
-  "text": "The address assistants connect to, such as http://localhost:1112/mcp."
+  "text": "Shown on the lyrics page before the service starts, after Clear, and while the screen is black or the text is hidden, for example a welcome. Up to 1000 characters; leave it empty to show nothing."
  },
  {
   "id": 543,
-  "text": "Token"
+  "text": "Advanced tab"
  },
  {
   "id": 544,
-  "text": "The secret assistants must send. Copy puts it on the clipboard; New token makes a new one, after which assistants need the new setup."
+  "text": "Settings most churches never need. Change them only when you know what they are for."
  },
  {
   "id": 545,
-  "text": "Set up an assistant"
+  "text": "AI assistants"
  },
  {
   "id": 546,
-  "text": "Copy for Claude Code copies a command to paste in a terminal; Copy for Codex copies the lines for Codex's config.toml; Copy for OpenCode copies an opencode.json (chapter 10)."
+  "text": "Option",
+  "style": "b"
+ },
+ {
+  "id": 547,
+  "text": "What it does",
+  "style": "b"
  },
  {
   "id": 548,
-  "text": "14. Keyboard shortcuts"
+  "text": "Let AI assistants on this computer, such as Claude Code or Codex, build schedules"
  },
  {
   "id": 549,
-  "text": "<b>Help > Keyboard shortcuts</b> shows this table in the program too."
+  "text": "Turns the connection for AI assistants on or off (chapter 10). Cantibeam makes a token the first time."
  },
  {
   "id": 550,
+  "text": "Port"
+ },
+ {
+  "id": 551,
+  "text": "The port on this computer, from 1024 to 65535. Default 1112."
+ },
+ {
+  "id": 552,
+  "text": "Address"
+ },
+ {
+  "id": 553,
+  "text": "The address assistants connect to, such as http://localhost:1112/mcp."
+ },
+ {
+  "id": 554,
+  "text": "Token"
+ },
+ {
+  "id": 555,
+  "text": "The secret assistants must send. Copy puts it on the clipboard; New token makes a new one, after which assistants need the new setup."
+ },
+ {
+  "id": 556,
+  "text": "Set up an assistant"
+ },
+ {
+  "id": 557,
+  "text": "Copy for Claude Code copies a command to paste in a terminal; Copy for Codex copies the lines for Codex's config.toml; Copy for OpenCode copies an opencode.json (chapter 10)."
+ },
+ {
+  "id": 559,
+  "text": "14. Keyboard shortcuts"
+ },
+ {
+  "id": 560,
+  "text": "<b>Help > Keyboard shortcuts</b> shows this table in the program too."
+ },
+ {
+  "id": 561,
   "text": "Keys",
   "style": "b"
  },
  {
-  "id": 551,
+  "id": 562,
   "text": "Action",
   "style": "b"
  },
  {
-  "id": 552,
+  "id": 563,
   "text": "Ctrl+F"
  },
  {
-  "id": 553,
+  "id": 564,
   "text": "Search songs"
  },
  {
-  "id": 554,
+  "id": 565,
   "text": "Enter"
  },
  {
-  "id": 555,
+  "id": 566,
   "text": "Add the selected song or passage to the schedule"
  },
  {
-  "id": 556,
+  "id": 567,
   "text": "F5, Ctrl+Enter"
  },
  {
-  "id": 557,
+  "id": 568,
   "text": "Go live with the previewed item"
  },
  {
-  "id": 558,
+  "id": 569,
   "text": "F7"
  },
  {
-  "id": 559,
+  "id": 570,
   "text": "Check before the service"
  },
  {
-  "id": 560,
+  "id": 571,
   "text": "Page Down, Ctrl+Right; Space in the live panel"
  },
  {
-  "id": 561,
+  "id": 572,
   "text": "Next slide"
  },
  {
-  "id": 562,
+  "id": 573,
   "text": "Page Up, Ctrl+Left"
  },
  {
-  "id": 563,
+  "id": 574,
   "text": "Previous slide"
  },
  {
-  "id": 564,
+  "id": 575,
   "text": "B, period, Ctrl+B"
  },
  {
-  "id": 565,
+  "id": 576,
   "text": "Black screen"
  },
  {
-  "id": 566,
+  "id": 577,
   "text": "Shift+letter, then a number"
  },
  {
-  "id": 567,
+  "id": 578,
   "text": "Jump to a section of the live song: Shift+C chorus, Shift+V then 2 verse 2"
  },
  {
-  "id": 568,
+  "id": 579,
   "text": "Ctrl+T"
  },
  {
-  "id": 569,
+  "id": 580,
   "text": "Hide text, keep the background"
  },
  {
-  "id": 570,
+  "id": 581,
   "text": "Ctrl+L"
  },
  {
-  "id": 571,
+  "id": 582,
   "text": "Show the logo"
  },
  {
-  "id": 572,
+  "id": 583,
   "text": "Esc (in the live panel)"
  },
  {
-  "id": 573,
+  "id": 584,
   "text": "Clear the live screen"
  },
  {
-  "id": 574,
+  "id": 585,
   "text": "Ctrl+Z"
  },
  {
-  "id": 575,
+  "id": 586,
   "text": "Undo the last schedule change, or Clear live, whichever came last"
  },
  {
-  "id": 576,
+  "id": 587,
   "text": "Ctrl+Y, Ctrl+Shift+Z"
  },
  {
-  "id": 577,
+  "id": 588,
   "text": "Redo"
  },
  {
-  "id": 578,
+  "id": 589,
   "text": "Shift+F10"
  },
  {
-  "id": 579,
+  "id": 590,
   "text": "Open the menu of the selected song or schedule item"
  },
  {
-  "id": 580,
+  "id": 591,
   "text": "Ctrl+Shift+P"
  },
  {
-  "id": 581,
+  "id": 592,
   "text": "Show or hide the projector window"
  },
  {
-  "id": 582,
+  "id": 593,
   "text": "Ctrl+P"
  },
  {
-  "id": 583,
+  "id": 594,
   "text": "Print the selected song’s song sheet"
  },
  {
-  "id": 584,
+  "id": 595,
   "text": "Alt+Up, Alt+Down"
  },
  {
-  "id": 585,
+  "id": 596,
   "text": "Move the selected schedule item (or drag it)"
  },
  {
-  "id": 586,
+  "id": 597,
   "text": "Delete"
  },
  {
-  "id": 587,
+  "id": 598,
   "text": "Remove the selected schedule item"
  },
  {
-  "id": 588,
+  "id": 599,
   "text": "Ctrl+N"
  },
  {
-  "id": 589,
+  "id": 600,
   "text": "New song"
  },
  {
-  "id": 590,
+  "id": 601,
   "text": "Ctrl+O, Ctrl+S, Ctrl+Shift+S"
  },
  {
-  "id": 591,
+  "id": 602,
   "text": "Open, save, save schedule as"
  },
  {
-  "id": 593,
+  "id": 604,
   "text": "15. Where your data is stored"
  },
  {
-  "id": 594,
+  "id": 605,
   "text": "Platform",
   "style": "b"
  },
  {
-  "id": 595,
+  "id": 606,
   "text": "Folder",
   "style": "b"
  },
  {
-  "id": 596,
+  "id": 607,
   "text": "Windows"
  },
  {
-  "id": 597,
+  "id": 608,
   "text": "%APPDATA%\\Cantibeam (usually C:\\Users\\<name>\\AppData\\Roaming\\Cantibeam)"
  },
  {
-  "id": 598,
+  "id": 609,
   "text": "Linux"
  },
  {
-  "id": 599,
+  "id": 610,
   "text": "~/.config/Cantibeam"
  },
  {
-  "id": 601,
+  "id": 612,
   "text": "The folder holds the song database (cantibeam.db), settings.json, the bibles and media folders, saved schedules, log files, the remote control’s certificate and the recovery folder with copies of unsaved work (chapter 7). Back it up to keep your songs safe (see Backups below). An unexpected error does not close Cantibeam or the projector: it is shown in the status bar, added to the problems list (chapter 2) and written to a dated file in the logs folder (<b>Help > Open log folder</b>). Logs older than 30 days are removed."
  },
  {
-  "id": 602,
+  "id": 613,
   "text": "Portable use"
  },
  {
-  "id": 603,
+  "id": 614,
   "text": "To keep everything somewhere else, for example on a USB stick, place an empty file named portable next to the Cantibeam program file; the data is then stored next to the program. Alternatively, set the environment variable CANTIBEAM_HOME to the folder you want."
  },
  {
-  "id": 604,
+  "id": 615,
   "text": "Backups"
  },
  {
-  "id": 605,
+  "id": 616,
   "text": "Cantibeam makes a backup of the library each time it starts, a few seconds after the main window opens. The ten newest automatic backups are kept in the backups folder in the data folder; older ones are deleted. How many are kept, and the folder, are set in Options > General under Backups. A folder on another disk or a cloud drive keeps them safe when this computer fails. Nothing is saved while the library is still empty."
  },
  {
-  "id": 606,
+  "id": 617,
   "text": "To make a backup yourself, choose File > Back up library... and pick where to save the zip file, for example on a USB stick or in a cloud folder; it must be outside the data folder, apart from its backups folder. The backup holds the song database, settings, Bibles, media, pictures from opened schedules and the schedules folder. The database is copied safely, so you can back up while Cantibeam is running. Log files, rebuildable files and copies of unsaved work are left out."
  },
  {
-  "id": 607,
+  "id": 618,
   "text": "AI keys and the assistant token are not in the backup, so a lost USB stick gives nobody your keys. A restore keeps the keys this computer already has; on another computer, enter them again in Options. The remote control’s certificate is also left out; Cantibeam makes a new one, and phones then warn about it once more."
  },
  {
-  "id": 608,
+  "id": 619,
   "text": "To go back to a backup, choose File > Restore backup... The window lists the backups in the backup folder, newest first; Other backup file... opens one saved elsewhere, such as on a USB stick. Choose a backup and press Restore... After you confirm, Cantibeam closes, puts the songs, settings, Bibles, media and schedules from the backup in place, and starts again. What was there before is first saved as a backup before restore, so a restore can be undone the same way."
  },
  {
-  "id": 609,
+  "id": 620,
   "text": "Exporting songs"
  },
  {
-  "id": 610,
+  "id": 621,
   "text": "To take your songs to another program, or to keep them in a readable form, choose <b>Library > Export songs</b> and then <b>As OpenLyrics (OpenLP and others)...</b> or <b>As ChordPro...</b>, and pick a folder. Every song in the library becomes a file of its own, named after its title and author. OpenLyrics files keep the title, authors, copyright, CCLI number, key, notes, sequence and translations; ChordPro files keep the main details and the lyrics. In both, chords are written inline, as in [G]Amazing [C]grace. Cantibeam reads both formats back with File > Import songs from other programs...."
  },
  {
-  "id": 611,
+  "id": 622,
   "text": "16. Help and feedback"
  },
  {
-  "id": 612,
+  "id": 623,
   "text": "Found a problem or have a suggestion? Open an issue on the Cantibeam project page on GitHub, https://github.com/dib0/Cantibeam (<b>Help > About Cantibeam</b> shows the address too), and describe, step by step, how to make the problem happen after starting Cantibeam. The more detail, the easier it is to fix."
  },
  {
-  "id": 613,
+  "id": 624,
   "text": "Cantibeam is free software under the GNU General Public License v3.0. It is a port of Quelea, and owes its design, formats and years of real-world experience to Quelea and everyone who contributed to it."
  }
 ]
