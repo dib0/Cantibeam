@@ -247,6 +247,13 @@ public sealed class PortalViewModelTests
 
         h.Settings.PortalDownloadFolder = null;
         Assert.Equal(Core.Settings.AppSettings.DefaultPortalDownloadFolder, h.Settings.PortalDownloadFolderOrDefault);
-        Assert.EndsWith(Path.Combine("Documents", "Cantibeam"), Core.Settings.AppSettings.DefaultPortalDownloadFolder, StringComparison.OrdinalIgnoreCase);
+        // Documents\Cantibeam on Windows; on Linux the documents folder may be the home folder or missing.
+        var standard = Core.Settings.AppSettings.DefaultPortalDownloadFolder;
+        Assert.True(Path.IsPathRooted(standard), standard);
+        Assert.Equal("Cantibeam", Path.GetFileName(standard));
+        if (OperatingSystem.IsWindows())
+        {
+            Assert.EndsWith(Path.Combine("Documents", "Cantibeam"), standard, StringComparison.OrdinalIgnoreCase);
+        }
     });
 }

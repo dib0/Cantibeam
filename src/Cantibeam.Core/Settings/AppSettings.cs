@@ -246,9 +246,24 @@ public sealed class AppSettings
     /// <summary>Where schedules from the portal are saved; null for <see cref="DefaultPortalDownloadFolder"/>.</summary>
     public string? PortalDownloadFolder { get; set; }
 
-    /// <summary>The standard folder for schedules from the portal: Documents\Cantibeam.</summary>
-    public static string DefaultPortalDownloadFolder =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Cantibeam");
+    /// <summary>
+    /// The standard folder for schedules from the portal: Documents\Cantibeam. Linux may have no documents folder
+    /// (no home directory set), so the home folder, and failing that the temp folder, stand in: never a relative path.
+    /// </summary>
+    public static string DefaultPortalDownloadFolder
+    {
+        get
+        {
+            var documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            if (string.IsNullOrEmpty(documents))
+            {
+                var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+                documents = string.IsNullOrEmpty(home) ? Path.GetTempPath() : Path.Combine(home, "Documents");
+            }
+
+            return Path.Combine(documents, "Cantibeam");
+        }
+    }
 
     /// <summary>The folder schedules from the portal are saved in now.</summary>
     [JsonIgnore]
