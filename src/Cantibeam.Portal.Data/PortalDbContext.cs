@@ -166,6 +166,16 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options, I
             {
                 property.SetPrecision(6);
             }
+
+            // MySql.Data hands a date column back as DateTime and then cannot cast it to DateOnly (seen on
+            // MariaDB); read and write it as DateTime and keep the column a plain date.
+            foreach (var property in builder.Model.GetEntityTypes().SelectMany(t => t.GetProperties())
+                         .Where(p => p.ClrType == typeof(DateOnly) || p.ClrType == typeof(DateOnly?)))
+            {
+                property.SetValueConverter(new ValueConverter<DateOnly, DateTime>(
+                    d => d.ToDateTime(TimeOnly.MinValue), d => DateOnly.FromDateTime(d)));
+                property.SetColumnType("date");
+            }
         }
     }
 
