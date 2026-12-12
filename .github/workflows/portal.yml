@@ -1,11 +1,19 @@
 name: Portal image
 
 # Test image on every push to Development; production image on every published release.
+# Run it by hand (Actions > Portal image > Run workflow) with a version to build a production image from the
+# chosen branch, for example after moving a release tag; without a version it builds a test image.
 on:
   push:
     branches: [Development]
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version for a production image (e.g. 2027.1); empty builds a test image'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -37,10 +45,23 @@ jobs:
       - name: Choose the tags
         id: tags
         shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
           image="${IMAGE,,}"
+          version=""
           if [ "$GITHUB_EVENT_NAME" = "release" ]; then
-            version="${GITHUB_REF_NAME#v}"
+            version="$GITHUB_REF_NAME"
+          elif [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            version="$INPUT_VERSION"
+          fi
+          # Tags are written V2027.1 or v2027.1; the image tag is the bare version.
+          version="${version#[vV]}"
+          if [ -n "$version" ] && ! [[ "$version" =~ ^[0-9]+(\.[0-9]+)*$ ]]; then
+            echo "Not a version number: $version" >&2
+            exit 1
+          fi
+          if [ -n "$version" ]; then
             echo "tags=$image:$version,$image:latest" >> "$GITHUB_OUTPUT"
             echo "version=$version" >> "$GITHUB_OUTPUT"
           else
