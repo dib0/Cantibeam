@@ -30,7 +30,7 @@ public sealed class SongLibraryService(PortalDb portal, OrganisationService orga
         foreach (var word in (query ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Take(5))
         {
             var pattern = "%" + EscapeLike(word) + "%";
-            songs = songs.Where(s => EF.Functions.Like(s.Title, pattern, "\\") || EF.Functions.Like(s.Author, pattern, "\\") || EF.Functions.Like(s.Ccli, pattern, "\\"));
+            songs = songs.Where(s => EF.Functions.Like(s.Title, pattern, "!") || EF.Functions.Like(s.Author, pattern, "!") || EF.Functions.Like(s.Ccli, pattern, "!"));
         }
 
         var found = await songs.OrderBy(s => s.Title).Take(SearchLimit).Select(s => new SongListItem(s.Id, s.Title, s.Author, s.Ccli))
@@ -197,7 +197,8 @@ public sealed class SongLibraryService(PortalDb portal, OrganisationService orga
 
     private static string Cut(string? text, int max) => text is null ? string.Empty : text.Length <= max ? text : text[..max];
 
-    private static string EscapeLike(string text) => text.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("%", "\\%", StringComparison.Ordinal).Replace("_", "\\_", StringComparison.Ordinal);
+    // "!" rather than a backslash: MariaDB reads ESCAPE '\' as an unterminated string (backslash escapes the quote).
+    private static string EscapeLike(string text) => text.Replace("!", "!!", StringComparison.Ordinal).Replace("%", "!%", StringComparison.Ordinal).Replace("_", "!_", StringComparison.Ordinal);
 
     private async Task<PortalDbContext> MemberDbAsync(Guid userId, CancellationToken cancellationToken) =>
         (await portal.OpenForMemberAsync(userId, ownerOnly: false, cancellationToken).ConfigureAwait(false)).Db;
