@@ -332,8 +332,29 @@ public sealed class AppLinkService(PortalDb portal, AuditLog audit, ILogger<AppL
         // Earlier access tokens of the link go: only the newest pair is valid.
         await db.AppTokens.Where(t => t.AppLinkId == token.AppLinkId && t.Kind == AppTokenKind.Access).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
         var response = IssueTokens(db, token.AppLink);
-        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (DbUpdateException)
+        {
+            // A request racing with the same token saw it used and revoked the link before these tokens were saved.
+            if (!await LinkExistsAsync(token.AppLinkId).ConfigureAwait(false))
+            {
+                throw new OAuthException("invalid_grant", "The link was revoked for safety. Link the app again.");
+            }
+
+            throw;
+        }
+
         return response;
+    }
+
+    // Asked in a fresh context: the one that failed to save still holds the rejected changes.
+    private async Task<bool> LinkExistsAsync(Guid linkId)
+    {
+        await using var db = portal.Unscoped();
+        return await db.AppLinks.IgnoreQueryFilters().AnyAsync(l => l.Id == linkId, CancellationToken.None).ConfigureAwait(false);
     }
 
     /// <summary>The app link of an access token, or null when the token is unknown, expired or no longer allowed.</summary>
