@@ -2,7 +2,7 @@
 .SYNOPSIS
   Publishes Cantibeam for win-x64 as a single file and builds the NSIS installer.
 .PARAMETER Version
-  Version number, e.g. 2027.1. Defaults to the <Version> in Directory.Build.props.
+  Version number, e.g. 2027.2. Defaults to the <Version> in Directory.Build.props.
 .PARAMETER MakeNsis
   Path to makensis.exe. Defaults to makensis on PATH or the standard install location.
 .PARAMETER CertificateFile
