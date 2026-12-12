@@ -54,6 +54,31 @@ public sealed class HostingTests : IDisposable
     }
 
     [Fact]
+    public void Mysql_bulk_deletes_are_written_so_mariadb_accepts_them()
+    {
+        // As the provider writes them (the statement from a MariaDB log), and the form both servers accept.
+        Assert.Equal(
+            "DELETE `a` FROM `AuditEntries` AS `a`\nWHERE `a`.`At` < timestamp('2025-12-12 08:42:49.426257')",
+            Data.MySql.PortableDeleteInterceptor.Rewrite("DELETE FROM `AuditEntries` AS `a`\nWHERE `a`.`At` < timestamp('2025-12-12 08:42:49.426257')"));
+        Assert.Equal(
+            "DELETE `u` FROM `portal`.`Users` AS `u`\r\nWHERE `u`.`Id` = @p0;\r\nDELETE `o` FROM `Organisations` AS `o`",
+            Data.MySql.PortableDeleteInterceptor.Rewrite("DELETE FROM `portal`.`Users` AS `u`\r\nWHERE `u`.`Id` = @p0;\r\nDELETE FROM `Organisations` AS `o`"));
+
+        // Other statements, and deletes without an alias, are left alone.
+        const string update = "UPDATE `Schedules` AS `s` SET `s`.`LockedById` = NULL";
+        Assert.Equal(update, Data.MySql.PortableDeleteInterceptor.Rewrite(update));
+        const string plain = "DELETE FROM `MailCounts` WHERE `Id` = @p0";
+        Assert.Equal(plain, Data.MySql.PortableDeleteInterceptor.Rewrite(plain));
+        const string text = "INSERT INTO `Notes` (`Text`) VALUES ('DELETE FROM `x` AS `y`')";
+        Assert.Equal(text, Data.MySql.PortableDeleteInterceptor.Rewrite(text));
+
+        var options = new DbContextOptionsBuilder<Data.PortalDbContext>();
+        PortalDatabase.Configure(options, DatabaseProvider.MySql, "Server=localhost;Database=x;User=x;Password=x");
+        var interceptors = options.Options.FindExtension<Microsoft.EntityFrameworkCore.Infrastructure.CoreOptionsExtension>()!.Interceptors!;
+        Assert.Contains(Data.MySql.PortableDeleteInterceptor.Instance, interceptors);
+    }
+
+    [Fact]
     public void Mysql_uses_a_migration_lock_that_works_on_mariadb_and_keeps_the_providers_history()
     {
         var options = new DbContextOptionsBuilder<Data.PortalDbContext>();

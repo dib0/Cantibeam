@@ -50,6 +50,9 @@ public static class PortalDatabase
 
                 // The provider's migration lock fails on MariaDB and some hosted servers.
                 options.ReplaceService<Microsoft.EntityFrameworkCore.Migrations.IHistoryRepository, Data.MySql.PortableMySqlHistoryRepository>();
+
+                // Its bulk deletes use a table alias MariaDB rejects; they are rewritten to a form both accept.
+                options.AddInterceptors(Data.MySql.PortableDeleteInterceptor.Instance);
                 break;
             case DatabaseProvider.SqlServer:
                 options.UseSqlServer(connectionString, o =>
