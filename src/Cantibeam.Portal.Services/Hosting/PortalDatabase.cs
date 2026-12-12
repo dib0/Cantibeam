@@ -47,6 +47,9 @@ public static class PortalDatabase
                 break;
             case DatabaseProvider.MySql:
                 options.UseMySQL(connectionString, o => o.MigrationsAssembly(typeof(Data.MySql.DesignTimeFactory).Assembly.GetName().Name));
+
+                // The provider's migration lock fails on MariaDB and some hosted servers.
+                options.ReplaceService<Microsoft.EntityFrameworkCore.Migrations.IHistoryRepository, Data.MySql.PortableMySqlHistoryRepository>();
                 break;
             case DatabaseProvider.SqlServer:
                 options.UseSqlServer(connectionString, o =>

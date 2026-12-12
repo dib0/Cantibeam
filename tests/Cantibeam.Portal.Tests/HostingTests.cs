@@ -54,6 +54,27 @@ public sealed class HostingTests : IDisposable
     }
 
     [Fact]
+    public void Mysql_uses_a_migration_lock_that_works_on_mariadb_and_keeps_the_providers_history()
+    {
+        var options = new DbContextOptionsBuilder<Data.PortalDbContext>();
+        PortalDatabase.Configure(options, DatabaseProvider.MySql, "Server=localhost;Database=x;User=x;Password=x");
+        using var db = new Data.PortalDbContext(options.Options, new Data.FixedOrganisationContext(null));
+        var history = Microsoft.EntityFrameworkCore.Infrastructure.AccessorExtensions.GetService<Microsoft.EntityFrameworkCore.Migrations.IHistoryRepository>(db);
+        Assert.IsType<Data.MySql.PortableMySqlHistoryRepository>(history);
+
+        // The provider's own scripts are kept.
+        Assert.Contains("__EFMigrationsHistory", history.GetCreateIfNotExistsScript(), StringComparison.Ordinal);
+        Assert.Contains("'20260101000000_X'", history.GetDeleteScript("20260101000000_X"), StringComparison.Ordinal);
+
+        // GET_LOCK: 1 is the lock, NULL (MariaDB, hosted servers) goes on without one, 0 is a timeout.
+        Assert.True(Data.MySql.PortableMySqlHistoryRepository.IsLocked(1L));
+        Assert.True(Data.MySql.PortableMySqlHistoryRepository.IsLocked(1));
+        Assert.False(Data.MySql.PortableMySqlHistoryRepository.IsLocked(DBNull.Value));
+        Assert.False(Data.MySql.PortableMySqlHistoryRepository.IsLocked(null));
+        Assert.Throws<TimeoutException>(() => Data.MySql.PortableMySqlHistoryRepository.IsLocked(0L));
+    }
+
+    [Fact]
     public async Task Without_an_smtp_server_mail_is_written_to_the_data_directory()
     {
         var sender = new MailSender(Options.Create(new SmtpOptions()), Options.Create(new PortalOptions { DataDirectory = _dir }), NullLogger<MailSender>.Instance);
