@@ -72,4 +72,28 @@ public sealed class LyricsPageLookTests
         Assert.True(LyricsPageLook.IsLight("#FFFFFF"));
         Assert.False(LyricsPageLook.IsLight("nonsense"));
     }
+
+    [Fact]
+    public void Page_options_show_everything_by_default_and_carry_the_idle_text_as_plain_json()
+    {
+        using var defaults = System.Text.Json.JsonDocument.Parse(LyricsPageLook.PageJson(new AppSettings()));
+        Assert.True(defaults.RootElement.GetProperty("title").GetBoolean());
+        Assert.True(defaults.RootElement.GetProperty("chords").GetBoolean());
+        Assert.Equal(string.Empty, defaults.RootElement.GetProperty("idle").GetString());
+
+        var json = LyricsPageLook.PageJson(new AppSettings
+        {
+            LyricsPageShowTitle = false,
+            LyricsPageShowChords = false,
+            LyricsPageIdleText = "  Welcome <b>\"all\"</b>\r\nCoffee after  ",
+        });
+        Assert.DoesNotContain("<b>", json, StringComparison.Ordinal);
+        using var chosen = System.Text.Json.JsonDocument.Parse(json);
+        Assert.False(chosen.RootElement.GetProperty("title").GetBoolean());
+        Assert.False(chosen.RootElement.GetProperty("chords").GetBoolean());
+        Assert.Equal("Welcome <b>\"all\"</b>\nCoffee after", chosen.RootElement.GetProperty("idle").GetString());
+
+        using var longText = System.Text.Json.JsonDocument.Parse(LyricsPageLook.PageJson(new AppSettings { LyricsPageIdleText = new string('a', 5000) }));
+        Assert.Equal(LyricsPageLook.MaxIdleTextLength, longText.RootElement.GetProperty("idle").GetString()!.Length);
+    }
 }

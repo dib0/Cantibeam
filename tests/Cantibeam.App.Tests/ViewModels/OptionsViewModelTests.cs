@@ -83,6 +83,31 @@ public sealed class OptionsViewModelTests
     }
 
     [Fact]
+    public void The_lyrics_page_content_round_trips()
+    {
+        var settings = new AppSettings();
+        var vm = Create(settings);
+        Assert.True(vm.LyricsPageShowTitle);
+        Assert.True(vm.LyricsPageShowChords);
+        Assert.Equal(string.Empty, vm.LyricsPageIdleText);
+
+        vm.LyricsPageShowTitle = false;
+        vm.LyricsPageShowChords = false;
+        vm.LyricsPageIdleText = "  Welcome  ";
+        vm.Apply();
+        Assert.False(settings.LyricsPageShowTitle);
+        Assert.False(settings.LyricsPageShowChords);
+        Assert.Equal("Welcome", settings.LyricsPageIdleText);
+
+        var again = Create(settings);
+        Assert.False(again.LyricsPageShowTitle);
+        Assert.Equal("Welcome", again.LyricsPageIdleText);
+        again.LyricsPageIdleText = "   ";
+        again.Apply();
+        Assert.Null(settings.LyricsPageIdleText);
+    }
+
+    [Fact]
     public void The_lyrics_page_look_round_trips_and_resets()
     {
         var settings = new AppSettings();

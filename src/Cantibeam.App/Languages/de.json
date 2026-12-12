@@ -889,5 +889,12 @@
   "“{0}” is on the portal as a draft for {1}.": "„{0}“ ist als Entwurf für {1} auf dem Portal.",
   "Folder for schedules from the portal": "Ordner für Abläufe vom Portal",
   "No schedules on the portal in these dates.": "Keine Abläufe auf dem Portal in diesem Zeitraum.",
-  "This server does not allow the AI service's address.": "Dieser Server erlaubt die Adresse des KI-Dienstes nicht."
+  "This server does not allow the AI service's address.": "Dieser Server erlaubt die Adresse des KI-Dienstes nicht.",
+  "LYRICS PAGE CONTENT": "INHALT DER LIEDTEXTSEITE",
+  "Show the title above the lyrics": "Titel über dem Text anzeigen",
+  "Offer a Chords check box": "Kontrollkästchen Akkorde anbieten",
+  "Without the check box the page never shows chords, so songs are always shown with their translation.": "Ohne das Kontrollkästchen zeigt die Seite nie Akkorde, Lieder werden also immer mit ihrer Übersetzung angezeigt.",
+  "Text when nothing is shown": "Text, wenn nichts angezeigt wird",
+  "For example: Welcome! The service starts at 10:00.": "Zum Beispiel: Willkommen! Der Gottesdienst beginnt um 10:00 Uhr.",
+  "Shown on the lyrics page before the service starts, after Clear, and while the screen is black or the text is hidden. Leave empty to show nothing.": "Wird auf der Liedtextseite angezeigt, bevor der Gottesdienst beginnt, nach Leeren und solange der Bildschirm schwarz oder der Text ausgeblendet ist. Leer lassen, um nichts anzuzeigen."
 }

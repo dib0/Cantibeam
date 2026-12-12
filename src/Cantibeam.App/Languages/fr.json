@@ -889,5 +889,12 @@
   "“{0}” is on the portal as a draft for {1}.": "« {0} » est sur le portail comme brouillon pour le {1}.",
   "Folder for schedules from the portal": "Dossier des déroulements du portail",
   "No schedules on the portal in these dates.": "Aucun déroulement sur le portail entre ces dates.",
-  "This server does not allow the AI service's address.": "Ce serveur n'autorise pas l'adresse du service d'IA."
+  "This server does not allow the AI service's address.": "Ce serveur n'autorise pas l'adresse du service d'IA.",
+  "LYRICS PAGE CONTENT": "CONTENU DE LA PAGE DES PAROLES",
+  "Show the title above the lyrics": "Afficher le titre au-dessus des paroles",
+  "Offer a Chords check box": "Proposer une case Accords",
+  "Without the check box the page never shows chords, so songs are always shown with their translation.": "Sans la case, la page n’affiche jamais les accords : les chants sont donc toujours affichés avec leur traduction.",
+  "Text when nothing is shown": "Texte quand rien n’est affiché",
+  "For example: Welcome! The service starts at 10:00.": "Par exemple : Bienvenue ! Le culte commence à 10 h 00.",
+  "Shown on the lyrics page before the service starts, after Clear, and while the screen is black or the text is hidden. Leave empty to show nothing.": "Affiché sur la page des paroles avant le début du culte, après Effacer, et tant que l’écran est noir ou le texte masqué. Laissez vide pour ne rien afficher."
 }

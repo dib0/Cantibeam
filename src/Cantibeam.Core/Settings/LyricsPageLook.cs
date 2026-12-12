@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using System.Text.Json;
 
 namespace Cantibeam.Core.Settings;
 
@@ -89,6 +90,30 @@ public static class LyricsPageLook
         css.Append("--lyrics-font: ").Append(family).Append("; ");
         css.Append("--lyrics-size: ").Append(size.ToString("0.##", CultureInfo.InvariantCulture)).Append("; }\n");
         return css.ToString();
+    }
+
+    /// <summary>The longest default text the lyrics page shows while nothing is live.</summary>
+    public const int MaxIdleTextLength = 1000;
+
+    /// <summary>
+    /// What the lyrics page shows besides the slide, as JSON for the page: whether the title and the Chords check box
+    /// are shown, and the text shown while nothing is live. The page puts the text in as text, never as HTML.
+    /// </summary>
+    public static string PageJson(AppSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        var idle = settings.LyricsPageIdleText?.Replace("\r\n", "\n", StringComparison.Ordinal).Trim() ?? string.Empty;
+        using var buffer = new MemoryStream();
+        using (var json = new Utf8JsonWriter(buffer))
+        {
+            json.WriteStartObject();
+            json.WriteBoolean("title", settings.LyricsPageShowTitle);
+            json.WriteBoolean("chords", settings.LyricsPageShowChords);
+            json.WriteString("idle", idle[..Math.Min(idle.Length, MaxIdleTextLength)]);
+            json.WriteEndObject();
+        }
+
+        return Encoding.UTF8.GetString(buffer.ToArray());
     }
 
     // The browser's own font kinds are written without quotes, or they would be looked for as a font named so.

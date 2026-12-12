@@ -3,8 +3,12 @@
 const slideEl = document.getElementById('slide');
 const titleEl = document.getElementById('title');
 const chordsBox = document.getElementById('showChords');
+const chordsLabel = chordsBox.closest('label');
+const headerEl = document.querySelector('.lyrics header');
 chordsBox.checked = localStorage.getItem('cantibeam.chords') === '1';
 let last = null;
+// Set in Options > Network: show the title, offer the Chords check box, the text for when nothing is live.
+let page = { title: true, chords: true, idle: '' };
 
 chordsBox.addEventListener('change', () => {
   localStorage.setItem('cantibeam.chords', chordsBox.checked ? '1' : '0');
@@ -19,17 +23,31 @@ function div(cls, text) {
   return el;
 }
 
+function showIdle() {
+  if (!page.idle) return;
+  slideEl.classList.add('idle');
+  for (const line of (page.idle || '').split('\n')) slideEl.append(div('line', line));
+}
+
 function render(state) {
   last = state;
   slideEl.replaceChildren();
-  if (!state) return;
-  const slide = state.slides && state.index >= 0 ? state.slides[state.index] : null;
-  titleEl.textContent = state.title || '';
+  slideEl.classList.remove('idle');
+  titleEl.classList.toggle('hidden', page.title === false);
+  chordsLabel.classList.toggle('hidden', page.chords === false);
+  headerEl.classList.toggle('hidden', page.title === false && page.chords === false);
+  const slide = state && state.slides && state.index >= 0 ? state.slides[state.index] : null;
+  const shown = slide && !state.isBlack && !state.isTextHidden;
+  titleEl.textContent = shown ? state.title || '' : '';
   titleEl.dir = 'auto';
-  if (!slide || state.isBlack || state.isTextHidden) return;
+  if (!shown) {
+    showIdle();
+    return;
+  }
 
   const chords = slide.chords || [];
-  const withChords = chordsBox.checked && chords.some(c => c && c.trim());
+  // Without the check box (Options) chords are never shown, so the translation always is, line by line.
+  const withChords = page.chords !== false && chordsBox.checked && chords.some(c => c && c.trim());
   if (withChords) {
     // Chords sit above their lyric line in columns, so this block uses a fixed-width font.
     const block = document.createElement('div');
@@ -70,7 +88,11 @@ function updateLook(next) {
       if (!response.ok) { await sleep(2000); continue; }
       const data = await response.json();
       updateLook(data.look);
-      if (data.version !== version) { version = data.version; render(data.state); }
+      if (data.version !== version) {
+        version = data.version;
+        if (data.page) page = data.page;
+        render(data.state);
+      }
     } catch {
       await sleep(2000);
     }

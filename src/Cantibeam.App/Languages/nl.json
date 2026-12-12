@@ -889,5 +889,12 @@
   "“{0}” is on the portal as a draft for {1}.": "“{0}” staat op het portaal als concept voor {1}.",
   "Folder for schedules from the portal": "Map voor liturgieën van het portaal",
   "No schedules on the portal in these dates.": "Geen liturgieën op het portaal tussen deze data.",
-  "This server does not allow the AI service's address.": "Deze server staat het adres van de AI-dienst niet toe."
+  "This server does not allow the AI service's address.": "Deze server staat het adres van de AI-dienst niet toe.",
+  "LYRICS PAGE CONTENT": "INHOUD VAN DE TEKSTPAGINA",
+  "Show the title above the lyrics": "Titel boven de tekst tonen",
+  "Offer a Chords check box": "Selectievakje Akkoorden aanbieden",
+  "Without the check box the page never shows chords, so songs are always shown with their translation.": "Zonder het selectievakje toont de pagina nooit akkoorden, dus liederen worden altijd met hun vertaling getoond.",
+  "Text when nothing is shown": "Tekst als er niets wordt getoond",
+  "For example: Welcome! The service starts at 10:00.": "Bijvoorbeeld: Welkom! De dienst begint om 10:00 uur.",
+  "Shown on the lyrics page before the service starts, after Clear, and while the screen is black or the text is hidden. Leave empty to show nothing.": "Getoond op de tekstpagina voordat de dienst begint, na Wissen en terwijl het scherm zwart is of de tekst verborgen. Laat leeg om niets te tonen."
 }

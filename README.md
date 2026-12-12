@@ -130,6 +130,8 @@ The remote control is encrypted (HTTPS) with a certificate Cantibeam makes itsel
 
 To add your own content to the lyrics page, such as a statistics script (Plausible, Matomo, Google Analytics) or a notice, fill in **Extra HTML for the lyrics page** in the same section. It is added unchanged before the end of the page body. While it is filled in, the lyrics page may run inline scripts and load scripts, styles and images from other sites; the remote control page keeps its strict policy. Only add code you trust. Because the remote control is on another port, a script on the lyrics page cannot sign in to it or send commands.
 
+Under **Lyrics page content** you choose whether the page shows the title and offers the Chords check box. Without the check box chords are never shown, so a song is always shown with its translation under each line. **Text when nothing is shown** (for example a welcome) appears on the lyrics page before the service starts, after Clear, and while the screen is black or the text is hidden. Open pages change at once.
+
 ### AI assistants
 
 Cantibeam can let an AI assistant on the same computer, such as Claude Code, Codex or OpenCode, build a schedule for you, for example from an order of service in a Word document. Turn it on under **Options > Advanced > AI assistants**: Cantibeam makes a token and starts an [MCP](https://modelcontextprotocol.io) server at `http://localhost:1112/mcp` whenever it runs. On Windows the token is stored encrypted for your Windows account, like the AI service keys.

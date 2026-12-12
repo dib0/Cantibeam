@@ -220,6 +220,19 @@
             <TextBlock Grid.Row="4" Grid.Column="1" Classes="subtle" TextWrapping="Wrap"
                        Text="Used on the lyrics page of every phone and tablet; open pages change at once. A font is only used when the device has it, otherwise its own font is shown." />
           </Grid>
+          <TextBlock Classes="h2" Text="LYRICS PAGE CONTENT" />
+          <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="188" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+            <CheckBox Grid.Column="1" Content="Show the title above the lyrics" IsChecked="{Binding LyricsPageShowTitle}" />
+            <CheckBox Grid.Row="1" Grid.Column="1" Content="Offer a Chords check box" IsChecked="{Binding LyricsPageShowChords}" />
+            <TextBlock Grid.Row="2" Grid.Column="1" Classes="subtle" TextWrapping="Wrap"
+                       Text="Without the check box the page never shows chords, so songs are always shown with their translation." />
+            <TextBlock Grid.Row="3" Text="Text when nothing is shown" Margin="0,6,0,0" />
+            <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding LyricsPageIdleText}" AcceptsReturn="True" TextWrapping="Wrap" Height="80"
+                     MaxLength="1000" PlaceholderText="For example: Welcome! The service starts at 10:00." />
+            <TextBlock Grid.Row="4" Grid.Column="1" Classes="subtle" TextWrapping="Wrap"
+                       Text="Shown on the lyrics page before the service starts, after Clear, and while the screen is black or the text is hidden. Leave empty to show nothing." />
+          </Grid>
           </StackPanel>
         </ScrollViewer>
       </TabItem>

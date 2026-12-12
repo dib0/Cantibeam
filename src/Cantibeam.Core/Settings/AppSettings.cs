@@ -138,6 +138,18 @@ public sealed class AppSettings
     /// </summary>
     public string? LyricsPageCustomHtml { get; set; }
 
+    /// <summary>Show the song or item title at the top of the lyrics page.</summary>
+    public bool LyricsPageShowTitle { get; set; } = true;
+
+    /// <summary>
+    /// Offer the Chords check box on the lyrics page. Without it the page never shows chords, so a song is always
+    /// shown with its translation under each line.
+    /// </summary>
+    public bool LyricsPageShowChords { get; set; } = true;
+
+    /// <summary>Text the lyrics page shows while nothing is live (before the service, after Clear); null shows nothing.</summary>
+    public string? LyricsPageIdleText { get; set; }
+
     /// <summary>The lyrics page's font; null uses the phone's own font. See <see cref="LyricsPageLook"/>.</summary>
     public string? LyricsPageFont { get; set; }
 

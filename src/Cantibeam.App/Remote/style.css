@@ -22,6 +22,7 @@ body.lyrics-page .lyrics main { font-family: var(--lyrics-font, inherit); font-s
 .lyrics .block { display: inline-block; text-align: left; margin: 0 auto; }
 .lyrics .translation { color: var(--muted); font-style: italic; font-size: calc(clamp(1rem, 4vw, 1.8rem) * var(--lyrics-size, 1)); margin: 0 0 .45em; }
 .lyrics .block ~ .translation { margin-top: .6em; }
+.lyrics main.idle .line { white-space: pre-wrap; min-height: 1.2em; }
 
 /* Remote page */
 .remote { max-width: 900px; margin: 0 auto; padding: 12px; display: grid; gap: 12px; }

@@ -173,6 +173,29 @@ public sealed class RemoteServerTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task The_page_options_come_with_the_state_and_wake_open_pages()
+    {
+        _server.LyricsPageOptions = LyricsPageLook.PageJson(new AppSettings());
+        await _server.StartAsync(_port, _remotePort, null);
+        using var client = Client();
+        using var first = JsonDocument.Parse(await client.GetStringAsync("api/state", Ct));
+        Assert.True(first.RootElement.GetProperty("page").GetProperty("chords").GetBoolean());
+        var version = first.RootElement.GetProperty("version").GetInt64();
+        var look = first.RootElement.GetProperty("look").GetInt64();
+
+        // The same options wake nobody; new ones do, without loading the look again.
+        var waiting = client.GetStringAsync($"api/state?v={version}", Ct);
+        _server.LyricsPageOptions = LyricsPageLook.PageJson(new AppSettings());
+        await Task.Delay(150, Ct);
+        Assert.False(waiting.IsCompleted);
+        _server.LyricsPageOptions = LyricsPageLook.PageJson(new AppSettings { LyricsPageShowChords = false, LyricsPageIdleText = "Welcome" });
+        using var second = JsonDocument.Parse(await waiting);
+        Assert.False(second.RootElement.GetProperty("page").GetProperty("chords").GetBoolean());
+        Assert.Equal("Welcome", second.RootElement.GetProperty("page").GetProperty("idle").GetString());
+        Assert.Equal(look, second.RootElement.GetProperty("look").GetInt64());
+    }
+
+    [Fact]
     public async Task State_is_long_polled_until_it_changes()
     {
         await _server.StartAsync(_port, _remotePort, null);

@@ -59,6 +59,7 @@ public sealed class NetworkServers : IDisposable
         }).GetTask());
         _remote.LyricsCustomHtml = settings.LyricsPageCustomHtml;
         _remote.LyricsLookCss = Core.Settings.LyricsPageLook.Css(settings);
+        _remote.LyricsPageOptions = Core.Settings.LyricsPageLook.PageJson(settings);
         try
         {
             await _remote.StartAsync(settings.RemotePort, settings.RemoteControlPort, settings.RemotePasswordHash, CertificateFor(settings));

@@ -60,25 +60,43 @@ public sealed partial class RemoteServer : IAsyncDisposable
     public string LyricsLookCss
     {
         get => _lyricsLook;
-        set
-        {
-            TaskCompletionSource changed;
-            lock (_stateGate)
-            {
-                if (string.Equals(value, _lyricsLook, StringComparison.Ordinal))
-                {
-                    return;
-                }
+        set => SetPageSetting(ref _lyricsLook, value ?? string.Empty, newLook: true);
+    }
 
-                _lyricsLook = value ?? string.Empty;
-                _lookVersion++;
-                _version++;
-                changed = _changed;
-                _changed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+    private string _lyricsPageOptions = "{}";
+
+    /// <summary>
+    /// What the lyrics page shows besides the slide (<see cref="Core.Settings.LyricsPageLook.PageJson"/>): sent with
+    /// every state, and open pages are woken when it changes.
+    /// </summary>
+    public string LyricsPageOptions
+    {
+        get => _lyricsPageOptions;
+        set => SetPageSetting(ref _lyricsPageOptions, string.IsNullOrWhiteSpace(value) ? "{}" : value, newLook: false);
+    }
+
+    private void SetPageSetting(ref string field, string value, bool newLook)
+    {
+        TaskCompletionSource changed;
+        lock (_stateGate)
+        {
+            if (string.Equals(value, field, StringComparison.Ordinal))
+            {
+                return;
             }
 
-            changed.TrySetResult();
+            field = value;
+            if (newLook)
+            {
+                _lookVersion++;
+            }
+
+            _version++;
+            changed = _changed;
+            _changed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         }
+
+        changed.TrySetResult();
     }
 
     // With custom HTML the lyrics page may run inline scripts and load from other sites (for statistics
@@ -339,8 +357,10 @@ public sealed partial class RemoteServer : IAsyncDisposable
         });
     }
 
-    // Called with _stateGate held. "look" tells the lyrics page to load its font and colours again.
-    private IResult StateJson() => Results.Content($"{{\"version\":{_version},\"look\":{_lookVersion},\"state\":{_state}}}", "application/json");
+    // Called with _stateGate held. "look" tells the lyrics page to load its font and colours again; "page" says
+    // whether it shows the title and the Chords check box, and its text for when nothing is live.
+    private IResult StateJson() =>
+        Results.Content($"{{\"version\":{_version},\"look\":{_lookVersion},\"page\":{_lyricsPageOptions},\"state\":{_state}}}", "application/json");
 
     private static readonly HashSet<string> KnownActions = ["next", "previous", "black", "hide", "logo", "clear", "slide", "item"];
 
