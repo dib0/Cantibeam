@@ -430,3 +430,7 @@ FodyWeavers.xsd
 
 # Code coverage output
 TestResults/
+
+# Local portal settings with secrets (use user-secrets or env vars elsewhere)
+src/Cantibeam.Portal/appsettings.Development.json
+src/Cantibeam.Portal/data/

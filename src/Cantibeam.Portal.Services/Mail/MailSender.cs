@@ -62,11 +62,13 @@ public sealed class MailSender(IOptions<SmtpOptions> smtp, IOptions<PortalOption
     }
 
     /// <summary>
-    /// True for the errors a failed delivery raises (no connection, refused login, a rejected address, a full
-    /// disk for the .eml fallback): callers log these and carry on, other errors are bugs and propagate.
+    /// True for the errors a failed delivery raises (no connection, a timeout, a failed TLS handshake, refused login,
+    /// a rejected address, a full disk for the .eml fallback): callers log these and carry on, other errors are bugs
+    /// and propagate.
     /// </summary>
     public static bool IsDeliveryFailure(Exception error) =>
         error is IOException or InvalidOperationException or System.Net.Sockets.SocketException or UnauthorizedAccessException
+            or TimeoutException or SslHandshakeException
             or MailKit.ServiceNotConnectedException or MailKit.ProtocolException or SmtpCommandException or AuthenticationException
             or ParseException;
 

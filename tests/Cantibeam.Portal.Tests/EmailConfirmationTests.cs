@@ -120,6 +120,8 @@ public sealed class EmailConfirmationTests
         Assert.True(MailSender.IsDeliveryFailure(new SocketException()));
         Assert.True(MailSender.IsDeliveryFailure(new MailKit.Security.AuthenticationException()));
         Assert.True(MailSender.IsDeliveryFailure(new MimeKit.ParseException("bad address", 0, 0)));
+        Assert.True(MailSender.IsDeliveryFailure(new TimeoutException()));
+        Assert.True(MailSender.IsDeliveryFailure(new MailKit.Security.SslHandshakeException()));
         Assert.False(MailSender.IsDeliveryFailure(new ArgumentNullException()));
     }
 }
