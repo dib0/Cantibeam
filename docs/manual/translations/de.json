@@ -1321,7 +1321,7 @@
  },
  {
   "id": 393,
-  "text": "Öffnen Sie <b>Extras > Optionen...</b>. Die Optionen sind auf sieben Registerkarten verteilt: Allgemein, Anzeige, Text, Bibel, KI, Netzwerk und Erweitert. Drücken Sie <b>OK</b>, um die Änderungen auf allen Registerkarten zu speichern, oder <b>Abbrechen</b>, um sie zu verwerfen."
+  "text": "Öffnen Sie <b>Extras > Optionen...</b>. Die Optionen sind auf acht Registerkarten verteilt: Allgemein, Anzeige, Text, Bibel, KI, Netzwerk, Updates und Erweitert. Drücken Sie <b>OK</b>, um die Änderungen auf allen Registerkarten zu speichern, oder <b>Abbrechen</b>, um sie zu verwerfen."
  },
  {
   "id": 394,
@@ -1897,15 +1897,15 @@
  },
  {
   "id": 543,
-  "text": "Registerkarte Erweitert"
+  "text": "Registerkarte Updates"
  },
  {
   "id": 544,
-  "text": "Einstellungen, die die meisten Gemeinden nie brauchen. Ändern Sie sie nur, wenn Sie wissen, wofür sie sind."
+  "text": "Ob Cantibeam beim Start nach einer neuen Version sucht."
  },
  {
   "id": 545,
-  "text": "KI-Assistenten"
+  "text": "Automatische Updates"
  },
  {
   "id": 546,
@@ -1919,302 +1919,344 @@
  },
  {
   "id": 548,
-  "text": "KI-Assistenten auf diesem Computer, etwa Claude Code oder Codex, Abläufe erstellen lassen"
+  "text": "Bei jedem Start von Cantibeam nach einer neuen Version suchen"
  },
  {
   "id": 549,
-  "text": "Schaltet die Verbindung für KI-Assistenten ein oder aus (Kapitel 10). Cantibeam erstellt beim ersten Mal ein Token."
+  "text": "Standardmäßig eingeschaltet. Bei jedem Start fragt Cantibeam GitHub nach der neuesten Veröffentlichung. Gibt es eine neuere Version, fragt es Das Update jetzt herunterladen?: Ja öffnet die Veröffentlichungsseite in Ihrem Browser, Nein macht einfach weiter. Es wird nichts von selbst installiert, und es wird nichts über Sie oder Ihre Gemeinde gesendet."
  },
  {
   "id": 550,
-  "text": "Port"
+  "text": "Diese Version"
  },
  {
   "id": 551,
-  "text": "Der Port auf diesem Computer, von 1024 bis 65535. Standard: 1112."
- },
- {
-  "id": 552,
-  "text": "Adresse"
+  "text": "Die Version von Cantibeam, die gerade läuft."
  },
  {
   "id": 553,
-  "text": "Die Adresse, mit der sich Assistenten verbinden, etwa http://localhost:1112/mcp."
+  "text": "Registerkarte Erweitert"
  },
  {
   "id": 554,
-  "text": "Token"
+  "text": "Einstellungen, die die meisten Gemeinden nie brauchen. Ändern Sie sie nur, wenn Sie wissen, wofür sie sind."
  },
  {
   "id": 555,
-  "text": "Das Geheimnis, das Assistenten senden müssen. Kopieren legt es in die Zwischenablage; Neues Token erstellt ein neues, wonach Assistenten neu eingerichtet werden müssen."
+  "text": "KI-Assistenten"
  },
  {
   "id": 556,
-  "text": "Assistent einrichten"
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 557,
-  "text": "Für Claude Code kopieren kopiert einen Befehl zum Einfügen in ein Terminal; Für Codex kopieren kopiert die Zeilen für die config.toml von Codex; Für OpenCode kopieren kopiert eine opencode.json (Kapitel 10)."
+  "text": "Funktion",
+  "style": "b"
+ },
+ {
+  "id": 558,
+  "text": "KI-Assistenten auf diesem Computer, etwa Claude Code oder Codex, Abläufe erstellen lassen"
  },
  {
   "id": 559,
-  "text": "14. Tastenkürzel"
+  "text": "Schaltet die Verbindung für KI-Assistenten ein oder aus (Kapitel 10). Cantibeam erstellt beim ersten Mal ein Token."
  },
  {
   "id": 560,
-  "text": "<b>Hilfe > Tastenkürzel</b> zeigt diese Tabelle auch im Programm."
+  "text": "Port"
  },
  {
   "id": 561,
+  "text": "Der Port auf diesem Computer, von 1024 bis 65535. Standard: 1112."
+ },
+ {
+  "id": 562,
+  "text": "Adresse"
+ },
+ {
+  "id": 563,
+  "text": "Die Adresse, mit der sich Assistenten verbinden, etwa http://localhost:1112/mcp."
+ },
+ {
+  "id": 564,
+  "text": "Token"
+ },
+ {
+  "id": 565,
+  "text": "Das Geheimnis, das Assistenten senden müssen. Kopieren legt es in die Zwischenablage; Neues Token erstellt ein neues, wonach Assistenten neu eingerichtet werden müssen."
+ },
+ {
+  "id": 566,
+  "text": "Assistent einrichten"
+ },
+ {
+  "id": 567,
+  "text": "Für Claude Code kopieren kopiert einen Befehl zum Einfügen in ein Terminal; Für Codex kopieren kopiert die Zeilen für die config.toml von Codex; Für OpenCode kopieren kopiert eine opencode.json (Kapitel 10)."
+ },
+ {
+  "id": 569,
+  "text": "14. Tastenkürzel"
+ },
+ {
+  "id": 570,
+  "text": "<b>Hilfe > Tastenkürzel</b> zeigt diese Tabelle auch im Programm."
+ },
+ {
+  "id": 571,
   "text": "Tasten",
   "style": "b"
  },
  {
-  "id": 562,
+  "id": 572,
   "text": "Aktion",
   "style": "b"
  },
  {
-  "id": 563,
+  "id": 573,
   "text": "Ctrl+F"
  },
  {
-  "id": 564,
+  "id": 574,
   "text": "Lieder suchen"
  },
  {
-  "id": 565,
+  "id": 575,
   "text": "Enter"
  },
  {
-  "id": 566,
+  "id": 576,
   "text": "Das ausgewählte Lied oder den ausgewählten Abschnitt zum Ablauf hinzufügen"
  },
  {
-  "id": 567,
+  "id": 577,
   "text": "F5, Ctrl+Enter"
  },
  {
-  "id": 568,
+  "id": 578,
   "text": "Das Element in der Vorschau live schalten"
  },
  {
-  "id": 569,
+  "id": 579,
   "text": "F7"
  },
  {
-  "id": 570,
+  "id": 580,
   "text": "Vor dem Gottesdienst prüfen"
  },
  {
-  "id": 571,
+  "id": 581,
   "text": "Page Down, Ctrl+Right; Space im Live-Bereich"
  },
  {
-  "id": 572,
+  "id": 582,
   "text": "Nächste Folie"
  },
  {
-  "id": 573,
+  "id": 583,
   "text": "Page Up, Ctrl+Left"
  },
  {
-  "id": 574,
+  "id": 584,
   "text": "Vorherige Folie"
  },
  {
-  "id": 575,
+  "id": 585,
   "text": "B, Punkt, Ctrl+B"
  },
  {
-  "id": 576,
+  "id": 586,
   "text": "Schwarzbild"
  },
  {
-  "id": 577,
+  "id": 587,
   "text": "Shift+Buchstabe, dann eine Zahl"
  },
  {
-  "id": 578,
+  "id": 588,
   "text": "Zu einem Abschnitt des Live-Lieds springen: Shift+C Refrain, Shift+V dann 2 Strophe 2"
  },
  {
-  "id": 579,
+  "id": 589,
   "text": "Ctrl+T"
  },
  {
-  "id": 580,
+  "id": 590,
   "text": "Text ausblenden, Hintergrund behalten"
  },
  {
-  "id": 581,
+  "id": 591,
   "text": "Ctrl+L"
  },
  {
-  "id": 582,
+  "id": 592,
   "text": "Logo zeigen"
  },
  {
-  "id": 583,
+  "id": 593,
   "text": "Esc (im Live-Bereich)"
  },
  {
-  "id": 584,
+  "id": 594,
   "text": "Den Live-Bildschirm leeren"
  },
  {
-  "id": 585,
+  "id": 595,
   "text": "Ctrl+Z"
  },
  {
-  "id": 586,
+  "id": 596,
   "text": "Die letzte Änderung am Ablauf oder Live leeren rückgängig machen, je nachdem, was zuletzt kam"
  },
  {
-  "id": 587,
+  "id": 597,
   "text": "Ctrl+Y, Ctrl+Shift+Z"
  },
  {
-  "id": 588,
+  "id": 598,
   "text": "Wiederholen"
  },
  {
-  "id": 589,
+  "id": 599,
   "text": "Shift+F10"
  },
  {
-  "id": 590,
+  "id": 600,
   "text": "Das Menü des ausgewählten Liedes oder Elements im Ablauf öffnen"
  },
  {
-  "id": 591,
+  "id": 601,
   "text": "Ctrl+Shift+P"
  },
  {
-  "id": 592,
+  "id": 602,
   "text": "Das Projektorfenster ein- oder ausblenden"
  },
  {
-  "id": 593,
+  "id": 603,
   "text": "Ctrl+P"
  },
  {
-  "id": 594,
+  "id": 604,
   "text": "Das Liedblatt des ausgewählten Liedes drucken"
  },
  {
-  "id": 595,
+  "id": 605,
   "text": "Alt+Up, Alt+Down"
  },
  {
-  "id": 596,
+  "id": 606,
   "text": "Das ausgewählte Element im Ablauf verschieben (oder ziehen)"
  },
  {
-  "id": 597,
+  "id": 607,
   "text": "Delete"
  },
  {
-  "id": 598,
+  "id": 608,
   "text": "Das ausgewählte Element aus dem Ablauf entfernen"
  },
  {
-  "id": 599,
+  "id": 609,
   "text": "Ctrl+N"
  },
  {
-  "id": 600,
+  "id": 610,
   "text": "Neues Lied"
  },
  {
-  "id": 601,
+  "id": 611,
   "text": "Ctrl+O, Ctrl+S, Ctrl+Shift+S"
  },
  {
-  "id": 602,
+  "id": 612,
   "text": "Ablauf öffnen, speichern, speichern unter"
  },
  {
-  "id": 604,
+  "id": 614,
   "text": "15. Wo Ihre Daten gespeichert sind"
  },
  {
-  "id": 605,
+  "id": 615,
   "text": "Plattform",
   "style": "b"
  },
  {
-  "id": 606,
+  "id": 616,
   "text": "Ordner",
   "style": "b"
  },
  {
-  "id": 607,
+  "id": 617,
   "text": "Windows"
  },
  {
-  "id": 608,
+  "id": 618,
   "text": "%APPDATA%\\Cantibeam (meist C:\\Users\\<name>\\AppData\\Roaming\\Cantibeam)"
  },
  {
-  "id": 609,
+  "id": 619,
   "text": "Linux"
  },
  {
-  "id": 610,
+  "id": 620,
   "text": "~/.config/Cantibeam"
  },
  {
-  "id": 612,
+  "id": 622,
   "text": "Der Ordner enthält die Liederdatenbank (cantibeam.db), settings.json, die Ordner bibles und media, gespeicherte Abläufe, Protokolldateien, das Zertifikat der Fernbedienung und den Ordner recovery mit Kopien ungespeicherter Arbeit (Kapitel 7). Sichern Sie ihn, um Ihre Lieder zu schützen (siehe Sicherungen unten). Ein unerwarteter Fehler schließt weder Cantibeam noch den Projektor: Er wird in der Statusleiste gezeigt, zur Liste der Probleme hinzugefügt (Kapitel 2) und in eine datierte Datei im Ordner logs geschrieben (<b>Hilfe > Protokollordner öffnen</b>). Protokolle, die älter als 30 Tage sind, werden entfernt."
  },
  {
-  "id": 613,
+  "id": 623,
   "text": "Portable Nutzung"
  },
  {
-  "id": 614,
+  "id": 624,
   "text": "Um alles an einem anderen Ort aufzubewahren, zum Beispiel auf einem USB-Stick, legen Sie eine leere Datei namens portable neben die Programmdatei von Cantibeam; die Daten werden dann neben dem Programm gespeichert. Alternativ setzen Sie die Umgebungsvariable CANTIBEAM_HOME auf den gewünschten Ordner."
  },
  {
-  "id": 615,
+  "id": 625,
   "text": "Sicherungen"
  },
  {
-  "id": 616,
+  "id": 626,
   "text": "Cantibeam erstellt bei jedem Start eine Sicherung der Bibliothek, einige Sekunden nachdem sich das Hauptfenster öffnet. Die zehn neuesten automatischen Sicherungen werden im Ordner backups im Datenordner aufbewahrt; ältere werden gelöscht. Wie viele aufbewahrt werden und der Ordner werden unter Optionen > Allgemein bei Sicherungen eingestellt. Ein Ordner auf einem anderen Laufwerk oder in der Cloud schützt sie auch, wenn dieser Computer ausfällt. Solange die Bibliothek noch leer ist, wird nichts gesichert."
  },
  {
-  "id": 617,
+  "id": 627,
   "text": "Um selbst eine Sicherung zu erstellen, wählen Sie Datei > Bibliothek sichern... und wählen Sie, wo die ZIP-Datei gespeichert werden soll, zum Beispiel auf einem USB-Stick oder in einem Cloud-Ordner; sie muss außerhalb des Datenordners liegen, abgesehen von dessen Ordner backups. Die Sicherung enthält die Liederdatenbank, Einstellungen, Bibeln, Medien, Bilder aus geöffneten Abläufen und den Ordner schedules. Die Datenbank wird sicher kopiert, sodass Sie sichern können, während Cantibeam läuft. Protokolldateien, wiederherstellbare Dateien und Kopien ungespeicherter Arbeit werden ausgelassen."
  },
  {
-  "id": 618,
+  "id": 628,
   "text": "KI-Schlüssel und das Token für Assistenten sind nicht in der Sicherung, sodass ein verlorener USB-Stick niemandem Ihre Schlüssel gibt. Eine Wiederherstellung behält die Schlüssel, die dieser Computer bereits hat; auf einem anderen Computer geben Sie sie in den Optionen erneut ein. Das Zertifikat der Fernbedienung wird ebenfalls ausgelassen; Cantibeam erstellt ein neues, und Telefone warnen dann noch einmal davor."
  },
  {
-  "id": 619,
+  "id": 629,
   "text": "Um zu einer Sicherung zurückzukehren, wählen Sie Datei > Sicherung wiederherstellen... Das Fenster listet die Sicherungen im Sicherungsordner auf, die neuesten zuerst; Andere Sicherungsdatei... öffnet eine an einem anderen Ort gespeicherte, etwa auf einem USB-Stick. Wählen Sie eine Sicherung und drücken Sie Wiederherstellen... Nach Ihrer Bestätigung schließt sich Cantibeam, setzt Lieder, Einstellungen, Bibeln, Medien und Abläufe aus der Sicherung ein und startet neu. Der vorherige Stand wird zuerst als Sicherung vor einer Wiederherstellung gespeichert, sodass eine Wiederherstellung auf dieselbe Weise rückgängig gemacht werden kann."
  },
  {
-  "id": 620,
+  "id": 630,
   "text": "Lieder exportieren"
  },
  {
-  "id": 621,
+  "id": 631,
   "text": "Um Ihre Lieder in ein anderes Programm mitzunehmen oder sie in lesbarer Form aufzubewahren, wählen Sie <b>Bibliothek > Lieder exportieren</b> und dann <b>Als OpenLyrics (OpenLP und andere)...</b> oder <b>Als ChordPro...</b> und wählen Sie einen Ordner. Jedes Lied der Bibliothek wird eine eigene Datei, benannt nach Titel und Autor. OpenLyrics-Dateien behalten Titel, Autoren, Copyright, CCLI-Nummer, Tonart, Notizen, Reihenfolge und Übersetzungen; ChordPro-Dateien behalten die wichtigsten Angaben und den Liedtext. In beiden werden Akkorde in den Text geschrieben, wie in [G]Amazing [C]grace. Cantibeam liest beide Formate mit Datei > Lieder aus anderen Programmen importieren... wieder ein."
  },
  {
-  "id": 622,
+  "id": 632,
   "text": "16. Hilfe und Rückmeldungen"
  },
  {
-  "id": 623,
+  "id": 633,
   "text": "Haben Sie ein Problem gefunden oder einen Vorschlag? Eröffnen Sie ein Issue auf der Projektseite von Cantibeam auf GitHub, https://github.com/dib0/Cantibeam (<b>Hilfe > Über Cantibeam</b> zeigt die Adresse ebenfalls), und beschreiben Sie Schritt für Schritt, wie das Problem nach dem Start von Cantibeam auftritt. Je mehr Details, desto leichter lässt es sich beheben."
  },
  {
-  "id": 624,
+  "id": 634,
+  "text": "Wenn eine neue Version von Cantibeam erscheint, meldet Cantibeam das beim Start und bietet an, die Downloadseite auf GitHub zu öffnen. Soll es nicht mehr suchen, schalten Sie die Option unter <b>Extras > Optionen > Updates</b> aus (Kapitel 13). Neue Versionen stehen immer auf der Releases-Seite des Projekts."
+ },
+ {
+  "id": 635,
   "text": "Cantibeam ist freie Software unter der GNU General Public License v3.0. Es ist eine Portierung von Quelea und verdankt sein Design, seine Formate und jahrelange Praxiserfahrung Quelea und allen, die dazu beigetragen haben."
  }
 ]

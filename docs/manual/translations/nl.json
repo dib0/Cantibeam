@@ -1321,7 +1321,7 @@
  },
  {
   "id": 393,
-  "text": "Open <b>Extra > Opties...</b>. De opties zijn verdeeld over zeven tabbladen: Algemeen, Scherm, Tekst, Bijbel, AI, Netwerk en Geavanceerd. Druk op <b>OK</b> om de wijzigingen in alle tabbladen op te slaan, of op <b>Annuleren</b> om ze weg te gooien."
+  "text": "Open <b>Extra > Opties...</b>. De opties zijn verdeeld over acht tabbladen: Algemeen, Scherm, Tekst, Bijbel, AI, Netwerk, Updates en Geavanceerd. Druk op <b>OK</b> om de wijzigingen in alle tabbladen op te slaan, of op <b>Annuleren</b> om ze weg te gooien."
  },
  {
   "id": 394,
@@ -1897,15 +1897,15 @@
  },
  {
   "id": 543,
-  "text": "Tabblad Geavanceerd"
+  "text": "Tabblad Updates"
  },
  {
   "id": 544,
-  "text": "Instellingen die de meeste kerken nooit nodig hebben. Wijzig ze alleen als je weet waarvoor ze dienen."
+  "text": "Of Cantibeam bij het starten naar een nieuwe versie zoekt."
  },
  {
   "id": 545,
-  "text": "AI-assistenten"
+  "text": "Automatische updates"
  },
  {
   "id": 546,
@@ -1919,302 +1919,344 @@
  },
  {
   "id": 548,
-  "text": "AI-assistenten op deze computer, zoals Claude Code of Codex, liturgieën laten maken"
+  "text": "Bij elke start van Cantibeam controleren op een nieuwe versie"
  },
  {
   "id": 549,
-  "text": "Zet de verbinding voor AI-assistenten aan of uit (hoofdstuk 10). Cantibeam maakt de eerste keer een token."
+  "text": "Standaard aan. Bij elke start vraagt Cantibeam GitHub naar de nieuwste uitgave. Is er een nieuwere versie, dan vraagt het De update nu downloaden?: Ja opent de uitgavepagina in je browser, Nee gaat gewoon verder. Er wordt niets vanzelf geïnstalleerd en er wordt niets over jou of je kerk verstuurd."
  },
  {
   "id": 550,
-  "text": "Poort"
+  "text": "Deze versie"
  },
  {
   "id": 551,
-  "text": "De poort op deze computer, van 1024 tot 65535. Standaard 1112."
- },
- {
-  "id": 552,
-  "text": "Adres"
+  "text": "De versie van Cantibeam die draait."
  },
  {
   "id": 553,
-  "text": "Het adres waarmee assistenten verbinding maken, zoals http://localhost:1112/mcp."
+  "text": "Tabblad Geavanceerd"
  },
  {
   "id": 554,
-  "text": "Token"
+  "text": "Instellingen die de meeste kerken nooit nodig hebben. Wijzig ze alleen als je weet waarvoor ze dienen."
  },
  {
   "id": 555,
-  "text": "Het geheime token dat assistenten moeten meesturen. Kopiëren zet het op het klembord; Nieuw token maakt een nieuw token, waarna assistenten opnieuw moeten worden ingesteld."
+  "text": "AI-assistenten"
  },
  {
   "id": 556,
-  "text": "Een assistent instellen"
+  "text": "Optie",
+  "style": "b"
  },
  {
   "id": 557,
-  "text": "Kopiëren voor Claude Code kopieert een opdracht om in een terminal te plakken; Kopiëren voor Codex kopieert de regels voor config.toml van Codex; Kopiëren voor OpenCode kopieert een opencode.json (hoofdstuk 10)."
+  "text": "Wat het doet",
+  "style": "b"
+ },
+ {
+  "id": 558,
+  "text": "AI-assistenten op deze computer, zoals Claude Code of Codex, liturgieën laten maken"
  },
  {
   "id": 559,
-  "text": "14. Sneltoetsen"
+  "text": "Zet de verbinding voor AI-assistenten aan of uit (hoofdstuk 10). Cantibeam maakt de eerste keer een token."
  },
  {
   "id": 560,
-  "text": "<b>Help > Sneltoetsen</b> toont deze tabel ook in het programma."
+  "text": "Poort"
  },
  {
   "id": 561,
+  "text": "De poort op deze computer, van 1024 tot 65535. Standaard 1112."
+ },
+ {
+  "id": 562,
+  "text": "Adres"
+ },
+ {
+  "id": 563,
+  "text": "Het adres waarmee assistenten verbinding maken, zoals http://localhost:1112/mcp."
+ },
+ {
+  "id": 564,
+  "text": "Token"
+ },
+ {
+  "id": 565,
+  "text": "Het geheime token dat assistenten moeten meesturen. Kopiëren zet het op het klembord; Nieuw token maakt een nieuw token, waarna assistenten opnieuw moeten worden ingesteld."
+ },
+ {
+  "id": 566,
+  "text": "Een assistent instellen"
+ },
+ {
+  "id": 567,
+  "text": "Kopiëren voor Claude Code kopieert een opdracht om in een terminal te plakken; Kopiëren voor Codex kopieert de regels voor config.toml van Codex; Kopiëren voor OpenCode kopieert een opencode.json (hoofdstuk 10)."
+ },
+ {
+  "id": 569,
+  "text": "14. Sneltoetsen"
+ },
+ {
+  "id": 570,
+  "text": "<b>Help > Sneltoetsen</b> toont deze tabel ook in het programma."
+ },
+ {
+  "id": 571,
   "text": "Toetsen",
   "style": "b"
  },
  {
-  "id": 562,
+  "id": 572,
   "text": "Actie",
   "style": "b"
  },
  {
-  "id": 563,
+  "id": 573,
   "text": "Ctrl+F"
  },
  {
-  "id": 564,
+  "id": 574,
   "text": "Liederen zoeken"
  },
  {
-  "id": 565,
+  "id": 575,
   "text": "Enter"
  },
  {
-  "id": 566,
+  "id": 576,
   "text": "Gekozen lied / gedeelte aan de liturgie toevoegen"
  },
  {
-  "id": 567,
+  "id": 577,
   "text": "F5, Ctrl+Enter"
  },
  {
-  "id": 568,
+  "id": 578,
   "text": "Het onderdeel in het voorbeeld live zetten"
  },
  {
-  "id": 569,
+  "id": 579,
   "text": "F7"
  },
  {
-  "id": 570,
+  "id": 580,
   "text": "Controleren voor de dienst"
  },
  {
-  "id": 571,
+  "id": 581,
   "text": "Page Down, Ctrl+Right; Space in het livepaneel"
  },
  {
-  "id": 572,
+  "id": 582,
   "text": "Volgende dia"
  },
  {
-  "id": 573,
+  "id": 583,
   "text": "Page Up, Ctrl+Left"
  },
  {
-  "id": 574,
+  "id": 584,
   "text": "Vorige dia"
  },
  {
-  "id": 575,
+  "id": 585,
   "text": "B, punt, Ctrl+B"
  },
  {
-  "id": 576,
+  "id": 586,
   "text": "Zwart scherm"
  },
  {
-  "id": 577,
+  "id": 587,
   "text": "Shift+letter, dan een nummer"
  },
  {
-  "id": 578,
+  "id": 588,
   "text": "Naar een deel van het live lied springen: Shift+C refrein, Shift+V dan 2 couplet 2"
  },
  {
-  "id": 579,
+  "id": 589,
   "text": "Ctrl+T"
  },
  {
-  "id": 580,
+  "id": 590,
   "text": "Tekst verbergen, achtergrond houden"
  },
  {
-  "id": 581,
+  "id": 591,
   "text": "Ctrl+L"
  },
  {
-  "id": 582,
+  "id": 592,
   "text": "Logo tonen"
  },
  {
-  "id": 583,
+  "id": 593,
   "text": "Esc (in het livepaneel)"
  },
  {
-  "id": 584,
+  "id": 594,
   "text": "Het livescherm wissen"
  },
  {
-  "id": 585,
+  "id": 595,
   "text": "Ctrl+Z"
  },
  {
-  "id": 586,
+  "id": 596,
   "text": "De laatste wijziging in de liturgie of Live wissen ongedaan maken, wat het laatst gebeurde"
  },
  {
-  "id": 587,
+  "id": 597,
   "text": "Ctrl+Y, Ctrl+Shift+Z"
  },
  {
-  "id": 588,
+  "id": 598,
   "text": "Opnieuw"
  },
  {
-  "id": 589,
+  "id": 599,
   "text": "Shift+F10"
  },
  {
-  "id": 590,
+  "id": 600,
   "text": "Het menu van het gekozen lied of onderdeel van de liturgie openen"
  },
  {
-  "id": 591,
+  "id": 601,
   "text": "Ctrl+Shift+P"
  },
  {
-  "id": 592,
+  "id": 602,
   "text": "Het projectorvenster tonen of verbergen"
  },
  {
-  "id": 593,
+  "id": 603,
   "text": "Ctrl+P"
  },
  {
-  "id": 594,
+  "id": 604,
   "text": "Het liedblad van het gekozen lied afdrukken"
  },
  {
-  "id": 595,
+  "id": 605,
   "text": "Alt+Up, Alt+Down"
  },
  {
-  "id": 596,
+  "id": 606,
   "text": "Het gekozen onderdeel van de liturgie verplaatsen (of sleep het)"
  },
  {
-  "id": 597,
+  "id": 607,
   "text": "Delete"
  },
  {
-  "id": 598,
+  "id": 608,
   "text": "Het gekozen onderdeel uit de liturgie verwijderen"
  },
  {
-  "id": 599,
+  "id": 609,
   "text": "Ctrl+N"
  },
  {
-  "id": 600,
+  "id": 610,
   "text": "Nieuw lied"
  },
  {
-  "id": 601,
+  "id": 611,
   "text": "Ctrl+O, Ctrl+S, Ctrl+Shift+S"
  },
  {
-  "id": 602,
+  "id": 612,
   "text": "Liturgie openen, opslaan, opslaan als"
  },
  {
-  "id": 604,
+  "id": 614,
   "text": "15. Waar je gegevens staan"
  },
  {
-  "id": 605,
+  "id": 615,
   "text": "Platform",
   "style": "b"
  },
  {
-  "id": 606,
+  "id": 616,
   "text": "Map",
   "style": "b"
  },
  {
-  "id": 607,
+  "id": 617,
   "text": "Windows"
  },
  {
-  "id": 608,
+  "id": 618,
   "text": "%APPDATA%\\Cantibeam (meestal C:\\Users\\<name>\\AppData\\Roaming\\Cantibeam)"
  },
  {
-  "id": 609,
+  "id": 619,
   "text": "Linux"
  },
  {
-  "id": 610,
+  "id": 620,
   "text": "~/.config/Cantibeam"
  },
  {
-  "id": 612,
+  "id": 622,
   "text": "De map bevat de liederendatabase (cantibeam.db), settings.json, de mappen bibles en media, opgeslagen liturgieën, logbestanden, het certificaat van de afstandsbediening en de map recovery met kopieën van niet-opgeslagen werk (hoofdstuk 7). Maak er een back-up van om je liederen veilig te houden (zie Back-ups hieronder). Een onverwachte fout sluit Cantibeam of de projector niet af: hij wordt getoond in de statusbalk, toegevoegd aan de lijst met problemen (hoofdstuk 2) en weggeschreven naar een bestand met de datum in de map logs (<b>Help > Logmap openen</b>). Logbestanden ouder dan 30 dagen worden verwijderd."
  },
  {
-  "id": 613,
+  "id": 623,
   "text": "Draagbaar gebruik"
  },
  {
-  "id": 614,
+  "id": 624,
   "text": "Wil je alles ergens anders bewaren, bijvoorbeeld op een USB-stick, zet dan een leeg bestand met de naam portable naast het programmabestand van Cantibeam; de gegevens worden dan naast het programma opgeslagen. Je kunt ook de omgevingsvariabele CANTIBEAM_HOME instellen op de map die je wilt."
  },
  {
-  "id": 615,
+  "id": 625,
   "text": "Back-ups"
  },
  {
-  "id": 616,
+  "id": 626,
   "text": "Cantibeam maakt telkens bij het starten een back-up van de bibliotheek, een paar seconden nadat het hoofdvenster opent. De tien nieuwste automatische back-ups worden bewaard in de map backups in de gegevensmap; oudere worden verwijderd. Hoeveel er worden bewaard, en de map, stel je in bij Opties > Algemeen onder Back-ups. Een map op een andere schijf of in de cloud houdt ze ook veilig als deze computer uitvalt. Zolang de bibliotheek nog leeg is, wordt er niets opgeslagen."
  },
  {
-  "id": 617,
+  "id": 627,
   "text": "Wil je zelf een back-up maken, kies dan Bestand > Bibliotheek back-uppen... en kies waar het zip-bestand moet komen, bijvoorbeeld op een USB-stick of in een cloudmap; het moet buiten de gegevensmap staan, behalve in de map backups daarvan. De back-up bevat de liederendatabase, de instellingen, de bijbels, de media, afbeeldingen uit geopende liturgieën en de map schedules. De database wordt veilig gekopieerd, dus je kunt een back-up maken terwijl Cantibeam draait. Logbestanden, bestanden die opnieuw kunnen worden gemaakt en kopieën van niet-opgeslagen werk worden overgeslagen."
  },
  {
-  "id": 618,
+  "id": 628,
   "text": "AI-sleutels en het token voor assistenten zitten niet in de back-up, dus een verloren USB-stick geeft niemand je sleutels. Bij terugzetten blijven de sleutels die deze computer al heeft behouden; vul ze op een andere computer opnieuw in bij Opties. Ook het certificaat van de afstandsbediening wordt overgeslagen; Cantibeam maakt een nieuw certificaat, en telefoons waarschuwen er dan nog één keer voor."
  },
  {
-  "id": 619,
+  "id": 629,
   "text": "Wil je teruggaan naar een back-up, kies dan Bestand > Back-up terugzetten... Het venster toont de back-ups in de back-upmap, nieuwste eerst; Ander back-upbestand... opent er een die ergens anders is opgeslagen, zoals op een USB-stick. Kies een back-up en druk op Terugzetten... Nadat je hebt bevestigd, sluit Cantibeam af, zet het de liederen, instellingen, bijbels, media en liturgieën uit de back-up terug en start het opnieuw. Wat er eerst was, wordt vooraf bewaard als back-up van voor het terugzetten, dus terugzetten kun je op dezelfde manier ongedaan maken."
  },
  {
-  "id": 620,
+  "id": 630,
   "text": "Liederen exporteren"
  },
  {
-  "id": 621,
+  "id": 631,
   "text": "Wil je je liederen meenemen naar een ander programma, of ze in een leesbare vorm bewaren, kies dan <b>Bibliotheek > Liederen exporteren</b> en daarna <b>Als OpenLyrics (OpenLP en andere)...</b> of <b>Als ChordPro...</b>, en kies een map. Elk lied in de bibliotheek wordt een eigen bestand, met de titel en auteur als naam. OpenLyrics-bestanden bewaren de titel, auteurs, copyright, het CCLI-nummer, de toonsoort, notities, volgorde en vertalingen; ChordPro-bestanden bewaren de belangrijkste gegevens en de tekst. In beide worden akkoorden in de tekst geschreven, zoals in [G]Amazing [C]grace. Cantibeam leest beide formaten weer in met Bestand > Liederen uit andere programma's importeren...."
  },
  {
-  "id": 622,
+  "id": 632,
   "text": "16. Hulp en feedback"
  },
  {
-  "id": 623,
+  "id": 633,
   "text": "Een probleem gevonden of een suggestie? Open een issue op de projectpagina van Cantibeam op GitHub, https://github.com/dib0/Cantibeam (<b>Help > Over Cantibeam</b> toont het adres ook), en beschrijf stap voor stap hoe het probleem ontstaat na het starten van Cantibeam. Hoe meer details, hoe makkelijker het te verhelpen is."
  },
  {
-  "id": 624,
+  "id": 634,
+  "text": "Als er een nieuwe versie van Cantibeam uitkomt, meldt Cantibeam dat bij het starten en biedt het aan de downloadpagina op GitHub te openen. Wil je dat het niet meer zoekt, zet dan de optie uit in <b>Extra > Opties > Updates</b> (hoofdstuk 13). Nieuwe versies staan altijd op de Releases-pagina van het project."
+ },
+ {
+  "id": 635,
   "text": "Cantibeam is vrije software onder de GNU General Public License v3.0. Het is een .NET-versie van Quelea, en heeft het ontwerp, de formaten en jaren praktijkervaring te danken aan Quelea en iedereen die eraan heeft bijgedragen."
  }
 ]

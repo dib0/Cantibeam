@@ -1321,7 +1321,7 @@
  },
  {
   "id": 393,
-  "text": "Open <b>Tools > Options...</b>. The options are grouped in seven tabs: General, Display, Text, Bible, AI, Network and Advanced. Press <b>OK</b> to save the changes in all tabs, or <b>Cancel</b> to discard them."
+  "text": "Open <b>Tools > Options...</b>. The options are grouped in eight tabs: General, Display, Text, Bible, AI, Network, Updates and Advanced. Press <b>OK</b> to save the changes in all tabs, or <b>Cancel</b> to discard them."
  },
  {
   "id": 394,
@@ -1897,15 +1897,15 @@
  },
  {
   "id": 543,
-  "text": "Advanced tab"
+  "text": "Updates tab"
  },
  {
   "id": 544,
-  "text": "Settings most churches never need. Change them only when you know what they are for."
+  "text": "Whether Cantibeam looks for a new version when it starts."
  },
  {
   "id": 545,
-  "text": "AI assistants"
+  "text": "Automatic updates"
  },
  {
   "id": 546,
@@ -1919,302 +1919,344 @@
  },
  {
   "id": 548,
-  "text": "Let AI assistants on this computer, such as Claude Code or Codex, build schedules"
+  "text": "Check for a new version each time Cantibeam starts"
  },
  {
   "id": 549,
-  "text": "Turns the connection for AI assistants on or off (chapter 10). Cantibeam makes a token the first time."
+  "text": "On by default. At each start Cantibeam asks GitHub for the latest release. When a newer version is out, it asks Download the update now?: Yes opens the release page in your browser, No carries on. Nothing is installed by itself, and nothing about you or your church is sent."
  },
  {
   "id": 550,
-  "text": "Port"
+  "text": "This version"
  },
  {
   "id": 551,
-  "text": "The port on this computer, from 1024 to 65535. Default 1112."
- },
- {
-  "id": 552,
-  "text": "Address"
+  "text": "The version of Cantibeam that is running."
  },
  {
   "id": 553,
-  "text": "The address assistants connect to, such as http://localhost:1112/mcp."
+  "text": "Advanced tab"
  },
  {
   "id": 554,
-  "text": "Token"
+  "text": "Settings most churches never need. Change them only when you know what they are for."
  },
  {
   "id": 555,
-  "text": "The secret assistants must send. Copy puts it on the clipboard; New token makes a new one, after which assistants need the new setup."
+  "text": "AI assistants"
  },
  {
   "id": 556,
-  "text": "Set up an assistant"
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 557,
-  "text": "Copy for Claude Code copies a command to paste in a terminal; Copy for Codex copies the lines for Codex's config.toml; Copy for OpenCode copies an opencode.json (chapter 10)."
+  "text": "What it does",
+  "style": "b"
+ },
+ {
+  "id": 558,
+  "text": "Let AI assistants on this computer, such as Claude Code or Codex, build schedules"
  },
  {
   "id": 559,
-  "text": "14. Keyboard shortcuts"
+  "text": "Turns the connection for AI assistants on or off (chapter 10). Cantibeam makes a token the first time."
  },
  {
   "id": 560,
-  "text": "<b>Help > Keyboard shortcuts</b> shows this table in the program too."
+  "text": "Port"
  },
  {
   "id": 561,
+  "text": "The port on this computer, from 1024 to 65535. Default 1112."
+ },
+ {
+  "id": 562,
+  "text": "Address"
+ },
+ {
+  "id": 563,
+  "text": "The address assistants connect to, such as http://localhost:1112/mcp."
+ },
+ {
+  "id": 564,
+  "text": "Token"
+ },
+ {
+  "id": 565,
+  "text": "The secret assistants must send. Copy puts it on the clipboard; New token makes a new one, after which assistants need the new setup."
+ },
+ {
+  "id": 566,
+  "text": "Set up an assistant"
+ },
+ {
+  "id": 567,
+  "text": "Copy for Claude Code copies a command to paste in a terminal; Copy for Codex copies the lines for Codex's config.toml; Copy for OpenCode copies an opencode.json (chapter 10)."
+ },
+ {
+  "id": 569,
+  "text": "14. Keyboard shortcuts"
+ },
+ {
+  "id": 570,
+  "text": "<b>Help > Keyboard shortcuts</b> shows this table in the program too."
+ },
+ {
+  "id": 571,
   "text": "Keys",
   "style": "b"
  },
  {
-  "id": 562,
+  "id": 572,
   "text": "Action",
   "style": "b"
  },
  {
-  "id": 563,
+  "id": 573,
   "text": "Ctrl+F"
  },
  {
-  "id": 564,
+  "id": 574,
   "text": "Search songs"
  },
  {
-  "id": 565,
+  "id": 575,
   "text": "Enter"
  },
  {
-  "id": 566,
+  "id": 576,
   "text": "Add the selected song or passage to the schedule"
  },
  {
-  "id": 567,
+  "id": 577,
   "text": "F5, Ctrl+Enter"
  },
  {
-  "id": 568,
+  "id": 578,
   "text": "Go live with the previewed item"
  },
  {
-  "id": 569,
+  "id": 579,
   "text": "F7"
  },
  {
-  "id": 570,
+  "id": 580,
   "text": "Check before the service"
  },
  {
-  "id": 571,
+  "id": 581,
   "text": "Page Down, Ctrl+Right; Space in the live panel"
  },
  {
-  "id": 572,
+  "id": 582,
   "text": "Next slide"
  },
  {
-  "id": 573,
+  "id": 583,
   "text": "Page Up, Ctrl+Left"
  },
  {
-  "id": 574,
+  "id": 584,
   "text": "Previous slide"
  },
  {
-  "id": 575,
+  "id": 585,
   "text": "B, period, Ctrl+B"
  },
  {
-  "id": 576,
+  "id": 586,
   "text": "Black screen"
  },
  {
-  "id": 577,
+  "id": 587,
   "text": "Shift+letter, then a number"
  },
  {
-  "id": 578,
+  "id": 588,
   "text": "Jump to a section of the live song: Shift+C chorus, Shift+V then 2 verse 2"
  },
  {
-  "id": 579,
+  "id": 589,
   "text": "Ctrl+T"
  },
  {
-  "id": 580,
+  "id": 590,
   "text": "Hide text, keep the background"
  },
  {
-  "id": 581,
+  "id": 591,
   "text": "Ctrl+L"
  },
  {
-  "id": 582,
+  "id": 592,
   "text": "Show the logo"
  },
  {
-  "id": 583,
+  "id": 593,
   "text": "Esc (in the live panel)"
  },
  {
-  "id": 584,
+  "id": 594,
   "text": "Clear the live screen"
  },
  {
-  "id": 585,
+  "id": 595,
   "text": "Ctrl+Z"
  },
  {
-  "id": 586,
+  "id": 596,
   "text": "Undo the last schedule change, or Clear live, whichever came last"
  },
  {
-  "id": 587,
+  "id": 597,
   "text": "Ctrl+Y, Ctrl+Shift+Z"
  },
  {
-  "id": 588,
+  "id": 598,
   "text": "Redo"
  },
  {
-  "id": 589,
+  "id": 599,
   "text": "Shift+F10"
  },
  {
-  "id": 590,
+  "id": 600,
   "text": "Open the menu of the selected song or schedule item"
  },
  {
-  "id": 591,
+  "id": 601,
   "text": "Ctrl+Shift+P"
  },
  {
-  "id": 592,
+  "id": 602,
   "text": "Show or hide the projector window"
  },
  {
-  "id": 593,
+  "id": 603,
   "text": "Ctrl+P"
  },
  {
-  "id": 594,
+  "id": 604,
   "text": "Print the selected song’s song sheet"
  },
  {
-  "id": 595,
+  "id": 605,
   "text": "Alt+Up, Alt+Down"
  },
  {
-  "id": 596,
+  "id": 606,
   "text": "Move the selected schedule item (or drag it)"
  },
  {
-  "id": 597,
+  "id": 607,
   "text": "Delete"
  },
  {
-  "id": 598,
+  "id": 608,
   "text": "Remove the selected schedule item"
  },
  {
-  "id": 599,
+  "id": 609,
   "text": "Ctrl+N"
  },
  {
-  "id": 600,
+  "id": 610,
   "text": "New song"
  },
  {
-  "id": 601,
+  "id": 611,
   "text": "Ctrl+O, Ctrl+S, Ctrl+Shift+S"
  },
  {
-  "id": 602,
+  "id": 612,
   "text": "Open, save, save schedule as"
  },
  {
-  "id": 604,
+  "id": 614,
   "text": "15. Where your data is stored"
  },
  {
-  "id": 605,
+  "id": 615,
   "text": "Platform",
   "style": "b"
  },
  {
-  "id": 606,
+  "id": 616,
   "text": "Folder",
   "style": "b"
  },
  {
-  "id": 607,
+  "id": 617,
   "text": "Windows"
  },
  {
-  "id": 608,
+  "id": 618,
   "text": "%APPDATA%\\Cantibeam (usually C:\\Users\\<name>\\AppData\\Roaming\\Cantibeam)"
  },
  {
-  "id": 609,
+  "id": 619,
   "text": "Linux"
  },
  {
-  "id": 610,
+  "id": 620,
   "text": "~/.config/Cantibeam"
  },
  {
-  "id": 612,
+  "id": 622,
   "text": "The folder holds the song database (cantibeam.db), settings.json, the bibles and media folders, saved schedules, log files, the remote control’s certificate and the recovery folder with copies of unsaved work (chapter 7). Back it up to keep your songs safe (see Backups below). An unexpected error does not close Cantibeam or the projector: it is shown in the status bar, added to the problems list (chapter 2) and written to a dated file in the logs folder (<b>Help > Open log folder</b>). Logs older than 30 days are removed."
  },
  {
-  "id": 613,
+  "id": 623,
   "text": "Portable use"
  },
  {
-  "id": 614,
+  "id": 624,
   "text": "To keep everything somewhere else, for example on a USB stick, place an empty file named portable next to the Cantibeam program file; the data is then stored next to the program. Alternatively, set the environment variable CANTIBEAM_HOME to the folder you want."
  },
  {
-  "id": 615,
+  "id": 625,
   "text": "Backups"
  },
  {
-  "id": 616,
+  "id": 626,
   "text": "Cantibeam makes a backup of the library each time it starts, a few seconds after the main window opens. The ten newest automatic backups are kept in the backups folder in the data folder; older ones are deleted. How many are kept, and the folder, are set in Options > General under Backups. A folder on another disk or a cloud drive keeps them safe when this computer fails. Nothing is saved while the library is still empty."
  },
  {
-  "id": 617,
+  "id": 627,
   "text": "To make a backup yourself, choose File > Back up library... and pick where to save the zip file, for example on a USB stick or in a cloud folder; it must be outside the data folder, apart from its backups folder. The backup holds the song database, settings, Bibles, media, pictures from opened schedules and the schedules folder. The database is copied safely, so you can back up while Cantibeam is running. Log files, rebuildable files and copies of unsaved work are left out."
  },
  {
-  "id": 618,
+  "id": 628,
   "text": "AI keys and the assistant token are not in the backup, so a lost USB stick gives nobody your keys. A restore keeps the keys this computer already has; on another computer, enter them again in Options. The remote control’s certificate is also left out; Cantibeam makes a new one, and phones then warn about it once more."
  },
  {
-  "id": 619,
+  "id": 629,
   "text": "To go back to a backup, choose File > Restore backup... The window lists the backups in the backup folder, newest first; Other backup file... opens one saved elsewhere, such as on a USB stick. Choose a backup and press Restore... After you confirm, Cantibeam closes, puts the songs, settings, Bibles, media and schedules from the backup in place, and starts again. What was there before is first saved as a backup before restore, so a restore can be undone the same way."
  },
  {
-  "id": 620,
+  "id": 630,
   "text": "Exporting songs"
  },
  {
-  "id": 621,
+  "id": 631,
   "text": "To take your songs to another program, or to keep them in a readable form, choose <b>Library > Export songs</b> and then <b>As OpenLyrics (OpenLP and others)...</b> or <b>As ChordPro...</b>, and pick a folder. Every song in the library becomes a file of its own, named after its title and author. OpenLyrics files keep the title, authors, copyright, CCLI number, key, notes, sequence and translations; ChordPro files keep the main details and the lyrics. In both, chords are written inline, as in [G]Amazing [C]grace. Cantibeam reads both formats back with File > Import songs from other programs...."
  },
  {
-  "id": 622,
+  "id": 632,
   "text": "16. Help and feedback"
  },
  {
-  "id": 623,
+  "id": 633,
   "text": "Found a problem or have a suggestion? Open an issue on the Cantibeam project page on GitHub, https://github.com/dib0/Cantibeam (<b>Help > About Cantibeam</b> shows the address too), and describe, step by step, how to make the problem happen after starting Cantibeam. The more detail, the easier it is to fix."
  },
  {
-  "id": 624,
+  "id": 634,
+  "text": "When a new version of Cantibeam is released, Cantibeam tells you when it starts and offers to open its download page on GitHub. To stop it looking, untick the option in <b>Tools > Options > Updates</b> (chapter 13). New versions are always on the Releases page of the project."
+ },
+ {
+  "id": 635,
   "text": "Cantibeam is free software under the GNU General Public License v3.0. It is a port of Quelea, and owes its design, formats and years of real-world experience to Quelea and everyone who contributed to it."
  }
 ]

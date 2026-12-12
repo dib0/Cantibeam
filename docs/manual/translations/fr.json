@@ -1321,7 +1321,7 @@
  },
  {
   "id": 393,
-  "text": "Ouvrez <b>Outils > Options...</b>. Les options sont regroupées en sept onglets : Général, Affichage, Texte, Bible, IA, Réseau et Avancé. Appuyez sur <b>OK</b> pour enregistrer les modifications de tous les onglets, ou sur <b>Annuler</b> pour les abandonner."
+  "text": "Ouvrez <b>Outils > Options...</b>. Les options sont regroupées en huit onglets : Général, Affichage, Texte, Bible, IA, Réseau, Mises à jour et Avancé. Appuyez sur <b>OK</b> pour enregistrer les modifications de tous les onglets, ou sur <b>Annuler</b> pour les abandonner."
  },
  {
   "id": 394,
@@ -1897,15 +1897,15 @@
  },
  {
   "id": 543,
-  "text": "Onglet Avancé"
+  "text": "Onglet Mises à jour"
  },
  {
   "id": 544,
-  "text": "Des réglages dont la plupart des églises n'ont jamais besoin. Ne les modifiez que si vous savez à quoi ils servent."
+  "text": "Si Cantibeam recherche une nouvelle version au démarrage."
  },
  {
   "id": 545,
-  "text": "Assistants IA"
+  "text": "Mises à jour automatiques"
  },
  {
   "id": 546,
@@ -1919,302 +1919,344 @@
  },
  {
   "id": 548,
-  "text": "Permettre aux assistants IA de cet ordinateur, comme Claude Code ou Codex, de créer des déroulements"
+  "text": "Rechercher une nouvelle version à chaque démarrage de Cantibeam"
  },
  {
   "id": 549,
-  "text": "Active ou désactive la connexion pour les assistants IA (chapitre 10). Cantibeam crée un jeton la première fois."
+  "text": "Activé par défaut. À chaque démarrage, Cantibeam demande à GitHub la dernière version publiée. Si une version plus récente existe, il demande Télécharger la mise à jour maintenant ? : Oui ouvre la page de la version dans votre navigateur, Non continue simplement. Rien n'est installé automatiquement et rien sur vous ou votre église n'est envoyé."
  },
  {
   "id": 550,
-  "text": "Port"
+  "text": "Cette version"
  },
  {
   "id": 551,
-  "text": "Le port sur cet ordinateur, de 1024 à 65535. Par défaut : 1112."
- },
- {
-  "id": 552,
-  "text": "Adresse"
+  "text": "La version de Cantibeam en cours d'exécution."
  },
  {
   "id": 553,
-  "text": "L'adresse à laquelle les assistants se connectent, comme http://localhost:1112/mcp."
+  "text": "Onglet Avancé"
  },
  {
   "id": 554,
-  "text": "Jeton"
+  "text": "Des réglages dont la plupart des églises n'ont jamais besoin. Ne les modifiez que si vous savez à quoi ils servent."
  },
  {
   "id": 555,
-  "text": "Le secret que les assistants doivent envoyer. Copier le place dans le presse-papiers ; Nouveau jeton en crée un nouveau, après quoi les assistants doivent être reconfigurés."
+  "text": "Assistants IA"
  },
  {
   "id": 556,
-  "text": "Configurer un assistant"
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 557,
-  "text": "Copier pour Claude Code copie une commande à coller dans un terminal ; Copier pour Codex copie les lignes pour le config.toml de Codex ; Copier pour OpenCode copie un opencode.json (chapitre 10)."
+  "text": "Effet",
+  "style": "b"
+ },
+ {
+  "id": 558,
+  "text": "Permettre aux assistants IA de cet ordinateur, comme Claude Code ou Codex, de créer des déroulements"
  },
  {
   "id": 559,
-  "text": "14. Raccourcis clavier"
+  "text": "Active ou désactive la connexion pour les assistants IA (chapitre 10). Cantibeam crée un jeton la première fois."
  },
  {
   "id": 560,
-  "text": "<b>Aide > Raccourcis clavier</b> affiche aussi ce tableau dans le logiciel."
+  "text": "Port"
  },
  {
   "id": 561,
+  "text": "Le port sur cet ordinateur, de 1024 à 65535. Par défaut : 1112."
+ },
+ {
+  "id": 562,
+  "text": "Adresse"
+ },
+ {
+  "id": 563,
+  "text": "L'adresse à laquelle les assistants se connectent, comme http://localhost:1112/mcp."
+ },
+ {
+  "id": 564,
+  "text": "Jeton"
+ },
+ {
+  "id": 565,
+  "text": "Le secret que les assistants doivent envoyer. Copier le place dans le presse-papiers ; Nouveau jeton en crée un nouveau, après quoi les assistants doivent être reconfigurés."
+ },
+ {
+  "id": 566,
+  "text": "Configurer un assistant"
+ },
+ {
+  "id": 567,
+  "text": "Copier pour Claude Code copie une commande à coller dans un terminal ; Copier pour Codex copie les lignes pour le config.toml de Codex ; Copier pour OpenCode copie un opencode.json (chapitre 10)."
+ },
+ {
+  "id": 569,
+  "text": "14. Raccourcis clavier"
+ },
+ {
+  "id": 570,
+  "text": "<b>Aide > Raccourcis clavier</b> affiche aussi ce tableau dans le logiciel."
+ },
+ {
+  "id": 571,
   "text": "Touches",
   "style": "b"
  },
  {
-  "id": 562,
+  "id": 572,
   "text": "Action",
   "style": "b"
  },
  {
-  "id": 563,
+  "id": 573,
   "text": "Ctrl+F"
  },
  {
-  "id": 564,
+  "id": 574,
   "text": "Rechercher des chants"
  },
  {
-  "id": 565,
+  "id": 575,
   "text": "Enter"
  },
  {
-  "id": 566,
+  "id": 576,
   "text": "Ajouter le chant ou le passage sélectionné au déroulement"
  },
  {
-  "id": 567,
+  "id": 577,
   "text": "F5, Ctrl+Enter"
  },
  {
-  "id": 568,
+  "id": 578,
   "text": "Passer en direct avec l'élément de l'aperçu"
  },
  {
-  "id": 569,
+  "id": 579,
   "text": "F7"
  },
  {
-  "id": 570,
+  "id": 580,
   "text": "Vérifier avant le culte"
  },
  {
-  "id": 571,
+  "id": 581,
   "text": "Page Down, Ctrl+Right ; Space dans le panneau Direct"
  },
  {
-  "id": 572,
+  "id": 582,
   "text": "Diapositive suivante"
  },
  {
-  "id": 573,
+  "id": 583,
   "text": "Page Up, Ctrl+Left"
  },
  {
-  "id": 574,
+  "id": 584,
   "text": "Diapositive précédente"
  },
  {
-  "id": 575,
+  "id": 585,
   "text": "B, point, Ctrl+B"
  },
  {
-  "id": 576,
+  "id": 586,
   "text": "Écran noir"
  },
  {
-  "id": 577,
+  "id": 587,
   "text": "Shift+lettre, puis un numéro"
  },
  {
-  "id": 578,
+  "id": 588,
   "text": "Aller à une partie du chant en direct : Shift+C refrain, Shift+V puis 2 couplet 2"
  },
  {
-  "id": 579,
+  "id": 589,
   "text": "Ctrl+T"
  },
  {
-  "id": 580,
+  "id": 590,
   "text": "Masquer le texte, garder l'arrière-plan"
  },
  {
-  "id": 581,
+  "id": 591,
   "text": "Ctrl+L"
  },
  {
-  "id": 582,
+  "id": 592,
   "text": "Afficher le logo"
  },
  {
-  "id": 583,
+  "id": 593,
   "text": "Esc (dans le panneau Direct)"
  },
  {
-  "id": 584,
+  "id": 594,
   "text": "Effacer l'écran en direct"
  },
  {
-  "id": 585,
+  "id": 595,
   "text": "Ctrl+Z"
  },
  {
-  "id": 586,
+  "id": 596,
   "text": "Annuler la dernière modification du déroulement ou Effacer le direct, selon ce qui est venu en dernier"
  },
  {
-  "id": 587,
+  "id": 597,
   "text": "Ctrl+Y, Ctrl+Shift+Z"
  },
  {
-  "id": 588,
+  "id": 598,
   "text": "Rétablir"
  },
  {
-  "id": 589,
+  "id": 599,
   "text": "Shift+F10"
  },
  {
-  "id": 590,
+  "id": 600,
   "text": "Ouvrir le menu du chant ou de l'élément du déroulement sélectionné"
  },
  {
-  "id": 591,
+  "id": 601,
   "text": "Ctrl+Shift+P"
  },
  {
-  "id": 592,
+  "id": 602,
   "text": "Afficher ou masquer la fenêtre de projection"
  },
  {
-  "id": 593,
+  "id": 603,
   "text": "Ctrl+P"
  },
  {
-  "id": 594,
+  "id": 604,
   "text": "Imprimer la feuille de chant du chant sélectionné"
  },
  {
-  "id": 595,
+  "id": 605,
   "text": "Alt+Up, Alt+Down"
  },
  {
-  "id": 596,
+  "id": 606,
   "text": "Déplacer l'élément sélectionné du déroulement (ou le faire glisser)"
  },
  {
-  "id": 597,
+  "id": 607,
   "text": "Delete"
  },
  {
-  "id": 598,
+  "id": 608,
   "text": "Retirer l'élément sélectionné du déroulement"
  },
  {
-  "id": 599,
+  "id": 609,
   "text": "Ctrl+N"
  },
  {
-  "id": 600,
+  "id": 610,
   "text": "Nouveau chant"
  },
  {
-  "id": 601,
+  "id": 611,
   "text": "Ctrl+O, Ctrl+S, Ctrl+Shift+S"
  },
  {
-  "id": 602,
+  "id": 612,
   "text": "Ouvrir, enregistrer, enregistrer le déroulement sous"
  },
  {
-  "id": 604,
+  "id": 614,
   "text": "15. Emplacement de vos données"
  },
  {
-  "id": 605,
+  "id": 615,
   "text": "Plateforme",
   "style": "b"
  },
  {
-  "id": 606,
+  "id": 616,
   "text": "Dossier",
   "style": "b"
  },
  {
-  "id": 607,
+  "id": 617,
   "text": "Windows"
  },
  {
-  "id": 608,
+  "id": 618,
   "text": "%APPDATA%\\Cantibeam (en général C:\\Users\\<name>\\AppData\\Roaming\\Cantibeam)"
  },
  {
-  "id": 609,
+  "id": 619,
   "text": "Linux"
  },
  {
-  "id": 610,
+  "id": 620,
   "text": "~/.config/Cantibeam"
  },
  {
-  "id": 612,
+  "id": 622,
   "text": "Le dossier contient la base de chants (cantibeam.db), settings.json, les dossiers bibles et media, les déroulements enregistrés, les fichiers journaux, le certificat de la télécommande et le dossier recovery avec les copies du travail non enregistré (chapitre 7). Sauvegardez-le pour mettre vos chants à l'abri (voir Sauvegardes ci-dessous). Une erreur inattendue ne ferme ni Cantibeam ni la projection : elle est affichée dans la barre d'état, ajoutée à la liste des problèmes (chapitre 2) et écrite dans un fichier daté du dossier logs (<b>Aide > Ouvrir le dossier des journaux</b>). Les journaux de plus de 30 jours sont supprimés."
  },
  {
-  "id": 613,
+  "id": 623,
   "text": "Utilisation portable"
  },
  {
-  "id": 614,
+  "id": 624,
   "text": "Pour tout garder ailleurs, par exemple sur une clé USB, placez un fichier vide nommé portable à côté du fichier programme de Cantibeam ; les données sont alors enregistrées à côté du programme. Vous pouvez aussi définir la variable d'environnement CANTIBEAM_HOME sur le dossier de votre choix."
  },
  {
-  "id": 615,
+  "id": 625,
   "text": "Sauvegardes"
  },
  {
-  "id": 616,
+  "id": 626,
   "text": "Cantibeam crée une sauvegarde de la bibliothèque à chaque démarrage, quelques secondes après l'ouverture de la fenêtre principale. Les dix sauvegardes automatiques les plus récentes sont conservées dans le dossier backups du dossier de données ; les plus anciennes sont supprimées. Le nombre de sauvegardes conservées et le dossier se règlent dans Options > Général, sous Sauvegardes. Un dossier sur un autre disque ou dans le cloud les protège si cet ordinateur tombe en panne. Rien n'est enregistré tant que la bibliothèque est vide."
  },
  {
-  "id": 617,
+  "id": 627,
   "text": "Pour faire vous-même une sauvegarde, choisissez Fichier > Sauvegarder la bibliothèque... et indiquez où enregistrer le fichier zip, par exemple sur une clé USB ou dans un dossier cloud ; il doit se trouver hors du dossier de données, à l'exception de son dossier backups. La sauvegarde contient la base de chants, les réglages, les Bibles, les médias, les images des déroulements ouverts et le dossier des déroulements. La base de données est copiée de façon sûre : vous pouvez donc sauvegarder pendant que Cantibeam est ouvert. Les fichiers journaux, les fichiers reconstructibles et les copies du travail non enregistré sont exclus."
  },
  {
-  "id": 618,
+  "id": 628,
   "text": "Les clés d'IA et le jeton de l'assistant ne sont pas dans la sauvegarde : une clé USB perdue ne donne donc vos clés à personne. Une restauration garde les clés déjà présentes sur cet ordinateur ; sur un autre ordinateur, saisissez-les à nouveau dans les Options. Le certificat de la télécommande est également exclu ; Cantibeam en crée un nouveau, et les téléphones affichent alors un avertissement une nouvelle fois."
  },
  {
-  "id": 619,
+  "id": 629,
   "text": "Pour revenir à une sauvegarde, choisissez Fichier > Restaurer une sauvegarde... La fenêtre liste les sauvegardes du dossier des sauvegardes, les plus récentes en premier ; Autre fichier de sauvegarde... en ouvre une enregistrée ailleurs, par exemple sur une clé USB. Choisissez une sauvegarde et appuyez sur Restaurer... Après votre confirmation, Cantibeam se ferme, met en place les chants, réglages, Bibles, médias et déroulements de la sauvegarde, puis redémarre. L'état précédent est d'abord enregistré comme sauvegarde Avant une restauration, si bien qu'une restauration peut être annulée de la même façon."
  },
  {
-  "id": 620,
+  "id": 630,
   "text": "Exporter des chants"
  },
  {
-  "id": 621,
+  "id": 631,
   "text": "Pour emporter vos chants dans un autre logiciel, ou les conserver sous une forme lisible, choisissez <b>Bibliothèque > Exporter les chants</b>, puis <b>En OpenLyrics (OpenLP et autres)...</b> ou <b>En ChordPro...</b>, et choisissez un dossier. Chaque chant de la bibliothèque devient un fichier distinct, nommé d'après son titre et son auteur. Les fichiers OpenLyrics conservent le titre, les auteurs, le copyright, le numéro CCLI, la tonalité, les notes, l'ordre et les traductions ; les fichiers ChordPro conservent les informations principales et les paroles. Dans les deux cas, les accords sont écrits dans le texte, comme dans [G]Amazing [C]grace. Cantibeam relit les deux formats avec Fichier > Importer des chants d'autres logiciels...."
  },
  {
-  "id": 622,
+  "id": 632,
   "text": "16. Aide et commentaires"
  },
  {
-  "id": 623,
+  "id": 633,
   "text": "Vous avez trouvé un problème ou avez une suggestion ? Ouvrez un ticket (issue) sur la page du projet Cantibeam sur GitHub, https://github.com/dib0/Cantibeam (<b>Aide > À propos de Cantibeam</b> affiche aussi l'adresse), et décrivez, étape par étape, comment reproduire le problème après le démarrage de Cantibeam. Plus il y a de détails, plus la correction est facile."
  },
  {
-  "id": 624,
+  "id": 634,
+  "text": "Quand une nouvelle version de Cantibeam sort, Cantibeam vous le signale au démarrage et propose d'ouvrir sa page de téléchargement sur GitHub. Pour qu'il ne recherche plus, décochez l'option dans <b>Outils > Options > Mises à jour</b> (chapitre 13). Les nouvelles versions se trouvent toujours sur la page Releases du projet."
+ },
+ {
+  "id": 635,
   "text": "Cantibeam est un logiciel libre sous licence GNU General Public License v3.0. C'est un portage de Quelea, et il doit sa conception, ses formats et des années d'expérience concrète à Quelea et à tous ceux qui y ont contribué."
  }
 ]
