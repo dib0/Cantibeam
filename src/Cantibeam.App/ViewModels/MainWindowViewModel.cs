@@ -30,6 +30,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     private readonly NetworkServers _network;
     private readonly AiWorkflows _ai;
     private readonly PortalConnection _portal;
+    private readonly UpdateChecker _updates;
     private IProjectorHost? _projector;
 
     /// <summary>
@@ -38,8 +39,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     /// network are in <see cref="NetworkServers"/> and the AI service is used through <see cref="AiWorkflows"/>.
     /// They are made by <see cref="AppComposition"/>.
     /// </summary>
-    public MainWindowViewModel(AppServices services, IDialogService dialogs, ScheduleDocument document, LiveController live, NetworkServers network, AiWorkflows ai, ProblemList problems, PortalConnection portal)
+    public MainWindowViewModel(AppServices services, IDialogService dialogs, ScheduleDocument document, LiveController live, NetworkServers network, AiWorkflows ai, ProblemList problems, PortalConnection portal, UpdateChecker updates)
     {
+        _updates = updates;
         _portal = portal;
         PortalStatus = PortalViewModel.SyncLine(portal.Sync);
         portal.Sync.StatusChanged += OnPortalStatusChanged;
@@ -1027,6 +1029,34 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     /// <summary>How the sync with the portal stands, for the status bar.</summary>
     [ObservableProperty]
     public partial string PortalStatus { get; private set; }
+
+    /// <summary>
+    /// When switched on in the options, asks GitHub for a newer release and offers to open its download page.
+    /// Called once the start is over, so a slow network holds nothing up; No simply carries on.
+    /// </summary>
+    public async Task OfferUpdateAsync()
+    {
+        if (!_services.Settings.CheckForUpdates || await _updates.FindAsync() is not { } update)
+        {
+            return;
+        }
+
+        var question = Loc.F("Cantibeam {0} is available; you have {1}.", Core.Updates.UpdateCheck.Display(update.Version), Core.Updates.UpdateCheck.Display(UpdateChecker.CurrentVersion))
+            + "\n\n" + Loc.T("Download the update now?");
+        if (!await _dialogs.ConfirmAsync(Loc.T("Update available"), question, Loc.T("Yes"), Loc.T("No")))
+        {
+            return;
+        }
+
+        try
+        {
+            await _dialogs.OpenWebPageAsync(update.ReleasePage);
+        }
+        catch (InvalidOperationException ex)
+        {
+            await _dialogs.ShowMessageAsync(Loc.T("Update available"), ex.Message);
+        }
+    }
 
     /// <summary>
     /// When linked: starts the sync (now and every ten minutes), and offers to open today's final schedule from the

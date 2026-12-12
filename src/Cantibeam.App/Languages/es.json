@@ -896,5 +896,15 @@
   "Without the check box the page never shows chords, so songs are always shown with their translation.": "Sin la casilla, la página nunca muestra acordes, así que las canciones siempre se muestran con su traducción.",
   "Text when nothing is shown": "Texto cuando no se muestra nada",
   "For example: Welcome! The service starts at 10:00.": "Por ejemplo: ¡Bienvenidos! El culto empieza a las 10:00.",
-  "Shown on the lyrics page before the service starts, after Clear, and while the screen is black or the text is hidden. Leave empty to show nothing.": "Se muestra en la página de letras antes de que empiece el culto, después de Borrar y mientras la pantalla está en negro o el texto oculto. Déjelo vacío para no mostrar nada."
+  "Shown on the lyrics page before the service starts, after Clear, and while the screen is black or the text is hidden. Leave empty to show nothing.": "Se muestra en la página de letras antes de que empiece el culto, después de Borrar y mientras la pantalla está en negro o el texto oculto. Déjelo vacío para no mostrar nada.",
+  "Updates": "Actualizaciones",
+  "AUTOMATIC UPDATES": "ACTUALIZACIONES AUTOMÁTICAS",
+  "Check for a new version each time Cantibeam starts": "Buscar una nueva versión cada vez que se inicia Cantibeam",
+  "This version": "Esta versión",
+  "Cantibeam asks GitHub for the latest release; nothing about you or your church is sent. When there is a newer version, Cantibeam offers to open its download page. Nothing is installed by itself.": "Cantibeam consulta a GitHub la última versión publicada; no se envía nada sobre usted ni su iglesia. Si hay una versión más reciente, Cantibeam ofrece abrir su página de descarga. No se instala nada por sí solo.",
+  "Update available": "Actualización disponible",
+  "Cantibeam {0} is available; you have {1}.": "Cantibeam {0} está disponible; usted tiene la {1}.",
+  "Download the update now?": "¿Descargar la actualización ahora?",
+  "Yes": "Sí",
+  "No": "No"
 }

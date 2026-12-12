@@ -9,7 +9,7 @@ internal sealed class MainHarness : IDisposable
     private MainHarness(TestData data)
     {
         Data = data;
-        Composition = AppComposition.Create(data.Services, Dialogs, Portal);
+        Composition = AppComposition.Create(data.Services, Dialogs, Portal, GitHub);
         Vm = Composition.ViewModel;
         Vm.AttachProjector(Projector);
     }
@@ -22,6 +22,9 @@ internal sealed class MainHarness : IDisposable
 
     /// <summary>The portal the app talks to; not linked until a test links it.</summary>
     public FakePortal Portal { get; } = new();
+
+    /// <summary>GitHub as the update check sees it; answers with no release until a test sets one.</summary>
+    public FakeGitHub GitHub { get; } = new();
 
     public AppComposition Composition { get; }
 
@@ -53,5 +56,6 @@ internal sealed class MainHarness : IDisposable
         Composition.Dispose();
         Data.Dispose();
         Portal.Dispose();
+        GitHub.Dispose();
     }
 }

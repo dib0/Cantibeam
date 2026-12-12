@@ -236,6 +236,21 @@
           </StackPanel>
         </ScrollViewer>
       </TabItem>
+      <TabItem Header="Updates">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Margin="4,12,12,12" Spacing="14">
+          <TextBlock Classes="h2" Text="AUTOMATIC UPDATES" />
+          <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="188" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+            <CheckBox Grid.ColumnSpan="2" Content="Check for a new version each time Cantibeam starts" IsChecked="{Binding CheckForUpdates}" />
+            <TextBlock Grid.Row="1" Text="This version" VerticalAlignment="Center" />
+            <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="{Binding CurrentVersion}" VerticalAlignment="Center" />
+            <TextBlock Grid.Row="2" Grid.Column="1" Classes="subtle" TextWrapping="Wrap"
+                       Text="Cantibeam asks GitHub for the latest release; nothing about you or your church is sent. When there is a newer version, Cantibeam offers to open its download page. Nothing is installed by itself." />
+          </Grid>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
       <TabItem Header="Advanced">
         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
           <StackPanel Margin="4,12,12,12" Spacing="14">

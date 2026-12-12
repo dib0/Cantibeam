@@ -71,6 +71,9 @@ public sealed class AppSettings
     /// <summary>How many years the song usage log is kept; older uses are deleted at startup.</summary>
     public int SongUsageKeepYears { get; set; } = 5;
 
+    /// <summary>Ask GitHub for a newer Cantibeam release each time Cantibeam starts.</summary>
+    public bool CheckForUpdates { get; set; } = true;
+
     /// <summary>Make a backup of the library each time Cantibeam starts.</summary>
     public bool AutoBackup { get; set; } = true;
 

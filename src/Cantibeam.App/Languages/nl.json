@@ -896,5 +896,15 @@
   "Without the check box the page never shows chords, so songs are always shown with their translation.": "Zonder het selectievakje toont de pagina nooit akkoorden, dus liederen worden altijd met hun vertaling getoond.",
   "Text when nothing is shown": "Tekst als er niets wordt getoond",
   "For example: Welcome! The service starts at 10:00.": "Bijvoorbeeld: Welkom! De dienst begint om 10:00 uur.",
-  "Shown on the lyrics page before the service starts, after Clear, and while the screen is black or the text is hidden. Leave empty to show nothing.": "Getoond op de tekstpagina voordat de dienst begint, na Wissen en terwijl het scherm zwart is of de tekst verborgen. Laat leeg om niets te tonen."
+  "Shown on the lyrics page before the service starts, after Clear, and while the screen is black or the text is hidden. Leave empty to show nothing.": "Getoond op de tekstpagina voordat de dienst begint, na Wissen en terwijl het scherm zwart is of de tekst verborgen. Laat leeg om niets te tonen.",
+  "Updates": "Updates",
+  "AUTOMATIC UPDATES": "AUTOMATISCHE UPDATES",
+  "Check for a new version each time Cantibeam starts": "Bij elke start van Cantibeam controleren op een nieuwe versie",
+  "This version": "Deze versie",
+  "Cantibeam asks GitHub for the latest release; nothing about you or your church is sent. When there is a newer version, Cantibeam offers to open its download page. Nothing is installed by itself.": "Cantibeam vraagt GitHub naar de nieuwste uitgave; er wordt niets over u of uw kerk verstuurd. Is er een nieuwere versie, dan biedt Cantibeam aan de downloadpagina te openen. Er wordt niets vanzelf geïnstalleerd.",
+  "Update available": "Update beschikbaar",
+  "Cantibeam {0} is available; you have {1}.": "Cantibeam {0} is beschikbaar; u hebt {1}.",
+  "Download the update now?": "De update nu downloaden?",
+  "Yes": "Ja",
+  "No": "Nee"
 }

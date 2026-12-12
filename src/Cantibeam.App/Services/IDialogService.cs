@@ -18,7 +18,8 @@ public interface IDialogService
 
     Task ShowMessageAsync(string title, string message);
 
-    Task<bool> ConfirmAsync(string title, string message, string confirmText = "OK");
+    /// <summary>Asks a question; true for the confirm button. <paramref name="cancelText"/> null shows Cancel.</summary>
+    Task<bool> ConfirmAsync(string title, string message, string confirmText = "OK", string? cancelText = null);
 
     Task<Song?> EditSongAsync(Song song);
 

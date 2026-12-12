@@ -145,6 +145,8 @@ public partial class MainWindow : Window
         {
             instance.Activated += args => Avalonia.Threading.Dispatcher.UIThread.Post(async () => await OnStartedAgainAsync(args));
         }
+
+        await vm.OfferUpdateAsync();
     }
 
     /// <summary>Cantibeam was started again: come to the front, and open the schedule it was given.</summary>
@@ -632,9 +634,7 @@ public partial class MainWindow : Window
     }
 
     /// <summary>Cantibeam's own repository, from Directory.Build.props.</summary>
-    public static string RepositoryUrl { get; } =
-        typeof(MainWindow).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyMetadataAttribute), false)
-            .OfType<System.Reflection.AssemblyMetadataAttribute>().FirstOrDefault(a => a.Key == "RepositoryUrl")?.Value ?? string.Empty;
+    public static string RepositoryUrl => UpdateChecker.RepositoryUrl;
 
     private async void OnAbout(object? sender, RoutedEventArgs e) =>
         await MessageWindow.ShowAsync(this, Loc.T("About Cantibeam"),

@@ -20,7 +20,8 @@ public sealed class AppComposition : IDisposable
         where T : notnull => _provider.GetRequiredService<T>();
 
     /// <param name="portalHandler">Sends the portal's requests; tests pass a fake. Null for the network.</param>
-    public static AppComposition Create(AppServices services, IDialogService dialogs, HttpMessageHandler? portalHandler = null)
+    /// <param name="updateHandler">Sends the update check to GitHub; tests pass a fake. Null for the network.</param>
+    public static AppComposition Create(AppServices services, IDialogService dialogs, HttpMessageHandler? portalHandler = null, HttpMessageHandler? updateHandler = null)
     {
         var collection = new ServiceCollection();
         collection.AddSingleton(services);
@@ -31,6 +32,7 @@ public sealed class AppComposition : IDisposable
         collection.AddSingleton<NetworkServers>();
         collection.AddSingleton<AiWorkflows>();
         collection.AddSingleton(_ => new PortalConnection(services, portalHandler));
+        collection.AddSingleton(_ => new UpdateChecker(updateHandler));
         collection.AddSingleton<MainWindowViewModel>();
         return new AppComposition(collection.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true }));
     }

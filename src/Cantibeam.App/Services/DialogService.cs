@@ -38,8 +38,8 @@ public sealed class DialogService(Window owner, AppServices services) : IDialogS
 
     public Task ShowMessageAsync(string title, string message) => MessageWindow.ShowAsync(owner, title, message);
 
-    public Task<bool> ConfirmAsync(string title, string message, string confirmText = "OK") =>
-        MessageWindow.ConfirmAsync(owner, title, message, confirmText);
+    public Task<bool> ConfirmAsync(string title, string message, string confirmText = "OK", string? cancelText = null) =>
+        MessageWindow.ConfirmAsync(owner, title, message, confirmText, cancelText);
 
     public async Task<Song?> EditSongAsync(Song song)
     {

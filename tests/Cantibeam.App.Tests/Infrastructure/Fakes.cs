@@ -63,7 +63,7 @@ internal sealed class FakeDialogs : IDialogService
         return Task.CompletedTask;
     }
 
-    public Task<bool> ConfirmAsync(string title, string message, string confirmText = "OK")
+    public Task<bool> ConfirmAsync(string title, string message, string confirmText = "OK", string? cancelText = null)
     {
         Confirms.Add((title, message, confirmText));
         if (ConfirmResults.Count == 0)

@@ -59,6 +59,7 @@ public sealed partial class OptionsViewModel : ViewModelBase
         ChurchCcliNumber = settings.ChurchCcliNumber;
         LogSongUsage = settings.LogSongUsage;
         AutoBackup = settings.AutoBackup;
+        CheckForUpdates = settings.CheckForUpdates;
         ReportPeriods = [.. Enum.GetValues<Core.Reports.ReportPeriod>().Select(p => new PeriodChoice(p, Core.Reports.UsageReports.Name(p)))];
         DefaultReportPeriod = ReportPeriods.FirstOrDefault(p => p.Period == settings.DefaultReportPeriod) ?? ReportPeriods[3];
         SongUsageKeepYears = Math.Clamp(settings.SongUsageKeepYears, 1, 100);
@@ -194,6 +195,13 @@ public sealed partial class OptionsViewModel : ViewModelBase
 
     [ObservableProperty] public partial PeriodChoice DefaultReportPeriod { get; set; }
     [ObservableProperty] public partial decimal? SongUsageKeepYears { get; set; }
+
+    // ---- Updates ----
+
+    [ObservableProperty] public partial bool CheckForUpdates { get; set; }
+
+    /// <summary>The version that is running, as shown on the Updates tab.</summary>
+    public string CurrentVersion => Core.Updates.UpdateCheck.Display(UpdateChecker.CurrentVersion);
 
     // ---- Backups ----
 
@@ -467,6 +475,7 @@ public sealed partial class OptionsViewModel : ViewModelBase
         _settings.ChurchCcliNumber = ChurchCcliNumber.Trim();
         _settings.LogSongUsage = LogSongUsage;
         _settings.AutoBackup = AutoBackup;
+        _settings.CheckForUpdates = CheckForUpdates;
         _settings.DefaultReportPeriod = DefaultReportPeriod.Period ?? Core.Reports.ReportPeriod.Last12Months;
         _settings.SongUsageKeepYears = (int)Math.Clamp(SongUsageKeepYears ?? 5, 1, 100);
         _settings.AutoBackupKeep = (int)Math.Clamp(AutoBackupKeep ?? AutomaticBackup.DefaultKeep, 1, AutomaticBackup.MaxKeep);
