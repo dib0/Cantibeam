@@ -11,7 +11,7 @@
     <EditForm Model="Input" method="post" OnSubmit="VerifyAsync" FormName="login-2fa">
         <div class="field">
             <label for="code">@T("Code")</label>
-            <InputText id="code" @bind-Value="Input.Code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required aria-invalid="@(error is null ? null : "true")" />
+            <InputText id="code" @bind-Value="Input.Code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required autofocus aria-invalid="@(error is null ? null : "true")" />
         </div>
         <div class="field">
             <label class="check" for="machine"><InputCheckbox id="machine" @bind-Value="Input.RememberMachine" /> @T("Do not ask again on this device")</label>

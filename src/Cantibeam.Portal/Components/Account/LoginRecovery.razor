@@ -11,7 +11,7 @@
     <EditForm Model="Input" method="post" OnSubmit="VerifyAsync" FormName="login-recovery">
         <div class="field">
             <label for="code">@T("Recovery code")</label>
-            <InputText id="code" @bind-Value="Input.Code" autocomplete="off" required aria-invalid="@(error is null ? null : "true")" />
+            <InputText id="code" @bind-Value="Input.Code" autocomplete="off" required autofocus aria-invalid="@(error is null ? null : "true")" />
         </div>
         <div class="actions field">
             <button type="submit" class="btn btn-primary">@T("Sign in")</button>
