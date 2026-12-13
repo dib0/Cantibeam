@@ -16,6 +16,9 @@ public sealed partial class WebAccountTests
         using var response = await web.Client.GetAsync(new Uri("/schedules", UriKind.Relative), Ct);
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         Assert.StartsWith("/account/login", response.Headers.Location!.PathAndQuery, StringComparison.Ordinal);
+        // A CDN must not keep the redirect and send signed-in users to the sign-in page with it.
+        Assert.True(response.Headers.CacheControl!.NoStore);
+        Assert.True(response.Headers.CacheControl.Private);
 
         using var login = await web.Client.GetAsync(new Uri("/account/login", UriKind.Relative), Ct);
         Assert.Contains("frame-ancestors 'none'", login.Headers.GetValues("Content-Security-Policy").Single(), StringComparison.Ordinal);

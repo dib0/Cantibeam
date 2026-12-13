@@ -23,6 +23,18 @@ public sealed class SecurityHeaders(RequestDelegate next)
         headers["Referrer-Policy"] = "no-referrer";
         headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
         headers["Cross-Origin-Opener-Policy"] = "same-origin";
+        // Every answer depends on who is signed in, so no shared cache (a CDN such as bunny.net in front of the
+        // portal) may keep one: a cached "go to the sign-in page" sent signed-in users back to it, and a cached
+        // page would show one user's data to another. Set last, so static assets (and antiforgery) keep their own.
+        context.Response.OnStarting(() =>
+        {
+            if (string.IsNullOrEmpty(context.Response.Headers.CacheControl))
+            {
+                context.Response.Headers.CacheControl = "no-store, private";
+            }
+
+            return Task.CompletedTask;
+        });
         return next(context);
     }
 
