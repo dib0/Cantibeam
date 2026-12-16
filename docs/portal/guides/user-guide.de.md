@@ -138,7 +138,7 @@ Wählen Sie seine Überschrift, um ihn zu öffnen oder zu schließen.
 
 | Element | So geht es |
 | --- | --- |
-| Lied | Geben Sie einen Teil des Titels, den Autor, die CCLI-Nummer oder Worte aus dem Text in *Liedbibliothek durchsuchen* ein, die gefundenen Lieder erscheinen während der Eingabe (oder drücken Sie die Eingabetaste); wählen Sie dann *Hinzufügen* neben dem Lied. *Vorschau* zeigt vorher den Liedtext, damit Sie prüfen können, ob es das richtige ist. Nicht in der Bibliothek? Öffnen Sie *Nicht in der Bibliothek? Neues Lied hinzufügen* (das öffnet sich von selbst, wenn nichts gefunden wurde), füllen Sie Titel und Liedtext aus und wählen Sie *Zur Bibliothek und zum Ablauf hinzufügen*: Das Lied wird sofort in der Liedbibliothek gespeichert. |
+| Lied | Geben Sie einen Teil des Titels, den Autor, die CCLI-Nummer oder Worte aus dem Text in *Liedbibliothek durchsuchen* ein, die gefundenen Lieder erscheinen während der Eingabe (oder drücken Sie die Eingabetaste); wählen Sie dann *Hinzufügen* neben dem Lied. *Vorschau* zeigt vorher den Liedtext, damit Sie prüfen können, ob es das richtige ist. Nicht in der Bibliothek? Öffnen Sie *Nicht in der Bibliothek? Neues Lied hinzufügen* (wenn nichts gefunden wurde, öffnet *„...“ als neues Lied hinzufügen* es mit dem Suchbegriff als Titel), füllen Sie Titel und Liedtext aus und wählen Sie *Zur Bibliothek und zum Ablauf hinzufügen*: Das Lied wird sofort in der Liedbibliothek gespeichert. Hat die Bibliothek ein Lied, das gleich aussieht, etwa derselbe Titel mit einem Tippfehler oder dieselbe erste Zeile, wird es zuerst angezeigt: Wählen Sie *Dieses hinzufügen*, um es zu verwenden, oder *Meins trotzdem hinzufügen*. |
 | Bibelstelle | Geben Sie eine Stellenangabe mit dem englischen Buchnamen ein, zum Beispiel *John 3:16-18* oder *Psalm 23*, und wählen Sie *Hinzufügen*. Enthält die Bibliothek mehrere Bibeln, wählen Sie zuerst die *Bibel*. Gibt es noch keine, fügen Sie eine auf der Seite *Bibeln & Medien* hinzu. |
 | Ankündigung | Geben Sie den Text ein und wählen Sie *Hinzufügen*. |
 | Countdown | Geben Sie die Anzahl der Minuten ein und wählen Sie *Hinzufügen*. |
@@ -196,7 +196,8 @@ Gemeindecomputer bei ihrer nächsten Synchronisierung, und ein in Cantibeam hinz
 ### Lieder finden und hinzufügen
 
 - Suchen Sie nach Titel, Autor, CCLI-Nummer oder Text, und wählen Sie *Suchen*.
-- Wählen Sie *Neues Lied*, um ein Lied hinzuzufügen.
+- Wählen Sie *Neues Lied*, um ein Lied hinzuzufügen. Hat die Bibliothek schon ein Lied, das gleich aussieht, zeigt
+  *Speichern* es zuerst; wählen Sie *Meins trotzdem speichern*, wenn Ihres wirklich ein anderes Lied ist.
 
 Lieder, die über Titel, Autor oder CCLI-Nummer gefunden wurden, stehen zuerst, danach Lieder, die über Wörter aus
 ihrem Text gefunden wurden. Passen mehr als 200 Lieder, zeigt die Liste die ersten 200 und nennt die Gesamtzahl.

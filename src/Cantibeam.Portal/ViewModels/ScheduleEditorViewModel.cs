@@ -664,11 +664,19 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
         : Task.CompletedTask;
 
     /// <summary>
-    /// Adds a song that is not in the library yet: saves it in the song library straight away (linked apps get it
-    /// at their next sync, even when the schedule is not saved) and adds it to the schedule. Returns true when
-    /// both happened, so the page can clear its form.
+    /// Library songs that look like the new song the page tried to add; set by <see cref="AddNewSongAsync"/>, which
+    /// then adds nothing until it is told to go ahead anyway.
     /// </summary>
-    public async Task<bool> AddNewSongAsync(string? title, string? author, string? lyrics)
+    [ObservableProperty]
+    public partial IReadOnlyList<SongListItem> SimilarSongs { get; set; } = [];
+
+    /// <summary>
+    /// Adds a song that is not in the library yet: saves it in the song library straight away (linked apps get it
+    /// at their next sync, even when the schedule is not saved) and adds it to the schedule. When songs in the library
+    /// look the same, it first only fills <see cref="SimilarSongs"/>, unless <paramref name="anyway"/> is true.
+    /// Returns true when the song was saved and added, so the page can clear its form.
+    /// </summary>
+    public async Task<bool> AddNewSongAsync(string? title, string? author, string? lyrics, bool anyway = false)
     {
         if (!IsEditing)
         {
@@ -690,6 +698,12 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
         var added = false;
         await RunAsync(async id =>
         {
+            SimilarSongs = anyway ? [] : await songs.SimilarAsync(id, title, lyrics).ConfigureAwait(false);
+            if (SimilarSongs.Count > 0)
+            {
+                return;
+            }
+
             var song = new Song { Title = title.Trim(), Author = author?.Trim() ?? string.Empty, Lyrics = lyrics ?? string.Empty };
             var songId = await songs.SaveAsync(id, song).ConfigureAwait(false);
             Add(new SongItem(await songs.GetAsync(id, songId).ConfigureAwait(false)));

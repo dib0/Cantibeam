@@ -165,13 +165,13 @@ public sealed class ComponentTests
         page.WaitForAssertion(() => Labelled(page, "Add Joy to the World").Click());
         page.WaitForAssertion(() => Assert.Contains("Joy to the World was added.", page.Markup, StringComparison.Ordinal));
 
-        // A song that is not in the library: the new-song form opens with the searched title, and adds it to both.
+        // A song that is not in the library: the new-song form opens on request with the searched title, and adds it to both.
         Assert.Null(page.Find("details.new-song").GetAttribute("open"));
-        Act(() => page.Find("#song-query").Input("O Holy"));
-        page.WaitForAssertion(() => Assert.Equal("O Holy", page.Find("#new-song-title").GetAttribute("value")), TimeSpan.FromSeconds(5));
         Act(() => page.Find("#song-query").Input("O Holy Night"));
         page.Find("form[role=search]").Submit(); // Enter searches at once.
         page.WaitForAssertion(() => Assert.Contains("No songs found.", page.Markup, StringComparison.Ordinal));
+        Assert.Null(page.Find("details.new-song").GetAttribute("open")); // A typo does not become a new song by itself.
+        Act(() => page.Find("#add-as-new").Click());
         Assert.NotNull(page.Find("details.new-song").GetAttribute("open"));
         Assert.Equal("O Holy Night", page.Find("#new-song-title").GetAttribute("value"));
         Act(() => page.Find("#new-song-author").Change("Adolphe Adam"));
@@ -182,6 +182,29 @@ public sealed class ComponentTests
         Assert.Equal("Adolphe Adam", Assert.Single(await portal.Songs.SearchAsync(owner.Id, "Holy", Ct)).Author);
         Act(() => Button(page, "Add to the library and the schedule").Click());
         page.WaitForAssertion(() => Assert.Contains("Enter the title of the song.", page.Markup, StringComparison.Ordinal));
+
+        // A misspelt song that is in the library: offered before a duplicate is saved.
+        Act(() => page.Find("#song-query").Input("Joy to the Wrld"));
+        page.Find("form[role=search]").Submit();
+        page.WaitForAssertion(() => Assert.Contains("No songs found.", page.Markup, StringComparison.Ordinal));
+        Act(() => page.Find("#add-as-new").Click());
+        Act(() => Button(page, "Add to the library and the schedule").Click());
+        page.WaitForAssertion(() => Assert.Contains("These songs in the library look the same.", page.Markup, StringComparison.Ordinal));
+        Act(() => Labelled(page, "Add Joy to the World").Click());
+        page.WaitForAssertion(() => Assert.Contains("Joy to the World was added.", page.Markup, StringComparison.Ordinal));
+        Assert.DoesNotContain("These songs in the library look the same.", page.Markup, StringComparison.Ordinal);
+        Assert.Empty(await portal.Songs.SearchAsync(owner.Id, "Wrld", Ct));
+
+        // Or added anyway, when it really is another song.
+        Act(() => page.Find("#song-query").Input("Silent Nite"));
+        page.Find("form[role=search]").Submit();
+        page.WaitForAssertion(() => Assert.Contains("No songs found.", page.Markup, StringComparison.Ordinal));
+        Act(() => page.Find("#add-as-new").Click());
+        Act(() => page.Find("#new-song-lyrics").Change("[Verse 1]\nO holy night, the stars are brightly shining"));
+        Act(() => Button(page, "Add to the library and the schedule").Click());
+        page.WaitForAssertion(() => Assert.Contains("These songs in the library look the same.", page.Markup, StringComparison.Ordinal));
+        Act(() => Button(page, "Add mine anyway").Click());
+        page.WaitForAssertion(() => Assert.Contains("Silent Nite was added to the library and the schedule.", page.Markup, StringComparison.Ordinal));
 
         // A Bible passage from the library's only Bible.
         Assert.Contains("From Test.", page.Markup, StringComparison.Ordinal);
@@ -299,12 +322,12 @@ public sealed class ComponentTests
         // The changes are saved a moment after the editing pauses, while the page keeps editing.
         page.WaitForAssertion(() => Assert.Contains("All changes saved at", page.Markup, StringComparison.Ordinal), TimeSpan.FromSeconds(10));
         var saved = await portal.Schedules.GetAsync(owner.Id, id, Ct);
-        Assert.Equal(("Christmas Eve", new DateOnly(2026, 12, 24), 5), (saved.Title, saved.Date, saved.Items.Count));
+        Assert.Equal(("Christmas Eve", new DateOnly(2026, 12, 24), 7), (saved.Title, saved.Date, saved.Items.Count));
         Assert.NotNull(page.Find("#text-title"));
 
         Act(() => Button(page, "Done").Click());
         page.WaitForAssertion(() => Assert.Contains("The schedule was saved.", page.Markup, StringComparison.Ordinal));
-        Assert.Equal(5, (await portal.Schedules.GetAsync(owner.Id, id, Ct)).Items.Count);
+        Assert.Equal(7, (await portal.Schedules.GetAsync(owner.Id, id, Ct)).Items.Count);
 
         Assert.Contains("Draft: the Cantibeam computers of your church do not pick it up yet.", page.Markup, StringComparison.Ordinal);
         Act(() => Button(page, "Mark as ready").Click());

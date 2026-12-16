@@ -12,7 +12,7 @@
         <h1>@(Vm.Exists ? Vm.Song.Title : T("New song"))</h1>
     </div>
     <div class="actions">
-        <button type="button" class="btn btn-primary" @onclick="SaveAsync" disabled="@Vm.IsBusy">@T("Save")</button>
+        <button type="button" class="btn btn-primary" @onclick="() => SaveAsync(false)" disabled="@Vm.IsBusy">@T("Save")</button>
         @if (Vm.Exists)
         {
             <ConfirmButton Label="@T("Delete")" Question="@F("Delete the song {0}?", Vm.Song.Title)" OnConfirm="DeleteAsync" />
@@ -20,6 +20,19 @@
     </div>
 </div>
 <Messages Error="@Vm.Error" Status="@Vm.Status" />
+@if (Vm.SimilarSongs.Count > 0)
+{
+    <div class="alert alert-info similar" role="status" style="margin-bottom:20px">
+        <p>@T("These songs in the library look the same. Open one of them, or save yours anyway.")</p>
+        <ul class="similar-songs">
+            @foreach (var similar in Vm.SimilarSongs)
+            {
+                <li><a href="/songs/@similar.Id">@similar.Title</a> <span class="muted">@similar.Author</span></li>
+            }
+        </ul>
+        <button type="button" class="btn btn-small" @onclick="() => SaveAsync(true)" disabled="@Vm.IsBusy">@T("Save mine anyway")</button>
+    </div>
+}
 
 <div class="split">
     <section class="card" aria-labelledby="lyrics-heading">
@@ -96,10 +109,10 @@
 
     protected override Task LoadAsync() => Vm.LoadAsync(Id);
 
-    private async Task SaveAsync()
+    private async Task SaveAsync(bool anyway)
     {
         var wasNew = !Vm.Exists;
-        if (await Vm.SaveAsync() && wasNew)
+        if (await Vm.SaveAsync(anyway) && wasNew)
         {
             Navigation.NavigateTo($"/songs/{Vm.Song.SyncId}", replace: true);
         }

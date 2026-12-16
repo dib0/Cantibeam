@@ -138,7 +138,7 @@ titre pour l'ouvrir ou la fermer.
 
 | Élément | Comment |
 | --- | --- |
-| Chant | Saisissez une partie du titre, l'auteur, le numéro CCLI ou des paroles dans *Rechercher dans la bibliothèque de chants*, les chants trouvés s'affichent pendant la saisie (ou appuyez sur Entrée) ; choisissez ensuite *Ajouter* à côté du chant. *Aperçu* affiche d'abord les paroles, pour vérifier que c'est le bon. Absent de la bibliothèque ? Ouvrez *Absent de la bibliothèque ? Ajoutez un nouveau chant* (cela s'ouvre tout seul quand rien n'est trouvé), saisissez le titre et les paroles et choisissez *Ajouter à la bibliothèque et au déroulement* : le chant est enregistré tout de suite dans la bibliothèque de chants. |
+| Chant | Saisissez une partie du titre, l'auteur, le numéro CCLI ou des paroles dans *Rechercher dans la bibliothèque de chants*, les chants trouvés s'affichent pendant la saisie (ou appuyez sur Entrée) ; choisissez ensuite *Ajouter* à côté du chant. *Aperçu* affiche d'abord les paroles, pour vérifier que c'est le bon. Absent de la bibliothèque ? Ouvrez *Absent de la bibliothèque ? Ajoutez un nouveau chant* (quand rien n'est trouvé, *Ajouter « ... » comme nouveau chant* l'ouvre avec votre recherche comme titre), saisissez le titre et les paroles et choisissez *Ajouter à la bibliothèque et au déroulement* : le chant est enregistré tout de suite dans la bibliothèque de chants. Si la bibliothèque a un chant qui semble identique, par exemple le même titre avec une faute de frappe ou la même première ligne, il s'affiche d'abord : choisissez *Ajouter celui-ci* pour l'utiliser, ou *Ajouter quand même le mien*. |
 | Passage biblique | Saisissez une référence avec le nom anglais du livre, par exemple *John 3:16-18* ou *Psalm 23*, et choisissez *Ajouter*. Si la bibliothèque contient plusieurs Bibles, choisissez d'abord la *Bible*. S'il n'y en a pas encore, ajoutez-en une sur la page *Bibles et médias*. |
 | Annonce | Saisissez le texte et choisissez *Ajouter*. |
 | Compte à rebours | Indiquez le nombre de minutes et choisissez *Ajouter*. |
@@ -197,7 +197,9 @@ apparaît sur le portail.
 ### Trouver et ajouter des chants
 
 - Recherchez par titre, auteur, numéro CCLI ou paroles, et choisissez *Rechercher*.
-- Choisissez *Nouveau chant* pour en ajouter un.
+- Choisissez *Nouveau chant* pour en ajouter un. Si la bibliothèque a déjà un chant qui semble identique,
+  *Enregistrer* l'affiche d'abord ; choisissez *Enregistrer quand même le mien* si le vôtre est vraiment un autre
+  chant.
 
 Les chants trouvés par leur titre, leur auteur ou leur numéro CCLI viennent d'abord, puis ceux trouvés par des mots de
 leurs paroles. Quand plus de 200 chants correspondent, la liste montre les 200 premiers et indique le nombre total.

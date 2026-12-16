@@ -514,5 +514,11 @@
   "To link the Cantibeam app on a church computer:": "Para vincular la aplicación Cantibeam en un ordenador de la iglesia:",
   "In Cantibeam, choose Tools > Portal...": "En Cantibeam, elige Herramientas > Portal...",
   "Under Portal address, enter:": "En Dirección del portal, escribe:",
-  "Choose Link. Your browser opens this portal: sign in if asked, and approve.": "Elige Vincular. Tu navegador abre este portal: inicia sesión si se te pide y aprueba."
+  "Choose Link. Your browser opens this portal: sign in if asked, and approve.": "Elige Vincular. Tu navegador abre este portal: inicia sesión si se te pide y aprueba.",
+  "Add “{0}” as a new song": "Añadir «{0}» como canción nueva",
+  "These songs in the library look the same. Add one of them, or add yours anyway.": "Estas canciones de la biblioteca parecen iguales. Añade una de ellas o añade la tuya de todos modos.",
+  "These songs in the library look the same. Open one of them, or save yours anyway.": "Estas canciones de la biblioteca parecen iguales. Abre una de ellas o guarda la tuya de todos modos.",
+  "Add this one": "Añadir esta",
+  "Add mine anyway": "Añadir la mía de todos modos",
+  "Save mine anyway": "Guardar la mía de todos modos"
 }

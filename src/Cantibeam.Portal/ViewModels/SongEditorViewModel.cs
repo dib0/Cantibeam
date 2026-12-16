@@ -45,7 +45,15 @@ public sealed partial class SongEditorViewModel(CurrentUser user, SongLibrarySer
         CanTranslate = await songs.CanTranslateAsync(id).ConfigureAwait(false);
     });
 
-    public async Task<bool> SaveAsync()
+    /// <summary>Library songs that look like the new song; set by <see cref="SaveAsync"/>, which then saves nothing.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<SongListItem> SimilarSongs { get; set; } = [];
+
+    /// <summary>
+    /// Saves the song. A new song that looks like songs already in the library is not saved but fills
+    /// <see cref="SimilarSongs"/>, unless <paramref name="anyway"/> is true.
+    /// </summary>
+    public async Task<bool> SaveAsync(bool anyway = false)
     {
         if (string.IsNullOrWhiteSpace(Song.Title))
         {
@@ -53,6 +61,16 @@ public sealed partial class SongEditorViewModel(CurrentUser user, SongLibrarySer
             return false;
         }
 
+        if (!Exists && !anyway)
+        {
+            await RunAsync(async id => SimilarSongs = await songs.SimilarAsync(id, Song.Title, Song.Lyrics).ConfigureAwait(false)).ConfigureAwait(false);
+            if (SimilarSongs.Count > 0)
+            {
+                return false;
+            }
+        }
+
+        SimilarSongs = [];
         return await RunAsync(async id =>
         {
             Song.SyncId = await songs.SaveAsync(id, Song).ConfigureAwait(false);

@@ -51,6 +51,89 @@ public sealed class SongLibraryService(PortalDb portal, OrganisationService orga
         return await Matching(db, Words(query), lyrics: true).CountAsync(cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>The most songs <see cref="SimilarAsync"/> returns.</summary>
+    public const int SimilarLimit = 5;
+
+    /// <summary>
+    /// Songs in the library that look like the new song <paramref name="title"/> with <paramref name="lyrics"/>, to
+    /// warn before a duplicate is saved: almost the same title (ignoring case, punctuation and a typo or two), or
+    /// lyrics with the same first line. Title matches come first.
+    /// </summary>
+    public async Task<IReadOnlyList<SongListItem>> SimilarAsync(Guid userId, string? title, string? lyrics, CancellationToken cancellationToken = default)
+    {
+        await using var db = await MemberDbAsync(userId, cancellationToken).ConfigureAwait(false);
+        var songs = db.Songs.AsNoTracking().Where(s => !s.Deleted);
+        var wanted = Normalise(title);
+        var found = new List<SongListItem>();
+        if (wanted.Length > 0)
+        {
+            var all = await songs.Select(s => new SongListItem(s.Id, s.Title, s.Author, s.Ccli)).ToListAsync(cancellationToken).ConfigureAwait(false);
+            found.AddRange(all.Where(s => TitlesLookAlike(wanted, Normalise(s.Title))).OrderBy(s => s.Title, StringComparer.CurrentCultureIgnoreCase).Take(SimilarLimit));
+        }
+
+        if (FirstLine(lyrics) is { Length: >= 12 } line && found.Count < SimilarLimit)
+        {
+            var pattern = "%" + EscapeLike(line) + "%";
+            var ids = found.Select(s => s.Id).ToList();
+            found.AddRange(await songs.Where(s => !ids.Contains(s.Id) && EF.Functions.Like(s.Lyrics, pattern, "!")).OrderBy(s => s.Title)
+                .Take(SimilarLimit - found.Count).Select(s => new SongListItem(s.Id, s.Title, s.Author, s.Ccli)).ToListAsync(cancellationToken).ConfigureAwait(false));
+        }
+
+        return found;
+    }
+
+    // Lower case letters and digits, one space between words.
+    internal static string Normalise(string? text) => string.Join(' ',
+        new string([.. (text ?? string.Empty).ToLowerInvariant().Select(c => char.IsLetterOrDigit(c) ? c : ' ')]).Split(' ', StringSplitOptions.RemoveEmptyEntries));
+
+    // The same title, one inside the other (such as "Psalm 23" and "Psalm 23 (Opwekking)"), or a typo or two apart;
+    // never when their numbers differ, as with "Psalm 23" and "Psalm 24".
+    internal static bool TitlesLookAlike(string a, string b)
+    {
+        if (a.Length == 0 || b.Length == 0 || !Numbers(a).SequenceEqual(Numbers(b)))
+        {
+            return false;
+        }
+
+        if (a == b)
+        {
+            return true;
+        }
+
+        var (shorter, longer) = a.Length <= b.Length ? (a, b) : (b, a);
+        if (shorter.Length >= 5 && shorter.Contains(' ', StringComparison.Ordinal) && (longer.StartsWith(shorter + " ", StringComparison.Ordinal) || longer.EndsWith(" " + shorter, StringComparison.Ordinal)))
+        {
+            return true;
+        }
+
+        return shorter.Length >= 4 && longer.Length - shorter.Length <= 2 && Distance(a, b) <= Math.Max(1, shorter.Length / 8);
+    }
+
+    private static IEnumerable<string> Numbers(string title) => title.Split(' ').Where(w => w.All(char.IsDigit));
+
+    // The number of letters to add, remove or change to turn one text into the other (Levenshtein).
+    private static int Distance(string a, string b)
+    {
+        var previous = Enumerable.Range(0, b.Length + 1).ToArray();
+        var current = new int[b.Length + 1];
+        for (var i = 1; i <= a.Length; i++)
+        {
+            current[0] = i;
+            for (var j = 1; j <= b.Length; j++)
+            {
+                current[j] = Math.Min(Math.Min(current[j - 1] + 1, previous[j] + 1), previous[j - 1] + (a[i - 1] == b[j - 1] ? 0 : 1));
+            }
+
+            (previous, current) = (current, previous);
+        }
+
+        return previous[b.Length];
+    }
+
+    // The first sung line: not empty and not a section name such as [Chorus].
+    private static string? FirstLine(string? lyrics) => (lyrics ?? string.Empty).Split('\n')
+        .Select(l => l.Trim()).FirstOrDefault(l => l.Length > 0 && !l.StartsWith('['));
+
     private static string[] Words(string? query) =>
         [.. (query ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Take(5)];
 

@@ -135,7 +135,7 @@ o cerrarla.
 
 | Elemento | Cómo |
 | --- | --- |
-| Canción | Escriba parte del título, el autor, el número CCLI o la letra en *Buscar en la biblioteca de canciones*, las canciones encontradas aparecen mientras escribe (o pulse Intro); elija después *Añadir* junto a la canción. *Vista previa* muestra antes la letra, para comprobar que es la correcta. ¿No está en la biblioteca? Abra *¿No está en la biblioteca? Añada una canción nueva* (se abre sola cuando no se encuentra nada), escriba el título y la letra y elija *Añadir a la biblioteca y al programa*: la canción se guarda de inmediato en la biblioteca de canciones. |
+| Canción | Escriba parte del título, el autor, el número CCLI o la letra en *Buscar en la biblioteca de canciones*, las canciones encontradas aparecen mientras escribe (o pulse Intro); elija después *Añadir* junto a la canción. *Vista previa* muestra antes la letra, para comprobar que es la correcta. ¿No está en la biblioteca? Abra *¿No está en la biblioteca? Añada una canción nueva* (cuando no se encuentra nada, *Añadir «...» como canción nueva* lo abre con lo que buscó como título), escriba el título y la letra y elija *Añadir a la biblioteca y al programa*: la canción se guarda de inmediato en la biblioteca de canciones. Si la biblioteca tiene una canción que parece igual, como el mismo título con una errata o la misma primera línea, se muestra primero: elija *Añadir esta* para usarla, o *Añadir la mía de todos modos*. |
 | Pasaje bíblico | Escriba una referencia con el nombre inglés del libro, por ejemplo *John 3:16-18* o *Psalm 23*, y elija *Añadir*. Si la biblioteca tiene varias Biblias, elija primero la *Biblia*. Si aún no hay ninguna, añada una en la página *Biblias y medios*. |
 | Aviso | Escriba el texto y elija *Añadir*. |
 | Cuenta atrás | Rellene el número de minutos y elija *Añadir*. |
@@ -190,7 +190,8 @@ portal.
 ### Buscar y añadir canciones
 
 - Busque por título, autor, número CCLI o letra, y elija *Buscar*.
-- Elija *Nuevo canto* para añadir una.
+- Elija *Nuevo canto* para añadir una. Si la biblioteca ya tiene una canción que parece igual, *Guardar* la muestra
+  primero; elija *Guardar la mía de todos modos* si la suya es realmente otra canción.
 
 Primero aparecen las canciones encontradas por título, autor o número CCLI, después las encontradas por palabras de su
 letra. Cuando coinciden más de 200 canciones, la lista muestra las 200 primeras e indica cuántas hay en total.

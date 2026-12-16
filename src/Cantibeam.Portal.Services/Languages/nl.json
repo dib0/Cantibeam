@@ -514,5 +514,11 @@
   "To link the Cantibeam app on a church computer:": "Zo koppel je de Cantibeam-app op een kerkcomputer:",
   "In Cantibeam, choose Tools > Portal...": "Kies in Cantibeam Extra > Portaal...",
   "Under Portal address, enter:": "Vul bij Adres van het portaal in:",
-  "Choose Link. Your browser opens this portal: sign in if asked, and approve.": "Kies Koppelen. Je browser opent dit portaal: log in als daarom wordt gevraagd en geef toestemming."
+  "Choose Link. Your browser opens this portal: sign in if asked, and approve.": "Kies Koppelen. Je browser opent dit portaal: log in als daarom wordt gevraagd en geef toestemming.",
+  "Add “{0}” as a new song": "„{0}” toevoegen als nieuw lied",
+  "These songs in the library look the same. Add one of them, or add yours anyway.": "Deze liederen in de bibliotheek lijken erop. Voeg er een van toe, of voeg die van jou toch toe.",
+  "These songs in the library look the same. Open one of them, or save yours anyway.": "Deze liederen in de bibliotheek lijken erop. Open er een van, of sla die van jou toch op.",
+  "Add this one": "Deze toevoegen",
+  "Add mine anyway": "Die van mij toch toevoegen",
+  "Save mine anyway": "Die van mij toch opslaan"
 }

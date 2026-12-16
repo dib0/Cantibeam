@@ -319,6 +319,17 @@ public sealed class ViewModelTests
         Assert.True(await editor.SaveAsync());
         Assert.True(editor.Exists);
 
+        // A new song that looks like one in the library is only saved when asked again.
+        var copy = new SongEditorViewModel(FixedAuthentication.For(owner), portal.Songs);
+        await copy.LoadAsync(null);
+        copy.Song.Title = "Amazing grace!";
+        Assert.False(await copy.SaveAsync());
+        Assert.Equal("Amazing Grace", Assert.Single(copy.SimilarSongs).Title);
+        Assert.False(copy.Exists);
+        Assert.True(await copy.SaveAsync(anyway: true));
+        Assert.Empty(copy.SimilarSongs);
+        Assert.True(await copy.SaveAsync()); // Saving it again is no new song: no check.
+
         editor.LinesPerBlock = 2;
         editor.Reformat();
         Assert.Contains("\n\n", editor.Song.Lyrics, StringComparison.Ordinal);
@@ -353,7 +364,8 @@ public sealed class ViewModelTests
         Assert.Contains("Erstaunliche", editor.Song.Translations["German"], StringComparison.Ordinal);
 
         Assert.True(await editor.DeleteAsync());
-        Assert.Empty(await portal.Songs.SearchAsync(owner.Id, null, Ct));
+        Assert.Equal("Amazing grace!", Assert.Single(await portal.Songs.SearchAsync(owner.Id, null, Ct)).Title);
+        Assert.True(await copy.DeleteAsync());
 
         var search = new SongsViewModel(FixedAuthentication.For(owner), portal.Songs) { Query = "grace" };
         await search.SearchAsync();

@@ -132,7 +132,7 @@ te openen of te sluiten.
 
 | Onderdeel | Hoe |
 | --- | --- |
-| Lied | Typ een deel van de titel, de auteur, het CCLI-nummer of de tekst in *Liederenbibliotheek doorzoeken*, de gevonden liederen verschijnen terwijl je typt (of druk op Enter); kies daarna *Toevoegen* naast het lied. *Voorbeeld* toont eerst de tekst, zodat je kunt controleren of het het goede lied is. Staat het lied er niet tussen? Open *Staat het lied er niet tussen? Voeg een nieuw lied toe* (dat gaat vanzelf open als er niets gevonden is), vul de titel en de tekst in en kies *Toevoegen aan de bibliotheek en de liturgie*: het lied wordt meteen in de liederenbibliotheek opgeslagen. |
+| Lied | Typ een deel van de titel, de auteur, het CCLI-nummer of de tekst in *Liederenbibliotheek doorzoeken*, de gevonden liederen verschijnen terwijl je typt (of druk op Enter); kies daarna *Toevoegen* naast het lied. *Voorbeeld* toont eerst de tekst, zodat je kunt controleren of het het goede lied is. Staat het lied er niet tussen? Open *Staat het lied er niet tussen? Voeg een nieuw lied toe* (als er niets gevonden is, opent *„...” toevoegen als nieuw lied* het met je zoekterm als titel), vul de titel en de tekst in en kies *Toevoegen aan de bibliotheek en de liturgie*: het lied wordt meteen in de liederenbibliotheek opgeslagen. Staat er al een lied in de bibliotheek dat erop lijkt, zoals dezelfde titel met een tikfout of dezelfde eerste regel, dan zie je dat eerst: kies *Deze toevoegen* om dat te gebruiken, of *Die van mij toch toevoegen*. |
 | Bijbelgedeelte | Typ een tekstverwijzing met de Engelse boeknaam, zoals *John 3:16-18* of *Psalm 23*, en kies *Toevoegen*. Staan er meerdere bijbels in de bibliotheek, kies dan eerst de *Bijbel*. Is er nog geen, voeg er dan een toe op de pagina *Bijbels & media*. |
 | Mededeling | Typ de tekst en kies *Toevoegen*. |
 | Aftelklok | Vul het aantal minuten in en kies *Toevoegen*. |
@@ -192,7 +192,8 @@ portaal.
 ### Liederen zoeken en toevoegen
 
 - Zoek op titel, auteur, CCLI-nummer of tekst en kies *Zoeken*.
-- Kies *Nieuw lied* om er een toe te voegen.
+- Kies *Nieuw lied* om er een toe te voegen. Staat er al een lied in de bibliotheek dat erop lijkt, dan toont
+  *Opslaan* dat eerst; kies *Die van mij toch opslaan* als het echt een ander lied is.
 
 Liederen die op titel, auteur of CCLI-nummer gevonden zijn komen eerst, daarna liederen die op woorden uit hun tekst
 gevonden zijn. Passen er meer dan 200 liederen, dan toont de lijst de eerste 200 en staat erbij hoeveel het er in

@@ -321,9 +321,10 @@
                     else if (Vm.SearchedQuery is not null)
                     {
                         <p class="muted" role="status">@T("No songs found.")</p>
+                        <p><button type="button" class="btn btn-small" id="add-as-new" @onclick="StartNewSong">@F("Add “{0}” as a new song", Vm.SearchedQuery)</button></p>
                     }
-                    @* A song that is not in the library can be written here, without leaving the schedule. It opens by itself when a search finds nothing. *@
-                    <details class="new-song" open="@NothingFound">
+                    @* A song that is not in the library can be written here, without leaving the schedule. *@
+                    <details class="new-song" open="@newSongOpen">
                         <summary>@T("Not in the library? Add a new song")</summary>
                         <p class="hint" id="new-song-hint">@T("The song is saved in the song library straight away and added to the schedule.")</p>
                         <div class="field">
@@ -339,7 +340,26 @@
                             <textarea id="new-song-lyrics" @bind="newSongLyrics" rows="8" spellcheck="true" aria-describedby="new-song-lyrics-hint"></textarea>
                             <p class="hint" id="new-song-lyrics-hint">@T("An empty line starts a new slide. A line such as [Chorus] names a section.")</p>
                         </div>
-                        <button type="button" class="btn" @onclick="AddNewSongAsync" disabled="@Vm.IsBusy">@T("Add to the library and the schedule")</button>
+                        @if (Vm.SimilarSongs.Count > 0)
+                        {
+                            <div class="alert alert-info similar" role="status">
+                                <p>@T("These songs in the library look the same. Add one of them, or add yours anyway.")</p>
+                                <ul class="similar-songs">
+                                    @foreach (var similar in Vm.SimilarSongs)
+                                    {
+                                        <li>
+                                            <span><strong>@similar.Title</strong> <span class="muted">@similar.Author</span></span>
+                                            <button type="button" class="btn btn-small" @onclick="() => AddSimilarAsync(similar)" aria-label="@F("Add {0}", similar.Title)">@T("Add this one")</button>
+                                        </li>
+                                    }
+                                </ul>
+                                <button type="button" class="btn btn-small" @onclick="() => AddNewSongAsync(true)" disabled="@Vm.IsBusy">@T("Add mine anyway")</button>
+                            </div>
+                        }
+                        else
+                        {
+                            <button type="button" class="btn" @onclick="() => AddNewSongAsync(false)" disabled="@Vm.IsBusy">@T("Add to the library and the schedule")</button>
+                        }
                     </details>
                 </details>
                 <details class="card panel">
@@ -430,7 +450,7 @@
     private string newSongAuthor = string.Empty;
     private string newSongLyrics = string.Empty;
     private string? announcement;
-    private string? prefilledTitle;
+    private bool newSongOpen;
     private string? passageBible;
     private string passageReference = string.Empty;
     private CancellationTokenSource? renewing;
@@ -675,9 +695,6 @@
         }
     }
 
-    // True after a search that found nothing: the new-song form then opens by itself.
-    private bool NothingFound => Vm.SearchedQuery is { Length: > 0 } && Vm.SongResults.Count == 0;
-
     /// <summary>How long the typing must pause before the song library is searched.</summary>
     internal static readonly TimeSpan SearchPause = TimeSpan.FromMilliseconds(300);
 
@@ -729,12 +746,16 @@
             await Vm.SearchSongsAsync(query);
         }
         while (query != songQuery); // Typed on while the search ran: search for the newest text too.
+    }
 
-        // While nothing is found, the new-song form follows the search text, until the title is typed in there.
-        if (NothingFound && (string.IsNullOrWhiteSpace(newSongTitle) || newSongTitle == prefilledTitle))
-        {
-            newSongTitle = prefilledTitle = Vm.SearchedQuery!;
-        }
+    // After a search that found nothing: opens the new-song form with the search text as its title, on request only,
+    // so a typo does not become a new song by itself.
+    private void StartNewSong()
+    {
+        newSongOpen = true;
+        newSongTitle = Vm.SearchedQuery ?? string.Empty;
+        Vm.SimilarSongs = [];
+        focusAfterRender = "new-song-title";
     }
 
     private async Task AddPassageAsync()
@@ -751,16 +772,33 @@
     // A Bible's file name without its extension, as people know it.
     private static string BibleTitle(string fileName) => System.IO.Path.GetFileNameWithoutExtension(fileName);
 
-    private async Task AddNewSongAsync()
+    private async Task AddNewSongAsync(bool anyway)
     {
         var title = newSongTitle.Trim();
-        if (await Vm.AddNewSongAsync(newSongTitle, newSongAuthor, newSongLyrics))
+        if (await Vm.AddNewSongAsync(newSongTitle, newSongAuthor, newSongLyrics, anyway))
         {
             Added(F("{0} was added to the library and the schedule.", title));
-            newSongTitle = newSongAuthor = newSongLyrics = string.Empty;
+            ClearNewSong();
         }
 
         NoteError("song");
+    }
+
+    // The library already had the song: that one goes into the schedule and the typed one is dropped.
+    private async Task AddSimilarAsync(SongListItem song)
+    {
+        await AddSongAsync(song);
+        if (Vm.Error is null)
+        {
+            ClearNewSong();
+        }
+    }
+
+    private void ClearNewSong()
+    {
+        newSongTitle = newSongAuthor = newSongLyrics = string.Empty;
+        newSongOpen = false;
+        Vm.SimilarSongs = [];
     }
 
     private async Task AddSongAsync(SongListItem song)

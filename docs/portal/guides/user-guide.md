@@ -128,7 +128,7 @@ it.
 
 | Item | How |
 | --- | --- |
-| Song | Type part of the title, author, CCLI number or words in *Search the song library*, the songs found appear while you type (or press Enter), then choose *Add* next to the song. *Preview* shows its lyrics first, to check it is the right one. Not in the library? Open *Not in the library? Add a new song* (it opens by itself when nothing is found), fill in the title and lyrics and choose *Add to the library and the schedule*: the song is saved in the song library straight away. |
+| Song | Type part of the title, author, CCLI number or words in *Search the song library*, the songs found appear while you type (or press Enter), then choose *Add* next to the song. *Preview* shows its lyrics first, to check it is the right one. Not in the library? Open *Not in the library? Add a new song* (when nothing is found, *Add “...” as a new song* opens it with what you searched for as the title), fill in the title and lyrics and choose *Add to the library and the schedule*: the song is saved in the song library straight away. If the library has a song that looks the same, such as the same title with a typo or the same first line, it is shown first: choose *Add this one* to use it, or *Add mine anyway*. |
 | Bible passage | Type a reference with the English book name, such as *John 3:16-18* or *Psalm 23*, and choose *Add*. With more than one Bible in the library, choose the *Bible* first. With none yet, add one on the *Bibles & media* page. |
 | Announcement | Type the text and choose *Add*. |
 | Countdown | Fill in the number of minutes and choose *Add*. |
@@ -179,7 +179,8 @@ their next sync, and a song added in Cantibeam appears on the portal.
 ### Finding and adding songs
 
 - Search by title, author, CCLI number or words, and choose *Search*.
-- Choose *New song* to add one.
+- Choose *New song* to add one. If the library already has a song that looks the same, *Save* shows it first; choose
+  *Save mine anyway* when yours really is another song.
 
 Songs found by their title, author or CCLI number come first, then songs found by words in their lyrics. When more
 than 200 songs match, the list shows the first 200 and says how many there are in all.

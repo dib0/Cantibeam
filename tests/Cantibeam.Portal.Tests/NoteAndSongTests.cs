@@ -47,6 +47,37 @@ public sealed class NoteAndSongTests
         await Assert.ThrowsAsync<PortalException>(() => portal.Notes.SendAsync(owner.Id, owner.Id, "Hi", Guid.NewGuid(), Ct));
     }
 
+    [Theory]
+    [InlineData("Amazing Grace", "amazing grace", true)]
+    [InlineData("Amazing Grace", "Amazing Grace!", true)]
+    [InlineData("Amazing Grace", "Amazng Grace", true)]
+    [InlineData("Psalm 23", "Psalm 23 (Opwekking)", true)]
+    [InlineData("Psalm 23", "Psalm 24", false)]
+    [InlineData("Psalm 2", "Psalm 23", false)]
+    [InlineData("Holy", "Holy holy holy", false)]
+    [InlineData("Grace", "Amazing Grace", false)]
+    [InlineData("Joy to the World", "Joyful, joyful", false)]
+    [InlineData("", "Anything", false)]
+    public void Titles_look_alike_despite_case_punctuation_and_a_typo(string a, string b, bool alike) =>
+        Assert.Equal(alike, SongLibraryService.TitlesLookAlike(SongLibraryService.Normalise(a), SongLibraryService.Normalise(b)));
+
+    [Fact]
+    public async Task Similar_songs_are_found_by_title_and_first_line()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        var grace = await portal.Songs.SaveAsync(owner.Id, new Song { Title = "Amazing Grace", Lyrics = "[Verse 1]\nAmazing grace, how sweet the sound\nthat saved a wretch like me" }, Ct);
+        await portal.Songs.SaveAsync(owner.Id, new Song { Title = "Holy, holy, holy", Lyrics = "Holy, holy, holy! Lord God Almighty" }, Ct);
+
+        Assert.Equal(grace, Assert.Single(await portal.Songs.SimilarAsync(owner.Id, "amazing grace", null, Ct)).Id);
+        Assert.Equal(grace, Assert.Single(await portal.Songs.SimilarAsync(owner.Id, "Grace", "\nAmazing grace, how sweet the sound", Ct)).Id);
+        Assert.Empty(await portal.Songs.SimilarAsync(owner.Id, "Grace", "Amazing", Ct)); // Too short a line to tell.
+        Assert.Empty(await portal.Songs.SimilarAsync(owner.Id, "Be Thou my vision", "Be Thou my vision, O Lord of my heart", Ct));
+
+        // Both ways at once: one song, not two.
+        Assert.Single(await portal.Songs.SimilarAsync(owner.Id, "Amazing Grace", "Amazing grace, how sweet the sound", Ct));
+    }
+
     [Fact]
     public async Task Songs_are_added_found_edited_and_deleted()
     {
