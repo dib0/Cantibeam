@@ -160,10 +160,16 @@ public sealed class ComponentTests
 
         Labelled(page, "Move Joy to the World up").Click();
         page.WaitForAssertion(() => Assert.Contains("Joy to the World moved up to place 1.", page.Markup, StringComparison.Ordinal));
+
+        // At the top, the keyboard stays on the item that moved, on its other arrow.
+        string Focused() => (string)context.JSInterop.Invocations.Last(i => i.Identifier == "cantibeam.focus").Arguments[0]!;
+        page.WaitForAssertion(() => Assert.StartsWith("down-", Focused(), StringComparison.Ordinal));
+        Assert.NotNull(page.Find("#" + Focused()));
         Labelled(page, "Move Joy to the World down").Click();
         page.WaitForAssertion(() => Assert.Contains("moved down to place 2.", page.Markup, StringComparison.Ordinal));
         Labelled(page, "Remove star.png").Click();
         page.WaitForAssertion(() => Assert.Contains("star.png was removed.", page.Markup, StringComparison.Ordinal));
+        page.WaitForAssertion(() => Assert.StartsWith("remove-", Focused(), StringComparison.Ordinal));
         Assert.Contains("You have changes that are not saved yet.", page.Markup, StringComparison.Ordinal);
 
         Button(page, "Save").Click();

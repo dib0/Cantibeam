@@ -5,6 +5,7 @@
 @using Cantibeam.Portal.Services.Hosting
 @using Cantibeam.Portal.Services.Storage
 @inject IOptions<PortalOptions> Options
+@inject IJSRuntime JS
 
 <PageName Text="@(Vm.Schedule?.Title ?? T("Schedule"))" />
 <UnsavedGuard HasChanges="@(() => Vm.IsEditing && Vm.HasChanges)" />
@@ -85,7 +86,7 @@
                     </div>
                 </div>
             }
-            <h2 id="items-heading">@T("Items")</h2>
+            <h2 id="items-heading" tabindex="-1">@T("Items")</h2>
             @if (Vm.Items.Count == 0)
             {
                 <p class="empty">@(Vm.IsEditing ? T("Add songs, announcements, a countdown or files with the panel.") : T("This schedule is empty."))</p>
@@ -98,7 +99,7 @@
                         var index = i;
                         var item = Vm.Items[index];
                         var fileId = FileOf(item);
-                        <li class="item">
+                        <li class="item" @key="item">
                             <span class="item-glyph" aria-hidden="true">@ScheduleEditorViewModel.Glyph(item)</span>
                             <span>
                                 <span class="item-title">@item.Title</span><br />
@@ -115,9 +116,9 @@
                             @if (Vm.IsEditing)
                             {
                                 <span class="item-actions">
-                                    <button type="button" class="icon-btn" disabled="@(index == 0)" @onclick="() => Move(index, -1)" aria-label="@F("Move {0} up", item.Title)">↑</button>
-                                    <button type="button" class="icon-btn" disabled="@(index == Vm.Items.Count - 1)" @onclick="() => Move(index, 1)" aria-label="@F("Move {0} down", item.Title)">↓</button>
-                                    <button type="button" class="icon-btn" @onclick="() => Remove(index)" aria-label="@F("Remove {0}", item.Title)">✕</button>
+                                    <button type="button" class="icon-btn" id="up-@item.Id" disabled="@(index == 0)" @onclick="() => Move(index, -1)" aria-label="@F("Move {0} up", item.Title)">↑</button>
+                                    <button type="button" class="icon-btn" id="down-@item.Id" disabled="@(index == Vm.Items.Count - 1)" @onclick="() => Move(index, 1)" aria-label="@F("Move {0} down", item.Title)">↓</button>
+                                    <button type="button" class="icon-btn" id="remove-@item.Id" @onclick="() => Remove(index)" aria-label="@F("Remove {0}", item.Title)">✕</button>
                                 </span>
                             }
                             else
@@ -372,9 +373,14 @@
 
     private void Move(int index, int offset)
     {
-        var title = Vm.Items[index].Title;
+        var item = Vm.Items[index];
         Vm.Move(index, offset);
-        announcement = F(offset < 0 ? "{0} moved up to place {1}." : "{0} moved down to place {1}.", title, index + offset + 1);
+        announcement = F(offset < 0 ? "{0} moved up to place {1}." : "{0} moved down to place {1}.", item.Title, index + offset + 1);
+
+        // Keep the keyboard on the item that moved: the same arrow, or the other one once it reached the top or bottom.
+        var target = index + offset;
+        var canGoOn = offset < 0 ? target > 0 : target < Vm.Items.Count - 1;
+        focusAfterRender = ((offset < 0) == canGoOn ? "up-" : "down-") + item.Id;
     }
 
     private void Remove(int index)
@@ -382,6 +388,22 @@
         var title = Vm.Items[index].Title;
         Vm.Remove(index);
         announcement = F("{0} was removed.", title);
+
+        // The keyboard goes to the item that took its place, or the one before it, or the list heading.
+        focusAfterRender = Vm.Items.Count == 0 ? "items-heading" : "remove-" + Vm.Items[Math.Min(index, Vm.Items.Count - 1)].Id;
+    }
+
+    // The element to give the keyboard focus to once the page shows a move or removal.
+    private string? focusAfterRender;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+        if (focusAfterRender is { } id)
+        {
+            focusAfterRender = null;
+            await JS.InvokeVoidAsync("cantibeam.focus", id);
+        }
     }
 
     // True after a search that found nothing: the new-song form then opens by itself.

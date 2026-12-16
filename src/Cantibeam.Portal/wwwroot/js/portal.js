@@ -30,6 +30,9 @@
 // connection. The page calls cantibeam.upload with its file input; the files go one after the other, and the page's
 // component hears about progress, each finished or refused file, and the end.
 window.cantibeam = window.cantibeam || {};
+
+// Gives an element the keyboard focus after the page changed around it (an item moved or removed).
+window.cantibeam.focus = (id) => document.getElementById(id)?.focus();
 window.cantibeam.upload = (input, url, token, maxBytes, component) => {
   const files = Array.from(input.files || []);
   input.value = '';
