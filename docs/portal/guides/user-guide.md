@@ -146,6 +146,9 @@ their next sync, and a song added in Cantibeam appears on the portal.
 - Search by title, author, CCLI number or words, and choose *Search*.
 - Choose *New song* to add one.
 
+Songs found by their title, author or CCLI number come first, then songs found by words in their lyrics. When more
+than 200 songs match, the list shows the first 200 and says how many there are in all.
+
 ### Writing lyrics
 
 In *Lyrics*:

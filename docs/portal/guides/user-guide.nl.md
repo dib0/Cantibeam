@@ -152,6 +152,10 @@ portaal.
 - Zoek op titel, auteur, CCLI-nummer of tekst en kies *Zoeken*.
 - Kies *Nieuw lied* om er een toe te voegen.
 
+Liederen die op titel, auteur of CCLI-nummer gevonden zijn komen eerst, daarna liederen die op woorden uit hun tekst
+gevonden zijn. Passen er meer dan 200 liederen, dan toont de lijst de eerste 200 en staat erbij hoeveel het er in
+totaal zijn.
+
 ### Liedteksten schrijven
 
 In *Liedtekst*:

@@ -18,7 +18,7 @@
     </div>
     <button type="submit" class="btn">@T("Search")</button>
 </form>
-<div role="status" aria-live="polite" class="muted small" style="margin-block:12px">@F("{0} songs", Vm.Songs.Count)</div>
+<div role="status" aria-live="polite" class="muted small" style="margin-block:12px">@(Vm.Total > Vm.Songs.Count ? F("The first {0} of {1} songs. Search to find the others.", Vm.Songs.Count, Vm.Total) : F("{0} songs", Vm.Songs.Count))</div>
 @if (Vm.Songs.Count == 0)
 {
     <p class="empty">@T("No songs found.")</p>

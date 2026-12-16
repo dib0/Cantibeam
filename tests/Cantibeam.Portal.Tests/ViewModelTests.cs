@@ -4,6 +4,7 @@ using Cantibeam.Core.Songs;
 using Cantibeam.Portal.Data.Entities;
 using Cantibeam.Portal.Infrastructure;
 using Cantibeam.Portal.Services.Hosting;
+using Cantibeam.Portal.Services.Library;
 using Cantibeam.Portal.Services.Organisations;
 using Cantibeam.Portal.Services.Planning;
 using Cantibeam.Portal.Services.Security;
@@ -357,6 +358,17 @@ public sealed class ViewModelTests
         var search = new SongsViewModel(FixedAuthentication.For(owner), portal.Songs) { Query = "grace" };
         await search.SearchAsync();
         Assert.Empty(search.Songs);
+        Assert.Equal(0, search.Total);
+
+        // A large library: the list shows the first songs and says how many there are in all.
+        for (var i = 0; i < SongLibraryService.SearchLimit + 5; i++)
+        {
+            await portal.Songs.SaveAsync(owner.Id, new Song { Title = $"Psalm {i:000}" }, Ct);
+        }
+
+        search.Query = "psalm";
+        await search.SearchAsync();
+        Assert.Equal((SongLibraryService.SearchLimit, SongLibraryService.SearchLimit + 5), (search.Songs.Count, search.Total));
     }
 
     [Fact]

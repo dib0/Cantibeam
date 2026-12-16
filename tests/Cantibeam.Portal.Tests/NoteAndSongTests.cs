@@ -61,6 +61,14 @@ public sealed class NoteAndSongTests
         Assert.Single(await portal.Songs.SearchAsync(owner.Id, "100%", Ct));
         Assert.Single(await portal.Songs.SearchAsync(owner.Id, "grace_", Ct));
 
+        // Words from the lyrics find a song too, after the songs found by their title, author or CCLI number.
+        await portal.Songs.SaveAsync(owner.Id, new Song { Title = "Be Thou My Vision", Lyrics = "Be thou my vision\nO Lord of my heart\nnaught be all else to me, save that thou art" }, Ct);
+        await portal.Songs.SaveAsync(owner.Id, new Song { Title = "Heart of Worship", Lyrics = "When the music fades" }, Ct);
+        Assert.Equal(["Heart of Worship", "Be Thou My Vision"], (await portal.Songs.SearchAsync(owner.Id, "heart", Ct)).Select(s => s.Title));
+        Assert.Equal("Be Thou My Vision", Assert.Single(await portal.Songs.SearchAsync(owner.Id, "lord heart", Ct)).Title);
+        Assert.Equal(2, await portal.Songs.CountAsync(owner.Id, "heart", Ct));
+        Assert.Equal(4, await portal.Songs.CountAsync(owner.Id, null, Ct));
+
         var song = await portal.Songs.GetAsync(owner.Id, id, Ct);
         song.Translations["Nederlands"] = "Verbazend";
         song.Title = "Amazing Grace (My Chains)";

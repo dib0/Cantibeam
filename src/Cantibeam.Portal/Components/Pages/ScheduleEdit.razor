@@ -146,7 +146,7 @@
                             <label for="song-query">@T("Search the song library")</label>
                             <input id="song-query" type="search" autocomplete="off" aria-describedby="song-query-hint" aria-controls="songs-found"
                                    @bind="songQuery" @bind:event="oninput" @bind:after="SearchAsYouType" />
-                            <p class="hint" id="song-query-hint">@T("Results appear as you type: title, author or CCLI number.")</p>
+                            <p class="hint" id="song-query-hint">@T("Results appear as you type: title, author, CCLI number or words from the song.")</p>
                         </div>
                     </form>
                     @if (Vm.SongResults.Count > 0)

@@ -153,6 +153,9 @@ portal.
 - Busque por título, autor, número CCLI o letra, y elija *Buscar*.
 - Elija *Nuevo canto* para añadir una.
 
+Primero aparecen las canciones encontradas por título, autor o número CCLI, después las encontradas por palabras de su
+letra. Cuando coinciden más de 200 canciones, la lista muestra las 200 primeras e indica cuántas hay en total.
+
 ### Escribir la letra
 
 En *Letra*:

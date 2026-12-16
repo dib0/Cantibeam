@@ -13,5 +13,13 @@ public sealed partial class SongsViewModel(CurrentUser user, SongLibraryService 
     [ObservableProperty]
     public partial IReadOnlyList<SongListItem> Songs { get; set; } = [];
 
-    public Task SearchAsync() => RunAsync(async id => Songs = await songs.SearchAsync(id, Query).ConfigureAwait(false));
+    /// <summary>How many songs match in all; more than <see cref="Songs"/> holds when the search hit its limit.</summary>
+    [ObservableProperty]
+    public partial int Total { get; set; }
+
+    public Task SearchAsync() => RunAsync(async id =>
+    {
+        Songs = await songs.SearchAsync(id, Query).ConfigureAwait(false);
+        Total = Songs.Count < SongLibraryService.SearchLimit ? Songs.Count : await songs.CountAsync(id, Query).ConfigureAwait(false);
+    });
 }

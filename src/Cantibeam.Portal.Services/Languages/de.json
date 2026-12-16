@@ -197,7 +197,6 @@
   "Remove {0}": "{0} entfernen",
   "Remove {0}? Their account is deleted at once.": "{0} entfernen? Das Konto wird sofort gelöscht.",
   "Restore the organisation": "Organisation wiederherstellen",
-  "Results appear as you type: title, author or CCLI number.": "Die Ergebnisse erscheinen während der Eingabe: Titel, Autor oder CCLI-Nummer.",
   "Role": "Rolle",
   "Save the password": "Passwort speichern",
   "Save these recovery codes now.": "Speichere diese Wiederherstellungscodes jetzt.",
@@ -459,5 +458,7 @@
   "These changes were not saved. Edit the schedule again with them to save them over the version above, or forget them.": "Diese Änderungen wurden nicht gespeichert. Bearbeite den Ablauf erneut mit ihnen, um sie über die Version oben zu speichern, oder verwirf sie.",
   "Edit again with my changes": "Erneut mit meinen Änderungen bearbeiten",
   "Forget my changes": "Meine Änderungen verwerfen",
-  "You have changes that are not saved yet. Leave this page anyway?": "Du hast Änderungen, die noch nicht gespeichert sind. Diese Seite trotzdem verlassen?"
+  "You have changes that are not saved yet. Leave this page anyway?": "Du hast Änderungen, die noch nicht gespeichert sind. Diese Seite trotzdem verlassen?",
+  "Results appear as you type: title, author, CCLI number or words from the song.": "Ergebnisse erscheinen beim Tippen: Titel, Autor, CCLI-Nummer oder Wörter aus dem Lied.",
+  "The first {0} of {1} songs. Search to find the others.": "Die ersten {0} von {1} Liedern. Suche, um die anderen zu finden."
 }

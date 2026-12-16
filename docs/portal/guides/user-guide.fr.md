@@ -155,6 +155,9 @@ apparaît sur le portail.
 - Recherchez par titre, auteur, numéro CCLI ou paroles, et choisissez *Rechercher*.
 - Choisissez *Nouveau chant* pour en ajouter un.
 
+Les chants trouvés par leur titre, leur auteur ou leur numéro CCLI viennent d'abord, puis ceux trouvés par des mots de
+leurs paroles. Quand plus de 200 chants correspondent, la liste montre les 200 premiers et indique le nombre total.
+
 ### Écrire les paroles
 
 Dans *Paroles* :

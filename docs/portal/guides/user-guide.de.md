@@ -154,6 +154,9 @@ Gemeindecomputer bei ihrer nächsten Synchronisierung, und ein in Cantibeam hinz
 - Suchen Sie nach Titel, Autor, CCLI-Nummer oder Text, und wählen Sie *Suchen*.
 - Wählen Sie *Neues Lied*, um ein Lied hinzuzufügen.
 
+Lieder, die über Titel, Autor oder CCLI-Nummer gefunden wurden, stehen zuerst, danach Lieder, die über Wörter aus
+ihrem Text gefunden wurden. Passen mehr als 200 Lieder, zeigt die Liste die ersten 200 und nennt die Gesamtzahl.
+
 ### Liedtext schreiben
 
 Unter *Liedtext* gilt:

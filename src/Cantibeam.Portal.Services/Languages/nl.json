@@ -197,7 +197,6 @@
   "Remove {0}": "{0} verwijderen",
   "Remove {0}? Their account is deleted at once.": "{0} verwijderen? Het account wordt meteen verwijderd.",
   "Restore the organisation": "Organisatie herstellen",
-  "Results appear as you type: title, author or CCLI number.": "De resultaten verschijnen terwijl je typt: titel, auteur of CCLI-nummer.",
   "Role": "Rol",
   "Save the password": "Wachtwoord opslaan",
   "Save these recovery codes now.": "Bewaar deze herstelcodes nu.",
@@ -459,5 +458,7 @@
   "These changes were not saved. Edit the schedule again with them to save them over the version above, or forget them.": "Deze wijzigingen zijn niet opgeslagen. Bewerk de liturgie opnieuw met deze wijzigingen om ze over de versie hierboven op te slaan, of vergeet ze.",
   "Edit again with my changes": "Opnieuw bewerken met mijn wijzigingen",
   "Forget my changes": "Mijn wijzigingen vergeten",
-  "You have changes that are not saved yet. Leave this page anyway?": "Je hebt wijzigingen die nog niet zijn opgeslagen. Deze pagina toch verlaten?"
+  "You have changes that are not saved yet. Leave this page anyway?": "Je hebt wijzigingen die nog niet zijn opgeslagen. Deze pagina toch verlaten?",
+  "Results appear as you type: title, author, CCLI number or words from the song.": "Resultaten verschijnen terwijl je typt: titel, auteur, CCLI-nummer of woorden uit het lied.",
+  "The first {0} of {1} songs. Search to find the others.": "De eerste {0} van {1} liederen. Zoek om de andere te vinden."
 }

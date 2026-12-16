@@ -22,20 +22,50 @@ public sealed class SongLibraryService(PortalDb portal, OrganisationService orga
     /// <summary>The most songs a search returns.</summary>
     public const int SearchLimit = 200;
 
-    /// <summary>Songs whose title, author or CCLI number contains <paramref name="query"/> (all songs, up to the limit, when empty).</summary>
+    /// <summary>
+    /// Songs whose title, author, CCLI number or lyrics contain every word of <paramref name="query"/> (all songs, up
+    /// to the limit, when empty). Songs found by title, author or CCLI number come first, then those found by their
+    /// lyrics, each in title order.
+    /// </summary>
     public async Task<IReadOnlyList<SongListItem>> SearchAsync(Guid userId, string? query, CancellationToken cancellationToken = default)
     {
         await using var db = await MemberDbAsync(userId, cancellationToken).ConfigureAwait(false);
-        var songs = db.Songs.AsNoTracking().Where(s => !s.Deleted);
-        foreach (var word in (query ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Take(5))
+        var words = Words(query);
+        var byName = await Matching(db, words, lyrics: false).OrderBy(s => s.Title).Take(SearchLimit)
+            .Select(s => new SongListItem(s.Id, s.Title, s.Author, s.Ccli)).ToListAsync(cancellationToken).ConfigureAwait(false);
+        if (words.Length == 0 || byName.Count == SearchLimit)
         {
-            var pattern = "%" + EscapeLike(word) + "%";
-            songs = songs.Where(s => EF.Functions.Like(s.Title, pattern, "!") || EF.Functions.Like(s.Author, pattern, "!") || EF.Functions.Like(s.Ccli, pattern, "!"));
+            return byName;
         }
 
-        var found = await songs.OrderBy(s => s.Title).Take(SearchLimit).Select(s => new SongListItem(s.Id, s.Title, s.Author, s.Ccli))
-            .ToListAsync(cancellationToken).ConfigureAwait(false);
-        return found;
+        var byWords = await Matching(db, words, lyrics: true).OrderBy(s => s.Title).Take(SearchLimit)
+            .Select(s => new SongListItem(s.Id, s.Title, s.Author, s.Ccli)).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var ids = byName.Select(s => s.Id).ToHashSet();
+        return [.. byName.Concat(byWords.Where(s => !ids.Contains(s.Id))).Take(SearchLimit)];
+    }
+
+    /// <summary>How many songs <see cref="SearchAsync"/> would find without its limit.</summary>
+    public async Task<int> CountAsync(Guid userId, string? query, CancellationToken cancellationToken = default)
+    {
+        await using var db = await MemberDbAsync(userId, cancellationToken).ConfigureAwait(false);
+        return await Matching(db, Words(query), lyrics: true).CountAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    private static string[] Words(string? query) =>
+        [.. (query ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Take(5)];
+
+    private static IQueryable<LibrarySong> Matching(PortalDbContext db, string[] words, bool lyrics)
+    {
+        var songs = db.Songs.AsNoTracking().Where(s => !s.Deleted);
+        foreach (var word in words)
+        {
+            var pattern = "%" + EscapeLike(word) + "%";
+            songs = lyrics
+                ? songs.Where(s => EF.Functions.Like(s.Title, pattern, "!") || EF.Functions.Like(s.Author, pattern, "!") || EF.Functions.Like(s.Ccli, pattern, "!") || EF.Functions.Like(s.Lyrics, pattern, "!"))
+                : songs.Where(s => EF.Functions.Like(s.Title, pattern, "!") || EF.Functions.Like(s.Author, pattern, "!") || EF.Functions.Like(s.Ccli, pattern, "!"));
+        }
+
+        return songs;
     }
 
     /// <summary>A song with all its fields.</summary>
