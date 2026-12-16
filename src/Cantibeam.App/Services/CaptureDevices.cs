@@ -26,7 +26,7 @@ public static class CaptureDevices
 
     /// <summary>
     /// Why camera backgrounds cannot play here, or null when they can. On Windows VLC needs its DirectShow plugin,
-    /// which the VLC package Cantibeam is built with does not include.
+    /// which the VLC NuGet package leaves out; Cantibeam ships it from Vlc/libdshow_plugin.dll.
     /// </summary>
     public static string? CameraProblem(string? pluginFolder = null)
     {

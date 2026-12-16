@@ -39,7 +39,7 @@
  },
  {
   "id": 75,
-  "text": "<b>macOS (Apple Silicon oder Intel):</b> Entpacken Sie cantibeam-<version>-osx-arm64.zip (oder osx-x64 für einen Intel-Mac) und ziehen Sie Cantibeam in Programme. Die App ist nicht von Apple beglaubigt (notarisiert): Klicken Sie beim ersten Mal mit der rechten Maustaste darauf und wählen Sie Öffnen. Installieren Sie VLC von videolan.org in Programme für Video und Audio. MIDI, Kameras als Hintergrund und PowerPoint über Microsoft PowerPoint sind unter macOS nicht verfügbar; LibreOffice kann PowerPoint-Dateien zeigen. Die macOS-Version ist neu und weniger getestet als die anderen."
+  "text": "<b>macOS (Apple Silicon oder Intel):</b> Entpacken Sie cantibeam-<version>-osx-arm64.zip (oder osx-x64 für einen Intel-Mac) und ziehen Sie Cantibeam in Programme. Die App ist nicht von Apple beglaubigt (notarisiert): Klicken Sie beim ersten Mal mit der rechten Maustaste darauf und wählen Sie Öffnen. Installieren Sie VLC von videolan.org in Programme für Video und Audio. MIDI und PowerPoint über Microsoft PowerPoint sind unter macOS nicht verfügbar; LibreOffice kann PowerPoint-Dateien zeigen. Die macOS-Version ist neu und weniger getestet als die anderen."
  },
  {
   "id": 76,
@@ -1340,7 +1340,7 @@
  },
  {
   "id": 405,
-  "text": "Ein Live-Bild hinter dem Text, ohne Ton: eine Kamera auf der Bühne oder der Ausgang eines Videomischers über eine Capture-Karte. Wählen Sie Standardkamera oder eine der Kameras, die auf diesem Computer gefunden wurden; Erneut suchen findet eine Kamera, die Sie später angeschlossen haben. Die Kamera startet, wenn ein Element mit diesem Design live geht, und stoppt danach. Unter macOS wird die Standardkamera verwendet. Unter Windows brauchen Kameras das DirectShow-Plug-in von VLC (libdshow_plugin.dll); fehlt es, meldet das Fenster Designs das, und das Design zeigt seine Hintergrundfarbe."
+  "text": "Ein Live-Bild hinter dem Text, ohne Ton: eine Kamera auf der Bühne oder der Ausgang eines Videomischers über eine Capture-Karte. Wählen Sie Standardkamera oder eine der Kameras, die auf diesem Computer gefunden wurden; Erneut suchen findet eine Kamera, die Sie später angeschlossen haben. Die Kamera startet, wenn ein Element mit diesem Design live geht, und stoppt danach. Unter macOS wird die Standardkamera verwendet. Unter Windows nutzen Kameras das DirectShow-Plug-in von VLC (libdshow_plugin.dll), das Cantibeam mitbringt; fehlt es trotzdem, meldet das Fenster Designs das, und das Design zeigt seine Hintergrundfarbe."
  },
  {
   "id": 407,

@@ -39,7 +39,7 @@
  },
  {
   "id": 75,
-  "text": "<b>macOS (Apple silicon o Intel):</b> descomprima cantibeam-<version>-osx-arm64.zip (u osx-x64 para un Mac Intel) y arrastre Cantibeam a Aplicaciones. La app no está notarizada por Apple: la primera vez, haga clic derecho en ella y elija Abrir. Instale VLC desde videolan.org en Aplicaciones para vídeo y audio. MIDI, las cámaras como fondo y PowerPoint mediante Microsoft PowerPoint no están disponibles en macOS; LibreOffice puede mostrar archivos de PowerPoint. La versión para macOS es nueva y se ha probado menos que las demás."
+  "text": "<b>macOS (Apple silicon o Intel):</b> descomprima cantibeam-<version>-osx-arm64.zip (u osx-x64 para un Mac Intel) y arrastre Cantibeam a Aplicaciones. La app no está notarizada por Apple: la primera vez, haga clic derecho en ella y elija Abrir. Instale VLC desde videolan.org en Aplicaciones para vídeo y audio. MIDI y PowerPoint mediante Microsoft PowerPoint no están disponibles en macOS; LibreOffice puede mostrar archivos de PowerPoint. La versión para macOS es nueva y se ha probado menos que las demás."
  },
  {
   "id": 76,
@@ -1340,7 +1340,7 @@
  },
  {
   "id": 405,
-  "text": "Una imagen en directo detrás del texto, sin sonido: una cámara en el escenario o la salida de un mezclador de vídeo a través de una capturadora. Elija Cámara predeterminada o una de las cámaras encontradas en este equipo; Buscar de nuevo encuentra una cámara conectada más tarde. La cámara se inicia cuando un elemento con este tema pasa a directo y se detiene después. En macOS se usa la cámara predeterminada. En Windows, las cámaras necesitan el complemento DirectShow de VLC (libdshow_plugin.dll); si falta, la ventana Temas lo indica y el tema muestra su color de fondo."
+  "text": "Una imagen en directo detrás del texto, sin sonido: una cámara en el escenario o la salida de un mezclador de vídeo a través de una capturadora. Elija Cámara predeterminada o una de las cámaras encontradas en este equipo; Buscar de nuevo encuentra una cámara conectada más tarde. La cámara se inicia cuando un elemento con este tema pasa a directo y se detiene después. En macOS se usa la cámara predeterminada. En Windows, las cámaras usan el complemento DirectShow de VLC (libdshow_plugin.dll), incluido en Cantibeam; si aun así falta, la ventana Temas lo indica y el tema muestra su color de fondo."
  },
  {
   "id": 407,

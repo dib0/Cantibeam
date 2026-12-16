@@ -9,7 +9,12 @@ public sealed class CaptureDevicesTests
     {
         Assert.NotNull(CaptureDevices.List());
 
-        // On Windows a camera needs VLC's DirectShow plugin.
+        // On Windows a camera needs VLC's DirectShow plugin, which the build copies next to the program.
+        if (OperatingSystem.IsWindows())
+        {
+            Assert.Null(CaptureDevices.CameraProblem());
+        }
+
         var plugins = Directory.CreateTempSubdirectory("plugins");
         try
         {

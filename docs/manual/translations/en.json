@@ -39,7 +39,7 @@
  },
  {
   "id": 75,
-  "text": "<b>macOS (Apple silicon or Intel):</b> unzip cantibeam-<version>-osx-arm64.zip (or osx-x64 for an Intel Mac) and drag Cantibeam to Applications. The app is not notarised by Apple: the first time, right-click it and choose Open. Install VLC from videolan.org in Applications for video and audio. MIDI, cameras as a background and PowerPoint through Microsoft PowerPoint are not available on macOS; LibreOffice can show PowerPoint files. The macOS version is new and has been tested less than the others."
+  "text": "<b>macOS (Apple silicon or Intel):</b> unzip cantibeam-<version>-osx-arm64.zip (or osx-x64 for an Intel Mac) and drag Cantibeam to Applications. The app is not notarised by Apple: the first time, right-click it and choose Open. Install VLC from videolan.org in Applications for video and audio. MIDI and PowerPoint through Microsoft PowerPoint are not available on macOS; LibreOffice can show PowerPoint files. The macOS version is new and has been tested less than the others."
  },
  {
   "id": 76,
@@ -1340,7 +1340,7 @@
  },
  {
   "id": 405,
-  "text": "A live picture behind the text, without sound: a camera on the stage, or the output of a video mixer through a capture card. Choose Default camera or one of the cameras found on this computer; Look again finds a camera you plugged in later. The camera starts when an item with this theme goes live and stops after it. On macOS the default camera is used. On Windows, cameras need VLC's DirectShow plugin (libdshow_plugin.dll); when it is missing, the Themes window says so and the theme shows its background colour."
+  "text": "A live picture behind the text, without sound: a camera on the stage, or the output of a video mixer through a capture card. Choose Default camera or one of the cameras found on this computer; Look again finds a camera you plugged in later. The camera starts when an item with this theme goes live and stops after it. On macOS the default camera is used. On Windows, cameras use VLC's DirectShow plugin (libdshow_plugin.dll), which Cantibeam includes; if it is ever missing, the Themes window says so and the theme shows its background colour."
  },
  {
   "id": 407,

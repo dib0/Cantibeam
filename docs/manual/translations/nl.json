@@ -39,7 +39,7 @@
  },
  {
   "id": 75,
-  "text": "<b>macOS (Apple silicon of Intel):</b> pak cantibeam-<version>-osx-arm64.zip uit (of osx-x64 voor een Intel-Mac) en sleep Cantibeam naar Programma's. De app is niet door Apple gecontroleerd (notarised): klik de eerste keer met de rechtermuisknop en kies Open. Installeer VLC van videolan.org in Programma's voor video en audio. MIDI, camera's als achtergrond en PowerPoint via Microsoft PowerPoint zijn op macOS niet beschikbaar; LibreOffice kan PowerPoint-bestanden tonen. De macOS-versie is nieuw en minder getest dan de andere."
+  "text": "<b>macOS (Apple silicon of Intel):</b> pak cantibeam-<version>-osx-arm64.zip uit (of osx-x64 voor een Intel-Mac) en sleep Cantibeam naar Programma's. De app is niet door Apple gecontroleerd (notarised): klik de eerste keer met de rechtermuisknop en kies Open. Installeer VLC van videolan.org in Programma's voor video en audio. MIDI en PowerPoint via Microsoft PowerPoint zijn op macOS niet beschikbaar; LibreOffice kan PowerPoint-bestanden tonen. De macOS-versie is nieuw en minder getest dan de andere."
  },
  {
   "id": 76,
@@ -1340,7 +1340,7 @@
  },
  {
   "id": 405,
-  "text": "Een live beeld achter de tekst, zonder geluid: een camera op het podium, of de uitgang van een videomixer via een capturekaart. Kies Standaardcamera of een van de camera's die op deze computer gevonden zijn; Opnieuw zoeken vindt een camera die je later hebt aangesloten. De camera start als een onderdeel met dit thema live gaat en stopt daarna. Op macOS wordt de standaardcamera gebruikt. Op Windows hebben camera's de DirectShow-plug-in van VLC (libdshow_plugin.dll) nodig; ontbreekt die, dan meldt het venster Thema's dat en toont het thema zijn achtergrondkleur."
+  "text": "Een live beeld achter de tekst, zonder geluid: een camera op het podium, of de uitgang van een videomixer via een capturekaart. Kies Standaardcamera of een van de camera's die op deze computer gevonden zijn; Opnieuw zoeken vindt een camera die je later hebt aangesloten. De camera start als een onderdeel met dit thema live gaat en stopt daarna. Op macOS wordt de standaardcamera gebruikt. Op Windows gebruiken camera's de DirectShow-plug-in van VLC (libdshow_plugin.dll), die bij Cantibeam zit; ontbreekt die toch, dan meldt het venster Thema's dat en toont het thema zijn achtergrondkleur."
  },
  {
   "id": 407,

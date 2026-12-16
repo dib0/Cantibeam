@@ -76,6 +76,11 @@
     <VlcWindowsArm64ExcludeFiles Include="%2A%2A" />
   </ItemGroup>
 
+  <!-- The NuGet package leaves out VLC's DirectShow plugin, which camera backgrounds need. See Vlc/README.md. -->
+  <ItemGroup Condition="'$(RuntimeIdentifier)' == '' Or $(RuntimeIdentifier.StartsWith('win'))">
+    <None Include="Vlc\libdshow_plugin.dll" Link="libvlc\win-x64\plugins\access\libdshow_plugin.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\Cantibeam.Ai\Cantibeam.Ai.csproj" />
     <ProjectReference Include="..\Cantibeam.Core\Cantibeam.Core.csproj" />

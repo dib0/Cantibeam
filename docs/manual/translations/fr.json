@@ -39,7 +39,7 @@
  },
  {
   "id": 75,
-  "text": "<b>macOS (Apple silicon ou Intel) :</b> décompressez cantibeam-<version>-osx-arm64.zip (ou osx-x64 pour un Mac Intel) et faites glisser Cantibeam dans Applications. L'app n'est pas notariée par Apple : la première fois, faites un clic droit dessus et choisissez Ouvrir. Installez VLC depuis videolan.org dans Applications pour la vidéo et l'audio. Le MIDI, les caméras en arrière-plan et PowerPoint via Microsoft PowerPoint ne sont pas disponibles sur macOS ; LibreOffice peut afficher les fichiers PowerPoint. La version macOS est nouvelle et moins testée que les autres."
+  "text": "<b>macOS (Apple silicon ou Intel) :</b> décompressez cantibeam-<version>-osx-arm64.zip (ou osx-x64 pour un Mac Intel) et faites glisser Cantibeam dans Applications. L'app n'est pas notariée par Apple : la première fois, faites un clic droit dessus et choisissez Ouvrir. Installez VLC depuis videolan.org dans Applications pour la vidéo et l'audio. Le Le MIDI et PowerPoint via Microsoft PowerPoint ne sont pas disponibles sur macOS ; LibreOffice peut afficher les fichiers PowerPoint. La version macOS est nouvelle et moins testée que les autres."
  },
  {
   "id": 76,
@@ -1340,7 +1340,7 @@
  },
  {
   "id": 405,
-  "text": "Une image en direct derrière le texte, sans le son : une caméra sur scène, ou la sortie d'une régie vidéo via une carte d'acquisition. Choisissez Caméra par défaut ou l'une des caméras trouvées sur cet ordinateur ; Chercher à nouveau trouve une caméra branchée plus tard. La caméra démarre quand un élément avec ce thème passe en direct et s'arrête ensuite. Sur macOS, la caméra par défaut est utilisée. Sous Windows, les caméras ont besoin du module DirectShow de VLC (libdshow_plugin.dll) ; s'il manque, la fenêtre Thèmes l'indique et le thème affiche sa couleur d'arrière-plan."
+  "text": "Une image en direct derrière le texte, sans le son : une caméra sur scène, ou la sortie d'une régie vidéo via une carte d'acquisition. Choisissez Caméra par défaut ou l'une des caméras trouvées sur cet ordinateur ; Chercher à nouveau trouve une caméra branchée plus tard. La caméra démarre quand un élément avec ce thème passe en direct et s'arrête ensuite. Sur macOS, la caméra par défaut est utilisée. Sous Windows, les caméras utilisent le module DirectShow de VLC (libdshow_plugin.dll), fourni avec Cantibeam ; s'il manque malgré tout, la fenêtre Thèmes l'indique et le thème affiche sa couleur d'arrière-plan."
  },
  {
   "id": 407,
