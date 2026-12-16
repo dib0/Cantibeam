@@ -72,7 +72,7 @@ public static class ScheduleTemplates
         }
 
         // An existing template with the same name in other capitals is replaced, not doubled.
-        var existing = List(folder).FirstOrDefault(n => string.Equals(n, clean, StringComparison.CurrentCultureIgnoreCase));
+        var existing = List(folder).FirstOrDefault(n => string.Equals(n, clean, StringComparison.OrdinalIgnoreCase));
         if (existing is not null && existing != clean)
         {
             File.Delete(PathOf(folder, existing));

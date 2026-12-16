@@ -272,6 +272,16 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
 
     private static string KindName(ScheduleItemKind kind) => ScheduleItemTypes.Of(kind).DisplayName();
 
+    /// <summary>Runs a command from the remote control, the control API or a Stream Deck key.</summary>
+    public void RunCommand(RemoteCommand command) => ExecuteRemote(command);
+
+    /// <summary>The Stream Deck in use, or why none is; empty when it is not used.</summary>
+    [ObservableProperty]
+    public partial string StreamDeckStatus { get; set; } = string.Empty;
+
+    /// <summary>Options were closed with OK and the new settings applied.</summary>
+    public event EventHandler? SettingsApplied;
+
     private void ExecuteRemote(RemoteCommand command)
     {
         switch (command.Action)
@@ -1604,6 +1614,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
 
     private bool HasLogo() => !string.IsNullOrEmpty(LogoPath) && File.Exists(LogoPath);
 
+    /// <summary>Whether a logo picture is chosen, so the logo can be shown from a remote or a Stream Deck.</summary>
+    public bool CanShowLogo => HasLogo();
+
     /// <summary>Shows or hides the logo; the first time, asks for the picture.</summary>
     [RelayCommand]
     private async Task ToggleLogoAsync()
@@ -1779,6 +1792,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             RefreshPreview(Preview.SelectedIndex);
             _projector?.ApplyScreenSettings();
             IsProjectorOpen = _projector?.IsProjectorOpen ?? false;
+            SettingsApplied?.Invoke(this, EventArgs.Empty);
         }
     }
 

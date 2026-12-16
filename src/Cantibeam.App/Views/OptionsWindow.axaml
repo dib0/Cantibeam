@@ -261,6 +261,39 @@
           </StackPanel>
         </ScrollViewer>
       </TabItem>
+      <TabItem Header="Stream Deck">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Margin="4,12,12,12" Spacing="14">
+          <TextBlock Classes="h2" Text="STREAM DECK ON THIS COMPUTER" />
+          <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="188" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+            <CheckBox Grid.ColumnSpan="2" Content="Use a Stream Deck plugged into this computer" IsChecked="{Binding StreamDeckEnabled}" />
+            <TextBlock Grid.Row="1" Text="Brightness (%)" VerticalAlignment="Center" />
+            <NumericUpDown Grid.Row="1" Grid.Column="1" Minimum="10" Maximum="100" Increment="10" Value="{Binding StreamDeckBrightness}" FormatString="0" IsEnabled="{Binding StreamDeckEnabled}" AutomationProperties.Name="Stream Deck brightness" />
+            <TextBlock Grid.Row="2" Grid.Column="1" Classes="subtle" TextWrapping="Wrap"
+                       Text="Cantibeam draws the keys itself and needs no other software. Close the Elgato Stream Deck program first, or use the Cantibeam plugin in it instead (Options > Network). Works with the Stream Deck, MK.2 and XL." />
+          </Grid>
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Content="Reset keys" Command="{Binding ResetStreamDeckKeysCommand}" />
+            <TextBlock Classes="h2" Text="KEYS" VerticalAlignment="Center" />
+          </DockPanel>
+          <TextBlock Classes="subtle" TextWrapping="Wrap" Text="Keys are numbered left to right, from the top row down." />
+          <ItemsControl x:Name="StreamDeckKeyList" ItemsSource="{Binding StreamDeckKeys}" IsEnabled="{Binding StreamDeckEnabled}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:StreamDeckKeyRow">
+                <Grid ColumnDefinitions="Auto,220,*" ColumnSpacing="12" Margin="0,0,0,6">
+                  <TextBlock Text="{Binding Label}" MinWidth="60" VerticalAlignment="Center" />
+                  <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding $parent[ItemsControl].((vm:OptionsViewModel)DataContext).StreamDeckActions}"
+                            SelectedItem="{Binding Choice}" AutomationProperties.Name="{Binding Label}" />
+                  <TextBox Grid.Column="2" Text="{Binding Argument}" PlaceholderText="{Binding ArgumentHint}" IsVisible="{Binding NeedsArgument}" MaxLength="100"
+                           AutomationProperties.Name="{Binding ArgumentHint}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
       <TabItem Header="Updates">
         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
           <StackPanel Margin="4,12,12,12" Spacing="14">

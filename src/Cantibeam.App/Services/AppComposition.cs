@@ -21,7 +21,9 @@ public sealed class AppComposition : IDisposable
 
     /// <param name="portalHandler">Sends the portal's requests; tests pass a fake. Null for the network.</param>
     /// <param name="updateHandler">Sends the update check to GitHub; tests pass a fake. Null for the network.</param>
-    public static AppComposition Create(AppServices services, IDialogService dialogs, HttpMessageHandler? portalHandler = null, HttpMessageHandler? updateHandler = null)
+    /// <param name="streamDecks">Finds a Stream Deck; tests pass a fake. Null looks on USB.</param>
+    public static AppComposition Create(AppServices services, IDialogService dialogs, HttpMessageHandler? portalHandler = null, HttpMessageHandler? updateHandler = null,
+        StreamDeck.IStreamDeckFinder? streamDecks = null)
     {
         var collection = new ServiceCollection();
         collection.AddSingleton(services);
@@ -34,6 +36,8 @@ public sealed class AppComposition : IDisposable
         collection.AddSingleton(_ => new PortalConnection(services, portalHandler));
         collection.AddSingleton(_ => new UpdateChecker(updateHandler));
         collection.AddSingleton<MainWindowViewModel>();
+        collection.AddSingleton(streamDecks ?? new StreamDeck.HidStreamDeckFinder());
+        collection.AddSingleton<StreamDeck.StreamDeckController>();
         return new AppComposition(collection.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true }));
     }
 

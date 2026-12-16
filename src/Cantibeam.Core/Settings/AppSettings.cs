@@ -219,6 +219,15 @@ public sealed class AppSettings
         set => ControlToken = string.IsNullOrEmpty(value) ? null : Security.ApiKeyProtector.Protect(value);
     }
 
+    /// <summary>Use a Stream Deck plugged into this computer directly, without the Elgato software.</summary>
+    public bool StreamDeckEnabled { get; set; }
+
+    /// <summary>The Stream Deck's brightness, from 10 to 100%.</summary>
+    public int StreamDeckBrightness { get; set; } = 70;
+
+    /// <summary>What each key does, as <see cref="StreamDeckKey"/> strings; keys not listed keep the default layout.</summary>
+    public List<string> StreamDeckKeys { get; set; } = [];
+
     /// <summary>The AI service for translating, detecting sections, reading songs and building schedules; None turns those off.</summary>
     public AiProvider AiProvider { get; set; }
 

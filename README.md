@@ -246,4 +246,4 @@ Cantibeam would not exist without [Quelea](https://github.com/quelea-projection/
 
 Cantibeam is licensed under the [GNU General Public License v3.0](LICENSE), the same license as Quelea.
 
-The Windows build includes VLC's libraries for video and audio (libvlc, LGPL 2.1 or later; plugins under LGPL and GPL), used through LibVLCSharp (LGPL 2.1 or later). PDF pages are rendered with PDFium (BSD and Apache 2.0). QR codes are made with QRCoder (MIT). NDI® is a registered trademark of Vizrt NDI AB; Cantibeam does not include NDI, it uses the NDI runtime when you have installed it.
+The Windows build includes VLC's libraries for video and audio (libvlc, LGPL 2.1 or later; plugins under LGPL and GPL), used through LibVLCSharp (LGPL 2.1 or later). PDF pages are rendered with PDFium (BSD and Apache 2.0). QR codes are made with QRCoder (MIT). A Stream Deck is driven over USB with HidSharp (Apache 2.0). NDI® is a registered trademark of Vizrt NDI AB; Cantibeam does not include NDI, it uses the NDI runtime when you have installed it.

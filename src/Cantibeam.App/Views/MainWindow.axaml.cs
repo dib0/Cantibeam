@@ -138,6 +138,7 @@ public partial class MainWindow : Window
         Avalonia.Threading.Dispatcher.UIThread.Post(() => SearchBox.Focus(), Avalonia.Threading.DispatcherPriority.Loaded);
         await vm.InitialiseAsync();
         _projector.ApplyNdiSettings();
+        _composition.Get<Services.StreamDeck.StreamDeckController>().Apply();
 
         // Opened through a file association: "Cantibeam.exe schedule.cbschedule".
         await OpenFromArgumentsAsync(_args, confirm: false);

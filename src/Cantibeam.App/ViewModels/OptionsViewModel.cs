@@ -103,6 +103,10 @@ public sealed partial class OptionsViewModel : ViewModelBase
         McpEnabled = settings.McpEnabled;
         ControlToken = settings.ControlTokenValue ?? string.Empty;
         ControlApiEnabled = settings.ControlApiEnabled;
+        StreamDeckEnabled = settings.StreamDeckEnabled;
+        StreamDeckBrightness = settings.StreamDeckBrightness;
+        var keys = Math.Clamp(settings.StreamDeckKeys.Count, StreamDeckKeysShown, 32);
+        StreamDeckKeys = [.. StreamDeckLayout.For(settings, keys).Select((k, i) => new StreamDeckKeyRow(i + 1, k))];
         _aiKeys = new Dictionary<string, string>(settings.AiApiKeys, StringComparer.Ordinal);
         AiProviderChoice = AiProviderChoices.FirstOrDefault(p => p.Value == settings.AiProvider) ?? AiProviderChoices[0];
         foreach (var (provider, model) in settings.AiModels)
@@ -370,6 +374,31 @@ public sealed partial class OptionsViewModel : ViewModelBase
         }
     }
 
+    // ---- Stream Deck plugged into this computer ----
+
+    /// <summary>The keys Options shows: those of a Stream Deck or MK.2; an XL's other keys keep their layout.</summary>
+    public const int StreamDeckKeysShown = 15;
+
+    [ObservableProperty] public partial bool StreamDeckEnabled { get; set; }
+
+    [ObservableProperty] public partial decimal? StreamDeckBrightness { get; set; }
+
+    public IReadOnlyList<StreamDeckKeyRow> StreamDeckKeys { get; private set; }
+
+    public IReadOnlyList<StreamDeckActionChoice> StreamDeckActions => StreamDeckActionChoice.All;
+
+    /// <summary>Puts every key back to the layout Cantibeam starts with.</summary>
+    [RelayCommand]
+    private void ResetStreamDeckKeys()
+    {
+        var defaults = StreamDeckLayout.Default(StreamDeckKeys.Count);
+        for (var i = 0; i < StreamDeckKeys.Count; i++)
+        {
+            StreamDeckKeys[i].Choice = StreamDeckActionChoice.All.First(c => c.Action == defaults[i].Action);
+            StreamDeckKeys[i].Argument = defaults[i].Argument ?? string.Empty;
+        }
+    }
+
     // ---- AI service (translating, sections, reading songs, schedules) ----
 
     private readonly Dictionary<string, string> _aiKeys;
@@ -593,6 +622,9 @@ public sealed partial class OptionsViewModel : ViewModelBase
         _settings.McpEnabled = McpEnabled;
         _settings.ControlApiEnabled = ControlApiEnabled && !string.IsNullOrEmpty(ControlToken);
         _settings.ControlTokenValue = ControlToken;
+        _settings.StreamDeckEnabled = StreamDeckEnabled;
+        _settings.StreamDeckBrightness = (int)Math.Clamp(StreamDeckBrightness ?? 70, 10, 100);
+        _settings.StreamDeckKeys = [.. StreamDeckKeys.Select(k => k.ToKey().ToString())];
         _settings.McpPort = McpPortValue;
         _settings.McpTokenValue = McpToken;
         if (!string.IsNullOrWhiteSpace(NewAiApiKey))

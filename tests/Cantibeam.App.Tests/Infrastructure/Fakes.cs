@@ -271,3 +271,49 @@ internal sealed class FakeProjector : IProjectorHost
 
     public void ApplyScreenSettings() => ScreenSettingsApplied++;
 }
+
+/// <summary>A Stream Deck that keeps the pictures it is sent, and whose keys a test presses.</summary>
+internal sealed class FakeStreamDeck(Cantibeam.App.Services.StreamDeck.StreamDeckModel? model = null) : Cantibeam.App.Services.StreamDeck.IStreamDeckDevice
+{
+    public Cantibeam.App.Services.StreamDeck.StreamDeckModel Model { get; } = model ?? Cantibeam.App.Services.StreamDeck.StreamDeckModel.Supported[0];
+
+    public event Action<int>? KeyPressed;
+
+    public event Action? Disconnected;
+
+    public Dictionary<int, byte[]> Images { get; } = [];
+
+    public int ImagesSent { get; private set; }
+
+    public int Brightness { get; private set; }
+
+    public bool Disposed { get; private set; }
+
+    public void SetBrightness(int percent) => Brightness = percent;
+
+    public void SetKeyImage(int key, byte[] jpeg)
+    {
+        Images[key] = jpeg;
+        ImagesSent++;
+    }
+
+    public void Press(int key) => KeyPressed?.Invoke(key);
+
+    public void Unplug() => Disconnected?.Invoke();
+
+    public void Dispose() => Disposed = true;
+}
+
+/// <summary>Hands out the Stream Decks a test puts in, one each time one is looked for.</summary>
+internal sealed class FakeStreamDeckFinder : Cantibeam.App.Services.StreamDeck.IStreamDeckFinder
+{
+    public Queue<FakeStreamDeck> Plugged { get; } = new();
+
+    public int Searches { get; private set; }
+
+    public Cantibeam.App.Services.StreamDeck.IStreamDeckDevice? Open()
+    {
+        Searches++;
+        return Plugged.TryDequeue(out var deck) ? deck : null;
+    }
+}

@@ -167,6 +167,8 @@
       <Border DockPanel.Dock="Bottom" Classes="statusbar">
         <DockPanel>
           <TextBlock DockPanel.Dock="Right" Text="{Binding LiveControl.LiveStatus}" FontWeight="SemiBold" Foreground="{DynamicResource LiveBrush}" />
+          <TextBlock DockPanel.Dock="Right" Text="{Binding StreamDeckStatus}" Classes="subtle" FontSize="13" Margin="0,0,16,0" VerticalAlignment="Center"
+                     ToolTip.Tip="The Stream Deck plugged into this computer; its keys are set in Options > Stream Deck" />
           <TextBlock DockPanel.Dock="Right" Text="{Binding NdiStatus}" Classes="subtle" FontSize="13" Margin="0,0,16,0" VerticalAlignment="Center"
                      ToolTip.Tip="The projector picture is sent over the network as this NDI source" />
           <Button x:Name="PhoneLinksButton" DockPanel.Dock="Right" Background="Transparent" BorderThickness="0" Padding="4,0" Margin="0,0,12,0" VerticalAlignment="Center"

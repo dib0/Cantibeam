@@ -466,4 +466,46 @@ public sealed class OptionsViewModelTests
         Assert.True(new OptionsViewModel(settings, [], [], []).ControlApiEnabled);
     }
 
+    [Fact]
+    public void Stream_deck_keys_are_chosen_per_key_and_can_be_reset()
+    {
+        var settings = new AppSettings { StreamDeckKeys = ["black", "item:4"] };
+        var vm = new OptionsViewModel(settings, [], [], []);
+        Assert.False(vm.StreamDeckEnabled);
+        Assert.Equal(70m, vm.StreamDeckBrightness);
+        Assert.Equal(OptionsViewModel.StreamDeckKeysShown, vm.StreamDeckKeys.Count);
+        Assert.Equal(StreamDeckLayout.Actions.Count, vm.StreamDeckActions.Count);
+        var first = vm.StreamDeckKeys[0];
+        Assert.Equal("Key 1", first.Label);
+        Assert.Equal("black", first.Choice.Action);
+        Assert.Equal("Black screen", first.Choice.ToString());
+        Assert.False(first.NeedsArgument);
+        Assert.Equal(string.Empty, first.ArgumentHint);
+        Assert.Equal("4", vm.StreamDeckKeys[1].Argument);
+        Assert.Equal("Item number in the schedule", vm.StreamDeckKeys[1].ArgumentHint);
+
+        first.Choice = vm.StreamDeckActions.First(c => c.Action == "section");
+        Assert.True(first.NeedsArgument);
+        Assert.Equal("Section, such as C, V2 or B", first.ArgumentHint);
+        first.Argument = "V2";
+        vm.StreamDeckKeys[2].Choice = vm.StreamDeckActions.First(c => c.Action == "message");
+        Assert.Equal("Message for the stage view", vm.StreamDeckKeys[2].ArgumentHint);
+        vm.StreamDeckEnabled = true;
+        vm.StreamDeckBrightness = 300;
+        vm.Apply();
+        Assert.True(settings.StreamDeckEnabled);
+        Assert.Equal(100, settings.StreamDeckBrightness);
+        Assert.Equal(["section:V2", "item:4", "none"], settings.StreamDeckKeys.Take(3));
+        Assert.Equal(OptionsViewModel.StreamDeckKeysShown, settings.StreamDeckKeys.Count);
+
+        vm.ResetStreamDeckKeysCommand.Execute(null);
+        Assert.Equal("previous-item", vm.StreamDeckKeys[0].Choice.Action);
+        Assert.Equal("C", vm.StreamDeckKeys[9].Argument);
+        Assert.All(StreamDeckActionChoice.All, c => Assert.False(string.IsNullOrEmpty(c.Label)));
+
+        // An XL's 32 keys stay when they were stored.
+        settings.StreamDeckKeys = [.. StreamDeckLayout.Default(32).Select(k => k.ToString())];
+        Assert.Equal(32, new OptionsViewModel(settings, [], [], []).StreamDeckKeys.Count);
+    }
+
 }
