@@ -1101,5 +1101,22 @@
   "Chords down": "Akkoord omlaag",
   "Smallest font size of Bible text": "Kleinste lettergrootte van Bijbeltekst",
   "Largest font size of Bible text": "Grootste lettergrootte van Bijbeltekst",
-  "for Bible text (empty: the same)": "voor Bijbeltekst (leeg: hetzelfde)"
+  "for Bible text (empty: the same)": "voor Bijbeltekst (leeg: hetzelfde)",
+  "The MIDI device whose notes run actions; set them in Options > MIDI": "Het MIDI-apparaat waarvan de noten acties uitvoeren; stel ze in bij Opties > MIDI",
+  "MIDI": "MIDI",
+  "MIDI PAD, KEYBOARD OR FOOT CONTROLLER": "MIDI-PAD, KEYBOARD OF VOETCONTROLLER",
+  "Run actions from a MIDI device": "Acties uitvoeren vanaf een MIDI-apparaat",
+  "Device": "Apparaat",
+  "MIDI device": "MIDI-apparaat",
+  "A note (pad or key) or a controller (button or pedal, when it goes past half way) runs the action of its row: the same actions as Stream Deck keys. MIDI works on Windows; save these settings with OK first, then press a pad to see its note.": "Een noot (pad of toets) of een controller (knop of pedaal, zodra die over de helft gaat) voert de actie van zijn regel uit: dezelfde acties als Stream Deck-toetsen. MIDI werkt op Windows; sla deze instellingen eerst op met OK en druk dan op een pad om de noot te zien.",
+  "Add a row": "Regel toevoegen",
+  "Add the last pressed": "Laatst ingedrukte toevoegen",
+  "note 60": "note 60",
+  "Note or controller": "Noot of controller",
+  "Remove the row": "Regel verwijderen",
+  "The first MIDI device found": "Het eerste gevonden MIDI-apparaat",
+  "Last pressed: {0}": "Laatst ingedrukt: {0}",
+  "Press a pad or key on the MIDI device to see its note here.": "Druk op een pad of toets van het MIDI-apparaat om de noot hier te zien.",
+  "MIDI: not found": "MIDI: niet gevonden",
+  "MIDI: {0}": "MIDI: {0}"
 }

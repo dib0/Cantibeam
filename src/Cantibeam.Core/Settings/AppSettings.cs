@@ -243,6 +243,15 @@ public sealed class AppSettings
     /// <summary>What each key does, as <see cref="StreamDeckKey"/> strings; keys not listed keep the default layout.</summary>
     public List<string> StreamDeckKeys { get; set; } = [];
 
+    /// <summary>Whether a MIDI device (a pad, keyboard or foot controller) runs actions.</summary>
+    public bool MidiEnabled { get; set; }
+
+    /// <summary>The MIDI input by name; null or empty for the first one found.</summary>
+    public string? MidiDevice { get; set; }
+
+    /// <summary>Which note or controller runs which action, as <see cref="MidiMapping"/> strings.</summary>
+    public List<string> MidiMappings { get; set; } = [];
+
     /// <summary>The AI service for translating, detecting sections, reading songs and building schedules; None turns those off.</summary>
     public AiProvider AiProvider { get; set; }
 

@@ -1101,5 +1101,22 @@
   "Chords down": "Accords −",
   "Smallest font size of Bible text": "Plus petite taille de police du texte biblique",
   "Largest font size of Bible text": "Plus grande taille de police du texte biblique",
-  "for Bible text (empty: the same)": "pour le texte biblique (vide : identique)"
+  "for Bible text (empty: the same)": "pour le texte biblique (vide : identique)",
+  "The MIDI device whose notes run actions; set them in Options > MIDI": "L'appareil MIDI dont les notes lancent des actions ; réglez-les dans Options > MIDI",
+  "MIDI": "MIDI",
+  "MIDI PAD, KEYBOARD OR FOOT CONTROLLER": "PAD, CLAVIER OU PÉDALIER MIDI",
+  "Run actions from a MIDI device": "Lancer des actions depuis un appareil MIDI",
+  "Device": "Appareil",
+  "MIDI device": "Appareil MIDI",
+  "A note (pad or key) or a controller (button or pedal, when it goes past half way) runs the action of its row: the same actions as Stream Deck keys. MIDI works on Windows; save these settings with OK first, then press a pad to see its note.": "Une note (pad ou touche) ou un contrôleur (bouton ou pédale, dès qu'il dépasse la moitié) lance l'action de sa ligne : les mêmes actions que les touches du Stream Deck. MIDI fonctionne sous Windows ; enregistrez d'abord ces réglages avec OK, puis appuyez sur un pad pour voir sa note.",
+  "Add a row": "Ajouter une ligne",
+  "Add the last pressed": "Ajouter la dernière pressée",
+  "note 60": "note 60",
+  "Note or controller": "Note ou contrôleur",
+  "Remove the row": "Supprimer la ligne",
+  "The first MIDI device found": "Le premier appareil MIDI trouvé",
+  "Last pressed: {0}": "Dernière pressée : {0}",
+  "Press a pad or key on the MIDI device to see its note here.": "Appuyez sur un pad ou une touche de l'appareil MIDI pour voir sa note ici.",
+  "MIDI: not found": "MIDI : introuvable",
+  "MIDI: {0}": "MIDI : {0}"
 }

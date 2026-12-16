@@ -22,8 +22,9 @@ public sealed class AppComposition : IDisposable
     /// <param name="portalHandler">Sends the portal's requests; tests pass a fake. Null for the network.</param>
     /// <param name="updateHandler">Sends the update check to GitHub; tests pass a fake. Null for the network.</param>
     /// <param name="streamDecks">Finds a Stream Deck; tests pass a fake. Null looks on USB.</param>
+    /// <param name="midi">The MIDI inputs; tests pass a fake. Null uses the system's.</param>
     public static AppComposition Create(AppServices services, IDialogService dialogs, HttpMessageHandler? portalHandler = null, HttpMessageHandler? updateHandler = null,
-        StreamDeck.IStreamDeckFinder? streamDecks = null)
+        StreamDeck.IStreamDeckFinder? streamDecks = null, Midi.IMidiInputs? midi = null)
     {
         var collection = new ServiceCollection();
         collection.AddSingleton(services);
@@ -38,6 +39,8 @@ public sealed class AppComposition : IDisposable
         collection.AddSingleton<MainWindowViewModel>();
         collection.AddSingleton(streamDecks ?? new StreamDeck.HidStreamDeckFinder());
         collection.AddSingleton<StreamDeck.StreamDeckController>();
+        collection.AddSingleton(midi ?? new Midi.WinMmMidiInputs());
+        collection.AddSingleton<Midi.MidiController>();
         return new AppComposition(collection.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true }));
     }
 

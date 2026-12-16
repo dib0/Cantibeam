@@ -404,6 +404,10 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     public partial string StreamDeckStatus { get; set; } = string.Empty;
 
+    /// <summary>The MIDI input in use, or why none is; empty when MIDI is not used.</summary>
+    [ObservableProperty]
+    public partial string MidiStatus { get; set; } = string.Empty;
+
     /// <summary>Options were closed with OK and the new settings applied.</summary>
     public event EventHandler? SettingsApplied;
 

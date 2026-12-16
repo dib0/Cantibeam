@@ -139,6 +139,7 @@ public partial class MainWindow : Window
         await vm.InitialiseAsync();
         _projector.ApplyNdiSettings();
         _composition.Get<Services.StreamDeck.StreamDeckController>().Apply();
+        _composition.Get<Services.Midi.MidiController>().Apply();
 
         // Opened through a file association: "Cantibeam.exe schedule.cbschedule".
         await OpenFromArgumentsAsync(_args, confirm: false);

@@ -117,6 +117,9 @@ public sealed partial class OptionsViewModel : ViewModelBase
         StreamDeckBrightness = settings.StreamDeckBrightness;
         var keys = Math.Clamp(settings.StreamDeckKeys.Count, StreamDeckKeysShown, 32);
         StreamDeckKeys = [.. StreamDeckLayout.For(settings, keys).Select((k, i) => new StreamDeckKeyRow(i + 1, k))];
+        MidiEnabled = settings.MidiEnabled;
+        MidiRows = [.. settings.MidiMappings.Select(MidiMapping.Parse).OfType<MidiMapping>().Select(m => new MidiRow(m.Trigger, m.Key))];
+        MidiDeviceNames = [];
         _aiKeys = new Dictionary<string, string>(settings.AiApiKeys, StringComparer.Ordinal);
         AiProviderChoice = AiProviderChoices.FirstOrDefault(p => p.Value == settings.AiProvider) ?? AiProviderChoices[0];
         foreach (var (provider, model) in settings.AiModels)
@@ -409,6 +412,69 @@ public sealed partial class OptionsViewModel : ViewModelBase
     /// <summary>The keys Options shows: those of a Stream Deck or MK.2; an XL's other keys keep their layout.</summary>
     public const int StreamDeckKeysShown = 15;
 
+    [ObservableProperty] public partial bool MidiEnabled { get; set; }
+
+    /// <summary>The MIDI inputs to choose from: the first one found, then those of this computer.</summary>
+    public IReadOnlyList<CameraChoice> MidiDevices { get; private set; } = [];
+
+    [ObservableProperty] public partial CameraChoice? MidiDevice { get; set; }
+
+    /// <summary>The names of the MIDI inputs of this computer; set when the window opens.</summary>
+    public IReadOnlyList<string> MidiDeviceNames
+    {
+        get => [.. MidiDevices.Skip(1).Select(d => d.Device)];
+        init
+        {
+            var current = _settings.MidiDevice ?? string.Empty;
+            List<CameraChoice> choices = [new(string.Empty, Loc.T("The first MIDI device found")), .. value.Select(n => new CameraChoice(n, n))];
+            if (choices.All(c => !string.Equals(c.Device, current, StringComparison.OrdinalIgnoreCase)))
+            {
+                choices.Add(new CameraChoice(current, current));
+            }
+
+            MidiDevices = choices;
+            MidiDevice = choices.First(c => string.Equals(c.Device, current, StringComparison.OrdinalIgnoreCase));
+        }
+    }
+
+    public System.Collections.ObjectModel.ObservableCollection<MidiRow> MidiRows { get; }
+
+    /// <summary>The note or controller pressed last on the MIDI device, to add it as a row.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LastMidiText))]
+    [NotifyCanExecuteChangedFor(nameof(AddLastMidiCommand))]
+    public partial MidiTrigger? LastMidi { get; private set; }
+
+    public string LastMidiText => LastMidi is { } last ? Loc.F("Last pressed: {0}", last) : Loc.T("Press a pad or key on the MIDI device to see its note here.");
+
+    /// <summary>Called when a note or controller is pressed while Options is open.</summary>
+    public void Heard(MidiTrigger trigger) => LastMidi = trigger;
+
+    private bool HasLastMidi() => LastMidi is not null;
+
+    /// <summary>Adds a row for the note pressed last, or selects its row when it has one.</summary>
+    [RelayCommand(CanExecute = nameof(HasLastMidi))]
+    private void AddLastMidi()
+    {
+        var trigger = LastMidi!.ToString();
+        if (MidiRows.All(r => !string.Equals(MidiTrigger.Parse(r.Trigger)?.ToString(), trigger, StringComparison.Ordinal)))
+        {
+            MidiRows.Add(new MidiRow(LastMidi, new StreamDeckKey("next")));
+        }
+    }
+
+    [RelayCommand]
+    private void AddMidiRow() => MidiRows.Add(new MidiRow(null, new StreamDeckKey("next")));
+
+    [RelayCommand]
+    private void RemoveMidiRow(MidiRow? row)
+    {
+        if (row is not null)
+        {
+            MidiRows.Remove(row);
+        }
+    }
+
     [ObservableProperty] public partial bool StreamDeckEnabled { get; set; }
 
     [ObservableProperty] public partial decimal? StreamDeckBrightness { get; set; }
@@ -670,6 +736,9 @@ public sealed partial class OptionsViewModel : ViewModelBase
         _settings.StreamDeckEnabled = StreamDeckEnabled;
         _settings.StreamDeckBrightness = (int)Math.Clamp(StreamDeckBrightness ?? 70, 10, 100);
         _settings.StreamDeckKeys = [.. StreamDeckKeys.Select(k => k.ToKey().ToString())];
+        _settings.MidiEnabled = MidiEnabled;
+        _settings.MidiDevice = string.IsNullOrEmpty(MidiDevice?.Device) ? null : MidiDevice.Device;
+        _settings.MidiMappings = [.. MidiRows.Select(r => r.ToMapping()).OfType<MidiMapping>().Select(m => m.ToString())];
         _settings.McpPort = McpPortValue;
         _settings.McpTokenValue = McpToken;
         if (!string.IsNullOrWhiteSpace(NewAiApiKey))

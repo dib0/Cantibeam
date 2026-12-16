@@ -321,3 +321,39 @@ internal sealed class FakeStreamDeckFinder : Cantibeam.App.Services.StreamDeck.I
         return Plugged.TryDequeue(out var deck) ? deck : null;
     }
 }
+
+/// <summary>MIDI inputs for tests: one device whose messages the test sends.</summary>
+internal sealed class FakeMidiInputs : Cantibeam.App.Services.Midi.IMidiInputs
+{
+    public List<string> Devices { get; } = ["Pad"];
+
+    public Action<int, int, int>? Send { get; private set; }
+
+    public string? Opened { get; private set; }
+
+    public IReadOnlyList<string> Names() => Devices;
+
+    public Cantibeam.App.Services.Midi.IMidiInput? Open(string? name, Action<int, int, int> message)
+    {
+        var found = string.IsNullOrEmpty(name) ? Devices.FirstOrDefault() : Devices.FirstOrDefault(d => d == name);
+        if (found is null)
+        {
+            return null;
+        }
+
+        Opened = found;
+        Send = message;
+        return new Input(found, this);
+    }
+
+    private sealed class Input(string name, FakeMidiInputs owner) : Cantibeam.App.Services.Midi.IMidiInput
+    {
+        public string Name => name;
+
+        public void Dispose()
+        {
+            owner.Send = null;
+            owner.Opened = null;
+        }
+    }
+}

@@ -9,7 +9,7 @@ internal sealed class MainHarness : IDisposable
     private MainHarness(TestData data)
     {
         Data = data;
-        Composition = AppComposition.Create(data.Services, Dialogs, Portal, GitHub, StreamDecks);
+        Composition = AppComposition.Create(data.Services, Dialogs, Portal, GitHub, StreamDecks, Midi);
         Vm = Composition.ViewModel;
         Vm.AttachProjector(Projector);
     }
@@ -28,6 +28,8 @@ internal sealed class MainHarness : IDisposable
 
     /// <summary>The Stream Decks plugged in; none until a test plugs one in.</summary>
     public FakeStreamDeckFinder StreamDecks { get; } = new();
+
+    public FakeMidiInputs Midi { get; } = new();
 
     public AppComposition Composition { get; }
 

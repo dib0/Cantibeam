@@ -179,6 +179,8 @@
       <Border DockPanel.Dock="Bottom" Classes="statusbar">
         <DockPanel>
           <TextBlock DockPanel.Dock="Right" Text="{Binding LiveControl.LiveStatus}" FontWeight="SemiBold" Foreground="{DynamicResource LiveBrush}" />
+          <TextBlock x:Name="MidiStatusText" DockPanel.Dock="Right" Text="{Binding MidiStatus}" Classes="subtle" FontSize="13" Margin="0,0,16,0" VerticalAlignment="Center"
+                     ToolTip.Tip="The MIDI device whose notes run actions; set them in Options &gt; MIDI" />
           <TextBlock DockPanel.Dock="Right" Text="{Binding StreamDeckStatus}" Classes="subtle" FontSize="13" Margin="0,0,16,0" VerticalAlignment="Center"
                      ToolTip.Tip="The Stream Deck plugged into this computer; its keys are set in Options > Stream Deck" />
           <TextBlock DockPanel.Dock="Right" Text="{Binding NdiStatus}" Classes="subtle" FontSize="13" Margin="0,0,16,0" VerticalAlignment="Center"

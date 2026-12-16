@@ -323,6 +323,44 @@
           </StackPanel>
         </ScrollViewer>
       </TabItem>
+      <TabItem Header="MIDI">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Margin="4,12,12,12" Spacing="14">
+          <TextBlock Classes="h2" Text="MIDI PAD, KEYBOARD OR FOOT CONTROLLER" />
+          <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="188" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+            <CheckBox x:Name="MidiEnabledBox" Grid.ColumnSpan="2" Content="Run actions from a MIDI device" IsChecked="{Binding MidiEnabled}" />
+            <TextBlock Grid.Row="1" Text="Device" VerticalAlignment="Center" />
+            <ComboBox x:Name="MidiDeviceBox" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding MidiDevices}" SelectedItem="{Binding MidiDevice}"
+                      IsEnabled="{Binding MidiEnabled}" AutomationProperties.Name="MIDI device" />
+            <TextBlock Grid.Row="2" Grid.Column="1" Classes="subtle" TextWrapping="Wrap"
+                       Text="A note (pad or key) or a controller (button or pedal, when it goes past half way) runs the action of its row: the same actions as Stream Deck keys. MIDI works on Windows; save these settings with OK first, then press a pad to see its note." />
+          </Grid>
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Content="Add a row" Command="{Binding AddMidiRowCommand}" />
+            <Button x:Name="AddLastMidiButton" DockPanel.Dock="Right" Margin="0,0,8,0" Content="Add the last pressed" Command="{Binding AddLastMidiCommand}" />
+            <TextBlock x:Name="LastMidiText" Classes="subtle" Text="{Binding LastMidiText}" VerticalAlignment="Center" TextWrapping="Wrap" />
+          </DockPanel>
+          <ItemsControl x:Name="MidiRowList" ItemsSource="{Binding MidiRows}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:MidiRow">
+                <Grid ColumnDefinitions="110,220,*,Auto" ColumnSpacing="12" Margin="0,0,0,6">
+                  <TextBox Text="{Binding Trigger}" PlaceholderText="note 60" AutomationProperties.Name="Note or controller" />
+                  <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding $parent[ItemsControl].((vm:OptionsViewModel)DataContext).StreamDeckActions}"
+                            SelectedItem="{Binding Key.Choice}" AutomationProperties.Name="Action" />
+                  <TextBox Grid.Column="2" Text="{Binding Key.Argument}" PlaceholderText="{Binding Key.ArgumentHint}" IsVisible="{Binding Key.NeedsArgument}" MaxLength="100"
+                           AutomationProperties.Name="{Binding Key.ArgumentHint}" />
+                  <Button Grid.Column="3" Classes="square" AutomationProperties.Name="Remove the row" ToolTip.Tip="Remove the row"
+                          Command="{Binding $parent[ItemsControl].((vm:OptionsViewModel)DataContext).RemoveMidiRowCommand}" CommandParameter="{Binding}">
+                    <PathIcon Data="{StaticResource Icon.Delete}" />
+                  </Button>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
       <TabItem Header="Updates">
         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
           <StackPanel Margin="4,12,12,12" Spacing="14">
