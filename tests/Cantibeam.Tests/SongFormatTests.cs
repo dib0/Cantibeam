@@ -264,9 +264,9 @@ public sealed class SongFormatTests : IDisposable
         Assert.Empty(result.Songs);
         Assert.Equal(
             [
-                $"No EasyWorship song database (Songs.db and SongWords.db) was found in {empty}.",
-                "This looks like EasyWorship 2009 or older, which stores songs in Paradox files. Export the songs from EasyWorship instead.",
-                $"No EasyWorship song database (Songs.db and SongWords.db) was found in {onlySongs}.",
+                $"No EasyWorship song database (Songs.db and SongWords.db, or Songs.DB and Songs.MB) was found in {empty}.",
+                $"No EasyWorship song database (Songs.db and SongWords.db, or Songs.DB and Songs.MB) was found in {old}.",
+                $"No EasyWorship song database (Songs.db and SongWords.db, or Songs.DB and Songs.MB) was found in {onlySongs}.",
             ],
             result.Warnings);
     }

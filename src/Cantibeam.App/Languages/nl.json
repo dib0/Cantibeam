@@ -370,9 +370,6 @@
   "{0}: skipped, the file is too large for a song.": "{0}: overgeslagen, het bestand is te groot voor een lied.",
   "{0}: “{1}” has no lyrics and was skipped.": "{0}: “{1}” heeft geen tekst en is overgeslagen.",
   "Pick one or more ChordPro files (.cho, .chordpro, .chopro, .crd).": "Kies een of meer ChordPro-bestanden (.cho, .chordpro, .chopro, .crd).",
-  "Pick the EasyWorship profile folder, for example {0}.": "Kies de profielmap van EasyWorship, bijvoorbeeld {0}.",
-  "This looks like EasyWorship 2009 or older, which stores songs in Paradox files. Export the songs from EasyWorship instead.": "Dit lijkt EasyWorship 2009 of ouder, dat liederen in Paradox-bestanden bewaart. Exporteer de liederen in plaats daarvan vanuit EasyWorship.",
-  "No EasyWorship song database (Songs.db and SongWords.db) was found in {0}.": "Er is geen liederendatabase van EasyWorship (Songs.db en SongWords.db) gevonden in {0}.",
   "The EasyWorship database could not be read: {0}": "De database van EasyWorship kon niet worden gelezen: {0}",
   "OpenLP song database": "Liederendatabase van OpenLP",
   "Pick songs.sqlite, in {0} on Windows or {1} on Linux.": "Kies songs.sqlite, in {0} op Windows of {1} op Linux.",
@@ -1088,5 +1085,11 @@
   "Pick the CSV file made from ZionWorx's MainTable.dat with a TurboDB data exchange tool.": "Kies het CSV-bestand dat met een TurboDB-hulpmiddel voor gegevensuitwisseling van MainTable.dat van ZionWorx is gemaakt.",
   "This is not a ZionWorx CSV file: each line needs at least the song number, titles, lyrics, writer and copyright.": "Dit is geen ZionWorx-CSV-bestand: elke regel heeft minstens het liednummer, de titels, de tekst, de schrijver en het copyright nodig.",
   "This is not a ZionWorx CSV file: a quoted field is not closed.": "Dit is geen ZionWorx-CSV-bestand: een veld tussen aanhalingstekens wordt niet afgesloten.",
-  "Also known as: {0}": "Ook bekend als: {0}"
+  "Also known as: {0}": "Ook bekend als: {0}",
+  "Pick the EasyWorship profile folder, for example {0}, or for EasyWorship 2007 or 2009 the folder with Songs.DB and Songs.MB.": "Kies de profielmap van EasyWorship, bijvoorbeeld {0}, of voor EasyWorship 2007 of 2009 de map met Songs.DB en Songs.MB.",
+  "No EasyWorship song database (Songs.db and SongWords.db, or Songs.DB and Songs.MB) was found in {0}.": "Er is geen liederendatabase van EasyWorship (Songs.db en SongWords.db, of Songs.DB en Songs.MB) gevonden in {0}.",
+  "This EasyWorship table has no songs in it: Title or Words is missing.": "Deze tabel van EasyWorship bevat geen liederen: Title of Words ontbreekt.",
+  "Administered by {0}": "Beheerd door {0}",
+  "The EasyWorship song table is too large to read.": "De liederentabel van EasyWorship is te groot om te lezen.",
+  "Songs.DB is not a valid EasyWorship 2007 or 2009 song table.": "Songs.DB is geen geldige liederentabel van EasyWorship 2007 of 2009."
 }

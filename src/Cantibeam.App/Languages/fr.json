@@ -370,9 +370,6 @@
   "{0}: skipped, the file is too large for a song.": "{0} : ignoré, le fichier est trop volumineux pour un chant.",
   "{0}: “{1}” has no lyrics and was skipped.": "{0} : « {1} » n'a pas de paroles et a été ignoré.",
   "Pick one or more ChordPro files (.cho, .chordpro, .chopro, .crd).": "Choisissez un ou plusieurs fichiers ChordPro (.cho, .chordpro, .chopro, .crd).",
-  "Pick the EasyWorship profile folder, for example {0}.": "Choisissez le dossier de profil d'EasyWorship, par exemple {0}.",
-  "This looks like EasyWorship 2009 or older, which stores songs in Paradox files. Export the songs from EasyWorship instead.": "Cela ressemble à EasyWorship 2009 ou antérieur, qui stocke les chants dans des fichiers Paradox. Exportez plutôt les chants depuis EasyWorship.",
-  "No EasyWorship song database (Songs.db and SongWords.db) was found in {0}.": "Aucune base de chants EasyWorship (Songs.db et SongWords.db) n'a été trouvée dans {0}.",
   "The EasyWorship database could not be read: {0}": "La base de données EasyWorship n'a pas pu être lue : {0}",
   "OpenLP song database": "Base de chants OpenLP",
   "Pick songs.sqlite, in {0} on Windows or {1} on Linux.": "Choisissez songs.sqlite, dans {0} sous Windows ou {1} sous Linux.",
@@ -1088,5 +1085,11 @@
   "Pick the CSV file made from ZionWorx's MainTable.dat with a TurboDB data exchange tool.": "Choisissez le fichier CSV créé à partir du MainTable.dat de ZionWorx avec un outil d'échange de données TurboDB.",
   "This is not a ZionWorx CSV file: each line needs at least the song number, titles, lyrics, writer and copyright.": "Ce n'est pas un fichier CSV ZionWorx : chaque ligne doit contenir au moins le numéro du chant, les titres, les paroles, l'auteur et le copyright.",
   "This is not a ZionWorx CSV file: a quoted field is not closed.": "Ce n'est pas un fichier CSV ZionWorx : un champ entre guillemets n'est pas fermé.",
-  "Also known as: {0}": "Aussi connu sous le nom : {0}"
+  "Also known as: {0}": "Aussi connu sous le nom : {0}",
+  "Pick the EasyWorship profile folder, for example {0}, or for EasyWorship 2007 or 2009 the folder with Songs.DB and Songs.MB.": "Choisissez le dossier de profil d'EasyWorship, par exemple {0}, ou pour EasyWorship 2007 ou 2009 le dossier contenant Songs.DB et Songs.MB.",
+  "No EasyWorship song database (Songs.db and SongWords.db, or Songs.DB and Songs.MB) was found in {0}.": "Aucune base de chants EasyWorship (Songs.db et SongWords.db, ou Songs.DB et Songs.MB) n'a été trouvée dans {0}.",
+  "This EasyWorship table has no songs in it: Title or Words is missing.": "Cette table EasyWorship ne contient pas de chants : Title ou Words manque.",
+  "Administered by {0}": "Administré par {0}",
+  "The EasyWorship song table is too large to read.": "La table des chants d'EasyWorship est trop grande pour être lue.",
+  "Songs.DB is not a valid EasyWorship 2007 or 2009 song table.": "Songs.DB n'est pas une table de chants EasyWorship 2007 ou 2009 valide."
 }

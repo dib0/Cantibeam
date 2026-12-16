@@ -7,8 +7,9 @@ namespace Cantibeam.Import.Songs.Formats;
 
 /// <summary>
 /// EasyWorship 6 and 7: the Songs.db and SongWords.db SQLite databases in the profile's
-/// Databases\Data folder, read-only. Lyrics are RTF; slides are separated by empty paragraphs and
-/// usually start with their name ("Verse 1"), which is the layout Cantibeam reads natively.
+/// Databases\Data folder, read-only. EasyWorship 2007 and 2009 keep songs in a Paradox table (Songs.DB with
+/// Songs.MB) instead, see <see cref="EasyWorshipParadox"/>. Lyrics are RTF; slides are separated by empty
+/// paragraphs and usually start with their name ("Verse 1"), which is the layout Cantibeam reads natively.
 /// </summary>
 public sealed partial class EasyWorshipFormat : ISongFormat
 {
@@ -17,9 +18,9 @@ public sealed partial class EasyWorshipFormat : ISongFormat
 
     public string Key => "easyworship";
 
-    public string Name => "EasyWorship 6 / 7";
+    public string Name => "EasyWorship 2007 to 7";
 
-    public string Hint => CoreText.F("Pick the EasyWorship profile folder, for example {0}.", @"C:\Users\Public\Documents\Softouch\EasyWorship\Default");
+    public string Hint => CoreText.F("Pick the EasyWorship profile folder, for example {0}, or for EasyWorship 2007 or 2009 the folder with Songs.DB and Songs.MB.", @"C:\Users\Public\Documents\Softouch\EasyWorship\Default");
 
     public ImportSource Source => ImportSource.Folder;
 
@@ -35,12 +36,38 @@ public sealed partial class EasyWorshipFormat : ISongFormat
             var warnings = new List<string>();
             foreach (var folder in paths)
             {
+                if (FindParadox(folder) is { } paradox)
+                {
+                    try
+                    {
+                        var index = 0;
+                        foreach (var song in EasyWorshipParadox.Read(paradox.Db, paradox.Memo, cancellationToken))
+                        {
+                            if (song.Lyrics.Length > 0)
+                            {
+                                songs.Add(new ImportedSong(song, $"{Path.GetFullPath(paradox.Db)}#{index}"));
+                                progress?.Report(songs.Count);
+                            }
+                            else
+                            {
+                                warnings.Add(CoreText.F("{0}: “{1}” has no lyrics and was skipped.", Path.GetFileName(paradox.Db), song.Title));
+                            }
+
+                            index++;
+                        }
+                    }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+                    {
+                        warnings.Add(CoreText.F("The EasyWorship database could not be read: {0}", ex.Message));
+                    }
+
+                    continue;
+                }
+
                 var (songsDb, wordsDb) = FindDatabases(folder);
                 if (songsDb is null || wordsDb is null)
                 {
-                    warnings.Add(Directory.EnumerateFiles(folder, "*.MB", SearchOption.AllDirectories).Any()
-                        ? CoreText.T("This looks like EasyWorship 2009 or older, which stores songs in Paradox files. Export the songs from EasyWorship instead.")
-                        : CoreText.F("No EasyWorship song database (Songs.db and SongWords.db) was found in {0}.", folder));
+                    warnings.Add(CoreText.F("No EasyWorship song database (Songs.db and SongWords.db, or Songs.DB and Songs.MB) was found in {0}.", folder));
                     continue;
                 }
 
@@ -56,6 +83,22 @@ public sealed partial class EasyWorshipFormat : ISongFormat
 
             return new SongReadResult(songs, warnings);
         }, cancellationToken);
+
+    /// <summary>Looks for the Paradox song table of EasyWorship 2007 or 2009, with its memo file, in the folder or below it.</summary>
+    internal static (string Db, string Memo)? FindParadox(string folder)
+    {
+        var options = new EnumerationOptions { MatchCasing = MatchCasing.CaseInsensitive, RecurseSubdirectories = true, MaxRecursionDepth = 6, IgnoreInaccessible = true };
+        foreach (var db in Directory.EnumerateFiles(folder, "Songs.db", options).OrderBy(p => p.Length))
+        {
+            var memo = Directory.EnumerateFiles(Path.GetDirectoryName(db)!, "Songs.mb", new EnumerationOptions { MatchCasing = MatchCasing.CaseInsensitive }).FirstOrDefault();
+            if (memo is not null && EasyWorshipParadox.IsParadox(db))
+            {
+                return (db, memo);
+            }
+        }
+
+        return null;
+    }
 
     /// <summary>Looks for Songs.db and SongWords.db in the folder or below it (Databases\Data).</summary>
     internal static (string? Songs, string? Words) FindDatabases(string folder)
