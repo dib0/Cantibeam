@@ -757,7 +757,7 @@
  },
  {
   "id": 255,
-  "text": "Sous les boutons, l'onglet Médias liste les images, vidéos, musiques et présentations du dossier des médias de Cantibeam. Les images et vidéos importées de Quelea y sont conservées, et vous pouvez y copier vos propres fichiers. Double-cliquez sur un fichier ou appuyez sur Enter pour l'ajouter au déroulement. Le bouton Actualiser relit le dossier ; le bouton dossier l'ouvre dans l'Explorateur ou dans votre gestionnaire de fichiers. Les médias fournis avec un fichier de déroulement ouvert sont conservés dans un dossier à part et ne sont pas listés ici."
+  "text": "Sous les boutons, l'onglet Médias liste les images, vidéos, musiques et présentations du dossier des médias de Cantibeam. Les images et vidéos importées de Quelea y sont conservées, et vous pouvez y copier vos propres fichiers. Double-cliquez sur un fichier ou appuyez sur Enter pour l'ajouter au déroulement. Les images affichent un petit aperçu. Au-dessus de la liste, vous pouvez chercher par nom et choisir un dossier, par exemple les photos d'une série. Maj+Enter, ou Passer en direct maintenant après un clic droit sur un fichier, le place dans le déroulement après l'élément choisi et l'affiche aussitôt au projecteur. Le bouton Actualiser relit le dossier ; le bouton dossier l'ouvre dans l'Explorateur ou dans votre gestionnaire de fichiers. Les médias fournis avec un fichier de déroulement ouvert sont conservés dans un dossier à part et ne sont pas listés ici."
  },
  {
   "id": 256,

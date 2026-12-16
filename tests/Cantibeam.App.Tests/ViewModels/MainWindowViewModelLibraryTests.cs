@@ -346,6 +346,33 @@ public sealed class MainWindowViewModelLibraryTests
         vm.AddMediaFile(new MediaFile("notes.txt", "notes.txt", ".", ScheduleItemKind.Text));
         Assert.Single(vm.ScheduleItems);
         Assert.IsType<ImageItem>(vm.SelectedScheduleItem);
+        Assert.True(vm.MediaFiles[0].IsPicture);
+
+        // One folder at a time, and a search on the name.
+        Assert.Equal(["All folders", "images", "quelea", "videos"], vm.MediaFolders.Select(f => f.ToString()));
+        vm.SelectedMediaFolder = vm.MediaFolders[2];
+        Assert.Equal(["deck.pdf", "hymn.mp3"], vm.MediaFiles.Select(f => f.Name));
+        vm.MediaSearch = "HYM";
+        Assert.Equal(["hymn.mp3"], vm.MediaFiles.Select(f => f.Name));
+        await vm.RefreshMediaCommand.ExecuteAsync(null); // the chosen folder is kept
+        Assert.Equal("quelea", vm.SelectedMediaFolder!.Folder);
+        Assert.Single(vm.MediaFiles);
+        vm.MediaSearch = string.Empty;
+        vm.SelectedMediaFolder = vm.MediaFolders[0];
+        Assert.Equal(4, vm.MediaFiles.Count);
+
+        // Shown live at once, after the selected item; a file that is no media does nothing.
+        vm.AddMediaToScheduleCommand.Execute(vm.MediaFiles[1]);
+        vm.AddMediaToScheduleCommand.Execute(null);
+        Assert.Equal(2, vm.ScheduleItems.Count);
+        vm.ShowMediaLiveCommand.Execute(vm.MediaFiles[0]);
+        Assert.Equal(3, vm.ScheduleItems.Count);
+        Assert.Same(vm.ScheduleItems[2], vm.Live.Item);
+        vm.ShowMediaLiveCommand.Execute(null);
+        Assert.Equal(3, vm.ScheduleItems.Count);
+        await File.WriteAllTextAsync(Path.Combine(media, "Main.png"), "x", TestContext.Current.CancellationToken);
+        await vm.RefreshMediaCommand.ExecuteAsync(null);
+        Assert.Contains(vm.MediaFolders, f => f.ToString() == "Main folder");
 
         Directory.Delete(media, recursive: true);
         await vm.RefreshMediaCommand.ExecuteAsync(null);

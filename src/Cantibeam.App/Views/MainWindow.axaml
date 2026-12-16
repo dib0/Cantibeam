@@ -390,15 +390,30 @@
                 </DockPanel>
                 <TextBlock DockPanel.Dock="Bottom" TextWrapping="Wrap" Classes="subtle" Margin="0,6,0,0"
                            Text="Drag songs, passages and media onto the schedule, or drop files from your computer there." />
+                <Grid DockPanel.Dock="Top" ColumnDefinitions="*,*" ColumnSpacing="6" Margin="0,0,0,6">
+                  <TextBox x:Name="MediaSearchBox" Text="{Binding MediaSearch}" PlaceholderText="Search by name" AutomationProperties.Name="Search the media folder" />
+                  <ComboBox x:Name="MediaFolderBox" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding MediaFolders}" SelectedItem="{Binding SelectedMediaFolder}" AutomationProperties.Name="Folder" />
+                </Grid>
                 <Panel>
                   <TextBlock Classes="subtle" TextWrapping="Wrap" Margin="2,4" IsVisible="{Binding !MediaFiles.Count}"
                              Text="The media folder is empty. Pictures and videos imported from Quelea are kept here, and you can copy your own files into it." />
                   <ListBox x:Name="MediaList" AutomationProperties.Name="Media files" ItemsSource="{Binding MediaFiles}"
                            DoubleTapped="OnMediaDoubleTapped" KeyDown="OnMediaListKeyDown">
+                    <ListBox.ContextMenu>
+                      <ContextMenu>
+                        <MenuItem Header="_Add to the schedule" Command="{Binding AddMediaToScheduleCommand}" CommandParameter="{Binding #MediaList.SelectedItem}" InputGesture="Enter" />
+                        <MenuItem Header="_Show live now" Command="{Binding ShowMediaLiveCommand}" CommandParameter="{Binding #MediaList.SelectedItem}" InputGesture="Shift+Enter">
+                          <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Play}" /></MenuItem.Icon>
+                        </MenuItem>
+                      </ContextMenu>
+                    </ListBox.ContextMenu>
                     <ListBox.ItemTemplate>
                       <DataTemplate x:DataType="vm:MediaFile">
                         <DockPanel>
-                          <PathIcon DockPanel.Dock="Left" Width="14" Height="14" Margin="0,0,10,0" Foreground="{DynamicResource SubtleTextBrush}" Data="{Binding Kind, Converter={x:Static views:Converters.KindIcon}}" />
+                          <Panel DockPanel.Dock="Left" Width="48" Height="27" Margin="0,0,10,0">
+                            <PathIcon Width="14" Height="14" Foreground="{DynamicResource SubtleTextBrush}" Data="{Binding Kind, Converter={x:Static views:Converters.KindIcon}}" />
+                            <Image Stretch="UniformToFill" Source="{Binding Converter={x:Static views:Converters.MediaThumbnail}}" />
+                          </Panel>
                           <StackPanel>
                             <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
                             <TextBlock Text="{Binding Folder}" Classes="subtle" FontSize="11" TextTrimming="CharacterEllipsis" />

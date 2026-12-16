@@ -386,6 +386,14 @@ public sealed class MainWindowTests
         Assert.Equal(2, vm.ScheduleItems.Count);
         Press(h.Window, Key.A);
 
+        // Shift+Enter shows it live at once; the picture has a small preview in the list.
+        Press(h.Window, Key.Enter, RawInputModifiers.Shift);
+        Assert.Equal(3, vm.ScheduleItems.Count);
+        Assert.NotNull(vm.Live.Item);
+        Assert.NotNull(Cantibeam.App.Views.Converters.MediaThumbnail.Convert(vm.MediaFiles[0], typeof(object), null, System.Globalization.CultureInfo.InvariantCulture));
+        Assert.Null(Cantibeam.App.Views.Converters.MediaThumbnail.Convert(new MediaFile("x.png", "x.png", ".", Cantibeam.Core.Schedules.ScheduleItemKind.Image), typeof(object), null, System.Globalization.CultureInfo.InvariantCulture));
+        Assert.Null(Cantibeam.App.Views.Converters.MediaThumbnail.Convert(new MediaFile("x.mp4", "x.mp4", ".", Cantibeam.Core.Schedules.ScheduleItemKind.Video), typeof(object), null, System.Globalization.CultureInfo.InvariantCulture));
+
         // The headless platform opens nothing.
         Find.Click(h.Window, "Open the media folder");
     });

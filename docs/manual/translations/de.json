@@ -757,7 +757,7 @@
  },
  {
   "id": 255,
-  "text": "Unter den Schaltflächen listet die Registerkarte Medien die Bilder, Videos, Musik und Präsentationen im Medienordner von Cantibeam auf. Aus Quelea importierte Bilder und Videos liegen dort, und Sie können eigene Dateien hineinkopieren. Doppelklicken Sie auf eine Datei oder drücken Sie Enter, um sie zum Ablauf hinzuzufügen. Die Schaltfläche Aktualisieren liest den Ordner neu ein; die Ordner-Schaltfläche öffnet ihn im Explorer oder in Ihrem Dateimanager. Medien, die zu einer geöffneten Ablaufdatei gehören, werden in einem eigenen Ordner aufbewahrt und hier nicht aufgeführt."
+  "text": "Unter den Schaltflächen listet die Registerkarte Medien die Bilder, Videos, Musik und Präsentationen im Medienordner von Cantibeam auf. Aus Quelea importierte Bilder und Videos liegen dort, und Sie können eigene Dateien hineinkopieren. Doppelklicken Sie auf eine Datei oder drücken Sie Enter, um sie zum Ablauf hinzuzufügen. Bilder zeigen eine kleine Vorschau. Über der Liste können Sie nach Namen suchen und einen Ordner wählen, zum Beispiel die Fotos einer Reihe. Umschalt+Enter oder Jetzt live schalten nach einem Rechtsklick auf eine Datei setzt sie hinter das gewählte Element in den Ablauf und zeigt sie sofort auf dem Beamer. Die Schaltfläche Aktualisieren liest den Ordner neu ein; die Ordner-Schaltfläche öffnet ihn im Explorer oder in Ihrem Dateimanager. Medien, die zu einer geöffneten Ablaufdatei gehören, werden in einem eigenen Ordner aufbewahrt und hier nicht aufgeführt."
  },
  {
   "id": 256,

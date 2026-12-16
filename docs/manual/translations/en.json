@@ -757,7 +757,7 @@
  },
  {
   "id": 255,
-  "text": "Below the buttons, the Media tab lists the pictures, videos, music and presentations in the Cantibeam media folder. Pictures and videos imported from Quelea are kept there, and you can copy your own files into it. Double-click a file or press Enter to add it to the schedule. The refresh button reads the folder again; the folder button opens it in Explorer or your file manager. Media that come with an opened schedule file are kept in a separate folder and are not listed here."
+  "text": "Below the buttons, the Media tab lists the pictures, videos, music and presentations in the Cantibeam media folder. Pictures and videos imported from Quelea are kept there, and you can copy your own files into it. Double-click a file or press Enter to add it to the schedule. Pictures show a small preview. Above the list you can search by name and choose one folder, for example the photos of one series. Shift+Enter, or Show live now when you right-click a file, puts it in the schedule after the selected item and shows it on the projector at once. The refresh button reads the folder again; the folder button opens it in Explorer or your file manager. Media that come with an opened schedule file are kept in a separate folder and are not listed here."
  },
  {
   "id": 256,

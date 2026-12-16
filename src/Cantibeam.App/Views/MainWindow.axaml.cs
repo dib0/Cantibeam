@@ -594,6 +594,13 @@ public partial class MainWindow : Window
 
     private void OnMediaListKeyDown(object? sender, KeyEventArgs e)
     {
+        if (e.Key == Key.Enter && e.KeyModifiers.HasFlag(KeyModifiers.Shift) && MediaList.SelectedItem is MediaFile live)
+        {
+            ViewModel?.ShowMediaLive(live);
+            e.Handled = true;
+            return;
+        }
+
         if (e.Key == Key.Enter && MediaList.SelectedItem is MediaFile file)
         {
             ViewModel?.AddMediaFile(file);

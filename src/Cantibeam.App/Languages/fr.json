@@ -1048,5 +1048,12 @@
   "Link as a QR code (optional)": "Lien en code QR (facultatif)",
   "Link as a QR code": "Lien en code QR",
   "The QR code shows in the bottom right corner of every slide of this announcement, so people can open the link on their phone.": "Le code QR apparaît en bas à droite de chaque diapositive de cette annonce, pour que chacun puisse ouvrir le lien sur son téléphone.",
-  "https://": "https://"
+  "https://": "https://",
+  "All folders": "Tous les dossiers",
+  "Main folder": "Dossier principal",
+  "Search by name": "Chercher par nom",
+  "Search the media folder": "Chercher dans le dossier des médias",
+  "Folder": "Dossier",
+  "_Add to the schedule": "_Ajouter au déroulement",
+  "_Show live now": "Passer en _direct maintenant"
 }

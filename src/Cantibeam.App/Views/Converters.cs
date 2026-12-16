@@ -43,6 +43,42 @@ public static class Converters
         return Application.Current?.TryGetResource(key, Application.Current.ActualThemeVariant, out value) == true ? value as IBrush : null;
     });
 
+    // Small pictures already made for the media list, by path; emptied when it grows large.
+    private static readonly Dictionary<string, Avalonia.Media.Imaging.Bitmap?> Thumbnails = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>A small picture of a picture file in the media list; null for other files or a picture that cannot be read.</summary>
+    public static readonly IValueConverter MediaThumbnail = new FuncValueConverter<ViewModels.MediaFile?, Avalonia.Media.Imaging.Bitmap?>(file =>
+    {
+        if (file is not { IsPicture: true })
+        {
+            return null;
+        }
+
+        if (Thumbnails.TryGetValue(file.Path, out var cached))
+        {
+            return cached;
+        }
+
+        if (Thumbnails.Count > 500)
+        {
+            Thumbnails.Clear();
+        }
+
+        Avalonia.Media.Imaging.Bitmap? bitmap = null;
+        try
+        {
+            using var stream = File.OpenRead(file.Path);
+            bitmap = Avalonia.Media.Imaging.Bitmap.DecodeToWidth(stream, 96);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or NotSupportedException)
+        {
+            // Not a picture Avalonia can read: the list shows the icon.
+        }
+
+        Thumbnails[file.Path] = bitmap;
+        return bitmap;
+    });
+
     public static readonly IValueConverter KindIcon = new FuncValueConverter<ScheduleItemKind, Geometry?>(kind =>
     {
         object? value = null;

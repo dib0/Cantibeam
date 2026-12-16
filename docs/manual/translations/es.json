@@ -757,7 +757,7 @@
  },
  {
   "id": 255,
-  "text": "Debajo de los botones, la pestaña Multimedia muestra las imágenes, vídeos, música y presentaciones de la carpeta de medios de Cantibeam. Las imágenes y vídeos importados de Quelea se guardan allí, y puede copiar sus propios archivos en ella. Haga doble clic en un archivo o pulse Enter para añadirlo al programa. El botón de actualizar vuelve a leer la carpeta; el botón de carpeta la abre en el Explorador o en su administrador de archivos. Los archivos multimedia que vienen con un archivo de programa abierto se guardan en una carpeta aparte y no aparecen aquí."
+  "text": "Debajo de los botones, la pestaña Multimedia muestra las imágenes, vídeos, música y presentaciones de la carpeta de medios de Cantibeam. Las imágenes y vídeos importados de Quelea se guardan allí, y puede copiar sus propios archivos en ella. Haga doble clic en un archivo o pulse Enter para añadirlo al programa. Las imágenes muestran una pequeña vista previa. Encima de la lista puede buscar por nombre y elegir una carpeta, por ejemplo las fotos de una serie. Mayús+Enter, o Proyectar ahora al hacer clic derecho en un archivo, lo pone en el programa después del elemento elegido y lo muestra enseguida en el proyector. El botón de actualizar vuelve a leer la carpeta; el botón de carpeta la abre en el Explorador o en su administrador de archivos. Los archivos multimedia que vienen con un archivo de programa abierto se guardan en una carpeta aparte y no aparecen aquí."
  },
  {
   "id": 256,

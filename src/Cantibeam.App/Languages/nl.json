@@ -1048,5 +1048,12 @@
   "Link as a QR code (optional)": "Link als QR-code (optioneel)",
   "Link as a QR code": "Link als QR-code",
   "The QR code shows in the bottom right corner of every slide of this announcement, so people can open the link on their phone.": "De QR-code staat rechtsonder op elke dia van deze mededeling, zodat mensen de link op hun telefoon kunnen openen.",
-  "https://": "https://"
+  "https://": "https://",
+  "All folders": "Alle mappen",
+  "Main folder": "Hoofdmap",
+  "Search by name": "Zoeken op naam",
+  "Search the media folder": "De mediamap doorzoeken",
+  "Folder": "Map",
+  "_Add to the schedule": "_Aan de liturgie toevoegen",
+  "_Show live now": "Nu _live zetten"
 }
