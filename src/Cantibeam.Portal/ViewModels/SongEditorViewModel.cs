@@ -31,6 +31,13 @@ public sealed partial class SongEditorViewModel(CurrentUser user, SongLibrarySer
     [ObservableProperty]
     public partial string NewLanguage { get; set; } = string.Empty;
 
+    /// <summary>The languages to suggest for a translation: those the library uses, then common ones.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<string> Languages { get; set; } = [];
+
+    /// <summary>The slides the lyrics give, in the order of sections, as the desktop app shows them.</summary>
+    public IReadOnlyList<SongSection> Slides => Song.GetSectionsInSequence();
+
     /// <summary>True when the song is saved in the library (not new).</summary>
     public bool Exists => Song.SyncId != Guid.Empty;
 
@@ -43,6 +50,7 @@ public sealed partial class SongEditorViewModel(CurrentUser user, SongLibrarySer
         Song = songId is { } existing ? await songs.GetAsync(id, existing).ConfigureAwait(false) : new Song();
         _saved = Snapshot(Song);
         CanTranslate = await songs.CanTranslateAsync(id).ConfigureAwait(false);
+        Languages = await songs.TranslationLanguagesAsync(id).ConfigureAwait(false);
     });
 
     /// <summary>Library songs that look like the new song; set by <see cref="SaveAsync"/>, which then saves nothing.</summary>
@@ -110,10 +118,14 @@ public sealed partial class SongEditorViewModel(CurrentUser user, SongLibrarySer
         }
     }
 
+    // A language the library or the list already has, in that spelling ("dutch" becomes "Dutch"), so one language keeps one name.
+    private string Known(string language) =>
+        Languages.FirstOrDefault(l => string.Equals(l, language, StringComparison.CurrentCultureIgnoreCase)) ?? language;
+
     /// <summary>Adds an empty translation for <see cref="NewLanguage"/>, to type in.</summary>
     public void AddTranslation()
     {
-        var language = NewLanguage.Trim();
+        var language = Known(NewLanguage.Trim());
         if (language.Length == 0 || Song.Translations.ContainsKey(language))
         {
             Error = PortalText.T("Enter a language that the song has no translation in yet.");
@@ -128,7 +140,7 @@ public sealed partial class SongEditorViewModel(CurrentUser user, SongLibrarySer
     /// <summary>Translates the lyrics into <see cref="NewLanguage"/> with the organisation's AI service.</summary>
     public Task TranslateAsync()
     {
-        var language = NewLanguage.Trim();
+        var language = Known(NewLanguage.Trim());
         return RunAsync(async id =>
         {
             Song.Translations[language] = await songs.TranslateAsync(id, Song, language).ConfigureAwait(false);

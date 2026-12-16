@@ -199,12 +199,16 @@ Liederen die op titel, auteur of CCLI-nummer gevonden zijn komen eerst, daarna l
 gevonden zijn. Passen er meer dan 200 liederen, dan toont de lijst de eerste 200 en staat erbij hoeveel het er in
 totaal zijn.
 
+*Laatst gebruikt* toont wanneer een lied voor het laatst in een dienst is gebruikt, zoals de gekoppelde Cantibeam-apps dat melden. Zo zie je welke liederen de kerk lang niet of juist heel vaak zingt.
+
 ### Liedteksten schrijven
 
 In *Liedtekst*:
 
 - Een **lege regel** begint een nieuwe dia.
 - Een regel zoals `[Verse 1]` of `[Chorus]` geeft een onderdeel een naam.
+
+Onder de tekst toont *Dia's* de dia's zoals ze op het scherm komen; de weergave volgt wat je typt.
 
 Onder *Gegevens* kun je de auteur, het CCLI-nummer, het copyright, het jaar, de toonsoort, de uitgever, de
 volgorde van de onderdelen (bijvoorbeeld `Verse 1, Chorus, Verse 2, Chorus`) en notities invullen.
@@ -219,7 +223,8 @@ een onderdeel is.
 
 Een lied kan vertalingen hebben, die Cantibeam naast of onder het origineel kan tonen.
 
-1. Typ onder *Vertalingen* de taal, bijvoorbeeld *Engels*.
+1. Kies of typ onder *Vertalingen* de taal, bijvoorbeeld *English*. De lijst toont eerst de talen die de bibliotheek
+   al gebruikt, zodat een taal één naam houdt.
 2. Kies *Vertaling toevoegen* en typ de vertaling, dia voor dia, of kies *Automatisch vertalen*.
 
 *Automatisch vertalen* verschijnt als een eigenaar een AI-dienst voor de organisatie heeft ingesteld. Controleer

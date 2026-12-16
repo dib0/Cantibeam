@@ -43,9 +43,29 @@
         </div>
         <div class="field">
             <label for="lyrics">@T("Lyrics")</label>
-            <textarea id="lyrics" class="lyrics" @bind="Vm.Song.Lyrics" aria-describedby="lyrics-hint" spellcheck="true"></textarea>
+            <textarea id="lyrics" class="lyrics" @bind="Vm.Song.Lyrics" @bind:event="oninput" aria-describedby="lyrics-hint" spellcheck="true"></textarea>
             <p class="hint" id="lyrics-hint">@T("An empty line starts a new slide. A line such as [Chorus] names a section.")</p>
         </div>
+        <details class="slides-preview" open>
+            <summary>@F("Slides ({0})", Vm.Slides.Count)</summary>
+            @* What the screen will show, slide by slide, while the lyrics are typed. *@
+            <ol class="slides">
+                @foreach (var slide in Vm.Slides)
+                {
+                    <li class="slide">
+                        @if (!string.IsNullOrWhiteSpace(slide.Title))
+                        {
+                            <span class="slide-name">@slide.Title</span>
+                        }
+                        <p>@for (var i = 0; i < slide.Lines.Count; i++)
+                        {
+                            @if (i > 0) { <br /> }
+                            @slide.Lines[i]
+                        }</p>
+                    </li>
+                }
+            </ol>
+        </details>
         @foreach (var language in Vm.Song.Translations.Keys.ToList())
         {
             var id = "translation-" + Math.Abs(StringComparer.Ordinal.GetHashCode(language));
@@ -86,7 +106,13 @@
             <h3 id="translate-heading">@T("Translations")</h3>
             <div class="field">
                 <label for="language">@T("Language")</label>
-                <input id="language" type="text" @bind="Vm.NewLanguage" placeholder="@T("For example: Dutch")" maxlength="60" />
+                <input id="language" type="text" list="languages" @bind="Vm.NewLanguage" @bind:event="oninput" placeholder="@T("Choose or type a language")" maxlength="60" autocomplete="off" />
+                <datalist id="languages">
+                    @foreach (var language in Vm.Languages)
+                    {
+                        <option value="@language"></option>
+                    }
+                </datalist>
             </div>
             <div class="actions">
                 <button type="button" class="btn" @onclick="Vm.AddTranslation">@T("Add a translation")</button>

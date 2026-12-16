@@ -204,12 +204,16 @@ apparaît sur le portail.
 Les chants trouvés par leur titre, leur auteur ou leur numéro CCLI viennent d'abord, puis ceux trouvés par des mots de
 leurs paroles. Quand plus de 200 chants correspondent, la liste montre les 200 premiers et indique le nombre total.
 
+*Dernière utilisation* indique quand un chant a été utilisé pour la dernière fois dans un culte, d'après les applications Cantibeam liées. Cela aide à repérer les chants que l'église n'a pas chantés depuis longtemps, ou qu'elle chante très souvent.
+
 ### Écrire les paroles
 
 Dans *Paroles* :
 
 - Une **ligne vide** commence une nouvelle diapositive.
 - Une ligne comme `[Verse 1]` ou `[Chorus]` donne un nom à une section.
+
+Sous les paroles, *Diapositives* montre les diapositives telles qu'elles apparaîtront à l'écran, et suit votre saisie.
 
 Sous *Détails*, vous pouvez indiquer l'auteur, le numéro CCLI, le copyright, l'année, la tonalité, l'éditeur,
 l'ordre des sections (par exemple `Verse 1, Chorus, Verse 2, Chorus`) et des notes.
@@ -224,7 +228,8 @@ première ligne de chaque bloc est un titre de section.
 
 Un chant peut avoir des traductions, que Cantibeam peut afficher à côté ou en dessous de l'original.
 
-1. Sous *Traductions*, saisissez la langue, par exemple *néerlandais*.
+1. Sous *Traductions*, choisissez ou saisissez la langue, par exemple *Nederlands*. La liste propose d'abord les
+   langues que la bibliothèque utilise déjà, pour qu'une langue garde un seul nom.
 2. Choisissez *Ajouter une traduction* et saisissez la traduction, diapositive par diapositive, ou choisissez
    *Traduire automatiquement*.
 

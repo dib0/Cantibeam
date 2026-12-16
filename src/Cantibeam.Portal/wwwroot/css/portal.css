@@ -193,6 +193,12 @@ legend { padding: 0 6px; font-weight: 600; color: var(--lamp); }
 .item[draggable="true"] .item-glyph { cursor: grab; }
 .item.dragging { opacity: .5; }
 .edit-bar { display: none; }
+.slides-preview { margin-top: 8px; }
+.slides-preview > summary { cursor: pointer; color: var(--muted); font-size: .9rem; }
+.slides { list-style: none; padding: 0; margin: 10px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.slide { aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: #000; color: #fff; padding: 10px 12px; display: grid; place-content: center; text-align: center; font-size: .78rem; line-height: 1.35; position: relative; }
+.slide p { margin: 0; }
+.slide-name { position: absolute; top: 4px; left: 8px; font-size: .65rem; color: var(--amber); text-transform: uppercase; letter-spacing: .1em; }
 .similar-songs { margin: 8px 0 12px; padding-left: 0; list-style: none; display: grid; gap: 8px; }
 .similar-songs li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }

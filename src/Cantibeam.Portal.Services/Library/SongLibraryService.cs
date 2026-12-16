@@ -51,6 +51,38 @@ public sealed class SongLibraryService(PortalDb portal, OrganisationService orga
         return await Matching(db, Words(query), lyrics: true).CountAsync(cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>When each of <paramref name="songIds"/> was last used in a service, as the linked apps reported it; songs never used are left out.</summary>
+    public async Task<IReadOnlyDictionary<Guid, DateTimeOffset>> LastUsedAsync(Guid userId, IReadOnlyCollection<Guid> songIds, CancellationToken cancellationToken = default)
+    {
+        await using var db = await MemberDbAsync(userId, cancellationToken).ConfigureAwait(false);
+        var ids = songIds.Select(i => (Guid?)i).ToList();
+        var uses = await db.SongUses.AsNoTracking().Where(u => ids.Contains(u.SongId)).Select(u => new { u.SongId, u.UsedAt })
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+        return uses.GroupBy(u => u.SongId!.Value).ToDictionary(g => g.Key, g => g.Max(u => u.UsedAt));
+    }
+
+    /// <summary>Common languages for translations, each in its own name, as the desktop app names them.</summary>
+    public static IReadOnlyList<string> CommonLanguages { get; } =
+    [
+        "English", "Nederlands", "Deutsch", "Français", "Español", "Português", "Italiano", "Polski", "Română", "Magyar",
+        "Čeština", "Svenska", "Norsk", "Dansk", "Suomi", "Ελληνικά", "Русский", "Українська", "Türkçe", "العربية",
+        "فارسی", "Tigrinya", "Amharic", "Kiswahili", "Bahasa Indonesia", "中文", "한국어", "日本語", "Papiamentu", "Sranantongo",
+    ];
+
+    /// <summary>
+    /// The translation languages to offer: those the library already uses first (so one language keeps one name),
+    /// then the common ones it does not use yet.
+    /// </summary>
+    public async Task<IReadOnlyList<string>> TranslationLanguagesAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        await using var db = await MemberDbAsync(userId, cancellationToken).ConfigureAwait(false);
+        var json = await db.Songs.AsNoTracking().Where(s => !s.Deleted && s.TranslationsJson != "{}").Select(s => s.TranslationsJson)
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+        var used = json.SelectMany(j => JsonSerializer.Deserialize<Dictionary<string, string>>(j)?.Keys ?? Enumerable.Empty<string>())
+            .Distinct(StringComparer.CurrentCultureIgnoreCase).Order(StringComparer.CurrentCultureIgnoreCase).ToList();
+        return [.. used, .. CommonLanguages.Where(l => !used.Contains(l, StringComparer.CurrentCultureIgnoreCase))];
+    }
+
     /// <summary>The most songs <see cref="SimilarAsync"/> returns.</summary>
     public const int SimilarLimit = 5;
 

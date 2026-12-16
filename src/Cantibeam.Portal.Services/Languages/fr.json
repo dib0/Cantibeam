@@ -94,7 +94,6 @@
   "Enter your name.": "Saisissez votre nom.",
   "Everything is deleted on {0}: schedules, songs, files and all accounts.": "Tout sera supprimé le {0} : déroulements, chants, fichiers et tous les comptes.",
   "For automatic translation of songs. The key is stored encrypted and never shown again.": "Pour la traduction automatique des chants. La clé est enregistrée chiffrée et n'est plus jamais affichée.",
-  "For example: Dutch": "Par exemple : néerlandais",
   "Forgot your password?": "Mot de passe oublié ?",
   "From {0}": "De {0}",
   "From {0}.": "Tiré de {0}.",
@@ -520,5 +519,7 @@
   "These songs in the library look the same. Open one of them, or save yours anyway.": "Ces chants de la bibliothèque semblent identiques. Ouvrez l'un d'eux, ou enregistrez quand même le vôtre.",
   "Add this one": "Ajouter celui-ci",
   "Add mine anyway": "Ajouter quand même le mien",
-  "Save mine anyway": "Enregistrer quand même le mien"
+  "Save mine anyway": "Enregistrer quand même le mien",
+  "Choose or type a language": "Choisissez ou saisissez une langue",
+  "Slides ({0})": "Diapositives ({0})"
 }

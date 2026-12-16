@@ -423,7 +423,9 @@ public sealed class ComponentTests
         Assert.Contains("Automatic translation becomes available", page.Markup, StringComparison.Ordinal);
 
         page.Find("#title").Change("Silent Night");
-        page.Find("#lyrics").Change("Silent night\nholy night\nall is calm\nall is bright");
+        page.Find("#lyrics").Input("Silent night\nholy night\nall is calm\nall is bright");
+        Assert.Contains("Slides (1)", page.Markup, StringComparison.Ordinal); // The preview follows the typing.
+        Assert.Contains("all is bright", page.Find("ol.slides").TextContent, StringComparison.Ordinal);
         page.Find("#author").Change("Joseph Mohr");
         Button(page, "Save").Click();
         var navigation = context.Services.GetRequiredService<NavigationManager>();
@@ -432,6 +434,7 @@ public sealed class ComponentTests
         page.Find("#lines").Change("2");
         page.FindAll("button").Last(b => b.TextContent.Trim() == "Reformat").Click();
         page.WaitForAssertion(() => Assert.Contains("The lyrics were reformatted.", page.Markup, StringComparison.Ordinal));
+        Assert.Equal(2, page.FindAll("ol.slides > li.slide").Count);
 
         // The reformatted lyrics are not saved: leaving the page asks first, and stays when the answer is no.
         var songPage = navigation.Uri;
@@ -440,7 +443,8 @@ public sealed class ComponentTests
         Assert.Contains(context.JSInterop.Invocations, i => i.Identifier == "confirm"
             && (string?)i.Arguments[0] == "You have changes that are not saved yet. Leave this page anyway?");
 
-        page.Find("#language").Change("Dutch");
+        Assert.Contains(page.FindAll("#languages option"), o => o.GetAttribute("value") == "Nederlands");
+        page.Find("#language").Input("Dutch");
         Button(page, "Add a translation").Click();
         page.WaitForAssertion(() => Assert.Contains("Translation: Dutch", page.Markup, StringComparison.Ordinal));
         page.FindAll("textarea.lyrics").Last().Change("Stille nacht");
@@ -458,6 +462,7 @@ public sealed class ComponentTests
         list.Find("#query").Change("holy");
         list.Find("form").Submit();
         list.WaitForAssertion(() => Assert.Contains("Adolphe Adam", list.Markup, StringComparison.Ordinal));
+        Assert.Contains("Last used", list.Markup, StringComparison.Ordinal);
     }
 
     [Fact]

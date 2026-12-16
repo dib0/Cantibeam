@@ -202,12 +202,17 @@ Gemeindecomputer bei ihrer nächsten Synchronisierung, und ein in Cantibeam hinz
 Lieder, die über Titel, Autor oder CCLI-Nummer gefunden wurden, stehen zuerst, danach Lieder, die über Wörter aus
 ihrem Text gefunden wurden. Passen mehr als 200 Lieder, zeigt die Liste die ersten 200 und nennt die Gesamtzahl.
 
+*Zuletzt verwendet* zeigt, wann ein Lied zuletzt in einem Gottesdienst verwendet wurde, wie die verknüpften Cantibeam-Apps es melden. So sehen Sie, welche Lieder die Gemeinde lange nicht oder sehr oft singt.
+
 ### Liedtext schreiben
 
 Unter *Liedtext* gilt:
 
 - Eine **Leerzeile** beginnt eine neue Folie.
 - Eine Zeile wie `[Verse 1]` oder `[Chorus]` benennt einen Abschnitt.
+
+Unter dem Liedtext zeigt *Folien* die Folien so, wie sie auf dem Bildschirm erscheinen; die Anzeige folgt Ihrer
+Eingabe.
 
 Unter *Details* können Sie den Autor, die CCLI-Nummer, das Copyright, das Jahr, die Tonart, den Verlag, die
 Reihenfolge der Abschnitte (zum Beispiel `Verse 1, Chorus, Verse 2, Chorus`) und Notizen eintragen.
@@ -222,7 +227,8 @@ jedes Blocks ein Abschnittstitel ist.
 
 Ein Lied kann Übersetzungen haben, die Cantibeam neben oder unter dem Original zeigen kann.
 
-1. Geben Sie unter *Übersetzungen* die Sprache ein, zum Beispiel *Niederländisch*.
+1. Wählen Sie unter *Übersetzungen* die Sprache oder geben Sie sie ein, zum Beispiel *Nederlands*. Die Liste zeigt
+   zuerst die Sprachen, die die Bibliothek schon verwendet, damit eine Sprache einen Namen behält.
 2. Wählen Sie *Übersetzung hinzufügen* und geben Sie die Übersetzung Folie für Folie ein, oder wählen Sie
    *Automatisch übersetzen*.
 

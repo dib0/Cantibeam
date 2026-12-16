@@ -94,7 +94,6 @@
   "Enter your name.": "Vul je naam in.",
   "Everything is deleted on {0}: schedules, songs, files and all accounts.": "Op {0} wordt alles verwijderd: liturgieën, liederen, bestanden en alle accounts.",
   "For automatic translation of songs. The key is stored encrypted and never shown again.": "Voor het automatisch vertalen van liederen. De sleutel wordt versleuteld opgeslagen en nooit meer getoond.",
-  "For example: Dutch": "Bijvoorbeeld: Engels",
   "Forgot your password?": "Wachtwoord vergeten?",
   "From {0}": "Van {0}",
   "From {0}.": "Uit {0}.",
@@ -520,5 +519,7 @@
   "These songs in the library look the same. Open one of them, or save yours anyway.": "Deze liederen in de bibliotheek lijken erop. Open er een van, of sla die van jou toch op.",
   "Add this one": "Deze toevoegen",
   "Add mine anyway": "Die van mij toch toevoegen",
-  "Save mine anyway": "Die van mij toch opslaan"
+  "Save mine anyway": "Die van mij toch opslaan",
+  "Choose or type a language": "Kies of typ een taal",
+  "Slides ({0})": "Dia's ({0})"
 }

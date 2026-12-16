@@ -318,6 +318,7 @@ public sealed class ViewModelTests
         editor.Song.Lyrics = "Amazing grace\nhow sweet the sound\nthat saved a wretch\nlike me";
         Assert.True(await editor.SaveAsync());
         Assert.True(editor.Exists);
+        var grace = editor.Song.SyncId;
 
         // A new song that looks like one in the library is only saved when asked again.
         var copy = new SongEditorViewModel(FixedAuthentication.For(owner), portal.Songs);
@@ -330,13 +331,23 @@ public sealed class ViewModelTests
         Assert.Empty(copy.SimilarSongs);
         Assert.True(await copy.SaveAsync()); // Saving it again is no new song: no check.
 
+        // The slides follow the lyrics as they are typed.
+        Assert.Single(editor.Slides);
         editor.LinesPerBlock = 2;
         editor.Reformat();
         Assert.Contains("\n\n", editor.Song.Lyrics, StringComparison.Ordinal);
+        Assert.Equal(["Amazing grace", "how sweet the sound"], editor.Slides[0].Lines);
+        Assert.Equal(2, editor.Slides.Count);
         editor.LinesPerBlock = 99;
         editor.Reformat();
         Assert.NotNull(editor.Error);
 
+        // Languages are offered in their own names; a typed one takes the spelling of the list.
+        Assert.Equal(SongLibraryService.CommonLanguages, editor.Languages);
+        editor.NewLanguage = "nederlands";
+        editor.AddTranslation();
+        Assert.True(editor.Song.Translations.ContainsKey("Nederlands"));
+        editor.RemoveTranslation("Nederlands");
         editor.NewLanguage = "Dutch";
         editor.AddTranslation();
         Assert.True(editor.Song.Translations.ContainsKey("Dutch"));
@@ -363,6 +374,26 @@ public sealed class ViewModelTests
         await editor.TranslateAsync();
         Assert.Contains("Erstaunliche", editor.Song.Translations["German"], StringComparison.Ordinal);
 
+        // Languages the library uses come first, so the next song gets the same name.
+        Assert.True(await editor.SaveAsync());
+        await editor.LoadAsync(null);
+        Assert.Equal("German", editor.Languages[0]);
+        Assert.Equal(SongLibraryService.CommonLanguages.Count + 1, editor.Languages.Count);
+        await editor.LoadAsync(copy.Song.SyncId);
+
+        // The list says when each song was last used in a service.
+        var list = new SongsViewModel(FixedAuthentication.For(owner), portal.Songs);
+        var (app, _) = await portal.LinkAppAsync(owner);
+        await portal.Sync.SyncUsageAsync(app, new UsageSyncRequest(0,
+        [
+            new SongUseDto(Guid.NewGuid(), copy.Song.SyncId, "Amazing grace!", string.Empty, string.Empty, string.Empty, portal.Portal.Now.AddDays(-7)),
+            new SongUseDto(Guid.NewGuid(), copy.Song.SyncId, "Amazing grace!", string.Empty, string.Empty, string.Empty, portal.Portal.Now),
+        ]), Ct);
+        await list.SearchAsync();
+        Assert.Equal(portal.Portal.Now, Assert.Single(list.LastUsed).Value);
+        Assert.Equal(copy.Song.SyncId, list.LastUsed.Keys.Single());
+
+        await editor.LoadAsync(grace);
         Assert.True(await editor.DeleteAsync());
         Assert.Equal("Amazing grace!", Assert.Single(await portal.Songs.SearchAsync(owner.Id, null, Ct)).Title);
         Assert.True(await copy.DeleteAsync());

@@ -33,6 +33,7 @@ else
                     <th scope="col">@T("Title")</th>
                     <th scope="col">@T("Author")</th>
                     <th scope="col">CCLI</th>
+                    <th scope="col">@T("Last used")</th>
                 </tr>
             </thead>
             <tbody>
@@ -42,6 +43,7 @@ else
                         <th scope="row"><a href="/songs/@song.Id">@song.Title</a></th>
                         <td data-label="@T("Author")">@song.Author</td>
                         <td data-label="CCLI">@song.Ccli</td>
+                        <td data-label="@T("Last used")">@(Vm.LastUsed.TryGetValue(song.Id, out var used) ? used.ToLocalTime().ToString("d", System.Globalization.CultureInfo.CurrentCulture) : null)</td>
                     </tr>
                 }
             </tbody>

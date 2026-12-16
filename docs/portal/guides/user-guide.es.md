@@ -196,12 +196,17 @@ portal.
 Primero aparecen las canciones encontradas por título, autor o número CCLI, después las encontradas por palabras de su
 letra. Cuando coinciden más de 200 canciones, la lista muestra las 200 primeras e indica cuántas hay en total.
 
+*Último uso* muestra cuándo se usó una canción por última vez en un culto, según lo indican las aplicaciones Cantibeam vinculadas. Ayuda a ver qué canciones la iglesia no canta desde hace tiempo, o canta muy a menudo.
+
 ### Escribir la letra
 
 En *Letra*:
 
 - Una **línea vacía** empieza una diapositiva nueva.
 - Una línea como `[Verse 1]` o `[Chorus]` da nombre a una sección.
+
+Debajo de la letra, *Diapositivas* muestra las diapositivas tal como aparecerán en la pantalla, y sigue lo que
+escribe.
 
 En *Detalles* puede rellenar el autor, el número CCLI, los derechos de autor, el año, la tonalidad, la editorial, el
 orden de las secciones (por ejemplo `Verse 1, Chorus, Verse 2, Chorus`) y notas.
@@ -216,7 +221,8 @@ el título de una sección.
 
 Una canción puede tener traducciones, que Cantibeam puede mostrar junto al original o debajo de él.
 
-1. En *Traducciones*, escriba el idioma, por ejemplo *Neerlandés*.
+1. En *Traducciones*, elija o escriba el idioma, por ejemplo *Nederlands*. La lista ofrece primero los idiomas que la
+   biblioteca ya usa, para que un idioma conserve un solo nombre.
 2. Elija *Añadir una traducción* y escriba la traducción, diapositiva por diapositiva, o elija *Traducir
    automáticamente*.
 

@@ -185,12 +185,16 @@ their next sync, and a song added in Cantibeam appears on the portal.
 Songs found by their title, author or CCLI number come first, then songs found by words in their lyrics. When more
 than 200 songs match, the list shows the first 200 and says how many there are in all.
 
+*Last used* shows when a song was last used in a service, as the linked Cantibeam apps report it. It helps to spot songs the church has not sung for a long time, or sings very often.
+
 ### Writing lyrics
 
 In *Lyrics*:
 
 - An **empty line** starts a new slide.
 - A line such as `[Verse 1]` or `[Chorus]` names a section.
+
+Under the lyrics, *Slides* shows the slides as they will be on the screen, and follows your typing.
 
 Under *Details* you can fill in the author, CCLI number, copyright, year, key, publisher, the order of sections (for
 example `Verse 1, Chorus, Verse 2, Chorus`) and notes.
@@ -204,7 +208,8 @@ in *Lines per slide*. Tick *The first line is the title* when the first line of 
 
 A song can have translations, which Cantibeam can show next to or below the original.
 
-1. Under *Translations*, type the language, for example *Dutch*.
+1. Under *Translations*, choose or type the language, for example *Nederlands*. The list offers the languages the
+   library already uses first, so one language keeps one name.
 2. Choose *Add a translation* and type the translation, slide by slide, or choose *Translate automatically*.
 
 *Translate automatically* appears when an owner set up an AI service for the organisation. Check an automatic
