@@ -718,14 +718,14 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             case SongItem song:
                 await EditScheduleSongAsync(song);
                 break;
-            case TextItem text when await _dialogs.EditAnnouncementAsync(text.Title, text.Text, text.BackgroundPath, text.BackgroundName) is { } edited:
+            case TextItem text when await _dialogs.EditAnnouncementAsync(text.Title, text.Text, text.BackgroundPath, text.BackgroundName, text.Heading, text.Link) is { } edited:
             {
-                var before = (text.Name, text.Text, text.BackgroundPath, text.BackgroundName);
-                var after = (string.IsNullOrWhiteSpace(edited.Title) ? Loc.T("Announcement") : edited.Title.Trim(), edited.Text, edited.BackgroundPath, edited.BackgroundName);
+                var before = (text.Name, text.Text, text.BackgroundPath, text.BackgroundName, text.Heading, text.Link);
+                var after = (string.IsNullOrWhiteSpace(edited.Title) ? Loc.T("Announcement") : edited.Title.Trim(), edited.Text, edited.BackgroundPath, edited.BackgroundName, NullIfBlank(edited.Heading), NullIfBlank(edited.Link));
                 Document.Edit(
                     text,
-                    () => (text.Name, text.Text, text.BackgroundPath, text.BackgroundName) = before,
-                    () => (text.Name, text.Text, text.BackgroundPath, text.BackgroundName) = after);
+                    () => (text.Name, text.Text, text.BackgroundPath, text.BackgroundName, text.Heading, text.Link) = before,
+                    () => (text.Name, text.Text, text.BackgroundPath, text.BackgroundName, text.Heading, text.Link) = after);
                 break;
             }
 
@@ -960,9 +960,13 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             {
                 BackgroundPath = edited.BackgroundPath,
                 BackgroundName = edited.BackgroundName,
+                Heading = NullIfBlank(edited.Heading),
+                Link = NullIfBlank(edited.Link),
             });
         }
     }
+
+    private static string? NullIfBlank(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 
     /// <summary>The slide options of the settings, with this schedule for the order of service overview.</summary>
     private SlideOptions SlideOptions() => _services.Settings.ToSlideOptions() with { ScheduleItems = ScheduleItems };

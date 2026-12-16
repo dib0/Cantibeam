@@ -1041,5 +1041,12 @@
   "Let the selected item go live by itself at a set time, for example the welcome loop before the service": "Das gewählte Element zu einer festen Zeit von selbst live gehen lassen, zum Beispiel die Begrüßungsschleife vor dem Gottesdienst",
   "The item selected in the schedule goes live by itself at this time today. Put a countdown until the same time before it to count down to the start.": "Das im Ablauf gewählte Element geht heute zu dieser Zeit von selbst live. Setzen Sie einen Countdown bis zur selben Zeit davor, um bis zum Beginn herunterzuzählen.",
   "Time to go live": "Zeit zum Livegehen",
-  "Set": "Festlegen"
+  "Set": "Festlegen",
+  "Title line on the slides (optional)": "Titelzeile auf den Folien (optional)",
+  "Title line on the slides": "Titelzeile auf den Folien",
+  "For example: Youth weekend": "Zum Beispiel: Jugendwochenende",
+  "Link as a QR code (optional)": "Link als QR-Code (optional)",
+  "Link as a QR code": "Link als QR-Code",
+  "The QR code shows in the bottom right corner of every slide of this announcement, so people can open the link on their phone.": "Der QR-Code steht unten rechts auf jeder Folie dieser Ankündigung, damit man den Link auf dem Telefon öffnen kann.",
+  "https://": "https://"
 }

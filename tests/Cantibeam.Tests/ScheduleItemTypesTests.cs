@@ -59,7 +59,7 @@ public sealed class ScheduleItemTypesTests : IDisposable
             new VideoItem(Path.Combine(_dir, "v.mp4")),
             new AudioItem(Path.Combine(_dir, "a.mp3")),
             new PresentationItem(Path.Combine(_dir, "s.pdf")),
-            new TextItem("Welcome", "Good morning"),
+            new TextItem("Welcome", "Good morning") { Heading = "Youth weekend", Link = "https://example.org" },
             new CountdownItem("Start", new CountdownSpec { Duration = TimeSpan.FromMinutes(5), Text = "In {time}" }),
             new OverviewItem("Today"),
         ];
@@ -91,6 +91,7 @@ public sealed class ScheduleItemTypesTests : IDisposable
         Assert.Equal(["p.png", "p.png"], ((ImageGroupItem)loaded.Items[3]).FileNames);
         Assert.Equal(TimeSpan.FromMinutes(5), ((CountdownItem)loaded.Items[8]).Spec.Duration);
         Assert.Null(((TextItem)loaded.Items[7]).BackgroundPath);
+        Assert.Equal(("Youth weekend", "https://example.org"), (((TextItem)loaded.Items[7]).Heading, ((TextItem)loaded.Items[7]).Link));
         Assert.Empty(loaded.Items[7].Files);
     }
 

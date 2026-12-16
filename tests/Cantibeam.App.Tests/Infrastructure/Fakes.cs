@@ -91,9 +91,13 @@ internal sealed class FakeDialogs : IDialogService
     /// <summary>The background the last announcement editor was opened with.</summary>
     public (string? Path, string? Name) AnnouncementBackground { get; private set; }
 
-    public Task<AnnouncementViewModel?> EditAnnouncementAsync(string title, string text, string? backgroundPath = null, string? backgroundName = null)
+    /// <summary>The title line and link the last announcement editor was opened with.</summary>
+    public (string? Heading, string? Link) AnnouncementExtras { get; private set; }
+
+    public Task<AnnouncementViewModel?> EditAnnouncementAsync(string title, string text, string? backgroundPath = null, string? backgroundName = null, string? heading = null, string? link = null)
     {
         AnnouncementBackground = (backgroundPath, backgroundName);
+        AnnouncementExtras = (heading, link);
         return Task.FromResult(EditAnnouncement(title, text));
     }
 

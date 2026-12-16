@@ -1041,5 +1041,12 @@
   "Let the selected item go live by itself at a set time, for example the welcome loop before the service": "Laat het gekozen onderdeel vanzelf op een vaste tijd live gaan, bijvoorbeeld de welkomstlus voor de dienst",
   "The item selected in the schedule goes live by itself at this time today. Put a countdown until the same time before it to count down to the start.": "Het onderdeel dat in de liturgie gekozen is, gaat vandaag op deze tijd vanzelf live. Zet er een aftelling tot dezelfde tijd voor om af te tellen naar het begin.",
   "Time to go live": "Tijd om live te gaan",
-  "Set": "Instellen"
+  "Set": "Instellen",
+  "Title line on the slides (optional)": "Titelregel op de dia's (optioneel)",
+  "Title line on the slides": "Titelregel op de dia's",
+  "For example: Youth weekend": "Bijvoorbeeld: Jeugdweekend",
+  "Link as a QR code (optional)": "Link als QR-code (optioneel)",
+  "Link as a QR code": "Link als QR-code",
+  "The QR code shows in the bottom right corner of every slide of this announcement, so people can open the link on their phone.": "De QR-code staat rechtsonder op elke dia van deze mededeling, zodat mensen de link op hun telefoon kunnen openen.",
+  "https://": "https://"
 }

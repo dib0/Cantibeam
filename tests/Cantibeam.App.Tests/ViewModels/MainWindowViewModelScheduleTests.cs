@@ -271,6 +271,33 @@ public sealed class MainWindowViewModelScheduleTests
     });
 
     [Fact]
+    public Task An_announcement_has_a_title_line_and_a_qr_code_that_can_be_undone() => UI.Run(async () =>
+    {
+        using var h = await WithItemsAsync("Welcome");
+        var vm = h.Vm;
+        var welcome = (TextItem)vm.ScheduleItems[0];
+        vm.SelectedScheduleItem = welcome;
+        h.Dialogs.EditAnnouncement = (_, _) => new Cantibeam.App.ViewModels.AnnouncementViewModel("Welcome", string.Empty) { Heading = " Youth weekend ", Link = "https://example.org/youth" };
+        await vm.EditScheduleItemCommand.ExecuteAsync(null);
+        Assert.Equal(("Youth weekend", "https://example.org/youth"), (welcome.Heading, welcome.Link));
+        Assert.Equal("Youth weekend", vm.Preview.Slides[0].Heading);
+        Assert.Equal("https://example.org/youth", vm.Preview.Slides[0].QrLink);
+
+        h.Dialogs.EditAnnouncement = (_, _) => null;
+        await vm.EditScheduleItemCommand.ExecuteAsync(null);
+        Assert.Equal(("Youth weekend", "https://example.org/youth"), h.Dialogs.AnnouncementExtras);
+        vm.UndoCommand.Execute(null);
+        Assert.Null(welcome.Heading);
+        Assert.Null(welcome.Link);
+
+        h.Dialogs.EditAnnouncement = (_, _) => new Cantibeam.App.ViewModels.AnnouncementViewModel(" ", "Text") { Heading = "  ", Link = "https://example.org" };
+        await vm.AddAnnouncementCommand.ExecuteAsync(null);
+        var added = (TextItem)vm.ScheduleItems[^1];
+        Assert.Null(added.Heading);
+        Assert.Equal("https://example.org", added.Link);
+    });
+
+    [Fact]
     public Task A_new_announcement_takes_the_background_chosen_for_it() => UI.Run(async () =>
     {
         using var h = await MainHarness.CreateAsync();

@@ -114,9 +114,9 @@ public sealed class DialogService(Window owner, AppServices services) : IDialogS
         await new QueleaImportWindow { DataContext = vm }.ShowDialog<bool>(owner);
     }
 
-    public async Task<AnnouncementViewModel?> EditAnnouncementAsync(string title, string text, string? backgroundPath = null, string? backgroundName = null)
+    public async Task<AnnouncementViewModel?> EditAnnouncementAsync(string title, string text, string? backgroundPath = null, string? backgroundName = null, string? heading = null, string? link = null)
     {
-        var vm = new AnnouncementViewModel(title, text, backgroundPath, backgroundName) { OpenFile = (t, filter) => OpenFileAsync(t, filter) };
+        var vm = new AnnouncementViewModel(title, text, backgroundPath, backgroundName) { OpenFile = (t, filter) => OpenFileAsync(t, filter), Heading = heading ?? string.Empty, Link = link ?? string.Empty };
         return await new AnnouncementWindow { DataContext = vm }.ShowDialog<bool>(owner) && vm.IsValid ? vm : null;
     }
 

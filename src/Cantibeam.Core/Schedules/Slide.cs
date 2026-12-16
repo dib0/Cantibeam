@@ -14,6 +14,12 @@ public sealed record Slide
     /// </summary>
     public bool IsProse { get; init; }
 
+    /// <summary>A title line above the text, larger and bold (announcements); null for none.</summary>
+    public string? Heading { get; init; }
+
+    /// <summary>A link shown as a QR code in the corner, for phones to scan (announcements); null for none.</summary>
+    public string? QrLink { get; init; }
+
     /// <summary>For songs, the chord line above each entry of <see cref="Lines"/> (empty when none). Shown on the stage view.</summary>
     public IReadOnlyList<string> ChordLines { get; init; } = [];
 

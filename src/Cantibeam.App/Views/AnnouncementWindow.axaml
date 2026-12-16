@@ -4,7 +4,7 @@
         xmlns:sched="using:Cantibeam.Core.Schedules"
         x:Class="Cantibeam.App.Views.AnnouncementWindow"
         x:DataType="vm:AnnouncementViewModel"
-        Title="Announcement" Width="560" Height="500" MinWidth="400" MinHeight="340"
+        Title="Announcement" Width="560" Height="600" MinWidth="400" MinHeight="420"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
   <DockPanel Margin="16">
     <StackPanel DockPanel.Dock="Top" Spacing="4">
@@ -16,6 +16,8 @@
       </ComboBox>
       <TextBlock Text="Name in the schedule" />
       <TextBox Text="{Binding Title}" />
+      <TextBlock Text="Title line on the slides (optional)" Margin="0,8,0,0" />
+      <TextBox x:Name="HeadingBox" Text="{Binding Heading}" PlaceholderText="For example: Youth weekend" AutomationProperties.Name="Title line on the slides" />
       <TextBlock Text="Text (a blank line starts a new slide)" Margin="0,8,0,0" />
     </StackPanel>
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
@@ -23,7 +25,10 @@
       <Button IsCancel="True" Click="OnCancel"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Close}" /><TextBlock Text="Cancel" /></StackPanel></Button>
     </StackPanel>
     <StackPanel DockPanel.Dock="Bottom" Spacing="4" Margin="0,12,0,0">
-      <TextBlock Text="Background" />
+      <TextBlock Text="Link as a QR code (optional)" />
+      <TextBox x:Name="LinkBox" Text="{Binding Link}" PlaceholderText="https://" AutomationProperties.Name="Link as a QR code" />
+      <TextBlock Classes="subtle" TextWrapping="Wrap" FontSize="11" IsVisible="{Binding HasLink}" Text="The QR code shows in the bottom right corner of every slide of this announcement, so people can open the link on their phone." />
+      <TextBlock Text="Background" Margin="0,8,0,0" />
       <Grid ColumnDefinitions="*,Auto">
         <TextBlock Text="{Binding BackgroundDescription}" Classes="subtle" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">

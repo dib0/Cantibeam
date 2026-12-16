@@ -421,6 +421,12 @@ public sealed class SlideView : Control
         {
             context.DrawText(text, origin);
         }
+
+        if (layout.Qr is { } qr)
+        {
+            context.FillRectangle(Brushes.White, qr.Box);
+            context.DrawImage(qr.Image, qr.Box);
+        }
     }
 
     /// <summary>
@@ -507,6 +513,40 @@ public sealed class SlideView : Control
         }
 
         var area = new Rect(margin, margin * 0.8, bounds.Width - 2 * margin, bounds.Height - 1.6 * margin - footerHeight);
+
+        // An announcement's QR code takes the bottom right corner; the text keeps to its left.
+        (Bitmap Image, Rect Box)? qr = null;
+        if (!stage && slide.QrLink is { Length: > 0 } link)
+        {
+            var side = Math.Min(area.Height * 0.42, area.Width * 0.28);
+            qr = (QrImage(link), new Rect(area.Right - side, area.Bottom - side, side, side));
+            area = area.WithWidth(Math.Max(1, area.Width - side - margin * 0.5));
+        }
+
+        // An announcement's title line: bold, at most a third of the height, above the text.
+        FormattedText? heading = null;
+        FormattedText? headingShadow = null;
+        var headingTop = area.Top;
+        if (!stage && !string.IsNullOrWhiteSpace(slide.Heading))
+        {
+            var headingText = theme.Uppercase ? slide.Heading.ToUpper(CultureInfo.CurrentCulture) : slide.Heading;
+            var headingAlign = theme.Alignment switch { TextAlign.Left => TextAlignment.Left, TextAlign.Right => TextAlignment.Right, _ => TextAlignment.Center };
+            var headingSize = Math.Min(MaxFontSize, 90) * scale;
+            heading = Text(headingText, theme.FontFamily, headingSize, FontWeight.Bold, FontStyle.Normal, new SolidColorBrush(ToColor(theme.FontColor)), area.Width, headingAlign);
+            while ((heading.Height > area.Height * 0.33 || heading.WidthIncludingTrailingWhitespace > area.Width) && headingSize > 12 * scale)
+            {
+                headingSize *= 0.9;
+                heading = Text(headingText, theme.FontFamily, headingSize, FontWeight.Bold, FontStyle.Normal, new SolidColorBrush(ToColor(theme.FontColor)), area.Width, headingAlign);
+            }
+
+            if (theme.Shadow.Enabled)
+            {
+                headingShadow = Text(headingText, theme.FontFamily, headingSize, FontWeight.Bold, FontStyle.Normal, new SolidColorBrush(ToColor(theme.Shadow.Color)), area.Width, headingAlign);
+            }
+
+            var used = heading.Height + 16 * scale;
+            area = new Rect(area.X, area.Y + used, area.Width, Math.Max(1, area.Height - used));
+        }
 
         // Stage view names the section (Verse 1, Chorus) so musicians know where they are (Quelea #524).
         FormattedText? sectionLabel = null;
@@ -714,7 +754,16 @@ public sealed class SlideView : Control
             items.Add((footer, new Point(margin, bounds.Height - margin * 0.6 - footer.Height)));
         }
 
-        return new LayoutCache(items, shadow);
+        if (heading is not null)
+        {
+            items.Add((heading, new Point(area.Left, headingTop)));
+            if (headingShadow is not null)
+            {
+                (shadow ??= []).Add((headingShadow, new Point(area.Left, headingTop)));
+            }
+        }
+
+        return new LayoutCache(items, shadow) { Qr = qr };
     }
 
     /// <summary>
@@ -890,5 +939,22 @@ public sealed class SlideView : Control
 
     private sealed record Frame(Slide? Slide, Theme? Theme, bool IsBlack, bool HideText, bool ShowLogo);
 
-    private sealed record LayoutCache(List<(FormattedText Text, Point Origin)> Items, List<(FormattedText Text, Point Origin)>? Shadow);
+    private sealed record LayoutCache(List<(FormattedText Text, Point Origin)> Items, List<(FormattedText Text, Point Origin)>? Shadow)
+    {
+        /// <summary>An announcement's QR code and where it goes.</summary>
+        public (Bitmap Image, Rect Box)? Qr { get; init; }
+    }
+
+    // The last QR code drawn, so a link is turned into a picture once.
+    private (string Link, Bitmap Image)? _qr;
+
+    private Bitmap QrImage(string link)
+    {
+        if (_qr is not { } cached || cached.Link != link)
+        {
+            _qr = (link, Services.QrCode.Bitmap(link));
+        }
+
+        return _qr.Value.Image;
+    }
 }

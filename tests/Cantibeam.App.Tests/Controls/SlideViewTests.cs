@@ -61,6 +61,22 @@ public sealed class SlideViewTests : IDisposable
     });
 
     [Fact]
+    public Task A_title_line_and_a_qr_code_are_drawn_on_announcements() => UI.Run(() =>
+    {
+        var view = new SlideView { SlideTheme = BlueTheme with { Uppercase = true, Shadow = new TextShadow { Enabled = true } }, Slide = new Slide { Lines = ["Friday"], IsProse = true } };
+        using var render = new Render(view);
+        var plain = Render.CountNot(render.Capture(), Blue);
+        view.Slide = new Slide { Lines = ["Friday"], IsProse = true, Heading = "Youth weekend", QrLink = "https://example.org" };
+        var frame = render.Capture();
+        Assert.True(Render.CountNot(frame, Blue) > plain);
+
+        // The QR code sits in the bottom right corner, on white.
+        Assert.Contains(Enumerable.Range(220, 70).SelectMany(x => Enumerable.Range(100, 60).Select(y => Render.Pixel(frame, x, y))), c => c == Colors.White);
+        view.Slide = new Slide { IsProse = true, Heading = new string('W', 200) };
+        Assert.True(Render.CountNot(render.Capture(), Blue) > 0);
+    });
+
+    [Fact]
     public Task Times_in_the_slide_text_are_drawn_and_kept_up_to_date() => UI.Run(async () =>
     {
         var source = new FixedFields { Value = "1:00" };

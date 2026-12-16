@@ -162,11 +162,23 @@ public static class ScheduleItemTypes
                     o["background"] = media(background);
                     o["backgroundName"] = text.BackgroundName ?? Path.GetFileName(background);
                 }
+
+                if (!string.IsNullOrWhiteSpace(text.Heading))
+                {
+                    o["heading"] = text.Heading;
+                }
+
+                if (!string.IsNullOrWhiteSpace(text.Link))
+                {
+                    o["link"] = text.Link;
+                }
             },
             Read = static (o, media) => new TextItem(Text(o, "title") ?? string.Empty, Text(o, "text") ?? string.Empty)
             {
                 BackgroundPath = Text(o, "background") is { Length: > 0 } background ? media(background) : null,
                 BackgroundName = Text(o, "background") is { Length: > 0 } stored ? StoredName(Text(o, "backgroundName"), stored) : null,
+                Heading = Text(o, "heading"),
+                Link = Text(o, "link"),
             },
         },
         new()

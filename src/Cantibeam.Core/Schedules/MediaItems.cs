@@ -146,6 +146,12 @@ public sealed class TextItem(string title, string text) : ScheduleItem
     /// <summary>The name the background file had when it was chosen; a schedule file stores media under made-up names.</summary>
     public string? BackgroundName { get; set; }
 
+    /// <summary>A title line above the text on every slide; null or empty for none.</summary>
+    public string? Heading { get; set; }
+
+    /// <summary>A link (a web address, or any text) shown as a QR code on every slide; null or empty for none.</summary>
+    public string? Link { get; set; }
+
     /// <summary>Whether the background is a video rather than a picture.</summary>
     public bool HasVideoBackground => IsVideo(BackgroundPath);
 
@@ -164,8 +170,17 @@ public sealed class TextItem(string title, string text) : ScheduleItem
             : theme;
     }
 
-    public override IReadOnlyList<Slide> BuildSlides(SlideOptions options) =>
-        Lyrics.LyricsParser.Parse(Text)
-            .Select((s, i) => new Slide { Label = string.IsNullOrEmpty(s.Title) ? $"{i + 1}" : s.Title, Lines = s.Lines, IsProse = true })
+    public override IReadOnlyList<Slide> BuildSlides(SlideOptions options)
+    {
+        var heading = string.IsNullOrWhiteSpace(Heading) ? null : Heading.Trim();
+        var link = string.IsNullOrWhiteSpace(Link) ? null : Link.Trim();
+        var slides = Lyrics.LyricsParser.Parse(Text)
+            .Select((s, i) => new Slide { Label = string.IsNullOrEmpty(s.Title) ? $"{i + 1}" : s.Title, Lines = s.Lines, IsProse = true, Heading = heading, QrLink = link })
             .ToArray();
+
+        // A title or a QR code alone still makes a slide.
+        return slides.Length == 0 && (heading is not null || link is not null)
+            ? [new Slide { Label = "1", IsProse = true, Heading = heading, QrLink = link }]
+            : slides;
+    }
 }

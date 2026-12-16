@@ -24,6 +24,22 @@ public class SlideFieldsTests
     }
 
     [Fact]
+    public void An_announcement_puts_its_title_line_and_link_on_every_slide()
+    {
+        var item = new TextItem("Youth", "Friday\n\nSaturday") { Heading = " Youth weekend ", Link = " https://example.org " };
+        var slides = item.BuildSlides(new SlideOptions());
+        Assert.Equal(2, slides.Count);
+        Assert.All(slides, s => Assert.Equal(("Youth weekend", "https://example.org"), (s.Heading, s.QrLink)));
+
+        // A title or a link alone still makes one slide; nothing at all makes none.
+        var titleOnly = Assert.Single(new TextItem("Youth", " ") { Heading = "Youth weekend" }.BuildSlides(new SlideOptions()));
+        Assert.Empty(titleOnly.Lines);
+        Assert.Null(titleOnly.QrLink);
+        Assert.Single(new TextItem("Youth", string.Empty) { Link = "x" }.BuildSlides(new SlideOptions()));
+        Assert.Empty(new TextItem("Youth", string.Empty) { Heading = " ", Link = " " }.BuildSlides(new SlideOptions()));
+    }
+
+    [Fact]
     public void A_slide_is_only_copied_when_it_has_placeholders()
     {
         var plain = new Slide { Lines = ["Amazing grace"] };

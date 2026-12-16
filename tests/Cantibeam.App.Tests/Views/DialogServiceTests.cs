@@ -367,6 +367,16 @@ public sealed class DialogServiceTests
         Find.Click(await Find.Dialog<AnnouncementWindow>(h.Owner), "OK");
         Assert.Null(await empty);
 
+        // A title line or a link alone is enough.
+        var titled = h.Dialogs.EditAnnouncementAsync("Welcome", " ", heading: "Youth weekend", link: "https://example.org");
+        var titledWindow = await Find.Dialog<AnnouncementWindow>(h.Owner);
+        Assert.Equal("Youth weekend", Find.Named<TextBox>(titledWindow, "HeadingBox").Text);
+        Assert.Equal("https://example.org", Find.Named<TextBox>(titledWindow, "LinkBox").Text);
+        Find.Click(titledWindow, "OK");
+        var result = (await titled)!;
+        Assert.True(result.HasLink);
+        Assert.Equal("Youth weekend", result.Heading);
+
         var cancelled = h.Dialogs.EditAnnouncementAsync("Welcome", "Text");
         Find.Click(await Find.Dialog<AnnouncementWindow>(h.Owner), "Cancel");
         Assert.Null(await cancelled);

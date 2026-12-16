@@ -25,7 +25,21 @@ public sealed partial class AnnouncementViewModel : ViewModelBase
 
     [ObservableProperty] public partial string Title { get; set; }
 
-    [ObservableProperty] public partial string Text { get; set; }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsValid))]
+    public partial string Text { get; set; }
+
+    /// <summary>A title line above the text on every slide.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsValid))]
+    public partial string Heading { get; set; } = string.Empty;
+
+    /// <summary>A web address shown as a QR code on every slide.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsValid), nameof(HasLink))]
+    public partial string Link { get; set; } = string.Empty;
+
+    public bool HasLink => !string.IsNullOrWhiteSpace(Link);
 
     /// <summary>Ready-made texts for the votum and greeting, the collection and the blessing.</summary>
     public IReadOnlyList<ReadyText> ReadyTexts { get; } = Core.Schedules.ReadyTexts.All(Loc.T);
@@ -57,7 +71,8 @@ public sealed partial class AnnouncementViewModel : ViewModelBase
         : TextItem.IsVideo(BackgroundPath) ? Loc.F("Video: {0}", BackgroundName)
         : Loc.F("Image: {0}", BackgroundName);
 
-    public bool IsValid => !string.IsNullOrWhiteSpace(Text);
+    /// <summary>Text, a title or a QR code: an announcement needs at least one of them.</summary>
+    public bool IsValid => !string.IsNullOrWhiteSpace(Text) || !string.IsNullOrWhiteSpace(Heading) || HasLink;
 
     [RelayCommand]
     private Task ChooseBackgroundPictureAsync() =>

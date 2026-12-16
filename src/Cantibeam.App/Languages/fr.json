@@ -1041,5 +1041,12 @@
   "Let the selected item go live by itself at a set time, for example the welcome loop before the service": "Faire passer l'élément choisi en direct tout seul à une heure fixe, par exemple la boucle d'accueil avant le culte",
   "The item selected in the schedule goes live by itself at this time today. Put a countdown until the same time before it to count down to the start.": "L'élément choisi dans le déroulement passe en direct tout seul à cette heure aujourd'hui. Placez avant lui un compte à rebours jusqu'à la même heure pour compter jusqu'au début.",
   "Time to go live": "Heure du passage en direct",
-  "Set": "Définir"
+  "Set": "Définir",
+  "Title line on the slides (optional)": "Ligne de titre sur les diapositives (facultatif)",
+  "Title line on the slides": "Ligne de titre sur les diapositives",
+  "For example: Youth weekend": "Par exemple : Week-end des jeunes",
+  "Link as a QR code (optional)": "Lien en code QR (facultatif)",
+  "Link as a QR code": "Lien en code QR",
+  "The QR code shows in the bottom right corner of every slide of this announcement, so people can open the link on their phone.": "Le code QR apparaît en bas à droite de chaque diapositive de cette annonce, pour que chacun puisse ouvrir le lien sur son téléphone.",
+  "https://": "https://"
 }

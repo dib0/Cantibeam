@@ -551,7 +551,7 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
             return false;
         }
 
-        Replace(index, new TextItem(title.Trim(), text ?? string.Empty) { BackgroundPath = old.BackgroundPath, BackgroundName = old.BackgroundName });
+        Replace(index, new TextItem(title.Trim(), text ?? string.Empty) { BackgroundPath = old.BackgroundPath, BackgroundName = old.BackgroundName, Heading = old.Heading, Link = old.Link });
         return true;
     }
 
