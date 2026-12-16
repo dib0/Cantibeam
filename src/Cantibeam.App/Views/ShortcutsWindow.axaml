@@ -18,7 +18,7 @@
         </Grid>
         <ItemsControl x:Name="Rows">
           <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="views:ShortcutRow">
+            <DataTemplate x:DataType="views:ShortcutLine">
               <Border BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="0,1,0,0">
                 <Grid>
                   <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="220" SharedSizeGroup="Keys" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>

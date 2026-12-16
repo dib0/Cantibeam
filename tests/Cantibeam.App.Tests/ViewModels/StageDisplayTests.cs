@@ -295,7 +295,7 @@ public class StageDisplayTests
             vm.RunCommand(new Cantibeam.App.Services.RemoteCommand("item", 0));
             vm.LiveControl.IsBackgroundHidden = true;
             Assert.EndsWith("background hidden", vm.LiveControl.LiveStatus, StringComparison.Ordinal);
-            Assert.Contains(Cantibeam.App.Views.ShortcutsWindow.Shortcuts, s => s.Keys == "Ctrl+Shift+N");
+            Assert.Contains(Cantibeam.App.ViewModels.ShortcutMap.Actions, a => a.Id == "notices" && a.Default == "Ctrl+Shift+N");
         }
         finally
         {

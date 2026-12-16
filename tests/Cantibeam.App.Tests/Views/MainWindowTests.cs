@@ -360,6 +360,38 @@ public sealed class MainWindowTests
     });
 
     [Fact]
+    public Task Shortcuts_set_in_Options_replace_the_default_ones() => UI.Run(async () =>
+    {
+        await using var h = await Harness.OpenAsync();
+        var vm = h.Vm;
+        var black = Find.MenuItem(h.Window, "_Black screen");
+        Assert.Equal("Ctrl+B", black.InputGesture?.ToString());
+
+        Find.ClickMenu(h.Window, "_Options...");
+        await UI.WaitFor(() => h.Window.OwnedWindows.OfType<OptionsWindow>().Any(w => w.IsVisible), what: "Options");
+        var options = h.Window.OwnedWindows.OfType<OptionsWindow>().Single();
+        Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(options).OfType<TabItem>().Single(t => t.Header as string == "Shortcuts").IsSelected = true;
+        UI.Pump();
+        var box = options.GetVisualDescendants().OfType<TextBox>().First(t => t.DataContext is Cantibeam.App.ViewModels.ShortcutRow { Action.Id: "black" });
+        box.Focus();
+        UI.Pump();
+        Press(options, Key.F9);
+        Press(options, Key.Back); // removes it
+        Assert.Equal(string.Empty, ((Cantibeam.App.ViewModels.ShortcutRow)box.DataContext!).Gestures);
+        Press(options, Key.F9);
+        Assert.Equal("F9", ((Cantibeam.App.ViewModels.ShortcutRow)box.DataContext!).Gestures);
+        Find.Click(options, "OK");
+        await UI.WaitFor(() => !options.IsVisible && black.InputGesture?.ToString() == "F9", what: "the new shortcut");
+
+        Press(h.Window, Key.B, RawInputModifiers.Control);
+        Assert.False(vm.LiveControl.IsBlack);
+        Press(h.Window, Key.F9);
+        Assert.True(vm.LiveControl.IsBlack);
+        Press(h.Window, Key.F9);
+        Assert.False(vm.LiveControl.IsBlack);
+    });
+
+    [Fact]
     public Task Media_files_are_added_from_the_media_tab() => UI.Run(async () =>
     {
         await using var h = await Harness.OpenAsync();
@@ -466,7 +498,7 @@ public sealed class MainWindowTests
         await using var h = await Harness.OpenAsync();
         Find.ClickMenu(h.Window, "_Keyboard shortcuts");
         var shortcuts = await Find.Dialog<ShortcutsWindow>(h.Window);
-        Assert.Contains(shortcuts.Find<ItemsControl>("Rows")!.Items.OfType<ShortcutRow>(), r => r.Keys == "Ctrl+F" && r.Action == "Search songs");
+        Assert.Contains(shortcuts.Find<ItemsControl>("Rows")!.Items.OfType<ShortcutLine>(), r => r.Keys == "Ctrl+F" && r.Action == "Search songs");
         Find.Click(shortcuts, "Close");
         Assert.False(shortcuts.IsVisible);
 

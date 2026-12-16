@@ -252,6 +252,12 @@ public sealed class AppSettings
     /// <summary>Which note or controller runs which action, as <see cref="MidiMapping"/> strings.</summary>
     public List<string> MidiMappings { get; set; } = [];
 
+    /// <summary>
+    /// Keyboard shortcuts changed in Options, by action: one or more gestures such as "Ctrl+B" separated by "; ",
+    /// or empty for none. Actions not listed keep their default shortcut.
+    /// </summary>
+    public Dictionary<string, string> Shortcuts { get; set; } = [];
+
     /// <summary>The AI service for translating, detecting sections, reading songs and building schedules; None turns those off.</summary>
     public AiProvider AiProvider { get; set; }
 

@@ -146,7 +146,7 @@ public sealed class LiveCaptionsTests
             Assert.Equal("Amen", Find.Named<Avalonia.Controls.TextBlock>(projector, "CaptionText").Text);
             Assert.False(Find.Named<Avalonia.Controls.Border>(stage, "CaptionBand").IsVisible);
             Assert.Contains("captions", StreamDeckLayout.Actions);
-            Assert.Contains(ShortcutsWindow.Shortcuts, s => s.Keys == "Ctrl+Shift+C");
+            Assert.Contains(Cantibeam.App.ViewModels.ShortcutMap.Actions, a => a.Id == "captions" && a.Default == "Ctrl+Shift+C");
 
             vm.ToggleCaptionsCommand.Execute(null);
             UI.Pump();

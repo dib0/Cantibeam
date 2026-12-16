@@ -132,6 +132,8 @@ public partial class MainWindow : Window
         _projector = new ProjectorHost(this, vm, _services.Settings, NdiHost);
         vm.AttachProjector(_projector);
         DataContext = vm;
+        ApplyShortcuts(vm);
+        vm.SettingsApplied += (_, _) => ApplyShortcuts(vm);
         Loading.IsVisible = false;
         Root.IsVisible = true;
         // Once the library has been laid out: a box that is not shown yet cannot take focus.
@@ -152,6 +154,13 @@ public partial class MainWindow : Window
     }
 
     /// <summary>Cantibeam was started again: come to the front, and open the schedule it was given.</summary>
+    /// <summary>The keyboard shortcuts of the window, as set in Options.</summary>
+    private void ApplyShortcuts(MainWindowViewModel vm)
+    {
+        KeyBindings.Clear();
+        KeyBindings.AddRange(vm.Shortcuts.Bindings(vm.ShortcutCommand));
+    }
+
     public async Task OnStartedAgainAsync(string[] args)
     {
         if (WindowState == WindowState.Minimized)
@@ -665,7 +674,7 @@ public partial class MainWindow : Window
         await Launcher.LaunchDirectoryInfoAsync(new DirectoryInfo(folder));
     }
 
-    private async void OnShortcuts(object? sender, RoutedEventArgs e) => await new ShortcutsWindow().ShowDialog(this);
+    private async void OnShortcuts(object? sender, RoutedEventArgs e) => await new ShortcutsWindow((DataContext as MainWindowViewModel)?.Shortcuts).ShowDialog(this);
 
     // Ctrl+F searches where the user is: the Bible reference on the Bible tab, the songs anywhere else.
     // A box on a hidden tab cannot take focus, so switch to the Songs tab first and focus once it shows.

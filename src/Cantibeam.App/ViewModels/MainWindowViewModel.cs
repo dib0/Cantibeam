@@ -54,6 +54,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         LiveControl.Playback.FadeOutMilliseconds = services.Settings.MediaFadeOutMilliseconds;
         Output2 = new Output2ViewModel(services.Settings, () => services.Themes, live);
         Stage = new StageDisplay(live);
+        Shortcuts = new ShortcutMap(services.Settings);
         Stage.Start();
         Captions = new LiveCaptions(new VlcAudioCapture(), TranscribeAsync);
         Captions.Problem += message => StatusText = message;
@@ -169,6 +170,38 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
 
     /// <summary>The clock, timers and message on the stage view.</summary>
     public StageDisplay Stage { get; }
+
+    /// <summary>The keyboard shortcuts, as set in Options.</summary>
+    public ShortcutMap Shortcuts { get; }
+
+    /// <summary>The command a keyboard shortcut runs, by action; null for an unknown action.</summary>
+    public System.Windows.Input.ICommand? ShortcutCommand(string id) => id switch
+    {
+        "go-live" => GoLiveCommand,
+        "next" => NextSlideCommand,
+        "previous" => PreviousSlideCommand,
+        "black" => ToggleBlackCommand,
+        "hide" => ToggleHideTextCommand,
+        "logo" => ToggleLogoCommand,
+        "background" => ToggleHideBackgroundCommand,
+        "notices" => ToggleHideNoticesCommand,
+        "captions" => ToggleCaptionsCommand,
+        "clear" => ClearLiveCommand,
+        "projector" => ToggleProjectorCommand,
+        "stopwatch" => Stage.ToggleStopwatchCommand,
+        "transpose-up" => Stage.TransposeUpCommand,
+        "transpose-down" => Stage.TransposeDownCommand,
+        "check" => CheckServiceCommand,
+        "print" => PrintSelectedSongCommand,
+        "undo" => UndoCommand,
+        "redo" => RedoCommand,
+        "new-song" => NewSongCommand,
+        "open" => OpenScheduleCommand,
+        "save" => SaveScheduleCommand,
+        "save-as" => SaveScheduleAsCommand,
+        "next-item" or "previous-item" => new RelayCommand(() => RunCommand(new RemoteCommand(id))),
+        _ => null,
+    };
 
     public bool StageShowClock => _services.Settings.StageShowClock;
 
@@ -2001,6 +2034,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             RefreshPreview(Preview.SelectedIndex);
             _projector?.ApplyScreenSettings();
             IsProjectorOpen = _projector?.IsProjectorOpen ?? false;
+            Shortcuts.Load(_services.Settings);
             SettingsApplied?.Invoke(this, EventArgs.Empty);
         }
     }

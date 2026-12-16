@@ -117,6 +117,12 @@ public sealed partial class OptionsViewModel : ViewModelBase
         StreamDeckBrightness = settings.StreamDeckBrightness;
         var keys = Math.Clamp(settings.StreamDeckKeys.Count, StreamDeckKeysShown, 32);
         StreamDeckKeys = [.. StreamDeckLayout.For(settings, keys).Select((k, i) => new StreamDeckKeyRow(i + 1, k))];
+        ShortcutRows = [.. ShortcutMap.Actions.Select(a => new ShortcutRow(a, settings.Shortcuts.TryGetValue(a.Id, out var stored) ? stored : a.Default))];
+        foreach (var row in ShortcutRows)
+        {
+            row.PropertyChanged += (_, _) => OnPropertyChanged(nameof(ShortcutConflict));
+        }
+
         MidiEnabled = settings.MidiEnabled;
         MidiRows = [.. settings.MidiMappings.Select(MidiMapping.Parse).OfType<MidiMapping>().Select(m => new MidiRow(m.Trigger, m.Key))];
         MidiDeviceNames = [];
@@ -411,6 +417,29 @@ public sealed partial class OptionsViewModel : ViewModelBase
 
     /// <summary>The keys Options shows: those of a Stream Deck or MK.2; an XL's other keys keep their layout.</summary>
     public const int StreamDeckKeysShown = 15;
+
+    /// <summary>The keyboard shortcut of each action.</summary>
+    public IReadOnlyList<ShortcutRow> ShortcutRows { get; }
+
+    /// <summary>A shortcut that two actions share, or empty: only one of them would run.</summary>
+    public string ShortcutConflict
+    {
+        get
+        {
+            var shared = ShortcutRows.SelectMany(r => ShortcutMap.Parse(r.Gestures).Select(g => (Gesture: g.ToString(), r.Label)))
+                .GroupBy(x => x.Gesture).FirstOrDefault(g => g.Count() > 1);
+            return shared is null ? string.Empty : Loc.F("{0} is the shortcut of both {1} and {2}.", shared.Key, shared.First().Label, shared.Skip(1).First().Label);
+        }
+    }
+
+    [RelayCommand]
+    private void ResetShortcuts()
+    {
+        foreach (var row in ShortcutRows)
+        {
+            row.Gestures = row.Action.Default;
+        }
+    }
 
     [ObservableProperty] public partial bool MidiEnabled { get; set; }
 
@@ -736,6 +765,8 @@ public sealed partial class OptionsViewModel : ViewModelBase
         _settings.StreamDeckEnabled = StreamDeckEnabled;
         _settings.StreamDeckBrightness = (int)Math.Clamp(StreamDeckBrightness ?? 70, 10, 100);
         _settings.StreamDeckKeys = [.. StreamDeckKeys.Select(k => k.ToKey().ToString())];
+        _settings.Shortcuts = ShortcutRows.Select(r => (r.Action, Stored: ShortcutMap.Format(ShortcutMap.Parse(r.Gestures))))
+            .Where(r => r.Stored != ShortcutMap.Format(ShortcutMap.Parse(r.Action.Default))).ToDictionary(r => r.Action.Id, r => r.Stored);
         _settings.MidiEnabled = MidiEnabled;
         _settings.MidiDevice = string.IsNullOrEmpty(MidiDevice?.Device) ? null : MidiDevice.Device;
         _settings.MidiMappings = [.. MidiRows.Select(r => r.ToMapping()).OfType<MidiMapping>().Select(m => m.ToString())];
