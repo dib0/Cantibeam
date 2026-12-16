@@ -69,6 +69,33 @@ public sealed class DialogServiceTests
     });
 
     [Fact]
+    public Task The_templates_window_saves_and_returns_the_choice() => UI.Run(async () =>
+    {
+        using var h = await Harness.CreateAsync();
+        var folder = Path.Combine(h.Data.Services.Paths.Root, "templates-test");
+        var current = new Core.Schedules.Schedule();
+        current.Items.Add(new Core.Schedules.TextItem("Welcome", "Hello"));
+        var vm = new Cantibeam.App.ViewModels.TemplatesViewModel(folder, Path.Combine(h.Data.Services.Paths.Root, "embedded"), current);
+
+        var shown = h.Dialogs.ShowTemplatesAsync(vm);
+        var window = await Find.Dialog<TemplatesWindow>(h.Owner);
+        var list = Find.Named<ListBox>(window, "TemplateList");
+        Assert.Equal(1, list.ItemCount);
+        Assert.False(Find.Named<Button>(window, "DeleteTemplateButton").IsEffectivelyEnabled);
+        Find.Named<TextBox>(window, "TemplateNameBox").Text = "Morning";
+        Find.Named<Button>(window, "SaveTemplateButton").Command!.Execute(null);
+        await UI.WaitFor(() => list.ItemCount == 2, what: "the saved template");
+        Find.Click(window, "Make schedule");
+        Assert.True(await shown);
+        Assert.Equal("Morning", vm.SelectedTemplate!.Name);
+
+        shown = h.Dialogs.ShowTemplatesAsync(vm);
+        window = await Find.Dialog<TemplatesWindow>(h.Owner);
+        Find.Click(window, "Cancel");
+        Assert.False(await shown);
+    });
+
+    [Fact]
     public Task The_plan_picker_returns_the_chosen_plan() => UI.Run(async () =>
     {
         using var h = await Harness.CreateAsync();

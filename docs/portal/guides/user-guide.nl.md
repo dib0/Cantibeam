@@ -107,6 +107,10 @@ titel leeg, dan krijgt de liturgie de naam van het sjabloon of de titel van de g
 
 Een kopie heeft alles van de eerdere liturgie, ook afbeeldingen en video's; pas aan wat deze keer anders is.
 
+*Standaardliturgie* is ingebouwd: een tekstonderdeel voor elk deel van een gewone dienst (welkom, votum en groet,
+liederen, gebed, de wet, schriftlezing, preek, voorbeden, collecte, slotlied en zegen), in jouw taal. Voeg de liederen
+en lezingen erbij toe en verwijder de delen die jouw kerk niet gebruikt.
+
 Om een sjabloon te maken open je een liturgie en kies je *Opslaan als sjabloon*. Typ een naam, of laat die leeg om de
 titel van de liturgie te gebruiken, en kies *Sjabloon opslaan*. Liederen, bijbelgedeelten, teksten en aftellers gaan
 mee in het sjabloon; afbeeldingen, video's, muziek en presentaties niet. Opslaan onder de naam van een bestaand

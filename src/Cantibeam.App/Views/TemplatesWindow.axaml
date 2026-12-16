@@ -1,0 +1,29 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Cantibeam.App.ViewModels"
+        x:Class="Cantibeam.App.Views.TemplatesWindow"
+        x:DataType="vm:TemplatesViewModel"
+        Title="New schedule from template" Width="560" Height="480" MinWidth="420" MinHeight="360"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <DockPanel Margin="16">
+    <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Classes="subtle" Margin="0,0,0,10"
+               Text="A template opens as a new schedule; the template itself does not change. Add the songs and readings, then save the schedule." />
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
+      <Button x:Name="UseButton" Classes="accent" IsEnabled="{Binding CanUse}" Click="OnUse"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Check}" /><TextBlock Text="Make schedule" /></StackPanel></Button>
+      <Button IsCancel="True" Click="OnCancel"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Close}" /><TextBlock Text="Cancel" /></StackPanel></Button>
+    </StackPanel>
+    <StackPanel DockPanel.Dock="Bottom" Spacing="6" Margin="0,12,0,0">
+      <TextBlock Text="Save the schedule on screen as a template" FontWeight="SemiBold" IsVisible="{Binding HasCurrent}" />
+      <DockPanel IsVisible="{Binding HasCurrent}">
+        <Button DockPanel.Dock="Right" x:Name="SaveTemplateButton" Margin="8,0,0,0" Command="{Binding SaveCurrentCommand}"><TextBlock Text="Save as template" /></Button>
+        <TextBox x:Name="TemplateNameBox" Text="{Binding NewName}" PlaceholderText="Name of the template" AutomationProperties.Name="Name of the template" MaxLength="80" />
+      </DockPanel>
+      <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Classes="subtle" />
+    </StackPanel>
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+      <Button DockPanel.Dock="Right" x:Name="DeleteTemplateButton" Command="{Binding DeleteCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Delete}" /><TextBlock Text="Delete template" /></StackPanel></Button>
+      <TextBlock Text="Templates" FontWeight="SemiBold" VerticalAlignment="Center" />
+    </DockPanel>
+    <ListBox x:Name="TemplateList" ItemsSource="{Binding Templates}" SelectedItem="{Binding SelectedTemplate}" AutomationProperties.Name="Templates" DoubleTapped="OnTemplateDoubleTapped" />
+  </DockPanel>
+</Window>

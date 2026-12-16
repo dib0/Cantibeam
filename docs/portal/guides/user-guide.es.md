@@ -110,6 +110,10 @@ vacío para usar el nombre de la plantilla o el título del programa copiado.
 
 Una copia tiene todo lo del programa anterior, imágenes y vídeos incluidos; cambie lo que sea distinto esta vez.
 
+*Liturgia estándar* viene incluida: un elemento de texto para cada parte de un culto habitual (bienvenida, invocación
+y saludo, cantos, oración, la ley, lectura bíblica, sermón, oraciones, ofrenda, canto final y bendición), en su
+idioma. Añada los cantos y las lecturas junto a ellos y quite las partes que su iglesia no usa.
+
 Para crear una plantilla, abra un programa y elija *Guardar como plantilla*. Escriba un nombre, o déjelo vacío para
 usar el título del programa, y elija *Guardar plantilla*. Las canciones, pasajes bíblicos, textos y cuentas atrás van
 en la plantilla; las imágenes, vídeos, música y presentaciones no. Guardar con el nombre de una plantilla existente la

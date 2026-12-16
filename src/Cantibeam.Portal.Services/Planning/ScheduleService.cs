@@ -175,6 +175,19 @@ public sealed class ScheduleService(PortalDb portal, OrganisationFiles files, Au
         return template.Id;
     }
 
+    /// <summary>Creates a draft schedule with these items (such as the standard liturgy) and returns its id.</summary>
+    public async Task<Guid> CreateWithItemsAsync(Guid userId, DateOnly date, string title, IReadOnlyList<ScheduleItem> items, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        var id = await CreateAsync(userId, date, title, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await using var save = await MemberDbAsync(userId, cancellationToken).ConfigureAwait(false);
+        var schedule = await FindAsync(save, id, cancellationToken).ConfigureAwait(false);
+        schedule.ItemsJson = ScheduleFile.ItemsToJson(items, p => p);
+        schedule.ItemCount = items.Count;
+        await save.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return id;
+    }
+
     /// <summary>The most templates an organisation keeps.</summary>
     public const int MaxTemplates = 50;
 

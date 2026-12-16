@@ -109,6 +109,11 @@ internal sealed class FakeDialogs : IDialogService
 
     public int SongUsageShown { get; private set; }
 
+    /// <summary>What the templates window does when shown: null is Cancel; otherwise it runs and its answer is returned.</summary>
+    public Func<TemplatesViewModel, Task<bool>>? TemplatePick { get; set; }
+
+    public Task<bool> ShowTemplatesAsync(TemplatesViewModel templates) => TemplatePick is { } pick ? pick(templates) : Task.FromResult(false);
+
     /// <summary>What the plan picker does when shown: null is Cancel; otherwise it is run on the picker, which is returned.</summary>
     public Func<PlanPickerViewModel, Task>? PlanPick { get; set; }
 

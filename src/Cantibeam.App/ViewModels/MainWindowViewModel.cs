@@ -1030,6 +1030,33 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         Document.Replace(new Schedule());
     }
 
+    /// <summary>
+    /// Starts a schedule from the standard liturgy or a saved template; the same window saves the schedule on screen
+    /// as a template.
+    /// </summary>
+    [RelayCommand]
+    private async Task NewScheduleFromTemplateAsync()
+    {
+        var templates = new TemplatesViewModel(_services.Paths.TemplatesDirectory, _services.Paths.EmbeddedMediaDirectory, Document.Schedule);
+        if (!await _dialogs.ShowTemplatesAsync(templates) || !await ConfirmDiscardAsync())
+        {
+            return;
+        }
+
+        try
+        {
+            if (await templates.OpenSelectedAsync() is { } schedule)
+            {
+                Document.Replace(schedule);
+                StatusText = Loc.F("Made a schedule from “{0}”. Add the songs and readings, then save it.", templates.SelectedTemplate!.ToString());
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or System.Text.Json.JsonException)
+        {
+            await _dialogs.ShowMessageAsync(Loc.T("Could not open schedule"), Loc.F("{0} could not be opened.", templates.SelectedTemplate!.ToString()) + " " + ex.Message);
+        }
+    }
+
     [RelayCommand]
     private async Task OpenScheduleAsync()
     {

@@ -10,6 +10,9 @@ public static class CoreText
 
     public static string T(string english) => Translate(english);
 
+    /// <summary>Marks a text for translation without translating it now: it is translated where it is shown.</summary>
+    public static string N(string english) => english;
+
     public static string F(string english, params object?[] args) =>
         string.Format(System.Globalization.CultureInfo.CurrentCulture, Translate(english), args);
 }

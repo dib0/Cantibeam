@@ -125,7 +125,7 @@ public sealed partial class TranslationTests
     [GeneratedRegex(@"[ ](?:Text|Content|Header|Title|ToolTip[.]Tip|PlaceholderText|Watermark|AutomationProperties[.]Name)=""([^""{][^""]*)""")]
     private static partial Regex XamlTextRegex();
 
-    [GeneratedRegex(@"(?:Loc|CoreText)[.](?:T|F)[(]""([^""]*)""")]
+    [GeneratedRegex(@"(?:Loc|CoreText)[.](?:T|F|N)[(]""([^""]*)""")]
     private static partial Regex CodeTextRegex();
 
     [GeneratedRegex(@"[(]""[^""]+"", ""([^""]+)""[)]")]

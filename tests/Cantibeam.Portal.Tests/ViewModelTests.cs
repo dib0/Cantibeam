@@ -334,6 +334,12 @@ public sealed class ViewModelTests
         Assert.True(await list.CreateAsync());
         Assert.Equal(("Second Advent", 1), await TitleAndCount(list.Created!.Value));
 
+        list.StartWith = SchedulesViewModel.Standard;
+        Assert.True(await list.CreateAsync());
+        Assert.Equal(("Standard liturgy", Cantibeam.Core.Schedules.ScheduleTemplates.StandardOrder.Count), await TitleAndCount(list.Created!.Value));
+        var standard = await portal.Schedules.GetAsync(owner.Id, list.Created!.Value, Ct);
+        Assert.Equal("Votum and greeting", standard.Items[1].Title);
+
         list.StartWith = "nonsense";
         list.NewTitle = "Empty";
         Assert.True(await list.CreateAsync());

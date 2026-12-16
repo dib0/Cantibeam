@@ -105,6 +105,10 @@ the name of the template or the title of the copied schedule.
 
 A copy has everything of the earlier schedule, pictures and videos included; change what is different this time.
 
+*Standard liturgy* is built in: a text item for each part of a usual service (welcome, votum and greeting, songs,
+prayer, the law, Bible reading, sermon, prayers, collection, closing song and blessing), named in your language. Add
+the songs and readings next to them, and remove the parts your church does not use.
+
 To make a template, open a schedule and choose *Save as template*. Type a name, or leave it empty to use the
 schedule's title, and choose *Save template*. Songs, Bible passages, texts and countdowns go into the template;
 pictures, videos, music and presentations do not. Saving under the name of an existing template replaces it. The

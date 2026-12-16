@@ -50,6 +50,7 @@
           <MenuItem Header="_New schedule" Command="{Binding NewScheduleCommand}" >
             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.NewSchedule}" /></MenuItem.Icon>
           </MenuItem>
+          <MenuItem Header="New schedule from _template..." Command="{Binding NewScheduleFromTemplateCommand}" />
           <MenuItem Header="Ne_w schedule from order of service (AI)..." Command="{Binding NewScheduleFromOrderOfServiceCommand}" />
           <MenuItem Header="New schedule from Planning _Center..." Command="{Binding NewScheduleFromPlanningCenterCommand}" />
           <MenuItem Header="_Open schedule..." Command="{Binding OpenScheduleCommand}" InputGesture="Ctrl+O" >

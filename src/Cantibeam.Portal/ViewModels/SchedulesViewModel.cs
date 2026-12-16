@@ -1,3 +1,4 @@
+using Cantibeam.Core.Schedules;
 using Cantibeam.Portal.Infrastructure;
 using Cantibeam.Portal.Services;
 using Cantibeam.Portal.Services.Hosting;
@@ -24,7 +25,7 @@ public sealed partial class SchedulesViewModel(CurrentUser user, ScheduleService
     [ObservableProperty]
     public partial string NewTitle { get; set; } = string.Empty;
 
-    /// <summary>What a new schedule starts with: empty, "template:{id}" or "copy:{id}" (an earlier schedule).</summary>
+    /// <summary>What a new schedule starts with: empty, "standard" (the standard liturgy), "template:{id}" or "copy:{id}" (an earlier schedule).</summary>
     [ObservableProperty]
     public partial string StartWith { get; set; } = string.Empty;
 
@@ -76,9 +77,11 @@ public sealed partial class SchedulesViewModel(CurrentUser user, ScheduleService
         var title = !string.IsNullOrWhiteSpace(NewTitle) ? NewTitle
             : kind == "template" ? Templates.FirstOrDefault(t => t.Id == source)?.Name ?? NewTitle
             : kind == "copy" ? Earlier.FirstOrDefault(s => s.Id == source)?.Title ?? NewTitle
+            : StartWith == Standard ? PortalText.T("Standard liturgy")
             : NewTitle;
         var ok = await RunAsync(async id => Created = kind switch
         {
+            _ when StartWith == Standard => await schedules.CreateWithItemsAsync(id, NewDate, title, ScheduleTemplates.StandardLiturgy(PortalText.T).Items).ConfigureAwait(false),
             "template" => await schedules.CreateFromTemplateAsync(id, source, NewDate, title).ConfigureAwait(false),
             "copy" => await schedules.CopyAsync(id, source, NewDate, title).ConfigureAwait(false),
             _ => await schedules.CreateAsync(id, NewDate, title, ScheduleStatus.Draft).ConfigureAwait(false),
@@ -113,6 +116,9 @@ public sealed partial class SchedulesViewModel(CurrentUser user, ScheduleService
             Status = PortalText.F("{0} is back.", title ?? string.Empty);
         }
     }
+
+    /// <summary>The <see cref="StartWith"/> value of the standard liturgy.</summary>
+    public const string Standard = "standard";
 
     private static (string Kind, Guid Id) Source(string? value) =>
         value?.Split(':') is [var kind, var id] && Guid.TryParse(id, out var guid) ? (kind, guid) : (string.Empty, Guid.Empty);

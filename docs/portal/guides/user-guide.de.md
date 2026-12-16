@@ -111,6 +111,10 @@ Sie den Titel leer, erhält der Ablauf den Namen der Vorlage oder den Titel des 
 
 Eine Kopie enthält alles aus dem früheren Ablauf, auch Bilder und Videos; ändern Sie, was diesmal anders ist.
 
+*Standardablauf* ist eingebaut: ein Textelement für jeden Teil eines üblichen Gottesdienstes (Begrüßung, Votum und
+Gruß, Lieder, Gebet, Gesetz, Schriftlesung, Predigt, Fürbitten, Kollekte, Schlusslied und Segen), in Ihrer Sprache.
+Fügen Sie die Lieder und Lesungen dazu und entfernen Sie die Teile, die Ihre Gemeinde nicht verwendet.
+
 Um eine Vorlage zu erstellen, öffnen Sie einen Ablauf und wählen *Als Vorlage speichern*. Geben Sie einen Namen ein
 oder lassen Sie ihn leer, um den Titel des Ablaufs zu verwenden, und wählen Sie *Vorlage speichern*. Lieder,
 Bibelstellen, Texte und Countdowns kommen in die Vorlage, Bilder, Videos, Musik und Präsentationen nicht. Speichern

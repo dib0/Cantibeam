@@ -52,6 +52,9 @@ public interface IDialogService
     Task<ViewModels.SlideshowViewModel?> EditSlideshowAsync(string title, int seconds, bool startAgain);
 
     /// <summary>Asks for a Planning Center token and an upcoming plan; null when cancelled.</summary>
+    /// <summary>Shows the templates; true when the user chose one to start a schedule from.</summary>
+    Task<bool> ShowTemplatesAsync(ViewModels.TemplatesViewModel templates);
+
     Task<ViewModels.PlanPickerViewModel?> ChoosePlanAsync(Import.Songs.PlanningCenterPlans client, string applicationId);
 
     /// <summary>Shows the song usage log, with the report for CCLI.</summary>

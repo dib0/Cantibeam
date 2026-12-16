@@ -111,6 +111,11 @@ Laissez le titre vide pour reprendre le nom du modèle ou le titre du dérouleme
 
 Une copie reprend tout le déroulement précédent, images et vidéos comprises ; changez ce qui est différent cette fois.
 
+*Liturgie standard* est intégrée : un élément de texte pour chaque partie d'un culte habituel (accueil, invocation et
+salutation, chants, prière, la loi, lecture biblique, prédication, intercession, offrande, chant final et
+bénédiction), dans votre langue. Ajoutez les chants et les lectures à côté, et retirez les parties que votre église
+n'utilise pas.
+
 Pour créer un modèle, ouvrez un déroulement et choisissez *Enregistrer comme modèle*. Saisissez un nom, ou laissez-le
 vide pour reprendre le titre du déroulement, et choisissez *Enregistrer le modèle*. Les chants, passages bibliques,
 textes et comptes à rebours vont dans le modèle ; les images, vidéos, musiques et présentations non. Enregistrer sous

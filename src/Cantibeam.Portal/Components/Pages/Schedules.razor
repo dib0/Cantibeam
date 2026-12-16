@@ -40,6 +40,7 @@
             <label for="start-with">@T("Start with")</label>
             <select id="start-with" @bind="Vm.StartWith">
                 <option value="">@T("An empty schedule")</option>
+                <option value="@SchedulesViewModel.Standard">@T("Standard liturgy")</option>
                 @if (Vm.Templates.Count > 0)
                 {
                     <optgroup label="@T("Templates")">

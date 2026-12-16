@@ -21,6 +21,9 @@ public sealed class AppPaths
     public string VideosDirectory => Path.Combine(MediaDirectory, "videos");
     public string SchedulesDirectory => Path.Combine(Root, "schedules");
 
+    /// <summary>Saved schedule templates; inside the schedules folder, so backups take them along.</summary>
+    public string TemplatesDirectory => Path.Combine(SchedulesDirectory, "templates");
+
     /// <summary>
     /// Media unpacked from opened schedule files, named by content hash. Kept out of the media folder, so
     /// those names do not show in the Media tab.

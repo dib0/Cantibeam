@@ -101,6 +101,74 @@ public sealed class MainWindowViewModelScheduleTests
     });
 
     [Fact]
+    public Task A_schedule_starts_from_the_standard_liturgy_or_a_saved_template() => UI.Run(async () =>
+    {
+        using var h = await WithItemsAsync("Welcome", "Coffee");
+        var vm = h.Vm;
+        var folder = h.Data.Services.Paths.TemplatesDirectory;
+
+        // Cancel changes nothing.
+        await vm.NewScheduleFromTemplateCommand.ExecuteAsync(null);
+        Assert.Equal(["Welcome", "Coffee"], vm.ScheduleItems.Select(i => i.Title));
+
+        // Save the schedule on screen as a template, in the same window, and start from the standard liturgy.
+        h.Dialogs.TemplatePick = async t =>
+        {
+            Assert.True(t.HasCurrent);
+            Assert.Equal("Standard liturgy", t.SelectedTemplate!.ToString());
+            Assert.False(t.DeleteCommand.CanExecute(null));
+            Assert.False(t.SaveCurrentCommand.CanExecute(null));
+            t.NewName = "Coffee service";
+            await t.SaveCurrentCommand.ExecuteAsync(null);
+            Assert.Equal("Saved the template “Coffee service”.", t.Status);
+            Assert.Equal("Coffee service", t.SelectedTemplate!.ToString());
+            Assert.Equal(string.Empty, t.NewName);
+            t.SelectedTemplate = t.Templates[0];
+            return true;
+        };
+        h.Dialogs.ConfirmResults.Enqueue(true);
+        await vm.NewScheduleFromTemplateCommand.ExecuteAsync(null);
+        Assert.Equal(ScheduleTemplates.StandardOrder, vm.ScheduleItems.Select(i => i.Title));
+        Assert.True(vm.Document.IsModified);
+        Assert.Null(vm.Document.SavePath);
+        Assert.Equal("Made a schedule from “Standard liturgy”. Add the songs and readings, then save it.", vm.StatusText);
+
+        // A saved template; then delete it.
+        h.Dialogs.TemplatePick = t =>
+        {
+            t.SelectedTemplate = t.Templates.Single(e => e.Name == "Coffee service");
+            Assert.True(t.CanUse);
+            return Task.FromResult(true);
+        };
+        h.Dialogs.ConfirmResults.Enqueue(true);
+        await vm.NewScheduleFromTemplateCommand.ExecuteAsync(null);
+        Assert.Equal(["Welcome", "Coffee"], vm.ScheduleItems.Select(i => i.Title));
+
+        h.Dialogs.TemplatePick = t =>
+        {
+            t.SelectedTemplate = t.Templates.Single(e => e.Name == "Coffee service");
+            t.DeleteCommand.Execute(null);
+            Assert.Equal("Deleted the template “Coffee service”.", t.Status);
+            Assert.Single(t.Templates);
+            return Task.FromResult(false);
+        };
+        await vm.NewScheduleFromTemplateCommand.ExecuteAsync(null);
+        Assert.Empty(ScheduleTemplates.List(folder));
+
+        // A template that cannot be read says so.
+        Directory.CreateDirectory(folder);
+        await File.WriteAllTextAsync(Path.Combine(folder, "Broken.cbschedule"), "not a zip", TestContext.Current.CancellationToken);
+        h.Dialogs.TemplatePick = t =>
+        {
+            t.SelectedTemplate = t.Templates.Single(e => e.Name == "Broken");
+            return Task.FromResult(true);
+        };
+        h.Dialogs.ConfirmResults.Enqueue(true);
+        await vm.NewScheduleFromTemplateCommand.ExecuteAsync(null);
+        Assert.Equal("Could not open schedule", h.Dialogs.Messages[^1].Title);
+    });
+
+    [Fact]
     public Task Verses_are_chosen_for_a_song_in_this_service_only() => UI.Run(async () =>
     {
         using var h = await WithItemsAsync("Notice");
