@@ -255,11 +255,11 @@
                 <Border x:Name="SongPreviewBox" DockPanel.Dock="Bottom" Margin="0,8,0,0" Height="230" Padding="10,8" CornerRadius="4" BorderThickness="1"
                         BorderBrush="{DynamicResource SubtleTextBrush}" Background="{DynamicResource AppBackgroundBrush}" IsVisible="{Binding Library.HasPreview}">
                   <ScrollViewer HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Song preview">
-                    <StackPanel Spacing="2">
-                      <TextBlock Text="{Binding Library.Preview.Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                      <TextBlock Text="{Binding Library.Preview.Details}" Classes="subtle" FontSize="12" TextWrapping="Wrap"
-                                 IsVisible="{Binding Library.Preview.Details, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                      <ItemsControl ItemsSource="{Binding Library.Preview.Sections}" Margin="0,4,0,0">
+                    <StackPanel Spacing="2" DataContext="{Binding Library.Preview}" x:DataType="vm:SongPreview">
+                      <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                      <TextBlock Text="{Binding Details}" Classes="subtle" FontSize="12" TextWrapping="Wrap"
+                                 IsVisible="{Binding Details, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                      <ItemsControl ItemsSource="{Binding Sections}" Margin="0,4,0,0">
                         <ItemsControl.ItemTemplate>
                           <DataTemplate x:DataType="songs:SongSection">
                             <StackPanel Margin="0,4,0,2">
@@ -539,31 +539,33 @@
         <!-- Preview -->
         <Border Classes="panel" Grid.Column="4">
           <DockPanel>
-            <DockPanel DockPanel.Dock="Top">
-              <Button DockPanel.Dock="Right" Classes="live" AutomationProperties.Name="Go live" ToolTip.Tip="Go live (F5)" Command="{Binding GoLiveCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Play}" /><TextBlock Text="Go live" /></StackPanel></Button>
-              <Button x:Name="GoLiveAtButton" DockPanel.Dock="Right" Classes="square" Margin="0,0,6,0" AutomationProperties.Name="Go live at a set time" ToolTip.Tip="Let the selected item go live by itself at a set time, for example the welcome loop before the service">
-                <PathIcon Data="{StaticResource Icon.Timer}" />
-                <Button.Flyout>
-                  <Flyout Placement="BottomEdgeAlignedRight">
-                    <StackPanel Width="300" Spacing="8">
-                      <TextBlock Classes="h3" Text="Go live at a set time" />
-                      <TextBlock Classes="subtle" TextWrapping="Wrap" Text="The item selected in the schedule goes live by itself at this time today. Put a countdown until the same time before it to count down to the start." />
-                      <StackPanel Orientation="Horizontal" Spacing="8">
-                        <TextBox x:Name="GoLiveAtBox" Width="90" Text="{Binding GoLiveAtTime}" PlaceholderText="9:45" AutomationProperties.Name="Time to go live" />
-                        <Button Classes="accent" Command="{Binding GoLiveAtCommand}"><TextBlock Text="Set" /></Button>
-                        <Button Command="{Binding CancelScheduledGoLiveCommand}"><TextBlock Text="Cancel" /></Button>
+            <Grid x:Name="PreviewHeader" DockPanel.Dock="Top" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="6">
+              <WrapPanel x:Name="PreviewButtons" Grid.Column="1" ItemsAlignment="End" ItemSpacing="6" LineSpacing="4">
+                <Button x:Name="GoLiveAtButton" Classes="square" AutomationProperties.Name="Go live at a set time" ToolTip.Tip="Let the selected item go live by itself at a set time, for example the welcome loop before the service">
+                  <PathIcon Data="{StaticResource Icon.Timer}" />
+                  <Button.Flyout>
+                    <Flyout Placement="BottomEdgeAlignedRight">
+                      <StackPanel Width="300" Spacing="8">
+                        <TextBlock Classes="h3" Text="Go live at a set time" />
+                        <TextBlock Classes="subtle" TextWrapping="Wrap" Text="The item selected in the schedule goes live by itself at this time today. Put a countdown until the same time before it to count down to the start." />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <TextBox x:Name="GoLiveAtBox" Width="90" Text="{Binding GoLiveAtTime}" PlaceholderText="9:45" AutomationProperties.Name="Time to go live" />
+                          <Button Classes="accent" Command="{Binding GoLiveAtCommand}"><TextBlock Text="Set" /></Button>
+                          <Button Command="{Binding CancelScheduledGoLiveCommand}"><TextBlock Text="Cancel" /></Button>
+                        </StackPanel>
+                        <TextBlock TextWrapping="Wrap" Text="{Binding ScheduledGoLiveText}" IsVisible="{Binding HasScheduledGoLive}" />
                       </StackPanel>
-                      <TextBlock TextWrapping="Wrap" Text="{Binding ScheduledGoLiveText}" IsVisible="{Binding HasScheduledGoLive}" />
-                    </StackPanel>
-                  </Flyout>
-                </Button.Flyout>
-              </Button>
-              <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    </Flyout>
+                  </Button.Flyout>
+                </Button>
+                <Button Classes="live" AutomationProperties.Name="Go live" ToolTip.Tip="Go live (F5)" Command="{Binding GoLiveCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Play}" /><TextBlock Text="Go live" /></StackPanel></Button>
+              </WrapPanel>
+              <StackPanel x:Name="PreviewTitle" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top" Margin="0,7,0,0">
                 <PathIcon Classes="header" Data="{StaticResource Icon.Eye}" />
                 <TextBlock Classes="h2" Text="PREVIEW" VerticalAlignment="Center" />
                 <TextBlock x:Name="ScheduledGoLiveLabel" Classes="subtle" VerticalAlignment="Center" Foreground="{DynamicResource LiveBrush}" Text="{Binding ScheduledGoLiveText}" IsVisible="{Binding HasScheduledGoLive}" TextTrimming="CharacterEllipsis" />
               </StackPanel>
-            </DockPanel>
+            </Grid>
             <Border DockPanel.Dock="Top" Classes="screen">
               <Viewbox Stretch="Uniform">
                 <c:SlideView Width="1920" Height="1080" Slide="{Binding Preview.CurrentSlide}" SlideTheme="{Binding Preview.Theme}"
@@ -602,8 +604,9 @@
         <!-- Live -->
         <Border x:Name="LivePanel" Classes="panel" Grid.Column="6">
           <DockPanel>
-            <DockPanel DockPanel.Dock="Top">
-              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4">
+            <!-- The buttons wrap onto a second row in a narrow column instead of covering the title. -->
+            <Grid x:Name="LiveHeader" DockPanel.Dock="Top" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="6">
+              <WrapPanel x:Name="LiveButtons" Grid.Column="1" ItemsAlignment="End" ItemSpacing="4" LineSpacing="4">
                 <ToggleButton Classes="danger square" AutomationProperties.Name="Black screen" ToolTip.Tip="Black screen (Ctrl+B)" IsChecked="{Binding LiveControl.IsBlack}"><PathIcon Data="{StaticResource Icon.Black}" /></ToggleButton>
                 <ToggleButton Classes="danger square" AutomationProperties.Name="Hide text" ToolTip.Tip="Show background only (Ctrl+T)" IsChecked="{Binding LiveControl.IsTextHidden}"><PathIcon Data="{StaticResource Icon.HideText}" /></ToggleButton>
                 <ToggleButton x:Name="HideBackgroundButton" Classes="danger square" AutomationProperties.Name="Hide background" ToolTip.Tip="Show the text without the background picture or video (Ctrl+Shift+T)" IsChecked="{Binding LiveControl.IsBackgroundHidden}"><PathIcon Data="{StaticResource Icon.HideBackground}" /></ToggleButton>
@@ -647,12 +650,12 @@
                   </Button.Flyout>
                 </Button>
                 <ToggleButton Classes="square" AutomationProperties.Name="Projector" ToolTip.Tip="Show or hide the projector window (Ctrl+Shift+P)" IsChecked="{Binding IsProjectorOpen, Mode=OneWay}" Command="{Binding ToggleProjectorCommand}"><PathIcon Data="{StaticResource Icon.Monitor}" /></ToggleButton>
-              </StackPanel>
-              <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              </WrapPanel>
+              <StackPanel x:Name="LiveTitle" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top" Margin="0,7,0,0">
                 <PathIcon Classes="header" Data="{StaticResource Icon.Live}" Foreground="{DynamicResource LiveBrush}" />
                 <TextBlock Classes="h2" Text="LIVE" VerticalAlignment="Center" Foreground="{DynamicResource LiveBrush}" />
               </StackPanel>
-            </DockPanel>
+            </Grid>
             <Border DockPanel.Dock="Top" Classes="screen live">
               <Viewbox Stretch="Uniform">
                 <Panel Width="1920" Height="1080">

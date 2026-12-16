@@ -48,6 +48,8 @@ public partial class MainWindow : Window
         DataContextChanged += (_, _) => WatchTranslationChoice();
 
         // Songs, the Bible passage, media files and schedule items can be dragged onto the schedule.
+        KeepButtonsBesideTitle(PreviewHeader, PreviewTitle, PreviewButtons);
+        KeepButtonsBesideTitle(LiveHeader, LiveTitle, LiveButtons);
         EnableDrag(SongList, e => ItemUnder(e) as SongSummary);
         EnableDrag(MediaList, e => ItemUnder(e) as MediaFile);
         EnableDrag(ScheduleList, e => ItemUnder(e) as ScheduleItem);
@@ -488,6 +490,23 @@ public partial class MainWindow : Window
         }, RoutingStrategies.Tunnel, handledEventsToo: true);
 
         source.AddHandler(PointerReleasedEvent, (_, _) => _dragPress = null, RoutingStrategies.Tunnel, handledEventsToo: true);
+    }
+
+    /// <summary>
+    /// Keeps a panel's buttons on the title's row while they fit there in one row; in a narrower column they go
+    /// below the title, where they have the whole width and wrap from the right.
+    /// </summary>
+    private static void KeepButtonsBesideTitle(Grid header, Control title, WrapPanel buttons)
+    {
+        header.SizeChanged += (_, e) =>
+        {
+            var shown = buttons.Children.Where(c => c.IsVisible).ToList();
+            var row = shown.Sum(c => c.DesiredSize.Width) + (buttons.ItemSpacing * Math.Max(0, shown.Count - 1));
+            var beside = title.DesiredSize.Width + header.ColumnSpacing + row <= e.NewSize.Width;
+            Grid.SetRow(buttons, beside ? 0 : 1);
+            Grid.SetColumn(buttons, beside ? 1 : 0);
+            Grid.SetColumnSpan(buttons, beside ? 1 : 2);
+        };
     }
 
     /// <summary>Where a drop would land: the index of the item the pointer is above the middle of.</summary>

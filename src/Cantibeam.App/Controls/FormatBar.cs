@@ -23,7 +23,7 @@ public sealed class FormatBar : StackPanel
         Orientation = Orientation.Horizontal;
         Spacing = 4;
         Children.Add(Tool("B", Loc.T("Bold"), "{b}", "{/b}", FontWeight.Bold, FontStyle.Normal));
-        Children.Add(Tool("I", Loc.T("Italic"), "{i}", "{/i}", FontWeight.Normal, FontStyle.Italic));
+        Children.Add(Tool("I", Loc.T("Italic"), "{i}", "{/i}", FontWeight.SemiBold, FontStyle.Italic));
         Children.Add(Tool("U", Loc.T("Underline"), "{u}", "{/u}", FontWeight.Normal, FontStyle.Normal));
         var palette = new WrapPanel { MaxWidth = 200 };
         var flyout = new Flyout { Content = palette, Placement = PlacementMode.Bottom };
@@ -54,7 +54,7 @@ public sealed class FormatBar : StackPanel
             palette.Children.Add(swatch);
         }
 
-        var colour = new Button { Content = new TextBlock { Text = "A", Foreground = Brushes.OrangeRed, FontWeight = FontWeight.Bold }, Flyout = flyout, MinWidth = 32, Focusable = false };
+        var colour = new Button { Content = new TextBlock { Text = "A", Foreground = Brushes.OrangeRed, FontWeight = FontWeight.Bold, FontSize = 15 }, Flyout = flyout, MinWidth = 32, Focusable = false };
         ToolTip.SetTip(colour, Loc.T("Colour"));
         Avalonia.Automation.AutomationProperties.SetName(colour, Loc.T("Colour"));
         Children.Add(colour);
@@ -122,7 +122,15 @@ public sealed class FormatBar : StackPanel
 
     private Button Tool(string letter, string name, string open, string close, FontWeight weight, FontStyle style)
     {
-        var text = new TextBlock { Text = letter, FontWeight = weight, FontStyle = style };
+        var text = new TextBlock { Text = letter, FontWeight = weight, FontStyle = style, FontSize = 15 };
+
+        // A sans-serif italic I is a thin slanted stroke; a serif one reads as a letter.
+        if (style == FontStyle.Italic)
+        {
+            text.FontFamily = new FontFamily("Georgia, Times New Roman, DejaVu Serif, serif");
+            text.FontSize = 17;
+        }
+
         if (letter == "U")
         {
             text.TextDecorations = TextDecorations.Underline;

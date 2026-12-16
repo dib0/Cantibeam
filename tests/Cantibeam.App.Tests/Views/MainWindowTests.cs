@@ -460,6 +460,35 @@ public sealed class MainWindowTests
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems.Distinct()));
     });
 
+    [Fact]
+    public Task The_preview_and_live_buttons_never_cover_their_titles() => UI.Run(async () =>
+    {
+        await using var h = await Harness.OpenAsync();
+        int[] widths = [1920, 1500, 1200, 900];
+        foreach (var width in widths)
+        {
+            h.Window.Width = width;
+            await Task.Delay(100, TestContext.Current.CancellationToken);
+            UI.Pump();
+            foreach (var (title, buttons) in new[] { ("PreviewTitle", "PreviewButtons"), ("LiveTitle", "LiveButtons") })
+            {
+                var titleBox = Control<StackPanel>(h.Window, title);
+                var titleBounds = new Rect(titleBox.TranslatePoint(default, h.Window)!.Value, titleBox.Bounds.Size);
+                foreach (var button in Control<WrapPanel>(h.Window, buttons).Children.Where(c => c.IsVisible))
+                {
+                    var bounds = new Rect(button.TranslatePoint(default, h.Window)!.Value, button.Bounds.Size);
+                    Assert.False(bounds.Intersects(titleBounds), $"At {width} px a button covers {title}.");
+                }
+            }
+        }
+
+        // Wide enough: the buttons stay on the title's row.
+        h.Window.Width = 1920;
+        await Task.Delay(100, TestContext.Current.CancellationToken);
+        UI.Pump();
+        Assert.Equal(0, Grid.GetRow(Control<WrapPanel>(h.Window, "LiveButtons")));
+    });
+
     /// <summary>Shows every tab and, on each, empties and restores every list, drop-down and row list.</summary>
     private static void Stress(Window window)
     {
