@@ -54,6 +54,7 @@ public static class SongFormats
         new Formats.SongSelectFormat(),
         new Formats.SongBeamerFormat(),
         new Formats.OpenSongFormat(),
+        new Formats.VideoPsalmFormat(),
         new Formats.QueleaSongPackFormat(),
         new Formats.PlanningCenterFormat(),
         new Formats.PlainTextFormat(),

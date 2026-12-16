@@ -1082,5 +1082,7 @@
   "Added {0} items to “{1}”; {2} were already in the plan.": "{0} éléments ajoutés à « {1} » ; {2} étaient déjà dans le plan.",
   "Planning Center did not let this account change the plan. Ask for Editor rights on the service type.": "Planning Center n'a pas permis à ce compte de modifier le plan. Demandez les droits Editor sur le type de culte.",
   "Pick one or more OpenSong song files, from the Songs folder of OpenSong's data folder.": "Choisissez un ou plusieurs fichiers de chants OpenSong, dans le dossier Songs du dossier de données d'OpenSong.",
-  "This is not an OpenSong song file.": "Ce n'est pas un fichier de chant OpenSong."
+  "This is not an OpenSong song file.": "Ce n'est pas un fichier de chant OpenSong.",
+  "Pick one or more VideoPsalm song books exported as .json files.": "Choisissez un ou plusieurs recueils VideoPsalm exportés en fichiers .json.",
+  "This is not a VideoPsalm song book.": "Ce n'est pas un recueil VideoPsalm."
 }
