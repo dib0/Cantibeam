@@ -8,21 +8,23 @@ using Cantibeam.Core.Settings;
 namespace Cantibeam.App.Services;
 
 /// <summary>
-/// Places the projector and stage windows full-screen on their configured screens. With a single
+/// Places the projector, stage and output 2 windows full-screen on their configured screens. With a single
 /// screen the projector opens as a normal window, so Cantibeam can be tried on a laptop.
 /// </summary>
 public sealed class ProjectorHost(Window owner, MainWindowViewModel viewModel, AppSettings settings, Panel ndiHost) : IProjectorHost
 {
     private ProjectorWindow? _projector;
     private ProjectorWindow? _stage;
+    private ProjectorWindow? _output2;
     private NdiOutput? _ndi;
-    private string? _ndiName;
+    private (string Name, bool Output2)? _ndiSource;
 
     // The screen choices the windows were last placed for, to tell whether new settings need them moved.
-    private (int, string?, int, string?)? _placedScreens;
+    private (int, string?, int, string?, int, string?)? _placedScreens;
     private bool _watchingScreens;
 
-    private (int, string?, int, string?) ScreenChoice => (settings.ProjectorScreen, settings.ProjectorScreenKey, settings.StageScreen, settings.StageScreenKey);
+    private (int, string?, int, string?, int, string?) ScreenChoice =>
+        (settings.ProjectorScreen, settings.ProjectorScreenKey, settings.StageScreen, settings.StageScreenKey, settings.Output2Screen, settings.Output2ScreenKey);
 
     /// <summary>The connected screens, in the order the system lists them.</summary>
     public static IReadOnlyList<ScreenInfo> Describe(IReadOnlyList<Screen> screens) =>
@@ -38,15 +40,15 @@ public sealed class ProjectorHost(Window owner, MainWindowViewModel viewModel, A
             return;
         }
 
-        if (_ndi is not null && _ndiName == settings.NdiName)
+        if (_ndi is not null && _ndiSource == (settings.NdiName, settings.NdiSendsOutput2))
         {
             return;
         }
 
         StopNdi();
-        var (output, problem) = NdiOutput.Start(ndiHost, viewModel, settings.NdiName);
+        var (output, problem) = NdiOutput.Start(ndiHost, viewModel, settings.NdiName, settings.NdiSendsOutput2);
         _ndi = output;
-        _ndiName = settings.NdiName;
+        _ndiSource = (settings.NdiName, settings.NdiSendsOutput2);
         viewModel.NdiStatus = output is null ? string.Empty : Loc.F("NDI: {0}", settings.NdiName);
         if (problem is not null)
         {
@@ -84,11 +86,11 @@ public sealed class ProjectorHost(Window owner, MainWindowViewModel viewModel, A
         var screens = owner.Screens.All;
         var infos = Describe(screens);
         var main = owner.Screens.ScreenFromWindow(owner) is { } own ? IndexOf(screens, own) : (int?)null;
-        _projector ??= Create(stage: false);
+        _projector ??= Create(new ProjectorWindow(stage: false));
         Place(_projector, ScreenMatcher.ForProjector(infos, settings, main) is { } projector ? screens[projector] : null);
         if (ScreenMatcher.ForStage(infos, settings) is { } stage)
         {
-            _stage ??= Create(stage: true);
+            _stage ??= Create(new ProjectorWindow(stage: true));
             Place(_stage, screens[stage]);
         }
         else
@@ -96,6 +98,17 @@ public sealed class ProjectorHost(Window owner, MainWindowViewModel viewModel, A
             // No stage screen chosen, or it is not connected: no stage window over another screen.
             _stage?.Close();
             _stage = null;
+        }
+
+        if (ScreenMatcher.ForOutput2(infos, settings) is { } output2)
+        {
+            _output2 ??= Create(ProjectorWindow.ForOutput2());
+            Place(_output2, screens[output2]);
+        }
+        else
+        {
+            _output2?.Close();
+            _output2 = null;
         }
     }
 
@@ -125,6 +138,7 @@ public sealed class ProjectorHost(Window owner, MainWindowViewModel viewModel, A
     {
         _projector?.Hide();
         _stage?.Hide();
+        _output2?.Hide();
     }
 
     public void ApplyScreenSettings()
@@ -155,13 +169,15 @@ public sealed class ProjectorHost(Window owner, MainWindowViewModel viewModel, A
     {
         _projector?.Close();
         _stage?.Close();
+        _output2?.Close();
         _projector = null;
         _stage = null;
+        _output2 = null;
     }
 
-    private ProjectorWindow Create(bool stage)
+    private ProjectorWindow Create(ProjectorWindow window)
     {
-        var window = new ProjectorWindow(stage) { DataContext = viewModel };
+        window.DataContext = viewModel;
         window.Closed += (_, _) =>
         {
             if (ReferenceEquals(window, _projector))
@@ -171,6 +187,10 @@ public sealed class ProjectorHost(Window owner, MainWindowViewModel viewModel, A
             else if (ReferenceEquals(window, _stage))
             {
                 _stage = null;
+            }
+            else if (ReferenceEquals(window, _output2))
+            {
+                _output2 = null;
             }
 
             viewModel.IsProjectorOpen = IsProjectorOpen;

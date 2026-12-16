@@ -97,6 +97,11 @@ public static class ServiceCheck
         {
             findings.Add(new(CheckLevel.Warning, CoreText.T("The stage view screen is not connected, so the stage view will not open.")));
         }
+
+        if (settings.Output2Screen >= 0 && ScreenMatcher.ForOutput2(input.Screens, settings) is null)
+        {
+            findings.Add(new(CheckLevel.Warning, CoreText.T("The screen for output 2 is not connected, so output 2 will not open.")));
+        }
     }
 
     private static string Describe(ScreenInfo screen) =>

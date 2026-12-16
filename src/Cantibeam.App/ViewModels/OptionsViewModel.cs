@@ -36,12 +36,18 @@ public sealed partial class OptionsViewModel : ViewModelBase
         ScreenChoice[] connected = [.. screens.Select((s, i) => new ScreenChoice(i, ScreenLabel(s, i), s.Key))];
         ProjectorScreens = [new ScreenChoice(-1, Loc.T("Automatic (first non-primary screen)")), new ScreenChoice(-2, Loc.T("None")), .. connected, .. Missing(screens, settings.ProjectorScreen, settings.ProjectorScreenKey)];
         StageScreens = [new ScreenChoice(-2, Loc.T("None")), .. connected, .. Missing(screens, settings.StageScreen, settings.StageScreenKey)];
+        Output2Screens = [new ScreenChoice(-2, Loc.T("None")), .. connected, .. Missing(screens, settings.Output2Screen, settings.Output2ScreenKey)];
         ThemeNames = [.. themeNames];
         BibleThemeNames = [SameAsSongs, .. ThemeNames];
         BibleNames = [.. bibleNames];
 
         ProjectorScreen = Chosen(ProjectorScreens, screens, settings.ProjectorScreen, settings.ProjectorScreenKey);
         StageScreen = Chosen(StageScreens, screens, settings.StageScreen, settings.StageScreenKey);
+        Output2Screen = Chosen(Output2Screens, screens, settings.Output2Screen, settings.Output2ScreenKey);
+        Output2Themes = [SameAsProjector, .. ThemeNames];
+        Output2Theme = settings.Output2ThemeName is { Length: > 0 } own && ThemeNames.Contains(own) ? own : SameAsProjector;
+        Output2FollowsBlack = settings.Output2FollowsBlack;
+        NdiSendsOutput2 = settings.NdiSendsOutput2;
         UiThemeChoice = UiThemes.FirstOrDefault(t => t.Value == settings.UiTheme) ?? UiThemes[0];
         Languages = [new Loc.Language(string.Empty, Loc.T("Automatic (system language)")), .. Loc.Languages];
         Language = Languages.FirstOrDefault(l => l.Code == (settings.Language ?? string.Empty)) ?? Languages[0];
@@ -143,6 +149,13 @@ public sealed partial class OptionsViewModel : ViewModelBase
 
     public IReadOnlyList<ScreenChoice> ProjectorScreens { get; }
     public IReadOnlyList<ScreenChoice> StageScreens { get; }
+
+    public IReadOnlyList<ScreenChoice> Output2Screens { get; }
+
+    /// <summary>The looks for output 2: the projector's, or one theme for every item.</summary>
+    public IReadOnlyList<string> Output2Themes { get; }
+
+    public static readonly string SameAsProjector = Loc.T("(same as the projector)");
     public static readonly string SameAsSongs = Loc.T("(same as songs)");
 
     public IReadOnlyList<string> ThemeNames { get; }
@@ -152,6 +165,14 @@ public sealed partial class OptionsViewModel : ViewModelBase
 
     [ObservableProperty] public partial ScreenChoice ProjectorScreen { get; set; }
     [ObservableProperty] public partial ScreenChoice StageScreen { get; set; }
+
+    [ObservableProperty] public partial ScreenChoice Output2Screen { get; set; }
+
+    [ObservableProperty] public partial string Output2Theme { get; set; }
+
+    [ObservableProperty] public partial bool Output2FollowsBlack { get; set; }
+
+    [ObservableProperty] public partial bool NdiSendsOutput2 { get; set; }
     [ObservableProperty] public partial UiThemeOption UiThemeChoice { get; set; }
 
     private readonly Loc.Language _originalLanguage;
@@ -461,6 +482,11 @@ public sealed partial class OptionsViewModel : ViewModelBase
         _settings.ProjectorScreenKey = ProjectorScreen.Key;
         _settings.StageScreen = StageScreen.Index;
         _settings.StageScreenKey = StageScreen.Key;
+        _settings.Output2Screen = Output2Screen.Index;
+        _settings.Output2ScreenKey = Output2Screen.Key;
+        _settings.Output2ThemeName = Output2Theme == SameAsProjector ? null : Output2Theme;
+        _settings.Output2FollowsBlack = Output2FollowsBlack;
+        _settings.NdiSendsOutput2 = NdiSendsOutput2;
         _settings.UiTheme = UiThemeChoice.Value;
         _settings.Language = string.IsNullOrEmpty(Language.Code) ? null : Language.Code;
         _settings.DefaultThemeName = DefaultThemeName;

@@ -51,6 +51,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         Problems = problems;
         Document = document;
         LiveControl = live;
+        Output2 = new Output2ViewModel(services.Settings, () => services.Themes, live);
         Stage = new StageDisplay(live);
         Stage.Start();
         _network = network;
@@ -159,6 +160,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
 
     /// <summary>What is on the projector: live slides, black screen, logo, playback.</summary>
     public LiveController LiveControl { get; }
+
+    /// <summary>Output 2: a second audience screen (or the NDI picture) with its own look.</summary>
+    public Output2ViewModel Output2 { get; }
 
     /// <summary>The clock, timers and message on the stage view.</summary>
     public StageDisplay Stage { get; }
@@ -1739,6 +1743,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             OnPropertyChanged(nameof(StageShowTimers));
             OnPropertyChanged(nameof(LogoPath));
             OnPropertyChanged(nameof(LogoSizePercent));
+            Output2.Refresh();
             if (!HasLogo())
             {
                 LiveControl.IsLogoShown = false;
@@ -1757,6 +1762,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     private async Task ShowThemesAsync()
     {
         await _dialogs.ShowThemesAsync();
+        Output2.Refresh();
         RefreshPreview(Preview.SelectedIndex);
     }
 

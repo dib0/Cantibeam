@@ -1551,744 +1551,776 @@
  },
  {
   "id": 454,
-  "text": "Logotipo"
+  "text": "Pantalla de la salida 2"
  },
  {
   "id": 455,
-  "text": "La imagen para la pantalla del logotipo. <b>Elegir...</b> la selecciona; la cruz la quita."
+  "text": "Ninguna o la pantalla de la salida 2: una segunda pantalla para la congregación con su propio aspecto, para una pantalla en la sala, la guardería o una transmisión en directo. Muestra las mismas diapositivas que el proyector."
  },
  {
   "id": 456,
-  "text": "Tamaño del logotipo (% de la pantalla)"
+  "text": "Aspecto de la salida 2"
  },
  {
   "id": 457,
-  "text": "El tamaño del logotipo, de 5 a 100 % de la pantalla. Predeterminado: 50."
+  "text": "(igual que el proyector), o un tema para todos los elementos. El tema incluido Lower Third pone el texto abajo sobre un fondo verde, para incrustarlo sobre la imagen de la cámara en OBS o vMix."
+ },
+ {
+  "id": 458,
+  "text": "La pantalla negra y el logotipo también se aplican a la salida 2"
  },
  {
   "id": 459,
-  "text": "Pestaña Texto"
+  "text": "Activado por defecto. Sin ello, la pantalla negra y el logotipo solo ocultan el texto en la salida 2, de modo que una transmisión en directo conserva la imagen de la cámara cuando la sala pasa a negro."
  },
  {
   "id": 460,
-  "text": "Opción",
-  "style": "b"
+  "text": "Logotipo"
  },
  {
   "id": 461,
-  "text": "Para qué sirve",
-  "style": "b"
+  "text": "La imagen para la pantalla del logotipo. <b>Elegir...</b> la selecciona; la cruz la quita."
  },
  {
   "id": 462,
-  "text": "Tema predeterminado para cantos"
+  "text": "Tamaño del logotipo (% de la pantalla)"
  },
  {
   "id": 463,
-  "text": "El tema para los cantos sin tema propio."
- },
- {
-  "id": 464,
-  "text": "Un tema elegido para un canto sustituye al predeterminado"
+  "text": "El tamaño del logotipo, de 5 a 100 % de la pantalla. Predeterminado: 50."
  },
  {
   "id": 465,
-  "text": "Si está activado, prevalece el tema propio del canto; si está desactivado, todos los cantos usan el tema predeterminado para cantos."
+  "text": "Pestaña Texto"
  },
  {
   "id": 466,
-  "text": "Tema predeterminado para la Biblia"
+  "text": "Opción",
+  "style": "b"
  },
  {
   "id": 467,
-  "text": "El tema para los pasajes bíblicos, o <b>(igual que los cantos)</b>."
+  "text": "Para qué sirve",
+  "style": "b"
  },
  {
   "id": 468,
-  "text": "Tamaño de letra (pt a 1080p)"
+  "text": "Tema predeterminado para cantos"
  },
  {
   "id": 469,
-  "text": "El tamaño de texto mínimo y máximo. El texto se hace tan grande como quepa en la diapositiva dentro de este intervalo. Predeterminado: de 24 a 96."
+  "text": "El tema para los cantos sin tema propio."
  },
  {
   "id": 470,
-  "text": "Máx. líneas por diapositiva"
+  "text": "Un tema elegido para un canto sustituye al predeterminado"
  },
  {
   "id": 471,
-  "text": "Las secciones largas se reparten en varias diapositivas con este número de líneas como máximo. 0 significa sin límite. Predeterminado: 8."
+  "text": "Si está activado, prevalece el tema propio del canto; si está desactivado, todos los cantos usan el tema predeterminado para cantos."
  },
  {
   "id": 472,
-  "text": "Licencia CCLI de la iglesia"
+  "text": "Tema predeterminado para la Biblia"
  },
  {
   "id": 473,
-  "text": "El número de licencia CCLI de su iglesia, que se muestra en el pie de los cantos."
+  "text": "El tema para los pasajes bíblicos, o <b>(igual que los cantos)</b>."
  },
  {
   "id": 474,
-  "text": "Mostrar el título, el autor y el copyright del canto en las diapositivas"
+  "text": "Tamaño de letra (pt a 1080p)"
  },
  {
   "id": 475,
-  "text": "Muestra un pequeño pie con el himnario y el número, el título, el autor, el copyright y los datos de CCLI."
+  "text": "El tamaño de texto mínimo y máximo. El texto se hace tan grande como quepa en la diapositiva dentro de este intervalo. Predeterminado: de 24 a 96."
  },
  {
   "id": 476,
-  "text": "Solo en la primera diapositiva de una canción"
+  "text": "Máx. líneas por diapositiva"
  },
  {
   "id": 477,
-  "text": "Junto con la opción anterior, muestra el pie solo en la primera diapositiva de un canto; las demás diapositivas muestran solo la letra."
+  "text": "Las secciones largas se reparten en varias diapositivas con este número de líneas como máximo. 0 significa sin límite. Predeterminado: 8."
  },
  {
   "id": 478,
-  "text": "Empezar cada línea con mayúscula"
+  "text": "Licencia CCLI de la iglesia"
  },
  {
   "id": 479,
-  "text": "Empieza cada línea proyectada con mayúscula."
+  "text": "El número de licencia CCLI de su iglesia, que se muestra en el pie de los cantos."
  },
  {
   "id": 480,
-  "text": "Llevar un registro de las canciones mostradas, para informes CCLI y el menú Informes"
+  "text": "Mostrar el título, el autor y el copyright del canto en las diapositivas"
  },
  {
   "id": 481,
-  "text": "Activado de forma predeterminada. Anota cada canto cuando se proyecta, para el menú Informes (capítulo 3)."
+  "text": "Muestra un pequeño pie con el himnario y el número, el título, el autor, el copyright y los datos de CCLI."
+ },
+ {
+  "id": 482,
+  "text": "Solo en la primera diapositiva de una canción"
  },
  {
   "id": 483,
-  "text": "Pestaña Biblia"
+  "text": "Junto con la opción anterior, muestra el pie solo en la primera diapositiva de un canto; las demás diapositivas muestran solo la letra."
  },
  {
   "id": 484,
-  "text": "Opción",
-  "style": "b"
+  "text": "Empezar cada línea con mayúscula"
  },
  {
   "id": 485,
-  "text": "Para qué sirve",
-  "style": "b"
+  "text": "Empieza cada línea proyectada con mayúscula."
  },
  {
   "id": 486,
-  "text": "Biblia predeterminada"
+  "text": "Llevar un registro de las canciones mostradas, para informes CCLI y el menú Informes"
  },
  {
   "id": 487,
-  "text": "La Biblia seleccionada al iniciar Cantibeam."
- },
- {
-  "id": 488,
-  "text": "Máx. versículos por diapositiva"
+  "text": "Activado de forma predeterminada. Anota cada canto cuando se proyecta, para el menú Informes (capítulo 3)."
  },
  {
   "id": 489,
-  "text": "Cuántos versículos caben en una diapositiva, de 1 a 20. Predeterminado: 2."
+  "text": "Pestaña Biblia"
+ },
+ {
+  "id": 490,
+  "text": "Opción",
+  "style": "b"
  },
  {
   "id": 491,
-  "text": "Pestaña IA"
+  "text": "Para qué sirve",
+  "style": "b"
  },
  {
   "id": 492,
-  "text": "Elige el servicio de IA para Traducir automáticamente y Detectar secciones (capítulo 3, editor de cantos), Nuevo canto desde imagen o PDF (capítulo 3) y Nuevo programa desde el orden del culto (capítulo 7). Lo que le pida trabajar (letras, imágenes, el orden del culto y los títulos de cantos de su biblioteca) se envía al servicio elegido, según las condiciones de ese servicio, que puede cobrar cada petición en su cuenta."
+  "text": "Biblia predeterminada"
  },
  {
   "id": 493,
-  "text": "Opción",
-  "style": "b"
+  "text": "La Biblia seleccionada al iniciar Cantibeam."
  },
  {
   "id": 494,
-  "text": "Para qué sirve",
-  "style": "b"
+  "text": "Máx. versículos por diapositiva"
  },
  {
   "id": 495,
-  "text": "Servicio"
- },
- {
-  "id": 496,
-  "text": "El servicio de IA: Desactivado, Claude (Anthropic), ChatGPT (OpenAI), Gemini (Google), DeepSeek, Mistral, OpenRouter, u Otro servidor para cualquier servidor con una API compatible con OpenAI, como Ollama o LM Studio en su propio equipo. Desactivado apaga las funciones de IA y oculta sus botones."
+  "text": "Cuántos versículos caben en una diapositiva, de 1 a 20. Predeterminado: 2."
  },
  {
   "id": 497,
-  "text": "Dirección del servidor"
+  "text": "Pestaña IA"
  },
  {
   "id": 498,
-  "text": "Solo para Otro servidor: la dirección de la API del servidor, como http://localhost:11434/v1 para Ollama."
+  "text": "Elige el servicio de IA para Traducir automáticamente y Detectar secciones (capítulo 3, editor de cantos), Nuevo canto desde imagen o PDF (capítulo 3) y Nuevo programa desde el orden del culto (capítulo 7). Lo que le pida trabajar (letras, imágenes, el orden del culto y los títulos de cantos de su biblioteca) se envía al servicio elegido, según las condiciones de ese servicio, que puede cobrar cada petición en su cuenta."
  },
  {
   "id": 499,
-  "text": "Clave de API"
+  "text": "Opción",
+  "style": "b"
  },
  {
   "id": 500,
-  "text": "La clave de su cuenta en el servicio; Obtenga una clave en indica dónde crearla. Cada servicio guarda su propia clave. Deje el campo vacío para conservar la clave actual; el botón de la cruz la quita. Un servidor en su propio equipo normalmente no necesita clave. En Windows la clave se guarda cifrada para su cuenta de Windows; en Linux solo se codifica, así que mantenga privada su carpeta personal."
+  "text": "Para qué sirve",
+  "style": "b"
  },
  {
   "id": 501,
-  "text": "Modelo"
+  "text": "Servicio"
  },
  {
   "id": 502,
-  "text": "El modelo que se usa. Déjelo vacío para usar el predeterminado del servicio, que se muestra en el campo. Otro servidor necesita un nombre de modelo, como llama3.1."
+  "text": "El servicio de IA: Desactivado, Claude (Anthropic), ChatGPT (OpenAI), Gemini (Google), DeepSeek, Mistral, OpenRouter, u Otro servidor para cualquier servidor con una API compatible con OpenAI, como Ollama o LM Studio en su propio equipo. Desactivado apaga las funciones de IA y oculta sus botones."
  },
  {
   "id": 503,
-  "text": "Instrucciones para traducir"
+  "text": "Dirección del servidor"
  },
  {
   "id": 504,
-  "text": "Las instrucciones que se envían con la letra que se va a traducir. {language}, {title} y {author} se sustituyen por el idioma pedido y el título y el autor del canto. Mantenga la regla de que los títulos de sección no cambian, o las traducciones no seguirán el orden del canto. Restablecer el predeterminado recupera las instrucciones originales."
+  "text": "Solo para Otro servidor: la dirección de la API del servidor, como http://localhost:11434/v1 para Ollama."
+ },
+ {
+  "id": 505,
+  "text": "Clave de API"
  },
  {
   "id": 506,
-  "text": "Pestaña Red"
+  "text": "La clave de su cuenta en el servicio; Obtenga una clave en indica dónde crearla. Cada servicio guarda su propia clave. Deje el campo vacío para conservar la clave actual; el botón de la cruz la quita. Un servidor en su propio equipo normalmente no necesita clave. En Windows la clave se guarda cifrada para su cuenta de Windows; en Linux solo se codifica, así que mantenga privada su carpeta personal."
  },
  {
   "id": 507,
-  "text": "Salida NDI"
+  "text": "Modelo"
  },
  {
   "id": 508,
-  "text": "Opción",
-  "style": "b"
+  "text": "El modelo que se usa. Déjelo vacío para usar el predeterminado del servicio, que se muestra en el campo. Otro servidor necesita un nombre de modelo, como llama3.1."
  },
  {
   "id": 509,
-  "text": "Para qué sirve",
-  "style": "b"
+  "text": "Instrucciones para traducir"
  },
  {
   "id": 510,
-  "text": "Enviar la imagen del proyector por la red como fuente NDI"
- },
- {
-  "id": 511,
-  "text": "Activa o desactiva la salida NDI (capítulo 11)."
+  "text": "Las instrucciones que se envían con la letra que se va a traducir. {language}, {title} y {author} se sustituyen por el idioma pedido y el título y el autor del canto. Mantenga la regla de que los títulos de sección no cambian, o las traducciones no seguirán el orden del canto. Restablecer el predeterminado recupera las instrucciones originales."
  },
  {
   "id": 512,
-  "text": "Nombre de la fuente"
+  "text": "Pestaña Red"
  },
  {
   "id": 513,
-  "text": "El nombre que ven los receptores. Predeterminado: «Cantibeam»."
+  "text": "Salida NDI"
+ },
+ {
+  "id": 514,
+  "text": "Opción",
+  "style": "b"
  },
  {
   "id": 515,
-  "text": "Teléfonos y tabletas"
+  "text": "Para qué sirve",
+  "style": "b"
  },
  {
   "id": 516,
-  "text": "Opción",
-  "style": "b"
+  "text": "Enviar la imagen del proyector por la red como fuente NDI"
  },
  {
   "id": 517,
-  "text": "Para qué sirve",
-  "style": "b"
+  "text": "Activa o desactiva la salida NDI (capítulo 11)."
  },
  {
   "id": 518,
-  "text": "Mostrar las letras y un control remoto en teléfonos y tabletas de esta red"
+  "text": "Nombre de la fuente"
  },
  {
   "id": 519,
-  "text": "Activa o desactiva la página de letras y el control remoto (capítulo 10)."
+  "text": "El nombre que ven los receptores. Predeterminado: «Cantibeam»."
  },
  {
   "id": 520,
-  "text": "Puerto de la página de letras"
+  "text": "Enviar en su lugar la imagen de la salida 2, con su propio aspecto"
  },
  {
   "id": 521,
-  "text": "El puerto de la página de letras, de 1024 a 65535. Predeterminado: 1111."
- },
- {
-  "id": 522,
-  "text": "Puerto del control remoto"
+  "text": "Envía la salida 2 por NDI en lugar del proyector, por ejemplo rótulos inferiores para la transmisión sin tarjeta de captura. Para ello la salida 2 no necesita pantalla propia."
  },
  {
   "id": 523,
-  "text": "El puerto del control remoto, de 1024 a 65535. Predeterminado: 1113. Use un puerto distinto del de la página de letras."
+  "text": "Teléfonos y tabletas"
  },
  {
   "id": 524,
-  "text": "Contraseña del control remoto"
+  "text": "Opción",
+  "style": "b"
  },
  {
   "id": 525,
-  "text": "La contraseña del control remoto. Deje el campo vacío para conservar la contraseña actual."
+  "text": "Para qué sirve",
+  "style": "b"
  },
  {
   "id": 526,
-  "text": "Cifrar el control remoto (HTTPS)"
+  "text": "Mostrar las letras y un control remoto en teléfonos y tabletas de esta red"
  },
  {
   "id": 527,
-  "text": "Activado de forma predeterminada: el control remoto usa HTTPS con el certificado propio de Cantibeam, cuya huella se muestra bajo la opción (capítulo 10). Desactívelo solo cuando un teléfono no pueda abrir el control remoto; entonces la contraseña puede leerse en la red."
+  "text": "Activa o desactiva la página de letras y el control remoto (capítulo 10)."
  },
  {
   "id": 528,
-  "text": "HTML adicional para la página de letras"
+  "text": "Puerto de la página de letras"
  },
  {
   "id": 529,
-  "text": "HTML que se añade sin cambios al final de la página de letras, como un script de estadísticas o un aviso. Mientras está rellenado, la página de letras puede cargar scripts de otros sitios; añada solo código de confianza (capítulo 10)."
+  "text": "El puerto de la página de letras, de 1024 a 65535. Predeterminado: 1111."
+ },
+ {
+  "id": 530,
+  "text": "Puerto del control remoto"
  },
  {
   "id": 531,
-  "text": "Aspecto de la página de letras"
+  "text": "El puerto del control remoto, de 1024 a 65535. Predeterminado: 1113. Use un puerto distinto del de la página de letras."
  },
  {
   "id": 532,
-  "text": "Opción",
-  "style": "b"
+  "text": "Contraseña del control remoto"
  },
  {
   "id": 533,
-  "text": "Para qué sirve",
-  "style": "b"
+  "text": "La contraseña del control remoto. Deje el campo vacío para conservar la contraseña actual."
  },
  {
   "id": 534,
-  "text": "Fuente"
+  "text": "Cifrar el control remoto (HTTPS)"
  },
  {
   "id": 535,
-  "text": "(la fuente propia del dispositivo), una fuente común como Arial, Verdana, Georgia o Times New Roman, o el nombre de una fuente escrito a mano. Una fuente solo se usa si el teléfono o la tableta la tiene."
+  "text": "Activado de forma predeterminada: el control remoto usa HTTPS con el certificado propio de Cantibeam, cuya huella se muestra bajo la opción (capítulo 10). Desactívelo solo cuando un teléfono no pueda abrir el control remoto; entonces la contraseña puede leerse en la red."
  },
  {
   "id": 536,
-  "text": "Tamaño del texto (%)"
+  "text": "HTML adicional para la página de letras"
  },
  {
   "id": 537,
-  "text": "El tamaño de la letra, de 50 a 300 %. Predeterminado: 100."
- },
- {
-  "id": 538,
-  "text": "Color del texto, Color de fondo"
+  "text": "HTML que se añade sin cambios al final de la página de letras, como un script de estadísticas o un aviso. Mientras está rellenado, la página de letras puede cargar scripts de otros sitios; añada solo código de confianza (capítulo 10)."
  },
  {
   "id": 539,
-  "text": "Los colores de la página de letras. Predeterminado: texto claro sobre fondo oscuro."
+  "text": "Aspecto de la página de letras"
  },
  {
   "id": 540,
-  "text": "Restablecer el predeterminado"
+  "text": "Opción",
+  "style": "b"
  },
  {
   "id": 541,
-  "text": "Devuelve la fuente, el tamaño y los colores a los valores predeterminados."
+  "text": "Para qué sirve",
+  "style": "b"
+ },
+ {
+  "id": 542,
+  "text": "Fuente"
  },
  {
   "id": 543,
-  "text": "Contenido de la página de letras"
+  "text": "(la fuente propia del dispositivo), una fuente común como Arial, Verdana, Georgia o Times New Roman, o el nombre de una fuente escrito a mano. Una fuente solo se usa si el teléfono o la tableta la tiene."
  },
  {
   "id": 544,
-  "text": "Opción",
-  "style": "b"
+  "text": "Tamaño del texto (%)"
  },
  {
   "id": 545,
-  "text": "Para qué sirve",
-  "style": "b"
+  "text": "El tamaño de la letra, de 50 a 300 %. Predeterminado: 100."
  },
  {
   "id": 546,
-  "text": "Mostrar el título sobre la letra"
+  "text": "Color del texto, Color de fondo"
  },
  {
   "id": 547,
-  "text": "Activado por defecto: el título de la canción o el elemento en directo se muestra arriba en la página de letras."
+  "text": "Los colores de la página de letras. Predeterminado: texto claro sobre fondo oscuro."
  },
  {
   "id": 548,
-  "text": "Ofrecer una casilla Acordes"
+  "text": "Restablecer el predeterminado"
  },
  {
   "id": 549,
-  "text": "Activado por defecto. Sin ella, la página de letras nunca muestra acordes, así que las canciones siempre se muestran con su traducción bajo cada línea."
- },
- {
-  "id": 550,
-  "text": "Texto cuando no se muestra nada"
+  "text": "Devuelve la fuente, el tamaño y los colores a los valores predeterminados."
  },
  {
   "id": 551,
-  "text": "Se muestra en la página de letras antes de que empiece el culto, después de Borrar y mientras la pantalla está en negro o el texto oculto, por ejemplo una bienvenida. Hasta 1000 caracteres; déjelo vacío para no mostrar nada."
+  "text": "Contenido de la página de letras"
+ },
+ {
+  "id": 552,
+  "text": "Opción",
+  "style": "b"
  },
  {
   "id": 553,
-  "text": "Pestaña Actualizaciones"
+  "text": "Para qué sirve",
+  "style": "b"
  },
  {
   "id": 554,
-  "text": "Si Cantibeam busca una nueva versión al iniciarse."
+  "text": "Mostrar el título sobre la letra"
  },
  {
   "id": 555,
-  "text": "Actualizaciones automáticas"
+  "text": "Activado por defecto: el título de la canción o el elemento en directo se muestra arriba en la página de letras."
  },
  {
   "id": 556,
-  "text": "Opción",
-  "style": "b"
+  "text": "Ofrecer una casilla Acordes"
  },
  {
   "id": 557,
-  "text": "Para qué sirve",
-  "style": "b"
+  "text": "Activado por defecto. Sin ella, la página de letras nunca muestra acordes, así que las canciones siempre se muestran con su traducción bajo cada línea."
  },
  {
   "id": 558,
-  "text": "Buscar una nueva versión cada vez que se inicia Cantibeam"
+  "text": "Texto cuando no se muestra nada"
  },
  {
   "id": 559,
-  "text": "Activada de forma predeterminada. En cada inicio, Cantibeam consulta a GitHub la última versión publicada. Si hay una versión más reciente, pregunta ¿Descargar la actualización ahora?: Sí abre la página de la versión en su navegador, No simplemente continúa. No se instala nada por sí solo y no se envía nada sobre usted ni su iglesia."
- },
- {
-  "id": 560,
-  "text": "Esta versión"
+  "text": "Se muestra en la página de letras antes de que empiece el culto, después de Borrar y mientras la pantalla está en negro o el texto oculto, por ejemplo una bienvenida. Hasta 1000 caracteres; déjelo vacío para no mostrar nada."
  },
  {
   "id": 561,
-  "text": "La versión de Cantibeam que se está ejecutando."
+  "text": "Pestaña Actualizaciones"
+ },
+ {
+  "id": 562,
+  "text": "Si Cantibeam busca una nueva versión al iniciarse."
  },
  {
   "id": 563,
-  "text": "Pestaña Avanzado"
+  "text": "Actualizaciones automáticas"
  },
  {
   "id": 564,
-  "text": "Ajustes que la mayoría de las iglesias nunca necesitan. Cámbielos solo si sabe para qué sirven."
- },
- {
-  "id": 565,
-  "text": "Asistentes de IA"
- },
- {
-  "id": 566,
   "text": "Opción",
   "style": "b"
  },
  {
-  "id": 567,
+  "id": 565,
   "text": "Para qué sirve",
   "style": "b"
  },
  {
+  "id": 566,
+  "text": "Buscar una nueva versión cada vez que se inicia Cantibeam"
+ },
+ {
+  "id": 567,
+  "text": "Activada de forma predeterminada. En cada inicio, Cantibeam consulta a GitHub la última versión publicada. Si hay una versión más reciente, pregunta ¿Descargar la actualización ahora?: Sí abre la página de la versión en su navegador, No simplemente continúa. No se instala nada por sí solo y no se envía nada sobre usted ni su iglesia."
+ },
+ {
   "id": 568,
-  "text": "Permitir que los asistentes de IA de este equipo, como Claude Code o Codex, creen programas"
+  "text": "Esta versión"
  },
  {
   "id": 569,
-  "text": "Activa o desactiva la conexión para asistentes de IA (capítulo 10). Cantibeam crea un token la primera vez."
- },
- {
-  "id": 570,
-  "text": "Puerto"
+  "text": "La versión de Cantibeam que se está ejecutando."
  },
  {
   "id": 571,
-  "text": "El puerto en este equipo, de 1024 a 65535. Predeterminado: 1112."
+  "text": "Pestaña Avanzado"
  },
  {
   "id": 572,
-  "text": "Dirección"
+  "text": "Ajustes que la mayoría de las iglesias nunca necesitan. Cámbielos solo si sabe para qué sirven."
  },
  {
   "id": 573,
-  "text": "La dirección a la que se conectan los asistentes, como http://localhost:1112/mcp."
+  "text": "Asistentes de IA"
  },
  {
   "id": 574,
-  "text": "Token"
+  "text": "Opción",
+  "style": "b"
  },
  {
   "id": 575,
-  "text": "El secreto que deben enviar los asistentes. Copiar lo pone en el portapapeles; Nuevo token crea uno nuevo, tras lo cual los asistentes deben configurarse de nuevo."
+  "text": "Para qué sirve",
+  "style": "b"
  },
  {
   "id": 576,
-  "text": "Configurar un asistente"
+  "text": "Permitir que los asistentes de IA de este equipo, como Claude Code o Codex, creen programas"
  },
  {
   "id": 577,
-  "text": "Copiar para Claude Code copia un comando para pegarlo en un terminal; Copiar para Codex copia las líneas para el config.toml de Codex; Copiar para OpenCode copia un opencode.json (capítulo 10)."
+  "text": "Activa o desactiva la conexión para asistentes de IA (capítulo 10). Cantibeam crea un token la primera vez."
+ },
+ {
+  "id": 578,
+  "text": "Puerto"
  },
  {
   "id": 579,
-  "text": "14. Atajos de teclado"
+  "text": "El puerto en este equipo, de 1024 a 65535. Predeterminado: 1112."
  },
  {
   "id": 580,
-  "text": "<b>Ayuda > Atajos de teclado</b> muestra también esta tabla en el programa."
+  "text": "Dirección"
  },
  {
   "id": 581,
+  "text": "La dirección a la que se conectan los asistentes, como http://localhost:1112/mcp."
+ },
+ {
+  "id": 582,
+  "text": "Token"
+ },
+ {
+  "id": 583,
+  "text": "El secreto que deben enviar los asistentes. Copiar lo pone en el portapapeles; Nuevo token crea uno nuevo, tras lo cual los asistentes deben configurarse de nuevo."
+ },
+ {
+  "id": 584,
+  "text": "Configurar un asistente"
+ },
+ {
+  "id": 585,
+  "text": "Copiar para Claude Code copia un comando para pegarlo en un terminal; Copiar para Codex copia las líneas para el config.toml de Codex; Copiar para OpenCode copia un opencode.json (capítulo 10)."
+ },
+ {
+  "id": 587,
+  "text": "14. Atajos de teclado"
+ },
+ {
+  "id": 588,
+  "text": "<b>Ayuda > Atajos de teclado</b> muestra también esta tabla en el programa."
+ },
+ {
+  "id": 589,
   "text": "Teclas",
   "style": "b"
  },
  {
-  "id": 582,
+  "id": 590,
   "text": "Acción",
   "style": "b"
  },
  {
-  "id": 583,
+  "id": 591,
   "text": "Ctrl+F"
  },
  {
-  "id": 584,
+  "id": 592,
   "text": "Buscar cantos"
  },
  {
-  "id": 585,
+  "id": 593,
   "text": "Enter"
  },
  {
-  "id": 586,
+  "id": 594,
   "text": "Añadir el canto o pasaje seleccionado al programa"
  },
  {
-  "id": 587,
+  "id": 595,
   "text": "F5, Ctrl+Enter"
  },
  {
-  "id": 588,
+  "id": 596,
   "text": "Proyectar el elemento de la vista previa"
  },
  {
-  "id": 589,
+  "id": 597,
   "text": "F7"
  },
  {
-  "id": 590,
+  "id": 598,
   "text": "Comprobar antes del culto"
  },
  {
-  "id": 591,
+  "id": 599,
   "text": "Page Down, Ctrl+Right; barra espaciadora en el panel de proyección"
  },
  {
-  "id": 592,
+  "id": 600,
   "text": "Diapositiva siguiente"
  },
  {
-  "id": 593,
+  "id": 601,
   "text": "Page Up, Ctrl+Left"
  },
  {
-  "id": 594,
+  "id": 602,
   "text": "Diapositiva anterior"
  },
  {
-  "id": 595,
+  "id": 603,
   "text": "B, punto, Ctrl+B"
  },
  {
-  "id": 596,
+  "id": 604,
   "text": "Pantalla negra"
  },
  {
-  "id": 597,
+  "id": 605,
   "text": "Shift+letra y luego un número"
  },
  {
-  "id": 598,
+  "id": 606,
   "text": "Saltar a una sección del canto proyectado: Shift+C estribillo, Shift+V y luego 2 estrofa 2"
  },
  {
-  "id": 599,
+  "id": 607,
   "text": "Ctrl+T"
  },
  {
-  "id": 600,
+  "id": 608,
   "text": "Ocultar el texto y mantener el fondo"
  },
  {
-  "id": 601,
+  "id": 609,
   "text": "Ctrl+L"
  },
  {
-  "id": 602,
+  "id": 610,
   "text": "Mostrar el logotipo"
  },
  {
-  "id": 603,
+  "id": 611,
   "text": "Esc (en el panel de proyección)"
  },
  {
-  "id": 604,
+  "id": 612,
   "text": "Borrar la pantalla proyectada"
  },
  {
-  "id": 605,
+  "id": 613,
   "text": "Ctrl+Z"
  },
  {
-  "id": 606,
+  "id": 614,
   "text": "Deshacer el último cambio del programa o Borrar proyección, lo que haya sido lo último"
  },
  {
-  "id": 607,
+  "id": 615,
   "text": "Ctrl+Y, Ctrl+Shift+Z"
  },
  {
-  "id": 608,
+  "id": 616,
   "text": "Rehacer"
  },
  {
-  "id": 609,
+  "id": 617,
   "text": "Shift+F10"
  },
  {
-  "id": 610,
+  "id": 618,
   "text": "Abrir el menú del canto o del elemento del programa seleccionado"
  },
  {
-  "id": 611,
+  "id": 619,
   "text": "Ctrl+Shift+P"
  },
  {
-  "id": 612,
+  "id": 620,
   "text": "Mostrar u ocultar la ventana del proyector"
  },
  {
-  "id": 613,
+  "id": 621,
   "text": "Ctrl+P"
  },
  {
-  "id": 614,
+  "id": 622,
   "text": "Imprimir la hoja de canto del canto seleccionado"
  },
  {
-  "id": 615,
+  "id": 623,
   "text": "Alt+Up, Alt+Down"
  },
  {
-  "id": 616,
+  "id": 624,
   "text": "Mover el elemento seleccionado del programa (o arrastrarlo)"
  },
  {
-  "id": 617,
+  "id": 625,
   "text": "Delete"
  },
  {
-  "id": 618,
+  "id": 626,
   "text": "Quitar el elemento seleccionado del programa"
  },
  {
-  "id": 619,
+  "id": 627,
   "text": "Ctrl+N"
  },
  {
-  "id": 620,
+  "id": 628,
   "text": "Nuevo canto"
  },
  {
-  "id": 621,
+  "id": 629,
   "text": "Ctrl+O, Ctrl+S, Ctrl+Shift+S"
  },
  {
-  "id": 622,
+  "id": 630,
   "text": "Abrir, guardar, guardar programa como"
  },
  {
-  "id": 624,
+  "id": 632,
   "text": "15. Dónde se guardan sus datos"
  },
  {
-  "id": 625,
+  "id": 633,
   "text": "Plataforma",
   "style": "b"
  },
  {
-  "id": 626,
+  "id": 634,
   "text": "Carpeta",
   "style": "b"
  },
  {
-  "id": 627,
+  "id": 635,
   "text": "Windows"
  },
  {
-  "id": 628,
+  "id": 636,
   "text": "%APPDATA%\\Cantibeam (normalmente C:\\Users\\<nombre>\\AppData\\Roaming\\Cantibeam)"
  },
  {
-  "id": 629,
+  "id": 637,
   "text": "Linux"
  },
  {
-  "id": 630,
+  "id": 638,
   "text": "~/.config/Cantibeam"
  },
  {
-  "id": 632,
+  "id": 640,
   "text": "La carpeta contiene la base de datos de cantos (cantibeam.db), settings.json, las carpetas bibles y media, los programas guardados, los archivos de registro, el certificado del control remoto y la carpeta recovery con copias del trabajo sin guardar (capítulo 7). Haga copias de seguridad de ella para proteger sus cantos (consulte Copias de seguridad más abajo). Un error inesperado no cierra Cantibeam ni el proyector: se muestra en la barra de estado, se añade a la lista de problemas (capítulo 2) y se escribe en un archivo con fecha en la carpeta logs (<b>Ayuda > Abrir carpeta de registros</b>). Los registros de más de 30 días se eliminan."
  },
  {
-  "id": 633,
+  "id": 641,
   "text": "Uso portátil"
  },
  {
-  "id": 634,
+  "id": 642,
   "text": "Para guardarlo todo en otro sitio, por ejemplo en una memoria USB, coloque un archivo vacío llamado portable junto al archivo del programa Cantibeam; los datos se guardan entonces junto al programa. También puede asignar a la variable de entorno CANTIBEAM_HOME la carpeta que desee."
  },
  {
-  "id": 635,
+  "id": 643,
   "text": "Copias de seguridad"
  },
  {
-  "id": 636,
+  "id": 644,
   "text": "Cantibeam hace una copia de seguridad de la biblioteca cada vez que se inicia, unos segundos después de que se abra la ventana principal. Las diez copias automáticas más recientes se conservan en la carpeta backups de la carpeta de datos; las más antiguas se eliminan. Cuántas se conservan, y la carpeta, se configuran en Opciones > General, en Copias de seguridad. Una carpeta en otro disco o en la nube las protege si este equipo falla. No se guarda nada mientras la biblioteca siga vacía."
  },
  {
-  "id": 637,
+  "id": 645,
   "text": "Para hacer usted mismo una copia de seguridad, elija Archivo > Hacer copia de seguridad de la biblioteca... y elija dónde guardar el archivo zip, por ejemplo en una memoria USB o en una carpeta en la nube; debe estar fuera de la carpeta de datos, salvo su carpeta backups. La copia contiene la base de datos de cantos, los ajustes, las Biblias, los archivos multimedia, las imágenes de los programas abiertos y la carpeta de programas. La base de datos se copia de forma segura, así que puede hacer la copia mientras Cantibeam está abierto. Se omiten los archivos de registro, los archivos que se pueden regenerar y las copias del trabajo sin guardar."
  },
  {
-  "id": 638,
+  "id": 646,
   "text": "Las claves de IA y el token del asistente no están en la copia, así que una memoria USB perdida no da a nadie sus claves. Una restauración conserva las claves que ya tiene este equipo; en otro equipo, introdúzcalas de nuevo en Opciones. El certificado del control remoto también se omite; Cantibeam crea uno nuevo, y los teléfonos vuelven a mostrar un aviso una vez."
  },
  {
-  "id": 639,
+  "id": 647,
   "text": "Para volver a una copia de seguridad, elija Archivo > Restaurar copia de seguridad... La ventana muestra las copias de la carpeta de copias, de la más reciente a la más antigua; Otro archivo de copia... abre una guardada en otro lugar, como una memoria USB. Elija una copia y pulse Restaurar... Tras confirmar, Cantibeam se cierra, coloca los cantos, ajustes, Biblias, archivos multimedia y programas de la copia, y se reinicia. Lo que había antes se guarda primero como copia anterior a la restauración, así que una restauración se puede deshacer de la misma forma."
  },
  {
-  "id": 640,
+  "id": 648,
   "text": "Exportar cantos"
  },
  {
-  "id": 641,
+  "id": 649,
   "text": "Para llevar sus cantos a otro programa, o para conservarlos en un formato legible, elija <b>Biblioteca > Exportar canciones</b> y luego <b>Como OpenLyrics (OpenLP y otros)...</b> o <b>Como ChordPro...</b>, y elija una carpeta. Cada canto de la biblioteca se convierte en un archivo propio, con el nombre de su título y su autor. Los archivos OpenLyrics conservan el título, los autores, el copyright, el número CCLI, la tonalidad, las notas, el orden y las traducciones; los archivos ChordPro conservan los datos principales y la letra. En ambos, los acordes se escriben dentro de la línea, como en [G]Amazing [C]grace. Cantibeam vuelve a leer ambos formatos con Archivo > Importar cantos de otros programas...."
  },
  {
-  "id": 642,
+  "id": 650,
   "text": "16. Ayuda y comentarios"
  },
  {
-  "id": 643,
+  "id": 651,
   "text": "¿Ha encontrado un problema o tiene una sugerencia? Abra una incidencia (issue) en la página del proyecto Cantibeam en GitHub, https://github.com/dib0/Cantibeam (<b>Ayuda > Acerca de Cantibeam</b> también muestra la dirección), y describa, paso a paso, cómo provocar el problema después de iniciar Cantibeam. Cuantos más detalles, más fácil será corregirlo."
  },
  {
-  "id": 644,
+  "id": 652,
   "text": "Cuando sale una nueva versión de Cantibeam, Cantibeam se lo indica al iniciarse y le ofrece abrir su página de descarga en GitHub. Para que deje de buscar, desmarque la opción en <b>Herramientas > Opciones > Actualizaciones</b> (capítulo 13). Las nuevas versiones están siempre en la página Releases del proyecto."
  },
  {
-  "id": 645,
+  "id": 653,
   "text": "Cantibeam es software libre bajo la GNU General Public License v3.0. Es una adaptación de Quelea, y debe su diseño, sus formatos y años de experiencia práctica a Quelea y a todas las personas que han contribuido a él."
  }
 ]

@@ -958,5 +958,14 @@
   "The LORD make his face shine upon thee, and be gracious unto thee:": "der HERR lasse sein Angesicht leuchten über dir und sei dir gnädig;",
   "The LORD lift up his countenance upon thee, and give thee peace.": "der HERR hebe sein Angesicht über dich und gebe dir Frieden.",
   "Numbers 6:24-26": "4. Mose 6,24-26",
-  "Start from a ready-made text": "Mit einem fertigen Text beginnen"
+  "Start from a ready-made text": "Mit einem fertigen Text beginnen",
+  "The screen for output 2 is not connected, so output 2 will not open.": "Der Bildschirm für Ausgabe 2 ist nicht angeschlossen, daher öffnet sich Ausgabe 2 nicht.",
+  "Cantibeam Output 2": "Cantibeam Ausgabe 2",
+  "(same as the projector)": "(wie bei der Projektion)",
+  "OUTPUT 2": "AUSGABE 2",
+  "Output 2 screen": "Bildschirm für Ausgabe 2",
+  "Look of output 2": "Aussehen von Ausgabe 2",
+  "Black screen and the logo also apply to output 2": "Schwarzbild und Logo gelten auch für Ausgabe 2",
+  "A second audience screen with its own look, for a screen in the hall or a livestream: for example the Lower Third theme on a green background, to key over the camera picture. Without the check box, Black screen and the logo only hide the text there.": "Ein zweiter Bildschirm für die Gemeinde mit eigenem Aussehen, für einen Bildschirm im Saal oder einen Livestream: zum Beispiel das Design Lower Third auf grünem Hintergrund, um es über das Kamerabild zu keyen. Ohne das Häkchen blenden Schwarzbild und Logo dort nur den Text aus.",
+  "Send the picture of output 2, with its own look, instead": "Stattdessen das Bild von Ausgabe 2 mit eigenem Aussehen senden"
 }

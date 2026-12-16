@@ -13,9 +13,10 @@ using Cantibeam.App.ViewModels;
 namespace Cantibeam.App.Services;
 
 /// <summary>
-/// Sends the projector picture over the network as an NDI source, for OBS, vMix, streaming PCs and
-/// NDI monitors. The picture is drawn off screen at 1920x1080 by the same controls the projector
-/// uses, so it matches the projector, notices and logo included, even when no projector is open.
+/// Sends the projector picture, or that of output 2 with its own look, over the network as an NDI source,
+/// for OBS, vMix, streaming PCs and NDI monitors. The picture is drawn off screen at 1920x1080 by the same
+/// controls the projector uses, so it matches the projector, notices and logo included, even when no
+/// projector is open.
 /// </summary>
 public sealed unsafe class NdiOutput : IDisposable
 {
@@ -39,7 +40,7 @@ public sealed unsafe class NdiOutput : IDisposable
 
     // Not covered: runs only with the NDI runtime installed, which tests and CI do not have.
     [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-    private NdiOutput(Panel host, MainWindowViewModel viewModel, string name)
+    private NdiOutput(Panel host, MainWindowViewModel viewModel, string name, bool output2)
     {
         _host = host;
         _viewModel = viewModel;
@@ -49,7 +50,7 @@ public sealed unsafe class NdiOutput : IDisposable
             throw new InvalidOperationException(Loc.T("NDI could not create the source."));
         }
 
-        _picture = BuildPicture(viewModel);
+        _picture = BuildPicture(viewModel, output2);
         host.Children.Add(_picture);
         _bitmap = new RenderTargetBitmap(new PixelSize(Width, Height), new Vector(96, 96));
         for (var i = 0; i < _buffers.Length; i++)
@@ -59,6 +60,7 @@ public sealed unsafe class NdiOutput : IDisposable
 
         viewModel.PropertyChanged += OnChanged;
         viewModel.Live.PropertyChanged += OnChanged;
+        viewModel.Output2.PropertyChanged += OnChanged;
         viewModel.LiveControl.Playback.FrameReady += OnFrame;
         viewModel.LiveControl.BackgroundPlayback.FrameReady += OnFrame;
         ImageCache.ImageLoaded += OnImageLoaded;
@@ -69,8 +71,11 @@ public sealed unsafe class NdiOutput : IDisposable
         _timer.Start();
     }
 
-    /// <summary>Starts sending under the given source name; returns null and a reason when NDI is not available.</summary>
-    public static (NdiOutput? Output, string? Problem) Start(Panel host, MainWindowViewModel viewModel, string name)
+    /// <summary>
+    /// Starts sending under the given source name, the picture of output 2 when <paramref name="output2"/> is set;
+    /// returns null and a reason when NDI is not available.
+    /// </summary>
+    public static (NdiOutput? Output, string? Problem) Start(Panel host, MainWindowViewModel viewModel, string name, bool output2 = false)
     {
         if (NdiNative.Load() is { } problem)
         {
@@ -79,7 +84,7 @@ public sealed unsafe class NdiOutput : IDisposable
 
         try
         {
-            return (new NdiOutput(host, viewModel, string.IsNullOrWhiteSpace(name) ? "Cantibeam" : name.Trim()), null);
+            return (new NdiOutput(host, viewModel, string.IsNullOrWhiteSpace(name) ? "Cantibeam" : name.Trim(), output2), null);
         }
         catch (InvalidOperationException ex)
         {
@@ -94,6 +99,7 @@ public sealed unsafe class NdiOutput : IDisposable
         _timer.Stop();
         _viewModel.PropertyChanged -= OnChanged;
         _viewModel.Live.PropertyChanged -= OnChanged;
+        _viewModel.Output2.PropertyChanged -= OnChanged;
         _viewModel.LiveControl.Playback.FrameReady -= OnFrame;
         _viewModel.LiveControl.BackgroundPlayback.FrameReady -= OnFrame;
         ImageCache.ImageLoaded -= OnImageLoaded;
@@ -116,14 +122,14 @@ public sealed unsafe class NdiOutput : IDisposable
 
     // Not covered: runs only with the NDI runtime installed, which tests and CI do not have.
     [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-    private static Panel BuildPicture(MainWindowViewModel viewModel)
+    private static Panel BuildPicture(MainWindowViewModel viewModel, bool output2)
     {
         var slide = new SlideView { ShowMediaLabels = false };
         Bind(slide, SlideView.SlideProperty, "Live.CurrentSlide");
-        Bind(slide, SlideView.SlideThemeProperty, "Live.Theme");
-        Bind(slide, SlideView.IsBlackProperty, "LiveControl." + nameof(LiveController.IsBlack));
-        Bind(slide, SlideView.HideTextProperty, "LiveControl." + nameof(LiveController.IsTextHidden));
-        Bind(slide, SlideView.ShowLogoProperty, "LiveControl." + nameof(LiveController.IsLogoShown));
+        Bind(slide, SlideView.SlideThemeProperty, output2 ? "Output2." + nameof(Output2ViewModel.Theme) : "Live.Theme");
+        Bind(slide, SlideView.IsBlackProperty, output2 ? "Output2." + nameof(Output2ViewModel.IsBlack) : "LiveControl." + nameof(LiveController.IsBlack));
+        Bind(slide, SlideView.HideTextProperty, output2 ? "Output2." + nameof(Output2ViewModel.HideText) : "LiveControl." + nameof(LiveController.IsTextHidden));
+        Bind(slide, SlideView.ShowLogoProperty, output2 ? "Output2." + nameof(Output2ViewModel.ShowLogo) : "LiveControl." + nameof(LiveController.IsLogoShown));
         Bind(slide, SlideView.LogoPathProperty, nameof(MainWindowViewModel.LogoPath));
         Bind(slide, SlideView.LogoSizePercentProperty, nameof(MainWindowViewModel.LogoSizePercent));
         Bind(slide, SlideView.TimerStartProperty, "LiveControl." + nameof(LiveController.LiveStartedAt));

@@ -958,5 +958,14 @@
   "The LORD make his face shine upon thee, and be gracious unto thee:": "Que l'Éternel fasse luire sa face sur toi, et qu'il t'accorde sa grâce !",
   "The LORD lift up his countenance upon thee, and give thee peace.": "Que l'Éternel tourne sa face vers toi, et qu'il te donne la paix !",
   "Numbers 6:24-26": "Nombres 6:24-26",
-  "Start from a ready-made text": "Partir d'un texte tout prêt"
+  "Start from a ready-made text": "Partir d'un texte tout prêt",
+  "The screen for output 2 is not connected, so output 2 will not open.": "L'écran de la sortie 2 n'est pas branché, la sortie 2 ne s'ouvrira donc pas.",
+  "Cantibeam Output 2": "Cantibeam Sortie 2",
+  "(same as the projector)": "(comme la projection)",
+  "OUTPUT 2": "SORTIE 2",
+  "Output 2 screen": "Écran de la sortie 2",
+  "Look of output 2": "Apparence de la sortie 2",
+  "Black screen and the logo also apply to output 2": "L'écran noir et le logo s'appliquent aussi à la sortie 2",
+  "A second audience screen with its own look, for a screen in the hall or a livestream: for example the Lower Third theme on a green background, to key over the camera picture. Without the check box, Black screen and the logo only hide the text there.": "Un deuxième écran pour l'assemblée avec sa propre apparence, pour un écran dans la salle ou une diffusion en direct : par exemple le thème Lower Third sur fond vert, à incruster sur l'image de la caméra. Sans la case cochée, l'écran noir et le logo y masquent seulement le texte.",
+  "Send the picture of output 2, with its own look, instead": "Envoyer plutôt l'image de la sortie 2, avec sa propre apparence"
 }

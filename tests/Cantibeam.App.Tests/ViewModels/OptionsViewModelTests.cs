@@ -17,6 +17,13 @@ public sealed class OptionsViewModelTests
         Assert.Equal(-1, vm.ProjectorScreen.Index);
         Assert.Equal(["Automatic (first non-primary screen)", "None", "Screen 1: 1920x1080 (primary)", "Screen 2: 1280x720"], vm.ProjectorScreens.Select(s => s.ToString()));
         Assert.Equal(-2, vm.StageScreen.Index);
+        Assert.Equal(-2, vm.Output2Screen.Index);
+        Assert.Equal(OptionsViewModel.SameAsProjector, vm.Output2Theme);
+        Assert.Equal([OptionsViewModel.SameAsProjector, "White on Black", "Lower Third"], vm.Output2Themes);
+        Assert.True(vm.Output2FollowsBlack);
+        Assert.False(vm.NdiSendsOutput2);
+        Assert.Equal("Lower Third", Create(new AppSettings { Output2ThemeName = "Lower Third" }).Output2Theme);
+        Assert.Equal(OptionsViewModel.SameAsProjector, Create(new AppSettings { Output2ThemeName = "Deleted" }).Output2Theme);
         Assert.Equal(UiTheme.Light, vm.UiThemeChoice.Value);
         Assert.Equal("Light", vm.UiThemeChoice.ToString());
         Assert.Equal(string.Empty, vm.Language.Code);
@@ -149,6 +156,10 @@ public sealed class OptionsViewModelTests
         var vm = Create(settings);
         vm.ProjectorScreen = vm.ProjectorScreens[3];
         vm.StageScreen = vm.StageScreens[1];
+        vm.Output2Screen = vm.Output2Screens[2];
+        vm.Output2Theme = "Lower Third";
+        vm.Output2FollowsBlack = false;
+        vm.NdiSendsOutput2 = true;
         vm.UiThemeChoice = vm.UiThemes[2];
         vm.Language = vm.Languages.First(l => l.Code == "nl");
         Assert.True(vm.LanguageChanged);
@@ -185,6 +196,7 @@ public sealed class OptionsViewModelTests
         Assert.Equal("?|1280x720", settings.ProjectorScreenKey);
         Assert.Equal(0, settings.StageScreen);
         Assert.Equal("?|1920x1080", settings.StageScreenKey);
+        Assert.Equal((1, "?|1280x720", "Lower Third", false, true), (settings.Output2Screen, settings.Output2ScreenKey, settings.Output2ThemeName, settings.Output2FollowsBlack, settings.NdiSendsOutput2));
         Assert.Equal(UiTheme.Dark, settings.UiTheme);
         Assert.Equal("nl", settings.Language);
         Assert.Equal("Lower Third", settings.DefaultThemeName);

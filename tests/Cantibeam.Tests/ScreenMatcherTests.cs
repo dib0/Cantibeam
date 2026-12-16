@@ -49,4 +49,14 @@ public sealed class ScreenMatcherTests
         Assert.Null(ScreenMatcher.ForProjector([Laptop, Projector], new AppSettings { ProjectorScreen = -2 }, 0));
         Assert.Null(ScreenMatcher.ForStage([Laptop, Projector], new AppSettings()));
     }
+
+    [Fact]
+    public void Output_2_has_its_own_screen_which_the_projector_leaves_free()
+    {
+        var settings = new AppSettings { Output2Screen = 1, Output2ScreenKey = Monitor.Key };
+        Assert.Equal(1, ScreenMatcher.ForOutput2([Laptop, Monitor, Projector], settings));
+        Assert.Equal(2, ScreenMatcher.ForProjector([Laptop, Monitor, Projector], settings, 0));
+        Assert.Null(ScreenMatcher.ForOutput2([Laptop, Projector], settings));
+        Assert.Null(ScreenMatcher.ForOutput2([Laptop, Monitor], new AppSettings()));
+    }
 }

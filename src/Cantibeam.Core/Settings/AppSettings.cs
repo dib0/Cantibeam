@@ -32,6 +32,21 @@ public sealed class AppSettings
     /// <summary>The stage screen's name and resolution (<see cref="ScreenInfo.Key"/>).</summary>
     public string? StageScreenKey { get; set; }
 
+    /// <summary>Index of the screen for output 2, a second audience screen with its own look; -2 disables it.</summary>
+    public int Output2Screen { get; set; } = -2;
+
+    /// <summary>The output 2 screen's name and resolution (<see cref="ScreenInfo.Key"/>).</summary>
+    public string? Output2ScreenKey { get; set; }
+
+    /// <summary>The theme output 2 shows every item with, such as Lower Third; null shows what the projector shows.</summary>
+    public string? Output2ThemeName { get; set; }
+
+    /// <summary>
+    /// Whether Black screen and the logo also apply to output 2. Without it they only hide the text there, so a
+    /// livestream keeps its camera picture behind a lower third.
+    /// </summary>
+    public bool Output2FollowsBlack { get; set; } = true;
+
     /// <summary>Default theme for songs and for anything without a more specific default.</summary>
     public string DefaultThemeName { get; set; } = "White on Black";
 
@@ -117,6 +132,9 @@ public sealed class AppSettings
     public bool NdiEnabled { get; set; }
 
     public string NdiName { get; set; } = "Cantibeam";
+
+    /// <summary>Send the picture of output 2, with its own look, over NDI instead of the projector's.</summary>
+    public bool NdiSendsOutput2 { get; set; }
 
     /// <summary>Application ID of the last Planning Center token used for importing (the secret is never stored).</summary>
     public string? PlanningCenterApplicationId { get; set; }

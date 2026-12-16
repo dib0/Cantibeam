@@ -84,6 +84,17 @@
               <CheckBox Content="Show how long the item and the service have been going on the stage view" IsChecked="{Binding StageShowTimers}" />
             </StackPanel>
           </Grid>
+          <TextBlock Classes="h2" Text="OUTPUT 2" />
+          <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="188" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+            <TextBlock Text="Output 2 screen" VerticalAlignment="Center" />
+            <ComboBox x:Name="Output2ScreenBox" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Output2Screens}" SelectedItem="{Binding Output2Screen}" AutomationProperties.Name="Output 2 screen" />
+            <TextBlock Grid.Row="1" Text="Look of output 2" VerticalAlignment="Center" />
+            <ComboBox x:Name="Output2ThemeBox" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Output2Themes}" SelectedItem="{Binding Output2Theme}" AutomationProperties.Name="Look of output 2" />
+            <CheckBox Grid.Row="2" Grid.Column="1" Content="Black screen and the logo also apply to output 2" IsChecked="{Binding Output2FollowsBlack}" />
+            <TextBlock Grid.Row="3" Grid.Column="1" Classes="subtle" TextWrapping="Wrap"
+                       Text="A second audience screen with its own look, for a screen in the hall or a livestream: for example the Lower Third theme on a green background, to key over the camera picture. Without the check box, Black screen and the logo only hide the text there." />
+          </Grid>
           </StackPanel>
         </ScrollViewer>
       </TabItem>
@@ -174,11 +185,12 @@
         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
           <StackPanel Margin="4,12,12,12" Spacing="14">
           <TextBlock Classes="h2" Text="NDI OUTPUT" />
-          <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
+          <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="188" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
             <CheckBox Grid.ColumnSpan="2" Content="Send the projector picture over the network as an NDI source" IsChecked="{Binding NdiEnabled}" />
             <TextBlock Grid.Row="1" Text="Source name" VerticalAlignment="Center" />
             <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding NdiName}" IsEnabled="{Binding NdiEnabled}" MaxLength="60" />
+            <CheckBox Grid.Row="3" Grid.Column="1" Content="Send the picture of output 2, with its own look, instead" IsChecked="{Binding NdiSendsOutput2}" IsEnabled="{Binding NdiEnabled}" />
             <TextBlock Grid.Row="2" Grid.Column="1" Classes="subtle" TextWrapping="Wrap"
                        Text="For OBS, vMix, streaming computers and NDI monitors on the same network. Needs NDI Tools or the free NDI Runtime from ndi.video." />
           </Grid>

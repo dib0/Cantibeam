@@ -526,6 +526,29 @@ public sealed class MainWindowTests
         vm.ToggleProjectorCommand.Execute(null);
         UI.Pump();
         Assert.True(vm.IsProjectorOpen);
+
+        // Output 2 opens on its own screen with its own look, and goes when it is set to None.
+        ProjectorWindow? Output2() => (ProjectorWindow?)typeof(ProjectorHost).GetField("_output2", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(GetProjector(h.Window));
+        services.Settings.Output2Screen = 0;
+        services.Settings.Output2ThemeName = "Lower Third";
+        vm.Output2.Refresh();
+        GetProjector(h.Window).ApplyScreenSettings();
+        UI.Pump();
+        var output2 = Output2();
+        Assert.NotNull(output2);
+        Assert.True(output2.IsOutput2);
+        Assert.False(output2.IsStage);
+        Assert.Equal("Lower Third", output2.FindControl<Cantibeam.App.Controls.SlideView>("View")!.SlideTheme?.Name);
+        GetProjector(h.Window).HideProjector();
+        Assert.False(output2.IsVisible);
+        services.Settings.Output2Screen = -2;
+        GetProjector(h.Window).ShowProjector();
+        Assert.Null(Output2());
+        output2 = null;
+        services.Settings.Output2Screen = 0;
+        GetProjector(h.Window).ShowProjector();
+        Output2()!.Close();
+        Assert.Null(Output2());
     });
 
     /// <summary>What the lists put on the clipboard when an entry is dragged with the mouse (private to the window).</summary>

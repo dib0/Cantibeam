@@ -70,6 +70,8 @@ public class ServiceCheckTests
 
         var stage = new AppSettings { StageScreen = 2, StageScreenKey = "Stage|1920x1080" };
         Assert.Equal("The stage view screen is not connected, so the stage view will not open.", Assert.Single(Check(items, stage)).Message);
+        var output2 = new AppSettings { Output2Screen = 2, Output2ScreenKey = "Hall TV|1920x1080" };
+        Assert.Equal("The screen for output 2 is not connected, so output 2 will not open.", Assert.Single(Check(items, output2)).Message);
     }
 
     [Fact]

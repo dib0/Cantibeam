@@ -63,9 +63,10 @@ public static class ScreenMatcher
         }
 
         var stage = ForStage(screens, settings);
+        var output2 = ForOutput2(screens, settings);
         for (var i = 0; i < screens.Count; i++)
         {
-            if (!screens[i].IsPrimary && i != mainWindowScreen && i != stage)
+            if (!screens[i].IsPrimary && i != mainWindowScreen && i != stage && i != output2)
             {
                 return i;
             }
@@ -79,5 +80,12 @@ public static class ScreenMatcher
     {
         ArgumentNullException.ThrowIfNull(settings);
         return settings.StageScreen >= 0 ? Find(screens, settings.StageScreenKey, settings.StageScreen) : null;
+    }
+
+    /// <summary>The screen for output 2, or null when there is none or it is not connected.</summary>
+    public static int? ForOutput2(IReadOnlyList<ScreenInfo> screens, AppSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        return settings.Output2Screen >= 0 ? Find(screens, settings.Output2ScreenKey, settings.Output2Screen) : null;
     }
 }
