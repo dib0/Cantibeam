@@ -214,6 +214,9 @@ public sealed class StreamDeckController : IDisposable
             "captions" => new(StreamDeckIcon.None, Loc.T("Captions"), "CC", _vm.Captions.IsOn ? StreamDeckTone.Warning : StreamDeckTone.Normal),
             "stopwatch" => new(StreamDeckIcon.None, Loc.T("Stopwatch"), _vm.Stage.Stopwatch, _vm.Stage.IsStopwatchRunning ? StreamDeckTone.Warning : StreamDeckTone.Normal),
             "stopwatch-reset" => new(StreamDeckIcon.Clear, Loc.T("Reset watch"), null, _vm.Stage.HasStopwatch ? StreamDeckTone.Normal : StreamDeckTone.Dim),
+            "transpose-up" => new(StreamDeckIcon.None, Loc.T("Chords up"), "♯", _vm.Stage.IsTransposed ? StreamDeckTone.Warning : StreamDeckTone.Normal),
+            "transpose-down" => new(StreamDeckIcon.None, Loc.T("Chords down"), "♭", _vm.Stage.IsTransposed ? StreamDeckTone.Warning : StreamDeckTone.Normal),
+            "transpose-reset" => new(StreamDeckIcon.None, Loc.T("As written"), _vm.Stage.Transpose.ToString("+0;-0;0", System.Globalization.CultureInfo.CurrentCulture), _vm.Stage.IsTransposed ? StreamDeckTone.Warning : StreamDeckTone.Dim),
             _ => StreamDeckFace.Blank,
         };
     }

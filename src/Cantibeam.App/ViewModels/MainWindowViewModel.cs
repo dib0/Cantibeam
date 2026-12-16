@@ -374,7 +374,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         {
             label = s.Label,
             lines = s.Lines.Select(l => Core.Schedules.SlideFields.Expand(l, Stage.FieldValue)),
-            chords = s.ChordLines,
+            chords = s.ChordLines.Select(Stage.TransposeChords),
             translation = s.TranslationLines.Select(l => Core.Schedules.SlideFields.Expand(l, Stage.FieldValue)),
         }),
         schedule = ScheduleItems.Select(i => new { title = i.Title, kind = KindName(i.Kind) }),
@@ -391,6 +391,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             serviceStartedAt = Stage.ServiceStartedAt?.ToUniversalTime(),
             stopwatch = Stage.Stopwatch,
             isStopwatchRunning = Stage.IsStopwatchRunning,
+            transpose = Stage.Transpose,
         },
     };
 
@@ -459,6 +460,15 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
                 break;
             case "stopwatch-reset":
                 Stage.ResetStopwatchCommand.Execute(null);
+                break;
+            case "transpose-up":
+                Stage.TransposeUpCommand.Execute(null);
+                break;
+            case "transpose-down":
+                Stage.TransposeDownCommand.Execute(null);
+                break;
+            case "transpose-reset":
+                Stage.ResetTransposeCommand.Execute(null);
                 break;
             case "clear-message":
                 Stage.ClearMessageCommand.Execute(null);

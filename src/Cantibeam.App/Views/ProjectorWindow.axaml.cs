@@ -22,6 +22,7 @@ public partial class ProjectorWindow : Window
             View.FadeMilliseconds = 0;
             View.Bind(Controls.SlideView.NextSlideProperty, new Avalonia.Data.Binding("Live.NextSlide"));
             View.Bind(Controls.SlideView.ShowChordsProperty, new Avalonia.Data.Binding(nameof(ViewModels.MainWindowViewModel.StageShowChords)));
+            View.Bind(Controls.SlideView.ChordTransposeProperty, new Avalonia.Data.Binding("Stage.Transpose"));
             View.Bind(Controls.SlideView.WholeNextSlideProperty, new Avalonia.Data.Binding(nameof(ViewModels.MainWindowViewModel.StageShowWholeNext)));
             View.Bind(Controls.SlideView.StageTextScaleProperty, new Avalonia.Data.Binding(nameof(ViewModels.MainWindowViewModel.StageTextScale)));
             View.Bind(IsVisibleProperty, new Avalonia.Data.Binding(nameof(ViewModels.MainWindowViewModel.StageShowLyrics)));

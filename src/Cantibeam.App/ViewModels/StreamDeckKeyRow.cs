@@ -31,6 +31,9 @@ public sealed record StreamDeckActionChoice(string Action, string Label)
         "captions" => Loc.T("Live captions"),
         "stopwatch" => Loc.T("Start or pause the stopwatch"),
         "stopwatch-reset" => Loc.T("Reset the stopwatch"),
+        "transpose-up" => Loc.T("Chords a semitone up"),
+        "transpose-down" => Loc.T("Chords a semitone down"),
+        "transpose-reset" => Loc.T("Chords as written"),
         _ => Loc.T("None"),
     };
 }

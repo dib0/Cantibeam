@@ -204,6 +204,63 @@ public class StageDisplayTests
     });
 
     [Fact]
+    public Task Chords_move_up_and_down_for_the_band_without_changing_the_song() => UI.Run(async () =>
+    {
+        using var live = new LiveController();
+        using var stage = new StageDisplay(live, () => DateTimeOffset.Now);
+        Assert.Equal(("Chords as written", false), (stage.TransposeText, stage.ResetTransposeCommand.CanExecute(null)));
+        Assert.Equal("G  C", stage.TransposeChords("G  C"));
+        stage.TransposeUpCommand.Execute(null);
+        stage.TransposeUpCommand.Execute(null);
+        Assert.Equal(("Chords moved +2 semitones", true), (stage.TransposeText, stage.ResetTransposeCommand.CanExecute(null)));
+        Assert.Equal("A  D", stage.TransposeChords("G  C"));
+        for (var i = 0; i < 10; i++)
+        {
+            stage.TransposeUpCommand.Execute(null);
+        }
+
+        Assert.Equal(0, stage.Transpose); // twelve up is the same key
+        stage.TransposeDownCommand.Execute(null);
+        Assert.Equal("Chords moved -1 semitones", stage.TransposeText);
+        stage.ResetTransposeCommand.Execute(null);
+        Assert.False(stage.IsTransposed);
+
+        using var h = await MainHarness.CreateAsync();
+        var vm = h.Vm;
+        vm.InsertItem(new SongItem(new Core.Songs.Song { Title = "Grace", Lyrics = "Verse 1\nG      C\nAmazing grace" }), 0);
+        h.Settings.StreamDeckKeys = ["transpose-up", "transpose-down", "transpose-reset"];
+        h.Settings.StreamDeckEnabled = true;
+        h.StreamDecks.Plugged.Enqueue(new Cantibeam.App.Tests.FakeStreamDeck());
+        var deck = h.Composition.Get<Cantibeam.App.Services.StreamDeck.StreamDeckController>();
+        deck.Apply();
+        var projector = new ProjectorWindow(stage: true) { DataContext = vm, Width = 640, Height = 360 };
+        projector.Show();
+        try
+        {
+            vm.RunCommand(new Cantibeam.App.Services.RemoteCommand("item", 0));
+            vm.RunCommand(new Cantibeam.App.Services.RemoteCommand("transpose-up"));
+            vm.RunCommand(new Cantibeam.App.Services.RemoteCommand("transpose-up"));
+            vm.RunCommand(new Cantibeam.App.Services.RemoteCommand("transpose-down"));
+            UI.Pump();
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            Assert.Equal(1, Find.Named<Cantibeam.App.Controls.SlideView>(projector, "View").ChordTranspose);
+            Assert.Equal(["G#     C#"], vm.Live.Slides[0].ChordLines.Select(vm.Stage.TransposeChords));
+            Assert.Equal("G      C", vm.Live.Slides[0].ChordLines[0]); // the song keeps its chords
+            Assert.Equal(("Chords up", Cantibeam.App.Services.StreamDeck.StreamDeckTone.Warning), (deck.Faces[0].Label, deck.Faces[0].Tone));
+            Assert.Equal("+1", deck.Faces[2].Big);
+            vm.RunCommand(new Cantibeam.App.Services.RemoteCommand("transpose-reset"));
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            Assert.Equal(Cantibeam.App.Services.StreamDeck.StreamDeckTone.Dim, deck.Faces[2].Tone);
+            Assert.Contains("transpose-reset", StreamDeckLayout.Actions);
+            Assert.Contains(StreamDeckActionChoice.All, a => a.Action == "transpose-down" && a.Label == "Chords a semitone down");
+        }
+        finally
+        {
+            projector.Close();
+        }
+    });
+
+    [Fact]
     public Task Background_and_notices_can_be_hidden_one_by_one() => UI.Run(async () =>
     {
         using var h = await MainHarness.CreateAsync();

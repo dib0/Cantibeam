@@ -1091,5 +1091,12 @@
   "This EasyWorship table has no songs in it: Title or Words is missing.": "Esta tabla de EasyWorship no contiene canciones: falta Title o Words.",
   "Administered by {0}": "Administrado por {0}",
   "The EasyWorship song table is too large to read.": "La tabla de canciones de EasyWorship es demasiado grande para leerla.",
-  "Songs.DB is not a valid EasyWorship 2007 or 2009 song table.": "Songs.DB no es una tabla de canciones válida de EasyWorship 2007 o 2009."
+  "Songs.DB is not a valid EasyWorship 2007 or 2009 song table.": "Songs.DB no es una tabla de canciones válida de EasyWorship 2007 o 2009.",
+  "Chords as written": "Acordes como están escritos",
+  "Chords moved {0} semitones": "Acordes movidos {0} semitonos",
+  "Chords a semitone up": "Acordes un semitono más alto",
+  "Chords a semitone down": "Acordes un semitono más bajo",
+  "As written": "Como está escrito",
+  "Chords up": "Acordes +",
+  "Chords down": "Acordes −"
 }

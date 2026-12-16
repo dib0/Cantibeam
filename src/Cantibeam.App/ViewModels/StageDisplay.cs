@@ -100,6 +100,36 @@ public sealed partial class StageDisplay : ViewModelBase, IDisposable, Core.Sche
         Tick();
     }
 
+    /// <summary>
+    /// How many semitones the chords on the stage view and the phone pages are moved, -11 to 11, for when the band
+    /// plays in another key than the one written; 0 shows them as written. The song itself is not changed.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TransposeText), nameof(IsTransposed))]
+    [NotifyCanExecuteChangedFor(nameof(ResetTransposeCommand))]
+    public partial int Transpose { get; private set; }
+
+    public bool IsTransposed => Transpose != 0;
+
+    /// <summary>The transposition in words, for the stage menu.</summary>
+    public string TransposeText => Transpose == 0
+        ? Loc.T("Chords as written")
+        : Loc.F("Chords moved {0} semitones", Transpose.ToString("+0;-0", CultureInfo.CurrentCulture));
+
+    /// <summary>A chord line moved by <see cref="Transpose"/>.</summary>
+    public string TransposeChords(string line) => Transpose == 0 ? line : Core.Lyrics.ChordTransposer.TransposeLine(line, Transpose);
+
+    /// <summary>Moves the chords a semitone up; twelve up is back to as written.</summary>
+    [RelayCommand]
+    private void TransposeUp() => Transpose = (Transpose + 1) % 12;
+
+    /// <summary>Moves the chords a semitone down.</summary>
+    [RelayCommand]
+    private void TransposeDown() => Transpose = (Transpose - 1) % 12;
+
+    [RelayCommand(CanExecute = nameof(IsTransposed))]
+    private void ResetTranspose() => Transpose = 0;
+
     private bool CanResetStopwatch() => HasStopwatch;
 
     /// <summary>Sets the stopwatch back to 0:00; a running stopwatch keeps running from zero.</summary>

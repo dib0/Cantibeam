@@ -58,7 +58,7 @@ public static class StreamDeckLayout
 
     /// <summary>The actions a key can have, in the order Options offers them.</summary>
     public static IReadOnlyList<string> Actions { get; } =
-        ["none", "previous", "next", "previous-item", "next-item", "black", "hide", "background", "notices", "captions", "logo", "clear", "section", "item", "message", "clear-message", "stopwatch", "stopwatch-reset"];
+        ["none", "previous", "next", "previous-item", "next-item", "black", "hide", "background", "notices", "captions", "logo", "clear", "section", "item", "message", "clear-message", "stopwatch", "stopwatch-reset", "transpose-up", "transpose-down", "transpose-reset"];
 
     /// <summary>Whether an action needs a section key, item number or message.</summary>
     public static bool NeedsArgument(string action) => action is "section" or "item" or "message";

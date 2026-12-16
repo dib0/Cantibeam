@@ -34,10 +34,11 @@ tries from one address, requests from it answer `429` for five minutes. With the
     "isLogoShown": false,
     "isBackgroundHidden": false,
     "areNoticesHidden": false,
+    "areCaptionsOn": false,
     "liveItem": 2,
     "slides": [ { "label": "Verse 1", "lines": ["..."], "chords": [], "translation": [] } ],
     "schedule": [ { "title": "Welcome", "kind": "Announcement" } ],
-    "stage": { "message": "", "showClock": true, "showTimers": true, "itemStartedAt": null, "serviceStartedAt": null, "stopwatch": "0:00", "isStopwatchRunning": false }
+    "stage": { "message": "", "showClock": true, "showTimers": true, "itemStartedAt": null, "serviceStartedAt": null, "stopwatch": "0:00", "isStopwatchRunning": false, "transpose": 0 }
   }
 }
 ```
@@ -60,8 +61,10 @@ the state differs, or after 20 seconds with the same state.
 | `black`, `hide`, `logo` | Switch Black screen, Hide text and the logo on or off. |
 | `background`, `notices` | Switch Hide background (the text on black) and Hide notices on or off. |
 | `clear` | Clears the live screen. |
+| `captions` | Switches live captions on or off (it needs a speech recognition service in Options, AI). |
 | `message`, `clear-message` | Shows `text` (at most 200 characters) on the stage view, or removes it. |
 | `stopwatch`, `stopwatch-reset` | Starts or pauses the count-up stopwatch, or sets it back to 0:00. |
+| `transpose-up`, `transpose-down`, `transpose-reset` | Moves the chords on the stage view and the phone pages a semitone up or down, or back to as written. The song is not changed. |
 
 An unknown action, or a text longer than 200 characters, answers `400`. Commands that need something live are
 ignored when nothing is.

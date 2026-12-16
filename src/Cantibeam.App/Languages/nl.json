@@ -1091,5 +1091,12 @@
   "This EasyWorship table has no songs in it: Title or Words is missing.": "Deze tabel van EasyWorship bevat geen liederen: Title of Words ontbreekt.",
   "Administered by {0}": "Beheerd door {0}",
   "The EasyWorship song table is too large to read.": "De liederentabel van EasyWorship is te groot om te lezen.",
-  "Songs.DB is not a valid EasyWorship 2007 or 2009 song table.": "Songs.DB is geen geldige liederentabel van EasyWorship 2007 of 2009."
+  "Songs.DB is not a valid EasyWorship 2007 or 2009 song table.": "Songs.DB is geen geldige liederentabel van EasyWorship 2007 of 2009.",
+  "Chords as written": "Akkoorden zoals geschreven",
+  "Chords moved {0} semitones": "Akkoorden {0} halve tonen verschoven",
+  "Chords a semitone up": "Akkoorden een halve toon hoger",
+  "Chords a semitone down": "Akkoorden een halve toon lager",
+  "As written": "Zoals geschreven",
+  "Chords up": "Akkoord omhoog",
+  "Chords down": "Akkoord omlaag"
 }

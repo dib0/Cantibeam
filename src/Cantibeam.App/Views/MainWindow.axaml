@@ -640,6 +640,13 @@
                           <Button Command="{Binding Stage.ResetStopwatchCommand}"><TextBlock Text="Reset the stopwatch" /></Button>
                         </StackPanel>
                         <TextBlock Classes="subtle" TextWrapping="Wrap" FontSize="11" Text="{Binding Stage.FieldsHint}" />
+                        <Separator />
+                        <TextBlock Classes="subtle" TextWrapping="Wrap" Text="{Binding Stage.TransposeText}" x:Name="TransposeText" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <Button x:Name="TransposeDownButton" Command="{Binding Stage.TransposeDownCommand}" AutomationProperties.Name="Chords a semitone down" ToolTip.Tip="Chords a semitone down"><TextBlock Text="♭ −1" /></Button>
+                          <Button x:Name="TransposeUpButton" Command="{Binding Stage.TransposeUpCommand}" AutomationProperties.Name="Chords a semitone up" ToolTip.Tip="Chords a semitone up"><TextBlock Text="♯ +1" /></Button>
+                          <Button Command="{Binding Stage.ResetTransposeCommand}"><TextBlock Text="As written" /></Button>
+                        </StackPanel>
                       </StackPanel>
                     </Flyout>
                   </Button.Flyout>

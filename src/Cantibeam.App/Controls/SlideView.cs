@@ -34,6 +34,9 @@ public sealed class SlideView : Control
     /// <summary>Stage mode only: show each lyric line's chords above it, in a monospaced font so they line up.</summary>
     public static readonly StyledProperty<bool> ShowChordsProperty = AvaloniaProperty.Register<SlideView, bool>(nameof(ShowChords));
 
+    /// <summary>Semitones to move the chords on the stage view by; 0 shows them as written.</summary>
+    public static readonly StyledProperty<int> ChordTransposeProperty = AvaloniaProperty.Register<SlideView, int>(nameof(ChordTranspose));
+
     /// <summary>Stage mode only: show the whole next slide below the live one, instead of its first line.</summary>
     public static readonly StyledProperty<bool> WholeNextSlideProperty = AvaloniaProperty.Register<SlideView, bool>(nameof(WholeNextSlide));
 
@@ -72,7 +75,7 @@ public sealed class SlideView : Control
 
     static SlideView()
     {
-        AffectsRender<SlideView>(SlideProperty, SlideThemeProperty, IsBlackProperty, HideTextProperty, HideBackgroundProperty, ShowLogoProperty, LogoPathProperty, LogoSizePercentProperty, StageModeProperty, NextSlideProperty, ShowChordsProperty, WholeNextSlideProperty, StageTextScaleProperty, MinFontSizeProperty, MaxFontSizeProperty);
+        AffectsRender<SlideView>(SlideProperty, SlideThemeProperty, IsBlackProperty, HideTextProperty, HideBackgroundProperty, ShowLogoProperty, LogoPathProperty, LogoSizePercentProperty, StageModeProperty, NextSlideProperty, ShowChordsProperty, ChordTransposeProperty, WholeNextSlideProperty, StageTextScaleProperty, MinFontSizeProperty, MaxFontSizeProperty);
         ClipToBoundsProperty.OverrideDefaultValue<SlideView>(true);
     }
 
@@ -95,6 +98,8 @@ public sealed class SlideView : Control
     public bool StageMode { get => GetValue(StageModeProperty); set => SetValue(StageModeProperty, value); }
     public Slide? NextSlide { get => GetValue(NextSlideProperty); set => SetValue(NextSlideProperty, value); }
     public bool ShowChords { get => GetValue(ShowChordsProperty); set => SetValue(ShowChordsProperty, value); }
+
+    public int ChordTranspose { get => GetValue(ChordTransposeProperty); set => SetValue(ChordTransposeProperty, value); }
     public bool WholeNextSlide { get => GetValue(WholeNextSlideProperty); set => SetValue(WholeNextSlideProperty, value); }
     public double StageTextScale { get => GetValue(StageTextScaleProperty); set => SetValue(StageTextScaleProperty, value); }
     public DateTime? TimerStart { get => GetValue(TimerStartProperty); set => SetValue(TimerStartProperty, value); }
@@ -193,7 +198,7 @@ public sealed class SlideView : Control
             _layoutCache = null;
             InvalidateVisual();
         }
-        else if (change.Property == MinFontSizeProperty || change.Property == MaxFontSizeProperty || change.Property == StageModeProperty || change.Property == ShowChordsProperty || change.Property == NextSlideProperty
+        else if (change.Property == MinFontSizeProperty || change.Property == MaxFontSizeProperty || change.Property == StageModeProperty || change.Property == ShowChordsProperty || change.Property == ChordTransposeProperty || change.Property == NextSlideProperty
             || change.Property == WholeNextSlideProperty || change.Property == StageTextScaleProperty)
         {
             _layoutCache = null;
@@ -592,8 +597,9 @@ public sealed class SlideView : Control
 
                 if (slide.ChordLines[i].Length > 0)
                 {
-                    chordRanges.Add((builder.Length, slide.ChordLines[i].Length));
-                    builder.Append(slide.ChordLines[i]).Append(Environment.NewLine);
+                    var chords = ChordTranspose == 0 ? slide.ChordLines[i] : Core.Lyrics.ChordTransposer.TransposeLine(slide.ChordLines[i], ChordTranspose);
+                    chordRanges.Add((builder.Length, chords.Length));
+                    builder.Append(chords).Append(Environment.NewLine);
                 }
 
                 builder.Append(slide.Lines[i]);
