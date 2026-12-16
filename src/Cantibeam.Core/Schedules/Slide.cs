@@ -14,6 +14,12 @@ public sealed record Slide
     /// </summary>
     public bool IsProse { get; init; }
 
+    /// <summary>The smallest font size for this slide (pt at 1080p) instead of the general one, as for Bible text; null for the general one.</summary>
+    public double? MinFontSize { get; init; }
+
+    /// <summary>The largest font size for this slide instead of the general one; null for the general one.</summary>
+    public double? MaxFontSize { get; init; }
+
     /// <summary>A title line above the text, larger and bold (announcements); null for none.</summary>
     public string? Heading { get; init; }
 

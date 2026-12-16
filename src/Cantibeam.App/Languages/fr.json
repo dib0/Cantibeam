@@ -1098,5 +1098,8 @@
   "Chords a semitone down": "Accords un demi-ton plus bas",
   "As written": "Tels qu'écrits",
   "Chords up": "Accords +",
-  "Chords down": "Accords −"
+  "Chords down": "Accords −",
+  "Smallest font size of Bible text": "Plus petite taille de police du texte biblique",
+  "Largest font size of Bible text": "Plus grande taille de police du texte biblique",
+  "for Bible text (empty: the same)": "pour le texte biblique (vide : identique)"
 }

@@ -627,7 +627,7 @@
  },
  {
   "id": 223,
-  "text": "Geben Sie eine Stelle so ein, wie Sie sie schreiben würden, zum Beispiel <b>Johannes 3:16</b>, <b>joh 3:16-18</b>, <b>1 Kor 13</b> oder <b>Ps 23:1-4</b>, oder wählen Sie <b>Buch</b> und Kapitel (<b>Kap.</b>) aus den Listen."
+  "text": "Geben Sie eine Stelle so ein, wie Sie sie schreiben würden, zum Beispiel <b>Johannes 3:16</b>, <b>joh 3:16-18</b>, <b>1 Kor 13</b> oder <b>Ps 23:1-4</b>, oder wählen Sie <b>Buch</b> und Kapitel (<b>Kap.</b>) aus den Listen. Hängen Sie <b>a</b> oder <b>b</b> an einen Vers für seine erste oder zweite Hälfte, geteilt am Satzzeichen, das der Mitte am nächsten ist: <b>Johannes 3:16a</b>, <b>Johannes 3:16b-18</b>."
  },
  {
   "id": 224,
@@ -1789,7 +1789,7 @@
  },
  {
   "id": 519,
-  "text": "Die kleinste und größte Textgröße. Der Text wird innerhalb dieses Bereichs so groß gemacht, wie er auf die Folie passt. Standard: 24 bis 96."
+  "text": "Die kleinste und größte Textgröße. Der Text wird innerhalb dieses Bereichs so groß gemacht, wie er auf die Folie passt. Standard: 24 bis 96. Die zweite Zeile legt einen eigenen Bereich für Bibelstellen fest, etwa kleiner, damit lange Verse passen; leer bleibt derselbe Bereich."
  },
  {
   "id": 520,

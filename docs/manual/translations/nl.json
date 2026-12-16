@@ -627,7 +627,7 @@
  },
  {
   "id": 223,
-  "text": "Typ een tekstverwijzing zoals je die zou schrijven, bijvoorbeeld <b>Johannes 3:16</b>, <b>joh 3:16-18</b>, <b>1 Kor 13</b> of <b>Ps 23:1-4</b>, of kies een <b>Boek</b> en hoofdstuk (<b>Hfst.</b>) in de lijsten."
+  "text": "Typ een tekstverwijzing zoals je die zou schrijven, bijvoorbeeld <b>Johannes 3:16</b>, <b>joh 3:16-18</b>, <b>1 Kor 13</b> of <b>Ps 23:1-4</b>, of kies een <b>Boek</b> en hoofdstuk (<b>Hfst.</b>) in de lijsten. Zet <b>a</b> of <b>b</b> achter een vers voor de eerste of tweede helft, geknipt bij het leesteken het dichtst bij het midden: <b>Johannes 3:16a</b>, <b>Johannes 3:16b-18</b>."
  },
  {
   "id": 224,
@@ -1789,7 +1789,7 @@
  },
  {
   "id": 519,
-  "text": "De kleinste en grootste tekstgrootte. Tekst wordt binnen dit bereik zo groot gemaakt als op de dia past. Standaard 24 tot 96."
+  "text": "De kleinste en grootste tekstgrootte. Tekst wordt binnen dit bereik zo groot gemaakt als op de dia past. Standaard 24 tot 96. De tweede regel geeft Bijbelgedeelten een eigen bereik, bijvoorbeeld kleiner zodat lange verzen passen; laat hem leeg voor hetzelfde bereik."
  },
  {
   "id": 520,

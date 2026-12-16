@@ -479,6 +479,16 @@ public sealed class OptionsViewModelTests
         vm.Apply();
         Assert.Equal(1000, settings.MediaFadeOutMilliseconds);
 
+        vm.BibleMinFontSize = 70;
+        vm.BibleMaxFontSize = 40;
+        vm.Apply();
+        Assert.Equal((40d, 70d), (settings.BibleMinFontSize!.Value, settings.BibleMaxFontSize!.Value));
+        vm.BibleMinFontSize = 2;
+        vm.BibleMaxFontSize = null;
+        vm.Apply();
+        Assert.Equal(8d, settings.BibleMinFontSize);
+        Assert.Null(settings.BibleMaxFontSize);
+
         vm.CaptionModel = " whisper-large ";
         vm.Apply();
         Assert.Equal("whisper-large", settings.CaptionModel);

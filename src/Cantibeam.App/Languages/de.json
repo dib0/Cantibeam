@@ -1098,5 +1098,8 @@
   "Chords a semitone down": "Akkorde einen Halbton tiefer",
   "As written": "Wie notiert",
   "Chords up": "Akkorde hoch",
-  "Chords down": "Akkorde runter"
+  "Chords down": "Akkorde runter",
+  "Smallest font size of Bible text": "Kleinste Schriftgröße von Bibeltext",
+  "Largest font size of Bible text": "Größte Schriftgröße von Bibeltext",
+  "for Bible text (empty: the same)": "für Bibeltext (leer: dasselbe)"
 }

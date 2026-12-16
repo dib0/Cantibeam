@@ -80,6 +80,8 @@ public sealed partial class OptionsViewModel : ViewModelBase
         MediaFadeOutMilliseconds = settings.MediaFadeOutMilliseconds;
         MinFontSize = (decimal)settings.MinFontSize;
         MaxFontSize = (decimal)settings.MaxFontSize;
+        BibleMinFontSize = (decimal?)settings.BibleMinFontSize;
+        BibleMaxFontSize = (decimal?)settings.BibleMaxFontSize;
         ClearLiveOnRemove = settings.ClearLiveOnRemove;
         AdvanceToNextItem = settings.AdvanceToNextItem;
         StageShowChords = settings.StageShowChords;
@@ -216,6 +218,11 @@ public sealed partial class OptionsViewModel : ViewModelBase
 
     [ObservableProperty] public partial decimal? MediaFadeOutMilliseconds { get; set; }
     [ObservableProperty] public partial decimal? MinFontSize { get; set; }
+
+    /// <summary>The font size range of Bible text; empty uses the general range.</summary>
+    [ObservableProperty] public partial decimal? BibleMinFontSize { get; set; }
+
+    [ObservableProperty] public partial decimal? BibleMaxFontSize { get; set; }
     [ObservableProperty] public partial decimal? MaxFontSize { get; set; }
     [ObservableProperty] public partial bool ClearLiveOnRemove { get; set; }
     [ObservableProperty] public partial bool AdvanceToNextItem { get; set; }
@@ -615,6 +622,15 @@ public sealed partial class OptionsViewModel : ViewModelBase
         var max = (double)Math.Clamp(MaxFontSize ?? 96, 8, 400);
         _settings.MinFontSize = Math.Min(min, max);
         _settings.MaxFontSize = Math.Max(min, max);
+        double? bibleMin = BibleMinFontSize is { } bmin ? (double)Math.Clamp(bmin, 8, 200) : null;
+        double? bibleMax = BibleMaxFontSize is { } bmax ? (double)Math.Clamp(bmax, 8, 400) : null;
+        if (bibleMin is { } low && bibleMax is { } high && low > high)
+        {
+            (bibleMin, bibleMax) = (high, low);
+        }
+
+        _settings.BibleMinFontSize = bibleMin;
+        _settings.BibleMaxFontSize = bibleMax;
         _settings.ClearLiveOnRemove = ClearLiveOnRemove;
         _settings.AdvanceToNextItem = AdvanceToNextItem;
         _settings.StageShowChords = StageShowChords;

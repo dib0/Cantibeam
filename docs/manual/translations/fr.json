@@ -627,7 +627,7 @@
  },
  {
   "id": 223,
-  "text": "Tapez une référence comme vous l'écririez, par exemple <b>Jean 3:16</b>, <b>jn 3:16-18</b>, <b>1 Cor 13</b> ou <b>Ps 23:1-4</b>, ou choisissez un <b>Livre</b> et un chapitre (<b>Ch.</b>) dans les listes."
+  "text": "Tapez une référence comme vous l'écririez, par exemple <b>Jean 3:16</b>, <b>jn 3:16-18</b>, <b>1 Cor 13</b> ou <b>Ps 23:1-4</b>, ou choisissez un <b>Livre</b> et un chapitre (<b>Ch.</b>) dans les listes. Ajoutez <b>a</b> ou <b>b</b> à un verset pour sa première ou sa seconde moitié, coupée à la ponctuation la plus proche du milieu : <b>Jean 3:16a</b>, <b>Jean 3:16b-18</b>."
  },
  {
   "id": 224,
@@ -1789,7 +1789,7 @@
  },
  {
   "id": 519,
-  "text": "La plus petite et la plus grande taille de texte. Le texte est affiché aussi grand que la diapositive le permet dans cette plage. Par défaut : 24 à 96."
+  "text": "La plus petite et la plus grande taille de texte. Le texte est affiché aussi grand que la diapositive le permet dans cette plage. Par défaut : 24 à 96. La seconde ligne fixe une plage à part pour les passages bibliques, par exemple plus petite pour que les longs versets tiennent ; laissez-la vide pour garder la même plage."
  },
  {
   "id": 520,

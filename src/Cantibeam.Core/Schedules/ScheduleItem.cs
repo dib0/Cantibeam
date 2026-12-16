@@ -27,6 +27,11 @@ public sealed record SlideOptions
     /// <summary>Soft limit on characters per Bible slide, so long verses get a slide each.</summary>
     public int MaxCharsPerBibleSlide { get; init; } = 350;
 
+    /// <summary>The font size range of Bible text (pt at 1080p); null uses the general range.</summary>
+    public double? BibleMinFontSize { get; init; }
+
+    public double? BibleMaxFontSize { get; init; }
+
     public bool ShowSongFooter { get; init; } = true;
 
     /// <summary>With <see cref="ShowSongFooter"/>, shows the title, author and copyright on a song's first slide only.</summary>

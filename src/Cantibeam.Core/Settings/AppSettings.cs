@@ -109,6 +109,12 @@ public sealed class AppSettings
 
     public double MaxFontSize { get; set; } = 96;
 
+    /// <summary>The smallest font size of Bible passages; null uses <see cref="MinFontSize"/>.</summary>
+    public double? BibleMinFontSize { get; set; }
+
+    /// <summary>The largest font size of Bible passages; null uses <see cref="MaxFontSize"/>.</summary>
+    public double? BibleMaxFontSize { get; set; }
+
     /// <summary>Clear the live screen when the live item is removed from the schedule.</summary>
     public bool ClearLiveOnRemove { get; set; } = true;
 
@@ -365,6 +371,8 @@ public sealed class AppSettings
         SongFooterFirstSlideOnly = SongFooterFirstSlideOnly,
         ChurchCcliNumber = ChurchCcliNumber,
         CapitaliseFirstLetter = CapitaliseFirstLetter,
+        BibleMinFontSize = BibleMinFontSize,
+        BibleMaxFontSize = BibleMaxFontSize,
     };
 }
 

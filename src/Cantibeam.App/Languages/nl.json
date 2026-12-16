@@ -1098,5 +1098,8 @@
   "Chords a semitone down": "Akkoorden een halve toon lager",
   "As written": "Zoals geschreven",
   "Chords up": "Akkoord omhoog",
-  "Chords down": "Akkoord omlaag"
+  "Chords down": "Akkoord omlaag",
+  "Smallest font size of Bible text": "Kleinste lettergrootte van Bijbeltekst",
+  "Largest font size of Bible text": "Grootste lettergrootte van Bijbeltekst",
+  "for Bible text (empty: the same)": "voor Bijbeltekst (leeg: hetzelfde)"
 }

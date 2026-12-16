@@ -43,13 +43,13 @@ public sealed class BiblePassageItem(string reference, string bibleName, IReadOn
             return null;
         }
 
-        var verses = resolved.Select(r => new PassageVerse(r.Chapter.Number, r.Verse.Number, r.Verse.Text)).ToArray();
+        var verses = resolved.Select(r => new PassageVerse(r.Chapter.Number, r.Verse.Number, reference.TextOf(r.Chapter.Number, r.Verse.Number, r.Verse.Text))).ToArray();
         var normalised = reference with { BookText = book.Name };
         PassageVerse[] secondVerses = [];
         if (second is not null && !ReferenceEquals(second, bible) && second.GetBook(book.Number) is { } secondBook)
         {
             secondVerses = [.. verses
-                .Select(v => secondBook.GetChapter(v.Chapter)?.GetVerse(v.Verse) is { } found ? new PassageVerse(v.Chapter, v.Verse, found.Text) : null)
+                .Select(v => secondBook.GetChapter(v.Chapter)?.GetVerse(v.Verse) is { } found ? new PassageVerse(v.Chapter, v.Verse, reference.TextOf(v.Chapter, v.Verse, found.Text)) : null)
                 .OfType<PassageVerse>()];
         }
 
@@ -125,6 +125,8 @@ public sealed class BiblePassageItem(string reference, string bibleName, IReadOn
                 TranslationLines = secondText.Length > 0 ? [secondText] : [],
                 SideBySide = secondText.Length > 0,
                 FooterLines = [$"{Reference} ({BibleNames})"],
+                MinFontSize = options.BibleMinFontSize,
+                MaxFontSize = options.BibleMaxFontSize,
             });
             batch.Clear();
             chars = 0;

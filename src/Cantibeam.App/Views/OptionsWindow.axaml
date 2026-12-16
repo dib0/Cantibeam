@@ -124,10 +124,18 @@
             <TextBlock Grid.Row="1" Text="Default Bible theme" VerticalAlignment="Center" />
             <ComboBox Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding BibleThemeNames}" SelectedItem="{Binding DefaultBibleThemeName}" />
             <TextBlock Grid.Row="2" Text="Font size range (pt @1080p)" VerticalAlignment="Center" />
-            <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Spacing="8">
-              <NumericUpDown Width="130" Minimum="8" Maximum="200" Value="{Binding MinFontSize}" FormatString="0" />
-              <TextBlock Text="to" VerticalAlignment="Center" />
-              <NumericUpDown Width="130" Minimum="8" Maximum="400" Value="{Binding MaxFontSize}" FormatString="0" />
+            <StackPanel Grid.Row="2" Grid.Column="1" Spacing="6">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <NumericUpDown Width="130" Minimum="8" Maximum="200" Value="{Binding MinFontSize}" FormatString="0" />
+                <TextBlock Text="to" VerticalAlignment="Center" />
+                <NumericUpDown Width="130" Minimum="8" Maximum="400" Value="{Binding MaxFontSize}" FormatString="0" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <NumericUpDown x:Name="BibleMinFontBox" Width="130" Minimum="8" Maximum="200" Value="{Binding BibleMinFontSize}" FormatString="0" AutomationProperties.Name="Smallest font size of Bible text" />
+                <TextBlock Text="to" VerticalAlignment="Center" />
+                <NumericUpDown x:Name="BibleMaxFontBox" Width="130" Minimum="8" Maximum="400" Value="{Binding BibleMaxFontSize}" FormatString="0" AutomationProperties.Name="Largest font size of Bible text" />
+                <TextBlock Text="for Bible text (empty: the same)" VerticalAlignment="Center" Classes="subtle" />
+              </StackPanel>
             </StackPanel>
             <TextBlock Grid.Row="3" Text="Max lines per slide" VerticalAlignment="Center" />
             <NumericUpDown Grid.Row="3" Grid.Column="1" Minimum="0" Maximum="40" Value="{Binding MaxLinesPerSlide}" FormatString="0" />

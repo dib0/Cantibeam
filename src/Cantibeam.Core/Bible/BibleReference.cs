@@ -3,34 +3,113 @@ using System.Text.RegularExpressions;
 
 namespace Cantibeam.Core.Bible;
 
-/// <summary>A parsed reference such as "John 3:16-18" or "1 Cor 13".</summary>
+/// <summary>
+/// A parsed reference such as "John 3:16-18" or "1 Cor 13". A verse may be cut in half: "John 3:16a" is its first
+/// part, "John 3:16b-18" starts at the second part of verse 16 and "John 3:14-16a" ends with the first part of 16.
+/// </summary>
 public sealed record BibleReference(string BookText, int Chapter, int? FromVerse, int? ToChapter, int? ToVerse)
 {
+    /// <summary>'a' or 'b' after the first verse, or null for the whole verse.</summary>
+    public char? FromPart { get; init; }
+
+    /// <summary>'a' or 'b' after the last verse, or null for the whole verse.</summary>
+    public char? ToPart { get; init; }
+
+    /// <summary>Whether the reference is one verse (whole or in part).</summary>
+    public bool IsOneVerse => FromVerse is not null && (ToChapter is null || ToChapter == Chapter) && (ToVerse is null || ToVerse == FromVerse);
+
     public override string ToString()
     {
         var s = $"{BookText} {Chapter}";
         if (FromVerse is int f)
         {
-            s += $":{f}";
+            s += $":{f}{FromPart}";
         }
 
         if (ToChapter is int tc && tc != Chapter)
         {
-            s += $"-{tc}:{ToVerse}";
+            s += $"-{tc}:{ToVerse}{ToPart}";
         }
         else if (ToVerse is int tv && tv != FromVerse)
         {
-            s += $"-{tv}";
+            s += $"-{tv}{ToPart}";
         }
 
         return s;
+    }
+
+    /// <summary>
+    /// The text of verse <paramref name="chapter"/>:<paramref name="verse"/> as this reference shows it: the first
+    /// or the second part when the reference cuts that verse, otherwise the whole verse.
+    /// </summary>
+    public string TextOf(int chapter, int verse, string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        if (IsOneVerse)
+        {
+            return (FromPart ?? ToPart) is { } part && chapter == Chapter && verse == FromVerse ? VerseParts.Part(text, part) : text;
+        }
+
+        if (FromPart == 'b' && chapter == Chapter && verse == FromVerse)
+        {
+            return VerseParts.Part(text, 'b');
+        }
+
+        return ToPart == 'a' && chapter == (ToChapter ?? Chapter) && verse == ToVerse ? VerseParts.Part(text, 'a') : text;
+    }
+}
+
+/// <summary>Cuts a verse in two, as "16a" and "16b" do: at the punctuation nearest the middle, or else at a space.</summary>
+public static class VerseParts
+{
+    public static (string First, string Second) Split(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        text = text.Trim();
+        var middle = text.Length / 2;
+        int? best = null;
+        for (var i = 1; i < text.Length - 1; i++)
+        {
+            if (text[i] is ',' or ';' or ':' or '.' or '!' or '?' or '，' or '。' or '；' && char.IsWhiteSpace(text[i + 1])
+                && (best is null || Math.Abs(i - middle) < Math.Abs(best.Value - middle)))
+            {
+                best = i;
+            }
+        }
+
+        if (best is null)
+        {
+            for (var i = 1; i < text.Length - 1; i++)
+            {
+                if (char.IsWhiteSpace(text[i]) && (best is null || Math.Abs(i - middle) < Math.Abs(best.Value - middle)))
+                {
+                    best = i - 1;
+                }
+            }
+        }
+
+        // Text without spaces is cut in the middle when it is Chinese or Japanese; one word stays whole.
+        if (best is null && Schedules.BiblePassageItem.DisplayLength(text) == text.Length)
+        {
+            return (text, string.Empty);
+        }
+
+        var cut = (best ?? (middle - 1)) + 1;
+        return cut <= 0 || cut >= text.Length ? (text, string.Empty) : (text[..cut].Trim(), text[cut..].Trim());
+    }
+
+    /// <summary>The first ('a') or second ('b') part of a verse.</summary>
+    public static string Part(string text, char part)
+    {
+        var (first, second) = Split(text);
+        return part == 'b' ? second : first;
     }
 }
 
 public static partial class BibleReferenceParser
 {
     // "1 John 3:16-18", "Gen 1", "Psalm 23:1-6", "John 3:16-4:2", "Rom 8.28"
-    [GeneratedRegex(@"^\s*(?<book>(?:[1-3]\s*)?[^\d:.\-]+?)\s*(?<c>\d+)(?:\s*[:.]\s*(?<v>\d+))?(?:\s*[-–]\s*(?:(?<c2>\d+)\s*[:.]\s*)?(?<v2>\d+))?\s*$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"^\s*(?<book>(?:[1-3]\s*)?[^\d:.\-]+?)\s*(?<c>\d+)(?:\s*[:.]\s*(?<v>\d+)(?<p>[ab])?)?(?:\s*[-–]\s*(?:(?<c2>\d+)\s*[:.]\s*)?(?<v2>\d+)(?<p2>[ab])?)?\s*$", RegexOptions.CultureInvariant)]
     private static partial Regex ReferencePattern();
 
     public static bool TryParse(string? text, out BibleReference reference)
@@ -59,7 +138,18 @@ public static partial class BibleReferenceParser
             to = null;
         }
 
-        reference = new BibleReference(m.Groups["book"].Value.Trim(), chapter, from, toChapter, to);
+        reference = new BibleReference(m.Groups["book"].Value.Trim(), chapter, from, toChapter, to)
+        {
+            FromPart = m.Groups["p"].Success && from is not null ? m.Groups["p"].Value[0] : null,
+            ToPart = m.Groups["p2"].Success && to is not null ? m.Groups["p2"].Value[0] : null,
+        };
+
+        // "16a-16b" is the whole verse.
+        if (reference.FromPart == 'a' && reference.ToPart == 'b' && reference.IsOneVerse)
+        {
+            reference = reference with { FromPart = null, ToPart = null };
+        }
+
         return true;
     }
 

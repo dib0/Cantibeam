@@ -504,8 +504,14 @@ public sealed class SlideView : Control
         }
     }
 
+    // The font size range of the slide being laid out: its own (Bible text) or the general one.
+    private double _minSize;
+    private double _maxSize;
+
     private LayoutCache Layout(Rect bounds, Slide slide, IReadOnlyList<string>? fitLines, Theme theme, double scale, bool stage)
     {
+        _minSize = slide.MinFontSize ?? MinFontSize;
+        _maxSize = Math.Max(_minSize, slide.MaxFontSize ?? MaxFontSize);
         // The theme margin is extra space on top of the standard 5% border.
         var margin = bounds.Width * (0.05 + Math.Clamp(theme.MarginPercent, 0, 30) / 100);
         var footerText = !stage && slide.FooterLines.Count > 0 ? string.Join(Environment.NewLine, slide.FooterLines.Where(l => !string.IsNullOrWhiteSpace(l))) : string.Empty;
@@ -662,7 +668,7 @@ public sealed class SlideView : Control
             return text;
         }
 
-        double lo = MinFontSize * scale * textScale, hi = (stage ? MaxFontSize * 1.2 * textScale : MaxFontSize) * scale;
+        double lo = _minSize * scale * textScale, hi = (stage ? _maxSize * 1.2 * textScale : _maxSize) * scale;
         // Prose is measured wrapped at the text width (CJK text has no spaces, so it must wrap per
         // character); lyrics are measured unwrapped, with a little slack so rounding never breaks a line.
         var fitText = fitLines is null || chordRanges is not null ? mainText : string.Join(Environment.NewLine, fitLines);
@@ -785,7 +791,7 @@ public sealed class SlideView : Control
         FormattedText Right(double size, IBrush b) => Text(second, theme.TranslateFontFamily, size, secondWeight, secondStyle, b, width, align);
         bool Fits(double size) => Left(size, brush).Height <= area.Height && Right(size, secondBrush).Height <= area.Height;
 
-        double lo = MinFontSize * scale, hi = MaxFontSize * scale;
+        double lo = _minSize * scale, hi = _maxSize * scale;
         if (Fits(hi))
         {
             lo = hi;

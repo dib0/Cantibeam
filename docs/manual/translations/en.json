@@ -627,7 +627,7 @@
  },
  {
   "id": 223,
-  "text": "Type a reference the way you would write it, for example <b>John 3:16</b>, <b>jn 3:16-18</b>, <b>1 Cor 13</b> or <b>Ps 23:1-4</b>, or pick a <b>Book</b> and chapter (<b>Ch.</b>) from the lists."
+  "text": "Type a reference the way you would write it, for example <b>John 3:16</b>, <b>jn 3:16-18</b>, <b>1 Cor 13</b> or <b>Ps 23:1-4</b>, or pick a <b>Book</b> and chapter (<b>Ch.</b>) from the lists. Add <b>a</b> or <b>b</b> to a verse for its first or second half, cut at the punctuation nearest the middle: <b>John 3:16a</b>, <b>John 3:16b-18</b>."
  },
  {
   "id": 224,
@@ -1789,7 +1789,7 @@
  },
  {
   "id": 519,
-  "text": "The smallest and largest text size. Text is made as large as fits on the slide within this range. Default 24 to 96."
+  "text": "The smallest and largest text size. Text is made as large as fits on the slide within this range. Default 24 to 96. The second line sets a separate range for Bible passages, for example smaller so that long verses fit; leave it empty to use the same range."
  },
  {
   "id": 520,

@@ -627,7 +627,7 @@
  },
  {
   "id": 223,
-  "text": "Escriba una cita tal como la escribiría, por ejemplo <b>Juan 3:16</b>, <b>jn 3:16-18</b>, <b>1 Cor 13</b> o <b>Sal 23:1-4</b>, o elija un <b>Libro</b> y un capítulo (<b>Cap.</b>) en las listas."
+  "text": "Escriba una cita tal como la escribiría, por ejemplo <b>Juan 3:16</b>, <b>jn 3:16-18</b>, <b>1 Cor 13</b> o <b>Sal 23:1-4</b>, o elija un <b>Libro</b> y un capítulo (<b>Cap.</b>) en las listas. Añada <b>a</b> o <b>b</b> a un versículo para su primera o segunda mitad, cortada en el signo de puntuación más cercano al centro: <b>Juan 3:16a</b>, <b>Juan 3:16b-18</b>."
  },
  {
   "id": 224,
@@ -1789,7 +1789,7 @@
  },
  {
   "id": 519,
-  "text": "El tamaño de texto mínimo y máximo. El texto se hace tan grande como quepa en la diapositiva dentro de este intervalo. Predeterminado: de 24 a 96."
+  "text": "El tamaño de texto mínimo y máximo. El texto se hace tan grande como quepa en la diapositiva dentro de este intervalo. Predeterminado: de 24 a 96. La segunda línea fija un intervalo propio para los pasajes bíblicos, por ejemplo más pequeño para que quepan los versículos largos; déjela vacía para usar el mismo intervalo."
  },
  {
   "id": 520,
