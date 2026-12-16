@@ -3,7 +3,8 @@
     Packs the Stream Deck plugin and the Bitfocus Companion module for a release.
 .DESCRIPTION
     Writes artifacts/integrations/Cantibeam.streamDeckPlugin, which the Elgato Stream Deck program installs on a
-    double-click: a zip of the plugin folder. The plugin's tests run first.
+    double-click (a zip of the plugin folder), and cantibeam-<version>.tgz, which Companion imports on its Modules
+    page. The tests of both run first.
 #>
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
@@ -28,3 +29,19 @@ finally {
     $zip.Dispose()
 }
 Write-Host "Built $plugin"
+
+Push-Location "$root\integrations\companion"
+try {
+    npm ci --no-audit --no-fund
+    if ($LASTEXITCODE -ne 0) { throw "npm ci failed for the Companion module" }
+    npm test
+    if ($LASTEXITCODE -ne 0) { throw "The Companion module's tests failed" }
+    Remove-Item *.tgz -ErrorAction SilentlyContinue
+    npx companion-module-build
+    if ($LASTEXITCODE -ne 0) { throw "companion-module-build failed" }
+    Move-Item *.tgz $output -Force
+}
+finally {
+    Pop-Location
+}
+Get-ChildItem $output -Filter *.tgz | ForEach-Object { Write-Host "Built $($_.FullName)" }

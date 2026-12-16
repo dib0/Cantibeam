@@ -116,7 +116,7 @@ For a slideshow before the service, add an image group, then **Edit item** on it
 
 ### Stream Deck and Companion
 
-Plug a Stream Deck (the second version, MK.2 or XL) into the Cantibeam computer and turn it on under **Options > Stream Deck**: Cantibeam draws the keys itself, without the Elgato software, and lights them up for black screen, hidden text, the logo and the live item. With the Elgato software, or from another computer, use the plugin in [integrations/streamdeck](integrations/streamdeck), which talks to Cantibeam's [control API](docs/control-api.md) with a token from **Options > Network**.
+Plug a Stream Deck (the second version, MK.2 or XL) into the Cantibeam computer and turn it on under **Options > Stream Deck**: Cantibeam draws the keys itself, without the Elgato software, and lights them up for black screen, hidden text, the logo and the live item. With the Elgato software, or from another computer, use the plugin in [integrations/streamdeck](integrations/streamdeck); for Bitfocus Companion, the module in [integrations/companion](integrations/companion). Both talk to Cantibeam's [control API](docs/control-api.md) with a token from **Options > Network**.
 
 ### NDI output
 

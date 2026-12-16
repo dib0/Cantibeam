@@ -1,0 +1,22 @@
+{
+  "$schema": "../node_modules/@companion-module/base/assets/manifest.schema.json",
+  "id": "cantibeam",
+  "name": "Cantibeam",
+  "shortname": "cantibeam",
+  "description": "Control Cantibeam, the free church presentation program: slides, items, black screen, logo, song sections and stage messages, with feedbacks and variables for the live state.",
+  "manufacturer": "Cantibeam",
+  "products": ["Cantibeam"],
+  "keywords": ["church", "lyrics", "presentation", "worship"],
+  "version": "0.0.0",
+  "license": "MIT",
+  "repository": "git+https://github.com/dib0/Cantibeam.git",
+  "bugs": "https://github.com/dib0/Cantibeam/issues",
+  "maintainers": [{ "name": "Cantibeam" }],
+  "legacyIds": [],
+  "runtime": {
+    "type": "node22",
+    "api": "nodejs-ipc",
+    "apiVersion": "0.0.0",
+    "entrypoint": "../src/main.js"
+  }
+}

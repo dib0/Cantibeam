@@ -72,3 +72,4 @@ curl -k -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
 ## Ready-made clients
 
 - `integrations/streamdeck`: a plugin for the Elgato Stream Deck program.
+- `integrations/companion`: a module for Bitfocus Companion.

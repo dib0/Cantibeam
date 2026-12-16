@@ -39,6 +39,11 @@ jobs:
           node-version: '24'
       - name: Test the Stream Deck plugin
         run: node --test "integrations/streamdeck/test/*.test.js"
+      - name: Test the Companion module
+        working-directory: integrations/companion
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
 
   package-windows:
     needs: test
@@ -65,7 +70,10 @@ jobs:
         run: |
           $version = if ($env:GITHUB_REF -like 'refs/tags/v*') { $env:GITHUB_REF_NAME.TrimStart('v') } else { $null }
           if ($version) { ./build/build-installer.ps1 -Version $version } else { ./build/build-installer.ps1 }
-      - name: Pack the Stream Deck plugin
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Pack the Stream Deck plugin and the Companion module
         shell: pwsh
         run: ./build/pack-integrations.ps1
       - uses: actions/upload-artifact@v5

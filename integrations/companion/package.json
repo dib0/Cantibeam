@@ -1,0 +1,26 @@
+{
+  "name": "cantibeam",
+  "version": "1.0.0",
+  "description": "Bitfocus Companion module for Cantibeam, the free church presentation program",
+  "type": "commonjs",
+  "main": "src/main.js",
+  "license": "MIT",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dib0/Cantibeam.git"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "package": "companion-module-build"
+  },
+  "engines": {
+    "node": "^22.8"
+  },
+  "dependencies": {
+    "@companion-module/base": "~1.12.1"
+  },
+  "devDependencies": {
+    "@companion-module/tools": "~2.9.1"
+  }
+}

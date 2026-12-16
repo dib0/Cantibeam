@@ -1,0 +1,198 @@
+// Bitfocus Companion module for Cantibeam: actions for the live screen, feedbacks and variables that follow it,
+// and ready-made buttons.
+'use strict';
+
+const { InstanceBase, InstanceStatus, runEntrypoint, combineRgb } = require('@companion-module/base');
+const { request, variablesFor, feedbackOn, CantibeamError } = require('./api.js');
+
+const WHITE = combineRgb(255, 255, 255);
+const DARK = combineRgb(40, 44, 52);
+const RED = combineRgb(176, 0, 32);
+const ORANGE = combineRgb(196, 120, 0);
+const BLUE = combineRgb(30, 90, 200);
+const GREEN = combineRgb(30, 127, 60);
+
+class CantibeamInstance extends InstanceBase {
+  async init(config) {
+    this.config = config;
+    this.state = null;
+    this.version = 0;
+    this.running = true;
+    this.setActionDefinitions(this.actions());
+    this.setFeedbackDefinitions(this.feedbacks());
+    this.setVariableDefinitions(VARIABLES);
+    this.setPresetDefinitions(presets());
+    this.follow();
+  }
+
+  async destroy() {
+    this.running = false;
+    this.generation = (this.generation ?? 0) + 1;
+  }
+
+  async configUpdated(config) {
+    this.config = config;
+    this.version = 0;
+    this.follow();
+  }
+
+  getConfigFields() {
+    return [
+      { type: 'static-text', id: 'info', width: 12, label: 'Cantibeam',
+        value: 'In Cantibeam, Options > Network: turn on the lyrics page and remote control, tick "Let the Stream Deck plugin, Bitfocus Companion and other tools control the live screen with a token" and press Copy next to the token.' },
+      { type: 'textinput', id: 'host', label: 'Address of the Cantibeam computer', width: 8, default: '' },
+      { type: 'number', id: 'port', label: 'Remote control port', width: 4, min: 1, max: 65535, default: 1113 },
+      { type: 'checkbox', id: 'https', label: 'Encrypted (HTTPS), as in Cantibeam', width: 4, default: true },
+      { type: 'textinput', id: 'token', label: 'Control token', width: 8, default: '' },
+      { type: 'textinput', id: 'fingerprint', label: 'Certificate fingerprint (SHA-256)', width: 12, default: '',
+        tooltip: 'Filled in on the first connection; it should match the fingerprint in Cantibeam, Options > Network. Empty it after making a new certificate in Cantibeam.' },
+    ];
+  }
+
+  options() {
+    return { onFingerprint: fingerprint => this.saveConfig({ ...this.config, fingerprint }) };
+  }
+
+  /** Follows the live state: Cantibeam answers a request as soon as something changes. */
+  async follow() {
+    const generation = (this.generation = (this.generation ?? 0) + 1);
+    this.updateStatus(InstanceStatus.Connecting);
+    while (this.running && generation === this.generation) {
+      try {
+        const answer = await request(this.config, 'GET', `/api/v1/state${this.version ? `?v=${this.version}` : ''}`, undefined, this.options());
+        if (generation !== this.generation) return;
+        this.updateStatus(InstanceStatus.Ok);
+        if (answer && answer.version !== this.version) {
+          this.version = answer.version;
+          this.state = answer.state;
+          this.setVariableValues(variablesFor(this.state));
+          this.checkFeedbacks('black', 'hidden', 'logo', 'item_live', 'message_shown');
+        }
+      } catch (error) {
+        if (generation !== this.generation) return;
+        const reason = error instanceof CantibeamError ? error.reason : 'unreachable';
+        this.updateStatus(reason === 'address' || reason === 'token' || reason === 'certificate' ? InstanceStatus.BadConfig : InstanceStatus.ConnectionFailure, error.message);
+        this.version = 0;
+        await new Promise(resolve => setTimeout(resolve, 3000));
+      }
+    }
+  }
+
+  async run(command) {
+    try {
+      await request(this.config, 'POST', '/api/v1/command', command, { ...this.options(), timeoutMs: 5000 });
+    } catch (error) {
+      this.log('warn', `${command.action}: ${error.message}`);
+    }
+  }
+
+  actions() {
+    const simple = (name, action, description) => ({ name, description, options: [], callback: () => this.run({ action }) });
+    return {
+      next: simple('Next slide', 'next', 'The next slide of the live item.'),
+      previous: simple('Previous slide', 'previous', 'The previous slide of the live item.'),
+      next_item: simple('Next item', 'next-item', 'Puts the item after the live one live.'),
+      previous_item: simple('Previous item', 'previous-item', 'Puts the item before the live one live.'),
+      black: simple('Black screen on or off', 'black'),
+      hide: simple('Hide text on or off', 'hide'),
+      logo: simple('Logo on or off', 'logo'),
+      clear: simple('Clear the live screen', 'clear'),
+      clear_message: simple('Clear stage message', 'clear-message'),
+      slide: {
+        name: 'Go to slide',
+        options: [{ type: 'number', id: 'slide', label: 'Slide (from 1)', default: 1, min: 1, max: 999 }],
+        callback: action => this.run({ action: 'slide', index: Number(action.options.slide) - 1 }),
+      },
+      item: {
+        name: 'Go to item',
+        options: [{ type: 'number', id: 'item', label: 'Item in the schedule (from 1)', default: 1, min: 1, max: 999 }],
+        callback: action => this.run({ action: 'item', index: Number(action.options.item) - 1 }),
+      },
+      section: {
+        name: 'Go to section of the live song',
+        options: [{ type: 'textinput', id: 'section', label: 'Section, such as C, V2 or B', default: 'C' }],
+        callback: action => {
+          const text = String(action.options.section ?? '').trim();
+          if (text) return this.run({ action: 'section', text });
+        },
+      },
+      message: {
+        name: 'Stage message',
+        options: [{ type: 'textinput', id: 'message', label: 'Message for the stage view', default: '', useVariables: true }],
+        callback: async (action, context) => {
+          const text = (await context.parseVariablesInString(String(action.options.message ?? ''))).trim().slice(0, 200);
+          if (text) await this.run({ action: 'message', text });
+        },
+      },
+    };
+  }
+
+  feedbacks() {
+    const boolean = (name, bgcolor, options = []) => ({
+      type: 'boolean', name, defaultStyle: { bgcolor, color: WHITE }, options,
+    });
+    const on = id => feedback => feedbackOn(id, feedback.options, this.state);
+    return {
+      black: { ...boolean('Black screen is on', RED), callback: on('black') },
+      hidden: { ...boolean('Text is hidden', ORANGE), callback: on('hidden') },
+      logo: { ...boolean('Logo is showing', BLUE), callback: on('logo') },
+      item_live: {
+        ...boolean('Item is live', GREEN, [{ type: 'number', id: 'item', label: 'Item in the schedule (from 1)', default: 1, min: 1, max: 999 }]),
+        callback: on('item_live'),
+      },
+      message_shown: { ...boolean('A stage message is showing', ORANGE), callback: on('message_shown') },
+    };
+  }
+}
+
+const VARIABLES = [
+  { variableId: 'title', name: 'Title of the live item' },
+  { variableId: 'slide', name: 'Live slide number' },
+  { variableId: 'slides', name: 'Number of slides in the live item' },
+  { variableId: 'section', name: 'Section of the live slide' },
+  { variableId: 'item', name: 'Number of the live item in the schedule (0 when nothing is live)' },
+  { variableId: 'item_title', name: 'Title of the live item in the schedule' },
+  { variableId: 'next_item_title', name: 'Title of the next item' },
+  { variableId: 'items', name: 'Number of items in the schedule' },
+  { variableId: 'message', name: 'Stage message' },
+  { variableId: 'black', name: 'Black screen is on' },
+  { variableId: 'text_hidden', name: 'Text is hidden' },
+  { variableId: 'logo', name: 'Logo is showing' },
+];
+
+function presets() {
+  const button = (category, name, text, actionId, options = {}, feedbacks = []) => ({
+    type: 'button', category, name,
+    style: { text, size: 'auto', color: WHITE, bgcolor: DARK },
+    steps: [{ down: [{ actionId, options }], up: [] }],
+    feedbacks,
+  });
+  const result = {
+    previous: button('Slides', 'Previous slide', '◀\\nPrevious', 'previous'),
+    next: button('Slides', 'Next slide', '▶\\nNext', 'next'),
+    previous_item: button('Items', 'Previous item', '⏮\\nPrevious item', 'previous_item'),
+    next_item: button('Items', 'Next item', '⏭\\nNext item', 'next_item'),
+    black: button('Screen', 'Black screen', 'Black', 'black', {}, [{ feedbackId: 'black', options: {}, style: { bgcolor: RED, color: WHITE } }]),
+    hide: button('Screen', 'Hide text', 'Hide text', 'hide', {}, [{ feedbackId: 'hidden', options: {}, style: { bgcolor: ORANGE, color: WHITE } }]),
+    logo: button('Screen', 'Logo', 'Logo', 'logo', {}, [{ feedbackId: 'logo', options: {}, style: { bgcolor: BLUE, color: WHITE } }]),
+    clear: button('Screen', 'Clear', 'Clear', 'clear'),
+    live_title: { type: 'button', category: 'Screen', name: 'Live title and slide',
+      style: { text: '$(cantibeam:title)\\n$(cantibeam:slide)/$(cantibeam:slides)', size: 'auto', color: WHITE, bgcolor: combineRgb(0, 0, 0) },
+      steps: [{ down: [], up: [] }], feedbacks: [] },
+    message: button('Stage', 'Stage message', 'Message', 'message', { message: 'Please wrap up' },
+      [{ feedbackId: 'message_shown', options: {}, style: { bgcolor: ORANGE, color: WHITE } }]),
+    clear_message: button('Stage', 'Clear stage message', 'Clear message', 'clear_message'),
+  };
+  for (const section of ['V1', 'V2', 'V3', 'C', 'B']) {
+    result[`section_${section}`] = button('Sections', `Section ${section}`, section, 'section', { section });
+  }
+  for (let item = 1; item <= 8; item++) {
+    result[`item_${item}`] = button('Items', `Item ${item}`, `${item}`, 'item', { item },
+      [{ feedbackId: 'item_live', options: { item }, style: { bgcolor: GREEN, color: WHITE } }]);
+  }
+  return result;
+}
+
+runEntrypoint(CantibeamInstance, []);
+
+module.exports = { CantibeamInstance, presets, VARIABLES };
