@@ -109,10 +109,24 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
 
         try
         {
-            var result = await schedules.AcquireLockAsync(await User.IdAsync().ConfigureAwait(false), _id).ConfigureAwait(false);
-            if (result.Acquired)
+            var userId = await User.IdAsync().ConfigureAwait(false);
+            var result = await schedules.AcquireLockAsync(userId, _id).ConfigureAwait(false);
+            if (result.Acquired && result.Version == _version + 1)
             {
                 _version = result.Version;
+                return;
+            }
+
+            if (result.Acquired)
+            {
+                // Taking the lock raises the version by one: a bigger step means the schedule was saved in between,
+                // by someone whose turn came while this page slept, or by this user on another page. Saving now
+                // would overwrite that work, so this page stops editing.
+                await schedules.ReleaseLockAsync(userId, _id).ConfigureAwait(false);
+                IsEditing = false;
+                Error = PortalText.T("Someone else changed this schedule while you were away. The schedule now shows their version.");
+                Show(await schedules.GetAsync(userId, _id).ConfigureAwait(false));
+                HasChanges = false;
                 return;
             }
 

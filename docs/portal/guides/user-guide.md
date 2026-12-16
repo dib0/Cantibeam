@@ -98,6 +98,10 @@ Everyone in your organisation can edit every schedule, but only one person at a 
 If you leave the page without saving, the portal reminds you: *You have changes that are not saved yet.* When you
 stop working for a few minutes, or close the page, the schedule is free again for others.
 
+When your page was asleep for a while (a phone in your pocket, a laptop that was closed) and someone else saved the
+schedule in the meantime, the portal does not save over their work. Editing stops and the page shows their version,
+with the message *Someone else changed this schedule while you were away.*
+
 ### Adding items
 
 While editing, use *Add to the schedule*. Each kind of item has its own section: choose its heading to open or close it.

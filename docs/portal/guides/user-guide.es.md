@@ -103,6 +103,10 @@ Todas las personas de su organización pueden editar cualquier programa, pero so
 Si sale de la página sin guardar, el portal se lo recuerda: *Tienes cambios que aún no se han guardado.* Cuando deja
 de trabajar durante unos minutos, o cierra la página, el programa vuelve a quedar libre para los demás.
 
+Si su página estuvo inactiva un tiempo (un teléfono en el bolsillo, un portátil cerrado) y otra persona guardó el
+programa mientras tanto, el portal no guarda encima de su trabajo. La edición se detiene y la página muestra su
+versión, con el mensaje *Otra persona cambió este programa mientras usted no estaba.*
+
 ### Añadir elementos
 
 Mientras edita, use *Añadir al programa*. Cada tipo de elemento tiene su propia sección: elija su título para abrirla o cerrarla.

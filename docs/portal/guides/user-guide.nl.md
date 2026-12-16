@@ -101,6 +101,10 @@ Iedereen in je organisatie kan elke liturgie bewerken, maar maar één persoon t
 Verlaat je de pagina zonder op te slaan, dan herinnert het portaal je eraan: *Je hebt wijzigingen die nog niet zijn
 opgeslagen.* Werk je een paar minuten niet, of sluit je de pagina, dan is de liturgie weer vrij voor anderen.
 
+Stond je pagina een tijdje stil (een telefoon in je zak, een dichtgeklapte laptop) en heeft iemand anders de liturgie
+in de tussentijd opgeslagen, dan slaat het portaal niet over hun werk heen op. Het bewerken stopt en de pagina toont
+hun versie, met de melding *Iemand anders heeft deze liturgie gewijzigd terwijl je weg was.*
+
 ### Onderdelen toevoegen
 
 Gebruik tijdens het bewerken *Aan de liturgie toevoegen*. Elk soort onderdeel heeft een eigen deel: kies de kop om het te openen of te sluiten.

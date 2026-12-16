@@ -182,6 +182,25 @@ public sealed class ViewModelTests
         Assert.False(editor.IsEditing);
         Assert.Contains("Mark Member took over", editor.Error, StringComparison.Ordinal);
 
+        // The page slept, someone else edited and saved, and the lock was free again when the page woke up:
+        // renewing must not let this page save over their work.
+        var third = await portal.Schedules.CreateAsync(owner.Id, new DateOnly(2026, 12, 27), "Christmas", cancellationToken: Ct);
+        var sleeper = Editor(portal, owner);
+        await sleeper.LoadAsync(third);
+        Assert.True(await sleeper.BeginEditAsync());
+        sleeper.AddText("Mine", "Typed before the phone went to sleep");
+        portal.Clock.Advance(TimeSpan.FromMinutes(3));
+        var lockResult = await portal.Schedules.AcquireLockAsync(member.Id, third, Ct);
+        await portal.Schedules.SaveAsync(member.Id, third, lockResult.Version, new DateOnly(2026, 12, 27), "Christmas", ScheduleStatus.Draft, [new TextItem("Theirs", "Saved by Mark")], Ct);
+        await portal.Schedules.ReleaseLockAsync(member.Id, third, Ct);
+        await sleeper.RenewAsync();
+        Assert.False(sleeper.IsEditing);
+        Assert.Equal("Someone else changed this schedule while you were away. The schedule now shows their version.", sleeper.Error);
+        Assert.Equal(["Theirs"], sleeper.Items.Select(i => i.Title));
+        Assert.Null((await portal.Schedules.GetAsync(owner.Id, third, Ct)).LockedBy);
+        await sleeper.SaveAsync();
+        Assert.Equal(["Theirs"], (await portal.Schedules.GetAsync(owner.Id, third, Ct)).Items.Select(i => i.Title));
+
         // Deleted while open.
         var second = Editor(portal, owner);
         var other = await portal.Schedules.CreateAsync(owner.Id, new DateOnly(2026, 12, 20), "Fourth", cancellationToken: Ct);

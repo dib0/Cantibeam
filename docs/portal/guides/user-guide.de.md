@@ -104,6 +104,11 @@ Wenn Sie die Seite verlassen, ohne zu speichern, erinnert das Portal Sie daran: 
 gespeichert sind.* Wenn Sie ein paar Minuten nicht weiterarbeiten oder die Seite schließen, ist der Ablauf wieder
 frei für andere.
 
+War Ihre Seite eine Weile inaktiv (ein Telefon in der Tasche, ein zugeklappter Laptop) und hat jemand anderes den
+Ablauf in der Zwischenzeit gespeichert, dann speichert das Portal nicht über diese Arbeit hinweg. Das Bearbeiten
+endet, und die Seite zeigt deren Version mit der Meldung *Jemand anderes hat diesen Ablauf geändert, während Sie weg
+waren.*
+
 ### Elemente hinzufügen
 
 Während des Bearbeitens verwenden Sie *Zum Ablauf hinzufügen*. Jede Art von Element hat einen eigenen Abschnitt: Wählen Sie seine Überschrift, um ihn zu öffnen oder zu schließen.

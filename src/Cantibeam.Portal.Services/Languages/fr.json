@@ -452,5 +452,6 @@
   "Preview": "Aperçu",
   "Preview {0}": "Aperçu de {0}",
   "Lyrics of {0}": "Paroles de {0}",
-  "This song has no lyrics yet.": "Ce chant n'a pas encore de paroles."
+  "This song has no lyrics yet.": "Ce chant n'a pas encore de paroles.",
+  "Someone else changed this schedule while you were away. The schedule now shows their version.": "Quelqu'un d'autre a modifié ce déroulement pendant votre absence. Le déroulement montre maintenant sa version."
 }

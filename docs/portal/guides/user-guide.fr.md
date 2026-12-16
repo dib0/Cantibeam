@@ -105,6 +105,10 @@ Si vous quittez la page sans enregistrer, le portail vous le rappelle : *Vous av
 enregistrées.* Si vous arrêtez de travailler pendant quelques minutes, ou si vous fermez la page, le déroulement
 redevient libre pour les autres.
 
+Si votre page est restée inactive un moment (un téléphone dans la poche, un portable refermé) et que quelqu'un d'autre
+a enregistré le déroulement entre-temps, le portail n'enregistre pas par-dessus son travail. La modification s'arrête
+et la page montre sa version, avec le message *Quelqu'un d'autre a modifié ce déroulement pendant votre absence.*
+
 ### Ajouter des éléments
 
 Pendant la modification, utilisez *Ajouter au déroulement*. Chaque type d'élément a sa propre section : choisissez son titre pour l'ouvrir ou la fermer.
