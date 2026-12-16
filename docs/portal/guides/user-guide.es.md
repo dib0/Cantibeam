@@ -139,6 +139,10 @@ Un aviso, una cuenta atrás o un pasaje bíblico se cambia donde está: elija el
 
 Los elementos nuevos van al final. Para añadirlos en otro lugar, elija un sitio en *Añadir elementos nuevos* encima de los paneles para añadir, como *Después de 3. Salmo 23* o *Al principio*. Cada elemento que añada después va tras el anterior, de modo que varios elementos añadidos seguidos mantienen ese orden. Elija *Al final* para volver.
 
+En un teléfono, los paneles para añadir están debajo de la lista. Una barra en la parte inferior de la pantalla
+mantiene *Hecho* y *Deshacer mis cambios* a mano, un mensaje breve confirma cada elemento que añade, y cuando algo no
+se puede añadir, el motivo aparece en ese panel, junto a lo que escribió.
+
 ### Definitivo o borrador
 
 Cuando el programa esté listo, elija *Hacer definitivo*. A partir de ese momento, los ordenadores de Cantibeam de su

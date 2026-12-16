@@ -132,6 +132,10 @@ An announcement, countdown or Bible passage can be changed where it is: choose t
 
 New items go at the end. To add them somewhere else, choose a place under *Add new items* above the add panels, such as *After 3. Psalm 23* or *At the start*. Each item you then add goes after the one before, so several items added one after the other stay in that order. Choose *At the end* to go back.
 
+On a phone the add panels sit below the list. A bar at the bottom of the screen keeps *Done* and *Undo my changes* in
+reach, a short message confirms each item you add, and when something cannot be added, the reason appears in that
+panel, next to what you typed.
+
 ### Final or draft
 
 When the schedule is ready, choose *Make final*. From then on the Cantibeam computers of your church can pick it

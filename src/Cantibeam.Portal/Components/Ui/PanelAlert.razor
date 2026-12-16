@@ -1,0 +1,13 @@
+@* An error shown inside the form that caused it, and announced at once. *@
+<div role="alert" aria-atomic="true">
+    @if (!string.IsNullOrEmpty(Text))
+    {
+        <p class="alert alert-error">@Text</p>
+    }
+</div>
+
+@code {
+    /// <summary>The error; nothing is shown when empty.</summary>
+    [Parameter]
+    public string? Text { get; set; }
+}

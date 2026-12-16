@@ -142,6 +142,10 @@ Une annonce, un compte à rebours ou un passage biblique se modifie là où il e
 
 Les nouveaux éléments vont à la fin. Pour les ajouter ailleurs, choisissez une place sous *Ajouter les nouveaux éléments* au-dessus des panneaux d'ajout, par exemple *Après 3. Psaume 23* ou *Au début*. Chaque élément ajouté ensuite vient après le précédent, si bien que plusieurs éléments ajoutés à la suite gardent cet ordre. Choisissez *À la fin* pour revenir.
 
+Sur un téléphone, les panneaux d'ajout se trouvent sous la liste. Une barre en bas de l'écran garde *Terminé* et
+*Annuler mes modifications* à portée de main, un court message confirme chaque élément ajouté, et quand quelque chose
+ne peut pas être ajouté, la raison apparaît dans ce panneau, à côté de votre saisie.
+
 ### Définitif ou brouillon
 
 Quand le déroulement est prêt, choisissez *Rendre définitif*. À partir de ce moment, les ordinateurs Cantibeam de

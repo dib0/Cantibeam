@@ -142,6 +142,10 @@ Eine Ankündigung, einen Countdown oder einen Bibeltext können Sie dort ändern
 
 Neue Elemente kommen ans Ende. Um sie woanders einzufügen, wählen Sie über den Hinzufügen-Feldern unter *Neue Elemente hinzufügen* eine Stelle, etwa *Nach 3. Psalm 23* oder *Am Anfang*. Jedes Element, das Sie danach hinzufügen, kommt nach dem vorigen, sodass mehrere Elemente nacheinander in dieser Reihenfolge bleiben. Mit *Am Ende* geht es zurück.
 
+Auf einem Telefon stehen die Hinzufügen-Felder unter der Liste. Eine Leiste unten am Bildschirm hält *Fertig* und
+*Meine Änderungen rückgängig machen* in Reichweite, eine kurze Meldung bestätigt jedes hinzugefügte Element, und wenn
+etwas nicht hinzugefügt werden kann, steht der Grund in diesem Feld, neben Ihrer Eingabe.
+
 ### Endgültig oder Entwurf
 
 Wenn der Ablauf fertig ist, wählen Sie *Endgültig machen*. Ab dann können die Cantibeam-Computer Ihrer Gemeinde

@@ -135,6 +135,22 @@ public sealed class ComponentTests
         PanelButton(page, "#countdown-minutes").Click();
         page.WaitForAssertion(() => Assert.Contains("Choose between 1 and 600 minutes.", page.Markup, StringComparison.Ordinal));
 
+        // The error shows in the panel that caused it, not at the top; the next add there clears it.
+        var countdownPanel = page.FindAll("details.panel").Single(p => p.QuerySelector("#countdown-minutes") is not null);
+        Assert.Contains("Choose between 1 and 600 minutes.", countdownPanel.TextContent, StringComparison.Ordinal);
+        Assert.Single(page.FindAll(".alert-error"));
+
+        // After an add, a short toast confirms it where a phone user looks, and goes away by itself.
+        page.Find("#countdown-minutes").Change("10");
+        PanelButton(page, "#countdown-minutes").Click();
+        page.WaitForAssertion(() => Assert.Equal("The countdown was added.", page.Find(".toast").TextContent));
+        Assert.Empty(page.FindAll(".alert-error"));
+        page.WaitForAssertion(() => Assert.Empty(page.FindAll(".toast")), TimeSpan.FromSeconds(10));
+        Labelled(page, "Remove Countdown").Click();
+
+        // While editing, a bar with Done and Undo stays at the bottom of the page (shown on narrow screens).
+        Assert.Contains("Done", page.Find(".edit-bar").TextContent, StringComparison.Ordinal);
+
         // An announcement is changed where it is.
         Labelled(page, "Change Welcome").Click();
         page.WaitForAssertion(() => Assert.Equal("Merry Christmas", page.Find("#edit-text").GetAttribute("value")));

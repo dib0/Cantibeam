@@ -25,7 +25,7 @@
                 <span class="muted small">@F("Last changed by {0}", schedule.ModifiedBy)</span>
             </p>
         </div>
-        <div class="actions">
+        <div class="actions @(Vm.IsEditing ? "editing" : null)">
             @if (Vm.IsEditing)
             {
                 <span class="muted small save-state" role="status">@SaveState()</span>
@@ -48,7 +48,13 @@
         </div>
     </div>
 }
-<Messages Error="@Vm.Error" Status="@(Vm.Status ?? announcement)" />
+@* An error from an add panel is shown in that panel, next to what caused it; other errors at the top. *@
+<Messages Error="@(PanelError is null ? Vm.Error : null)" Status="@(Vm.Status ?? announcement)" />
+@if (toast is not null)
+{
+    @* A short confirmation where a phone user can see it; the message above already tells screen readers. *@
+    <div class="toast" aria-hidden="true">@toast</div>
+}
 
 @if (Vm.Unsaved is { } unsaved)
 {
@@ -241,6 +247,7 @@
                             <p class="hint" id="song-query-hint">@T("Results appear as you type: title, author, CCLI number or words from the song.")</p>
                         </div>
                     </form>
+                    <PanelAlert Text="@ErrorIn("song")" />
                     @if (Vm.SongResults.Count > 0)
                     {
                         <p class="visually-hidden" role="status">@F("{0} songs found.", Vm.SongResults.Count)</p>
@@ -342,6 +349,7 @@
                             <input id="passage-reference" type="text" @bind="passageReference" maxlength="100" placeholder="@T("John 3:16-18")" aria-describedby="passage-hint" />
                             <p class="hint" id="passage-hint">@T("A book with a chapter, verses or a range, such as Psalm 23 or Romans 8:28-9:5.")</p>
                         </div>
+                        <PanelAlert Text="@ErrorIn("passage")" />
                         <button type="button" class="btn" @onclick="AddPassageAsync" disabled="@Vm.IsBusy">@T("Add")</button>
                     }
                 </details>
@@ -355,6 +363,7 @@
                         <label for="text-body">@T("Text")</label>
                         <textarea id="text-body" @bind="textBody" rows="4"></textarea>
                     </div>
+                    <PanelAlert Text="@ErrorIn("text")" />
                     <button type="button" class="btn" @onclick="AddText">@T("Add")</button>
                 </details>
                 <details class="card panel">
@@ -363,6 +372,7 @@
                         <label for="countdown-minutes">@T("Minutes")</label>
                         <input id="countdown-minutes" type="number" min="1" max="600" @bind="countdownMinutes" />
                     </div>
+                    <PanelAlert Text="@ErrorIn("countdown")" />
                     <button type="button" class="btn" @onclick="AddCountdown">@T("Add")</button>
                 </details>
                 <details class="card panel">
@@ -370,10 +380,21 @@
                     <FileUpload Id="file" Label="@T("Choose files")" Url="@Cantibeam.Portal.Api.Uploads.ScheduleUrl(Id)" MaxMegabytes="Options.Value.MaxUploadMegabytes"
                                 Accept=".jpg,.jpeg,.png,.gif,.bmp,.webp,.mp4,.mov,.mkv,.avi,.webm,.wmv,.m4v,.mp3,.wav,.ogg,.flac,.m4a,.aac,.wma,.pdf,.ppt,.pptx,.odp"
                                 Hint="@F("Up to {0} MB a file. Stored encrypted.", Options.Value.MaxUploadMegabytes)"
-                                OnUploaded="FileUploaded" OnFailed="(message) => Vm.Error = message" />
+                                OnUploaded="FileUploaded" OnFailed="FileFailed" />
+                    <PanelAlert Text="@ErrorIn("file")" />
                 </details>
             </aside>
         }
+    </div>
+}
+
+@if (Vm.IsEditing)
+{
+    @* On a phone the add panels sit below the list, far from the buttons at the top: this bar stays at the bottom. *@
+    <div class="edit-bar">
+        <span class="muted small" role="status">@SaveState()</span>
+        <button type="button" class="btn btn-primary" @onclick="DoneAsync" disabled="@Vm.IsBusy">@T("Done")</button>
+        <button type="button" class="btn" @onclick="Vm.UndoChangesAsync" disabled="@Vm.IsBusy">@T("Undo my changes")</button>
     </div>
 }
 
@@ -677,9 +698,11 @@
     {
         if (await Vm.AddPassageAsync(passageBible, passageReference))
         {
-            announcement = F("{0} was added.", Vm.LastAdded?.Title);
+            Added(F("{0} was added.", Vm.LastAdded?.Title));
             passageReference = string.Empty;
         }
+
+        NoteError("passage");
     }
 
     // A Bible's file name without its extension, as people know it.
@@ -690,15 +713,18 @@
         var title = newSongTitle.Trim();
         if (await Vm.AddNewSongAsync(newSongTitle, newSongAuthor, newSongLyrics))
         {
-            announcement = F("{0} was added to the library and the schedule.", title);
+            Added(F("{0} was added to the library and the schedule.", title));
             newSongTitle = newSongAuthor = newSongLyrics = string.Empty;
         }
+
+        NoteError("song");
     }
 
     private async Task AddSongAsync(SongListItem song)
     {
         await Vm.AddSongAsync(song.Id);
-        announcement = Vm.Error is null ? F("{0} was added.", song.Title) : null;
+        Added(Vm.Error is null ? F("{0} was added.", song.Title) : null);
+        NoteError("song");
     }
 
     private void AddText()
@@ -706,9 +732,11 @@
         Vm.AddText(textTitle, textBody);
         if (Vm.Error is null)
         {
-            announcement = F("{0} was added.", textTitle);
+            Added(F("{0} was added.", textTitle));
             textTitle = textBody = string.Empty;
         }
+
+        NoteError("text");
     }
 
     // The item whose inline form is open, and the form's fields.
@@ -780,14 +808,72 @@
     private void AddCountdown()
     {
         Vm.AddCountdown(string.Empty, countdownMinutes);
-        announcement = Vm.Error is null ? T("The countdown was added.") : null;
+        Added(Vm.Error is null ? T("The countdown was added.") : null);
+        NoteError("countdown");
     }
 
     // A file arrived on the server: add it to the schedule like any other item.
     private void FileUploaded((string Name, string Answer) file)
     {
         Vm.AddUploaded(file.Answer);
-        announcement = Vm.Error is null ? F("{0} was added.", file.Name) : null;
+        Added(Vm.Error is null ? F("{0} was added.", file.Name) : null);
+        NoteError("file");
+    }
+
+    private void FileFailed(string message)
+    {
+        Vm.Error = message;
+        NoteError("file");
+    }
+
+    // The panel whose action failed, with its error; it stays there while that error is the one shown.
+    private (string Panel, string Error)? panelError;
+
+    private (string Panel, string Error)? PanelError => panelError is { } p && p.Error == Vm.Error ? p : null;
+
+    private void NoteError(string panel) => panelError = Vm.Error is { } error ? (panel, error) : null;
+
+    private string? ErrorIn(string panel) => PanelError is { } p && p.Panel == panel ? p.Error : null;
+
+    /// <summary>How long the confirmation after adding an item stays on screen.</summary>
+    internal static readonly TimeSpan ToastTime = TimeSpan.FromSeconds(3);
+
+    private string? toast;
+    private CancellationTokenSource? toasting;
+
+    // Says an item was added: politely to screen readers, and for a moment as a toast on screen.
+    private void Added(string? message)
+    {
+        announcement = message;
+        toasting?.Cancel();
+        toasting?.Dispose();
+        toasting = null;
+        toast = message;
+        if (message is null)
+        {
+            return;
+        }
+
+        toasting = new CancellationTokenSource();
+        var token = toasting.Token;
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await Task.Delay(ToastTime, token);
+                await InvokeAsync(() =>
+                {
+                    if (!token.IsCancellationRequested)
+                    {
+                        toast = null;
+                        StateHasChanged();
+                    }
+                });
+            }
+            catch (OperationCanceledException)
+            {
+            }
+        }, token);
     }
 
     protected override void Dispose(bool disposing)
@@ -796,6 +882,8 @@
         renewing?.Dispose();
         StopWaiting();
         StopAutosave();
+        toasting?.Cancel();
+        toasting?.Dispose();
         Vm.PropertyChanged -= SaveSoon;
         // Give up the lock when the page closes (fire and forget: the lock also runs out by itself).
         _ = Vm.LeaveAsync();

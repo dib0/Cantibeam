@@ -139,6 +139,10 @@ Een mededeling, aftelling of bijbelgedeelte kun je wijzigen waar het staat: kies
 
 Nieuwe onderdelen komen aan het eind. Wil je ze ergens anders hebben, kies dan een plek onder *Nieuwe onderdelen toevoegen* boven de toevoegpanelen, zoals *Na 3. Psalm 23* of *Aan het begin*. Elk onderdeel dat je daarna toevoegt komt na het vorige, zodat meerdere onderdelen achter elkaar in die volgorde blijven. Kies *Aan het eind* om terug te gaan.
 
+Op een telefoon staan de toevoegpanelen onder de lijst. Een balk onderaan het scherm houdt *Klaar* en *Mijn
+wijzigingen ongedaan maken* binnen bereik, een korte melding bevestigt elk onderdeel dat je toevoegt, en als iets niet
+kan worden toegevoegd, staat de reden in dat paneel, bij wat je typte.
+
 ### Definitief of concept
 
 Is de liturgie klaar, kies dan *Definitief maken*. Vanaf dat moment kunnen de Cantibeam-computers van je kerk hem
