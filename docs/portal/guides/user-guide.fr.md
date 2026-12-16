@@ -159,7 +159,9 @@ ordinateurs ne le récupèrent pas pendant que vous le retravaillez, choisissez 
 
 - *Télécharger* fournit le déroulement sous forme de fichier de déroulement Cantibeam (`.cbschedule`), avec ses
   médias. Ouvrez-le dans Cantibeam avec *Fichier > Ouvrir un déroulement...*.
-- *Supprimer* supprime le déroulement avec ses fichiers et les notes qui le concernent.
+- *Supprimer* place le déroulement, avec ses fichiers et les notes qui le concernent, dans *Récemment supprimés* en
+  bas de la page. Toute personne de votre organisation peut y choisir *Restaurer* pendant 14 jours ; ensuite, il est
+  supprimé définitivement.
 
 Les déroulements sont supprimés automatiquement quelque temps après leur date : au bout de 14 jours, sauf si un
 propriétaire a choisi une autre durée.

@@ -117,6 +117,7 @@ public sealed class AuditLog(PortalDb portal, ILogger<AuditLog> logger)
         AuditAction.AppUnlinked => "Unlinked an app",
         AuditAction.AppLinkRevokedForSafety => "Revoked an app link: its key was used twice",
         AuditAction.ScheduleDeleted => "Deleted a schedule",
+        AuditAction.ScheduleRestored => "Restored a deleted schedule",
         AuditAction.SignedIn => "Signed in",
         AuditAction.LockedOut => "Locked out after too many attempts",
         AuditAction.PasswordChanged => "Changed their password",

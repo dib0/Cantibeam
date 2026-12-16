@@ -1,4 +1,5 @@
 using Cantibeam.Portal.Infrastructure;
+using Cantibeam.Portal.Services;
 using Cantibeam.Portal.Services.Hosting;
 using Cantibeam.Portal.Services.Planning;
 using Cantibeam.Sync.Contracts;
@@ -33,7 +34,15 @@ public sealed partial class SchedulesViewModel(CurrentUser user, ScheduleService
         return LoadAsync();
     }
 
-    public Task LoadAsync() => RunAsync(async id => Schedules = await schedules.ListAsync(id, ShowPast ? null : Today, null).ConfigureAwait(false));
+    /// <summary>Deleted schedules that can still be restored.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<DeletedSchedule> Deleted { get; set; } = [];
+
+    public Task LoadAsync() => RunAsync(async id =>
+    {
+        Schedules = await schedules.ListAsync(id, ShowPast ? null : Today, null).ConfigureAwait(false);
+        Deleted = await schedules.ListDeletedAsync(id).ConfigureAwait(false);
+    });
 
     public async Task<bool> CreateAsync()
     {
@@ -49,9 +58,24 @@ public sealed partial class SchedulesViewModel(CurrentUser user, ScheduleService
 
     public async Task DeleteAsync(Guid scheduleId)
     {
-        if (await RunAsync(id => schedules.DeleteAsync(id, scheduleId), "The schedule was deleted.").ConfigureAwait(false))
+        if (await RunAsync(async id =>
+            {
+                await schedules.DeleteAsync(id, scheduleId).ConfigureAwait(false);
+                Deleted = await schedules.ListDeletedAsync(id).ConfigureAwait(false);
+            }, "The schedule was moved to Recently deleted.").ConfigureAwait(false))
         {
             Schedules = [.. Schedules.Where(s => s.Id != scheduleId)];
+        }
+    }
+
+    /// <summary>Takes a schedule out of the trash and shows it in the list again.</summary>
+    public async Task RestoreAsync(Guid scheduleId)
+    {
+        var title = Deleted.FirstOrDefault(d => d.Id == scheduleId)?.Title;
+        if (await RunAsync(id => schedules.RestoreAsync(id, scheduleId)).ConfigureAwait(false))
+        {
+            await LoadAsync().ConfigureAwait(false);
+            Status = PortalText.F("{0} is back.", title ?? string.Empty);
         }
     }
 

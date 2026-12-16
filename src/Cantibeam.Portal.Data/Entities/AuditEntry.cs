@@ -24,6 +24,7 @@ public enum AuditAction
     AppUnlinked,
     AppLinkRevokedForSafety,
     ScheduleDeleted,
+    ScheduleRestored,
     SignedIn,
     LockedOut,
     PasswordChanged,

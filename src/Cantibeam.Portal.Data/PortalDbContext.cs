@@ -149,6 +149,10 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options, I
             builder.Entity(type.ClrType).HasQueryFilter(OrganisationFilter(type.ClrType));
         }
 
+        // Deleted schedules wait in the trash: hidden like another organisation's, so no list, sync or assistant
+        // sees them. Only the trash itself and the clean-up jobs look past this filter.
+        builder.Entity<PortalSchedule>().HasQueryFilter(s => s.OrganisationId == CurrentOrganisationId && s.DeletedAt == null);
+
         if (string.Equals(Database.ProviderName, "Microsoft.EntityFrameworkCore.Sqlite", StringComparison.Ordinal))
         {
             // SQLite cannot compare or sort DateTimeOffset text; store UTC ticks instead.

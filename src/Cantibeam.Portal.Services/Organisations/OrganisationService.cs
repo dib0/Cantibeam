@@ -293,7 +293,7 @@ public sealed class OrganisationService(
             // Filtered to this organisation by the context, so these cannot touch another one.
             await db.Notes.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
             await db.AuditEntries.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
-            await db.Schedules.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+            await db.Schedules.IgnoreQueryFilters().Where(s => s.OrganisationId == organisationId).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false); // Also those in the trash.
             await db.LibraryFiles.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
             await db.StoredFiles.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
             await db.Songs.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);

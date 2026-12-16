@@ -255,7 +255,6 @@
   "The portal could not finish this. Please try again; if it keeps happening, tell the person who runs this portal.": "Het portaal kon dit niet afronden. Probeer het opnieuw; blijft het gebeuren, meld het dan aan degene die dit portaal beheert.",
   "The schedule is a draft again.": "De liturgie is weer een concept.",
   "The schedule is final: linked apps can download it.": "De liturgie is definitief: gekoppelde apps kunnen hem downloaden.",
-  "The schedule was deleted.": "De liturgie is verwijderd.",
   "The schedule was saved.": "De liturgie is opgeslagen.",
   "The settings were saved.": "De instellingen zijn opgeslagen.",
   "The song is saved in the song library straight away and added to the schedule.": "Het lied wordt meteen in de liederenbibliotheek opgeslagen en aan de liturgie toegevoegd.",
@@ -477,5 +476,12 @@
   "Place": "Plek",
   "{0} (now)": "{0} (nu)",
   "Move": "Verplaatsen",
-  "{0} is back.": "{0} is terug."
+  "{0} is back.": "{0} is terug.",
+  "The schedule was moved to Recently deleted.": "De liturgie staat nu bij Onlangs verwijderd.",
+  "Recently deleted ({0})": "Onlangs verwijderd ({0})",
+  "Recently deleted": "Onlangs verwijderd",
+  "Deleted schedules can be restored for 14 days, with their files and notes. After that they are removed for good.": "Verwijderde liturgieën kun je 14 dagen lang terugzetten, met hun bestanden en notities. Daarna worden ze definitief verwijderd.",
+  "Deleted by {0} on {1}": "Verwijderd door {0} op {1}",
+  "Restore {0}": "{0} terugzetten",
+  "Restored a deleted schedule": "Verwijderde liturgie teruggezet"
 }

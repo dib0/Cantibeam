@@ -148,7 +148,8 @@ up while you rework it, choose *Back to draft*.
 
 - *Download* gives the schedule as a Cantibeam schedule file (`.cbschedule`), with its media. Open it in Cantibeam
   with *File > Open schedule...*.
-- *Delete* removes the schedule with its files and the notes about it.
+- *Delete* moves the schedule, with its files and the notes about it, to *Recently deleted* at the bottom of the
+  page. Anyone in your organisation can choose *Restore* there for 14 days; after that it is removed for good.
 
 Schedules are removed automatically some time after their date: 14 days, unless an owner set another period.
 

@@ -78,6 +78,30 @@
     }
 </section>
 
+@if (Vm.Deleted.Count > 0)
+{
+    @* Deleted schedules wait here for a while, so a schedule deleted by mistake can come back. *@
+    <details class="card panel" style="margin-top:28px">
+        <summary><h2>@F("Recently deleted ({0})", Vm.Deleted.Count)</h2></summary>
+        <p class="hint">@T("Deleted schedules can be restored for 14 days, with their files and notes. After that they are removed for good.")</p>
+        <ul class="item-list" aria-label="@T("Recently deleted")">
+            @foreach (var d in Vm.Deleted)
+            {
+                <li class="item" @key="d.Id">
+                    <span class="item-glyph" aria-hidden="true">🗑</span>
+                    <span>
+                        <span class="item-title">@d.Title</span><br />
+                        <span class="item-kind">@d.Date.ToString("D", System.Globalization.CultureInfo.CurrentCulture) · @F("Deleted by {0} on {1}", d.DeletedBy, d.DeletedAt.ToLocalTime().ToString("g", System.Globalization.CultureInfo.CurrentCulture))</span>
+                    </span>
+                    <span class="item-actions">
+                        <button type="button" class="btn btn-small" @onclick="() => Vm.RestoreAsync(d.Id)" disabled="@Vm.IsBusy" aria-label="@F("Restore {0}", d.Title)">@T("Restore")</button>
+                    </span>
+                </li>
+            }
+        </ul>
+    </details>
+}
+
 @code {
     protected override Task LoadAsync() => Vm.InitializeAsync();
 

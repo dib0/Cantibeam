@@ -156,7 +156,9 @@ computers hem ophalen terwijl je hem nog aanpast, kies dan *Terug naar concept*.
 
 - *Downloaden* geeft de liturgie als Cantibeam-liturgiebestand (`.cbschedule`), met de media erbij. Open het in
   Cantibeam met *Bestand > Liturgie openen...*.
-- *Verwijderen* verwijdert de liturgie met de bestanden en de notities die erover gaan.
+- *Verwijderen* zet de liturgie, met de bestanden en de notities die erover gaan, bij *Onlangs verwijderd* onderaan
+  de pagina. Iedereen in je organisatie kan daar 14 dagen lang *Herstellen* kiezen; daarna wordt ze definitief
+  verwijderd.
 
 Liturgieën worden enige tijd na hun datum automatisch verwijderd: na 14 dagen, tenzij een eigenaar een andere
 termijn heeft ingesteld.

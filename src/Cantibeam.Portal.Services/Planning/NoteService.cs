@@ -1,3 +1,4 @@
+using Cantibeam.Portal.Data;
 using Cantibeam.Portal.Data.Entities;
 using Cantibeam.Portal.Services.Hosting;
 using Microsoft.EntityFrameworkCore;
@@ -12,6 +13,10 @@ public sealed record NoteView(
 /// <summary>Notes members leave for each other, or for themselves, optionally about a schedule.</summary>
 public sealed class NoteService(PortalDb portal)
 {
+    // Notes about a schedule in the trash stay out of sight until it is restored (or go with it).
+    private static IQueryable<Note> Visible(PortalDbContext db) =>
+        db.Notes.Where(n => n.ScheduleId == null || db.Schedules.Any(s => s.Id == n.ScheduleId));
+
     /// <summary>
     /// The notes the user wrote or received, newest first; with <paramref name="scheduleId"/>, only notes about
     /// that schedule.
@@ -21,7 +26,7 @@ public sealed class NoteService(PortalDb portal)
         var (db, _) = await portal.OpenForMemberAsync(userId, ownerOnly: false, cancellationToken).ConfigureAwait(false);
         await using (db.ConfigureAwait(false))
         {
-            var query = db.Notes.AsNoTracking().Where(n => n.AuthorId == userId || n.RecipientId == userId);
+            var query = Visible(db).AsNoTracking().Where(n => n.AuthorId == userId || n.RecipientId == userId);
             if (scheduleId is { } id)
             {
                 query = query.Where(n => n.ScheduleId == id);
@@ -47,7 +52,7 @@ public sealed class NoteService(PortalDb portal)
         var (db, _) = await portal.OpenForMemberAsync(userId, ownerOnly: false, cancellationToken).ConfigureAwait(false);
         await using (db.ConfigureAwait(false))
         {
-            return await db.Notes.CountAsync(n => n.RecipientId == userId && n.ReadAt == null, cancellationToken).ConfigureAwait(false);
+            return await Visible(db).CountAsync(n => n.RecipientId == userId && n.ReadAt == null, cancellationToken).ConfigureAwait(false);
         }
     }
 

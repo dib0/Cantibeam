@@ -255,7 +255,6 @@
   "The portal could not finish this. Please try again; if it keeps happening, tell the person who runs this portal.": "Le portail n'a pas pu terminer cette action. Veuillez réessayer ; si cela se reproduit, prévenez la personne qui gère ce portail.",
   "The schedule is a draft again.": "Le déroulement est de nouveau un brouillon.",
   "The schedule is final: linked apps can download it.": "Le déroulement est définitif : les applications liées peuvent le télécharger.",
-  "The schedule was deleted.": "Le déroulement a été supprimé.",
   "The schedule was saved.": "Le déroulement a été enregistré.",
   "The settings were saved.": "Les réglages ont été enregistrés.",
   "The song is saved in the song library straight away and added to the schedule.": "Le chant est enregistré tout de suite dans la bibliothèque de chants et ajouté au déroulement.",
@@ -477,5 +476,12 @@
   "Place": "Place",
   "{0} (now)": "{0} (actuelle)",
   "Move": "Déplacer",
-  "{0} is back.": "{0} est de retour."
+  "{0} is back.": "{0} est de retour.",
+  "The schedule was moved to Recently deleted.": "Le déroulement a été placé dans Récemment supprimés.",
+  "Recently deleted ({0})": "Récemment supprimés ({0})",
+  "Recently deleted": "Récemment supprimés",
+  "Deleted schedules can be restored for 14 days, with their files and notes. After that they are removed for good.": "Les déroulements supprimés peuvent être restaurés pendant 14 jours, avec leurs fichiers et leurs notes. Ensuite, ils sont supprimés définitivement.",
+  "Deleted by {0} on {1}": "Supprimé par {0} le {1}",
+  "Restore {0}": "Restaurer {0}",
+  "Restored a deleted schedule": "A restauré un déroulement supprimé"
 }

@@ -14,6 +14,9 @@ namespace Cantibeam.Portal.Services.Planning;
 /// <summary>A schedule in a list.</summary>
 public sealed record ScheduleListItem(Guid Id, DateOnly Date, string Title, ScheduleStatus Status, int ItemCount, DateTimeOffset Modified, string? LockedBy);
 
+/// <summary>A deleted schedule in the trash, with when it goes for good.</summary>
+public sealed record DeletedSchedule(Guid Id, DateOnly Date, string Title, int ItemCount, DateTimeOffset DeletedAt, string DeletedBy, DateTimeOffset PurgedAt);
+
 /// <summary>A media file of a schedule.</summary>
 public sealed record ScheduleFileView(Guid Id, string FileName, long Size, string Path);
 
@@ -228,17 +231,54 @@ public sealed class ScheduleService(PortalDb portal, OrganisationFiles files, Au
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>Deletes a schedule with its files and notes. Refused while someone else is editing it.</summary>
+    /// <summary>How long a deleted schedule waits in the trash before it is removed with its files and notes.</summary>
+    public static readonly TimeSpan TrashLifetime = TimeSpan.FromDays(14);
+
+    /// <summary>
+    /// Moves a schedule to the trash, where anyone in the organisation can restore it for
+    /// <see cref="TrashLifetime"/>. Refused while someone else is editing it.
+    /// </summary>
     public async Task DeleteAsync(Guid userId, Guid scheduleId, CancellationToken cancellationToken = default)
     {
         await using var db = await MemberDbAsync(userId, cancellationToken).ConfigureAwait(false);
         var schedule = await FindAsync(db, scheduleId, cancellationToken).ConfigureAwait(false);
         RequireNotLockedByOther(schedule, userId);
-        await DeleteScheduleAsync(db, schedule, cancellationToken).ConfigureAwait(false);
+        schedule.DeletedAt = portal.Now;
+        schedule.DeletedById = userId;
+        schedule.LockedById = null;
+        schedule.LockedUntil = null;
+        schedule.Version++;
         var user = await db.Users.SingleAsync(u => u.Id == userId, cancellationToken).ConfigureAwait(false);
         audit.Add(db, user.OrganisationId, user, AuditAction.ScheduleDeleted, $"{schedule.Date:yyyy-MM-dd} {schedule.Title}");
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
+
+    /// <summary>The organisation's deleted schedules that can still be restored, most recently deleted first.</summary>
+    public async Task<IReadOnlyList<DeletedSchedule>> ListDeletedAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        await using var db = await MemberDbAsync(userId, cancellationToken).ConfigureAwait(false);
+        var deleted = await Trash(db).AsNoTracking().OrderByDescending(s => s.DeletedAt).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var names = await NamesAsync(db, deleted.Select(s => s.DeletedById ?? Guid.Empty), cancellationToken).ConfigureAwait(false);
+        return [.. deleted.Select(s => new DeletedSchedule(s.Id, s.Date, s.Title, s.ItemCount, s.DeletedAt!.Value,
+            names.GetValueOrDefault(s.DeletedById ?? Guid.Empty, "?"), s.DeletedAt.Value + TrashLifetime))];
+    }
+
+    /// <summary>Takes a schedule out of the trash, as it was when it was deleted.</summary>
+    public async Task RestoreAsync(Guid userId, Guid scheduleId, CancellationToken cancellationToken = default)
+    {
+        await using var db = await MemberDbAsync(userId, cancellationToken).ConfigureAwait(false);
+        var schedule = await Trash(db).SingleOrDefaultAsync(s => s.Id == scheduleId, cancellationToken).ConfigureAwait(false) ?? throw PortalException.NotFound();
+        schedule.DeletedAt = null;
+        schedule.DeletedById = null;
+        schedule.Version++;
+        var user = await db.Users.SingleAsync(u => u.Id == userId, cancellationToken).ConfigureAwait(false);
+        audit.Add(db, user.OrganisationId, user, AuditAction.ScheduleRestored, $"{schedule.Date:yyyy-MM-dd} {schedule.Title}");
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    // The organisation's schedules in the trash: past the filter that hides them, but kept to this organisation.
+    private static IQueryable<PortalSchedule> Trash(PortalDbContext db) =>
+        db.Schedules.IgnoreQueryFilters().Where(s => s.OrganisationId == db.CurrentOrganisationId && s.DeletedAt != null);
 
     /// <summary>
     /// Stores a media file for the schedule and returns the item that shows it (picture, video, audio or
@@ -410,8 +450,9 @@ public sealed class ScheduleService(PortalDb portal, OrganisationFiles files, Au
     }
 
     /// <summary>
-    /// Deletes schedules whose date is more than the organisation's retention days ago, with their files and
-    /// notes, across all organisations. Returns how many.
+    /// Deletes schedules whose date is more than the organisation's retention days ago, and schedules that were in
+    /// the trash longer than <see cref="TrashLifetime"/>, with their files and notes, across all organisations.
+    /// Returns how many.
     /// </summary>
     public async Task<int> PurgeExpiredAsync(CancellationToken cancellationToken = default)
     {
@@ -428,7 +469,10 @@ public sealed class ScheduleService(PortalDb portal, OrganisationFiles files, Au
         {
             await using var db = portal.For(id);
             var last = today.AddDays(-Math.Max(1, days));
-            var expired = await db.Schedules.Where(s => s.Date < last).ToListAsync(cancellationToken).ConfigureAwait(false);
+            var trashedBefore = portal.Now - TrashLifetime;
+            var expired = await db.Schedules.IgnoreQueryFilters()
+                .Where(s => s.OrganisationId == id && (s.Date < last || s.DeletedAt < trashedBefore))
+                .ToListAsync(cancellationToken).ConfigureAwait(false);
             foreach (var schedule in expired)
             {
                 await DeleteScheduleAsync(db, schedule, cancellationToken).ConfigureAwait(false);

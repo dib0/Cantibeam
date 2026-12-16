@@ -156,7 +156,9 @@ recojan mientras lo modifica, elija *Volver a borrador*.
 
 - *Descargar* le da el programa como archivo de programa de Cantibeam (`.cbschedule`), con sus medios. Ábralo en
   Cantibeam con *Archivo > Abrir programa...*.
-- *Eliminar* borra el programa con sus archivos y las notas sobre él.
+- *Eliminar* mueve el programa, con sus archivos y las notas sobre él, a *Eliminados recientemente* al final de la
+  página. Cualquier persona de su organización puede elegir allí *Restaurar* durante 14 días; después se elimina para
+  siempre.
 
 Los programas se eliminan automáticamente algún tiempo después de su fecha: a los 14 días, salvo que un propietario
 haya fijado otro plazo.

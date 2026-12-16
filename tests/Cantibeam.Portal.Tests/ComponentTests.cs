@@ -52,6 +52,10 @@ public sealed class ComponentTests
     private static IElement Button(IRenderedComponent<IComponent> page, string text) =>
         page.FindAll("button").First(b => b.TextContent.Trim() == text);
 
+    // Timers on the editing page (autosave, toasts) can render between finding an element and using it; a stale
+    // element is found again and the action repeated.
+    private static void Retry(IRenderedComponent<IComponent> page, Action action) => page.WaitForAssertion(action);
+
     private static IElement Labelled(IRenderedComponent<IComponent> page, string label) =>
         page.FindAll("button").First(b => b.GetAttribute("aria-label") == label);
 
@@ -66,23 +70,24 @@ public sealed class ComponentTests
         var id = await portal.Schedules.CreateAsync(owner.Id, new DateOnly(2026, 12, 20), "Christmas", cancellationToken: Ct);
         using var context = Context(portal, owner);
         IRenderedComponent<IComponent> page = context.Render<ScheduleEdit>(p => p.Add(x => x.Id, id));
+        void Act(Action action) => Retry(page, action);
         page.WaitForAssertion(() => Assert.Equal("Christmas", page.Find("h1").TextContent));
         Assert.Contains("This schedule is empty.", page.Markup, StringComparison.Ordinal);
 
-        Button(page, "Edit").Click();
+        Act(() => Button(page, "Edit").Click());
         page.WaitForAssertion(() => Assert.NotNull(page.Find("#text-title")));
-        page.Find("#date").Change("2026-12-24");
-        page.Find("#title").Change("Christmas Eve");
+        Act(() => page.Find("#date").Change("2026-12-24"));
+        Act(() => page.Find("#title").Change("Christmas Eve"));
 
-        page.Find("#text-title").Change("Welcome");
-        page.Find("#text-body").Change("Merry Christmas");
-        PanelButton(page, "#text-body").Click();
+        Act(() => page.Find("#text-title").Change("Welcome"));
+        Act(() => page.Find("#text-body").Change("Merry Christmas"));
+        Act(() => PanelButton(page, "#text-body").Click());
         page.WaitForAssertion(() => Assert.Contains("Welcome was added.", page.Markup, StringComparison.Ordinal));
-        PanelButton(page, "#text-body").Click();
+        Act(() => PanelButton(page, "#text-body").Click());
         page.WaitForAssertion(() => Assert.Contains("Enter a title.", page.Markup, StringComparison.Ordinal));
 
         // Results follow the typing, without Search or Enter.
-        page.Find("#song-query").Input("Joy");
+        Act(() => page.Find("#song-query").Input("Joy"));
         page.WaitForAssertion(() => Assert.Contains("2 songs found.", page.Markup, StringComparison.Ordinal), TimeSpan.FromSeconds(5));
 
         // A quick look at the lyrics before adding: shown under the song, hidden again with the same button.
@@ -90,10 +95,10 @@ public sealed class ComponentTests
         page.WaitForAssertion(() => Assert.Contains("Let earth receive her King", page.Markup, StringComparison.Ordinal));
         Assert.Contains("CCLI 12345", page.Markup, StringComparison.Ordinal);
         Assert.Equal("true", Labelled(page, "Preview Joy to the World").GetAttribute("aria-expanded"));
-        Labelled(page, "Preview Joyful, joyful").Click();
+        Act(() => Labelled(page, "Preview Joyful, joyful").Click());
         page.WaitForAssertion(() => Assert.Contains("This song has no lyrics yet.", page.Markup, StringComparison.Ordinal));
         Assert.DoesNotContain("Let earth receive her King", page.Markup, StringComparison.Ordinal);
-        Labelled(page, "Preview Joyful, joyful").Click();
+        Act(() => Labelled(page, "Preview Joyful, joyful").Click());
         page.WaitForAssertion(() => Assert.Empty(page.FindAll(".song-preview")));
 
         page.WaitForAssertion(() => Labelled(page, "Add Joy to the World").Click());
@@ -101,38 +106,38 @@ public sealed class ComponentTests
 
         // A song that is not in the library: the new-song form opens with the searched title, and adds it to both.
         Assert.Null(page.Find("details.new-song").GetAttribute("open"));
-        page.Find("#song-query").Input("O Holy");
+        Act(() => page.Find("#song-query").Input("O Holy"));
         page.WaitForAssertion(() => Assert.Equal("O Holy", page.Find("#new-song-title").GetAttribute("value")), TimeSpan.FromSeconds(5));
-        page.Find("#song-query").Input("O Holy Night");
+        Act(() => page.Find("#song-query").Input("O Holy Night"));
         page.Find("form[role=search]").Submit(); // Enter searches at once.
         page.WaitForAssertion(() => Assert.Contains("No songs found.", page.Markup, StringComparison.Ordinal));
         Assert.NotNull(page.Find("details.new-song").GetAttribute("open"));
         Assert.Equal("O Holy Night", page.Find("#new-song-title").GetAttribute("value"));
-        page.Find("#new-song-author").Change("Adolphe Adam");
-        page.Find("#new-song-lyrics").Change("O holy night, the stars are brightly shining");
-        Button(page, "Add to the library and the schedule").Click();
+        Act(() => page.Find("#new-song-author").Change("Adolphe Adam"));
+        Act(() => page.Find("#new-song-lyrics").Change("O holy night, the stars are brightly shining"));
+        Act(() => Button(page, "Add to the library and the schedule").Click());
         page.WaitForAssertion(() => Assert.Contains("O Holy Night was added to the library and the schedule.", page.Markup, StringComparison.Ordinal));
         Assert.Equal(string.Empty, page.Find("#new-song-title").GetAttribute("value"));
         Assert.Equal("Adolphe Adam", Assert.Single(await portal.Songs.SearchAsync(owner.Id, "Holy", Ct)).Author);
-        Button(page, "Add to the library and the schedule").Click();
+        Act(() => Button(page, "Add to the library and the schedule").Click());
         page.WaitForAssertion(() => Assert.Contains("Enter the title of the song.", page.Markup, StringComparison.Ordinal));
 
         // A Bible passage from the library's only Bible.
         Assert.Contains("From Test.", page.Markup, StringComparison.Ordinal);
-        page.Find("#passage-reference").Change("John 3:16-17");
-        PanelButton(page, "#passage-reference").Click();
+        Act(() => page.Find("#passage-reference").Change("John 3:16-17"));
+        Act(() => PanelButton(page, "#passage-reference").Click());
         page.WaitForAssertion(() => Assert.Matches("John 3:16.?17 .* was added\\.", page.Markup));
         Assert.Equal(string.Empty, page.Find("#passage-reference").GetAttribute("value"));
 
         // Emptying the search field clears the results.
-        page.Find("#song-query").Input(string.Empty);
+        Act(() => page.Find("#song-query").Input(string.Empty));
         page.WaitForAssertion(() => Assert.DoesNotContain("No songs found.", page.Markup, StringComparison.Ordinal), TimeSpan.FromSeconds(5));
 
-        page.Find("#countdown-minutes").Change("10");
-        PanelButton(page, "#countdown-minutes").Click();
+        Act(() => page.Find("#countdown-minutes").Change("10"));
+        Act(() => PanelButton(page, "#countdown-minutes").Click());
         page.WaitForAssertion(() => Assert.Contains("The countdown was added.", page.Markup, StringComparison.Ordinal));
-        page.Find("#countdown-minutes").Change("0");
-        PanelButton(page, "#countdown-minutes").Click();
+        Act(() => page.Find("#countdown-minutes").Change("0"));
+        Act(() => PanelButton(page, "#countdown-minutes").Click());
         page.WaitForAssertion(() => Assert.Contains("Choose between 1 and 600 minutes.", page.Markup, StringComparison.Ordinal));
 
         // The error shows in the panel that caused it, not at the top; the next add there clears it.
@@ -141,42 +146,42 @@ public sealed class ComponentTests
         Assert.Single(page.FindAll(".alert-error"));
 
         // After an add, a short toast confirms it where a phone user looks, and goes away by itself.
-        page.Find("#countdown-minutes").Change("10");
-        PanelButton(page, "#countdown-minutes").Click();
+        Act(() => page.Find("#countdown-minutes").Change("10"));
+        Act(() => PanelButton(page, "#countdown-minutes").Click());
         page.WaitForAssertion(() => Assert.Equal("The countdown was added.", page.Find(".toast").TextContent));
         Assert.Empty(page.FindAll(".alert-error"));
         page.WaitForAssertion(() => Assert.Empty(page.FindAll(".toast")), TimeSpan.FromSeconds(10));
-        Labelled(page, "Remove Countdown").Click();
+        Act(() => Labelled(page, "Remove Countdown").Click());
 
         // While editing, a bar with Done and Undo stays at the bottom of the page (shown on narrow screens).
         Assert.Contains("Done", page.Find(".edit-bar").TextContent, StringComparison.Ordinal);
 
         // An announcement is changed where it is.
-        Labelled(page, "Change Welcome").Click();
+        Act(() => Labelled(page, "Change Welcome").Click());
         page.WaitForAssertion(() => Assert.Equal("Merry Christmas", page.Find("#edit-text").GetAttribute("value")));
-        page.Find("#edit-text").Change("Merry Christmas and welcome");
-        Button(page, "Apply").Click();
+        Act(() => page.Find("#edit-text").Change("Merry Christmas and welcome"));
+        Act(() => Button(page, "Apply").Click());
         page.WaitForAssertion(() => Assert.Contains("Welcome was changed.", page.Markup, StringComparison.Ordinal));
         Assert.Empty(page.FindAll("#edit-text"));
         Assert.Contains("Merry Christmas and welcome", page.Markup, StringComparison.Ordinal);
-        Labelled(page, "Change Countdown").Click();
+        Act(() => Labelled(page, "Change Countdown").Click());
         page.WaitForAssertion(() => Assert.Equal("10", page.Find("#edit-minutes").GetAttribute("value")));
-        page.Find(".item-edit").QuerySelectorAll("button").Single(b => b.TextContent.Trim() == "Cancel").Click();
+        Act(() => page.Find(".item-edit").QuerySelectorAll("button").Single(b => b.TextContent.Trim() == "Cancel").Click());
         page.WaitForAssertion(() => Assert.Empty(page.FindAll("#edit-minutes")));
 
         // New items can go after a chosen item instead of at the end.
         var afterFirst = page.FindAll("#insert-after option").First(o => o.TextContent.StartsWith("After 1.", StringComparison.Ordinal));
-        page.Find("#insert-after").Change(afterFirst.GetAttribute("value"));
-        page.Find("#countdown-minutes").Change("3");
-        PanelButton(page, "#countdown-minutes").Click();
+        Act(() => page.Find("#insert-after").Change(afterFirst.GetAttribute("value")));
+        Act(() => page.Find("#countdown-minutes").Change("3"));
+        Act(() => PanelButton(page, "#countdown-minutes").Click());
         page.WaitForAssertion(() => Assert.Contains(page.FindAll("ol.item-list .item-kind"), k => k.TextContent.Trim() == "2. Countdown"));
-        page.Find("#insert-after").Change(string.Empty);
-        Labelled(page, "Remove Countdown").Click(); // The first one, in place 2.
+        Act(() => page.Find("#insert-after").Change(string.Empty));
+        Act(() => Labelled(page, "Remove Countdown").Click()); // The first one, in place 2.
         page.WaitForAssertion(() => Assert.DoesNotContain(page.FindAll("ol.item-list .item-kind"), k => k.TextContent.Trim() == "2. Countdown"));
 
         // Files go up as plain HTTP requests from the page's script (see WebUploadTests); here the page's side.
         var upload = page.FindComponent<FileUpload>();
-        page.Find("#file").Change(string.Empty);
+        Act(() => page.Find("#file").Change(string.Empty));
         var call = Assert.Single(context.JSInterop.Invocations, i => i.Identifier == "cantibeam.upload");
         Assert.Equal("/upload/schedule/" + id, call.Arguments[1]);
         Assert.Equal("test-token", call.Arguments[2]);
@@ -197,36 +202,36 @@ public sealed class ComponentTests
         Assert.False(upload.Instance.IsUploading);
         Assert.Contains("/download/schedule/" + id + "/file/", page.Markup, StringComparison.Ordinal);
 
-        Labelled(page, "Move Joy to the World up").Click();
+        Act(() => Labelled(page, "Move Joy to the World up").Click());
         page.WaitForAssertion(() => Assert.Contains("Joy to the World moved up to place 1.", page.Markup, StringComparison.Ordinal));
 
         // At the top, the keyboard stays on the item that moved, on its other arrow.
         string Focused() => (string)context.JSInterop.Invocations.Last(i => i.Identifier == "cantibeam.focus").Arguments[0]!;
         page.WaitForAssertion(() => Assert.StartsWith("down-", Focused(), StringComparison.Ordinal));
         Assert.NotNull(page.Find("#" + Focused()));
-        Labelled(page, "Move Joy to the World down").Click();
+        Act(() => Labelled(page, "Move Joy to the World down").Click());
         page.WaitForAssertion(() => Assert.Contains("moved down to place 2.", page.Markup, StringComparison.Ordinal));
         // Long moves: "Move to" a chosen place, or dragging with a mouse.
-        Labelled(page, "Move Joy to the World to another place").Click();
+        Act(() => Labelled(page, "Move Joy to the World to another place").Click());
         page.WaitForAssertion(() => Assert.Equal("2", page.Find("#move-place").GetAttribute("value")));
         Assert.Contains("2 (now)", page.Find("#move-place").TextContent, StringComparison.Ordinal);
-        page.Find("#move-place").Change("4");
-        page.Find(".item-edit").QuerySelectorAll("button").Single(b => b.TextContent.Trim() == "Move").Click();
+        Act(() => page.Find("#move-place").Change("4"));
+        Act(() => page.Find(".item-edit").QuerySelectorAll("button").Single(b => b.TextContent.Trim() == "Move").Click());
         page.WaitForAssertion(() => Assert.Contains("Joy to the World moved down to place 4.", page.Markup, StringComparison.Ordinal));
         page.WaitForAssertion(() => Assert.StartsWith("moveto-", Focused(), StringComparison.Ordinal));
         var rows = page.FindAll("ol.item-list > li.item");
         rows[3].DragStart();
-        page.FindAll("ol.item-list > li.item")[1].Drop();
+        Act(() => page.FindAll("ol.item-list > li.item")[1].Drop());
         page.WaitForAssertion(() => Assert.Contains("Joy to the World moved up to place 2.", page.Markup, StringComparison.Ordinal));
-        Labelled(page, "Remove star.png").Click();
+        Act(() => Labelled(page, "Remove star.png").Click());
         page.WaitForAssertion(() => Assert.Contains("star.png was removed.", page.Markup, StringComparison.Ordinal));
         page.WaitForAssertion(() => Assert.StartsWith("remove-", Focused(), StringComparison.Ordinal));
 
         // A removed item can be put back, in its place.
-        Button(page, "Undo").Click();
+        Act(() => Button(page, "Undo").Click());
         page.WaitForAssertion(() => Assert.Contains("star.png is back.", page.Markup, StringComparison.Ordinal));
         Assert.Empty(page.FindAll("#undo-remove"));
-        Labelled(page, "Remove star.png").Click();
+        Act(() => Labelled(page, "Remove star.png").Click());
         page.WaitForAssertion(() => Assert.NotNull(page.Find("#undo-remove")));
         Assert.Contains("Not saved yet", page.Markup, StringComparison.Ordinal);
 
@@ -236,26 +241,26 @@ public sealed class ComponentTests
         Assert.Equal(("Christmas Eve", new DateOnly(2026, 12, 24), 5), (saved.Title, saved.Date, saved.Items.Count));
         Assert.NotNull(page.Find("#text-title"));
 
-        Button(page, "Done").Click();
+        Act(() => Button(page, "Done").Click());
         page.WaitForAssertion(() => Assert.Contains("The schedule was saved.", page.Markup, StringComparison.Ordinal));
         Assert.Equal(5, (await portal.Schedules.GetAsync(owner.Id, id, Ct)).Items.Count);
 
-        Button(page, "Make final").Click();
+        Act(() => Button(page, "Make final").Click());
         page.WaitForAssertion(() => Assert.NotNull(page.FindAll("button").FirstOrDefault(b => b.TextContent.Trim() == "Back to draft")));
-        Button(page, "Back to draft").Click();
+        Act(() => Button(page, "Back to draft").Click());
         page.WaitForAssertion(() => Assert.NotNull(page.FindAll("button").FirstOrDefault(b => b.TextContent.Trim() == "Make final")));
 
         // Undo puts back the schedule as it was when editing started, also after the changes were saved.
-        Button(page, "Edit").Click();
+        Act(() => Button(page, "Edit").Click());
         page.WaitForAssertion(() => page.Find("#title").Change("Christmas Night"));
         page.WaitForAssertion(() => Assert.Contains("All changes saved at", page.Markup, StringComparison.Ordinal), TimeSpan.FromSeconds(10));
         Assert.Equal("Christmas Night", (await portal.Schedules.GetAsync(owner.Id, id, Ct)).Title);
-        Button(page, "Undo my changes").Click();
+        Act(() => Button(page, "Undo my changes").Click());
         page.WaitForAssertion(() => Assert.Contains("Your changes were undone.", page.Markup, StringComparison.Ordinal));
         Assert.Equal("Christmas Eve", (await portal.Schedules.GetAsync(owner.Id, id, Ct)).Title);
 
         // Closing the page while editing saves the last change and gives the lock back.
-        Button(page, "Edit").Click();
+        Act(() => Button(page, "Edit").Click());
         page.WaitForAssertion(() => page.Find("#title").Change("Holy Night"));
         context.Dispose();
         var member = await portal.AddMemberAsync(owner);
@@ -302,8 +307,15 @@ public sealed class ComponentTests
         Button(page, "No").Click();
         Labelled(page, "Delete the schedule Last winter?").Click();
         Button(page, "Yes").Click();
-        page.WaitForAssertion(() => Assert.Contains("The schedule was deleted.", page.Markup, StringComparison.Ordinal));
+        page.WaitForAssertion(() => Assert.Contains("The schedule was moved to Recently deleted.", page.Markup, StringComparison.Ordinal));
         Assert.Single(await portal.Schedules.ListAsync(owner.Id, null, null, Ct));
+
+        // A deleted schedule can be restored from Recently deleted.
+        Assert.Contains("Recently deleted (1)", page.Markup, StringComparison.Ordinal);
+        Labelled(page, "Restore Last winter").Click();
+        page.WaitForAssertion(() => Assert.Contains("Last winter is back.", page.Markup, StringComparison.Ordinal));
+        Assert.DoesNotContain("Recently deleted (", page.Markup, StringComparison.Ordinal);
+        Assert.Equal(2, (await portal.Schedules.ListAsync(owner.Id, null, null, Ct)).Count);
     }
 
     [Fact]

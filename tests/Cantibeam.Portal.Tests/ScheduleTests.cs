@@ -140,10 +140,35 @@ public sealed class ScheduleTests
         var folder = Path.Combine(portal.DataDirectory, "organisations", owner.OrganisationId.ToString("N"), "files");
         Assert.Single(Directory.GetFiles(folder));
 
-        await portal.Notes.SendAsync(owner.Id, owner.Id, "Check the video", id, Ct);
+        // Deleting moves the schedule to the trash, with its files and notes, out of sight.
+        var member = await portal.AddMemberAsync(owner);
+        await portal.Notes.SendAsync(member.Id, owner.Id, "Check the video", id, Ct);
+        await portal.Notes.SendAsync(owner.Id, owner.Id, "Not about a schedule", null, Ct);
+        Assert.Equal(1, await portal.Notes.UnreadCountAsync(owner.Id, Ct));
         await portal.Schedules.DeleteAsync(owner.Id, id, Ct);
+        Assert.Empty(await portal.Schedules.ListAsync(owner.Id, null, null, Ct));
+        await Assert.ThrowsAsync<PortalException>(() => portal.Schedules.GetAsync(owner.Id, id, Ct));
+        Assert.Equal("Not about a schedule", Assert.Single(await portal.Notes.ListAsync(owner.Id, cancellationToken: Ct)).Text);
+        Assert.Equal(0, await portal.Notes.UnreadCountAsync(owner.Id, Ct));
+        Assert.Single(Directory.GetFiles(folder));
+        var deleted = Assert.Single(await portal.Schedules.ListDeletedAsync(owner.Id, Ct));
+        Assert.Equal(("Service", deleted.DeletedAt + Cantibeam.Portal.Services.Planning.ScheduleService.TrashLifetime), (deleted.Title, deleted.PurgedAt));
+        Assert.Equal(owner.DisplayName, deleted.DeletedBy);
+
+        // Restored as it was; then, deleted again and left in the trash, it goes for good after 14 days.
+        await portal.Schedules.RestoreAsync(owner.Id, id, Ct);
+        Assert.Equal(ScheduleStatus.Final, (await portal.Schedules.GetAsync(owner.Id, id, Ct)).Status);
+        Assert.Equal(2, (await portal.Notes.ListAsync(owner.Id, cancellationToken: Ct)).Count);
+        Assert.Empty(await portal.Schedules.ListDeletedAsync(owner.Id, Ct));
+        await Assert.ThrowsAsync<PortalException>(() => portal.Schedules.RestoreAsync(owner.Id, id, Ct));
+        await portal.Schedules.DeleteAsync(owner.Id, id, Ct);
+        portal.Clock.Advance(TimeSpan.FromDays(13));
+        Assert.Equal(0, await portal.Schedules.PurgeExpiredAsync(Ct));
+        portal.Clock.Advance(TimeSpan.FromDays(2));
+        Assert.Equal(1, await portal.Schedules.PurgeExpiredAsync(Ct));
         Assert.Empty(Directory.GetFiles(folder));
-        Assert.Empty(await portal.Notes.ListAsync(owner.Id, cancellationToken: Ct));
+        Assert.Empty(await portal.Schedules.ListDeletedAsync(owner.Id, Ct));
+        Assert.Equal("Not about a schedule", Assert.Single(await portal.Notes.ListAsync(owner.Id, cancellationToken: Ct)).Text);
     }
 
     [Fact]

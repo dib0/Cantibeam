@@ -159,7 +159,9 @@ abholen, während Sie ihn überarbeiten, wählen Sie *Zurück zum Entwurf*.
 
 - *Herunterladen* liefert den Ablauf als Cantibeam-Ablaufdatei (`.cbschedule`) mit seinen Medien. Öffnen Sie sie in
   Cantibeam mit *Datei > Ablauf öffnen...*.
-- *Löschen* entfernt den Ablauf mit seinen Dateien und den Notizen dazu.
+- *Löschen* verschiebt den Ablauf mit seinen Dateien und den Notizen dazu nach *Kürzlich gelöscht* unten auf der
+  Seite. Alle in Ihrer Organisation können dort 14 Tage lang *Wiederherstellen* wählen; danach wird er endgültig
+  entfernt.
 
 Abläufe werden einige Zeit nach ihrem Datum automatisch entfernt: nach 14 Tagen, es sei denn, ein Inhaber hat einen
 anderen Zeitraum eingestellt.

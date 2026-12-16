@@ -44,6 +44,15 @@ public sealed class PortalSchedule : IOrganisationOwned
     [ConcurrencyCheck]
     public int Version { get; set; }
 
+    /// <summary>
+    /// When the schedule was deleted; it then waits in the trash (hidden from every ordinary query) until it is
+    /// restored or purged. Null for a schedule in use.
+    /// </summary>
+    public DateTimeOffset? DeletedAt { get; set; }
+
+    /// <summary>Who deleted it, while it is in the trash.</summary>
+    public Guid? DeletedById { get; set; }
+
     /// <summary>True when someone holds the edit lock at <paramref name="now"/>.</summary>
     public bool IsLocked(DateTimeOffset now) => LockedById is not null && LockedUntil > now;
 }

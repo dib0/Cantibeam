@@ -255,7 +255,6 @@
   "The portal could not finish this. Please try again; if it keeps happening, tell the person who runs this portal.": "Das Portal konnte dies nicht abschließen. Bitte versuche es erneut; wenn es immer wieder passiert, sag der Person Bescheid, die dieses Portal betreibt.",
   "The schedule is a draft again.": "Der Ablauf ist wieder ein Entwurf.",
   "The schedule is final: linked apps can download it.": "Der Ablauf ist endgültig: Verknüpfte Apps können ihn herunterladen.",
-  "The schedule was deleted.": "Der Ablauf wurde gelöscht.",
   "The schedule was saved.": "Der Ablauf wurde gespeichert.",
   "The settings were saved.": "Die Einstellungen wurden gespeichert.",
   "The song is saved in the song library straight away and added to the schedule.": "Das Lied wird sofort in der Liedbibliothek gespeichert und dem Ablauf hinzugefügt.",
@@ -477,5 +476,12 @@
   "Place": "Stelle",
   "{0} (now)": "{0} (jetzt)",
   "Move": "Verschieben",
-  "{0} is back.": "{0} ist wieder da."
+  "{0} is back.": "{0} ist wieder da.",
+  "The schedule was moved to Recently deleted.": "Der Ablauf ist jetzt unter Kürzlich gelöscht.",
+  "Recently deleted ({0})": "Kürzlich gelöscht ({0})",
+  "Recently deleted": "Kürzlich gelöscht",
+  "Deleted schedules can be restored for 14 days, with their files and notes. After that they are removed for good.": "Gelöschte Abläufe kannst du 14 Tage lang wiederherstellen, mit ihren Dateien und Notizen. Danach werden sie endgültig entfernt.",
+  "Deleted by {0} on {1}": "Gelöscht von {0} am {1}",
+  "Restore {0}": "{0} wiederherstellen",
+  "Restored a deleted schedule": "Gelöschten Ablauf wiederhergestellt"
 }

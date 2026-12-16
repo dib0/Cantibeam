@@ -255,7 +255,6 @@
   "The portal could not finish this. Please try again; if it keeps happening, tell the person who runs this portal.": "El portal no ha podido terminar esto. Inténtalo de nuevo; si sigue pasando, avisa a la persona que gestiona este portal.",
   "The schedule is a draft again.": "El programa vuelve a ser un borrador.",
   "The schedule is final: linked apps can download it.": "El programa es definitivo: las aplicaciones vinculadas pueden descargarlo.",
-  "The schedule was deleted.": "Se ha eliminado el programa.",
   "The schedule was saved.": "Se ha guardado el programa.",
   "The settings were saved.": "Se han guardado los ajustes.",
   "The song is saved in the song library straight away and added to the schedule.": "La canción se guarda de inmediato en la biblioteca de canciones y se añade al programa.",
@@ -477,5 +476,12 @@
   "Place": "Lugar",
   "{0} (now)": "{0} (ahora)",
   "Move": "Mover",
-  "{0} is back.": "{0} ha vuelto."
+  "{0} is back.": "{0} ha vuelto.",
+  "The schedule was moved to Recently deleted.": "El programa se movió a Eliminados recientemente.",
+  "Recently deleted ({0})": "Eliminados recientemente ({0})",
+  "Recently deleted": "Eliminados recientemente",
+  "Deleted schedules can be restored for 14 days, with their files and notes. After that they are removed for good.": "Los programas eliminados se pueden restaurar durante 14 días, con sus archivos y notas. Después se eliminan para siempre.",
+  "Deleted by {0} on {1}": "Eliminado por {0} el {1}",
+  "Restore {0}": "Restaurar {0}",
+  "Restored a deleted schedule": "Restauró un programa eliminado"
 }
