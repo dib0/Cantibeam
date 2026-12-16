@@ -3,6 +3,7 @@
     python docs/manual/tools/build.py extract       English docx -> translations/en.json
     python docs/manual/tools/build.py check nl ...  compares translations with en.json
     python docs/manual/tools/build.py build nl ...  English docx + translations/<lang>.json -> Cantibeam-User-Manual-<lang>.docx
+    python docs/manual/tools/build.py resync        after Word saved the English docx: renumbers en.json and the translations
 
 Then run tools/word.ps1 on each new docx (in pwsh 7) to update the table of contents and export the PDF.
 """
@@ -79,10 +80,28 @@ def build(lang):
     print(out)
 
 
+def resync():
+    """Word adds or drops table-of-contents paragraphs when it saves the English docx, which moves the ids of
+    every paragraph after them. The texts stay the same, so the segments are matched by position."""
+    new = D.extract(english_xml())
+    old = load('en')
+    if [s['text'] for s in new] != [s['text'] for s in old]:
+        sys.exit('The English text changed: run extract and translate the changed segments instead.')
+    for lang in ['en'] + [l for l in META if l != 'en']:
+        segs = load(lang)
+        for s, n in zip(segs, new, strict=True):
+            s['id'] = n['id']
+        with open(os.path.join(TRANSLATIONS, f'{lang}.json'), 'w', encoding='utf-8', newline='\n') as f:
+            json.dump(segs, f, ensure_ascii=False, indent=1)
+    print(f'{len(new)} segments renumbered')
+
+
 if __name__ == '__main__':
     command, langs = sys.argv[1], sys.argv[2:]
     if command == 'extract':
         extract()
+    elif command == 'resync':
+        resync()
     elif command == 'check':
         sys.exit(0 if all([check(l) for l in langs]) else 1)
     elif command == 'build':

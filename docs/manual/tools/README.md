@@ -9,5 +9,8 @@ The English manual, `docs/manual/Cantibeam-User-Manual.docx`, is the source. The
 3. `python docs/manual/tools/build.py check nl de fr es` compares the ids, tags and tabs with `en.json`.
 4. `python docs/manual/tools/build.py build nl de fr es` writes `Cantibeam-User-Manual-<lang>.docx`.
 5. For each docx, in PowerShell 7 (Word COM fails in Windows PowerShell 5.1), run `pwsh -File docs/manual/tools/word.ps1 -Files <full path of the docx>`. Use one file per run, because Word disconnects after the PDF export. Word updates the table of contents and page numbers, saves the docx and exports the PDF. The `RPC_E_DISCONNECTED` message it prints at the end is harmless.
+6. Word adds a line to the table of contents for a new heading when it saves the English docx, which moves the ids of the paragraphs after it. Run `python docs/manual/tools/build.py resync` after word.ps1 has saved the English docx, so the next build puts each translation in the right paragraph.
+
+If Word says the PDF cannot be saved because it is read-only, export to another folder (open the docx read-only, `ExportAsFixedFormat` to a temp path) and copy the PDF over.
 
 The screenshots come from the English program.
