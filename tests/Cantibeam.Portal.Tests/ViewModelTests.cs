@@ -29,7 +29,7 @@ public sealed class ViewModelTests
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    private static ScheduleEditorViewModel Editor(PortalFixture portal, PortalUser user) => new(FixedAuthentication.For(user), portal.Schedules, portal.Songs, portal.Library, portal.Notes);
+    private static ScheduleEditorViewModel Editor(PortalFixture portal, PortalUser user) => new(FixedAuthentication.For(user), portal.Schedules, portal.Songs, portal.Library, portal.Notes, portal.Sharing);
 
     [Fact]
     public async Task The_schedule_editor_edits_one_person_at_a_time()
@@ -280,7 +280,7 @@ public sealed class ViewModelTests
     {
         await using var portal = await PortalFixture.CreateAsync();
         var owner = await portal.RegisterAsync();
-        var list = new SchedulesViewModel(FixedAuthentication.For(owner), portal.Schedules, portal.Portal);
+        var list = new SchedulesViewModel(FixedAuthentication.For(owner), portal.Schedules, portal.Portal, portal.Sharing);
         await list.InitializeAsync();
         // The clock says Sunday 6 December 2026: the next Sunday is that same day.
         Assert.Equal(new DateOnly(2026, 12, 6), list.NewDate);
@@ -318,7 +318,7 @@ public sealed class ViewModelTests
         Assert.True(await editor.SaveAsTemplateAsync(" Sunday "));
         Assert.Equal("The template Sunday was saved. Choose it under Start with when you create a schedule.", editor.Status);
 
-        var list = new SchedulesViewModel(FixedAuthentication.For(owner), portal.Schedules, portal.Portal);
+        var list = new SchedulesViewModel(FixedAuthentication.For(owner), portal.Schedules, portal.Portal, portal.Sharing);
         await list.InitializeAsync();
         var template = Assert.Single(list.Templates);
         Assert.Equal(first, Assert.Single(list.Earlier).Id); // Past schedules can be copied too.
@@ -546,7 +546,7 @@ public sealed class ViewModelTests
         await using var portal = await PortalFixture.CreateAsync();
         var owner = await portal.RegisterAsync();
         var member = await portal.AddMemberAsync(owner);
-        var vm = new OrganisationViewModel(FixedAuthentication.For(owner), portal.Organisations, portal.Members, portal.Links, portal.Get<AuditLog>());
+        var vm = new OrganisationViewModel(FixedAuthentication.For(owner), portal.Organisations, portal.Members, portal.Links, portal.Get<AuditLog>(), portal.Sharing);
         await vm.LoadAsync();
         Assert.True(vm.IsOwner);
         Assert.False(vm.DeletionPending);
@@ -612,7 +612,7 @@ public sealed class ViewModelTests
         await using var portal = await PortalFixture.CreateAsync();
         var owner = await portal.RegisterAsync();
         var member = await portal.AddMemberAsync(owner);
-        var vm = new OrganisationViewModel(FixedAuthentication.For(member), portal.Organisations, portal.Members, portal.Links, portal.Get<AuditLog>());
+        var vm = new OrganisationViewModel(FixedAuthentication.For(member), portal.Organisations, portal.Members, portal.Links, portal.Get<AuditLog>(), portal.Sharing);
         await vm.LoadAsync();
         Assert.False(vm.IsOwner);
         Assert.Empty(vm.Invitations);
@@ -627,7 +627,7 @@ public sealed class ViewModelTests
         await using var portal = await PortalFixture.CreateAsync();
         var owner = await portal.RegisterAsync();
         var member = await portal.AddMemberAsync(owner);
-        var vm = new OrganisationViewModel(FixedAuthentication.For(owner), portal.Organisations, portal.Members, portal.Links, portal.Get<AuditLog>());
+        var vm = new OrganisationViewModel(FixedAuthentication.For(owner), portal.Organisations, portal.Members, portal.Links, portal.Get<AuditLog>(), portal.Sharing);
         await vm.LoadAsync();
         Assert.False(vm.Organisation!.McpEnabled);
 
@@ -636,7 +636,7 @@ public sealed class ViewModelTests
         Assert.Equal("AI assistants are turned on.", vm.Status);
 
         // A member without the right to link apps now sees the linked apps, for their assistants.
-        var memberVm = new OrganisationViewModel(FixedAuthentication.For(member), portal.Organisations, portal.Members, portal.Links, portal.Get<AuditLog>());
+        var memberVm = new OrganisationViewModel(FixedAuthentication.For(member), portal.Organisations, portal.Members, portal.Links, portal.Get<AuditLog>(), portal.Sharing);
         await memberVm.LoadAsync();
         Assert.True(memberVm.ShowsLinks);
         await memberVm.SetAssistantsAsync(false);

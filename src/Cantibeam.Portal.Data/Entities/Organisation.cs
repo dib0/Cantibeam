@@ -61,6 +61,13 @@ public sealed class Organisation
     /// </summary>
     public bool McpEnabled { get; set; }
 
+    /// <summary>
+    /// The calendar feed: above zero it is on, and its link is made from this number, so a new number makes a new
+    /// link and the old one stops working. Turning it off makes the number negative, so turning it on again gives a
+    /// link that was never handed out.
+    /// </summary>
+    public int CalendarVersion { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
 
     /// <summary>When an owner asked to delete the organisation; it is removed <see cref="RestorePeriod"/> later.</summary>

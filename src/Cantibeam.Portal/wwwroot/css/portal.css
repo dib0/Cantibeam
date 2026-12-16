@@ -193,6 +193,24 @@ legend { padding: 0 6px; font-weight: 600; color: var(--lamp); }
 .item[draggable="true"] .item-glyph { cursor: grab; }
 .item.dragging { opacity: .5; }
 .edit-bar { display: none; }
+.service-order { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 22px; counter-reset: service; }
+.service-order > li { counter-increment: service; border-top: 1px solid var(--line); padding-top: 14px; }
+.service-order h2 { font-size: 1.3rem; }
+.service-order h2::before { content: counter(service) ". "; color: var(--muted); }
+.service-kind { display: block; font: 600 .72rem/1.3 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--amber); }
+.song-section { margin: 10px 0; break-inside: avoid; }
+.song-section h3 { margin-bottom: 4px; }
+.chord-line, .lyric-line.mono { font-family: ui-monospace, Consolas, monospace; white-space: pre; }
+.chord-line { color: var(--amber); font-weight: 600; }
+.passage { white-space: pre-line; }
+.share-box { display: grid; gap: 8px; }
+.share-box input { width: 100%; user-select: all; }
+@media print {
+  body { background: #fff !important; color: #000 !important; }
+  .no-print, header.top, footer.foot, nav, .user-menu { display: none !important; }
+  .order-of-service h1, .order-of-service h2, .order-of-service h3, .service-kind, .chord-line, .eyebrow { color: #000 !important; }
+  .service-order > li { border-color: #999; break-inside: avoid-page; }
+}
 .comment-list { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 12px; }
 .comment-list li { border-left: 3px solid var(--line); padding: 4px 0 4px 12px; }
 .comment-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 4px; }

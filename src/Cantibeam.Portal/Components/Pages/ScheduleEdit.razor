@@ -59,6 +59,26 @@
                         <button type="submit" class="btn btn-small btn-primary" disabled="@Vm.IsBusy">@T("Save template")</button>
                     </form>
                 </details>
+                <details class="save-template share">
+                    <summary class="btn">@T("Share")</summary>
+                    <div class="save-template-form share-box">
+                        <p class="hint">@T("A read-only page for musicians and readers without an account: the order of service with the lyrics, chords if wanted, and printing.")</p>
+                        @if (Vm.ShareLink is { } link)
+                        {
+                            <label for="share-link">@T("Share link")</label>
+                            <input id="share-link" type="text" readonly value="@(new Uri(Options.Value.PublicBase(new Uri(Navigation.BaseUri)), link).AbsoluteUri)" />
+                            <div class="actions">
+                                <a class="btn btn-small" href="@link" target="_blank" rel="noopener">@T("Open")</a>
+                                <button type="button" class="btn btn-small" @onclick="Vm.ShareAsync" disabled="@Vm.IsBusy">@T("New link")</button>
+                                <button type="button" class="btn btn-small" @onclick="Vm.StopSharingAsync" disabled="@Vm.IsBusy">@T("Stop sharing")</button>
+                            </div>
+                        }
+                        else
+                        {
+                            <button type="button" class="btn btn-small btn-primary" @onclick="Vm.ShareAsync" disabled="@Vm.IsBusy">@T("Make a share link")</button>
+                        }
+                    </div>
+                </details>
             }
         </div>
     </div>

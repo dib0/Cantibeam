@@ -202,6 +202,15 @@ choisissez *Repasser en brouillon*.
 Les déroulements sont supprimés automatiquement quelque temps après leur date : au bout de 14 jours, sauf si un
 propriétaire a choisi une autre durée.
 
+### Partager l'ordre du culte
+
+Les musiciens et les lecteurs n'ont souvent pas de compte. Sur la page d'un déroulement, choisissez *Partager* puis
+*Créer un lien de partage*. Toute personne ayant le lien voit une page en lecture seule avec l'ordre du culte, les
+paroles et les passages bibliques, et peut choisir *Avec accords* (pour les musiciens) et *Imprimer ou enregistrer en
+PDF*.
+
+*Nouveau lien* crée un nouveau lien ; l'ancien ne fonctionne plus. *Arrêter le partage* met fin au lien immédiatement.
+
 ## Chants
 
 La bibliothèque de chants est partagée avec toutes les applications Cantibeam liées : une modification sur le
@@ -356,6 +365,14 @@ déconnecte immédiatement chaque assistant. Les deux sont enregistrés sous *Ac
 
 Les assistants connectés figurent sous *Applications liées*, avec la personne qui les a connectés. Les propriétaires
 peuvent tous les déconnecter, les membres les leurs. Voir [Connecter un assistant IA](#connecter-un-assistant-ia).
+
+### Calendrier
+
+Activez *Calendrier* pour obtenir un flux de calendrier avec tous les cultes, pour Google Agenda, Outlook ou un
+téléphone : dans l'application de calendrier, ajoutez un calendrier à partir d'un lien (abonnement) et collez le *Lien
+du calendrier*. Les membres trouvent le lien sur la page *Déroulements* sous *Ajouter les cultes à votre calendrier*.
+Toute personne ayant le lien voit les dates, les titres et les éléments : partagez-le seulement au sein de l'église ;
+*Nouveau lien* met fin à l'ancien lien, et *Désactiver* y met fin immédiatement.
 
 ### Activité
 

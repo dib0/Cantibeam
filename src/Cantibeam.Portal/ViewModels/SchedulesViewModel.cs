@@ -8,7 +8,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 namespace Cantibeam.Portal.ViewModels;
 
 /// <summary>The list of schedules, coming ones first or all, and making a new one.</summary>
-public sealed partial class SchedulesViewModel(CurrentUser user, ScheduleService schedules, PortalDb portal) : ViewModelBase(user)
+public sealed partial class SchedulesViewModel(CurrentUser user, ScheduleService schedules, PortalDb portal, SharingService sharing) : ViewModelBase(user)
 {
     [ObservableProperty]
     public partial IReadOnlyList<ScheduleListItem> Schedules { get; set; } = [];
@@ -36,6 +36,10 @@ public sealed partial class SchedulesViewModel(CurrentUser user, ScheduleService
     [ObservableProperty]
     public partial IReadOnlyList<ScheduleListItem> Earlier { get; set; } = [];
 
+    /// <summary>The path of the organisation's calendar feed, or null when an owner did not turn it on.</summary>
+    [ObservableProperty]
+    public partial string? CalendarLink { get; set; }
+
     /// <summary>How many schedules <see cref="Earlier"/> offers.</summary>
     public const int EarlierCount = 12;
 
@@ -58,6 +62,7 @@ public sealed partial class SchedulesViewModel(CurrentUser user, ScheduleService
         Schedules = await schedules.ListAsync(id, ShowPast ? null : Today, null).ConfigureAwait(false);
         Deleted = await schedules.ListDeletedAsync(id).ConfigureAwait(false);
         Templates = await schedules.ListTemplatesAsync(id).ConfigureAwait(false);
+        CalendarLink = await sharing.CalendarLinkAsync(id).ConfigureAwait(false);
         var today = Today;
         Earlier = [.. (await schedules.ListAsync(id, today.AddYears(-1), today.AddDays(60)).ConfigureAwait(false))
             .OrderByDescending(s => s.Date).Take(EarlierCount)];

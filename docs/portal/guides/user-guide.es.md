@@ -194,6 +194,15 @@ abrirlo al iniciarse. Para evitar que los ordenadores lo recojan mientras lo mod
 Los programas se eliminan automáticamente algún tiempo después de su fecha: a los 14 días, salvo que un propietario
 haya fijado otro plazo.
 
+### Compartir el orden del culto
+
+Los músicos y lectores a menudo no tienen cuenta. En la página de un programa, elija *Compartir* y *Crear un enlace
+para compartir*. Cualquiera con el enlace ve una página de solo lectura con el orden del culto, las letras y los
+pasajes bíblicos, y puede elegir *Con acordes* (para la banda) e *Imprimir o guardar como PDF*.
+
+*Enlace nuevo* crea un enlace nuevo; el antiguo deja de funcionar. *Dejar de compartir* termina el enlace de
+inmediato.
+
 ## Canciones
 
 La biblioteca de canciones se comparte con todas las aplicaciones de Cantibeam vinculadas: un cambio en el portal
@@ -342,6 +351,14 @@ desconecta cada asistente de inmediato. Ambas acciones quedan registradas en *Ac
 
 Los asistentes conectados aparecen en *Aplicaciones vinculadas*, con quién los conectó. Los propietarios pueden
 desconectar cualquiera, los miembros los suyos. Vea [Conectar un asistente de IA](#conectar-un-asistente-de-ia).
+
+### Calendario
+
+Active *Calendario* para tener un calendario con todos los cultos, para Google Calendar, Outlook o un teléfono: en la
+aplicación de calendario, añada un calendario desde un enlace (suscribirse) y pegue el *Enlace del calendario*. Los
+miembros encuentran el enlace en la página *Programas* en *Añade los cultos a tu calendario*. Cualquiera con el enlace
+ve las fechas, los títulos y los elementos, así que compártalo solo dentro de la iglesia; *Enlace nuevo* termina el
+enlace antiguo, y *Desactivar* lo termina de inmediato.
 
 ### Actividad
 

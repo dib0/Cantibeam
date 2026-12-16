@@ -141,6 +141,7 @@ public static class PortalApp
         app.MapSyncApi();
         app.MapDownloads();
         app.MapUploads();
+        app.MapPublicLinks();
         // The security headers middleware already forbids framing; Blazor need not add a second policy.
         app.MapRazorComponents<App>().AddInteractiveServerRenderMode(o => o.ContentSecurityFrameAncestorsPolicy = null);
         return app;

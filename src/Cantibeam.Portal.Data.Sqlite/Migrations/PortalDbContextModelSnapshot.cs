@@ -502,6 +502,9 @@ namespace Cantibeam.Portal.Data.Sqlite.Migrations
                         .HasMaxLength(40)
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("CalendarVersion")
+                        .HasColumnType("INTEGER");
+
                     b.Property<long>("ChangeCounter")
                         .IsConcurrencyToken()
                         .HasColumnType("INTEGER");
@@ -580,6 +583,9 @@ namespace Cantibeam.Portal.Data.Sqlite.Migrations
 
                     b.Property<Guid>("OrganisationId")
                         .HasColumnType("TEXT");
+
+                    b.Property<int>("ShareVersion")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("Status")
                         .IsRequired()

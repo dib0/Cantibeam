@@ -521,6 +521,9 @@ namespace Cantibeam.Portal.Data.MySql.Migrations
                         .HasMaxLength(40)
                         .HasColumnType("varchar(40)");
 
+                    b.Property<int>("CalendarVersion")
+                        .HasColumnType("int");
+
                     b.Property<long>("ChangeCounter")
                         .IsConcurrencyToken()
                         .HasColumnType("bigint");
@@ -605,6 +608,9 @@ namespace Cantibeam.Portal.Data.MySql.Migrations
 
                     b.Property<Guid>("OrganisationId")
                         .HasColumnType("char(36)");
+
+                    b.Property<int>("ShareVersion")
+                        .HasColumnType("int");
 
                     b.Property<string>("Status")
                         .IsRequired()

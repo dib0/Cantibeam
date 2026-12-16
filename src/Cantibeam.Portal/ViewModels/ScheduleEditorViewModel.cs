@@ -16,7 +16,7 @@ namespace Cantibeam.Portal.ViewModels;
 /// page renews it every <see cref="RenewInterval"/> while open, saves each change a moment after it is made
 /// (<see cref="AutosaveAsync"/>), and gives the lock up when the user is done, undoes the changes or leaves.
 /// </summary>
-public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleService schedules, SongLibraryService songs, LibraryService library, NoteService notes) : ViewModelBase(user)
+public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleService schedules, SongLibraryService songs, LibraryService library, NoteService notes, SharingService sharing) : ViewModelBase(user)
 {
     /// <summary>How often an open editor renews its lock (the lock itself lasts two minutes).</summary>
     public static readonly TimeSpan RenewInterval = TimeSpan.FromSeconds(30);
@@ -92,6 +92,7 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
             Show(await schedules.GetAsync(id, scheduleId).ConfigureAwait(false));
             await LoadLibrarySongsAsync(id).ConfigureAwait(false);
             Comments = await notes.ListCommentsAsync(id, scheduleId).ConfigureAwait(false);
+            ShareLink = await sharing.ShareLinkAsync(id, scheduleId).ConfigureAwait(false);
         });
     }
 
@@ -402,6 +403,20 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
     }
 
     /// <summary>Marks the schedule final (apps may then download it) or back to draft, without edit mode.</summary>
+    /// <summary>The path of the schedule's read-only share link (after the portal address), or null when not shared.</summary>
+    [ObservableProperty]
+    public partial string? ShareLink { get; set; }
+
+    /// <summary>Shares the schedule, or gives it a new link: the old one stops working.</summary>
+    public Task ShareAsync() => RunAsync(async id => ShareLink = await sharing.ShareAsync(id, _id).ConfigureAwait(false));
+
+    /// <summary>Stops sharing: the link stops working at once.</summary>
+    public Task StopSharingAsync() => RunAsync(async id =>
+    {
+        await sharing.StopSharingAsync(id, _id).ConfigureAwait(false);
+        ShareLink = null;
+    }, "The schedule is no longer shared. The link no longer works.");
+
     /// <summary>The notes on this schedule, for everyone who plans it, oldest first.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<CommentView> Comments { get; set; } = [];

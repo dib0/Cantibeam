@@ -38,6 +38,7 @@ public sealed class ComponentTests
         services.AddSingleton(portal.Schedules);
         services.AddSingleton(portal.Songs);
         services.AddSingleton(portal.Notes);
+        services.AddSingleton(portal.Sharing);
         services.AddSingleton(portal.Members);
         services.AddSingleton(portal.Organisations);
         services.AddSingleton(portal.Links);
@@ -426,6 +427,46 @@ public sealed class ComponentTests
         Labelled(page, "Delete this note?").Click();
         Button(page, "Yes").Click();
         page.WaitForAssertion(() => Assert.Contains("No notes on this schedule yet.", page.Markup, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task A_schedule_is_shared_and_the_calendar_turned_on_from_the_pages()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        var id = await portal.Schedules.CreateAsync(owner.Id, new DateOnly(2026, 12, 13), "Advent", cancellationToken: Ct);
+        using var context = Context(portal, owner);
+
+        IRenderedComponent<IComponent> schedule = context.Render<ScheduleEdit>(p => p.Add(x => x.Id, id));
+        schedule.WaitForAssertion(() => Assert.NotNull(Button(schedule, "Make a share link")));
+        Button(schedule, "Make a share link").Click();
+        schedule.WaitForAssertion(() => Assert.Contains($"/share/{id}/", schedule.Find("#share-link").GetAttribute("value"), StringComparison.Ordinal));
+        var first = schedule.Find("#share-link").GetAttribute("value");
+        Button(schedule, "New link").Click();
+        schedule.WaitForAssertion(() => Assert.NotEqual(first, schedule.Find("#share-link").GetAttribute("value")));
+        Button(schedule, "Stop sharing").Click();
+        schedule.WaitForAssertion(() => Assert.Contains("The schedule is no longer shared.", schedule.Markup, StringComparison.Ordinal));
+        Assert.Empty(schedule.FindAll("#share-link"));
+
+        // The shared page itself, as a reader without an account sees it.
+        var link = await portal.Sharing.ShareAsync(owner.Id, id, Ct);
+        IRenderedComponent<IComponent> shared = context.Render<Share>(p => p.Add(x => x.Id, id).Add(x => x.Token, link.Split('/')[2]));
+        shared.WaitForAssertion(() => Assert.Equal("Advent", shared.Find("h1").TextContent));
+        Assert.Contains("This schedule has no items yet.", shared.Markup, StringComparison.Ordinal);
+        IRenderedComponent<IComponent> wrong = context.Render<Share>(p => p.Add(x => x.Id, id).Add(x => x.Token, "wrong"));
+        wrong.WaitForAssertion(() => Assert.Contains("This link does not work (any more)", wrong.Markup, StringComparison.Ordinal));
+
+        IRenderedComponent<IComponent> organisation = context.Render<Components.Pages.Organisation>();
+        organisation.WaitForAssertion(() => Assert.NotNull(organisation.Find("#calendar-heading")));
+        organisation.Find("#calendar-heading").ParentElement!.QuerySelectorAll("button").Single(b => b.TextContent.Trim() == "Turn on").Click();
+        organisation.WaitForAssertion(() => Assert.EndsWith(".ics", organisation.Find("#calendar-link").GetAttribute("value"), StringComparison.Ordinal));
+
+        IRenderedComponent<IComponent> list = context.Render<Schedules>();
+        list.WaitForAssertion(() => Assert.Contains("Add the services to your calendar", list.Markup, StringComparison.Ordinal));
+        Assert.Equal(organisation.Find("#calendar-link").GetAttribute("value"), list.Find("#calendar-link").GetAttribute("value"));
+
+        organisation.Find("#calendar-heading").ParentElement!.QuerySelectorAll("button").Single(b => b.TextContent.Trim() == "Turn off").Click();
+        organisation.WaitForAssertion(() => Assert.Contains("The calendar link no longer works.", organisation.Markup, StringComparison.Ordinal));
     }
 
     [Fact]

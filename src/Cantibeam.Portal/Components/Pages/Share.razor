@@ -1,0 +1,134 @@
+@page "/share/{Id:guid}/{Token}"
+@* A read-only order of service for musicians and readers, readable without an account: a plain page, like Privacy. *@
+@attribute [ExcludeFromInteractiveRouting]
+@using Cantibeam.Core.Schedules
+@using Cantibeam.Portal.Services.Planning
+@inject SharingService Sharing
+
+@if (shared is null)
+{
+    <PageName Text="@T("Link not valid")" />
+    <article class="card prose">
+        <h1>@T("This link does not work (any more)")</h1>
+        <p>@T("The schedule may no longer be shared, or it was given a new link. Ask the person who sent it for the current link.")</p>
+    </article>
+}
+else
+{
+    <PageName Text="@shared.Title" />
+    <article class="order-of-service">
+        <header class="page-head">
+            <div>
+                <p class="eyebrow">@shared.OrganisationName · @shared.Date.ToString("D", System.Globalization.CultureInfo.CurrentCulture)</p>
+                <h1>@shared.Title</h1>
+            </div>
+            <div class="actions no-print">
+                @if (Chords)
+                {
+                    <a class="btn" href="@($"share/{Id}/{Token}")">@T("Without chords")</a>
+                }
+                else
+                {
+                    <a class="btn" href="@($"share/{Id}/{Token}?chords=true")">@T("With chords")</a>
+                }
+                <button type="button" class="btn btn-primary" data-print>@T("Print or save as PDF")</button>
+            </div>
+        </header>
+        @if (shared.Items.Count == 0)
+        {
+            <p class="empty">@T("This schedule has no items yet.")</p>
+        }
+        <ol class="service-order">
+            @foreach (var item in shared.Items)
+            {
+                <li>
+                    <h2><span class="service-kind">@ScheduleItemTypes.Of(item.Kind).DisplayName()</span> @item.Title</h2>
+                    @switch (item)
+                    {
+                        case SongItem song:
+                            @if (!string.IsNullOrWhiteSpace(song.Song.Author))
+                            {
+                                <p class="muted small">@song.Song.Author@(string.IsNullOrWhiteSpace(song.Song.Ccli) ? null : $" · CCLI {song.Song.Ccli}")</p>
+                            }
+                            @foreach (var section in song.Song.GetSectionsInSequence())
+                            {
+                                <div class="song-section">
+                                    @if (!string.IsNullOrWhiteSpace(section.Title))
+                                    {
+                                        <h3>@section.Title</h3>
+                                    }
+                                    @for (var i = 0; i < section.Lines.Count; i++)
+                                    {
+                                        var chord = Chords ? section.LineChords.ElementAtOrDefault(i) : null;
+                                        @if (!string.IsNullOrWhiteSpace(chord))
+                                        {
+                                            <div class="chord-line" aria-hidden="true">@chord</div>
+                                        }
+                                        <div class="@LineClass">@section.Lines[i]</div>
+                                    }
+                                </div>
+                            }
+                            break;
+                        case BiblePassageItem passage:
+                            <p class="muted small">@passage.BibleName</p>
+                            <p class="passage">
+                                @foreach (var verse in passage.Verses)
+                                {
+                                    <sup>@verse.Verse</sup> @verse.Text @(" ")
+                                }
+                            </p>
+                            break;
+                        case TextItem text:
+                            <p class="passage">@text.Text</p>
+                            break;
+                    }
+                </li>
+            }
+        </ol>
+    </article>
+}
+
+@code {
+    [Parameter]
+    public Guid Id { get; set; }
+
+    [Parameter]
+    public string Token { get; set; } = string.Empty;
+
+    /// <summary>Show the chords above the lyrics, for the band.</summary>
+    [SupplyParameterFromQuery]
+    public bool Chords { get; set; }
+
+    private SharedSchedule? shared;
+
+    // The request, on this plain (not interactive) page: for the 404 status of a link that does not work.
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    // With chords, the lyrics are in the same fixed-width font, so each chord stays above its syllable.
+    private string LineClass => "lyric-line" + (Chords ? " mono" : string.Empty);
+
+    protected override async Task OnInitializedAsync()
+    {
+        shared = await Sharing.GetSharedAsync(Id, Token);
+        if (shared is null)
+        {
+            if (HttpContext is { } context)
+            {
+                // A 404, with this page's own explanation rather than the general "not found" page.
+                if (context.Features.Get<Microsoft.AspNetCore.Diagnostics.IStatusCodePagesFeature>() is { } pages)
+                {
+                    pages.Enabled = false;
+                }
+
+                context.Response.StatusCode = StatusCodes.Status404NotFound;
+            }
+
+            return;
+        }
+
+        // The organisation's language, for readers without an account.
+        var culture = new System.Globalization.CultureInfo(shared.Language);
+        System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.CurrentUICulture = culture;
+    }
+}

@@ -507,6 +507,9 @@ namespace Cantibeam.Portal.Data.SqlServer.Migrations
                         .HasMaxLength(40)
                         .HasColumnType("nvarchar(40)");
 
+                    b.Property<int>("CalendarVersion")
+                        .HasColumnType("int");
+
                     b.Property<long>("ChangeCounter")
                         .IsConcurrencyToken()
                         .HasColumnType("bigint");
@@ -585,6 +588,9 @@ namespace Cantibeam.Portal.Data.SqlServer.Migrations
 
                     b.Property<Guid>("OrganisationId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("ShareVersion")
+                        .HasColumnType("int");
 
                     b.Property<string>("Status")
                         .IsRequired()

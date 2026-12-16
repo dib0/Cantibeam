@@ -45,6 +45,12 @@ public sealed class PortalSchedule : IOrganisationOwned
     public int Version { get; set; }
 
     /// <summary>
+    /// The read-only share link: above zero the schedule is shared, and the link is made from this number, so a new
+    /// number makes a new link. Stopping makes it negative, so sharing again never revives an old link.
+    /// </summary>
+    public int ShareVersion { get; set; }
+
+    /// <summary>
     /// When the schedule was deleted; it then waits in the trash (hidden from every ordinary query) until it is
     /// restored or purged. Null for a schedule in use.
     /// </summary>

@@ -60,6 +60,7 @@ public static class PortalRegistration
         services.AddScoped<OrganisationService>();
         services.AddScoped<MemberService>();
         services.AddScoped<ScheduleService>();
+        services.AddScoped<SharingService>();
         services.AddScoped<NoteService>();
         services.AddScoped<SongLibraryService>();
         services.AddScoped<LibraryService>();

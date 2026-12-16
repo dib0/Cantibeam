@@ -35,6 +35,23 @@ public sealed class KeyRing
         _masterKey = masterKey;
     }
 
+    /// <summary>
+    /// The secret part of a link that works without signing in (a shared schedule, a calendar feed): derived from
+    /// the master key, the purpose, the record and its link version, so nothing secret is stored and a new version
+    /// ends the old link.
+    /// </summary>
+    public string LinkToken(string purpose, Guid id, int version)
+    {
+        var key = HKDF.DeriveKey(HashAlgorithmName.SHA256, _masterKey, KeyBytes, info: System.Text.Encoding.UTF8.GetBytes("cantibeam-links"));
+        var mac = HMACSHA256.HashData(key, System.Text.Encoding.UTF8.GetBytes($"{purpose}|{id:N}|{version}"));
+        return Secrets.Base64Url(mac);
+    }
+
+    /// <summary>True when <paramref name="token"/> is the link token for these values (compared in constant time).</summary>
+    public bool IsLinkToken(string? token, string purpose, Guid id, int version) =>
+        version > 0 && token is not null && CryptographicOperations.FixedTimeEquals(
+            System.Text.Encoding.UTF8.GetBytes(token), System.Text.Encoding.UTF8.GetBytes(LinkToken(purpose, id, version)));
+
     /// <summary>A new data key, wrapped for storage.</summary>
     public byte[] NewWrappedDataKey() => Protect(RandomNumberGenerator.GetBytes(KeyBytes), _masterKey);
 

@@ -72,3 +72,10 @@ window.cantibeam.upload = (input, url, token, maxBytes, component) => {
   return files.reduce((previous, file) => previous.then(() => send(file)), Promise.resolve())
     .then(() => component.invokeMethodAsync('Done'));
 };
+
+// A button with data-print prints the page (or saves it as PDF), as on a shared order of service.
+document.addEventListener('click', (event) => {
+  if (event.target instanceof Element && event.target.closest('[data-print]')) {
+    window.print();
+  }
+});

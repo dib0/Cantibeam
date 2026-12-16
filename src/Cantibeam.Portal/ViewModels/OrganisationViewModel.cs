@@ -4,6 +4,7 @@ using Cantibeam.Portal.Services;
 using Cantibeam.Portal.Services.Organisations;
 using Cantibeam.Portal.Services.Security;
 using Cantibeam.Portal.Services.Sync;
+using Cantibeam.Portal.Services.Planning;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Cantibeam.Portal.ViewModels;
@@ -13,8 +14,16 @@ namespace Cantibeam.Portal.ViewModels;
 /// Everyone sees it; only owners change it (the services refuse others, the page hides the controls).
 /// </summary>
 public sealed partial class OrganisationViewModel(
-    CurrentUser user, OrganisationService organisations, MemberService members, AppLinkService links, AuditLog audit) : ViewModelBase(user)
+    CurrentUser user, OrganisationService organisations, MemberService members, AppLinkService links, AuditLog audit, SharingService sharing) : ViewModelBase(user)
 {
+    /// <summary>The path of the calendar feed (after the portal address), or null when it is off.</summary>
+    [ObservableProperty]
+    public partial string? CalendarLink { get; set; }
+
+    /// <summary>Turns the calendar feed on with a new link (ending the old one), or off.</summary>
+    public Task SetCalendarAsync(bool on) => RunAsync(async id => CalendarLink = await sharing.SetCalendarAsync(id, on).ConfigureAwait(false),
+        on ? "The calendar has a new link. The old link no longer works." : "The calendar link no longer works.");
+
     [ObservableProperty]
     public partial OrganisationView? Organisation { get; set; }
 
@@ -176,5 +185,6 @@ public sealed partial class OrganisationViewModel(
         Invitations = IsOwner ? await members.ListInvitationsAsync(id).ConfigureAwait(false) : [];
         Links = await links.ListAsync(id).ConfigureAwait(false);
         Activity = IsOwner ? await audit.ListAsync(id).ConfigureAwait(false) : [];
+        CalendarLink = await sharing.CalendarLinkAsync(id).ConfigureAwait(false);
     }
 }

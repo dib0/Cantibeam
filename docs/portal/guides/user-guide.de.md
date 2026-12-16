@@ -202,6 +202,15 @@ Entwurf*.
 Abläufe werden einige Zeit nach ihrem Datum automatisch entfernt: nach 14 Tagen, es sei denn, ein Inhaber hat einen
 anderen Zeitraum eingestellt.
 
+### Den Ablauf teilen
+
+Musiker und Lesende haben oft kein Konto. Wählen Sie auf der Seite eines Ablaufs *Teilen* und *Link zum Teilen
+erstellen*. Alle mit dem Link sehen eine schreibgeschützte Seite mit dem Ablauf, den Liedtexten und den Bibelstellen
+und können *Mit Akkorden* (für die Band) und *Drucken oder als PDF speichern* wählen.
+
+*Neuer Link* erstellt einen neuen Link; der alte funktioniert dann nicht mehr. *Nicht mehr teilen* beendet den Link
+sofort.
+
 ## Lieder
 
 Die Liedbibliothek wird mit jeder verknüpften Cantibeam-App geteilt: Eine Änderung im Portal erreicht die
@@ -352,6 +361,14 @@ jeden Assistenten sofort. Beides wird unter *Aktivität* festgehalten.
 
 Verbundene Assistenten stehen unter *Verknüpfte Apps*, mit der Person, die sie verbunden hat. Inhaber können jeden
 trennen, Mitglieder ihre eigenen. Siehe [Einen KI-Assistenten verbinden](#einen-ki-assistenten-verbinden).
+
+### Kalender
+
+Schalten Sie *Kalender* ein, um einen Kalender-Feed mit allen Gottesdiensten zu erhalten, für Google Kalender, Outlook
+oder ein Telefon: Fügen Sie in der Kalender-App einen Kalender über einen Link hinzu (abonnieren) und fügen Sie den
+*Kalender-Link* ein. Mitglieder finden den Link auf der Seite *Abläufe* unter *Die Gottesdienste in deinen Kalender
+übernehmen*. Alle mit dem Link sehen Daten, Titel und Elemente, teilen Sie ihn also nur in der Gemeinde; *Neuer Link*
+beendet den alten Link, und *Ausschalten* beendet ihn sofort.
 
 ### Aktivität
 

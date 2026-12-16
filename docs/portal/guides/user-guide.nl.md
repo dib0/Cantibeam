@@ -197,6 +197,14 @@ concept*.
 Liturgieën worden enige tijd na hun datum automatisch verwijderd: na 14 dagen, tenzij een eigenaar een andere
 termijn heeft ingesteld.
 
+### De orde van dienst delen
+
+Muzikanten en lezers hebben vaak geen account. Kies op de pagina van een liturgie *Delen* en *Deellink maken*.
+Iedereen met de link ziet een alleen-lezen pagina met de orde van dienst, de liedteksten en de bijbelgedeelten, en kan
+*Met akkoorden* kiezen (voor de band) en *Afdrukken of opslaan als pdf*.
+
+*Nieuwe link* maakt een nieuwe link; de oude werkt dan niet meer. *Stoppen met delen* beëindigt de link meteen.
+
 ## Liederen
 
 De liederenbibliotheek wordt gedeeld met elke gekoppelde Cantibeam-app: een wijziging op het portaal komt bij de
@@ -345,6 +353,13 @@ los. Beide worden vastgelegd onder *Activiteit*.
 
 Gekoppelde assistenten staan onder *Gekoppelde apps*, met wie ze koppelde. Eigenaren kunnen elke assistent
 loskoppelen, leden hun eigen. Zie [Een AI-assistent koppelen](#een-ai-assistent-koppelen).
+
+### Agenda
+
+Zet *Agenda* aan voor een agenda-feed met alle diensten, voor Google Agenda, Outlook of een telefoon: voeg in de
+agenda-app een agenda toe via een link (abonneren) en plak de *Agendalink*. Leden vinden de link op de pagina
+*Liturgieën* onder *Zet de diensten in je agenda*. Iedereen met de link ziet de datums, titels en onderdelen, dus deel
+hem alleen binnen de kerk; *Nieuwe link* beëindigt de oude link, en *Uitzetten* beëindigt hem meteen.
 
 ### Activiteit
 

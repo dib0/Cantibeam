@@ -184,6 +184,14 @@ starts. To keep the computers from picking it up while you rework it, choose *Ba
 
 Schedules are removed automatically some time after their date: 14 days, unless an owner set another period.
 
+### Sharing the order of service
+
+Musicians and readers often have no account. On a schedule's page, choose *Share* and *Make a share link*. Anyone with
+the link sees a read-only page with the order of service, the lyrics and the Bible passages, and can choose *With
+chords* (for the band) and *Print or save as PDF*.
+
+*New link* makes a new link; the old one stops working. *Stop sharing* ends the link at once.
+
 ## Songs
 
 The song library is shared with every linked Cantibeam app: a change on the portal reaches the church computers at
@@ -321,6 +329,13 @@ are recorded under *Activity*.
 
 Connected assistants are listed under *Linked apps*, with who connected them. Owners can disconnect any of them,
 members their own. See [Connecting an AI assistant](#connecting-an-ai-assistant).
+
+### Calendar
+
+Turn on *Calendar* to get a calendar feed with every service, for Google Calendar, Outlook or a phone: in the calendar
+app, add a calendar from a link (subscribe) and paste the *Calendar link*. Members find the link on the *Schedules*
+page under *Add the services to your calendar*. Anyone with the link sees the dates, titles and items, so share it
+only within the church; *New link* ends the old link, and *Turn off* ends it at once.
 
 ### Activity
 
