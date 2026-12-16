@@ -380,7 +380,6 @@
   "Someone removed from an organisation is deleted at once, with their notes and linked apps.": "Wer aus einer Organisation entfernt wird, wird sofort gelöscht, mit seinen Notizen und verbundenen Apps.",
   "Texts in the database, such as songs, schedules and notes, are protected by the server's security but are not encrypted separately.": "Texte in der Datenbank, etwa Lieder, Abläufe und Notizen, sind durch die Sicherheit des Servers geschützt, aber nicht gesondert verschlüsselt.",
   "The AI service your organisation chose, but only when someone asks for an AI translation of a song: then the song text is sent to it.": "Der KI-Dienst, den deine Organisation gewählt hat, aber nur, wenn jemand eine KI-Übersetzung eines Liedes anfordert: Dann wird der Liedtext dorthin gesendet.",
-  "The mail server of this portal, to send invitations, confirmation links and password resets.": "Der Mailserver dieses Portals, um Einladungen, Bestätigungslinks und Passwort-Zurücksetzungen zu senden.",
   "The portal does not store IP addresses. They are only kept briefly in memory, to slow down password guessing.": "Das Portal speichert keine IP-Adressen. Sie werden nur kurz im Speicher gehalten, um das Erraten von Passwörtern zu bremsen.",
   "The portal only uses the cookies it needs to work: to keep you signed in, to remember your language, to protect forms against misuse and, if you choose so, to remember this device for two-step verification. There are no tracking cookies, so there is no cookie banner.": "Das Portal verwendet nur die Cookies, die es zum Funktionieren braucht: um dich angemeldet zu halten, um deine Sprache zu merken, um Formulare vor Missbrauch zu schützen und, wenn du es wählst, um dieses Gerät für die Zwei-Schritt-Verifizierung zu merken. Es gibt keine Tracking-Cookies, also auch keinen Cookie-Hinweis.",
   "This portal is run by {0}.": "Dieses Portal wird betrieben von {0}.",
@@ -572,5 +571,7 @@
   "The calendar link no longer works.": "Der Kalender-Link funktioniert nicht mehr.",
   "Add the services to your calendar": "Die Gottesdienste in deinen Kalender übernehmen",
   "In your calendar app, add a calendar from a link (subscribe) and paste this link.": "Füge in deiner Kalender-App einen Kalender über einen Link hinzu (abonnieren) und füge diesen Link ein.",
-  "Services of {0}": "Gottesdienste von {0}"
+  "Services of {0}": "Gottesdienste von {0}",
+  "The mail server of this portal, to send invitations, confirmation links, password resets and, unless you turn it off, new notes.": "Der Mailserver dieses Portals, um Einladungen, Bestätigungslinks, Links zum Zurücksetzen des Passworts und, wenn du es nicht ausschaltest, neue Notizen zu senden.",
+  "Anyone with a share link of a schedule or the calendar link, when a member made one: they see that schedule, or the dates, titles and items of the services, without an account. A new link or stopping ends the old link at once.": "Alle mit einem Link zum Teilen eines Ablaufs oder dem Kalender-Link, wenn ein Mitglied einen erstellt hat: Sie sehen diesen Ablauf oder die Daten, Titel und Elemente der Gottesdienste, ohne Konto. Ein neuer Link oder das Beenden macht den alten Link sofort ungültig."
 }

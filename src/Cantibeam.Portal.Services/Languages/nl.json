@@ -380,7 +380,6 @@
   "Someone removed from an organisation is deleted at once, with their notes and linked apps.": "Wie uit een organisatie wordt verwijderd, wordt direct gewist, met zijn of haar notities en gekoppelde apps.",
   "Texts in the database, such as songs, schedules and notes, are protected by the server's security but are not encrypted separately.": "Teksten in de database, zoals liederen, liturgieën en notities, worden beschermd door de beveiliging van de server, maar zijn niet apart versleuteld.",
   "The AI service your organisation chose, but only when someone asks for an AI translation of a song: then the song text is sent to it.": "De AI-dienst die je organisatie koos, maar alleen als iemand om een AI-vertaling van een lied vraagt: dan wordt de liedtekst daarheen gestuurd.",
-  "The mail server of this portal, to send invitations, confirmation links and password resets.": "De mailserver van dit portaal, om uitnodigingen, bevestigingslinks en wachtwoordherstel te versturen.",
   "The portal does not store IP addresses. They are only kept briefly in memory, to slow down password guessing.": "Het portaal slaat geen IP-adressen op. Die worden alleen kort in het geheugen gehouden, om het raden van wachtwoorden af te remmen.",
   "The portal only uses the cookies it needs to work: to keep you signed in, to remember your language, to protect forms against misuse and, if you choose so, to remember this device for two-step verification. There are no tracking cookies, so there is no cookie banner.": "Het portaal gebruikt alleen de cookies die het nodig heeft om te werken: om je ingelogd te houden, om je taal te onthouden, om formulieren tegen misbruik te beschermen en, als je dat kiest, om dit apparaat te onthouden voor verificatie in twee stappen. Er zijn geen trackingcookies, dus ook geen cookiemelding.",
   "This portal is run by {0}.": "Dit portaal wordt beheerd door {0}.",
@@ -572,5 +571,7 @@
   "The calendar link no longer works.": "De agendalink werkt niet meer.",
   "Add the services to your calendar": "Zet de diensten in je agenda",
   "In your calendar app, add a calendar from a link (subscribe) and paste this link.": "Voeg in je agenda-app een agenda toe via een link (abonneren) en plak deze link.",
-  "Services of {0}": "Diensten van {0}"
+  "Services of {0}": "Diensten van {0}",
+  "The mail server of this portal, to send invitations, confirmation links, password resets and, unless you turn it off, new notes.": "De mailserver van dit portaal, om uitnodigingen, bevestigingslinks, wachtwoordherstel en, tenzij je dat uitzet, nieuwe notities te versturen.",
+  "Anyone with a share link of a schedule or the calendar link, when a member made one: they see that schedule, or the dates, titles and items of the services, without an account. A new link or stopping ends the old link at once.": "Iedereen met een deellink van een liturgie of de agendalink, als een lid die heeft gemaakt: zij zien die liturgie, of de datums, titels en onderdelen van de diensten, zonder account. Een nieuwe link of stoppen beëindigt de oude link meteen."
 }
