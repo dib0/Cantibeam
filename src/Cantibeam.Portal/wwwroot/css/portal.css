@@ -188,6 +188,8 @@ legend { padding: 0 6px; font-weight: 600; color: var(--lamp); }
 .alert-info { border-color: rgba(243, 181, 86, .45); background: rgba(243, 181, 86, .08); color: var(--lamp); }
 .card.unsaved { border-color: rgba(243, 181, 86, .45); }
 .unsaved-items { margin: 0; padding-left: 1.4em; }
+.item-edit { grid-column: 1 / -1; display: grid; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--pew-2); }
+.insert-at { padding: 14px 18px; }
 
 /* ---------- Tables and lists ---------- */
 .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }

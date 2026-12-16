@@ -122,6 +122,10 @@ While editing, use *Add to the schedule*. Each kind of item has its own section:
 
 Change the order with the arrow buttons (*Move up*, *Move down*), and take an item out with *Remove*.
 
+An announcement, countdown or Bible passage can be changed where it is: choose the pencil (*Change ...*) next to it, change the text, minutes or reference, and choose *Done*. *Cancel* closes the form without changing anything.
+
+New items go at the end. To add them somewhere else, choose a place under *Add new items* above the add panels, such as *After 3. Psalm 23* or *At the start*. Each item you then add goes after the one before, so several items added one after the other stay in that order. Choose *At the end* to go back.
+
 ### Final or draft
 
 When the schedule is ready, choose *Make final*. From then on the Cantibeam computers of your church can pick it

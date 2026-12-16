@@ -135,6 +135,29 @@ public sealed class ComponentTests
         PanelButton(page, "#countdown-minutes").Click();
         page.WaitForAssertion(() => Assert.Contains("Choose between 1 and 600 minutes.", page.Markup, StringComparison.Ordinal));
 
+        // An announcement is changed where it is.
+        Labelled(page, "Change Welcome").Click();
+        page.WaitForAssertion(() => Assert.Equal("Merry Christmas", page.Find("#edit-text").GetAttribute("value")));
+        page.Find("#edit-text").Change("Merry Christmas and welcome");
+        Button(page, "Done").Click();
+        page.WaitForAssertion(() => Assert.Contains("Welcome was changed.", page.Markup, StringComparison.Ordinal));
+        Assert.Empty(page.FindAll("#edit-text"));
+        Assert.Contains("Merry Christmas and welcome", page.Markup, StringComparison.Ordinal);
+        Labelled(page, "Change Countdown").Click();
+        page.WaitForAssertion(() => Assert.Equal("10", page.Find("#edit-minutes").GetAttribute("value")));
+        page.Find(".item-edit").QuerySelectorAll("button").Single(b => b.TextContent.Trim() == "Cancel").Click();
+        page.WaitForAssertion(() => Assert.Empty(page.FindAll("#edit-minutes")));
+
+        // New items can go after a chosen item instead of at the end.
+        var afterFirst = page.FindAll("#insert-after option").First(o => o.TextContent.StartsWith("After 1.", StringComparison.Ordinal));
+        page.Find("#insert-after").Change(afterFirst.GetAttribute("value"));
+        page.Find("#countdown-minutes").Change("3");
+        PanelButton(page, "#countdown-minutes").Click();
+        page.WaitForAssertion(() => Assert.Contains(page.FindAll("ol.item-list .item-kind"), k => k.TextContent.Trim() == "2. Countdown"));
+        page.Find("#insert-after").Change(string.Empty);
+        Labelled(page, "Remove Countdown").Click(); // The first one, in place 2.
+        page.WaitForAssertion(() => Assert.DoesNotContain(page.FindAll("ol.item-list .item-kind"), k => k.TextContent.Trim() == "2. Countdown"));
+
         // Files go up as plain HTTP requests from the page's script (see WebUploadTests); here the page's side.
         var upload = page.FindComponent<FileUpload>();
         page.Find("#file").Change(string.Empty);

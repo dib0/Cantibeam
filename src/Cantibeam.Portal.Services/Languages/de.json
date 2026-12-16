@@ -460,5 +460,11 @@
   "Forget my changes": "Meine Änderungen verwerfen",
   "You have changes that are not saved yet. Leave this page anyway?": "Du hast Änderungen, die noch nicht gespeichert sind. Diese Seite trotzdem verlassen?",
   "Results appear as you type: title, author, CCLI number or words from the song.": "Ergebnisse erscheinen beim Tippen: Titel, Autor, CCLI-Nummer oder Wörter aus dem Lied.",
-  "The first {0} of {1} songs. Search to find the others.": "Die ersten {0} von {1} Liedern. Suche, um die anderen zu finden."
+  "The first {0} of {1} songs. Search to find the others.": "Die ersten {0} von {1} Liedern. Suche, um die anderen zu finden.",
+  "Change {0}": "{0} ändern",
+  "Add new items": "Neue Elemente hinzufügen",
+  "At the end": "Am Ende",
+  "At the start": "Am Anfang",
+  "After {0}. {1}": "Nach {0}. {1}",
+  "{0} was changed.": "{0} wurde geändert."
 }

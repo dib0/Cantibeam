@@ -127,6 +127,10 @@ Mientras edita, use *Añadir al programa*. Cada tipo de elemento tiene su propia
 
 Cambie el orden con los botones de flecha (*Subir*, *Bajar*) y saque un elemento con *Quitar*.
 
+Un aviso, una cuenta atrás o un pasaje bíblico se cambia donde está: elija el lápiz (*Cambiar ...*) junto a él, cambie el texto, los minutos o la referencia y elija *Hecho*. *Cancelar* cierra el formulario sin cambiar nada.
+
+Los elementos nuevos van al final. Para añadirlos en otro lugar, elija un sitio en *Añadir elementos nuevos* encima de los paneles para añadir, como *Después de 3. Salmo 23* o *Al principio*. Cada elemento que añada después va tras el anterior, de modo que varios elementos añadidos seguidos mantienen ese orden. Elija *Al final* para volver.
+
 ### Definitivo o borrador
 
 Cuando el programa esté listo, elija *Hacer definitivo*. A partir de ese momento, los ordenadores de Cantibeam de su

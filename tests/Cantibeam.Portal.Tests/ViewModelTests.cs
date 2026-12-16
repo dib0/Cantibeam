@@ -600,6 +600,66 @@ public sealed class ViewModelTests
     }
 
     [Fact]
+    public async Task Items_are_changed_in_place_and_added_where_chosen()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        var id = await portal.Schedules.CreateAsync(owner.Id, new DateOnly(2026, 12, 13), "Advent", cancellationToken: Ct);
+        await portal.Library.UploadAsync(owner.Id, LibraryFileKind.Bible, "Test.xml", new MemoryStream(System.Text.Encoding.UTF8.GetBytes(TestBibles.Xml)), Ct);
+        var editor = Editor(portal, owner);
+        await editor.LoadAsync(id);
+        await editor.LoadBiblesAsync();
+        Assert.True(await editor.BeginEditAsync());
+        editor.AddText("Welcome", "Good morning");
+        editor.AddCountdown(string.Empty, 5);
+        Assert.True(await editor.AddPassageAsync(null, "John 3:16"));
+        Assert.Equal("John 3:16", Assert.IsType<BiblePassageItem>(editor.LastAdded).Reference);
+
+        // Changed where they are, keeping their place and theme.
+        editor.Items[0].ThemeName = "Blue";
+        Assert.True(editor.UpdateText(editor.Items[0], " Welcome everyone ", "Coffee after the service"));
+        var welcome = Assert.IsType<TextItem>(editor.Items[0]);
+        Assert.Equal(("Welcome everyone", "Coffee after the service", "Blue"), (welcome.Name, welcome.Text, welcome.ThemeName));
+        Assert.False(editor.UpdateText(welcome, " ", "x"));
+        Assert.Equal("Enter a title.", editor.Error);
+        Assert.False(editor.UpdateText(editor.Items[1], "Not text", "x"));
+
+        Assert.True(editor.UpdateCountdown(editor.Items[1], "Start", 10));
+        Assert.Equal(TimeSpan.FromMinutes(10), Assert.IsType<CountdownItem>(editor.Items[1]).Spec.Duration);
+        Assert.False(editor.UpdateCountdown(editor.Items[1], "Start", 0));
+        Assert.Contains("between 1 and 600", editor.Error, StringComparison.Ordinal);
+
+        Assert.True(await editor.UpdatePassageAsync(editor.Items[2], null, "John 3:16-17"));
+        Assert.Equal(2, Assert.IsType<BiblePassageItem>(editor.Items[2]).Verses.Count);
+        Assert.False(await editor.UpdatePassageAsync(editor.Items[2], null, "not a reference"));
+        Assert.False(await editor.UpdatePassageAsync(editor.Items[0], null, "John 3:16"));
+
+        // New items go after the chosen one, one after the other, and at the start when asked.
+        editor.InsertAfter = editor.Items[0];
+        editor.AddText("Prayer", string.Empty);
+        editor.AddText("Reading", string.Empty);
+        Assert.Equal(["Welcome everyone", "Prayer", "Reading", "Start"], editor.Items.Take(4).Select(i => i.Title));
+        editor.InsertAtStart = true;
+        editor.AddText("Prelude", string.Empty);
+        editor.AddText("Call to worship", string.Empty);
+        Assert.Equal(["Prelude", "Call to worship", "Welcome everyone"], editor.Items.Take(3).Select(i => i.Title));
+
+        // Removing the insert point moves it to the item before; a changed item stays the insert point.
+        editor.Remove(1);
+        Assert.Equal("Prelude", editor.InsertAfter?.Title);
+        Assert.True(editor.UpdateText(editor.Items[0], "Organ prelude", string.Empty));
+        Assert.Equal("Organ prelude", editor.InsertAfter?.Title);
+        editor.Remove(0);
+        Assert.Null(editor.InsertAfter);
+        editor.AddText("Blessing", string.Empty);
+        Assert.Equal("Blessing", editor.Items[^1].Title);
+
+        await editor.SaveAsync();
+        Assert.Equal(["Welcome everyone", "Prayer", "Reading", "Start", "John 3:16-17 (Test Bible)", "Blessing"],
+            (await portal.Schedules.GetAsync(owner.Id, id, Ct)).Items.Select(i => i.Title));
+    }
+
+    [Fact]
     public async Task A_bible_passage_is_added_from_a_bible_in_the_library()
     {
         await using var portal = await PortalFixture.CreateAsync();

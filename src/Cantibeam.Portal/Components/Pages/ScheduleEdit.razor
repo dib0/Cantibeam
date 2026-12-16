@@ -116,6 +116,11 @@
                             @if (Vm.IsEditing)
                             {
                                 <span class="item-actions">
+                                    @if (item is TextItem or CountdownItem or BiblePassageItem)
+                                    {
+                                        <button type="button" class="icon-btn" id="edit-@item.Id" @onclick="() => StartEditing(item)" aria-label="@F("Change {0}", item.Title)"
+                                                aria-expanded="@(ReferenceEquals(editingItem, item) ? "true" : "false")">✎</button>
+                                    }
                                     <button type="button" class="icon-btn" id="up-@item.Id" disabled="@(index == 0)" @onclick="() => Move(index, -1)" aria-label="@F("Move {0} up", item.Title)">↑</button>
                                     <button type="button" class="icon-btn" id="down-@item.Id" disabled="@(index == Vm.Items.Count - 1)" @onclick="() => Move(index, 1)" aria-label="@F("Move {0} down", item.Title)">↓</button>
                                     <button type="button" class="icon-btn" id="remove-@item.Id" @onclick="() => Remove(index)" aria-label="@F("Remove {0}", item.Title)">✕</button>
@@ -124,6 +129,55 @@
                             else
                             {
                                 <span></span>
+                            }
+                            @if (Vm.IsEditing && ReferenceEquals(editingItem, item))
+                            {
+                                <div class="item-edit" role="group" aria-label="@F("Change {0}", item.Title)">
+                                    @if (item is BiblePassageItem)
+                                    {
+                                        @if (Vm.Bibles.Count > 1)
+                                        {
+                                            <div class="field">
+                                                <label for="edit-bible">@T("Bible")</label>
+                                                <select id="edit-bible" @bind="editBible">
+                                                    @foreach (var bible in Vm.Bibles)
+                                                    {
+                                                        <option value="@bible">@BibleTitle(bible)</option>
+                                                    }
+                                                </select>
+                                            </div>
+                                        }
+                                        <div class="field">
+                                            <label for="edit-title">@T("Reference")</label>
+                                            <input id="edit-title" type="text" @bind="editTitle" maxlength="100" />
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="field">
+                                            <label for="edit-title">@T("Title")</label>
+                                            <input id="edit-title" type="text" @bind="editTitle" maxlength="200" />
+                                        </div>
+                                    }
+                                    @if (item is TextItem)
+                                    {
+                                        <div class="field">
+                                            <label for="edit-text">@T("Text")</label>
+                                            <textarea id="edit-text" @bind="editText" rows="4"></textarea>
+                                        </div>
+                                    }
+                                    @if (item is CountdownItem)
+                                    {
+                                        <div class="field">
+                                            <label for="edit-minutes">@T("Minutes")</label>
+                                            <input id="edit-minutes" type="number" min="1" max="600" @bind="editMinutes" />
+                                        </div>
+                                    }
+                                    <div class="actions">
+                                        <button type="button" class="btn btn-small btn-primary" @onclick="FinishEditingAsync" disabled="@Vm.IsBusy">@T("Done")</button>
+                                        <button type="button" class="btn btn-small" @onclick="StopEditing">@T("Cancel")</button>
+                                    </div>
+                                </div>
                             }
                         </li>
                     }
@@ -138,6 +192,20 @@
         @if (Vm.IsEditing)
         {
             <aside class="stack" aria-label="@T("Add to the schedule")">
+                @if (Vm.Items.Count > 0)
+                {
+                    <div class="card field insert-at">
+                        <label for="insert-after">@T("Add new items")</label>
+                        <select id="insert-after" value="@(Vm.InsertAtStart ? Guid.Empty.ToString() : Vm.InsertAfter?.Id.ToString() ?? string.Empty)" @onchange="SetInsertAfter">
+                            <option value="">@T("At the end")</option>
+                            <option value="@Guid.Empty">@T("At the start")</option>
+                            @for (var i = 0; i < Vm.Items.Count; i++)
+                            {
+                                <option value="@Vm.Items[i].Id">@F("After {0}. {1}", i + 1, Vm.Items[i].Title)</option>
+                            }
+                        </select>
+                    </div>
+                }
                 @* Each kind of item folds open on its own, so the panel stays short; the song search is open at first. *@
                 <details class="card panel" open>
                     <summary><h3>@T("Song")</h3></summary>
@@ -472,7 +540,7 @@
     {
         if (await Vm.AddPassageAsync(passageBible, passageReference))
         {
-            announcement = F("{0} was added.", Vm.Items[^1].Title);
+            announcement = F("{0} was added.", Vm.LastAdded?.Title);
             passageReference = string.Empty;
         }
     }
@@ -504,6 +572,72 @@
             announcement = F("{0} was added.", textTitle);
             textTitle = textBody = string.Empty;
         }
+    }
+
+    // The item whose inline form is open, and the form's fields.
+    private ScheduleItem? editingItem;
+    private string editTitle = string.Empty;
+    private string editText = string.Empty;
+    private string? editBible;
+    private int editMinutes = 5;
+
+    private void StartEditing(ScheduleItem item)
+    {
+        if (ReferenceEquals(editingItem, item))
+        {
+            StopEditing();
+            return;
+        }
+
+        editingItem = item;
+        (editTitle, editText, editBible, editMinutes) = item switch
+        {
+            TextItem text => (text.Name, text.Text, null, 5),
+            CountdownItem countdown => (countdown.Name, string.Empty, null, (int)Math.Round((countdown.Spec.Duration ?? TimeSpan.FromMinutes(5)).TotalMinutes)),
+            BiblePassageItem passage => (passage.Reference, string.Empty, Vm.Bibles.FirstOrDefault(b => BibleTitle(b) == passage.BibleName) ?? Vm.Bibles.FirstOrDefault(), 5),
+            _ => (item.Title, string.Empty, null, 5),
+        };
+        focusAfterRender = "edit-title";
+    }
+
+    private void StopEditing()
+    {
+        if (editingItem is { } item)
+        {
+            focusAfterRender = "edit-" + item.Id;
+        }
+
+        editingItem = null;
+    }
+
+    private async Task FinishEditingAsync()
+    {
+        if (editingItem is not { } item)
+        {
+            return;
+        }
+
+        var index = Vm.Items.IndexOf(item);
+        var changed = item switch
+        {
+            TextItem => Vm.UpdateText(item, editTitle, editText),
+            CountdownItem => Vm.UpdateCountdown(item, editTitle, editMinutes),
+            BiblePassageItem => await Vm.UpdatePassageAsync(item, editBible, editTitle),
+            _ => false,
+        };
+        if (changed)
+        {
+            announcement = F("{0} was changed.", Vm.Items[index].Title);
+            editingItem = null;
+            focusAfterRender = "edit-" + Vm.Items[index].Id;
+        }
+    }
+
+    private void SetInsertAfter(ChangeEventArgs e)
+    {
+        var value = e.Value as string;
+        Vm.InsertAfter = Guid.TryParse(value, out var id) ? Vm.Items.FirstOrDefault(i => i.Id == id) : null;
+        Vm.InsertAtStart = id == Guid.Empty && value is { Length: > 0 };
     }
 
     private void AddCountdown()

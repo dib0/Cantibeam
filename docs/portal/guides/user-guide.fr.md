@@ -129,6 +129,10 @@ Pendant la modification, utilisez *Ajouter au déroulement*. Chaque type d'élé
 
 Modifiez l'ordre avec les boutons fléchés (*Monter*, *Descendre*), et retirez un élément avec *Retirer*.
 
+Une annonce, un compte à rebours ou un passage biblique se modifie là où il est : choisissez le crayon (*Modifier ...*) à côté, changez le texte, les minutes ou la référence, puis choisissez *Terminé*. *Annuler* ferme le formulaire sans rien changer.
+
+Les nouveaux éléments vont à la fin. Pour les ajouter ailleurs, choisissez une place sous *Ajouter les nouveaux éléments* au-dessus des panneaux d'ajout, par exemple *Après 3. Psaume 23* ou *Au début*. Chaque élément ajouté ensuite vient après le précédent, si bien que plusieurs éléments ajoutés à la suite gardent cet ordre. Choisissez *À la fin* pour revenir.
+
 ### Définitif ou brouillon
 
 Quand le déroulement est prêt, choisissez *Rendre définitif*. À partir de ce moment, les ordinateurs Cantibeam de

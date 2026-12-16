@@ -278,9 +278,99 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
     {
         if (IsEditing && index >= 0 && index < Items.Count)
         {
+            if (ReferenceEquals(Items[index], InsertAfter))
+            {
+                InsertAfter = index > 0 ? Items[index - 1] : null;
+            }
+
             Items.RemoveAt(index);
             Changed();
         }
+    }
+
+    /// <summary>
+    /// The item that new items go after; null adds them at the end. After an item is added there, the new item takes
+    /// its place, so several items added one after the other stay in that order.
+    /// </summary>
+    [ObservableProperty]
+    public partial ScheduleItem? InsertAfter { get; set; }
+
+    /// <summary>True to add the next item at the start; it then becomes <see cref="InsertAfter"/>.</summary>
+    [ObservableProperty]
+    public partial bool InsertAtStart { get; set; }
+
+    /// <summary>The item added last, for the page to name it.</summary>
+    public ScheduleItem? LastAdded { get; private set; }
+
+    /// <summary>Changes the title and text of an announcement in the schedule.</summary>
+    public bool UpdateText(ScheduleItem item, string? title, string? text)
+    {
+        if (!IsEditing || item is not TextItem old || Items.IndexOf(item) is var index && index < 0)
+        {
+            return false;
+        }
+
+        if (string.IsNullOrWhiteSpace(title))
+        {
+            Error = PortalText.T("Enter a title.");
+            return false;
+        }
+
+        Replace(index, new TextItem(title.Trim(), text ?? string.Empty) { BackgroundPath = old.BackgroundPath, BackgroundName = old.BackgroundName });
+        return true;
+    }
+
+    /// <summary>Changes the title and the minutes of a countdown in the schedule.</summary>
+    public bool UpdateCountdown(ScheduleItem item, string? title, int minutes)
+    {
+        if (!IsEditing || item is not CountdownItem old || Items.IndexOf(item) is var index && index < 0)
+        {
+            return false;
+        }
+
+        if (minutes is < 1 or > 600)
+        {
+            Error = PortalText.F("Choose between {0} and {1} minutes.", 1, 600);
+            return false;
+        }
+
+        Replace(index, new CountdownItem(string.IsNullOrWhiteSpace(title) ? PortalText.T("Countdown") : title.Trim(),
+            old.Spec with { Duration = TimeSpan.FromMinutes(minutes), Until = null }));
+        return true;
+    }
+
+    /// <summary>
+    /// Changes the reference of a Bible passage in the schedule, reading it from the library Bible
+    /// <paramref name="bibleName"/> (the only one when empty).
+    /// </summary>
+    public async Task<bool> UpdatePassageAsync(ScheduleItem item, string? bibleName, string? reference)
+    {
+        if (!IsEditing || item is not BiblePassageItem || Items.IndexOf(item) < 0)
+        {
+            return false;
+        }
+
+        var passage = await PassageAsync(bibleName, reference).ConfigureAwait(false);
+        if (passage is null || Items.IndexOf(item) is var index && index < 0)
+        {
+            return false;
+        }
+
+        Replace(index, passage);
+        return true;
+    }
+
+    private void Replace(int index, ScheduleItem item)
+    {
+        item.ThemeName = Items[index].ThemeName;
+        if (ReferenceEquals(Items[index], InsertAfter))
+        {
+            InsertAfter = item;
+        }
+
+        Items[index] = item;
+        Error = null;
+        Changed();
     }
 
     public void AddText(string title, string text)
@@ -335,22 +425,31 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
     /// </summary>
     public async Task<bool> AddPassageAsync(string? bibleName, string? reference)
     {
-        if (!IsEditing)
+        if (!IsEditing || await PassageAsync(bibleName, reference).ConfigureAwait(false) is not { } item)
         {
             return false;
         }
 
+        var count = Items.Count;
+        Add(item);
+        return Items.Count > count;
+    }
+
+    // Reads a passage from a Bible in the library (the only one when bibleName is empty); null, with Error set,
+    // when the reference cannot be read or is not in that Bible.
+    private async Task<BiblePassageItem?> PassageAsync(string? bibleName, string? reference)
+    {
         if (!BibleReferenceParser.TryParse(reference, out var parsed))
         {
             Error = PortalText.T("Enter a reference such as John 3:16-18 or Psalm 23.");
-            return false;
+            return null;
         }
 
         var name = string.IsNullOrWhiteSpace(bibleName) ? (Bibles.Count == 1 ? Bibles[0] : null) : bibleName.Trim();
         if (name is null)
         {
             Error = PortalText.T(Bibles.Count == 0 ? "The library has no Bibles yet. Add one on the Library page." : "Choose a Bible.");
-            return false;
+            return null;
         }
 
         BiblePassageItem? item = null;
@@ -366,18 +465,15 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
         }).ConfigureAwait(false);
         if (!loaded)
         {
-            return false;
+            return null;
         }
 
         if (item is null)
         {
             Error = PortalText.F("{0} was not found in this Bible.", reference!.Trim());
-            return false;
         }
 
-        var count = Items.Count;
-        Add(item);
-        return Items.Count > count;
+        return item;
     }
 
     /// <summary>Shows the lyrics of a found song, or hides them when that song is already shown.</summary>
@@ -484,7 +580,21 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
             return;
         }
 
-        Items.Add(item);
+        var (position, follow) = (Items.Count, false);
+        if (InsertAtStart)
+        {
+            (position, follow) = (0, true);
+        }
+        else if (InsertAfter is { } after && Items.IndexOf(after) is var index && index >= 0)
+        {
+            (position, follow) = (index + 1, true);
+        }
+
+        Items.Insert(position, item);
+        InsertAtStart = false;
+        InsertAfter = follow ? item : null;
+
+        LastAdded = item;
         Error = null; // An earlier mistake no longer applies once something was added.
         Changed();
     }
@@ -503,6 +613,8 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
         Date = detail.Date;
         Title = detail.Title;
         ScheduleState = detail.Status;
+        InsertAfter = null;
+        InsertAtStart = false;
         Items.Clear();
         foreach (var item in detail.Items)
         {

@@ -460,5 +460,11 @@
   "Forget my changes": "Mijn wijzigingen vergeten",
   "You have changes that are not saved yet. Leave this page anyway?": "Je hebt wijzigingen die nog niet zijn opgeslagen. Deze pagina toch verlaten?",
   "Results appear as you type: title, author, CCLI number or words from the song.": "Resultaten verschijnen terwijl je typt: titel, auteur, CCLI-nummer of woorden uit het lied.",
-  "The first {0} of {1} songs. Search to find the others.": "De eerste {0} van {1} liederen. Zoek om de andere te vinden."
+  "The first {0} of {1} songs. Search to find the others.": "De eerste {0} van {1} liederen. Zoek om de andere te vinden.",
+  "Change {0}": "{0} wijzigen",
+  "Add new items": "Nieuwe onderdelen toevoegen",
+  "At the end": "Aan het eind",
+  "At the start": "Aan het begin",
+  "After {0}. {1}": "Na {0}. {1}",
+  "{0} was changed.": "{0} is gewijzigd."
 }
