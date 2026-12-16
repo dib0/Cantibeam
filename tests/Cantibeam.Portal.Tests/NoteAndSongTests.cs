@@ -36,6 +36,102 @@ public sealed class NoteAndSongTests
     }
 
     [Fact]
+    public async Task A_note_to_someone_else_is_e_mailed_unless_they_turned_that_off()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        var member = await portal.AddMemberAsync(owner);
+        portal.Mail.Sent.Clear();
+        var link = new Uri("https://portal.test/notes");
+
+        await portal.Notes.SendAsync(owner.Id, owner.Id, "Bring the candles", null, Ct, link);
+        Assert.Empty(portal.Mail.Sent); // Not to oneself.
+
+        await portal.Notes.SendAsync(owner.Id, member.Id, "Can you lead the songs?", null, Ct, link);
+        var sent = Assert.Single(portal.Mail.Sent);
+        Assert.Equal(("member@example.org", "Olivia Owner wrote you a note", link), (sent.To, sent.Subject, sent.Link));
+        Assert.StartsWith("Can you lead the songs?", sent.Text, StringComparison.Ordinal);
+        Assert.Contains("turn them off under Profile", sent.Text, StringComparison.Ordinal);
+
+        // In the recipient's own language.
+        await portal.Members.UpdateProfileAsync(member.Id, "Mark Member", "nl", Ct);
+        await portal.Notes.SendAsync(owner.Id, member.Id, "Dank je", null, Ct, link);
+        Assert.Equal("Olivia Owner heeft je een notitie geschreven", portal.Mail.Sent[^1].Subject);
+
+        await portal.Members.UpdateProfileAsync(member.Id, "Mark Member", null, Ct, noteMails: false);
+        Assert.False((await portal.Members.GetProfileAsync(member.Id, Ct)).NoteMails);
+        await portal.Notes.SendAsync(owner.Id, member.Id, "Quiet", null, Ct, link);
+        Assert.Equal(2, portal.Mail.Sent.Count);
+        await portal.Members.UpdateProfileAsync(member.Id, "Mark Member", null, Ct);
+        Assert.False((await portal.Members.GetProfileAsync(member.Id, Ct)).NoteMails); // Left as it was.
+
+        // A failing mail server does not lose the note.
+        await portal.Members.UpdateProfileAsync(member.Id, "Mark Member", null, Ct, noteMails: true);
+        portal.Mail.Failure = new System.Net.Sockets.SocketException();
+        await portal.Notes.SendAsync(owner.Id, member.Id, "Still here", null, Ct, link);
+        portal.Mail.Failure = null;
+        Assert.Contains(await portal.Notes.ListAsync(member.Id, cancellationToken: Ct), n => n.Text == "Still here");
+    }
+
+    [Fact]
+    public async Task Note_mails_to_one_address_are_limited_per_day()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        var member = await portal.AddMemberAsync(owner);
+        portal.Mail.Sent.Clear();
+        for (var i = 0; i <= Services.Mail.MailThrottle.NoteMailsPerAddressPerDay; i++)
+        {
+            await portal.Notes.SendAsync(owner.Id, member.Id, $"Note {i}", null, Ct);
+        }
+
+        Assert.Equal(Services.Mail.MailThrottle.NoteMailsPerAddressPerDay, portal.Mail.Sent.Count);
+        Assert.Equal(Services.Mail.MailThrottle.NoteMailsPerAddressPerDay + 1, (await portal.Notes.ListAsync(member.Id, cancellationToken: Ct)).Count);
+    }
+
+    [Fact]
+    public async Task Notes_on_a_schedule_are_for_everyone_and_mailed_to_who_works_on_it()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        var member = await portal.AddMemberAsync(owner);
+        var third = await portal.AddMemberAsync(owner, "third@example.org", "Theo Third");
+        var schedule = await portal.Schedules.CreateAsync(owner.Id, new DateOnly(2026, 12, 13), "Advent", cancellationToken: Ct);
+        portal.Mail.Sent.Clear();
+        var link = new Uri("https://portal.test/schedules/" + schedule);
+
+        await Assert.ThrowsAsync<PortalException>(() => portal.Notes.CommentAsync(member.Id, schedule, " ", Ct));
+        await Assert.ThrowsAsync<PortalException>(() => portal.Notes.CommentAsync(member.Id, Guid.NewGuid(), "Hi", Ct));
+        var first = await portal.Notes.CommentAsync(member.Id, schedule, "Who reads the Bible passage?", Ct, link);
+        var sent = Assert.Single(portal.Mail.Sent); // Only the maker of the schedule; not the writer, not Theo.
+        Assert.Equal(("owner@example.org", "Mark Member wrote a note on 2026-12-13 Advent", link), (sent.To, sent.Subject, sent.Link));
+
+        await portal.Notes.CommentAsync(third.Id, schedule, "I will", Ct, link);
+        Assert.Equal(["owner@example.org", "member@example.org"], portal.Mail.Sent.Skip(1).Select(m => m.To).Order().Reverse());
+
+        var comments = await portal.Notes.ListCommentsAsync(owner.Id, schedule, Ct);
+        Assert.Equal(["Who reads the Bible passage?", "I will"], comments.Select(c => c.Text));
+        Assert.Equal(("Mark Member", false), (comments[0].AuthorName, comments[0].Mine));
+        Assert.True((await portal.Notes.ListCommentsAsync(member.Id, schedule, Ct))[0].Mine);
+
+        // The writer may delete a note, and owners may; others may not.
+        await Assert.ThrowsAsync<PortalException>(() => portal.Notes.DeleteCommentAsync(third.Id, first, Ct));
+        await portal.Notes.DeleteCommentAsync(owner.Id, first, Ct);
+        await portal.Notes.DeleteCommentAsync(third.Id, comments[1].Id, Ct);
+        Assert.Empty(await portal.Notes.ListCommentsAsync(member.Id, schedule, Ct));
+
+        // Another organisation cannot read them; they go with the schedule.
+        var stranger = await portal.RegisterAsync("stranger@example.org", "Other");
+        await Assert.ThrowsAsync<PortalException>(() => portal.Notes.ListCommentsAsync(stranger.Id, schedule, Ct));
+        await portal.Notes.CommentAsync(owner.Id, schedule, "Last one", Ct);
+        await portal.Schedules.DeleteAsync(owner.Id, schedule, Ct);
+        portal.Clock.Advance(Services.Planning.ScheduleService.TrashLifetime + TimeSpan.FromDays(1));
+        await portal.Schedules.PurgeExpiredAsync(Ct);
+        await using var db = portal.Portal.Unscoped();
+        Assert.Equal(0, await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.CountAsync(db.ScheduleComments, Ct));
+    }
+
+    [Fact]
     public async Task Notes_are_checked()
     {
         await using var portal = await PortalFixture.CreateAsync();

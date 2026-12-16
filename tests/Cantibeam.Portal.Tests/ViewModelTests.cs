@@ -29,7 +29,7 @@ public sealed class ViewModelTests
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    private static ScheduleEditorViewModel Editor(PortalFixture portal, PortalUser user) => new(FixedAuthentication.For(user), portal.Schedules, portal.Songs, portal.Library);
+    private static ScheduleEditorViewModel Editor(PortalFixture portal, PortalUser user) => new(FixedAuthentication.For(user), portal.Schedules, portal.Songs, portal.Library, portal.Notes);
 
     [Fact]
     public async Task The_schedule_editor_edits_one_person_at_a_time()

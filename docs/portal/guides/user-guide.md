@@ -198,7 +198,8 @@ their next sync, and a song added in Cantibeam appears on the portal.
 Songs found by their title, author or CCLI number come first, then songs found by words in their lyrics. When more
 than 200 songs match, the list shows the first 200 and says how many there are in all.
 
-*Last used* shows when a song was last used in a service, as the linked Cantibeam apps report it. It helps to spot songs the church has not sung for a long time, or sings very often.
+*Last used* shows when a song was last used in a service, as the linked Cantibeam apps report it. It helps to spot
+songs the church has not sung for a long time, or sings very often.
 
 ### Writing lyrics
 
@@ -249,6 +250,14 @@ Under *Notes* you leave a message for someone in your organisation, or for yours
 
 The menu shows how many notes you have not read yet. Choose *Mark as read* when you have read a note, and *Delete*
 to remove it. Notes about a schedule are removed together with the schedule.
+
+A note for everyone who plans a service goes on the schedule itself: at the bottom of the schedule's page, under
+*Notes on this schedule*, type it in *New note* and choose *Add note*. Everyone in the organisation can read these
+notes; you can delete your own.
+
+New notes are also sent by e-mail: a note to you, and a note on a schedule you made, changed last or wrote a note on.
+The e-mail has a button to open your notes or the schedule. To stop these e-mails, clear *E-mail me about new notes*
+in your profile.
 
 ## Song statistics
 

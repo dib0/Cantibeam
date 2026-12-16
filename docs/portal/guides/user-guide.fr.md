@@ -218,7 +218,9 @@ apparaît sur le portail.
 Les chants trouvés par leur titre, leur auteur ou leur numéro CCLI viennent d'abord, puis ceux trouvés par des mots de
 leurs paroles. Quand plus de 200 chants correspondent, la liste montre les 200 premiers et indique le nombre total.
 
-*Dernière utilisation* indique quand un chant a été utilisé pour la dernière fois dans un culte, d'après les applications Cantibeam liées. Cela aide à repérer les chants que l'église n'a pas chantés depuis longtemps, ou qu'elle chante très souvent.
+*Dernière utilisation* indique quand un chant a été utilisé pour la dernière fois dans un culte, d'après les
+applications Cantibeam liées. Cela aide à repérer les chants que l'église n'a pas chantés depuis longtemps, ou qu'elle
+chante très souvent.
 
 ### Écrire les paroles
 
@@ -275,6 +277,14 @@ Sous *Notes*, vous laissez un message à quelqu'un de votre organisation, ou à 
 Le menu indique combien de notes vous n'avez pas encore lues. Choisissez *Marquer comme lu* quand vous avez lu une
 note, et *Supprimer* pour la supprimer. Les notes concernant un déroulement sont supprimées en même temps que le
 déroulement.
+
+Une note pour tous ceux qui préparent un culte se met sur le déroulement lui-même : en bas de la page du déroulement,
+sous *Notes sur ce déroulement*, saisissez-la dans *Nouvelle note* et choisissez *Ajouter la note*. Tout le monde dans
+l'organisation peut lire ces notes ; vous pouvez supprimer les vôtres.
+
+Les nouvelles notes sont aussi envoyées par e-mail : une note qui vous est adressée, et une note sur un déroulement
+que vous avez créé, modifié en dernier ou commenté. L'e-mail a un bouton pour ouvrir vos notes ou le déroulement. Pour
+ne plus recevoir ces e-mails, décochez *M'envoyer un e-mail pour les nouvelles notes* dans votre profil.
 
 ## Statistiques des chants
 

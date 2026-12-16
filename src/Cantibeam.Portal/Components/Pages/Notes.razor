@@ -1,6 +1,10 @@
+@using Microsoft.Extensions.Options
+@using Cantibeam.Portal.Services.Hosting
 @page "/notes"
 @attribute [Authorize]
 @inherits ViewModelPage<NotesViewModel>
+@inject NavigationManager Navigation
+@inject IOptions<PortalOptions> Options
 
 <PageName Text="@T("Notes")" />
 <div class="page-head">
@@ -100,7 +104,11 @@
 </div>
 
 @code {
-    protected override Task LoadAsync() => Vm.LoadAsync();
+    protected override Task LoadAsync()
+    {
+        Vm.Link = new Uri(Options.Value.PublicBase(new Uri(Navigation.BaseUri)), "notes");
+        return Vm.LoadAsync();
+    }
 
     private string ScheduleChoice
     {

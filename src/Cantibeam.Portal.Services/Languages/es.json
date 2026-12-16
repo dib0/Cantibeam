@@ -537,5 +537,17 @@
   "Save template": "Guardar plantilla",
   "The template {0} was saved. Choose it under Start with when you create a schedule.": "Se guardó la plantilla {0}. Elígela en Empezar con cuando crees un programa.",
   "Enter a name for the template.": "Escribe un nombre para la plantilla.",
-  "An organisation can keep at most {0} templates.": "Una organización puede guardar como máximo {0} plantillas."
+  "An organisation can keep at most {0} templates.": "Una organización puede guardar como máximo {0} plantillas.",
+  "{0} wrote you a note": "{0} te ha escrito una nota",
+  "{0} wrote a note on {1}": "{0} escribió una nota en {1}",
+  "You get this e-mail from Cantibeam Portal. To stop these e-mails, turn them off under Profile.": "Recibes este correo de Cantibeam Portal. Para dejar de recibir estos correos, desactívalos en Perfil.",
+  "Open your notes": "Abrir tus notas",
+  "Open the schedule": "Abrir el programa",
+  "E-mail me about new notes": "Enviarme un correo cuando haya notas nuevas",
+  "Notes written to you, and notes on schedules you made, changed or wrote a note on.": "Las notas para ti y las notas en programas que creaste, cambiaste o comentaste.",
+  "Notes on this schedule": "Notas en este programa",
+  "For everyone who plans this service. Whoever made it, changed it last or wrote a note on it gets an e-mail.": "Para todos los que preparan este culto. Quien creó el programa, lo cambió por última vez o escribió una nota en él recibe un correo.",
+  "No notes on this schedule yet.": "Todavía no hay notas en este programa.",
+  "Add note": "Añadir nota",
+  "The note was added.": "Se añadió la nota."
 }

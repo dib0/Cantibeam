@@ -537,5 +537,17 @@
   "Save template": "Vorlage speichern",
   "The template {0} was saved. Choose it under Start with when you create a schedule.": "Die Vorlage {0} wurde gespeichert. Wähle sie unter Beginnen mit, wenn du einen Ablauf erstellst.",
   "Enter a name for the template.": "Gib einen Namen für die Vorlage ein.",
-  "An organisation can keep at most {0} templates.": "Eine Organisation kann höchstens {0} Vorlagen behalten."
+  "An organisation can keep at most {0} templates.": "Eine Organisation kann höchstens {0} Vorlagen behalten.",
+  "{0} wrote you a note": "{0} hat dir eine Notiz geschrieben",
+  "{0} wrote a note on {1}": "{0} hat eine Notiz zu {1} geschrieben",
+  "You get this e-mail from Cantibeam Portal. To stop these e-mails, turn them off under Profile.": "Du bekommst diese E-Mail vom Cantibeam Portal. Um diese E-Mails nicht mehr zu bekommen, schalte sie unter Profil aus.",
+  "Open your notes": "Deine Notizen öffnen",
+  "Open the schedule": "Den Ablauf öffnen",
+  "E-mail me about new notes": "Mir bei neuen Notizen eine E-Mail schicken",
+  "Notes written to you, and notes on schedules you made, changed or wrote a note on.": "Notizen an dich und Notizen zu Abläufen, die du erstellt, geändert oder kommentiert hast.",
+  "Notes on this schedule": "Notizen zu diesem Ablauf",
+  "For everyone who plans this service. Whoever made it, changed it last or wrote a note on it gets an e-mail.": "Für alle, die diesen Gottesdienst planen. Wer den Ablauf erstellt, zuletzt geändert oder eine Notiz dazu geschrieben hat, bekommt eine E-Mail.",
+  "No notes on this schedule yet.": "Noch keine Notizen zu diesem Ablauf.",
+  "Add note": "Notiz hinzufügen",
+  "The note was added.": "Die Notiz wurde hinzugefügt."
 }

@@ -213,7 +213,8 @@ Liederen die op titel, auteur of CCLI-nummer gevonden zijn komen eerst, daarna l
 gevonden zijn. Passen er meer dan 200 liederen, dan toont de lijst de eerste 200 en staat erbij hoeveel het er in
 totaal zijn.
 
-*Laatst gebruikt* toont wanneer een lied voor het laatst in een dienst is gebruikt, zoals de gekoppelde Cantibeam-apps dat melden. Zo zie je welke liederen de kerk lang niet of juist heel vaak zingt.
+*Laatst gebruikt* toont wanneer een lied voor het laatst in een dienst is gebruikt, zoals de gekoppelde Cantibeam-apps
+dat melden. Zo zie je welke liederen de kerk lang niet of juist heel vaak zingt.
 
 ### Liedteksten schrijven
 
@@ -268,6 +269,14 @@ Onder *Notities* laat je een bericht achter voor iemand in je organisatie, of vo
 
 Het menu laat zien hoeveel notities je nog niet hebt gelezen. Kies *Markeren als gelezen* als je een notitie hebt
 gelezen, en *Verwijderen* om hem weg te halen. Notities over een liturgie worden samen met de liturgie verwijderd.
+
+Een notitie voor iedereen die een dienst voorbereidt, zet je bij de liturgie zelf: onderaan de pagina van de liturgie,
+onder *Notities bij deze liturgie*, typ je hem bij *Nieuwe notitie* en kies je *Notitie toevoegen*. Iedereen in de
+organisatie kan deze notities lezen; je eigen notities kun je verwijderen.
+
+Nieuwe notities komen ook per e-mail: een notitie aan jou, en een notitie bij een liturgie die je hebt gemaakt, het
+laatst hebt gewijzigd of waar je een notitie bij schreef. De e-mail heeft een knop om je notities of de liturgie te
+openen. Wil je deze e-mails niet, zet dan *Mail me over nieuwe notities* in je profiel uit.
 
 ## Liedstatistieken
 

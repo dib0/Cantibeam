@@ -402,6 +402,33 @@ public sealed class ComponentTests
     }
 
     [Fact]
+    public async Task Notes_on_a_schedule_are_written_and_deleted_on_its_page()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        var member = await portal.AddMemberAsync(owner);
+        var id = await portal.Schedules.CreateAsync(member.Id, new DateOnly(2026, 12, 13), "Advent", cancellationToken: Ct);
+        portal.Mail.Sent.Clear();
+        using var context = Context(portal, owner);
+        IRenderedComponent<IComponent> page = context.Render<ScheduleEdit>(p => p.Add(x => x.Id, id));
+        page.WaitForAssertion(() => Assert.Contains("No notes on this schedule yet.", page.Markup, StringComparison.Ordinal));
+
+        Button(page, "Add note").Click();
+        page.WaitForAssertion(() => Assert.Contains("Write something in the note.", page.Find("#comments-heading").ParentElement!.TextContent, StringComparison.Ordinal));
+        page.Find("#comment-text").Change("Who brings the candles?");
+        Button(page, "Add note").Click();
+        page.WaitForAssertion(() => Assert.Contains("Who brings the candles?", page.Find("ol.comment-list").TextContent, StringComparison.Ordinal));
+        Assert.Equal(string.Empty, page.Find("#comment-text").GetAttribute("value"));
+        var mailed = Assert.Single(portal.Mail.Sent); // To the member who made the schedule.
+        Assert.Equal("member@example.org", mailed.To);
+        Assert.EndsWith("/schedules/" + id, mailed.Link!.ToString(), StringComparison.Ordinal);
+
+        Labelled(page, "Delete this note?").Click();
+        Button(page, "Yes").Click();
+        page.WaitForAssertion(() => Assert.Contains("No notes on this schedule yet.", page.Markup, StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task Planning_and_deleting_schedules()
     {
         await using var portal = await PortalFixture.CreateAsync();
@@ -564,10 +591,13 @@ public sealed class ComponentTests
 
         IRenderedComponent<IComponent> profile = context.Render<Profile>();
         profile.WaitForAssertion(() => Assert.NotNull(profile.Find("#name")));
+        Assert.NotNull(profile.Find("#note-mails").GetAttribute("checked"));
+        profile.Find("#note-mails").Change(false);
         profile.Find("#language").Change("fr");
         profile.Find("form").Submit();
         var navigation = context.Services.GetRequiredService<NavigationManager>();
         profile.WaitForAssertion(() => Assert.EndsWith("/account/profile", navigation.Uri, StringComparison.Ordinal));
+        Assert.False((await portal.Members.GetProfileAsync(owner.Id, Ct)).NoteMails);
     }
 
     [Fact]

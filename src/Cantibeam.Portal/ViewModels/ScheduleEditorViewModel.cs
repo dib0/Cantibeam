@@ -16,7 +16,7 @@ namespace Cantibeam.Portal.ViewModels;
 /// page renews it every <see cref="RenewInterval"/> while open, saves each change a moment after it is made
 /// (<see cref="AutosaveAsync"/>), and gives the lock up when the user is done, undoes the changes or leaves.
 /// </summary>
-public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleService schedules, SongLibraryService songs, LibraryService library) : ViewModelBase(user)
+public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleService schedules, SongLibraryService songs, LibraryService library, NoteService notes) : ViewModelBase(user)
 {
     /// <summary>How often an open editor renews its lock (the lock itself lasts two minutes).</summary>
     public static readonly TimeSpan RenewInterval = TimeSpan.FromSeconds(30);
@@ -91,6 +91,7 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
         {
             Show(await schedules.GetAsync(id, scheduleId).ConfigureAwait(false));
             await LoadLibrarySongsAsync(id).ConfigureAwait(false);
+            Comments = await notes.ListCommentsAsync(id, scheduleId).ConfigureAwait(false);
         });
     }
 
@@ -401,6 +402,24 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
     }
 
     /// <summary>Marks the schedule final (apps may then download it) or back to draft, without edit mode.</summary>
+    /// <summary>The notes on this schedule, for everyone who plans it, oldest first.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<CommentView> Comments { get; set; } = [];
+
+    /// <summary>Writes a note on the schedule; <paramref name="link"/> opens it from the e-mail. True when written.</summary>
+    public Task<bool> CommentAsync(string? text, Uri? link) => RunAsync(async id =>
+    {
+        await notes.CommentAsync(id, _id, text ?? string.Empty, link: link).ConfigureAwait(false);
+        Comments = await notes.ListCommentsAsync(id, _id).ConfigureAwait(false);
+    });
+
+    /// <summary>Deletes a note on the schedule (the writer's own, or any for owners).</summary>
+    public Task<bool> DeleteCommentAsync(Guid commentId) => RunAsync(async id =>
+    {
+        await notes.DeleteCommentAsync(id, commentId).ConfigureAwait(false);
+        Comments = await notes.ListCommentsAsync(id, _id).ConfigureAwait(false);
+    });
+
     /// <summary>Saves the schedule's items, without media, as a template to start later schedules from.</summary>
     public async Task<bool> SaveAsTemplateAsync(string? name)
     {

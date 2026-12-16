@@ -209,7 +209,8 @@ portal.
 Primero aparecen las canciones encontradas por título, autor o número CCLI, después las encontradas por palabras de su
 letra. Cuando coinciden más de 200 canciones, la lista muestra las 200 primeras e indica cuántas hay en total.
 
-*Último uso* muestra cuándo se usó una canción por última vez en un culto, según lo indican las aplicaciones Cantibeam vinculadas. Ayuda a ver qué canciones la iglesia no canta desde hace tiempo, o canta muy a menudo.
+*Último uso* muestra cuándo se usó una canción por última vez en un culto, según lo indican las aplicaciones Cantibeam
+vinculadas. Ayuda a ver qué canciones la iglesia no canta desde hace tiempo, o canta muy a menudo.
 
 ### Escribir la letra
 
@@ -265,6 +266,14 @@ En *Notas* deja un mensaje para alguien de su organización, o para usted mismo.
 
 El menú muestra cuántas notas aún no ha leído. Elija *Marcar como leída* cuando haya leído una nota, y *Eliminar*
 para borrarla. Las notas sobre un programa se eliminan junto con el programa.
+
+Una nota para todos los que preparan un culto va en el propio programa: al final de la página del programa, en *Notas
+en este programa*, escríbala en *Nueva nota* y elija *Añadir nota*. Todos en la organización pueden leer estas notas;
+puede eliminar las suyas.
+
+Las notas nuevas también llegan por correo: una nota para usted, y una nota en un programa que creó, cambió por última
+vez o comentó. El correo tiene un botón para abrir sus notas o el programa. Para dejar de recibir estos correos,
+desmarque *Enviarme un correo cuando haya notas nuevas* en su perfil.
 
 ## Estadísticas de canciones
 

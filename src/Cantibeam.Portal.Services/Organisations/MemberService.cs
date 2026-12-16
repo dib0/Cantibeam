@@ -22,7 +22,7 @@ public sealed record InvitationInfo(string OrganisationName, string Email, strin
 
 /// <summary>The signed-in user's own details.</summary>
 /// <param name="AssistantsEnabled">True when the organisation lets members connect AI assistants.</param>
-public sealed record ProfileView(Guid Id, string DisplayName, string Email, string? Language, string EffectiveLanguage, bool IsOwner, bool MayLinkApps, string OrganisationName, bool AssistantsEnabled = false);
+public sealed record ProfileView(Guid Id, string DisplayName, string Email, string? Language, string EffectiveLanguage, bool IsOwner, bool MayLinkApps, string OrganisationName, bool AssistantsEnabled = false, bool NoteMails = true);
 
 /// <summary>Members, invitations, owners and the members' own profiles.</summary>
 public sealed class MemberService(PortalDb portal, UserManager<PortalUser> users, IMailSender mail, MailThrottle throttle, AuditLog audit, ILogger<MemberService> logger)
@@ -240,11 +240,14 @@ public sealed class MemberService(PortalDb portal, UserManager<PortalUser> users
         await using var db = await OpenAsync(userId, cancellationToken).ConfigureAwait(false);
         var user = await portal.RequireMemberAsync(db, userId, cancellationToken).ConfigureAwait(false);
         return new ProfileView(user.Id, user.DisplayName, user.Email ?? string.Empty, user.Language,
-            PortalText.Normalise(user.Language ?? user.Organisation!.Language), user.IsOwner, user.MayLinkApps, user.Organisation!.Name, user.Organisation.McpEnabled);
+            PortalText.Normalise(user.Language ?? user.Organisation!.Language), user.IsOwner, user.MayLinkApps, user.Organisation!.Name, user.Organisation.McpEnabled, !user.NoNoteMails);
     }
 
-    /// <summary>Changes the user's name and language (null follows the organisation's language).</summary>
-    public async Task UpdateProfileAsync(Guid userId, string displayName, string? language, CancellationToken cancellationToken = default)
+    /// <summary>
+    /// Changes the user's name and language (null follows the organisation's language), and whether new notes are
+    /// e-mailed to them (null keeps it).
+    /// </summary>
+    public async Task UpdateProfileAsync(Guid userId, string displayName, string? language, CancellationToken cancellationToken = default, bool? noteMails = null)
     {
         var name = OrganisationService.RequireText(displayName, 200, "Enter your name.");
         if (language is not null && !PortalText.IsSupported(language))
@@ -256,6 +259,7 @@ public sealed class MemberService(PortalDb portal, UserManager<PortalUser> users
         var user = await portal.RequireMemberAsync(db, userId, cancellationToken).ConfigureAwait(false);
         user.DisplayName = name;
         user.Language = language;
+        user.NoNoteMails = noteMails is { } wanted ? !wanted : user.NoNoteMails;
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
 

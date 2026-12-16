@@ -216,7 +216,8 @@ Gemeindecomputer bei ihrer nächsten Synchronisierung, und ein in Cantibeam hinz
 Lieder, die über Titel, Autor oder CCLI-Nummer gefunden wurden, stehen zuerst, danach Lieder, die über Wörter aus
 ihrem Text gefunden wurden. Passen mehr als 200 Lieder, zeigt die Liste die ersten 200 und nennt die Gesamtzahl.
 
-*Zuletzt verwendet* zeigt, wann ein Lied zuletzt in einem Gottesdienst verwendet wurde, wie die verknüpften Cantibeam-Apps es melden. So sehen Sie, welche Lieder die Gemeinde lange nicht oder sehr oft singt.
+*Zuletzt verwendet* zeigt, wann ein Lied zuletzt in einem Gottesdienst verwendet wurde, wie die verknüpften
+Cantibeam-Apps es melden. So sehen Sie, welche Lieder die Gemeinde lange nicht oder sehr oft singt.
 
 ### Liedtext schreiben
 
@@ -273,6 +274,15 @@ Unter *Notizen* hinterlassen Sie eine Nachricht für jemanden in Ihrer Organisat
 Das Menü zeigt, wie viele Notizen Sie noch nicht gelesen haben. Wählen Sie *Als gelesen markieren*, wenn Sie eine
 Notiz gelesen haben, und *Löschen*, um sie zu entfernen. Notizen zu einem Ablauf werden zusammen mit dem Ablauf
 entfernt.
+
+Eine Notiz für alle, die einen Gottesdienst planen, gehört zum Ablauf selbst: Unten auf der Seite des Ablaufs, unter
+*Notizen zu diesem Ablauf*, geben Sie sie in *Neue Notiz* ein und wählen *Notiz hinzufügen*. Alle in der Organisation
+können diese Notizen lesen; Ihre eigenen können Sie löschen.
+
+Neue Notizen kommen auch per E-Mail: eine Notiz an Sie und eine Notiz zu einem Ablauf, den Sie erstellt, zuletzt
+geändert oder kommentiert haben. Die E-Mail hat eine Schaltfläche, um Ihre Notizen oder den Ablauf zu öffnen. Wenn Sie
+diese E-Mails nicht möchten, entfernen Sie in Ihrem Profil das Häkchen bei *Mir bei neuen Notizen eine E-Mail
+schicken*.
 
 ## Liedstatistik
 

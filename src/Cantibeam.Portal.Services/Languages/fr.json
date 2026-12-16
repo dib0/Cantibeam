@@ -537,5 +537,17 @@
   "Save template": "Enregistrer le modèle",
   "The template {0} was saved. Choose it under Start with when you create a schedule.": "Le modèle {0} a été enregistré. Choisissez-le sous Commencer avec quand vous créez un déroulement.",
   "Enter a name for the template.": "Saisissez un nom pour le modèle.",
-  "An organisation can keep at most {0} templates.": "Une organisation peut garder au plus {0} modèles."
+  "An organisation can keep at most {0} templates.": "Une organisation peut garder au plus {0} modèles.",
+  "{0} wrote you a note": "{0} vous a écrit une note",
+  "{0} wrote a note on {1}": "{0} a écrit une note sur {1}",
+  "You get this e-mail from Cantibeam Portal. To stop these e-mails, turn them off under Profile.": "Vous recevez cet e-mail de Cantibeam Portal. Pour ne plus recevoir ces e-mails, désactivez-les sous Profil.",
+  "Open your notes": "Ouvrir vos notes",
+  "Open the schedule": "Ouvrir le déroulement",
+  "E-mail me about new notes": "M'envoyer un e-mail pour les nouvelles notes",
+  "Notes written to you, and notes on schedules you made, changed or wrote a note on.": "Les notes qui vous sont adressées, et les notes sur les déroulements que vous avez créés, modifiés ou commentés.",
+  "Notes on this schedule": "Notes sur ce déroulement",
+  "For everyone who plans this service. Whoever made it, changed it last or wrote a note on it gets an e-mail.": "Pour tous ceux qui préparent ce culte. Qui a créé le déroulement, l'a modifié en dernier ou y a écrit une note reçoit un e-mail.",
+  "No notes on this schedule yet.": "Pas encore de notes sur ce déroulement.",
+  "Add note": "Ajouter la note",
+  "The note was added.": "La note a été ajoutée."
 }

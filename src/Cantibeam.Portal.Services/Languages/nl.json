@@ -537,5 +537,17 @@
   "Save template": "Sjabloon opslaan",
   "The template {0} was saved. Choose it under Start with when you create a schedule.": "Het sjabloon {0} is opgeslagen. Kies het bij Beginnen met als je een liturgie maakt.",
   "Enter a name for the template.": "Vul een naam in voor het sjabloon.",
-  "An organisation can keep at most {0} templates.": "Een organisatie kan hoogstens {0} sjablonen bewaren."
+  "An organisation can keep at most {0} templates.": "Een organisatie kan hoogstens {0} sjablonen bewaren.",
+  "{0} wrote you a note": "{0} heeft je een notitie geschreven",
+  "{0} wrote a note on {1}": "{0} schreef een notitie bij {1}",
+  "You get this e-mail from Cantibeam Portal. To stop these e-mails, turn them off under Profile.": "Je krijgt deze e-mail van Cantibeam Portal. Wil je deze e-mails niet meer, zet ze dan uit onder Profiel.",
+  "Open your notes": "Je notities openen",
+  "Open the schedule": "De liturgie openen",
+  "E-mail me about new notes": "Mail me over nieuwe notities",
+  "Notes written to you, and notes on schedules you made, changed or wrote a note on.": "Notities aan jou, en notities bij liturgieën die je hebt gemaakt, gewijzigd of waar je een notitie bij schreef.",
+  "Notes on this schedule": "Notities bij deze liturgie",
+  "For everyone who plans this service. Whoever made it, changed it last or wrote a note on it gets an e-mail.": "Voor iedereen die deze dienst voorbereidt. Wie de liturgie maakte, het laatst wijzigde of er een notitie bij schreef, krijgt een e-mail.",
+  "No notes on this schedule yet.": "Nog geen notities bij deze liturgie.",
+  "Add note": "Notitie toevoegen",
+  "The note was added.": "De notitie is toegevoegd."
 }

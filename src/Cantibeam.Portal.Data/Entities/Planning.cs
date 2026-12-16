@@ -103,3 +103,20 @@ public sealed class ScheduleTemplate : IOrganisationOwned
 
     public DateTimeOffset Modified { get; set; } = DateTimeOffset.UtcNow;
 }
+
+/// <summary>A note on a schedule itself, for everyone who plans it, rather than for one person.</summary>
+public sealed class ScheduleComment : IOrganisationOwned
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+
+    public Guid OrganisationId { get; set; }
+
+    public Guid ScheduleId { get; set; }
+
+    public Guid AuthorId { get; set; }
+
+    [MaxLength(Note.MaxLength)]
+    public string Text { get; set; } = string.Empty;
+
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+}

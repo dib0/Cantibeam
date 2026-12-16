@@ -193,6 +193,10 @@ legend { padding: 0 6px; font-weight: 600; color: var(--lamp); }
 .item[draggable="true"] .item-glyph { cursor: grab; }
 .item.dragging { opacity: .5; }
 .edit-bar { display: none; }
+.comment-list { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 12px; }
+.comment-list li { border-left: 3px solid var(--line); padding: 4px 0 4px 12px; }
+.comment-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 4px; }
+.comment-text { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
 .save-template { position: relative; }
 .save-template > summary { list-style: none; }
 .save-template > summary::-webkit-details-marker { display: none; }

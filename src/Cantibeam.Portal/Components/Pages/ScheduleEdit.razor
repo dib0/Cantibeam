@@ -6,6 +6,7 @@
 @using Cantibeam.Portal.Services.Storage
 @inject IOptions<PortalOptions> Options
 @inject IJSRuntime JS
+@inject NavigationManager Navigation
 
 <PageName Text="@(Vm.Schedule?.Title ?? T("Schedule"))" />
 @* Changes are saved as you go, and on leaving; only changes that could not be saved hold the user back. *@
@@ -440,6 +441,43 @@
     </div>
 }
 
+@if (Vm.Schedule is not null)
+{
+    <section class="card comments" aria-labelledby="comments-heading" style="margin-top:28px">
+        <h2 id="comments-heading">@T("Notes on this schedule")</h2>
+        <p class="hint">@T("For everyone who plans this service. Whoever made it, changed it last or wrote a note on it gets an e-mail.")</p>
+        @if (Vm.Comments.Count == 0)
+        {
+            <p class="empty">@T("No notes on this schedule yet.")</p>
+        }
+        else
+        {
+            <ol class="comment-list">
+                @foreach (var comment in Vm.Comments)
+                {
+                    <li @key="comment.Id">
+                        <p class="comment-meta">
+                            <strong>@comment.AuthorName</strong>
+                            <span class="muted small">@comment.CreatedAt.ToLocalTime().ToString("g", System.Globalization.CultureInfo.CurrentCulture)</span>
+                            @if (comment.Mine)
+                            {
+                                <ConfirmButton Label="@T("Delete")" Question="@T("Delete this note?")" OnConfirm="() => Vm.DeleteCommentAsync(comment.Id)" />
+                            }
+                        </p>
+                        <p class="comment-text">@comment.Text</p>
+                    </li>
+                }
+            </ol>
+        }
+        <div class="field">
+            <label for="comment-text">@T("New note")</label>
+            <textarea id="comment-text" @bind="commentText" rows="3" maxlength="4000"></textarea>
+        </div>
+        <PanelAlert Text="@ErrorIn("comment")" />
+        <button type="button" class="btn" @onclick="CommentAsync" disabled="@Vm.IsBusy">@T("Add note")</button>
+    </section>
+}
+
 @if (Vm.IsEditing)
 {
     @* On a phone the add panels sit below the list, far from the buttons at the top: this bar stays at the bottom. *@
@@ -461,6 +499,7 @@
     private string? announcement;
     private bool newSongOpen;
     private string? templateName;
+    private string commentText = string.Empty;
     private string? passageBible;
     private string passageReference = string.Empty;
     private CancellationTokenSource? renewing;
@@ -802,6 +841,18 @@
         {
             ClearNewSong();
         }
+    }
+
+    private async Task CommentAsync()
+    {
+        var link = new Uri(Options.Value.PublicBase(new Uri(Navigation.BaseUri)), $"schedules/{Id}");
+        if (await Vm.CommentAsync(commentText, link))
+        {
+            commentText = string.Empty;
+            Vm.Status = T("The note was added.");
+        }
+
+        NoteError("comment");
     }
 
     // The template is named after the schedule unless another name is typed.

@@ -20,6 +20,16 @@ public sealed class MailThrottle(PortalDb portal, TimeProvider clock, IOptions<P
 
     private static readonly TimeSpan Hour = TimeSpan.FromHours(1);
 
+    /// <summary>The most note mails one address gets in 24 hours; more notes wait on the portal.</summary>
+    public const int NoteMailsPerAddressPerDay = 20;
+
+    /// <summary>True, and counted, when another mail about a note may go to <paramref name="address"/> now.</summary>
+    public Task<bool> TryNoteMailAsync(string address, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(address);
+        return TryTakeAsync(MailCountKind.NoteMail, Secrets.Hash(address.Trim().ToUpperInvariant()), MailCount.Lifetime, NoteMailsPerAddressPerDay, cancellationToken);
+    }
+
     /// <summary>True, and counted, when another account mail may go to <paramref name="address"/> now.</summary>
     public Task<bool> TryMailAsync(string address, CancellationToken cancellationToken = default)
     {

@@ -295,6 +295,7 @@ public sealed class OrganisationService(
             await db.AuditEntries.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
             await db.Schedules.IgnoreQueryFilters().Where(s => s.OrganisationId == organisationId).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false); // Also those in the trash.
             await db.ScheduleTemplates.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+            await db.ScheduleComments.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
             await db.LibraryFiles.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
             await db.StoredFiles.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
             await db.Songs.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);

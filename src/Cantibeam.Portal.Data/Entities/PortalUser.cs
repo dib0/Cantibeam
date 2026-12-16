@@ -34,6 +34,9 @@ public sealed class PortalUser : IdentityUser<Guid>
 
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
 
+    /// <summary>True when the user asked for no e-mail about new notes (to them, or about schedules they work on).</summary>
+    public bool NoNoteMails { get; set; }
+
     /// <summary>True when the user may link a Cantibeam app to the organisation.</summary>
     public bool MayLinkApps => IsOwner || CanLinkApps;
 }

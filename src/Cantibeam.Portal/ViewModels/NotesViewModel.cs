@@ -38,9 +38,12 @@ public sealed partial class NotesViewModel(CurrentUser user, NoteService notes, 
         }
     });
 
+    /// <summary>The address of the notes page, for the e-mail that tells the recipient about a note.</summary>
+    public Uri? Link { get; set; }
+
     public async Task SendAsync()
     {
-        if (await RunAsync(id => notes.SendAsync(id, RecipientId, Text, ScheduleId), "The note was sent.").ConfigureAwait(false))
+        if (await RunAsync(id => notes.SendAsync(id, RecipientId, Text, ScheduleId, link: Link), "The note was sent.").ConfigureAwait(false))
         {
             Text = string.Empty;
             await RefreshAsync().ConfigureAwait(false);

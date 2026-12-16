@@ -30,6 +30,9 @@ public enum MailCountKind
 
     /// <summary>A new registration, for the portal as a whole.</summary>
     Registration,
+
+    /// <summary>A mail about a new note to one address.</summary>
+    NoteMail,
 }
 
 /// <summary>

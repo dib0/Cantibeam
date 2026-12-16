@@ -630,6 +630,7 @@ public sealed class ScheduleService(PortalDb portal, OrganisationFiles files, Au
     {
         var own = await db.StoredFiles.Where(f => f.ScheduleId == schedule.Id).ToListAsync(cancellationToken).ConfigureAwait(false);
         await db.Notes.Where(n => n.ScheduleId == schedule.Id).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+        await db.ScheduleComments.Where(c => c.ScheduleId == schedule.Id).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
         db.StoredFiles.RemoveRange(own);
         db.Schedules.Remove(schedule);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
