@@ -34,6 +34,20 @@ public sealed class Song
     /// </summary>
     public Guid SyncId { get; set; }
 
+    /// <summary>
+    /// True when <paramref name="other"/> has the same words and details (everything that shows or is printed);
+    /// ids, the theme and the modified time do not count.
+    /// </summary>
+    public bool HasSameContent(Song other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+        return Title == other.Title && Author == other.Author && Lyrics == other.Lyrics && Ccli == other.Ccli
+               && Copyright == other.Copyright && Year == other.Year && Publisher == other.Publisher && Key == other.Key
+               && Capo == other.Capo && Notes == other.Notes && Sequence == other.Sequence
+               && Translations.Count == other.Translations.Count
+               && Translations.All(t => other.Translations.TryGetValue(t.Key, out var text) && text == t.Value);
+    }
+
     public IReadOnlyList<SongSection> GetSections() => LyricsParser.Parse(Lyrics);
 
     public IReadOnlyList<SongSection> GetSectionsInSequence() =>

@@ -87,7 +87,41 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
     public Task LoadAsync(Guid scheduleId)
     {
         _id = scheduleId;
-        return RunAsync(async id => Show(await schedules.GetAsync(id, scheduleId).ConfigureAwait(false)));
+        return RunAsync(async id =>
+        {
+            Show(await schedules.GetAsync(id, scheduleId).ConfigureAwait(false));
+            await LoadLibrarySongsAsync(id).ConfigureAwait(false);
+        });
+    }
+
+    // The library's current version of each song in the schedule, by its library id.
+    private IReadOnlyDictionary<Guid, Song> _librarySongs = new Dictionary<Guid, Song>();
+
+    private async Task LoadLibrarySongsAsync(Guid userId)
+    {
+        var ids = Items.OfType<SongItem>().Select(s => s.Song.SyncId).Where(g => g != Guid.Empty).ToHashSet();
+        _librarySongs = await songs.GetManyAsync(userId, ids).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// The library's version of a song in the schedule when it differs from the copy in the schedule (the song was
+    /// corrected in the library after it was added); null otherwise.
+    /// </summary>
+    public Song? NewerInLibrary(ScheduleItem item) =>
+        item is SongItem { Song: var copy } && copy.SyncId != Guid.Empty && _librarySongs.TryGetValue(copy.SyncId, out var library) && !library.HasSameContent(copy)
+            ? library
+            : null;
+
+    /// <summary>Replaces a song's copy in the schedule with the library's version, keeping its translation and theme.</summary>
+    public bool UpdateFromLibrary(ScheduleItem item)
+    {
+        if (!IsEditing || NewerInLibrary(item) is not { } library || Items.IndexOf(item) is var index && index < 0)
+        {
+            return false;
+        }
+
+        Replace(index, new SongItem(library) { Translation = ((SongItem)item).Translation });
+        return true;
     }
 
     /// <summary>Takes the edit lock. Says who is editing when someone else is.</summary>
@@ -101,6 +135,7 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
             {
                 // Edit the latest version, which may be newer than the one on screen.
                 Show(await schedules.GetAsync(id, _id).ConfigureAwait(false));
+                await LoadLibrarySongsAsync(id).ConfigureAwait(false);
                 _version = result.Version;
                 _start = new UnsavedVersion(Date, Title, [.. Items]);
                 LastRemoved = null;

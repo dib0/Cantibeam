@@ -134,6 +134,10 @@ met *Verwijderen*.
 Per ongeluk een onderdeel weggehaald? Kies *Ongedaan maken* in de regel boven de lijst om het terug te zetten op zijn
 plek, met zijn bestand.
 
+Een lied in een liturgie is een kopie van het lied in de bibliotheek. Wordt het lied daarna in de bibliotheek
+verbeterd, dan staat er in de liturgie *De liederenbibliotheek heeft een nieuwere versie.* onder; kies tijdens het
+bewerken *Bijwerken* naast die regel om de verbeterde versie over te nemen. De vertaling en het thema blijven.
+
 Om een onderdeel verder te verplaatsen, sleep je het met de muis aan zijn pictogram, of kies je ⇅ (*... naar een
 andere plek verplaatsen*), kies je de *Plek* en kies je *Verplaatsen*. De knop ⇅ werkt ook op een telefoon en met een
 toetsenbord.

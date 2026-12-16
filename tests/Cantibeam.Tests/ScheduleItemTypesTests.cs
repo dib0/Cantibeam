@@ -135,4 +135,30 @@ public sealed class ScheduleItemTypesTests : IDisposable
         Assert.False(TextItem.IsVideo(null));
         Assert.False(TextItem.IsVideo("still.gif"));
     }
+
+    [Fact]
+    public void A_song_in_a_schedule_remembers_which_library_song_it_came_from()
+    {
+        var id = Guid.NewGuid();
+        var song = new Song { Title = "Amazing Grace", Lyrics = "Amazing grace", SyncId = id, Translations = { ["Dutch"] = "Genade" } };
+        var json = ScheduleFile.ItemsToJson([new SongItem(song), new SongItem(new Song { Title = "Local" })], p => p);
+        Assert.Contains("\"syncId\"", json, StringComparison.Ordinal);
+        var read = ScheduleFile.ItemsFromJson(json, p => p).Cast<SongItem>().ToList();
+        Assert.Equal((id, Guid.Empty), (read[0].Song.SyncId, read[1].Song.SyncId));
+
+        // Files from before have no link.
+        Assert.Equal(Guid.Empty, ((SongItem)(ScheduleFile.ItemsFromJson(json.Replace(",\"syncId\":\"" + id + "\"", string.Empty, StringComparison.Ordinal), p => p)[0])).Song.SyncId);
+
+        // The same words and details count as the same song, whatever the ids, theme or time.
+        var copy = read[0].Song;
+        copy.Id = 7;
+        copy.ThemeName = "Blue";
+        Assert.True(song.HasSameContent(copy));
+        foreach (var change in new Action<Song>[] { s => s.Lyrics += "!", s => s.Ccli = "1", s => s.Translations["Dutch"] = "Anders", s => s.Translations["German"] = "Gnade", s => s.Translations.Clear() })
+        {
+            var other = ScheduleFile.ItemsFromJson(json, p => p).Cast<SongItem>().First().Song;
+            change(other);
+            Assert.False(song.HasSameContent(other));
+        }
+    }
 }

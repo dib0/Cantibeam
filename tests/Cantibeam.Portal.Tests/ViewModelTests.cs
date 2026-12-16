@@ -669,6 +669,50 @@ public sealed class ViewModelTests
     }
 
     [Fact]
+    public async Task A_song_corrected_in_the_library_can_be_updated_in_the_schedule()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        var songId = await portal.Songs.SaveAsync(owner.Id, new Song { Title = "Amazing Grace", Lyrics = "Amazing grace how sweet the sond" }, Ct);
+        var id = await portal.Schedules.CreateAsync(owner.Id, new DateOnly(2026, 12, 13), "Advent", cancellationToken: Ct);
+        var editor = Editor(portal, owner);
+        await editor.LoadAsync(id);
+        Assert.True(await editor.BeginEditAsync());
+        await editor.AddSongAsync(songId);
+        editor.AddText("Welcome", string.Empty);
+        editor.Items[0].ThemeName = "Blue";
+        ((SongItem)editor.Items[0]).Translation = "Dutch";
+        await editor.SaveAsync();
+        Assert.Null(editor.NewerInLibrary(editor.Items[0]));
+
+        // The typo is fixed in the library: the schedule shows it has an older copy.
+        var library = await portal.Songs.GetAsync(owner.Id, songId, Ct);
+        library.Lyrics = "Amazing grace how sweet the sound";
+        await portal.Songs.SaveAsync(owner.Id, library, Ct);
+        await editor.LoadAsync(id);
+        Assert.Equal("Amazing grace how sweet the sound", editor.NewerInLibrary(editor.Items[0])?.Lyrics);
+        Assert.Null(editor.NewerInLibrary(editor.Items[1]));
+        Assert.False(editor.UpdateFromLibrary(editor.Items[0])); // Not editing.
+
+        Assert.True(await editor.BeginEditAsync());
+        Assert.True(editor.UpdateFromLibrary(editor.Items[0]));
+        var updated = Assert.IsType<SongItem>(editor.Items[0]);
+        Assert.Equal(("Amazing grace how sweet the sound", "Dutch", "Blue"), (updated.Song.Lyrics, updated.Translation, updated.ThemeName));
+        Assert.Null(editor.NewerInLibrary(updated));
+        Assert.False(editor.UpdateFromLibrary(updated));
+        await editor.SaveAsync();
+        await editor.LoadAsync(id);
+        Assert.Null(editor.NewerInLibrary(editor.Items[0]));
+
+        // A song deleted from the library has nothing newer.
+        library.Lyrics = "Changed again";
+        await portal.Songs.SaveAsync(owner.Id, library, Ct);
+        await portal.Songs.DeleteAsync(owner.Id, songId, Ct);
+        await editor.LoadAsync(id);
+        Assert.Null(editor.NewerInLibrary(editor.Items[0]));
+    }
+
+    [Fact]
     public async Task Leaving_saves_the_last_changes()
     {
         await using var portal = await PortalFixture.CreateAsync();

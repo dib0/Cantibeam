@@ -138,6 +138,11 @@ Modifiez l'ordre avec les boutons fléchés (*Monter*, *Descendre*), et retirez 
 Un élément retiré par erreur ? Choisissez *Annuler* dans la ligne au-dessus de la liste pour le remettre à sa place,
 avec son fichier.
 
+Un chant dans un déroulement est une copie du chant de la bibliothèque. Si le chant est ensuite corrigé dans la
+bibliothèque, le déroulement affiche *La bibliothèque de chants a une version plus récente.* en dessous ; pendant la
+modification, choisissez *Mettre à jour* à côté de cette ligne pour reprendre la version corrigée. Sa traduction et
+son thème sont conservés.
+
 Pour déplacer un élément plus loin, faites-le glisser à la souris par son icône, ou choisissez ⇅ (*Déplacer ... à une
 autre place*), choisissez la *Place* puis *Déplacer*. Le bouton ⇅ fonctionne aussi sur un téléphone et au clavier.
 

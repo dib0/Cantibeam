@@ -77,6 +77,20 @@ public sealed class SongLibraryService(PortalDb portal, OrganisationService orga
         return ToSong(song);
     }
 
+    /// <summary>The songs with these ids that are still in the library, by id.</summary>
+    public async Task<IReadOnlyDictionary<Guid, Song>> GetManyAsync(Guid userId, IReadOnlyCollection<Guid> songIds, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(songIds);
+        if (songIds.Count == 0)
+        {
+            return new Dictionary<Guid, Song>();
+        }
+
+        await using var db = await MemberDbAsync(userId, cancellationToken).ConfigureAwait(false);
+        var found = await db.Songs.AsNoTracking().Where(s => songIds.Contains(s.Id) && !s.Deleted).ToListAsync(cancellationToken).ConfigureAwait(false);
+        return found.ToDictionary(s => s.Id, ToSong);
+    }
+
     /// <summary>
     /// Adds a song (when its <see cref="Song.SyncId"/> is empty) or updates it. Linked apps receive the change at
     /// their next sync. Returns the song's id.

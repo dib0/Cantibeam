@@ -60,6 +60,31 @@ public sealed class ComponentTests
         page.FindAll("button").First(b => b.GetAttribute("aria-label") == label);
 
     [Fact]
+    public async Task A_song_corrected_in_the_library_is_offered_for_update()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        var songId = await portal.Songs.SaveAsync(owner.Id, new Song { Title = "Silent Night", Lyrics = "Silent nigth" }, Ct);
+        var id = await portal.Schedules.CreateAsync(owner.Id, new DateOnly(2026, 12, 24), "Christmas Eve", cancellationToken: Ct);
+        var locked = await portal.Schedules.AcquireLockAsync(owner.Id, id, Ct);
+        await portal.Schedules.SaveAsync(owner.Id, id, locked.Version, new DateOnly(2026, 12, 24), "Christmas Eve", Cantibeam.Sync.Contracts.ScheduleStatus.Draft,
+            [new Cantibeam.Core.Schedules.SongItem(await portal.Songs.GetAsync(owner.Id, songId, Ct))], Ct);
+        await portal.Schedules.ReleaseLockAsync(owner.Id, id, Ct);
+        var song = await portal.Songs.GetAsync(owner.Id, songId, Ct);
+        song.Lyrics = "Silent night";
+        await portal.Songs.SaveAsync(owner.Id, song, Ct);
+
+        using var context = Context(portal, owner);
+        IRenderedComponent<IComponent> page = context.Render<ScheduleEdit>(p => p.Add(x => x.Id, id));
+        page.WaitForAssertion(() => Assert.Contains("The song library has a newer version. Choose Edit to take it over.", page.Markup, StringComparison.Ordinal));
+        Retry(page, () => Button(page, "Edit").Click());
+        page.WaitForAssertion(() => Assert.NotNull(page.FindAll("button").FirstOrDefault(b => b.GetAttribute("aria-label") == "Update Silent Night from the library")));
+        Retry(page, () => Labelled(page, "Update Silent Night from the library").Click());
+        page.WaitForAssertion(() => Assert.Contains("Silent Night now has the library version.", page.Markup, StringComparison.Ordinal));
+        Assert.DoesNotContain("newer version", page.Markup, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Editing_a_schedule()
     {
         await using var portal = await PortalFixture.CreateAsync();

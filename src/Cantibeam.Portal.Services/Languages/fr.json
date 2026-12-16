@@ -483,5 +483,10 @@
   "Deleted schedules can be restored for 14 days, with their files and notes. After that they are removed for good.": "Les déroulements supprimés peuvent être restaurés pendant 14 jours, avec leurs fichiers et leurs notes. Ensuite, ils sont supprimés définitivement.",
   "Deleted by {0} on {1}": "Supprimé par {0} le {1}",
   "Restore {0}": "Restaurer {0}",
-  "Restored a deleted schedule": "A restauré un déroulement supprimé"
+  "Restored a deleted schedule": "A restauré un déroulement supprimé",
+  "The song library has a newer version.": "La bibliothèque de chants a une version plus récente.",
+  "The song library has a newer version. Choose Edit to take it over.": "La bibliothèque de chants a une version plus récente. Choisissez Modifier pour la reprendre.",
+  "Update {0} from the library": "Mettre à jour {0} depuis la bibliothèque",
+  "Update": "Mettre à jour",
+  "{0} now has the library version.": "{0} a maintenant la version de la bibliothèque."
 }

@@ -483,5 +483,10 @@
   "Deleted schedules can be restored for 14 days, with their files and notes. After that they are removed for good.": "Gelöschte Abläufe kannst du 14 Tage lang wiederherstellen, mit ihren Dateien und Notizen. Danach werden sie endgültig entfernt.",
   "Deleted by {0} on {1}": "Gelöscht von {0} am {1}",
   "Restore {0}": "{0} wiederherstellen",
-  "Restored a deleted schedule": "Gelöschten Ablauf wiederhergestellt"
+  "Restored a deleted schedule": "Gelöschten Ablauf wiederhergestellt",
+  "The song library has a newer version.": "Die Liedbibliothek hat eine neuere Fassung.",
+  "The song library has a newer version. Choose Edit to take it over.": "Die Liedbibliothek hat eine neuere Fassung. Wähle Bearbeiten, um sie zu übernehmen.",
+  "Update {0} from the library": "{0} aus der Bibliothek aktualisieren",
+  "Update": "Aktualisieren",
+  "{0} now has the library version.": "{0} hat jetzt die Fassung aus der Bibliothek."
 }

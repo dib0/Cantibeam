@@ -254,13 +254,14 @@ public static class ScheduleFile
 
 internal sealed record ScheduleDto(int Version, List<System.Text.Json.Nodes.JsonObject?>? Items);
 
+// SyncId links the copy to the library song it came from (absent in older files, and for songs never synced).
 internal sealed record SongDto(
     long Id, string Title, string Author, string Lyrics, string Ccli, string Copyright, string Year,
     string Publisher, string Key, string Capo, string Notes, string Sequence, string? ThemeName,
-    Dictionary<string, string>? Translations)
+    Dictionary<string, string>? Translations, Guid? SyncId = null)
 {
     public static SongDto From(Song s) => new(s.Id, s.Title, s.Author, s.Lyrics, s.Ccli, s.Copyright, s.Year,
-        s.Publisher, s.Key, s.Capo, s.Notes, s.Sequence, s.ThemeName, s.Translations);
+        s.Publisher, s.Key, s.Capo, s.Notes, s.Sequence, s.ThemeName, s.Translations, s.SyncId == Guid.Empty ? null : s.SyncId);
 
     public Song ToSong() => new()
     {
@@ -269,6 +270,7 @@ internal sealed record SongDto(
         Publisher = Publisher ?? string.Empty, Key = Key ?? string.Empty, Capo = Capo ?? string.Empty,
         Notes = Notes ?? string.Empty, Sequence = Sequence ?? string.Empty, ThemeName = ThemeName,
         Translations = Translations is null ? new(StringComparer.Ordinal) : new(Translations, StringComparer.Ordinal),
+        SyncId = SyncId ?? Guid.Empty,
     };
 }
 

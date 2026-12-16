@@ -125,6 +125,17 @@
                                 {
                                     <span class="item-kind"> · <a href="/download/schedule/@Id/file/@f" download>@T("Download")</a></span>
                                 }
+                                @if (Vm.NewerInLibrary(item) is not null)
+                                {
+                                    <br />
+                                    <span class="item-kind newer">
+                                        @(Vm.IsEditing ? T("The song library has a newer version.") : T("The song library has a newer version. Choose Edit to take it over."))
+                                        @if (Vm.IsEditing)
+                                        {
+                                            <button type="button" class="btn btn-small" @onclick="() => UpdateFromLibrary(item)" aria-label="@F("Update {0} from the library", item.Title)">@T("Update")</button>
+                                        }
+                                    </span>
+                                }
                                 @if (item is TextItem text && !string.IsNullOrEmpty(text.Text))
                                 {
                                     <br /><span class="item-kind">@text.Text</span>
@@ -624,6 +635,16 @@
 
         // The keyboard goes to the item that took its place, or the one before it, or the list heading.
         focusAfterRender = Vm.Items.Count == 0 ? "items-heading" : "remove-" + Vm.Items[Math.Min(index, Vm.Items.Count - 1)].Id;
+    }
+
+    private void UpdateFromLibrary(ScheduleItem item)
+    {
+        var index = Vm.Items.IndexOf(item);
+        if (Vm.UpdateFromLibrary(item))
+        {
+            announcement = F("{0} now has the library version.", Vm.Items[index].Title);
+            focusAfterRender = "remove-" + Vm.Items[index].Id;
+        }
     }
 
     private void UndoRemove()

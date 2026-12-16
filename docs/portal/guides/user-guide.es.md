@@ -135,6 +135,10 @@ Cambie el orden con los botones de flecha (*Subir*, *Bajar*) y saque un elemento
 ¿Quitó un elemento por error? Elija *Deshacer* en la línea encima de la lista para devolverlo a su lugar, con su
 archivo.
 
+Una canción en un programa es una copia de la canción de la biblioteca. Si después se corrige la canción en la
+biblioteca, el programa muestra debajo *La biblioteca de canciones tiene una versión más reciente.*; mientras edita,
+elija *Actualizar* junto a esa línea para usar la versión corregida. Su traducción y su tema se mantienen.
+
 Para mover un elemento más lejos, arrástrelo con el ratón por su icono, o elija ⇅ (*Mover ... a otro lugar*), elija el
 *Lugar* y después *Mover*. El botón ⇅ también funciona en un teléfono y con el teclado.
 

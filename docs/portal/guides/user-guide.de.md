@@ -137,6 +137,10 @@ Die Reihenfolge ändern Sie mit den Pfeiltasten (*Nach oben verschieben*, *Nach 
 Versehentlich ein Element entfernt? Wählen Sie *Rückgängig* in der Zeile über der Liste, um es mit seiner Datei an
 seine Stelle zurückzusetzen.
 
+Ein Lied in einem Ablauf ist eine Kopie des Lieds in der Bibliothek. Wird das Lied danach in der Bibliothek
+korrigiert, steht im Ablauf darunter *Die Liedbibliothek hat eine neuere Fassung.*; wählen Sie beim Bearbeiten
+*Aktualisieren* neben dieser Zeile, um die korrigierte Fassung zu übernehmen. Übersetzung und Design bleiben.
+
 Um ein Element weiter zu verschieben, ziehen Sie es mit der Maus an seinem Symbol, oder wählen Sie ⇅ (*... an eine
 andere Stelle verschieben*), wählen die *Stelle* und dann *Verschieben*. Die Schaltfläche ⇅ funktioniert auch auf dem
 Telefon und mit der Tastatur.

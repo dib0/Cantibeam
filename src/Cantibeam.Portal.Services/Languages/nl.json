@@ -483,5 +483,10 @@
   "Deleted schedules can be restored for 14 days, with their files and notes. After that they are removed for good.": "Verwijderde liturgieën kun je 14 dagen lang terugzetten, met hun bestanden en notities. Daarna worden ze definitief verwijderd.",
   "Deleted by {0} on {1}": "Verwijderd door {0} op {1}",
   "Restore {0}": "{0} terugzetten",
-  "Restored a deleted schedule": "Verwijderde liturgie teruggezet"
+  "Restored a deleted schedule": "Verwijderde liturgie teruggezet",
+  "The song library has a newer version.": "De liederenbibliotheek heeft een nieuwere versie.",
+  "The song library has a newer version. Choose Edit to take it over.": "De liederenbibliotheek heeft een nieuwere versie. Kies Bewerken om die over te nemen.",
+  "Update {0} from the library": "{0} bijwerken uit de bibliotheek",
+  "Update": "Bijwerken",
+  "{0} now has the library version.": "{0} heeft nu de versie uit de bibliotheek."
 }

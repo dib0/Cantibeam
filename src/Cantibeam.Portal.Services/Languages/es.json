@@ -483,5 +483,10 @@
   "Deleted schedules can be restored for 14 days, with their files and notes. After that they are removed for good.": "Los programas eliminados se pueden restaurar durante 14 días, con sus archivos y notas. Después se eliminan para siempre.",
   "Deleted by {0} on {1}": "Eliminado por {0} el {1}",
   "Restore {0}": "Restaurar {0}",
-  "Restored a deleted schedule": "Restauró un programa eliminado"
+  "Restored a deleted schedule": "Restauró un programa eliminado",
+  "The song library has a newer version.": "La biblioteca de canciones tiene una versión más reciente.",
+  "The song library has a newer version. Choose Edit to take it over.": "La biblioteca de canciones tiene una versión más reciente. Elige Editar para usarla.",
+  "Update {0} from the library": "Actualizar {0} desde la biblioteca",
+  "Update": "Actualizar",
+  "{0} now has the library version.": "{0} tiene ahora la versión de la biblioteca."
 }
