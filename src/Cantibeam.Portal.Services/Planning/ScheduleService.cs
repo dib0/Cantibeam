@@ -160,7 +160,7 @@ public sealed class ScheduleService(PortalDb portal, OrganisationFiles files, Au
 
         if (!Enum.IsDefined(status))
         {
-            throw PortalException.Invalid("Choose draft or final.");
+            throw PortalException.Invalid("Choose draft or ready.");
         }
 
         await using var db = await MemberDbAsync(userId, cancellationToken).ConfigureAwait(false);
@@ -218,7 +218,7 @@ public sealed class ScheduleService(PortalDb portal, OrganisationFiles files, Au
     {
         if (!Enum.IsDefined(status))
         {
-            throw PortalException.Invalid("Choose draft or final.");
+            throw PortalException.Invalid("Choose draft or ready.");
         }
 
         await using var db = await MemberDbAsync(userId, cancellationToken).ConfigureAwait(false);

@@ -24,6 +24,11 @@
                 }
                 <span class="muted small">@F("Last changed by {0}", schedule.ModifiedBy)</span>
             </p>
+            <p class="muted small">
+                @(schedule.Status == ScheduleStatus.Final
+                    ? T("Ready: the Cantibeam computers of your church pick it up.")
+                    : T("Draft: the Cantibeam computers of your church do not pick it up yet."))
+            </p>
         </div>
         <div class="actions @(Vm.IsEditing ? "editing" : null)">
             @if (Vm.IsEditing)
@@ -37,13 +42,13 @@
                 <button type="button" class="btn btn-primary" @onclick="BeginEditAsync" disabled="@Vm.IsBusy">@T("Edit")</button>
                 @if (schedule.Status == ScheduleStatus.Draft)
                 {
-                    <button type="button" class="btn" @onclick="() => Vm.SetStatusAsync(ScheduleStatus.Final)" disabled="@Vm.IsBusy">@T("Make final")</button>
+                    <button type="button" class="btn" @onclick="() => Vm.SetStatusAsync(ScheduleStatus.Final)" disabled="@Vm.IsBusy">@T("Mark as ready")</button>
                 }
                 else
                 {
                     <button type="button" class="btn" @onclick="() => Vm.SetStatusAsync(ScheduleStatus.Draft)" disabled="@Vm.IsBusy">@T("Back to draft")</button>
                 }
-                <a class="btn" href="/download/schedule/@schedule.Id" download>@T("Download")</a>
+                <a class="btn" href="/download/schedule/@schedule.Id" download title="@T("A file to open in the Cantibeam app on a computer.")">@T("Download for Cantibeam")</a>
             }
         </div>
     </div>

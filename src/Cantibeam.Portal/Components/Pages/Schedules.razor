@@ -8,7 +8,7 @@
 <div class="page-head">
     <div>
         <h1>@T("Schedules")</h1>
-        <p>@T("Plan services together. Everyone can edit, one person at a time. Linked apps download a schedule once it is final.")</p>
+        <p>@T("Plan services together. Everyone can edit, one person at a time. The church computers pick a schedule up once it is ready.")</p>
     </div>
 </div>
 <Messages Error="@Vm.Error" Status="@Vm.Status" />
@@ -67,7 +67,7 @@
                             <td class="num">@s.ItemCount</td>
                             <td>
                                 <div class="item-actions">
-                                    <a class="btn btn-small" href="/download/schedule/@s.Id" download aria-label="@F("Download {0}", s.Title)">@T("Download")</a>
+                                    <a class="btn btn-small" href="/download/schedule/@s.Id" download aria-label="@F("Download {0} for Cantibeam", s.Title)" title="@T("A file to open in the Cantibeam app on a computer.")">@T("Download for Cantibeam")</a>
                                     <ConfirmButton Label="@T("Delete")" Question="@F("Delete the schedule {0}?", s.Title)" OnConfirm="() => Vm.DeleteAsync(s.Id)" />
                                 </div>
                             </td>

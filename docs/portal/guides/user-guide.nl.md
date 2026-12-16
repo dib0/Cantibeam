@@ -75,7 +75,7 @@ tenzij je onder *Profiel* een eigen taal kiest. E-mails van het portaal gebruike
 
 ## Het overzicht
 
-*Overzicht* toont bovenaan de volgende dienst: wanneer die is, of het een concept of definitief is, hoeveel onderdelen
+*Overzicht* toont bovenaan de volgende dienst: wanneer die is, of het een concept of gereed is, hoeveel onderdelen
 hij heeft en wie hem bewerkt, met *Bewerken* en *Openen*. Daaronder staan bij *Concepten voor deze week* de diensten
 die binnen een week zijn en nog concept zijn. Daarna komen de latere liturgieën en je ongelezen notities. *Liturgie
 plannen* opent het formulier voor een nieuwe liturgie, met de volgende zondag al ingevuld.
@@ -106,8 +106,8 @@ Iedereen in je organisatie kan elke liturgie bewerken, maar maar één persoon t
 
 Sluit je de pagina of klik je op een link, dan wordt je laatste wijziging ook opgeslagen. Alleen als een wijziging
 niet kon worden opgeslagen (de pagina zegt waarom), vraagt het portaal eerst: *Deze pagina toch verlaten?* Omdat
-wijzigingen onderweg worden opgeslagen, kunnen Cantibeam-computers een definitieve liturgie ophalen terwijl je die nog
-aanpast; kies bij grotere wijzigingen eerst *Terug naar concept*. De liededitor slaat alleen op als je *Opslaan*
+wijzigingen onderweg worden opgeslagen, kunnen Cantibeam-computers een liturgie die gereed is ophalen terwijl je die
+nog aanpast; kies bij grotere wijzigingen eerst *Terug naar concept*. De liededitor slaat alleen op als je *Opslaan*
 kiest: hij vraagt het voordat je een lied met niet-opgeslagen wijzigingen verlaat, en sluit of vernieuw je die pagina,
 dan vraagt je browser het. Werk je een paar minuten niet, of sluit je de pagina, dan is de liturgie weer vrij voor
 anderen.
@@ -122,7 +122,8 @@ over de getoonde versie op te slaan (zodra niemand anders aan het bewerken is), 
 
 ### Onderdelen toevoegen
 
-Gebruik tijdens het bewerken *Aan de liturgie toevoegen*. Elk soort onderdeel heeft een eigen deel: kies de kop om het te openen of te sluiten.
+Gebruik tijdens het bewerken *Aan de liturgie toevoegen*. Elk soort onderdeel heeft een eigen deel: kies de kop om het
+te openen of te sluiten.
 
 | Onderdeel | Hoe |
 | --- | --- |
@@ -146,23 +147,29 @@ Om een onderdeel verder te verplaatsen, sleep je het met de muis aan zijn pictog
 andere plek verplaatsen*), kies je de *Plek* en kies je *Verplaatsen*. De knop ⇅ werkt ook op een telefoon en met een
 toetsenbord.
 
-Een mededeling, aftelling of bijbelgedeelte kun je wijzigen waar het staat: kies het potlood (*... wijzigen*) ernaast, pas de tekst, de minuten of de verwijzing aan en kies *Toepassen*. *Annuleren* sluit het formulier zonder iets te wijzigen.
+Een mededeling, aftelling of bijbelgedeelte kun je wijzigen waar het staat: kies het potlood (*... wijzigen*) ernaast,
+pas de tekst, de minuten of de verwijzing aan en kies *Toepassen*. *Annuleren* sluit het formulier zonder iets te
+wijzigen.
 
-Nieuwe onderdelen komen aan het eind. Wil je ze ergens anders hebben, kies dan een plek onder *Nieuwe onderdelen toevoegen* boven de toevoegpanelen, zoals *Na 3. Psalm 23* of *Aan het begin*. Elk onderdeel dat je daarna toevoegt komt na het vorige, zodat meerdere onderdelen achter elkaar in die volgorde blijven. Kies *Aan het eind* om terug te gaan.
+Nieuwe onderdelen komen aan het eind. Wil je ze ergens anders hebben, kies dan een plek onder *Nieuwe onderdelen
+toevoegen* boven de toevoegpanelen, zoals *Na 3. Psalm 23* of *Aan het begin*. Elk onderdeel dat je daarna toevoegt
+komt na het vorige, zodat meerdere onderdelen achter elkaar in die volgorde blijven. Kies *Aan het eind* om terug te
+gaan.
 
 Op een telefoon staan de toevoegpanelen onder de lijst. Een balk onderaan het scherm houdt *Klaar* en *Mijn
 wijzigingen ongedaan maken* binnen bereik, een korte melding bevestigt elk onderdeel dat je toevoegt, en als iets niet
 kan worden toegevoegd, staat de reden in dat paneel, bij wat je typte.
 
-### Definitief of concept
+### Gereed of concept
 
-Is de liturgie klaar, kies dan *Definitief maken*. Vanaf dat moment kunnen de Cantibeam-computers van je kerk hem
-ophalen: op de dag van de dienst biedt Cantibeam bij het opstarten aan om hem te openen. Wil je voorkomen dat de
-computers hem ophalen terwijl je hem nog aanpast, kies dan *Terug naar concept*.
+Is de liturgie klaar, kies dan *Gereed melden*. De status verandert dan van *Concept* in *Gereed*, en vanaf dat moment
+kunnen de Cantibeam-computers van je kerk hem ophalen: op de dag van de dienst biedt Cantibeam bij het opstarten aan
+om hem te openen. Wil je voorkomen dat de computers hem ophalen terwijl je hem nog aanpast, kies dan *Terug naar
+concept*.
 
 ### Downloaden en verwijderen
 
-- *Downloaden* geeft de liturgie als Cantibeam-liturgiebestand (`.cbschedule`), met de media erbij. Open het in
+- *Downloaden voor Cantibeam* geeft de liturgie als Cantibeam-liturgiebestand (`.cbschedule`), met de media erbij. Open het in
   Cantibeam met *Bestand > Liturgie openen...*.
 - *Verwijderen* zet de liturgie, met de bestanden en de notities die erover gaan, bij *Onlangs verwijderd* onderaan
   de pagina. Iedereen in je organisatie kan daar 14 dagen lang *Herstellen* kiezen; daarna wordt ze definitief
@@ -239,8 +246,9 @@ gelezen, en *Verwijderen* om hem weg te halen. Notities over een liturgie worden
 
 ## Liedstatistieken
 
-*Liedstatistieken*, op de pagina *Organisatie* onder *Liedstatistieken openen*, laat zien hoe vaak elk lied is gebruikt, geteld over alle gekoppelde Cantibeam-apps. Dat helpt bij
-het melden van auteursrechtelijk gebruik, bijvoorbeeld aan CCLI.
+*Liedstatistieken*, op de pagina *Organisatie* onder *Liedstatistieken openen*, laat zien hoe vaak elk lied is
+gebruikt, geteld over alle gekoppelde Cantibeam-apps. Dat helpt bij het melden van auteursrechtelijk gebruik,
+bijvoorbeeld aan CCLI.
 
 1. Kies de periode met *Van* en *Tot en met*, en kies *Tonen*.
 2. Kies *Downloaden als CSV* om de lijst in een spreadsheet te openen.
@@ -351,7 +359,7 @@ Koppelen verbindt een Cantibeam-computer met je organisatie. Die computer dan:
 
 - houdt liederen, bijbels en media gelijk met het portaal, in beide richtingen;
 - stuurt het liedgebruik naar het portaal, voor de statistieken;
-- biedt bij het opstarten van Cantibeam de definitieve liturgie van die dag aan;
+- biedt bij het opstarten van Cantibeam de liturgie van die dag aan als die gereed is;
 - laat je elke liturgie downloaden, en de geopende liturgie naar het portaal sturen.
 
 Alleen eigenaren, en leden die een eigenaar daarvoor toestemming heeft gegeven, kunnen een app koppelen.
@@ -375,7 +383,7 @@ om meteen te synchroniseren.
 
 ### Liturgieën in Cantibeam
 
-- **De liturgie van vandaag**: start Cantibeam en heeft het portaal een definitieve liturgie voor vandaag, dan
+- **De liturgie van vandaag**: start Cantibeam en heeft het portaal een liturgie voor vandaag die gereed is, dan
   vraagt Cantibeam of je die wilt openen.
 - **Elke liturgie**: kies in het venster Portaal, onder *Liturgieën op het portaal*, de datums met *Van* en *tot*,
   vink zo nodig *Ook concepten* aan en kies *Zoeken*. Selecteer een liturgie en kies *Downloaden en openen*.

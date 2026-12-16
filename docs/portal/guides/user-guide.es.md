@@ -78,7 +78,7 @@ idioma.
 
 ## El resumen
 
-*Resumen* muestra arriba el próximo culto: cuándo es, si es borrador o definitivo, cuántos elementos tiene y quién lo
+*Resumen* muestra arriba el próximo culto: cuándo es, si es borrador o está listo, cuántos elementos tiene y quién lo
 está editando, con *Editar* y *Abrir*. Debajo, *Borradores para esta semana* enumera los cultos que son dentro de
 menos de una semana y siguen siendo borradores. Después vienen los programas posteriores y sus notas sin leer.
 *Planificar un programa* abre el formulario de programa nuevo, con el próximo domingo ya rellenado.
@@ -109,7 +109,7 @@ Todas las personas de su organización pueden editar cualquier programa, pero so
 
 Cerrar la página o seguir un enlace también guarda su último cambio. Solo cuando un cambio no se pudo guardar (la
 página dice por qué), el portal pregunta primero: *¿Salir de esta página de todos modos?* Como los cambios se guardan
-sobre la marcha, los ordenadores de Cantibeam pueden recoger un programa definitivo mientras usted aún lo cambia; para
+sobre la marcha, los ordenadores de Cantibeam pueden recoger un programa listo mientras usted aún lo cambia; para
 cambios grandes, elija primero *Volver a borrador*. El editor de canciones solo guarda cuando elige *Guardar*:
 pregunta antes de que salga de una canción con cambios sin guardar, y si cierra o recarga esa página, pregunta su
 navegador. Cuando deja de trabajar durante unos minutos, o cierra la página, el programa vuelve a quedar libre para
@@ -125,7 +125,8 @@ versión mostrada (cuando nadie más esté editando), u *Olvidar mis cambios*.
 
 ### Añadir elementos
 
-Mientras edita, use *Añadir al programa*. Cada tipo de elemento tiene su propia sección: elija su título para abrirla o cerrarla.
+Mientras edita, use *Añadir al programa*. Cada tipo de elemento tiene su propia sección: elija su título para abrirla
+o cerrarla.
 
 | Elemento | Cómo |
 | --- | --- |
@@ -147,23 +148,26 @@ elija *Actualizar* junto a esa línea para usar la versión corregida. Su traduc
 Para mover un elemento más lejos, arrástrelo con el ratón por su icono, o elija ⇅ (*Mover ... a otro lugar*), elija el
 *Lugar* y después *Mover*. El botón ⇅ también funciona en un teléfono y con el teclado.
 
-Un aviso, una cuenta atrás o un pasaje bíblico se cambia donde está: elija el lápiz (*Cambiar ...*) junto a él, cambie el texto, los minutos o la referencia y elija *Aplicar*. *Cancelar* cierra el formulario sin cambiar nada.
+Un aviso, una cuenta atrás o un pasaje bíblico se cambia donde está: elija el lápiz (*Cambiar ...*) junto a él, cambie
+el texto, los minutos o la referencia y elija *Aplicar*. *Cancelar* cierra el formulario sin cambiar nada.
 
-Los elementos nuevos van al final. Para añadirlos en otro lugar, elija un sitio en *Añadir elementos nuevos* encima de los paneles para añadir, como *Después de 3. Salmo 23* o *Al principio*. Cada elemento que añada después va tras el anterior, de modo que varios elementos añadidos seguidos mantienen ese orden. Elija *Al final* para volver.
+Los elementos nuevos van al final. Para añadirlos en otro lugar, elija un sitio en *Añadir elementos nuevos* encima de
+los paneles para añadir, como *Después de 3. Salmo 23* o *Al principio*. Cada elemento que añada después va tras el
+anterior, de modo que varios elementos añadidos seguidos mantienen ese orden. Elija *Al final* para volver.
 
 En un teléfono, los paneles para añadir están debajo de la lista. Una barra en la parte inferior de la pantalla
 mantiene *Hecho* y *Deshacer mis cambios* a mano, un mensaje breve confirma cada elemento que añade, y cuando algo no
 se puede añadir, el motivo aparece en ese panel, junto a lo que escribió.
 
-### Definitivo o borrador
+### Listo o borrador
 
-Cuando el programa esté listo, elija *Hacer definitivo*. A partir de ese momento, los ordenadores de Cantibeam de su
-iglesia pueden recogerlo: el día del culto, Cantibeam ofrece abrirlo al iniciarse. Para evitar que los ordenadores lo
-recojan mientras lo modifica, elija *Volver a borrador*.
+Cuando el programa esté listo, elija *Marcar como listo*. El estado pasa entonces de *Borrador* a *Listo*, y a partir
+de ese momento, los ordenadores de Cantibeam de su iglesia pueden recogerlo: el día del culto, Cantibeam ofrece
+abrirlo al iniciarse. Para evitar que los ordenadores lo recojan mientras lo modifica, elija *Volver a borrador*.
 
 ### Descargar y eliminar
 
-- *Descargar* le da el programa como archivo de programa de Cantibeam (`.cbschedule`), con sus medios. Ábralo en
+- *Descargar para Cantibeam* le da el programa como archivo de programa de Cantibeam (`.cbschedule`), con sus medios. Ábralo en
   Cantibeam con *Archivo > Abrir programa...*.
 - *Eliminar* mueve el programa, con sus archivos y las notas sobre él, a *Eliminados recientemente* al final de la
   página. Cualquier persona de su organización puede elegir allí *Restaurar* durante 14 días; después se elimina para
@@ -239,8 +243,9 @@ para borrarla. Las notas sobre un programa se eliminan junto con el programa.
 
 ## Estadísticas de canciones
 
-*Estadísticas de canciones*, en la página *Organización* bajo *Abrir las estadísticas de canciones*, muestra con qué frecuencia se usó cada canción, contando desde todas las aplicaciones de Cantibeam
-vinculadas. Esto ayuda con los informes de derechos de autor, por ejemplo para CCLI.
+*Estadísticas de canciones*, en la página *Organización* bajo *Abrir las estadísticas de canciones*, muestra con qué
+frecuencia se usó cada canción, contando desde todas las aplicaciones de Cantibeam vinculadas. Esto ayuda con los
+informes de derechos de autor, por ejemplo para CCLI.
 
 1. Elija el periodo con *Desde* y *Hasta*, y elija *Mostrar*.
 2. Elija *Descargar como CSV* para abrir la lista en una hoja de cálculo.
@@ -352,7 +357,7 @@ La vinculación conecta un ordenador de Cantibeam con su organización. A partir
 
 - mantiene las canciones, las Biblias y los medios al día con el portal, en ambos sentidos;
 - envía al portal el uso de las canciones, para las estadísticas;
-- ofrece el programa definitivo del día cuando Cantibeam se inicia;
+- ofrece el programa listo del día cuando Cantibeam se inicia;
 - le permite descargar cualquier programa y enviar al portal el programa abierto.
 
 Solo los propietarios, y los miembros a los que un propietario lo ha permitido, pueden vincular una aplicación.
@@ -376,7 +381,7 @@ sincronizar inmediatamente.
 
 ### Programas en Cantibeam
 
-- **El programa de hoy**: cuando Cantibeam se inicia y el portal tiene un programa definitivo para hoy, Cantibeam
+- **El programa de hoy**: cuando Cantibeam se inicia y el portal tiene un programa listo para hoy, Cantibeam
   pregunta si desea abrirlo.
 - **Cualquier programa**: en la ventana Portal, en *Programas en el portal*, elija las fechas con *Desde* y *a*,
   marque *También borradores* si hace falta, y elija *Buscar*. Seleccione un programa y elija *Descargar y abrir*.

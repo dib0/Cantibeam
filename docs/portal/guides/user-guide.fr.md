@@ -78,7 +78,7 @@ même langue.
 
 ## La vue d'ensemble
 
-*Vue d'ensemble* affiche en haut le prochain culte : sa date, s'il est en brouillon ou définitif, son nombre
+*Vue d'ensemble* affiche en haut le prochain culte : sa date, s'il est en brouillon ou prêt, son nombre
 d'éléments et qui le modifie, avec *Modifier* et *Ouvrir*. En dessous, *Brouillons pour cette semaine* liste les
 cultes qui ont lieu dans moins d'une semaine et sont encore des brouillons. Viennent ensuite les déroulements suivants
 et vos notes non lues. *Planifier un déroulement* ouvre le formulaire de nouveau déroulement, avec le dimanche suivant
@@ -111,7 +111,7 @@ Tout le monde dans votre organisation peut modifier chaque déroulement, mais un
 Fermer la page ou suivre un lien enregistre aussi votre dernière modification. Ce n'est que lorsqu'une modification
 n'a pas pu être enregistrée (la page dit pourquoi) que le portail demande d'abord : *Quitter quand même cette page ?*
 Comme les modifications sont enregistrées au fur et à mesure, les ordinateurs Cantibeam peuvent récupérer un
-déroulement définitif pendant que vous le modifiez encore ; pour des modifications importantes, choisissez d'abord
+déroulement prêt pendant que vous le modifiez encore ; pour des modifications importantes, choisissez d'abord
 *Repasser en brouillon*. L'éditeur de chants n'enregistre que lorsque vous choisissez *Enregistrer* : il demande avant
 que vous quittiez un chant avec des modifications non enregistrées, et si vous fermez ou rechargez cette page, c'est
 votre navigateur qui demande. Si vous arrêtez de travailler pendant quelques minutes, ou si vous fermez la page, le
@@ -128,7 +128,8 @@ modifie), ou *Oublier mes modifications*.
 
 ### Ajouter des éléments
 
-Pendant la modification, utilisez *Ajouter au déroulement*. Chaque type d'élément a sa propre section : choisissez son titre pour l'ouvrir ou la fermer.
+Pendant la modification, utilisez *Ajouter au déroulement*. Chaque type d'élément a sa propre section : choisissez son
+titre pour l'ouvrir ou la fermer.
 
 | Élément | Comment |
 | --- | --- |
@@ -151,23 +152,29 @@ son thème sont conservés.
 Pour déplacer un élément plus loin, faites-le glisser à la souris par son icône, ou choisissez ⇅ (*Déplacer ... à une
 autre place*), choisissez la *Place* puis *Déplacer*. Le bouton ⇅ fonctionne aussi sur un téléphone et au clavier.
 
-Une annonce, un compte à rebours ou un passage biblique se modifie là où il est : choisissez le crayon (*Modifier ...*) à côté, changez le texte, les minutes ou la référence, puis choisissez *Appliquer*. *Annuler* ferme le formulaire sans rien changer.
+Une annonce, un compte à rebours ou un passage biblique se modifie là où il est : choisissez le crayon (*Modifier
+...*) à côté, changez le texte, les minutes ou la référence, puis choisissez *Appliquer*. *Annuler* ferme le
+formulaire sans rien changer.
 
-Les nouveaux éléments vont à la fin. Pour les ajouter ailleurs, choisissez une place sous *Ajouter les nouveaux éléments* au-dessus des panneaux d'ajout, par exemple *Après 3. Psaume 23* ou *Au début*. Chaque élément ajouté ensuite vient après le précédent, si bien que plusieurs éléments ajoutés à la suite gardent cet ordre. Choisissez *À la fin* pour revenir.
+Les nouveaux éléments vont à la fin. Pour les ajouter ailleurs, choisissez une place sous *Ajouter les nouveaux
+éléments* au-dessus des panneaux d'ajout, par exemple *Après 3. Psaume 23* ou *Au début*. Chaque élément ajouté
+ensuite vient après le précédent, si bien que plusieurs éléments ajoutés à la suite gardent cet ordre. Choisissez *À
+la fin* pour revenir.
 
 Sur un téléphone, les panneaux d'ajout se trouvent sous la liste. Une barre en bas de l'écran garde *Terminé* et
 *Annuler mes modifications* à portée de main, un court message confirme chaque élément ajouté, et quand quelque chose
 ne peut pas être ajouté, la raison apparaît dans ce panneau, à côté de votre saisie.
 
-### Définitif ou brouillon
+### Prêt ou brouillon
 
-Quand le déroulement est prêt, choisissez *Rendre définitif*. À partir de ce moment, les ordinateurs Cantibeam de
-votre église peuvent le récupérer : le jour du culte, Cantibeam propose de l'ouvrir au démarrage. Pour que les
-ordinateurs ne le récupèrent pas pendant que vous le retravaillez, choisissez *Repasser en brouillon*.
+Quand le déroulement est prêt, choisissez *Marquer comme prêt*. Le statut passe alors de *Brouillon* à *Prêt*, et à
+partir de ce moment, les ordinateurs Cantibeam de votre église peuvent le récupérer : le jour du culte, Cantibeam
+propose de l'ouvrir au démarrage. Pour que les ordinateurs ne le récupèrent pas pendant que vous le retravaillez,
+choisissez *Repasser en brouillon*.
 
 ### Télécharger et supprimer
 
-- *Télécharger* fournit le déroulement sous forme de fichier de déroulement Cantibeam (`.cbschedule`), avec ses
+- *Télécharger pour Cantibeam* fournit le déroulement sous forme de fichier de déroulement Cantibeam (`.cbschedule`), avec ses
   médias. Ouvrez-le dans Cantibeam avec *Fichier > Ouvrir un déroulement...*.
 - *Supprimer* place le déroulement, avec ses fichiers et les notes qui le concernent, dans *Récemment supprimés* en
   bas de la page. Toute personne de votre organisation peut y choisir *Restaurer* pendant 14 jours ; ensuite, il est
@@ -245,8 +252,9 @@ déroulement.
 
 ## Statistiques des chants
 
-*Statistiques des chants*, sur la page *Organisation* sous *Ouvrir les statistiques des chants*, indique combien de fois chaque chant a été utilisé, d'après toutes les applications Cantibeam liées.
-Cela aide pour les déclarations de droits d'auteur, par exemple pour CCLI.
+*Statistiques des chants*, sur la page *Organisation* sous *Ouvrir les statistiques des chants*, indique combien de
+fois chaque chant a été utilisé, d'après toutes les applications Cantibeam liées. Cela aide pour les déclarations de
+droits d'auteur, par exemple pour CCLI.
 
 1. Choisissez la période avec *Du* et *Au*, puis choisissez *Afficher*.
 2. Choisissez *Télécharger en CSV* pour ouvrir la liste dans un tableur.
@@ -365,7 +373,7 @@ La liaison connecte un ordinateur Cantibeam à votre organisation. Ensuite, il :
 
 - garde les chants, les Bibles et les médias synchronisés avec le portail, dans les deux sens ;
 - envoie l'utilisation des chants au portail, pour les statistiques ;
-- propose le déroulement définitif du jour au démarrage de Cantibeam ;
+- propose le déroulement prêt du jour au démarrage de Cantibeam ;
 - vous permet de télécharger n'importe quel déroulement, et d'envoyer le déroulement ouvert au portail.
 
 Seuls les propriétaires, et les membres qu'un propriétaire a autorisés, peuvent lier une application.
@@ -390,7 +398,7 @@ Cantibeam*, pour synchroniser immédiatement.
 
 ### Les déroulements dans Cantibeam
 
-- **Le déroulement du jour** : quand Cantibeam démarre et que le portail a un déroulement définitif pour
+- **Le déroulement du jour** : quand Cantibeam démarre et que le portail a un déroulement prêt pour
   aujourd'hui, Cantibeam demande s'il faut l'ouvrir.
 - **N'importe quel déroulement** : dans la fenêtre *Portail Cantibeam*, sous *Déroulements sur le portail*,
   choisissez les dates avec *Du* et *à*, cochez *Brouillons aussi* si nécessaire, puis choisissez *Rechercher*.

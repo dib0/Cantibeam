@@ -405,7 +405,7 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
     {
         await schedules.SetStatusAsync(id, _id, status).ConfigureAwait(false);
         Show(await schedules.GetAsync(id, _id).ConfigureAwait(false));
-    }, status == ScheduleStatus.Final ? "The schedule is final: linked apps can download it." : "The schedule is a draft again.");
+    }, status == ScheduleStatus.Final ? "The schedule is ready: the church computers can pick it up." : "The schedule is a draft again.");
 
     public void Move(int index, int offset)
     {

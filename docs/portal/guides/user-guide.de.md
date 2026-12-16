@@ -77,7 +77,7 @@ Sprache.
 
 ## Die Übersicht
 
-*Übersicht* zeigt oben den nächsten Gottesdienst: wann er ist, ob er Entwurf oder endgültig ist, wie viele Elemente er
+*Übersicht* zeigt oben den nächsten Gottesdienst: wann er ist, ob er Entwurf oder bereit ist, wie viele Elemente er
 hat und wer ihn bearbeitet, mit *Bearbeiten* und *Öffnen*. Darunter nennt *Entwürfe für diese Woche* die
 Gottesdienste, die in weniger als einer Woche sind und noch Entwürfe sind. Danach kommen die späteren Abläufe und Ihre
 ungelesenen Notizen. *Ablauf planen* öffnet das Formular für einen neuen Ablauf, mit dem nächsten Sonntag schon
@@ -109,7 +109,7 @@ Alle in Ihrer Organisation können jeden Ablauf bearbeiten, aber immer nur eine 
 
 Wenn Sie die Seite schließen oder einem Link folgen, wird Ihre letzte Änderung ebenfalls gespeichert. Nur wenn eine
 Änderung nicht gespeichert werden konnte (die Seite sagt, warum), fragt das Portal zuerst: *Diese Seite trotzdem
-verlassen?* Weil Änderungen laufend gespeichert werden, können Cantibeam-Computer einen endgültigen Ablauf abholen,
+verlassen?* Weil Änderungen laufend gespeichert werden, können Cantibeam-Computer einen bereiten Ablauf abholen,
 während Sie ihn noch ändern; wählen Sie bei größeren Änderungen zuerst *Zurück zum Entwurf*. Der Lied-Editor speichert
 nur, wenn Sie *Speichern* wählen: Er fragt, bevor Sie ein Lied mit nicht gespeicherten Änderungen verlassen, und wenn
 Sie diese Seite schließen oder neu laden, fragt Ihr Browser. Wenn Sie ein paar Minuten nicht weiterarbeiten oder die
@@ -117,7 +117,8 @@ Seite schließen, ist der Ablauf wieder frei für andere.
 
 War Ihre Seite eine Weile inaktiv (ein Telefon in der Tasche, ein zugeklappter Laptop) und hat jemand anderes den
 Ablauf in der Zwischenzeit gespeichert, dann speichert das Portal nicht über diese Arbeit hinweg. Das Bearbeiten
-endet, und die Seite zeigt deren Version mit der Meldung *Jemand anderes hat diesen Ablauf geändert, während du weg warst.*
+endet, und die Seite zeigt deren Version mit der Meldung *Jemand anderes hat diesen Ablauf geändert, während du weg
+warst.*
 
 In beiden Fällen, und auch wenn jemand anderes das Bearbeiten übernommen hat, gehen Ihre eigenen Änderungen nicht
 verloren. Sie erscheinen unter *Deine nicht gespeicherten Änderungen*. Wählen Sie *Erneut mit meinen Änderungen
@@ -126,7 +127,8 @@ oder *Meine Änderungen verwerfen*.
 
 ### Elemente hinzufügen
 
-Während des Bearbeitens verwenden Sie *Zum Ablauf hinzufügen*. Jede Art von Element hat einen eigenen Abschnitt: Wählen Sie seine Überschrift, um ihn zu öffnen oder zu schließen.
+Während des Bearbeitens verwenden Sie *Zum Ablauf hinzufügen*. Jede Art von Element hat einen eigenen Abschnitt:
+Wählen Sie seine Überschrift, um ihn zu öffnen oder zu schließen.
 
 | Element | So geht es |
 | --- | --- |
@@ -150,23 +152,28 @@ Um ein Element weiter zu verschieben, ziehen Sie es mit der Maus an seinem Symbo
 andere Stelle verschieben*), wählen die *Stelle* und dann *Verschieben*. Die Schaltfläche ⇅ funktioniert auch auf dem
 Telefon und mit der Tastatur.
 
-Eine Ankündigung, einen Countdown oder einen Bibeltext können Sie dort ändern, wo er steht: Wählen Sie den Stift (*... ändern*) daneben, ändern Sie Text, Minuten oder Bibelstelle und wählen Sie *Übernehmen*. *Abbrechen* schließt das Formular, ohne etwas zu ändern.
+Eine Ankündigung, einen Countdown oder einen Bibeltext können Sie dort ändern, wo er steht: Wählen Sie den Stift (*...
+ändern*) daneben, ändern Sie Text, Minuten oder Bibelstelle und wählen Sie *Übernehmen*. *Abbrechen* schließt das
+Formular, ohne etwas zu ändern.
 
-Neue Elemente kommen ans Ende. Um sie woanders einzufügen, wählen Sie über den Hinzufügen-Feldern unter *Neue Elemente hinzufügen* eine Stelle, etwa *Nach 3. Psalm 23* oder *Am Anfang*. Jedes Element, das Sie danach hinzufügen, kommt nach dem vorigen, sodass mehrere Elemente nacheinander in dieser Reihenfolge bleiben. Mit *Am Ende* geht es zurück.
+Neue Elemente kommen ans Ende. Um sie woanders einzufügen, wählen Sie über den Hinzufügen-Feldern unter *Neue Elemente
+hinzufügen* eine Stelle, etwa *Nach 3. Psalm 23* oder *Am Anfang*. Jedes Element, das Sie danach hinzufügen, kommt
+nach dem vorigen, sodass mehrere Elemente nacheinander in dieser Reihenfolge bleiben. Mit *Am Ende* geht es zurück.
 
 Auf einem Telefon stehen die Hinzufügen-Felder unter der Liste. Eine Leiste unten am Bildschirm hält *Fertig* und
 *Meine Änderungen rückgängig machen* in Reichweite, eine kurze Meldung bestätigt jedes hinzugefügte Element, und wenn
 etwas nicht hinzugefügt werden kann, steht der Grund in diesem Feld, neben Ihrer Eingabe.
 
-### Endgültig oder Entwurf
+### Bereit oder Entwurf
 
-Wenn der Ablauf fertig ist, wählen Sie *Endgültig machen*. Ab dann können die Cantibeam-Computer Ihrer Gemeinde
-ihn abholen: Am Tag des Gottesdienstes bietet Cantibeam beim Start an, ihn zu öffnen. Damit die Computer ihn nicht
-abholen, während Sie ihn überarbeiten, wählen Sie *Zurück zum Entwurf*.
+Wenn der Ablauf fertig ist, wählen Sie *Als bereit markieren*. Der Status wechselt dann von *Entwurf* zu *Bereit*, und
+ab dann können die Cantibeam-Computer Ihrer Gemeinde ihn abholen: Am Tag des Gottesdienstes bietet Cantibeam beim
+Start an, ihn zu öffnen. Damit die Computer ihn nicht abholen, während Sie ihn überarbeiten, wählen Sie *Zurück zum
+Entwurf*.
 
 ### Herunterladen und löschen
 
-- *Herunterladen* liefert den Ablauf als Cantibeam-Ablaufdatei (`.cbschedule`) mit seinen Medien. Öffnen Sie sie in
+- *Für Cantibeam herunterladen* liefert den Ablauf als Cantibeam-Ablaufdatei (`.cbschedule`) mit seinen Medien. Öffnen Sie sie in
   Cantibeam mit *Datei > Ablauf öffnen...*.
 - *Löschen* verschiebt den Ablauf mit seinen Dateien und den Notizen dazu nach *Kürzlich gelöscht* unten auf der
   Seite. Alle in Ihrer Organisation können dort 14 Tage lang *Wiederherstellen* wählen; danach wird er endgültig
@@ -242,8 +249,8 @@ entfernt.
 
 ## Liedstatistik
 
-*Liedstatistik*, auf der Seite *Organisation* unter *Liedstatistik öffnen*, zeigt, wie oft jedes Lied verwendet wurde, gezählt aus allen verknüpften Cantibeam-Apps. Das hilft bei
-Urheberrechtsmeldungen, etwa an CCLI.
+*Liedstatistik*, auf der Seite *Organisation* unter *Liedstatistik öffnen*, zeigt, wie oft jedes Lied verwendet wurde,
+gezählt aus allen verknüpften Cantibeam-Apps. Das hilft bei Urheberrechtsmeldungen, etwa an CCLI.
 
 1. Wählen Sie den Zeitraum mit *Von* und *Bis*, und wählen Sie *Zeigen*.
 2. Wählen Sie *Als CSV herunterladen*, um die Liste in einer Tabellenkalkulation zu öffnen.
@@ -358,7 +365,7 @@ Das Verknüpfen verbindet einen Cantibeam-Computer mit Ihrer Organisation. Er da
 
 - hält Lieder, Bibeln und Medien mit dem Portal abgeglichen, in beide Richtungen;
 - sendet die Liednutzung an das Portal, für die Statistik;
-- bietet beim Start von Cantibeam den endgültigen Ablauf des Tages an;
+- bietet beim Start von Cantibeam den bereiten Ablauf des Tages an;
 - lässt Sie jeden Ablauf herunterladen und den offenen Ablauf an das Portal senden.
 
 Nur Inhaber und Mitglieder, denen ein Inhaber es erlaubt hat, können eine App verknüpfen.
@@ -383,7 +390,7 @@ um sofort zu synchronisieren.
 
 ### Abläufe in Cantibeam
 
-- **Heutiger Ablauf**: Wenn Cantibeam startet und das Portal einen endgültigen Ablauf für heute hat, fragt
+- **Heutiger Ablauf**: Wenn Cantibeam startet und das Portal einen bereiten Ablauf für heute hat, fragt
   Cantibeam, ob er geöffnet werden soll.
 - **Ein beliebiger Ablauf**: Wählen Sie im Portal-Fenster unter *Abläufe auf dem Portal* die Daten mit *Von* und
   *bis*, setzen Sie bei Bedarf das Häkchen bei *Auch Entwürfe*, und wählen Sie *Suchen*. Wählen Sie einen Ablauf aus

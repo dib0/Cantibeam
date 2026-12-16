@@ -1,10 +1,11 @@
+@* "Ready" says what final means: the church computers pick the schedule up. *@
 @if (Status == ScheduleStatus.Final)
 {
-    <span class="pill pill-final">@T("Final")</span>
+    <span class="pill pill-final" title="@T("The church computers pick it up.")">@T("Ready")</span>
 }
 else
 {
-    <span class="pill pill-draft">@T("Draft")</span>
+    <span class="pill pill-draft" title="@T("The church computers do not pick it up yet.")">@T("Draft")</span>
 }
 
 @code {

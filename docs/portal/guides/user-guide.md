@@ -73,7 +73,7 @@ your organisation, unless you choose your own under *Profile*. E-mails from the 
 
 ## The overview
 
-*Overview* shows the next service at the top: when it is, whether it is a draft or final, how many items it has and
+*Overview* shows the next service at the top: when it is, whether it is a draft or ready, how many items it has and
 who is editing it, with *Edit* and *Open*. Below it, *Drafts for this week* lists services less than a week away that
 are still drafts. Then come the later schedules and your unread notes. *Plan a schedule* opens the new-schedule form
 with the next Sunday filled in.
@@ -103,7 +103,7 @@ Everyone in your organisation can edit every schedule, but only one person at a 
 
 Closing the page or following a link saves your last change too. Only when a change could not be saved (the page says
 why) does the portal ask first: *Leave this page anyway?* Because changes are saved as you go, Cantibeam computers can
-pick up a final schedule while you are still changing it; for bigger changes, choose *Back to draft* first. The song
+pick up a ready schedule while you are still changing it; for bigger changes, choose *Back to draft* first. The song
 editor saves only when you choose *Save*: it asks before you leave a song with changes that are not saved, and when
 you close or reload that page, your browser asks. When you stop working for a few minutes, or close the page, the
 schedule is free again for others.
@@ -118,7 +118,8 @@ else is editing), or *Forget my changes*.
 
 ### Adding items
 
-While editing, use *Add to the schedule*. Each kind of item has its own section: choose its heading to open or close it.
+While editing, use *Add to the schedule*. Each kind of item has its own section: choose its heading to open or close
+it.
 
 | Item | How |
 | --- | --- |
@@ -139,23 +140,26 @@ take the corrected version over. Its translation and theme stay.
 To move an item further, drag it with the mouse by its icon, or choose ⇅ (*Move ... to another place*), pick the
 *Place* and choose *Move*. The ⇅ button works on a phone and with a keyboard too.
 
-An announcement, countdown or Bible passage can be changed where it is: choose the pencil (*Change ...*) next to it, change the text, minutes or reference, and choose *Apply*. *Cancel* closes the form without changing anything.
+An announcement, countdown or Bible passage can be changed where it is: choose the pencil (*Change ...*) next to it,
+change the text, minutes or reference, and choose *Apply*. *Cancel* closes the form without changing anything.
 
-New items go at the end. To add them somewhere else, choose a place under *Add new items* above the add panels, such as *After 3. Psalm 23* or *At the start*. Each item you then add goes after the one before, so several items added one after the other stay in that order. Choose *At the end* to go back.
+New items go at the end. To add them somewhere else, choose a place under *Add new items* above the add panels, such
+as *After 3. Psalm 23* or *At the start*. Each item you then add goes after the one before, so several items added one
+after the other stay in that order. Choose *At the end* to go back.
 
 On a phone the add panels sit below the list. A bar at the bottom of the screen keeps *Done* and *Undo my changes* in
 reach, a short message confirms each item you add, and when something cannot be added, the reason appears in that
 panel, next to what you typed.
 
-### Final or draft
+### Ready or draft
 
-When the schedule is ready, choose *Make final*. From then on the Cantibeam computers of your church can pick it
-up: on the day of the service, Cantibeam offers to open it when it starts. To keep the computers from picking it
-up while you rework it, choose *Back to draft*.
+When the schedule is ready, choose *Mark as ready*. The status then changes from *Draft* to *Ready*, and from then on
+the Cantibeam computers of your church can pick it up: on the day of the service, Cantibeam offers to open it when it
+starts. To keep the computers from picking it up while you rework it, choose *Back to draft*.
 
 ### Downloading and deleting
 
-- *Download* gives the schedule as a Cantibeam schedule file (`.cbschedule`), with its media. Open it in Cantibeam
+- *Download for Cantibeam* gives the schedule as a Cantibeam schedule file (`.cbschedule`), with its media. Open it in Cantibeam
   with *File > Open schedule...*.
 - *Delete* moves the schedule, with its files and the notes about it, to *Recently deleted* at the bottom of the
   page. Anyone in your organisation can choose *Restore* there for 14 days; after that it is removed for good.
@@ -224,8 +228,8 @@ to remove it. Notes about a schedule are removed together with the schedule.
 
 ## Song statistics
 
-*Song statistics*, on the *Organisation* page under *Open the song statistics*, shows how often each song was used, counted from all linked Cantibeam apps. This helps with copyright
-reporting, such as for CCLI.
+*Song statistics*, on the *Organisation* page under *Open the song statistics*, shows how often each song was used,
+counted from all linked Cantibeam apps. This helps with copyright reporting, such as for CCLI.
 
 1. Choose the period with *From* and *To*, and choose *Show*.
 2. Choose *Download as CSV* to open the list in a spreadsheet.
@@ -332,7 +336,7 @@ Linking connects a Cantibeam computer to your organisation. It then:
 
 - keeps songs, Bibles and media in step with the portal, both ways;
 - sends song usage to the portal, for the statistics;
-- offers the final schedule of the day when Cantibeam starts;
+- offers the ready schedule of the day when Cantibeam starts;
 - lets you download any schedule, and send the open schedule to the portal.
 
 Only owners, and members an owner allowed, can link an app.
@@ -354,7 +358,7 @@ synced at 10:42*. Click it, or choose *Sync now* in the Portal window, to sync a
 
 ### Schedules in Cantibeam
 
-- **Today's schedule**: when Cantibeam starts and the portal has a final schedule for today, Cantibeam asks whether
+- **Today's schedule**: when Cantibeam starts and the portal has a ready schedule for today, Cantibeam asks whether
   to open it.
 - **Any schedule**: in the Portal window, under *Schedules on the portal*, choose the dates with *From* and *to*,
   tick *Drafts too* if needed, and choose *Find*. Pick a schedule and choose *Download and open*. Downloaded

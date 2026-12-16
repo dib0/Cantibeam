@@ -270,10 +270,13 @@ public sealed class ComponentTests
         page.WaitForAssertion(() => Assert.Contains("The schedule was saved.", page.Markup, StringComparison.Ordinal));
         Assert.Equal(5, (await portal.Schedules.GetAsync(owner.Id, id, Ct)).Items.Count);
 
-        Act(() => Button(page, "Make final").Click());
+        Assert.Contains("Draft: the Cantibeam computers of your church do not pick it up yet.", page.Markup, StringComparison.Ordinal);
+        Act(() => Button(page, "Mark as ready").Click());
         page.WaitForAssertion(() => Assert.NotNull(page.FindAll("button").FirstOrDefault(b => b.TextContent.Trim() == "Back to draft")));
+        Assert.Contains("Ready: the Cantibeam computers of your church pick it up.", page.Markup, StringComparison.Ordinal);
+        Assert.Contains("The schedule is ready: the church computers can pick it up.", page.Markup, StringComparison.Ordinal);
         Act(() => Button(page, "Back to draft").Click());
-        page.WaitForAssertion(() => Assert.NotNull(page.FindAll("button").FirstOrDefault(b => b.TextContent.Trim() == "Make final")));
+        page.WaitForAssertion(() => Assert.NotNull(page.FindAll("button").FirstOrDefault(b => b.TextContent.Trim() == "Mark as ready")));
 
         // Undo puts back the schedule as it was when editing started, also after the changes were saved.
         Act(() => Button(page, "Edit").Click());
@@ -560,7 +563,7 @@ public sealed class ComponentTests
     public void Small_parts_render_on_their_own()
     {
         using var context = new BunitContext();
-        Assert.Contains("Final", context.Render<StatusPill>(p => p.Add(x => x.Status, ScheduleStatus.Final)).Markup, StringComparison.Ordinal);
+        Assert.Contains("Ready", context.Render<StatusPill>(p => p.Add(x => x.Status, ScheduleStatus.Final)).Markup, StringComparison.Ordinal);
         Assert.Contains("Draft", context.Render<StatusPill>(p => p.Add(x => x.Status, ScheduleStatus.Draft)).Markup, StringComparison.Ordinal);
         Assert.Contains("Something went wrong", context.Render<Error>().Markup, StringComparison.Ordinal);
         Assert.Contains("Page not found", context.Render<NotFound>().Markup, StringComparison.Ordinal);
