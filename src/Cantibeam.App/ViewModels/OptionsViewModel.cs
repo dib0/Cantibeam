@@ -77,6 +77,7 @@ public sealed partial class OptionsViewModel : ViewModelBase
         AutoBackupKeep = Math.Clamp(settings.AutoBackupKeep, 1, AutomaticBackup.MaxKeep);
         AutoBackupFolder = settings.AutoBackupFolder;
         FadeMilliseconds = settings.FadeMilliseconds;
+        MediaFadeOutMilliseconds = settings.MediaFadeOutMilliseconds;
         MinFontSize = (decimal)settings.MinFontSize;
         MaxFontSize = (decimal)settings.MaxFontSize;
         ClearLiveOnRemove = settings.ClearLiveOnRemove;
@@ -211,6 +212,8 @@ public sealed partial class OptionsViewModel : ViewModelBase
     [ObservableProperty] public partial string ChurchCcliNumber { get; set; }
     [ObservableProperty] public partial bool LogSongUsage { get; set; }
     [ObservableProperty] public partial decimal? FadeMilliseconds { get; set; }
+
+    [ObservableProperty] public partial decimal? MediaFadeOutMilliseconds { get; set; }
     [ObservableProperty] public partial decimal? MinFontSize { get; set; }
     [ObservableProperty] public partial decimal? MaxFontSize { get; set; }
     [ObservableProperty] public partial bool ClearLiveOnRemove { get; set; }
@@ -603,6 +606,7 @@ public sealed partial class OptionsViewModel : ViewModelBase
         _settings.AutoBackupKeep = (int)Math.Clamp(AutoBackupKeep ?? AutomaticBackup.DefaultKeep, 1, AutomaticBackup.MaxKeep);
         _settings.AutoBackupFolder = string.IsNullOrWhiteSpace(AutoBackupFolder) ? null : AutoBackupFolder.Trim();
         _settings.FadeMilliseconds = (int)Math.Clamp(FadeMilliseconds ?? 250, 0, 3000);
+        _settings.MediaFadeOutMilliseconds = (int)Math.Clamp(MediaFadeOutMilliseconds ?? 1000, 0, 5000);
         var min = (double)Math.Clamp(MinFontSize ?? 24, 8, 200);
         var max = (double)Math.Clamp(MaxFontSize ?? 96, 8, 400);
         _settings.MinFontSize = Math.Min(min, max);

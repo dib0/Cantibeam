@@ -55,6 +55,8 @@
         </Grid>
         <TextBlock Text="Extra margin around the text (% of screen)" FontSize="12" />
         <NumericUpDown HorizontalAlignment="Left" Width="160" Minimum="0" Maximum="30" Increment="1" FormatString="0" Value="{Binding MarginPercent}" />
+        <TextBlock Text="Transition between slides" FontSize="12" />
+        <ComboBox x:Name="TransitionBox" HorizontalAlignment="Stretch" ItemsSource="{Binding Transitions}" SelectedItem="{Binding Transition}" AutomationProperties.Name="Transition between slides" />
         <TextBlock Classes="h2" Text="BACKGROUND" Margin="0,6,0,0" />
         <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding BackgroundKinds}" SelectedItem="{Binding BackgroundKind}" ItemTemplate="{StaticResource EnumText}" />
         <ColorPicker HorizontalAlignment="Left" Color="{Binding BackgroundColor}" AutomationProperties.Name="Background colour" />

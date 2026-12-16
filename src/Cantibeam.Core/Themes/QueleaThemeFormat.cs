@@ -76,6 +76,7 @@ public static class QueleaThemeFormat
                 case "textalignment": theme = theme with { Alignment = ParseEnum(value, TextAlign.Center) }; break;
                 case "uppercase": theme = theme with { Uppercase = ParseBool(value) }; break;
                 case "margin": theme = theme with { MarginPercent = Math.Clamp(ParseDouble(value, 0), 0, 30) }; break;
+                case "fade": theme = theme with { FadeMilliseconds = (int)Math.Clamp(ParseDouble(value, 0), 0, Theme.MaxFadeMilliseconds) }; break;
             }
         }
 
@@ -135,6 +136,11 @@ public static class QueleaThemeFormat
         if (theme.MarginPercent > 0)
         {
             sb.Append("$margin:").Append(theme.MarginPercent.ToString(CultureInfo.InvariantCulture));
+        }
+
+        if (theme.FadeMilliseconds is { } fade)
+        {
+            sb.Append("$fade:").Append(Math.Clamp(fade, 0, Theme.MaxFadeMilliseconds).ToString(CultureInfo.InvariantCulture));
         }
 
         return sb.ToString();

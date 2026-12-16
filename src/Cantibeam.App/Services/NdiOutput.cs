@@ -177,7 +177,7 @@ public sealed unsafe class NdiOutput : IDisposable
     /// <summary>Something changed: send every frame until any crossfade has finished.</summary>
     // Not covered: runs only with the NDI runtime installed, which tests and CI do not have.
     [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-    private void MarkBusy() => _busyUntil = DateTime.UtcNow.AddMilliseconds(_viewModel.FadeMilliseconds + 300);
+    private void MarkBusy() => _busyUntil = DateTime.UtcNow.AddMilliseconds(Math.Max(_viewModel.FadeMilliseconds, _viewModel.Live.Theme?.FadeMilliseconds ?? 0) + 300);
 
     // Not covered: runs only with the NDI runtime installed, which tests and CI do not have.
     [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]

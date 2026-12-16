@@ -32,6 +32,11 @@ public sealed class ThemesViewModelTests
         vm.Position = TextPosition.TopRight;
         vm.Alignment = TextAlign.Left;
         vm.StretchVideo = false;
+        Assert.Null(vm.Transition.Milliseconds);
+        Assert.Equal(5, vm.Transitions.Count);
+        vm.Transition = vm.Transitions[3];
+        Assert.Equal(800, vm.PreviewTheme!.FadeMilliseconds);
+        Assert.Equal("Fade (0.8 s)", vm.Transition.ToString());
         vm.BackgroundKind = BackgroundKind.Video;
         Assert.True(vm.IsVideoBackground);
         vm.BackgroundKind = BackgroundKind.Color;
@@ -60,6 +65,14 @@ public sealed class ThemesViewModelTests
         await vm.ChooseImageCommand.ExecuteAsync(null);
         await vm.ChooseVideoCommand.ExecuteAsync(null);
         Assert.Equal(data.File("bg.mp4"), vm.BackgroundPath);
+
+        // A theme file with another fade time keeps it as its own choice.
+        vm.SelectedTheme = vm.SelectedTheme! with { FadeMilliseconds = 1200 };
+        Assert.Equal(6, vm.Transitions.Count);
+        Assert.Equal("Fade of 1200 ms", vm.Transition.ToString());
+        Assert.Equal(1200, vm.PreviewTheme!.FadeMilliseconds);
+        vm.SelectedTheme = vm.Themes[0];
+        Assert.Equal(5, vm.Transitions.Count);
     });
 
     [Fact]

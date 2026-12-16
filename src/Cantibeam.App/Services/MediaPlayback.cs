@@ -76,6 +76,16 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
     [ObservableProperty]
     public partial double Volume { get; set; } = 100;
 
+    /// <summary>How long the sound fades out when playback stops, in milliseconds; 0 stops at once.</summary>
+    public int FadeOutMilliseconds { get; set; }
+
+    /// <summary>The steps of a fade-out: the volume at each step, from just below <paramref name="volume"/> down to 0.</summary>
+    public static IReadOnlyList<int> FadeSteps(int volume, int milliseconds, int stepMilliseconds = 40)
+    {
+        var steps = Math.Max(1, milliseconds / stepMilliseconds);
+        return [.. Enumerable.Range(1, steps).Select(i => (int)Math.Round(volume * (1 - (double)i / steps)))];
+    }
+
     /// <summary>Playback position 0-1. Setting it from the UI seeks.</summary>
     public double Position
     {
@@ -202,8 +212,29 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
     /// <summary>Stops playback and clears the frame.</summary>
     public void Stop()
     {
+        var fading = FadeOutMilliseconds > 0 && IsPlaying && !NoAudio;
         CurrentPath = null;
-        Enqueue(player => player.Stop());
+        if (fading)
+        {
+            // The picture goes at once; the sound fades out first. What is played next waits for the fade.
+            var volume = (int)Math.Clamp(Volume, 0, 100);
+            var steps = FadeSteps(volume, Math.Min(FadeOutMilliseconds, 5000));
+            Enqueue(player =>
+            {
+                foreach (var step in steps)
+                {
+                    player.Volume = step;
+                    Thread.Sleep(40);
+                }
+
+                player.Stop();
+                player.Volume = volume;
+            });
+        }
+        else
+        {
+            Enqueue(player => player.Stop());
+        }
 
         lock (_frameGate)
         {

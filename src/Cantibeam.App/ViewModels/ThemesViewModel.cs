@@ -33,6 +33,11 @@ public sealed partial class ThemesViewModel : ViewModelBase
 
     public IReadOnlyList<BackgroundKind> BackgroundKinds { get; } = [BackgroundKind.Color, BackgroundKind.Image, BackgroundKind.Video];
 
+    /// <summary>The transitions a theme can have; a theme from a file with another fade time gets its own entry.</summary>
+    [ObservableProperty] public partial IReadOnlyList<TransitionChoice> Transitions { get; private set; } = TransitionChoice.Standard;
+
+    [ObservableProperty] public partial TransitionChoice Transition { get; set; } = TransitionChoice.Standard[0];
+
     public Slide SampleSlide { get; } = new()
     {
         Label = "Sample",
@@ -90,6 +95,8 @@ public sealed partial class ThemesViewModel : ViewModelBase
         ShadowColor = ToColor(value.Shadow.Color);
         Position = value.Position;
         Alignment = value.Alignment;
+        Transition = TransitionChoice.Standard.FirstOrDefault(t => t.Milliseconds == value.FadeMilliseconds) ?? TransitionChoice.Other(value.FadeMilliseconds!.Value);
+        Transitions = TransitionChoice.Standard.Contains(Transition) ? TransitionChoice.Standard : [.. TransitionChoice.Standard, Transition];
         _loading = false;
         PreviewTheme = Build();
     }
@@ -121,6 +128,7 @@ public sealed partial class ThemesViewModel : ViewModelBase
         Shadow = (SelectedTheme?.Shadow ?? new TextShadow()) with { Enabled = ShadowEnabled, Color = FromColor(ShadowColor) },
         Position = Position,
         Alignment = Alignment,
+        FadeMilliseconds = Transition.Milliseconds,
     };
 
     [RelayCommand]
@@ -191,4 +199,22 @@ public sealed partial class ThemesViewModel : ViewModelBase
     private static Color ToColor(ThemeColor c) => Color.FromArgb(c.A, c.R, c.G, c.B);
 
     private static ThemeColor FromColor(Color c) => new(c.R, c.G, c.B, c.A);
+}
+
+/// <summary>A theme's transition: how slides fade into each other, or null to use the fade time in Options.</summary>
+public sealed record TransitionChoice(int? Milliseconds, string Label)
+{
+    public override string ToString() => Label;
+
+    public static IReadOnlyList<TransitionChoice> Standard { get; } =
+    [
+        new(null, Loc.T("As set in Options")),
+        new(0, Loc.T("Cut (no fade)")),
+        new(300, Loc.T("Quick fade (0.3 s)")),
+        new(800, Loc.T("Fade (0.8 s)")),
+        new(2000, Loc.T("Slow fade (2 s)")),
+    ];
+
+    /// <summary>A fade time read from a theme file that is not one of the standard ones.</summary>
+    public static TransitionChoice Other(int milliseconds) => new(milliseconds, Loc.F("Fade of {0} ms", milliseconds));
 }

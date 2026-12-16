@@ -51,6 +51,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         Problems = problems;
         Document = document;
         LiveControl = live;
+        LiveControl.Playback.FadeOutMilliseconds = services.Settings.MediaFadeOutMilliseconds;
         Output2 = new Output2ViewModel(services.Settings, () => services.Themes, live);
         Stage = new StageDisplay(live);
         Stage.Start();
@@ -1806,6 +1807,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         {
             await _services.SaveSettingsAsync();
             OnPropertyChanged(nameof(FadeMilliseconds));
+            LiveControl.Playback.FadeOutMilliseconds = _services.Settings.MediaFadeOutMilliseconds;
             OnPropertyChanged(nameof(MinFontSize));
             OnPropertyChanged(nameof(MaxFontSize));
             OnPropertyChanged(nameof(StageShowChords));

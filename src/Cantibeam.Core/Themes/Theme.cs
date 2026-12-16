@@ -68,5 +68,14 @@ public sealed record Theme
     /// <summary>Extra space kept free around the text, in percent of the screen size (Quelea #145, PR #190).</summary>
     public double MarginPercent { get; init; }
 
+    /// <summary>
+    /// How long slides of items with this theme fade into each other, in milliseconds (0 cuts); null uses the fade
+    /// time in Options.
+    /// </summary>
+    public int? FadeMilliseconds { get; init; }
+
+    /// <summary>The longest fade a theme can have.</summary>
+    public const int MaxFadeMilliseconds = 5000;
+
     public static Theme Default { get; } = new() { Name = "White on Black" };
 }

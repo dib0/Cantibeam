@@ -1012,5 +1012,15 @@
   "Take the scrolling notices off the projector; they stay in the list (Ctrl+Shift+N)": "Quitar los avisos del proyector; siguen en la lista (Ctrl+Mayús+N)",
   "Hide the background (text on black)": "Ocultar el fondo (texto sobre negro)",
   "Hide the notices": "Ocultar los avisos",
-  "Live: {0}  ({1}/{2}), background hidden": "En vivo: {0}  ({1}/{2}), fondo oculto"
+  "Live: {0}  ({1}/{2}), background hidden": "En vivo: {0}  ({1}/{2}), fondo oculto",
+  "Transition between slides": "Transición entre diapositivas",
+  "As set in Options": "Como en Opciones",
+  "Cut (no fade)": "Corte (sin fundido)",
+  "Quick fade (0.3 s)": "Fundido rápido (0,3 s)",
+  "Fade (0.8 s)": "Fundido (0,8 s)",
+  "Slow fade (2 s)": "Fundido lento (2 s)",
+  "Fade of {0} ms": "Fundido de {0} ms",
+  "Fade out video and audio (ms)": "Desvanecer vídeo y audio (ms)",
+  "Fade out video and audio": "Desvanecer vídeo y audio",
+  "When video or audio stops because another item goes live or the screen is cleared, the sound fades out over this time. 0 stops at once.": "Cuando el vídeo o el audio se detiene porque otro elemento pasa a directo o se limpia la pantalla, el sonido baja durante este tiempo. 0 lo detiene de inmediato."
 }

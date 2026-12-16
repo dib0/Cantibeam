@@ -62,7 +62,7 @@
       <TabItem Header="Display">
         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
           <StackPanel Margin="4,12,12,12" Spacing="14">
-          <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
+          <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="188" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
             <TextBlock Grid.Row="4" Text="Logo" VerticalAlignment="Center" />
             <DockPanel Grid.Row="4" Grid.Column="1">
@@ -72,6 +72,9 @@
             </DockPanel>
             <TextBlock Grid.Row="5" Text="Logo size (% of screen)" VerticalAlignment="Center" />
             <NumericUpDown Grid.Row="5" Grid.Column="1" Minimum="5" Maximum="100" Increment="5" Value="{Binding LogoSizePercent}" FormatString="0" />
+            <TextBlock Grid.Row="6" Text="Fade out video and audio (ms)" VerticalAlignment="Center" />
+            <NumericUpDown Grid.Row="6" Grid.Column="1" Minimum="0" Maximum="5000" Increment="250" Value="{Binding MediaFadeOutMilliseconds}" FormatString="0" AutomationProperties.Name="Fade out video and audio"
+                           ToolTip.Tip="When video or audio stops because another item goes live or the screen is cleared, the sound fades out over this time. 0 stops at once." />
             <TextBlock Text="Projector screen" VerticalAlignment="Center" />
             <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding ProjectorScreens}" SelectedItem="{Binding ProjectorScreen}" />
             <TextBlock Grid.Row="1" Text="Stage view screen" VerticalAlignment="Center" />

@@ -61,6 +61,19 @@ public sealed class SlideViewTests : IDisposable
     });
 
     [Fact]
+    public void The_theme_transition_overrides_the_fade_from_options_but_not_on_stage()
+    {
+        var view = new SlideView { FadeMilliseconds = 250 };
+        Assert.Equal(250, view.EffectiveFade);
+        view.SlideTheme = BlueTheme with { FadeMilliseconds = 0 };
+        Assert.Equal(0, view.EffectiveFade);
+        view.SlideTheme = BlueTheme with { FadeMilliseconds = 2000 };
+        Assert.Equal(2000, view.EffectiveFade);
+        view.StageMode = true;
+        Assert.Equal(0, view.EffectiveFade);
+    }
+
+    [Fact]
     public Task Hiding_the_background_keeps_the_text_on_black() => UI.Run(() =>
     {
         var view = new SlideView { Slide = Words("Amazing grace", "how sweet the sound"), SlideTheme = BlueTheme, HideBackground = true };

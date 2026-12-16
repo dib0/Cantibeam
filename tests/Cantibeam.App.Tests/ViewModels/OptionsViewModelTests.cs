@@ -467,6 +467,20 @@ public sealed class OptionsViewModelTests
     }
 
     [Fact]
+    public void The_media_fade_out_is_saved_within_limits()
+    {
+        var settings = new AppSettings();
+        var vm = new OptionsViewModel(settings, [], [], []);
+        Assert.Equal(1000m, vm.MediaFadeOutMilliseconds);
+        vm.MediaFadeOutMilliseconds = 9000;
+        vm.Apply();
+        Assert.Equal(5000, settings.MediaFadeOutMilliseconds);
+        vm.MediaFadeOutMilliseconds = null;
+        vm.Apply();
+        Assert.Equal(1000, settings.MediaFadeOutMilliseconds);
+    }
+
+    [Fact]
     public void The_stage_layout_and_text_size_are_saved()
     {
         var settings = new AppSettings { StageLayout = StageLayout.ClockAndTimers, StageTextPercent = 50 };

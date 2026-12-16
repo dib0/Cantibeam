@@ -5,6 +5,17 @@ namespace Cantibeam.Tests;
 public class ThemeTests
 {
     [Fact]
+    public void A_theme_keeps_its_own_transition()
+    {
+        Assert.Null(QueleaThemeFormat.Parse(QueleaThemeFormat.Format(Theme.Default)).FadeMilliseconds);
+        Assert.DoesNotContain("$fade:", QueleaThemeFormat.Format(Theme.Default), StringComparison.Ordinal);
+        Assert.Equal(0, QueleaThemeFormat.Parse(QueleaThemeFormat.Format(Theme.Default with { FadeMilliseconds = 0 })).FadeMilliseconds);
+        Assert.Equal(800, QueleaThemeFormat.Parse(QueleaThemeFormat.Format(Theme.Default with { FadeMilliseconds = 800 })).FadeMilliseconds);
+        Assert.Equal(Theme.MaxFadeMilliseconds, QueleaThemeFormat.Parse("themename:x$fade:99999").FadeMilliseconds);
+        Assert.Equal(0, QueleaThemeFormat.Parse("themename:x$fade:-5").FadeMilliseconds);
+    }
+
+    [Fact]
     public void Parses_quelea_theme_file()
     {
         const string th = "fontname:Noto Sans$translatefontname:System$fontcolour:0xffffffff$translatefontcolour:0xffff80ff$themename:White on Black$isFontBold:false$isFontItalic:false$isTranslateFontBold:false$isTranslateFontItalic:true$backgroundcolour:0x000000ff$shadowcolor:0x999999ff$shadowX:3$shadowY:3$textposition:-1$textalignment:0";

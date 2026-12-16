@@ -97,4 +97,15 @@ public sealed class MediaPlaybackTests : IDisposable
         Assert.Equal(sound, playback.CurrentPath);
         playback.Stop();
     });
+
+    [Fact]
+    public void A_fade_out_lowers_the_volume_in_steps_to_silence()
+    {
+        Assert.Equal([75, 50, 25, 0], MediaPlayback.FadeSteps(100, 160));
+        Assert.Equal([0], MediaPlayback.FadeSteps(80, 10));
+        Assert.Equal(25, MediaPlayback.FadeSteps(100, 1000).Count);
+        using var playback = new MediaPlayback { FadeOutMilliseconds = 500 };
+        playback.Stop();
+        Assert.Null(playback.CurrentPath);
+    }
 }

@@ -101,6 +101,9 @@ public sealed class AppSettings
     /// <summary>Fade duration in milliseconds when changing slides; 0 disables.</summary>
     public int FadeMilliseconds { get; set; } = 250;
 
+    /// <summary>How long video and audio fade out when they stop (another item goes live, or Clear), in milliseconds.</summary>
+    public int MediaFadeOutMilliseconds { get; set; } = 1000;
+
     /// <summary>Minimum and maximum font sizes used when auto-fitting lyrics, in points at 1080p.</summary>
     public double MinFontSize { get; set; } = 24;
 

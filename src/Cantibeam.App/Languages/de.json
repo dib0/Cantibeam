@@ -1012,5 +1012,15 @@
   "Take the scrolling notices off the projector; they stay in the list (Ctrl+Shift+N)": "Die Laufschriften vom Beamer nehmen; sie bleiben in der Liste (Strg+Umschalt+N)",
   "Hide the background (text on black)": "Hintergrund ausblenden (Text auf Schwarz)",
   "Hide the notices": "Laufschriften ausblenden",
-  "Live: {0}  ({1}/{2}), background hidden": "Live: {0}  ({1}/{2}), Hintergrund ausgeblendet"
+  "Live: {0}  ({1}/{2}), background hidden": "Live: {0}  ({1}/{2}), Hintergrund ausgeblendet",
+  "Transition between slides": "Übergang zwischen Folien",
+  "As set in Options": "Wie in den Optionen eingestellt",
+  "Cut (no fade)": "Harter Schnitt (keine Überblendung)",
+  "Quick fade (0.3 s)": "Schnelle Überblendung (0,3 s)",
+  "Fade (0.8 s)": "Überblendung (0,8 s)",
+  "Slow fade (2 s)": "Langsame Überblendung (2 s)",
+  "Fade of {0} ms": "Überblendung von {0} ms",
+  "Fade out video and audio (ms)": "Video und Ton ausblenden (ms)",
+  "Fade out video and audio": "Video und Ton ausblenden",
+  "When video or audio stops because another item goes live or the screen is cleared, the sound fades out over this time. 0 stops at once.": "Wenn Video oder Ton endet, weil ein anderes Element live geht oder der Bildschirm geleert wird, wird der Ton in dieser Zeit leiser. 0 stoppt sofort."
 }

@@ -1012,5 +1012,15 @@
   "Take the scrolling notices off the projector; they stay in the list (Ctrl+Shift+N)": "De lopende meldingen van de beamer halen; ze blijven in de lijst (Ctrl+Shift+N)",
   "Hide the background (text on black)": "Achtergrond verbergen (tekst op zwart)",
   "Hide the notices": "Meldingen verbergen",
-  "Live: {0}  ({1}/{2}), background hidden": "Live: {0}  ({1}/{2}), achtergrond verborgen"
+  "Live: {0}  ({1}/{2}), background hidden": "Live: {0}  ({1}/{2}), achtergrond verborgen",
+  "Transition between slides": "Overgang tussen dia's",
+  "As set in Options": "Zoals ingesteld in Opties",
+  "Cut (no fade)": "Direct (geen overvloeiing)",
+  "Quick fade (0.3 s)": "Snel overvloeien (0,3 s)",
+  "Fade (0.8 s)": "Overvloeien (0,8 s)",
+  "Slow fade (2 s)": "Langzaam overvloeien (2 s)",
+  "Fade of {0} ms": "Overvloeien van {0} ms",
+  "Fade out video and audio (ms)": "Video en geluid laten uitfaden (ms)",
+  "Fade out video and audio": "Video en geluid laten uitfaden",
+  "When video or audio stops because another item goes live or the screen is cleared, the sound fades out over this time. 0 stops at once.": "Als video of geluid stopt omdat een ander onderdeel live gaat of het scherm gewist wordt, wordt het geluid in deze tijd zachter. 0 stopt meteen."
 }

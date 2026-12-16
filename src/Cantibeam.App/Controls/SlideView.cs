@@ -84,6 +84,9 @@ public sealed class SlideView : Control
     public bool HideText { get => GetValue(HideTextProperty); set => SetValue(HideTextProperty, value); }
     public bool HideBackground { get => GetValue(HideBackgroundProperty); set => SetValue(HideBackgroundProperty, value); }
     public int FadeMilliseconds { get => GetValue(FadeMillisecondsProperty); set => SetValue(FadeMillisecondsProperty, value); }
+
+    /// <summary>The fade in use: the live theme's own transition, or the one from Options. The stage view never fades.</summary>
+    public int EffectiveFade => StageMode ? 0 : SlideTheme?.FadeMilliseconds ?? FadeMilliseconds;
     public double MinFontSize { get => GetValue(MinFontSizeProperty); set => SetValue(MinFontSizeProperty, value); }
     public double MaxFontSize { get => GetValue(MaxFontSizeProperty); set => SetValue(MaxFontSizeProperty, value); }
     public bool StageMode { get => GetValue(StageModeProperty); set => SetValue(StageModeProperty, value); }
@@ -141,7 +144,7 @@ public sealed class SlideView : Control
         base.OnPropertyChanged(change);
         if (change.Property == SlideProperty || change.Property == SlideThemeProperty || change.Property == IsBlackProperty || change.Property == HideTextProperty || change.Property == ShowLogoProperty)
         {
-            if (FadeMilliseconds > 0 && IsEffectivelyVisible && Bounds.Width > 0)
+            if (EffectiveFade > 0 && IsEffectivelyVisible && Bounds.Width > 0)
             {
                 _previous = new Frame(
                     change.Property == SlideProperty ? (Slide?)change.OldValue : Slide,
@@ -239,7 +242,7 @@ public sealed class SlideView : Control
         var progress = 1.0;
         if (_previous is not null)
         {
-            progress = Math.Clamp((DateTime.UtcNow - _fadeStart).TotalMilliseconds / Math.Max(1, FadeMilliseconds), 0, 1);
+            progress = Math.Clamp((DateTime.UtcNow - _fadeStart).TotalMilliseconds / Math.Max(1, EffectiveFade), 0, 1);
             if (progress >= 1)
             {
                 _previous = null;
