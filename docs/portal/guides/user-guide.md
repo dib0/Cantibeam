@@ -125,6 +125,9 @@ While editing, use *Add to the schedule*. Each kind of item has its own section:
 
 Change the order with the arrow buttons (*Move up*, *Move down*), and take an item out with *Remove*.
 
+To move an item further, drag it with the mouse by its icon, or choose ⇅ (*Move ... to another place*), pick the
+*Place* and choose *Move*. The ⇅ button works on a phone and with a keyboard too.
+
 An announcement, countdown or Bible passage can be changed where it is: choose the pencil (*Change ...*) next to it, change the text, minutes or reference, and choose *Apply*. *Cancel* closes the form without changing anything.
 
 New items go at the end. To add them somewhere else, choose a place under *Add new items* above the add panels, such as *After 3. Psalm 23* or *At the start*. Each item you then add goes after the one before, so several items added one after the other stay in that order. Choose *At the end* to go back.

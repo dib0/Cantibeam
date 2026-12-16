@@ -131,6 +131,10 @@ Gebruik tijdens het bewerken *Aan de liturgie toevoegen*. Elk soort onderdeel he
 Verander de volgorde met de pijlknoppen (*Omhoog verplaatsen*, *Omlaag verplaatsen*) en haal een onderdeel weg
 met *Verwijderen*.
 
+Om een onderdeel verder te verplaatsen, sleep je het met de muis aan zijn pictogram, of kies je ⇅ (*... naar een
+andere plek verplaatsen*), kies je de *Plek* en kies je *Verplaatsen*. De knop ⇅ werkt ook op een telefoon en met een
+toetsenbord.
+
 Een mededeling, aftelling of bijbelgedeelte kun je wijzigen waar het staat: kies het potlood (*... wijzigen*) ernaast, pas de tekst, de minuten of de verwijzing aan en kies *Toepassen*. *Annuleren* sluit het formulier zonder iets te wijzigen.
 
 Nieuwe onderdelen komen aan het eind. Wil je ze ergens anders hebben, kies dan een plek onder *Nieuwe onderdelen toevoegen* boven de toevoegpanelen, zoals *Na 3. Psalm 23* of *Aan het begin*. Elk onderdeel dat je daarna toevoegt komt na het vorige, zodat meerdere onderdelen achter elkaar in die volgorde blijven. Kies *Aan het eind* om terug te gaan.

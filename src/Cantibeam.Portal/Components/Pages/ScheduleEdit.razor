@@ -101,8 +101,10 @@
                         var index = i;
                         var item = Vm.Items[index];
                         var fileId = FileOf(item);
-                        <li class="item" @key="item">
-                            <span class="item-glyph" aria-hidden="true">@ScheduleEditorViewModel.Glyph(item)</span>
+                        @* Items can be dragged with a mouse; the arrows and "Move to" do the same with a keyboard or on a phone. *@
+                        <li class="item @(dragFrom == index ? "dragging" : null)" @key="item" draggable="@(Vm.IsEditing ? "true" : "false")"
+                            @ondragstart="() => dragFrom = index" @ondragend="() => dragFrom = null" @ondragover:preventDefault @ondrop="() => DropOn(index)">
+                            <span class="item-glyph" aria-hidden="true" title="@(Vm.IsEditing ? T("Drag to move") : null)">@ScheduleEditorViewModel.Glyph(item)</span>
                             <span>
                                 <span class="item-title">@item.Title</span><br />
                                 <span class="item-kind">@(index + 1). @ScheduleEditorViewModel.KindName(item)</span>
@@ -125,12 +127,35 @@
                                     }
                                     <button type="button" class="icon-btn" id="up-@item.Id" disabled="@(index == 0)" @onclick="() => Move(index, -1)" aria-label="@F("Move {0} up", item.Title)">↑</button>
                                     <button type="button" class="icon-btn" id="down-@item.Id" disabled="@(index == Vm.Items.Count - 1)" @onclick="() => Move(index, 1)" aria-label="@F("Move {0} down", item.Title)">↓</button>
+                                    @if (Vm.Items.Count > 2)
+                                    {
+                                        <button type="button" class="icon-btn" id="moveto-@item.Id" @onclick="() => StartMoving(item, index)" aria-label="@F("Move {0} to another place", item.Title)"
+                                                aria-expanded="@(ReferenceEquals(movingItem, item) ? "true" : "false")">⇅</button>
+                                    }
                                     <button type="button" class="icon-btn" id="remove-@item.Id" @onclick="() => Remove(index)" aria-label="@F("Remove {0}", item.Title)">✕</button>
                                 </span>
                             }
                             else
                             {
                                 <span></span>
+                            }
+                            @if (Vm.IsEditing && ReferenceEquals(movingItem, item))
+                            {
+                                <div class="item-edit" role="group" aria-label="@F("Move {0} to another place", item.Title)">
+                                    <div class="field">
+                                        <label for="move-place">@T("Place")</label>
+                                        <select id="move-place" @bind="movePlace">
+                                            @for (var place = 1; place <= Vm.Items.Count; place++)
+                                            {
+                                                <option value="@place">@(place == index + 1 ? F("{0} (now)", place) : place.ToString(System.Globalization.CultureInfo.CurrentCulture))</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="actions">
+                                        <button type="button" class="btn btn-small btn-primary" @onclick="() => MoveTo(index)">@T("Move")</button>
+                                        <button type="button" class="btn btn-small" @onclick="StopMoving">@T("Cancel")</button>
+                                    </div>
+                                </div>
                             }
                             @if (Vm.IsEditing && ReferenceEquals(editingItem, item))
                             {
@@ -495,6 +520,60 @@
             Vm.Date = date;
             Touch();
         }
+    }
+
+    // The place of the item being dragged; null when nothing is.
+    private int? dragFrom;
+
+    private void DropOn(int index)
+    {
+        if (dragFrom is int from && from != index)
+        {
+            Move(from, index - from);
+        }
+
+        dragFrom = null;
+    }
+
+    // The item whose "Move to" form is open, and the chosen place (counted from 1).
+    private ScheduleItem? movingItem;
+    private int movePlace = 1;
+
+    private void StartMoving(ScheduleItem item, int index)
+    {
+        if (ReferenceEquals(movingItem, item))
+        {
+            StopMoving();
+            return;
+        }
+
+        (movingItem, movePlace) = (item, index + 1);
+        focusAfterRender = "move-place";
+    }
+
+    private void StopMoving()
+    {
+        if (movingItem is { } item)
+        {
+            focusAfterRender = "moveto-" + item.Id;
+        }
+
+        movingItem = null;
+    }
+
+    private void MoveTo(int index)
+    {
+        var target = Math.Clamp(movePlace, 1, Vm.Items.Count) - 1;
+        var item = Vm.Items[index];
+        movingItem = null;
+        if (target == index)
+        {
+            focusAfterRender = "moveto-" + item.Id;
+            return;
+        }
+
+        Move(index, target - index);
+        focusAfterRender = "moveto-" + item.Id;
     }
 
     private void Move(int index, int offset)

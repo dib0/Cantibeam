@@ -132,6 +132,9 @@ Mientras edita, use *Añadir al programa*. Cada tipo de elemento tiene su propia
 
 Cambie el orden con los botones de flecha (*Subir*, *Bajar*) y saque un elemento con *Quitar*.
 
+Para mover un elemento más lejos, arrástrelo con el ratón por su icono, o elija ⇅ (*Mover ... a otro lugar*), elija el
+*Lugar* y después *Mover*. El botón ⇅ también funciona en un teléfono y con el teclado.
+
 Un aviso, una cuenta atrás o un pasaje bíblico se cambia donde está: elija el lápiz (*Cambiar ...*) junto a él, cambie el texto, los minutos o la referencia y elija *Aplicar*. *Cancelar* cierra el formulario sin cambiar nada.
 
 Los elementos nuevos van al final. Para añadirlos en otro lugar, elija un sitio en *Añadir elementos nuevos* encima de los paneles para añadir, como *Después de 3. Salmo 23* o *Al principio*. Cada elemento que añada después va tras el anterior, de modo que varios elementos añadidos seguidos mantienen ese orden. Elija *Al final* para volver.

@@ -471,5 +471,10 @@
   "Not saved yet": "Noch nicht gespeichert",
   "All changes saved at {0}": "Alle Änderungen um {0} gespeichert",
   "Your changes were undone.": "Deine Änderungen wurden rückgängig gemacht.",
-  "Apply": "Übernehmen"
+  "Apply": "Übernehmen",
+  "Drag to move": "Zum Verschieben ziehen",
+  "Move {0} to another place": "{0} an eine andere Stelle verschieben",
+  "Place": "Stelle",
+  "{0} (now)": "{0} (jetzt)",
+  "Move": "Verschieben"
 }

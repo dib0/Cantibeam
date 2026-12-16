@@ -134,6 +134,10 @@ Während des Bearbeitens verwenden Sie *Zum Ablauf hinzufügen*. Jede Art von El
 Die Reihenfolge ändern Sie mit den Pfeiltasten (*Nach oben verschieben*, *Nach unten verschieben*), und mit
 *Entfernen* nehmen Sie ein Element heraus.
 
+Um ein Element weiter zu verschieben, ziehen Sie es mit der Maus an seinem Symbol, oder wählen Sie ⇅ (*... an eine
+andere Stelle verschieben*), wählen die *Stelle* und dann *Verschieben*. Die Schaltfläche ⇅ funktioniert auch auf dem
+Telefon und mit der Tastatur.
+
 Eine Ankündigung, einen Countdown oder einen Bibeltext können Sie dort ändern, wo er steht: Wählen Sie den Stift (*... ändern*) daneben, ändern Sie Text, Minuten oder Bibelstelle und wählen Sie *Übernehmen*. *Abbrechen* schließt das Formular, ohne etwas zu ändern.
 
 Neue Elemente kommen ans Ende. Um sie woanders einzufügen, wählen Sie über den Hinzufügen-Feldern unter *Neue Elemente hinzufügen* eine Stelle, etwa *Nach 3. Psalm 23* oder *Am Anfang*. Jedes Element, das Sie danach hinzufügen, kommt nach dem vorigen, sodass mehrere Elemente nacheinander in dieser Reihenfolge bleiben. Mit *Am Ende* geht es zurück.

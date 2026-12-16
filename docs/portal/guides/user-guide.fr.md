@@ -135,6 +135,9 @@ Pendant la modification, utilisez *Ajouter au déroulement*. Chaque type d'élé
 
 Modifiez l'ordre avec les boutons fléchés (*Monter*, *Descendre*), et retirez un élément avec *Retirer*.
 
+Pour déplacer un élément plus loin, faites-le glisser à la souris par son icône, ou choisissez ⇅ (*Déplacer ... à une
+autre place*), choisissez la *Place* puis *Déplacer*. Le bouton ⇅ fonctionne aussi sur un téléphone et au clavier.
+
 Une annonce, un compte à rebours ou un passage biblique se modifie là où il est : choisissez le crayon (*Modifier ...*) à côté, changez le texte, les minutes ou la référence, puis choisissez *Appliquer*. *Annuler* ferme le formulaire sans rien changer.
 
 Les nouveaux éléments vont à la fin. Pour les ajouter ailleurs, choisissez une place sous *Ajouter les nouveaux éléments* au-dessus des panneaux d'ajout, par exemple *Après 3. Psaume 23* ou *Au début*. Chaque élément ajouté ensuite vient après le précédent, si bien que plusieurs éléments ajoutés à la suite gardent cet ordre. Choisissez *À la fin* pour revenir.

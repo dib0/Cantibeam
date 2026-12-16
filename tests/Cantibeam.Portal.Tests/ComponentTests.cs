@@ -190,6 +190,18 @@ public sealed class ComponentTests
         Assert.NotNull(page.Find("#" + Focused()));
         Labelled(page, "Move Joy to the World down").Click();
         page.WaitForAssertion(() => Assert.Contains("moved down to place 2.", page.Markup, StringComparison.Ordinal));
+        // Long moves: "Move to" a chosen place, or dragging with a mouse.
+        Labelled(page, "Move Joy to the World to another place").Click();
+        page.WaitForAssertion(() => Assert.Equal("2", page.Find("#move-place").GetAttribute("value")));
+        Assert.Contains("2 (now)", page.Find("#move-place").TextContent, StringComparison.Ordinal);
+        page.Find("#move-place").Change("4");
+        page.Find(".item-edit").QuerySelectorAll("button").Single(b => b.TextContent.Trim() == "Move").Click();
+        page.WaitForAssertion(() => Assert.Contains("Joy to the World moved down to place 4.", page.Markup, StringComparison.Ordinal));
+        page.WaitForAssertion(() => Assert.StartsWith("moveto-", Focused(), StringComparison.Ordinal));
+        var rows = page.FindAll("ol.item-list > li.item");
+        rows[3].DragStart();
+        page.FindAll("ol.item-list > li.item")[1].Drop();
+        page.WaitForAssertion(() => Assert.Contains("Joy to the World moved up to place 2.", page.Markup, StringComparison.Ordinal));
         Labelled(page, "Remove star.png").Click();
         page.WaitForAssertion(() => Assert.Contains("star.png was removed.", page.Markup, StringComparison.Ordinal));
         page.WaitForAssertion(() => Assert.StartsWith("remove-", Focused(), StringComparison.Ordinal));

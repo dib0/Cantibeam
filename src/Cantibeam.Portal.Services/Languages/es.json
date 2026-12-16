@@ -471,5 +471,10 @@
   "Not saved yet": "Aún no guardado",
   "All changes saved at {0}": "Todos los cambios guardados a las {0}",
   "Your changes were undone.": "Tus cambios se deshicieron.",
-  "Apply": "Aplicar"
+  "Apply": "Aplicar",
+  "Drag to move": "Arrastra para mover",
+  "Move {0} to another place": "Mover {0} a otro lugar",
+  "Place": "Lugar",
+  "{0} (now)": "{0} (ahora)",
+  "Move": "Mover"
 }
