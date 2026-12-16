@@ -155,7 +155,7 @@ o cerrarla.
 | --- | --- |
 | Canción | Escriba parte del título, el autor, el número CCLI o la letra en *Buscar en la biblioteca de canciones*, las canciones encontradas aparecen mientras escribe (o pulse Intro); elija después *Añadir* junto a la canción. *Vista previa* muestra antes la letra, para comprobar que es la correcta. ¿No está en la biblioteca? Abra *¿No está en la biblioteca? Añada una canción nueva* (cuando no se encuentra nada, *Añadir «...» como canción nueva* lo abre con lo que buscó como título), escriba el título y la letra y elija *Añadir a la biblioteca y al programa*: la canción se guarda de inmediato en la biblioteca de canciones. Si la biblioteca tiene una canción que parece igual, como el mismo título con una errata o la misma primera línea, se muestra primero: elija *Añadir esta* para usarla, o *Añadir la mía de todos modos*. |
 | Pasaje bíblico | Escriba una referencia con el nombre inglés del libro, por ejemplo *John 3:16-18* o *Psalm 23*, y elija *Añadir*. Si la biblioteca tiene varias Biblias, elija primero la *Biblia*. Si aún no hay ninguna, añada una en la página *Biblias y medios*. |
-| Aviso | Escriba el texto y elija *Añadir*. |
+| Aviso | Escriba el texto y elija *Añadir*. *Empezar con un texto preparado* rellena la invocación y el saludo, la ofrenda o la bendición; cámbielos como quiera. |
 | Cuenta atrás | Rellene el número de minutos y elija *Añadir*. |
 | Orden del culto | Elija *Añadir*. La diapositiva muestra los títulos de los demás elementos y sigue el programa, así que siempre está al día. El orden del culto compartido la omite. |
 | Imagen, vídeo, música o presentación | Elija *Elegir archivos* y seleccione uno o varios archivos de su ordenador. Se guardan cifrados. |

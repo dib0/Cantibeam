@@ -147,7 +147,7 @@ it.
 | --- | --- |
 | Song | Type part of the title, author, CCLI number or words in *Search the song library*, the songs found appear while you type (or press Enter), then choose *Add* next to the song. *Preview* shows its lyrics first, to check it is the right one. Not in the library? Open *Not in the library? Add a new song* (when nothing is found, *Add “...” as a new song* opens it with what you searched for as the title), fill in the title and lyrics and choose *Add to the library and the schedule*: the song is saved in the song library straight away. If the library has a song that looks the same, such as the same title with a typo or the same first line, it is shown first: choose *Add this one* to use it, or *Add mine anyway*. |
 | Bible passage | Type a reference with the English book name, such as *John 3:16-18* or *Psalm 23*, and choose *Add*. With more than one Bible in the library, choose the *Bible* first. With none yet, add one on the *Bibles & media* page. |
-| Announcement | Type the text and choose *Add*. |
+| Announcement | Type the text and choose *Add*. *Start from a ready-made text* fills in the votum and greeting, the collection or the blessing, to change as you like. |
 | Countdown | Fill in the number of minutes and choose *Add*. |
 | Order of service | Choose *Add*. The slide shows the titles of the other items and follows the schedule, so it is always up to date. The shared order of service leaves it out. |
 | Picture, video, music or presentation | Choose *Choose files* and pick one or more files from your computer. They are stored encrypted. |

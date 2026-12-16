@@ -18,6 +18,18 @@ public sealed class ItemEditorViewModelTests
     }
 
     [Fact]
+    public void A_ready_made_text_fills_in_the_announcement()
+    {
+        var vm = new AnnouncementViewModel("Notices", "Coffee");
+        Assert.Equal(["Votum and greeting", "Collection", "Blessing"], vm.ReadyTexts.Select(r => r.Name));
+        vm.SelectedReadyText = vm.ReadyTexts[2];
+        Assert.Equal("Blessing", vm.Title);
+        Assert.StartsWith("The LORD bless thee, and keep thee:\n", vm.Text, StringComparison.Ordinal);
+        vm.SelectedReadyText = null;
+        Assert.Equal("Blessing", vm.Title);
+    }
+
+    [Fact]
     public async Task An_announcement_background_is_chosen_and_removed()
     {
         var asked = new List<(string Title, string[] Patterns)>();

@@ -27,6 +27,22 @@ public sealed partial class AnnouncementViewModel : ViewModelBase
 
     [ObservableProperty] public partial string Text { get; set; }
 
+    /// <summary>Ready-made texts for the votum and greeting, the collection and the blessing.</summary>
+    public IReadOnlyList<ReadyText> ReadyTexts { get; } = Core.Schedules.ReadyTexts.All(Loc.T);
+
+    /// <summary>Choosing a ready-made text fills in the name and the text; they can still be changed.</summary>
+    [ObservableProperty]
+    public partial ReadyText? SelectedReadyText { get; set; }
+
+    partial void OnSelectedReadyTextChanged(ReadyText? value)
+    {
+        if (value is not null)
+        {
+            Title = value.Name;
+            Text = value.Text;
+        }
+    }
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasBackground), nameof(BackgroundDescription))]
     public partial string? BackgroundPath { get; private set; }

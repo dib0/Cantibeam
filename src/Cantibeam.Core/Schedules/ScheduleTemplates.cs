@@ -27,7 +27,10 @@ public static class ScheduleTemplates
         CoreText.N("Blessing"),
     ];
 
-    /// <summary>The standard liturgy: a text slide for each part, named in the language <paramref name="translate"/> gives.</summary>
+    /// <summary>
+    /// The standard liturgy: a text slide for each part, named in the language <paramref name="translate"/> gives;
+    /// the votum and greeting, the collection and the blessing get their ready-made text.
+    /// </summary>
     public static Schedule StandardLiturgy(Func<string, string> translate)
     {
         ArgumentNullException.ThrowIfNull(translate);
@@ -35,7 +38,7 @@ public static class ScheduleTemplates
         foreach (var part in StandardOrder)
         {
             var name = translate(part);
-            schedule.Items.Add(new TextItem(name, name));
+            schedule.Items.Add(new TextItem(name, ReadyTexts.For(part, translate) ?? name));
         }
 
         return schedule;

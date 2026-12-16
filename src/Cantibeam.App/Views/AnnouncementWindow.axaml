@@ -1,12 +1,19 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:Cantibeam.App.ViewModels"
+        xmlns:sched="using:Cantibeam.Core.Schedules"
         x:Class="Cantibeam.App.Views.AnnouncementWindow"
         x:DataType="vm:AnnouncementViewModel"
         Title="Announcement" Width="560" Height="500" MinWidth="400" MinHeight="340"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
   <DockPanel Margin="16">
     <StackPanel DockPanel.Dock="Top" Spacing="4">
+      <ComboBox x:Name="ReadyTextBox" ItemsSource="{Binding ReadyTexts}" SelectedItem="{Binding SelectedReadyText}" PlaceholderText="Start from a ready-made text"
+                AutomationProperties.Name="Start from a ready-made text" HorizontalAlignment="Stretch" Margin="0,0,0,8">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="sched:ReadyText"><TextBlock Text="{Binding Name}" /></DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
       <TextBlock Text="Name in the schedule" />
       <TextBox Text="{Binding Title}" />
       <TextBlock Text="Text (a blank line starts a new slide)" Margin="0,8,0,0" />

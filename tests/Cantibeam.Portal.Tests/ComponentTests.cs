@@ -150,6 +150,15 @@ public sealed class ComponentTests
         Act(() => PanelButton(page, "#text-body").Click());
         page.WaitForAssertion(() => Assert.Contains("Enter a title.", page.Markup, StringComparison.Ordinal));
 
+        // A ready-made text fills in the title and text.
+        Act(() => page.Find("#text-ready").Change("1"));
+        page.WaitForAssertion(() => Assert.Equal("Collection", page.Find("#text-title").GetAttribute("value")));
+        Assert.Equal("Collection\nThank you for your gift.", page.Find("#text-body").GetAttribute("value"));
+        Act(() => page.Find("#text-ready").Change(""));
+        Assert.Equal("Collection", page.Find("#text-title").GetAttribute("value"));
+        Act(() => page.Find("#text-title").Change(""));
+        Act(() => page.Find("#text-body").Change(""));
+
         // Results follow the typing, without Search or Enter.
         Act(() => page.Find("#song-query").Input("Joy"));
         page.WaitForAssertion(() => Assert.Contains("2 songs found.", page.Markup, StringComparison.Ordinal), TimeSpan.FromSeconds(5));

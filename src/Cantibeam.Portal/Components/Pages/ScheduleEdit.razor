@@ -441,6 +441,16 @@
                 <details class="card panel">
                     <summary><span class="panel-title">@T("Announcement")</span></summary>
                     <div class="field">
+                        <label for="text-ready">@T("Start from a ready-made text")</label>
+                        <select id="text-ready" @onchange="UseReadyText">
+                            <option value="">@T("None")</option>
+                            @foreach (var (ready, i) in ReadyTexts.All(T).Select((r, i) => (r, i)))
+                            {
+                                <option value="@i">@ready.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="field">
                         <label for="text-title">@T("Title")</label>
                         <input id="text-title" type="text" @bind="textTitle" maxlength="200" />
                     </div>
@@ -583,6 +593,17 @@
 @code {
     private string? songQuery;
     private string textTitle = string.Empty;
+
+    // A ready-made text fills in the title and text, which can still be changed.
+    private void UseReadyText(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var index) && ReadyTexts.All(T).ElementAtOrDefault(index) is { } ready)
+        {
+            textTitle = ready.Name;
+            textBody = ready.Text;
+        }
+    }
+
     private string textBody = string.Empty;
     private int countdownMinutes = 5;
     private string newSongTitle = string.Empty;
