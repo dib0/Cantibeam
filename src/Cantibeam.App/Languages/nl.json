@@ -1118,5 +1118,16 @@
   "Default": "Standaard",
   "{0} is the shortcut of both {1} and {2}.": "{0} is de sneltoets van zowel {1} als {2}.",
   "Clear the live screen": "Livebeeld wissen",
-  "Save schedule as": "Liturgie opslaan als"
+  "Save schedule as": "Liturgie opslaan als",
+  "Select words and press B, I, U or a colour: they show bold, italic, underlined or coloured on the slides.": "Selecteer woorden en druk op B, I, U of een kleur: ze verschijnen vet, cursief, onderstreept of gekleurd op de dia's.",
+  "Underline": "Onderstrepen",
+  "Red": "Rood",
+  "Orange": "Oranje",
+  "Yellow": "Geel",
+  "Green": "Groen",
+  "Blue": "Blauw",
+  "Purple": "Paars",
+  "Pink": "Roze",
+  "White": "Wit",
+  "Gray": "Grijs"
 }

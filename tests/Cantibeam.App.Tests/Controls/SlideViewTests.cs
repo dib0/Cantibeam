@@ -61,6 +61,50 @@ public sealed class SlideViewTests : IDisposable
     });
 
     [Fact]
+    public Task Bold_and_coloured_parts_of_a_line_are_drawn_so() => UI.Run(() =>
+    {
+        static int Red(Avalonia.Media.Imaging.WriteableBitmap frame)
+        {
+            var count = 0;
+            for (var y = 0; y < frame.PixelSize.Height; y += 2)
+            {
+                for (var x = 0; x < frame.PixelSize.Width; x += 2)
+                {
+                    var c = Render.Pixel(frame, x, y);
+                    count += c.R > 170 && c.G < 110 && c.B < 110 ? 1 : 0;
+                }
+            }
+
+            return count;
+        }
+
+        var view = new SlideView { Slide = Words("Amazing grace", "how sweet the sound"), SlideTheme = BlueTheme };
+        using var render = new Render(view);
+        var plain = render.Capture();
+        var plainPixels = Render.CountNot(plain, Blue);
+        Assert.Equal(0, Red(plain));
+
+        view.Slide = Words("{color:red}Amazing{/color} grace", "how sweet the sound");
+        var coloured = render.Capture();
+        Assert.True(Red(coloured) > 20, $"Only {Red(coloured)} red pixels.");
+
+        view.Slide = Words("{b}Amazing grace", "how sweet the sound{/b}");
+        Assert.True(Render.CountNot(render.Capture(), Blue) > plainPixels, "Bold text should cover more pixels.");
+
+        // Tags that are not formatting, or only half there, stay text and draw nothing red.
+        view.Slide = Words("{red}Amazing{/red} grace {color:nope}");
+        Assert.Equal(0, Red(render.Capture()));
+
+        // A translation under each line, and the stage view with chords, take the tags out too.
+        view.Slide = Words("{u}Amazing{/u} grace") with { TranslationLines = ["{i}Genade{/i}"] };
+        Assert.True(Render.CountNot(render.Capture(), Blue) > 20);
+        view.StageMode = true;
+        view.ShowChords = true;
+        view.Slide = Words("{color:red}Amazing{/color} grace") with { ChordLines = ["G      C"], TranslationLines = ["{b}Genade{/b}"] };
+        Assert.True(Red(render.Capture()) > 5);
+    });
+
+    [Fact]
     public Task A_title_line_and_a_qr_code_are_drawn_on_announcements() => UI.Run(() =>
     {
         var view = new SlideView { SlideTheme = BlueTheme with { Uppercase = true, Shadow = new TextShadow { Enabled = true } }, Slide = new Slide { Lines = ["Friday"], IsProse = true } };

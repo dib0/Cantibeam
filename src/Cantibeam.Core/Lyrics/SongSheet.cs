@@ -81,7 +81,7 @@ public sealed partial class SongSheet
                         pending = null;
                         break;
                     default:
-                        result.Add(new SheetLine(includeChords ? pending ?? string.Empty : string.Empty, LineTypeChecker.StripMarkers(line).TrimEnd()));
+                        result.Add(new SheetLine(includeChords ? pending ?? string.Empty : string.Empty, InlineFormat.Strip(LineTypeChecker.StripMarkers(line)).TrimEnd()));
                         pending = null;
                         break;
                 }

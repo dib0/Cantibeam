@@ -569,7 +569,7 @@ public sealed class SlideView : Control
             area = new Rect(area.X, area.Y + labelSpace, area.Width, area.Height - labelSpace);
         }
         var nextText = stage && NextSlide is { Lines.Count: > 0 } n
-            ? "→ " + (WholeNextSlide ? string.Join(Environment.NewLine, n.Lines) : n.Lines[0])
+            ? "→ " + Core.Lyrics.InlineFormat.Strip(WholeNextSlide ? string.Join(Environment.NewLine, n.Lines) : n.Lines[0])
             : null;
         FormattedText? next = null;
         if (nextText is not null)
@@ -616,6 +616,11 @@ public sealed class SlideView : Control
         }
 
         var translation = slide.TranslationLines.Count > 0 ? string.Join(Environment.NewLine, slide.TranslationLines) : null;
+        if (translation is not null && (chordRanges is not null || slide.IsProse))
+        {
+            // Shown on its own; an interleaved translation has its tags read with the lyrics.
+            translation = Core.Lyrics.InlineFormat.Strip(translation);
+        }
         if (theme.Uppercase && !stage)
         {
             mainText = mainText.ToUpper(CultureInfo.CurrentCulture);
@@ -634,7 +639,7 @@ public sealed class SlideView : Control
         var transStyle = theme.TranslateItalic ? FontStyle.Italic : FontStyle.Normal;
         if (slide.SideBySide && translation is not null && !stage)
         {
-            return LayoutColumns(bounds, area, margin, footer, mainText, translation, theme, weight, style, brush, transWeight, transStyle, tBrush, shadowBrush, align, scale);
+            return LayoutColumns(bounds, area, margin, footer, Core.Lyrics.InlineFormat.Strip(mainText), Core.Lyrics.InlineFormat.Strip(translation), theme, weight, style, brush, transWeight, transStyle, tBrush, shadowBrush, align, scale);
         }
 
         // A song's translation goes line by line: each lyric line with its translated line under it, as in
@@ -646,9 +651,46 @@ public sealed class SlideView : Control
             translation = null;
         }
 
-        // The translated lines in the interleaved text take the theme's translation font, at 3/4 of the size.
-        FormattedText Styled(FormattedText text, double size, bool shadowText = false)
+        // Bold, italic, underlined and coloured parts ({b}...{/b}): the tags are taken out and the parts styled.
+        IReadOnlyList<Core.Lyrics.FormatSpan> formats = [];
+        if (mainText.Contains('{', StringComparison.Ordinal))
         {
+            var (plain, spans, map) = Core.Lyrics.InlineFormat.Parse(mainText);
+            if (plain.Length != mainText.Length)
+            {
+                chordRanges = chordRanges?.ConvertAll(r => (map[r.Start], map[r.Start + r.Length] - map[r.Start]));
+                translationRanges = translationRanges?.ConvertAll(r => (map[r.Start], map[r.Start + r.Length] - map[r.Start]));
+                mainText = plain;
+                formats = spans;
+            }
+        }
+
+        // The translated lines in the interleaved text take the theme's translation font, at 3/4 of the size.
+        FormattedText Styled(FormattedText text, double size, bool shadowText = false, bool formatted = true)
+        {
+            foreach (var f in formatted ? formats : [])
+            {
+                if (f.Bold)
+                {
+                    text.SetFontWeight(FontWeight.Bold, f.Start, f.Length);
+                }
+
+                if (f.Italic)
+                {
+                    text.SetFontStyle(FontStyle.Italic, f.Start, f.Length);
+                }
+
+                if (f.Underline)
+                {
+                    text.SetTextDecorations(TextDecorations.Underline, f.Start, f.Length);
+                }
+
+                if (f.Color is { } color && !shadowText)
+                {
+                    text.SetForegroundBrush(new SolidColorBrush(ToColor(color)), f.Start, f.Length);
+                }
+            }
+
             if (translationRanges is not null)
             {
                 var family = new FontFamily(string.IsNullOrWhiteSpace(theme.TranslateFontFamily) ? "Inter" : theme.TranslateFontFamily + ", Inter");
@@ -671,13 +713,13 @@ public sealed class SlideView : Control
         double lo = _minSize * scale * textScale, hi = (stage ? _maxSize * 1.2 * textScale : _maxSize) * scale;
         // Prose is measured wrapped at the text width (CJK text has no spaces, so it must wrap per
         // character); lyrics are measured unwrapped, with a little slack so rounding never breaks a line.
-        var fitText = fitLines is null || chordRanges is not null ? mainText : string.Join(Environment.NewLine, fitLines);
+        var fitText = fitLines is null || chordRanges is not null ? mainText : Core.Lyrics.InlineFormat.Strip(string.Join(Environment.NewLine, fitLines));
         var prose = slide.IsProse;
         var measureWidth = prose ? area.Width : double.PositiveInfinity;
         var slack = area.Width * 0.01;
         bool Fits(double size)
         {
-            var m = Styled(Text(fitText, mainFont, size, weight, style, brush, measureWidth, align), size);
+            var m = Styled(Text(fitText, mainFont, size, weight, style, brush, measureWidth, align), size, formatted: fitText == mainText);
             var height = m.Height;
             var width = m.WidthIncludingTrailingWhitespace;
             if (translation is not null)

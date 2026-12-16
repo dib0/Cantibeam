@@ -1118,5 +1118,16 @@
   "Default": "Standard",
   "{0} is the shortcut of both {1} and {2}.": "{0} ist das Kürzel von {1} und von {2}.",
   "Clear the live screen": "Livebild leeren",
-  "Save schedule as": "Ablauf speichern unter"
+  "Save schedule as": "Ablauf speichern unter",
+  "Select words and press B, I, U or a colour: they show bold, italic, underlined or coloured on the slides.": "Markieren Sie Wörter und drücken Sie B, I, U oder eine Farbe: Sie erscheinen fett, kursiv, unterstrichen oder farbig auf den Folien.",
+  "Underline": "Unterstreichen",
+  "Red": "Rot",
+  "Orange": "Orange",
+  "Yellow": "Gelb",
+  "Green": "Grün",
+  "Blue": "Blau",
+  "Purple": "Lila",
+  "Pink": "Rosa",
+  "White": "Weiß",
+  "Gray": "Grau"
 }

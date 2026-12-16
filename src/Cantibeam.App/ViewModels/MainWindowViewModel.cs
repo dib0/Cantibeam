@@ -406,9 +406,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         slides = Live.Slides.Select(s => new
         {
             label = s.Label,
-            lines = s.Lines.Select(l => Core.Schedules.SlideFields.Expand(l, Stage.FieldValue)),
+            lines = s.Lines.Select(l => Core.Lyrics.InlineFormat.Strip(Core.Schedules.SlideFields.Expand(l, Stage.FieldValue))),
             chords = s.ChordLines.Select(Stage.TransposeChords),
-            translation = s.TranslationLines.Select(l => Core.Schedules.SlideFields.Expand(l, Stage.FieldValue)),
+            translation = s.TranslationLines.Select(l => Core.Lyrics.InlineFormat.Strip(Core.Schedules.SlideFields.Expand(l, Stage.FieldValue))),
         }),
         schedule = ScheduleItems.Select(i => new { title = i.Title, kind = KindName(i.Kind) }),
 

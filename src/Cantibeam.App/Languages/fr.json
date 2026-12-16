@@ -1118,5 +1118,16 @@
   "Default": "Par défaut",
   "{0} is the shortcut of both {1} and {2}.": "{0} est le raccourci à la fois de {1} et de {2}.",
   "Clear the live screen": "Effacer l'écran en direct",
-  "Save schedule as": "Enregistrer le déroulement sous"
+  "Save schedule as": "Enregistrer le déroulement sous",
+  "Select words and press B, I, U or a colour: they show bold, italic, underlined or coloured on the slides.": "Sélectionnez des mots et appuyez sur B, I, U ou une couleur : ils s'affichent en gras, italique, souligné ou en couleur sur les diapositives.",
+  "Underline": "Souligner",
+  "Red": "Rouge",
+  "Orange": "Orange",
+  "Yellow": "Jaune",
+  "Green": "Vert",
+  "Blue": "Bleu",
+  "Purple": "Violet",
+  "Pink": "Rose",
+  "White": "Blanc",
+  "Gray": "Gris"
 }

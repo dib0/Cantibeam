@@ -53,12 +53,13 @@ public sealed record Slide
     /// <summary>For countdowns: the text is recomputed every second from this while the slide is shown.</summary>
     public CountdownSpec? Countdown { get; init; }
 
-    public string PreviewText => Lines.Count > 0 ? string.Join(Environment.NewLine, Lines) : Label;
+    /// <summary>The text for the slide lists, without formatting tags.</summary>
+    public string PreviewText => Lines.Count > 0 ? Lyrics.InlineFormat.Strip(string.Join(Environment.NewLine, Lines)) : Label;
 
     /// <summary>
     /// What screen readers say for a slide in a list: its label and text. The record's own ToString,
     /// which lists every property, is what a ListBox would otherwise expose.
     /// </summary>
     public override string ToString() =>
-        Lines.Count > 0 && Label.Length > 0 ? $"{Label}: {string.Join(" / ", Lines)}" : PreviewText;
+        Lines.Count > 0 && Label.Length > 0 ? $"{Label}: {Lyrics.InlineFormat.Strip(string.Join(" / ", Lines))}" : PreviewText;
 }
