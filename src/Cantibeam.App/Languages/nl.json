@@ -994,5 +994,14 @@
   "Reset keys": "Toetsen herstellen",
   "KEYS": "TOETSEN",
   "Keys are numbered left to right, from the top row down.": "De toetsen zijn genummerd van links naar rechts, vanaf de bovenste rij.",
-  "Stream Deck brightness": "Helderheid Stream Deck"
+  "Stream Deck brightness": "Helderheid Stream Deck",
+  "STAGE VIEW": "PODIUMSCHERM",
+  "Stage view layout": "Indeling van het podiumscherm",
+  "Stage text size (%)": "Tekstgrootte podiumscherm (%)",
+  "Stage text size": "Tekstgrootte podiumscherm",
+  "For the stage screen and the stage view on phones and tablets. Larger text helps musicians further from the screen; long lines then wrap.": "Voor het podiumscherm, ook op telefoons en tablets. Grotere tekst helpt muzikanten die verder van het scherm staan; lange regels lopen dan door op de volgende regel.",
+  "Lyrics with the first line of the next slide": "Tekst met de eerste regel van de volgende dia",
+  "Lyrics with the whole next slide": "Tekst met de hele volgende dia",
+  "Lyrics with a picture of the projector": "Tekst met een beeld van de beamer",
+  "Large clock and timers, no lyrics": "Grote klok en timers, zonder tekst"
 }

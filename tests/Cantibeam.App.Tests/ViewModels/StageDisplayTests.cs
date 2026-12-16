@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Cantibeam.App.ViewModels;
 using Cantibeam.App.Views;
 using Cantibeam.Core.Schedules;
+using Cantibeam.Core.Settings;
 
 namespace Cantibeam.App.Tests.ViewModels;
 
@@ -118,5 +119,72 @@ public class StageDisplayTests
             stageWindow.Close();
             projector.Close();
         }
+    });
+
+    [Fact]
+    public Task Stage_layouts_show_the_next_slide_the_projector_or_only_the_time() => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        var vm = h.Vm;
+        var stageWindow = new ProjectorWindow(stage: true) { DataContext = vm, Width = 1280, Height = 720 };
+        stageWindow.Show();
+        try
+        {
+            UI.Pump();
+            var lyrics = Find.Named<Cantibeam.App.Controls.SlideView>(stageWindow, "View");
+            var picture = Find.Named<Border>(stageWindow, "StageProjector");
+            var clock = Find.Named<StackPanel>(stageWindow, "StageClockPanel");
+            Assert.True(lyrics.IsVisible);
+            Assert.False(lyrics.WholeNextSlide);
+            Assert.Equal(1, lyrics.StageTextScale);
+            Assert.False(picture.IsVisible);
+            Assert.False(clock.IsVisible);
+
+            async Task Choose(StageLayout layout, int percent)
+            {
+                h.Settings.StageLayout = layout;
+                h.Settings.StageTextPercent = percent;
+                h.Dialogs.Options = () => true;
+                await vm.ShowOptionsCommand.ExecuteAsync(null);
+                UI.Pump();
+            }
+
+            await Choose(StageLayout.LyricsAndNext, 150);
+            Assert.True(lyrics.WholeNextSlide);
+            Assert.Equal(1.5, lyrics.StageTextScale);
+            await Choose(StageLayout.LyricsAndProjector, 999);
+            Assert.True(picture.IsVisible);
+            Assert.Equal(2, vm.StageTextScale);
+            Assert.Equal(320, picture.Width);
+            await Choose(StageLayout.ClockAndTimers, 100);
+            Assert.False(lyrics.IsVisible);
+            Assert.False(Find.Named<Grid>(stageWindow, "StageBar").IsVisible);
+            Assert.True(clock.IsVisible);
+            Assert.True(Find.Named<TextBlock>(stageWindow, "StageBigClock").FontSize >= 180);
+        }
+        finally
+        {
+            stageWindow.Close();
+        }
+    });
+
+    [Fact]
+    public Task The_whole_next_slide_and_larger_text_are_drawn_on_the_stage() => UI.Run(() =>
+    {
+        var view = new Cantibeam.App.Controls.SlideView
+        {
+            StageMode = true,
+            Slide = new Slide { Label = "Verse 1", Lines = ["One line", "Two line"] },
+            NextSlide = new Slide { Lines = [.. Enumerable.Range(1, 30).Select(i => $"Next line {i}")] },
+        };
+        using var render = new Cantibeam.App.Tests.Controls.Render(view, 640, 360);
+        var firstLine = Cantibeam.App.Tests.Controls.Render.CountNot(render.Capture(), Avalonia.Media.Colors.Black);
+        view.WholeNextSlide = true;
+        var wholeSlide = Cantibeam.App.Tests.Controls.Render.CountNot(render.Capture(), Avalonia.Media.Colors.Black);
+        Assert.True(wholeSlide > firstLine, $"{wholeSlide} > {firstLine}");
+        view.WholeNextSlide = false;
+        view.StageTextScale = 2;
+        Assert.True(Cantibeam.App.Tests.Controls.Render.CountNot(render.Capture(), Avalonia.Media.Colors.Black) > firstLine);
+        return Task.CompletedTask;
     });
 }

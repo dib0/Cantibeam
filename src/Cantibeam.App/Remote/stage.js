@@ -49,6 +49,10 @@ function lines(target, slide) {
 function render(state) {
   last = state;
   const stage = (state && state.stage) || {};
+  // The layout and text size chosen in Cantibeam (Options > Display).
+  const layout = stage.layout || 'lyrics';
+  document.body.dataset.layout = layout;
+  document.body.style.setProperty('--stage-scale', String((stage.textPercent || 100) / 100));
   const message = $('message');
   message.textContent = stage.message || '';
   message.dir = 'auto';
@@ -65,7 +69,9 @@ function render(state) {
   const nextEl = $('next');
   let next = null;
   if (slide && index + 1 < slides.length) {
-    lines(nextEl, slides[index + 1]);
+    const following = slides[index + 1];
+    // Only the next slide's first line, unless the layout shows the whole slide.
+    lines(nextEl, layout === 'next' ? following : { ...following, lines: following.lines.slice(0, 1), chords: (following.chords || []).slice(0, 1), translation: [] });
     next = true;
   } else {
     nextEl.replaceChildren();

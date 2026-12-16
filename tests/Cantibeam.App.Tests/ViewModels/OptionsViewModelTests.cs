@@ -467,6 +467,28 @@ public sealed class OptionsViewModelTests
     }
 
     [Fact]
+    public void The_stage_layout_and_text_size_are_saved()
+    {
+        var settings = new AppSettings { StageLayout = StageLayout.ClockAndTimers, StageTextPercent = 50 };
+        var vm = new OptionsViewModel(settings, [], [], []);
+        Assert.Equal(StageLayout.ClockAndTimers, vm.StageLayoutChoice.Value);
+        Assert.Equal(100m, vm.StageTextPercent);
+        Assert.Equal(4, vm.StageLayouts.Count);
+        Assert.Equal("Lyrics with the whole next slide", vm.StageLayouts[1].ToString());
+        vm.StageLayoutChoice = vm.StageLayouts[2];
+        vm.StageTextPercent = 175;
+        vm.Apply();
+        Assert.Equal(StageLayout.LyricsAndProjector, settings.StageLayout);
+        Assert.Equal(175, settings.StageTextPercent);
+        vm.StageTextPercent = null;
+        vm.Apply();
+        Assert.Equal(100, settings.StageTextPercent);
+        Assert.Equal("projector", StageText.Key(StageLayout.LyricsAndProjector));
+        Assert.Equal("lyrics", StageText.Key(StageLayout.Lyrics));
+        Assert.Equal(200, StageText.Clamp(900));
+    }
+
+    [Fact]
     public void Stream_deck_keys_are_chosen_per_key_and_can_be_reset()
     {
         var settings = new AppSettings { StreamDeckKeys = ["black", "item:4"] };

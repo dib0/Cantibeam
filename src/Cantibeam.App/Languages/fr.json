@@ -994,5 +994,14 @@
   "Reset keys": "Réinitialiser les touches",
   "KEYS": "TOUCHES",
   "Keys are numbered left to right, from the top row down.": "Les touches sont numérotées de gauche à droite, à partir de la rangée du haut.",
-  "Stream Deck brightness": "Luminosité du Stream Deck"
+  "Stream Deck brightness": "Luminosité du Stream Deck",
+  "STAGE VIEW": "ÉCRAN DE SCÈNE",
+  "Stage view layout": "Disposition de l'écran de scène",
+  "Stage text size (%)": "Taille du texte de scène (%)",
+  "Stage text size": "Taille du texte de scène",
+  "For the stage screen and the stage view on phones and tablets. Larger text helps musicians further from the screen; long lines then wrap.": "Pour l'écran de scène, aussi sur les téléphones et tablettes. Un texte plus grand aide les musiciens éloignés de l'écran ; les longues lignes passent alors à la ligne.",
+  "Lyrics with the first line of the next slide": "Paroles avec la première ligne de la diapositive suivante",
+  "Lyrics with the whole next slide": "Paroles avec toute la diapositive suivante",
+  "Lyrics with a picture of the projector": "Paroles avec une image du projecteur",
+  "Large clock and timers, no lyrics": "Grande horloge et minuteurs, sans paroles"
 }

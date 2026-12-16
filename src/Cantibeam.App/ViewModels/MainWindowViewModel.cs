@@ -187,6 +187,21 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
 
     public bool StageShowTimers => _services.Settings.StageShowTimers;
 
+    /// <summary>What the stage view shows; see <see cref="Core.Settings.StageLayout"/>.</summary>
+    public Core.Settings.StageLayout StageLayout => _services.Settings.StageLayout;
+
+    /// <summary>Whether the stage view shows the lyrics; without them it shows a large clock and the timers.</summary>
+    public bool StageShowLyrics => StageLayout != Core.Settings.StageLayout.ClockAndTimers;
+
+    /// <summary>Whether the stage view shows the whole next slide rather than its first line.</summary>
+    public bool StageShowWholeNext => StageLayout == Core.Settings.StageLayout.LyricsAndNext;
+
+    /// <summary>Whether the stage view shows a small picture of the projector.</summary>
+    public bool StageShowProjector => StageLayout == Core.Settings.StageLayout.LyricsAndProjector;
+
+    /// <summary>How much larger than normal the stage view's text is: 1 to 2.</summary>
+    public double StageTextScale => Core.Settings.StageText.Clamp(_services.Settings.StageTextPercent) / 100.0;
+
     public ObservableCollection<ScheduleItem> ScheduleItems => Document.Items;
 
     public SlideDeckViewModel Preview { get; } = new();
@@ -265,6 +280,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             message = Stage.Message,
             showClock = StageShowClock,
             showTimers = StageShowTimers,
+            layout = Core.Settings.StageText.Key(StageLayout),
+            textPercent = Core.Settings.StageText.Clamp(_services.Settings.StageTextPercent),
             itemStartedAt = Stage.ItemStartedAt?.ToUniversalTime(),
             serviceStartedAt = Stage.ServiceStartedAt?.ToUniversalTime(),
         },
@@ -1778,6 +1795,11 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             OnPropertyChanged(nameof(StageShowChords));
             OnPropertyChanged(nameof(StageShowClock));
             OnPropertyChanged(nameof(StageShowTimers));
+            OnPropertyChanged(nameof(StageLayout));
+            OnPropertyChanged(nameof(StageShowLyrics));
+            OnPropertyChanged(nameof(StageShowWholeNext));
+            OnPropertyChanged(nameof(StageShowProjector));
+            OnPropertyChanged(nameof(StageTextScale));
             OnPropertyChanged(nameof(LogoPath));
             OnPropertyChanged(nameof(LogoSizePercent));
             Output2.Refresh();

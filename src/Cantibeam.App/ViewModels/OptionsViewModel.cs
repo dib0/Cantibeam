@@ -14,6 +14,11 @@ public sealed record UiThemeOption(UiTheme Value, string Label)
     public override string ToString() => Label;
 }
 
+public sealed record StageLayoutChoice(StageLayout Value, string Label)
+{
+    public override string ToString() => Label;
+}
+
 public sealed record ProviderChoice(AiProvider Value, string Label)
 {
     public override string ToString() => Label;
@@ -79,6 +84,8 @@ public sealed partial class OptionsViewModel : ViewModelBase
         StageShowChords = settings.StageShowChords;
         StageShowClock = settings.StageShowClock;
         StageShowTimers = settings.StageShowTimers;
+        StageLayoutChoice = StageLayouts.FirstOrDefault(l => l.Value == settings.StageLayout) ?? StageLayouts[0];
+        StageTextPercent = StageText.Clamp(settings.StageTextPercent);
         LogoPath = settings.LogoPath;
         NdiEnabled = settings.NdiEnabled;
         NdiName = settings.NdiName;
@@ -211,6 +218,18 @@ public sealed partial class OptionsViewModel : ViewModelBase
     [ObservableProperty] public partial bool StageShowChords { get; set; }
     [ObservableProperty] public partial bool StageShowClock { get; set; }
     [ObservableProperty] public partial bool StageShowTimers { get; set; }
+
+    public IReadOnlyList<StageLayoutChoice> StageLayouts { get; } =
+    [
+        new(StageLayout.Lyrics, Loc.T("Lyrics with the first line of the next slide")),
+        new(StageLayout.LyricsAndNext, Loc.T("Lyrics with the whole next slide")),
+        new(StageLayout.LyricsAndProjector, Loc.T("Lyrics with a picture of the projector")),
+        new(StageLayout.ClockAndTimers, Loc.T("Large clock and timers, no lyrics")),
+    ];
+
+    [ObservableProperty] public partial StageLayoutChoice StageLayoutChoice { get; set; }
+
+    [ObservableProperty] public partial decimal? StageTextPercent { get; set; }
     [ObservableProperty] public partial string? LogoPath { get; set; }
     [ObservableProperty] public partial bool NdiEnabled { get; set; }
     [ObservableProperty] public partial string NdiName { get; set; } = "Cantibeam";
@@ -593,6 +612,8 @@ public sealed partial class OptionsViewModel : ViewModelBase
         _settings.StageShowChords = StageShowChords;
         _settings.StageShowClock = StageShowClock;
         _settings.StageShowTimers = StageShowTimers;
+        _settings.StageLayout = StageLayoutChoice.Value;
+        _settings.StageTextPercent = StageText.Clamp((int)(StageTextPercent ?? 100));
         _settings.LogoPath = string.IsNullOrWhiteSpace(LogoPath) ? null : LogoPath;
         _settings.LogoSizePercent = (int)Math.Clamp(LogoSizePercent ?? 50, 5, 100);
         _settings.NdiEnabled = NdiEnabled;

@@ -31,6 +31,12 @@ public sealed class SlideView : Control
     /// <summary>Stage mode only: show each lyric line's chords above it, in a monospaced font so they line up.</summary>
     public static readonly StyledProperty<bool> ShowChordsProperty = AvaloniaProperty.Register<SlideView, bool>(nameof(ShowChords));
 
+    /// <summary>Stage mode only: show the whole next slide below the live one, instead of its first line.</summary>
+    public static readonly StyledProperty<bool> WholeNextSlideProperty = AvaloniaProperty.Register<SlideView, bool>(nameof(WholeNextSlide));
+
+    /// <summary>Stage mode only: how much larger the text is, from 1 to 2.</summary>
+    public static readonly StyledProperty<double> StageTextScaleProperty = AvaloniaProperty.Register<SlideView, double>(nameof(StageTextScale), 1);
+
     /// <summary>When the live item went live; countdowns count from here. Null shows a countdown's full duration.</summary>
     public static readonly StyledProperty<DateTime?> TimerStartProperty = AvaloniaProperty.Register<SlideView, DateTime?>(nameof(TimerStart));
 
@@ -60,7 +66,7 @@ public sealed class SlideView : Control
 
     static SlideView()
     {
-        AffectsRender<SlideView>(SlideProperty, SlideThemeProperty, IsBlackProperty, HideTextProperty, ShowLogoProperty, LogoPathProperty, LogoSizePercentProperty, StageModeProperty, NextSlideProperty, ShowChordsProperty, MinFontSizeProperty, MaxFontSizeProperty);
+        AffectsRender<SlideView>(SlideProperty, SlideThemeProperty, IsBlackProperty, HideTextProperty, ShowLogoProperty, LogoPathProperty, LogoSizePercentProperty, StageModeProperty, NextSlideProperty, ShowChordsProperty, WholeNextSlideProperty, StageTextScaleProperty, MinFontSizeProperty, MaxFontSizeProperty);
         ClipToBoundsProperty.OverrideDefaultValue<SlideView>(true);
     }
 
@@ -79,6 +85,8 @@ public sealed class SlideView : Control
     public bool StageMode { get => GetValue(StageModeProperty); set => SetValue(StageModeProperty, value); }
     public Slide? NextSlide { get => GetValue(NextSlideProperty); set => SetValue(NextSlideProperty, value); }
     public bool ShowChords { get => GetValue(ShowChordsProperty); set => SetValue(ShowChordsProperty, value); }
+    public bool WholeNextSlide { get => GetValue(WholeNextSlideProperty); set => SetValue(WholeNextSlideProperty, value); }
+    public double StageTextScale { get => GetValue(StageTextScaleProperty); set => SetValue(StageTextScaleProperty, value); }
     public DateTime? TimerStart { get => GetValue(TimerStartProperty); set => SetValue(TimerStartProperty, value); }
     public MediaPlayback? Playback { get => GetValue(PlaybackProperty); set => SetValue(PlaybackProperty, value); }
     public MediaPlayback? BackgroundPlayback { get => GetValue(BackgroundPlaybackProperty); set => SetValue(BackgroundPlaybackProperty, value); }
@@ -173,7 +181,8 @@ public sealed class SlideView : Control
             _layoutCache = null;
             InvalidateVisual();
         }
-        else if (change.Property == MinFontSizeProperty || change.Property == MaxFontSizeProperty || change.Property == StageModeProperty || change.Property == ShowChordsProperty || change.Property == NextSlideProperty)
+        else if (change.Property == MinFontSizeProperty || change.Property == MaxFontSizeProperty || change.Property == StageModeProperty || change.Property == ShowChordsProperty || change.Property == NextSlideProperty
+            || change.Property == WholeNextSlideProperty || change.Property == StageTextScaleProperty)
         {
             _layoutCache = null;
         }
@@ -460,17 +469,28 @@ public sealed class SlideView : Control
 
         // Stage view names the section (Verse 1, Chorus) so musicians know where they are (Quelea #524).
         FormattedText? sectionLabel = null;
+        var textScale = stage ? Math.Clamp(StageTextScale, 1, 2) : 1;
         if (stage && !string.IsNullOrWhiteSpace(slide.Label) && !slide.IsProse)
         {
-            sectionLabel = Text(slide.Label, "Inter", 36 * scale, FontWeight.SemiBold, FontStyle.Normal, Brushes.LightSkyBlue, area.Width);
+            sectionLabel = Text(slide.Label, "Inter", 36 * scale * textScale, FontWeight.SemiBold, FontStyle.Normal, Brushes.LightSkyBlue, area.Width);
             var labelSpace = sectionLabel.Height + 12 * scale;
             area = new Rect(area.X, area.Y + labelSpace, area.Width, area.Height - labelSpace);
         }
-        var nextText = stage && NextSlide is { Lines.Count: > 0 } n ? "→ " + n.Lines[0] : null;
+        var nextText = stage && NextSlide is { Lines.Count: > 0 } n
+            ? "→ " + (WholeNextSlide ? string.Join(Environment.NewLine, n.Lines) : n.Lines[0])
+            : null;
         FormattedText? next = null;
         if (nextText is not null)
         {
-            next = Text(nextText, "Inter", 40 * scale, FontWeight.Normal, FontStyle.Italic, Brushes.Gold, area.Width);
+            // The whole next slide may take at most 40% of the height; its text shrinks to fit.
+            var nextSize = 40 * scale * textScale;
+            next = Text(nextText, "Inter", nextSize, FontWeight.Normal, FontStyle.Italic, Brushes.Gold, area.Width);
+            while (WholeNextSlide && next.Height > area.Height * 0.4 && nextSize > 12 * scale)
+            {
+                nextSize *= 0.9;
+                next = Text(nextText, "Inter", nextSize, FontWeight.Normal, FontStyle.Italic, Brushes.Gold, area.Width);
+            }
+
             area = area.WithHeight(area.Height - next.Height - 20 * scale);
         }
 
@@ -555,7 +575,7 @@ public sealed class SlideView : Control
             return text;
         }
 
-        double lo = MinFontSize * scale, hi = (stage ? MaxFontSize * 1.2 : MaxFontSize) * scale;
+        double lo = MinFontSize * scale * textScale, hi = (stage ? MaxFontSize * 1.2 * textScale : MaxFontSize) * scale;
         // Prose is measured wrapped at the text width (CJK text has no spaces, so it must wrap per
         // character); lyrics are measured unwrapped, with a little slack so rounding never breaks a line.
         var fitText = fitLines is null || chordRanges is not null ? mainText : string.Join(Environment.NewLine, fitLines);

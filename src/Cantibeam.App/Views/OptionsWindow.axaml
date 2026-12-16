@@ -84,6 +84,16 @@
               <CheckBox Content="Show how long the item and the service have been going on the stage view" IsChecked="{Binding StageShowTimers}" />
             </StackPanel>
           </Grid>
+          <TextBlock Classes="h2" Text="STAGE VIEW" />
+          <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="188" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+            <TextBlock Text="Stage view layout" VerticalAlignment="Center" />
+            <ComboBox x:Name="StageLayoutBox" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding StageLayouts}" SelectedItem="{Binding StageLayoutChoice}" AutomationProperties.Name="Stage view layout" />
+            <TextBlock Grid.Row="1" Text="Stage text size (%)" VerticalAlignment="Center" />
+            <NumericUpDown Grid.Row="1" Grid.Column="1" Minimum="100" Maximum="200" Increment="25" Value="{Binding StageTextPercent}" FormatString="0" AutomationProperties.Name="Stage text size" />
+            <TextBlock Grid.Row="2" Grid.Column="1" Classes="subtle" TextWrapping="Wrap"
+                       Text="For the stage screen and the stage view on phones and tablets. Larger text helps musicians further from the screen; long lines then wrap." />
+          </Grid>
           <TextBlock Classes="h2" Text="OUTPUT 2" />
           <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="188" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>

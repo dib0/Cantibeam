@@ -121,6 +121,12 @@ public sealed class AppSettings
     /// <summary>Show how long the live item and the service have been going on the stage view.</summary>
     public bool StageShowTimers { get; set; } = true;
 
+    /// <summary>What the stage view shows: the lyrics with the next line or slide, the projector picture, or only the time.</summary>
+    public StageLayout StageLayout { get; set; } = StageLayout.Lyrics;
+
+    /// <summary>How large the stage view's text is, from 100 to 200%: larger for musicians further away.</summary>
+    public int StageTextPercent { get; set; } = 100;
+
     /// <summary>Serve the lyrics page and the remote control on the local network.</summary>
     /// <summary>Picture shown full screen by the logo button, instead of the live content.</summary>
     public string? LogoPath { get; set; }

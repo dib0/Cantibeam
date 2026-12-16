@@ -21,9 +21,14 @@ public partial class ProjectorWindow : Window
             View.FadeMilliseconds = 0;
             View.Bind(Controls.SlideView.NextSlideProperty, new Avalonia.Data.Binding("Live.NextSlide"));
             View.Bind(Controls.SlideView.ShowChordsProperty, new Avalonia.Data.Binding(nameof(ViewModels.MainWindowViewModel.StageShowChords)));
-            StageBar.IsVisible = true;
+            View.Bind(Controls.SlideView.WholeNextSlideProperty, new Avalonia.Data.Binding(nameof(ViewModels.MainWindowViewModel.StageShowWholeNext)));
+            View.Bind(Controls.SlideView.StageTextScaleProperty, new Avalonia.Data.Binding(nameof(ViewModels.MainWindowViewModel.StageTextScale)));
+            View.Bind(IsVisibleProperty, new Avalonia.Data.Binding(nameof(ViewModels.MainWindowViewModel.StageShowLyrics)));
+            StageBar.Bind(IsVisibleProperty, new Avalonia.Data.Binding(nameof(ViewModels.MainWindowViewModel.StageShowLyrics)));
+            StageClockPanel.Bind(IsVisibleProperty, new Avalonia.Data.Binding("!" + nameof(ViewModels.MainWindowViewModel.StageShowLyrics)));
+            StageProjector.Bind(IsVisibleProperty, new Avalonia.Data.Binding(nameof(ViewModels.MainWindowViewModel.StageShowProjector)));
             StageMessage.Bind(IsVisibleProperty, new Avalonia.Data.Binding("Stage.HasMessage"));
-            SizeChanged += (_, e) => ScaleStageText(e.NewSize.Height);
+            SizeChanged += (_, e) => ScaleStageText(e.NewSize);
         }
     }
 
@@ -45,13 +50,19 @@ public partial class ProjectorWindow : Window
     }
 
     // The clock and the message grow with the screen, like the lyrics: readable from the back of the stage.
-    private void ScaleStageText(double height)
+    private void ScaleStageText(Avalonia.Size size)
     {
-        var size = Math.Max(14, height / 22);
-        StageClock.FontSize = size;
-        StageItemTime.FontSize = size;
-        StageServiceTime.FontSize = size;
+        var height = size.Height;
+        var barSize = Math.Max(14, height / 22);
+        StageClock.FontSize = barSize;
+        StageItemTime.FontSize = barSize;
+        StageServiceTime.FontSize = barSize;
         StageMessageText.FontSize = Math.Max(16, height / 16);
+        StageBigClock.FontSize = Math.Max(32, height / 4);
+        StageBigItemTime.FontSize = Math.Max(20, height / 10);
+        StageBigServiceTime.FontSize = Math.Max(20, height / 10);
+        StageProjector.Width = size.Width / 4;
+        StageProjector.Height = size.Width / 4 * 9 / 16;
     }
 
     protected override void OnPointerEntered(PointerEventArgs e)

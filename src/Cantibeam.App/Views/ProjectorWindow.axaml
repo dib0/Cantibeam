@@ -24,6 +24,22 @@
                    FadeMilliseconds="{Binding FadeMilliseconds}"
                    MinFontSize="{Binding MinFontSize}" MaxFontSize="{Binding MaxFontSize}" />
       <c:NoticeOverlay x:Name="Notices" Board="{Binding Notices}" />
+      <!-- Stage view only: a small picture of what the projector shows, in the bottom right corner. -->
+      <Border x:Name="StageProjector" IsVisible="False" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,24,16"
+              BorderBrush="#FF606060" BorderThickness="2" Background="Black">
+        <c:SlideView x:Name="StageProjectorView" Slide="{Binding Live.CurrentSlide}" SlideTheme="{Binding Live.Theme}"
+                     IsBlack="{Binding LiveControl.IsBlack}" HideText="{Binding LiveControl.IsTextHidden}" ShowLogo="{Binding LiveControl.IsLogoShown}"
+                     LogoPath="{Binding LogoPath}" LogoSizePercent="{Binding LogoSizePercent}" TimerStart="{Binding LiveControl.LiveStartedAt}" ShowMediaLabels="False"
+                     FadeMilliseconds="0" MinFontSize="{Binding MinFontSize}" MaxFontSize="{Binding MaxFontSize}" />
+      </Border>
+      <!-- Stage view for a speaker: no lyrics, the time and timers large in the middle. -->
+      <StackPanel x:Name="StageClockPanel" IsVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
+        <TextBlock x:Name="StageBigClock" Text="{Binding Stage.Clock}" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" IsVisible="{Binding StageShowClock}" />
+        <StackPanel Orientation="Horizontal" Spacing="48" HorizontalAlignment="Center" IsVisible="{Binding StageShowTimers}">
+          <TextBlock x:Name="StageBigItemTime" Text="{Binding Stage.ItemTime}" Foreground="LightSkyBlue" />
+          <TextBlock x:Name="StageBigServiceTime" Text="{Binding Stage.ServiceTime}" Foreground="#FFB0B0B0" />
+        </StackPanel>
+      </StackPanel>
     </Panel>
   </DockPanel>
 </Window>
