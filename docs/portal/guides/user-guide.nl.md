@@ -430,7 +430,7 @@ Koppelen verbindt een Cantibeam-computer met je organisatie. Die computer dan:
 - houdt liederen, bijbels en media gelijk met het portaal, in beide richtingen;
 - stuurt het liedgebruik naar het portaal, voor de statistieken;
 - biedt bij het opstarten van Cantibeam de liturgie van die dag aan als die gereed is;
-- laat je elke liturgie downloaden, en de geopende liturgie naar het portaal sturen.
+- laat je elke liturgie openen, de geopende liturgie naar het portaal sturen, en je wijzigingen daar weer opslaan.
 
 Alleen eigenaren, en leden die een eigenaar daarvoor toestemming heeft gegeven, kunnen een app koppelen.
 
@@ -455,13 +455,19 @@ om meteen te synchroniseren.
 
 - **De liturgie van vandaag**: start Cantibeam en heeft het portaal een liturgie voor vandaag die gereed is, dan
   vraagt Cantibeam of je die wilt openen.
-- **Elke liturgie**: kies in het venster Portaal, onder *Liturgieën op het portaal*, de datums met *Van* en *tot*,
+- **Elke liturgie**, bijvoorbeeld die van morgen: kies *Bestand > Liturgie van het portaal openen...* (of *Extra >
+  Portaal...*). Kies in het venster Portaal, onder *Liturgieën op het portaal*, de datums met *Van* en *tot*,
   vink zo nodig *Ook concepten* aan en kies *Zoeken*. Selecteer een liturgie en kies *Downloaden en openen*.
   Gedownloade liturgieën worden bewaard in de *Map voor liturgieën* (normaal *Documenten\Cantibeam*); met
   *Kiezen...* kies je een andere map.
 - **Een liturgie versturen**: een liturgie die je in Cantibeam hebt gemaakt, gaat alleen naar het portaal als je
   daarom vraagt. Controleer onder *De open liturgie versturen* de titel en datum en kies *Als concept versturen*.
   Hij komt op het portaal aan als concept.
+- **Wijzigingen opslaan**: heb je een liturgie van het portaal gewijzigd (of een die je als concept hebt verstuurd),
+  kies dan *Bestand > Liturgie op het portaal opslaan*. Cantibeam slaat hem op de computer op en zet de onderdelen
+  over de liturgie op het portaal; datum, titel en status blijven gelijk. Heeft iemand de liturgie op het portaal
+  gewijzigd nadat je hem opende, of bewerkt iemand hem daar nu, dan wordt niets overschreven: Cantibeam biedt aan
+  je versie als nieuw concept te versturen.
 
 ### De koppeling verwijderen
 

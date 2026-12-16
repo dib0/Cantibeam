@@ -498,7 +498,7 @@ public sealed class ScheduleService(PortalDb portal, OrganisationFiles files, Au
         }
 
         var list = await query.OrderBy(s => s.Date).ThenBy(s => s.Title).Take(500).ToListAsync(cancellationToken).ConfigureAwait(false);
-        return [.. list.Select(s => new ScheduleSummaryDto(s.Id, s.Date, s.Title, s.Status, s.Modified, s.ItemCount))];
+        return [.. list.Select(s => new ScheduleSummaryDto(s.Id, s.Date, s.Title, s.Status, s.Modified, s.ItemCount, s.Version))];
     }
 
     /// <summary>Writes a schedule file; returns a file name for it. With <paramref name="onlyFinal"/>, drafts are not found.</summary>
@@ -527,9 +527,94 @@ public sealed class ScheduleService(PortalDb portal, OrganisationFiles files, Au
     internal async Task<Guid> ImportPackageAsync(PortalDbContext db, Guid userId, Stream package, DateOnly date, string title, string scratchDirectory, CancellationToken cancellationToken)
     {
         var organisation = await db.Organisations.SingleAsync(o => o.Id == db.CurrentOrganisationId, cancellationToken).ConfigureAwait(false);
+        var schedule = new PortalSchedule
+        {
+            OrganisationId = organisation.Id,
+            Date = date,
+            Title = Organisations.OrganisationService.RequireText(title, 200, "Enter a title for the schedule."),
+            CreatedById = userId,
+            CreatedAt = portal.Now,
+            ModifiedById = userId,
+            Modified = portal.Now,
+        };
+        var stored = new List<StoredFile>();
+        try
+        {
+            var items = await ReadPackageAsync(db, organisation, schedule.Id, package, scratchDirectory, stored, cancellationToken).ConfigureAwait(false);
+            schedule.ItemsJson = ScheduleFile.ItemsToJson(items, p => p);
+            schedule.ItemCount = items.Count;
+            db.Schedules.Add(schedule);
+            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            return schedule.Id;
+        }
+        catch
+        {
+            DeleteStored(organisation.Id, stored);
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Replaces the items of a schedule with those of a file from an app (its user saving changes made in the app).
+    /// Refused when someone is editing it on the portal, or when it changed after the app read
+    /// <paramref name="version"/>. The date, title and status stay. Media files no item uses any more are deleted.
+    /// Returns the schedule as it is now.
+    /// </summary>
+    internal async Task<ScheduleSummaryDto> ReplacePackageAsync(PortalDbContext db, Guid userId, Guid scheduleId, int version, Stream package, string scratchDirectory, CancellationToken cancellationToken)
+    {
+        var organisation = await db.Organisations.SingleAsync(o => o.Id == db.CurrentOrganisationId, cancellationToken).ConfigureAwait(false);
+        var schedule = await FindAsync(db, scheduleId, cancellationToken).ConfigureAwait(false);
+        RequireNotLockedByOther(schedule, userId);
+        if (schedule.Version != version)
+        {
+            throw PortalException.Conflict("Someone changed this schedule on the portal after you opened it.");
+        }
+
+        var stored = new List<StoredFile>();
+        try
+        {
+            var items = await ReadPackageAsync(db, organisation, schedule.Id, package, scratchDirectory, stored, cancellationToken).ConfigureAwait(false);
+            var keep = stored.Select(f => f.Id).ToHashSet();
+            var old = await db.StoredFiles.Where(f => f.ScheduleId == scheduleId && !keep.Contains(f.Id)).ToListAsync(cancellationToken).ConfigureAwait(false);
+            schedule.ItemsJson = ScheduleFile.ItemsToJson(items, p => p);
+            schedule.ItemCount = items.Count;
+            schedule.Modified = portal.Now;
+            schedule.ModifiedById = userId;
+            schedule.Version++;
+            db.StoredFiles.RemoveRange(old);
+            try
+            {
+                await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            }
+            catch (DbUpdateConcurrencyException ex)
+            {
+                throw new PortalException(PortalErrorKind.Conflict, "Someone changed this schedule on the portal after you opened it.", ex);
+            }
+
+            DeleteStored(organisation.Id, old);
+            return new ScheduleSummaryDto(schedule.Id, schedule.Date, schedule.Title, schedule.Status, schedule.Modified, schedule.ItemCount, schedule.Version);
+        }
+        catch
+        {
+            DeleteStored(organisation.Id, stored);
+            throw;
+        }
+    }
+
+    private void DeleteStored(Guid organisationId, IEnumerable<StoredFile> stored)
+    {
+        foreach (var file in stored)
+        {
+            files.Delete(organisationId, file.Id);
+        }
+    }
+
+    // Reads a schedule file from an app: its media are stored as files of schedule scheduleId (listed in stored, so a
+    // failure can remove them), and the items come back pointing at them. Items whose media did not come along are left out.
+    private async Task<List<ScheduleItem>> ReadPackageAsync(PortalDbContext db, Organisation organisation, Guid scheduleId, Stream package, string scratchDirectory, List<StoredFile> stored, CancellationToken cancellationToken)
+    {
         var work = Path.Combine(scratchDirectory, Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(work);
-        var stored = new List<StoredFile>();
         try
         {
             var file = Path.Combine(work, "upload" + ScheduleFile.Extension);
@@ -548,16 +633,6 @@ public sealed class ScheduleService(PortalDb portal, OrganisationFiles files, Au
                 throw new PortalException(PortalErrorKind.Invalid, "This is not a Cantibeam schedule file.", ex);
             }
 
-            var schedule = new PortalSchedule
-            {
-                OrganisationId = organisation.Id,
-                Date = date,
-                Title = Organisations.OrganisationService.RequireText(title, 200, "Enter a title for the schedule."),
-                CreatedById = userId,
-                CreatedAt = portal.Now,
-                ModifiedById = userId,
-                Modified = portal.Now,
-            };
             var paths = new Dictionary<string, string>(StringComparer.Ordinal);
             var mediaRoot = Path.GetFullPath(Path.Combine(work, "media")) + Path.DirectorySeparatorChar;
             foreach (var path in loaded.Items.SelectMany(i => i.Files).Distinct(StringComparer.Ordinal))
@@ -570,7 +645,7 @@ public sealed class ScheduleService(PortalDb portal, OrganisationFiles files, Au
 
                 var name = loaded.Items.Select(i => DisplayName(i, path)).FirstOrDefault(n => n is not null) ?? Path.GetFileName(path);
                 await using var input = File.OpenRead(path);
-                var record = await files.AddAsync(db, organisation, input, name, null, schedule.Id, cancellationToken).ConfigureAwait(false);
+                var record = await files.AddAsync(db, organisation, input, name, null, scheduleId, cancellationToken).ConfigureAwait(false);
                 stored.Add(record);
                 paths[path] = OrganisationFiles.SchedulePath(record);
             }
@@ -583,21 +658,7 @@ public sealed class ScheduleService(PortalDb portal, OrganisationFiles files, Au
                 (text.BackgroundPath, text.BackgroundName) = (null, null);
             }
 
-            var items = imported.Where(i => i.Files.All(p => OrganisationFiles.FileIdOf(p) is not null)).Take(MaxItems).ToList();
-            schedule.ItemsJson = ScheduleFile.ItemsToJson(items, p => p);
-            schedule.ItemCount = items.Count;
-            db.Schedules.Add(schedule);
-            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-            return schedule.Id;
-        }
-        catch
-        {
-            foreach (var file in stored)
-            {
-                files.Delete(organisation.Id, file.Id);
-            }
-
-            throw;
+            return imported.Where(i => i.Files.All(p => OrganisationFiles.FileIdOf(p) is not null)).Take(MaxItems).ToList();
         }
         finally
         {

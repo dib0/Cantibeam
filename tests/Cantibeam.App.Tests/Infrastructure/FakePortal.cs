@@ -29,6 +29,9 @@ internal sealed class FakePortal : HttpMessageHandler
 
     public List<(DateOnly Date, string Title, long Size)> Uploads { get; } = [];
 
+    /// <summary>Schedules saved over from the app: which one, the version it was based on, the file's size.</summary>
+    public List<(Guid Id, int Version, long Size)> Replacements { get; } = [];
+
     public List<string> Calls { get; } = [];
 
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
@@ -94,6 +97,24 @@ internal sealed class FakePortal : HttpMessageHandler
                 var date = DateOnly.Parse(query["date"]!, System.Globalization.CultureInfo.InvariantCulture);
                 Uploads.Add((date, query["title"]!, bytes.Length));
                 return Json(HttpStatusCode.OK, new ScheduleSummaryDto(Guid.NewGuid(), date, query["title"]!, ScheduleStatus.Draft, DateTimeOffset.UtcNow, 1), SyncJsonContext.Default.ScheduleSummaryDto);
+            case ("PUT", _) when api.StartsWith("schedules/", StringComparison.Ordinal) && api.EndsWith("/package", StringComparison.Ordinal):
+                var id = Guid.Parse(api["schedules/".Length..^"/package".Length]);
+                var version = int.Parse(query["version"]!, System.Globalization.CultureInfo.InvariantCulture);
+                var index = Schedules.FindIndex(s => s.Id == id);
+                if (index < 0)
+                {
+                    return new HttpResponseMessage(HttpStatusCode.NotFound);
+                }
+
+                if (Schedules[index].Version != version)
+                {
+                    return new HttpResponseMessage(HttpStatusCode.Conflict) { Content = new StringContent("\"Someone changed this schedule on the portal after you opened it.\"") };
+                }
+
+                var content = await request.Content!.ReadAsByteArrayAsync(cancellationToken);
+                Replacements.Add((id, version, content.Length));
+                Schedules[index] = Schedules[index] with { Version = version + 1, Modified = DateTimeOffset.UtcNow };
+                return Json(HttpStatusCode.OK, Schedules[index], SyncJsonContext.Default.ScheduleSummaryDto);
             default:
                 return new HttpResponseMessage(HttpStatusCode.NotFound);
         }

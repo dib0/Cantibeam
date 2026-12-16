@@ -116,7 +116,17 @@ public static class SyncApiEndpoints
             }
 
             var id = await sync.UploadScheduleAsync(App(http), http.Request.Body, day, title, http.RequestAborted).ConfigureAwait(false);
-            return Results.Created($"/schedules/{id}", new ScheduleSummaryDto(id, day, title, ScheduleStatus.Draft, DateTimeOffset.UtcNow, 0));
+            return Results.Created($"/schedules/{id}", new ScheduleSummaryDto(id, day, title, ScheduleStatus.Draft, DateTimeOffset.UtcNow, 0, 0));
+        });
+        api.MapPut("/schedules/{id:guid}/package", async (HttpContext http, Guid id, SyncService sync, [FromQuery] int? version) =>
+        {
+            if (version is not { } expected)
+            {
+                return Results.BadRequest();
+            }
+
+            var saved = await sync.ReplaceScheduleAsync(App(http), id, expected, http.Request.Body, http.RequestAborted).ConfigureAwait(false);
+            return Results.Json(saved, SyncJsonContext.Default.ScheduleSummaryDto);
         });
     }
 

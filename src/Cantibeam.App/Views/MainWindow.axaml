@@ -40,6 +40,8 @@
             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Save}" /></MenuItem.Icon>
           </MenuItem>
           <MenuItem Header="Save schedule _as..." Command="{Binding SaveScheduleAsCommand}" InputGesture="{Binding Shortcuts[save-as]}" />
+          <MenuItem Header="Open schedule from the portal..." Command="{Binding ShowPortalCommand}" />
+          <MenuItem Header="Save schedule to the portal" Command="{Binding SaveScheduleToPortalCommand}" />
           <MenuItem Header="_Print song sheets for schedule..." Command="{Binding PrintScheduleSongsCommand}" >
             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Print}" /></MenuItem.Icon>
           </MenuItem>

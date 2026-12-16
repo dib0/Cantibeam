@@ -1069,6 +1069,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         MoveDownCommand.NotifyCanExecuteChanged();
         SaveScheduleCommand.NotifyCanExecuteChanged();
         SaveScheduleAsCommand.NotifyCanExecuteChanged();
+        SaveScheduleToPortalCommand.NotifyCanExecuteChanged();
         PrintScheduleSongsCommand.NotifyCanExecuteChanged();
         SendScheduleToPlanningCenterCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(IsScheduleEmpty));
@@ -1435,7 +1436,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
 
         try
         {
-            await OpenScheduleFileAsync(await PortalSync.DownloadScheduleAsync(_portal.Client!, today, _portal.DownloadFolder));
+            await OpenScheduleFileAsync(await _portal.DownloadScheduleAsync(today));
         }
         catch (Exception ex) when (ex is PortalClientException or IOException or UnauthorizedAccessException)
         {
@@ -1449,18 +1450,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     {
         Func<string, Task<bool>>? save = ScheduleItems.Count == 0 ? null : async path =>
         {
-            // A copy for sending: the open schedule keeps its own file and unsaved state.
-            var schedule = Document.Schedule;
-            var (file, modified) = (schedule.FilePath, schedule.IsModified);
-            try
-            {
-                await ScheduleFile.SaveAsync(schedule, path, embedMedia: true);
-            }
-            finally
-            {
-                (schedule.FilePath, schedule.IsModified) = (file, modified);
-            }
-
+            await SaveCopyAsync(path);
             return true;
         };
         var vm = new PortalViewModel(_portal, _services, _dialogs, async path =>
@@ -1469,9 +1459,85 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             {
                 await OpenScheduleFileAsync(path);
             }
-        }, save, Document.FilePath is { } file ? Path.GetFileNameWithoutExtension(file) : null);
+        }, save, Document.FilePath is { } file ? Path.GetFileNameWithoutExtension(file) : null, Document.SavePath);
         await _dialogs.ShowPortalAsync(vm);
         PortalStatus = PortalViewModel.SyncLine(_portal.Sync);
+    }
+
+    // A copy of the open schedule with its media inside, for the portal: the open schedule keeps its own file and unsaved state.
+    private async Task SaveCopyAsync(string path)
+    {
+        var schedule = Document.Schedule;
+        var (file, modified) = (schedule.FilePath, schedule.IsModified);
+        try
+        {
+            await ScheduleFile.SaveAsync(schedule, path, embedMedia: true);
+        }
+        finally
+        {
+            (schedule.FilePath, schedule.IsModified) = (file, modified);
+        }
+    }
+
+    /// <summary>
+    /// File > Save schedule to the portal: saves the open schedule here and puts its items over the schedule on the
+    /// portal it came from. A schedule that did not come from the portal opens Tools > Portal, to send it as a new
+    /// draft. When someone changed it on the portal in the meantime, nothing is overwritten: it can go as a new draft.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(HasScheduleItems))]
+    private async Task SaveScheduleToPortalAsync()
+    {
+        var link = _portal.ScheduleFor(Document.SavePath);
+        if (!_portal.IsLinked || link is null)
+        {
+            await ShowPortalAsync();
+            return;
+        }
+
+        var path = Document.SavePath!;
+        if (Document.IsModified)
+        {
+            await SaveToAsync(path);
+            if (Document.IsModified)
+            {
+                return;
+            }
+        }
+
+        var temp = Path.Combine(Path.GetTempPath(), "cantibeam-send-" + Guid.NewGuid().ToString("N") + ScheduleFile.Extension);
+        try
+        {
+            await SaveCopyAsync(temp);
+            try
+            {
+                var saved = await _portal.SaveScheduleAsync(path, temp);
+                StatusText = Loc.F("Saved “{0}” on the portal.", saved.Title);
+            }
+            catch (PortalClientException ex) when (ex.Failure == PortalFailure.Changed)
+            {
+                if (!await _dialogs.ConfirmAsync(Loc.T("Save schedule to the portal"),
+                        Loc.F("“{0}” was changed on the portal after you opened it, or someone is editing it there now ({1}). Your changes are not saved over theirs. Send your version as a new draft instead?", link.Title, ex.Message),
+                        Loc.T("Send as draft")))
+                {
+                    return;
+                }
+
+                var sent = await _portal.SendScheduleAsync(path, temp, link.Date, link.Title);
+                StatusText = Loc.F("“{0}” is on the portal as a draft for {1}.", sent.Title, sent.Date.ToString("d", System.Globalization.CultureInfo.CurrentCulture));
+            }
+        }
+        catch (PortalClientException ex)
+        {
+            await _dialogs.ShowMessageAsync(Loc.T("Could not save schedule"), PortalViewModel.Describe(ex));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            await _dialogs.ShowMessageAsync(Loc.T("Could not save schedule"), ex.Message);
+        }
+        finally
+        {
+            File.Delete(temp);
+        }
     }
 
     /// <summary>Syncs with the portal now, from the status bar.</summary>

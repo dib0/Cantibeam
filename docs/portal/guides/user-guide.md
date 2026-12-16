@@ -405,7 +405,7 @@ Linking connects a Cantibeam computer to your organisation. It then:
 - keeps songs, Bibles and media in step with the portal, both ways;
 - sends song usage to the portal, for the statistics;
 - offers the ready schedule of the day when Cantibeam starts;
-- lets you download any schedule, and send the open schedule to the portal.
+- lets you open any schedule, send the open schedule to the portal, and save your changes back to it.
 
 Only owners, and members an owner allowed, can link an app.
 
@@ -428,11 +428,16 @@ synced at 10:42*. Click it, or choose *Sync now* in the Portal window, to sync a
 
 - **Today's schedule**: when Cantibeam starts and the portal has a ready schedule for today, Cantibeam asks whether
   to open it.
-- **Any schedule**: in the Portal window, under *Schedules on the portal*, choose the dates with *From* and *to*,
+- **Any schedule**, for example tomorrow's: choose *File > Open schedule from the portal...* (or *Tools > Portal...*). In the Portal window, under *Schedules on the portal*, choose the dates with *From* and *to*,
   tick *Drafts too* if needed, and choose *Find*. Pick a schedule and choose *Download and open*. Downloaded
   schedules are kept in the *Schedules folder* (normally *Documents\Cantibeam*); *Choose...* picks another one.
 - **Sending a schedule**: a schedule made in Cantibeam goes to the portal only when you ask for it. Under *Send the
   open schedule*, check the title and date and choose *Send as draft*. It arrives on the portal as a draft.
+- **Saving changes**: when you have changed a schedule that came from the portal (or that you sent as a draft),
+  choose *File > Save schedule to the portal*. Cantibeam saves it on the computer and puts its items over the
+  schedule on the portal; its date, title and status stay. If someone changed the schedule on the portal after you
+  opened it, or is editing it there now, nothing is overwritten: Cantibeam offers to send your version as a new
+  draft instead.
 
 ### Removing the link
 

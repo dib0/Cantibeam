@@ -27,6 +27,9 @@ public enum PortalFailure
 
     /// <summary>The portal refused the request (not found, not allowed, invalid).</summary>
     Refused,
+
+    /// <summary>Someone changed or is editing the same thing on the portal: the request was refused to keep their work.</summary>
+    Changed,
 }
 
 /// <summary>A portal call that did not work.</summary>
@@ -224,6 +227,20 @@ public sealed class PortalClient : IDisposable
         }, r => JsonAsync(r, SyncJsonContext.Default.ScheduleSummaryDto, cancellationToken), cancellationToken);
     }
 
+    /// <summary>
+    /// Replaces the items of schedule <paramref name="id"/> on the portal with those of a local schedule file (only
+    /// when the user asks for it). Refused with <see cref="PortalFailure.Changed"/> when it changed on the portal after
+    /// <paramref name="version"/>, or someone is editing it there. Returns the schedule as it is now.
+    /// </summary>
+    public Task<ScheduleSummaryDto> ReplaceScheduleAsync(Guid id, int version, Func<Stream> openFile, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(openFile);
+        return SendAsync(() => new HttpRequestMessage(HttpMethod.Put, Api(string.Create(CultureInfo.InvariantCulture, $"schedules/{id}/package?version={version}")))
+        {
+            Content = new StreamContent(openFile()),
+        }, r => JsonAsync(r, SyncJsonContext.Default.ScheduleSummaryDto, cancellationToken), cancellationToken);
+    }
+
     /// <summary>Stores the tokens of a new link (from <see cref="PortalLinker"/>).</summary>
     public async Task AcceptTokensAsync(TokenResponseDto tokens, CancellationToken cancellationToken = default)
     {
@@ -294,7 +311,7 @@ public sealed class PortalClient : IDisposable
                 if (!response.IsSuccessStatusCode)
                 {
                     var detail = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-                    throw new PortalClientException(PortalFailure.Refused, string.IsNullOrWhiteSpace(detail) || detail.Length > 300 || detail.TrimStart().StartsWith('<')
+                    throw new PortalClientException(response.StatusCode == HttpStatusCode.Conflict ? PortalFailure.Changed : PortalFailure.Refused, string.IsNullOrWhiteSpace(detail) || detail.Length > 300 || detail.TrimStart().StartsWith('<')
                         ? $"The portal refused the request ({(int)response.StatusCode})."
                         : detail.Trim().Trim('"'));
                 }

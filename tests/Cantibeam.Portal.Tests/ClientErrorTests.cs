@@ -44,7 +44,7 @@ public sealed class ClientErrorTests
 
         (client, _, _) = Client(_ => new HttpResponseMessage(HttpStatusCode.Conflict) { Content = new StringContent("\"The schedule is being edited.\"") });
         var refused = await FailsAsync(() => client.GetLinkAsync(Ct));
-        Assert.Equal((PortalFailure.Refused, "The schedule is being edited."), (refused.Failure, refused.Message));
+        Assert.Equal((PortalFailure.Changed, "The schedule is being edited."), (refused.Failure, refused.Message));
 
         (client, _, _) = Client(_ => new HttpResponseMessage(HttpStatusCode.BadRequest) { Content = new StringContent("<html>error page</html>") });
         Assert.Equal("The portal refused the request (400).", (await FailsAsync(() => client.GetLinkAsync(Ct))).Message);

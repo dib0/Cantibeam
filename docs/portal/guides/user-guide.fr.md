@@ -449,7 +449,7 @@ La liaison connecte un ordinateur Cantibeam à votre organisation. Ensuite, il :
 - garde les chants, les Bibles et les médias synchronisés avec le portail, dans les deux sens ;
 - envoie l'utilisation des chants au portail, pour les statistiques ;
 - propose le déroulement prêt du jour au démarrage de Cantibeam ;
-- vous permet de télécharger n'importe quel déroulement, et d'envoyer le déroulement ouvert au portail.
+- vous permet d'ouvrir n'importe quel déroulement, d'envoyer le déroulement ouvert au portail et d'y enregistrer vos modifications.
 
 Seuls les propriétaires, et les membres qu'un propriétaire a autorisés, peuvent lier une application.
 
@@ -475,13 +475,19 @@ Cantibeam*, pour synchroniser immédiatement.
 
 - **Le déroulement du jour** : quand Cantibeam démarre et que le portail a un déroulement prêt pour
   aujourd'hui, Cantibeam demande s'il faut l'ouvrir.
-- **N'importe quel déroulement** : dans la fenêtre *Portail Cantibeam*, sous *Déroulements sur le portail*,
+- **N'importe quel déroulement**, par exemple celui de demain : choisissez *Fichier > Ouvrir un déroulement depuis le
+  portail...* (ou *Outils > Portail...*). Dans la fenêtre *Portail Cantibeam*, sous *Déroulements sur le portail*,
   choisissez les dates avec *Du* et *à*, cochez *Brouillons aussi* si nécessaire, puis choisissez *Rechercher*.
   Sélectionnez un déroulement et choisissez *Télécharger et ouvrir*. Les déroulements téléchargés sont conservés
   dans le *Dossier des déroulements* (normalement *Documents\Cantibeam*) ; *Choisir...* en choisit un autre.
 - **Envoyer un déroulement** : un déroulement créé dans Cantibeam n'est envoyé au portail que si vous le demandez.
   Sous *Envoyer le déroulement ouvert*, vérifiez le titre et la date, puis choisissez *Envoyer comme brouillon*. Il
   arrive sur le portail comme brouillon.
+- **Enregistrer les modifications** : quand vous avez modifié un déroulement venu du portail (ou envoyé comme
+  brouillon), choisissez *Fichier > Enregistrer le déroulement sur le portail*. Cantibeam l'enregistre sur
+  l'ordinateur et place ses éléments sur le déroulement du portail ; la date, le titre et le statut restent. Si
+  quelqu'un a modifié le déroulement sur le portail après que vous l'avez ouvert, ou le modifie en ce moment, rien
+  n'est écrasé : Cantibeam propose d'envoyer plutôt votre version comme nouveau brouillon.
 
 ### Supprimer la liaison
 

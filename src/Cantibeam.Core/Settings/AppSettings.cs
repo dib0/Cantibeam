@@ -326,6 +326,9 @@ public sealed class AppSettings
     /// <summary>Where schedules from the portal are saved; null for <see cref="DefaultPortalDownloadFolder"/>.</summary>
     public string? PortalDownloadFolder { get; set; }
 
+    /// <summary>The schedule files that were opened from the portal, newest last, so changes can be saved back to it.</summary>
+    public List<PortalScheduleLink> PortalSchedules { get; set; } = [];
+
     /// <summary>
     /// The standard folder for schedules from the portal: Documents\Cantibeam. Linux may have no documents folder
     /// (no home directory set), so the home folder, and failing that the temp folder, stand in: never a relative path.
@@ -389,6 +392,20 @@ public sealed class AppSettings
         BibleMinFontSize = BibleMinFontSize,
         BibleMaxFontSize = BibleMaxFontSize,
     };
+}
+
+/// <summary>A local schedule file that came from the portal: which schedule it is there, and the version it was.</summary>
+public sealed class PortalScheduleLink
+{
+    public string Path { get; set; } = string.Empty;
+
+    public Guid Id { get; set; }
+
+    public int Version { get; set; }
+
+    public string Title { get; set; } = string.Empty;
+
+    public DateOnly Date { get; set; }
 }
 
 [JsonSourceGenerationOptions(WriteIndented = true, UseStringEnumConverter = true, PropertyNameCaseInsensitive = true)]

@@ -268,6 +268,12 @@ public sealed class ClientSyncTests
         var refused = await Assert.ThrowsAsync<PortalClientException>(() => app.Client.UploadScheduleAsync(() => new MemoryStream([1]), today, "Junk", Ct));
         Assert.Equal(PortalFailure.Refused, refused.Failure);
 
+        // Changes made in the app go back over the schedule; an outdated version is refused as changed.
+        var back = await app.Client.ReplaceScheduleAsync(found.Id, found.Version, () => File.OpenRead(path), Ct);
+        Assert.Equal((found.Id, found.Version + 1), (back.Id, back.Version));
+        var stale = await Assert.ThrowsAsync<PortalClientException>(() => app.Client.ReplaceScheduleAsync(found.Id, found.Version, () => File.OpenRead(path), Ct));
+        Assert.Equal(PortalFailure.Changed, stale.Failure);
+
         // Library calls with names the portal would refuse never leave the app.
         await Assert.ThrowsAsync<ArgumentException>(() => app.Client.DeleteFileAsync(LibraryFileKind.Bible, "../x", Ct));
         Assert.False(await app.Client.DeleteFileAsync(LibraryFileKind.Bible, "missing.xml", Ct));

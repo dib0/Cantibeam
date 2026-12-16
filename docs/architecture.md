@@ -224,7 +224,9 @@ at the last sync, so additions, changes and deletions on either side are carried
 sides goes to the newer one. The engine saves its state (`portal-sync.json`) after each step, so an interrupted sync
 continues where it stopped. The portal side is `SyncService`, reached through `SyncApiEndpoints`, which
 authenticates the bearer token on every call. Schedules are not synced: they are downloaded (S6) or sent as a draft
-on request.
+on request. A downloaded schedule is remembered with its version (`PortalScheduleLink` in the settings); *File > Save
+schedule to the portal* puts the app's items over it (`PUT /api/v1/schedules/{id}/package?version`), refused with 409
+when it changed on the portal in the meantime or is locked by an editor there.
 
 ### S6 Today's schedule at start
 

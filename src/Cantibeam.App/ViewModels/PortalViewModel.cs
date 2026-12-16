@@ -29,12 +29,15 @@ public sealed partial class PortalViewModel : ViewModelBase
     private readonly IDialogService _dialogs;
     private readonly Func<string, Task> _openSchedule;
     private readonly Func<string, Task<bool>>? _saveScheduleTo;
+    private readonly string? _schedulePath;
 
     /// <param name="openSchedule">Opens a downloaded schedule file in the app.</param>
     /// <param name="saveScheduleTo">Saves the open schedule to a file, for sending; null when there is nothing to send.</param>
     /// <param name="scheduleTitle">The open schedule's name, suggested as the title on the portal.</param>
-    public PortalViewModel(PortalConnection portal, AppServices services, IDialogService dialogs, Func<string, Task> openSchedule, Func<string, Task<bool>>? saveScheduleTo, string? scheduleTitle)
+    /// <param name="schedulePath">The open schedule's file: once sent, saving it to the portal updates that draft.</param>
+    public PortalViewModel(PortalConnection portal, AppServices services, IDialogService dialogs, Func<string, Task> openSchedule, Func<string, Task<bool>>? saveScheduleTo, string? scheduleTitle, string? schedulePath = null)
     {
+        _schedulePath = schedulePath;
         ArgumentNullException.ThrowIfNull(portal);
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(dialogs);
@@ -130,6 +133,7 @@ public sealed partial class PortalViewModel : ViewModelBase
         {
             PortalFailure.Unreachable => Loc.T("The portal could not be reached. Check the address and the internet connection, and try again."),
             PortalFailure.Unlinked => Loc.T("This app is no longer linked to the portal. Link it again."),
+            PortalFailure.Changed => Loc.F("Someone changed this on the portal: {0}", ex.Message),
             _ => Loc.F("The portal refused this: {0}", ex.Message),
         };
     }
@@ -218,7 +222,7 @@ public sealed partial class PortalViewModel : ViewModelBase
         string? path = null;
         await RunAsync(async () =>
         {
-            path = await PortalSync.DownloadScheduleAsync(_portal.Client!, entry.Schedule, DownloadFolder);
+            path = await _portal.DownloadScheduleAsync(entry.Schedule);
             Status = Loc.F("Saved {0}.", Path.GetFileName(path));
         });
 
@@ -246,7 +250,7 @@ public sealed partial class PortalViewModel : ViewModelBase
                 }
 
                 var date = DateOnly.FromDateTime(SendDate!.Value);
-                var sent = await _portal.Client!.UploadScheduleAsync(() => File.OpenRead(temp), date, SendTitle.Trim());
+                var sent = await _portal.SendScheduleAsync(_schedulePath, temp, date, SendTitle.Trim());
                 await FindAsync();
                 Status = Loc.F("“{0}” is on the portal as a draft for {1}.", sent.Title, sent.Date.ToString("d", CultureInfo.CurrentCulture));
             });

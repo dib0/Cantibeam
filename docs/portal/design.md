@@ -52,7 +52,7 @@ a global query filter on it, so a forgotten `Where` cannot leak data between org
 - A schedule has a date, a title, a status (Draft or Final) and items.
 - Editing takes a lock (user, expiry 2 minutes, renewed every 30 seconds while the editor is open). Others see who
   is editing and can only read.
-- Cantibeam apps download only Final schedules by themselves (the schedule for today on start). A user can still pick any schedule, draft or final, in the app to download it. Every schedule can also be downloaded from the portal as a `.cbschedule` package.
+- Cantibeam apps download only Final schedules by themselves (the schedule for today on start). A user can still pick any schedule, draft or final, in the app to download it, and save changes made in the app back over it (*File > Save schedule to the portal*): refused when the schedule changed on the portal since it was downloaded or is being edited there, in which case the app offers to send it as a new draft. Every schedule can also be downloaded from the portal as a `.cbschedule` package.
 - Retention: a schedule, with its files, is deleted `RetentionDays` (default 14, set by an owner) after its date.
 
 ## Sync API (`/api/v1`, bearer token of an app link)
@@ -70,6 +70,7 @@ a global query filter on it, so a forgotten `Where` cannot leak data between org
 | `GET  /api/v1/schedules?from&to[&drafts=true]` | Final schedules in a date range; with `drafts=true` also drafts |
 | `GET  /api/v1/schedules/{id}/package` | The schedule as a `.cbschedule` file |
 | `POST /api/v1/schedules?date&title` | Upload a local schedule as a draft (only when the user asks) |
+| `PUT  /api/v1/schedules/{id}/package?version` | Replace a schedule's items with those of a local schedule (only when the user asks); 409 when it changed after `version` or someone is editing it |
 
 ## In the app (`Cantibeam.Sync/Client`, Tools > Portal)
 

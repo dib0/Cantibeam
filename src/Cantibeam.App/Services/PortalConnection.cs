@@ -1,3 +1,4 @@
+using Cantibeam.Core.Settings;
 using Cantibeam.Sync.Client;
 using Cantibeam.Sync.Contracts;
 
@@ -43,6 +44,66 @@ public sealed class PortalConnection : IPortalTokenStore, IDisposable
 
     /// <summary>The folder schedules from the portal are saved in.</summary>
     public string DownloadFolder => _services.Settings.PortalDownloadFolderOrDefault;
+
+    /// <summary>How many schedules from the portal are remembered for saving back.</summary>
+    internal const int RememberedSchedules = 50;
+
+    private static StringComparison PathComparison => OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+
+    /// <summary>The portal schedule a local schedule file came from, or null.</summary>
+    public PortalScheduleLink? ScheduleFor(string? path) =>
+        string.IsNullOrEmpty(path) ? null : _services.Settings.PortalSchedules.LastOrDefault(l => string.Equals(l.Path, Path.GetFullPath(path), PathComparison));
+
+    /// <summary>Downloads a schedule into the download folder and remembers where it came from. Returns the file.</summary>
+    public async Task<string> DownloadScheduleAsync(ScheduleSummaryDto schedule, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(schedule);
+        var client = Client ?? throw new PortalClientException(PortalFailure.Unlinked, "This app is not linked to a portal.");
+        var path = await PortalSync.DownloadScheduleAsync(client, schedule, DownloadFolder, cancellationToken).ConfigureAwait(false);
+        await RememberAsync(path, schedule).ConfigureAwait(false);
+        return path;
+    }
+
+    /// <summary>
+    /// Saves the schedule file <paramref name="file"/> (a copy of <paramref name="path"/> with its media inside) over
+    /// the portal schedule that <paramref name="path"/> came from. Throws <see cref="PortalClientException"/>, with
+    /// <see cref="PortalFailure.Changed"/> when someone changed it on the portal in the meantime.
+    /// </summary>
+    public async Task<ScheduleSummaryDto> SaveScheduleAsync(string path, string file, CancellationToken cancellationToken = default)
+    {
+        var client = Client ?? throw new PortalClientException(PortalFailure.Unlinked, "This app is not linked to a portal.");
+        var link = ScheduleFor(path) ?? throw new InvalidOperationException("This schedule did not come from the portal.");
+        var saved = await client.ReplaceScheduleAsync(link.Id, link.Version, () => File.OpenRead(file), cancellationToken).ConfigureAwait(false);
+        await RememberAsync(path, saved).ConfigureAwait(false);
+        return saved;
+    }
+
+    /// <summary>Sends a schedule file as a new draft and remembers that <paramref name="path"/> is now that draft.</summary>
+    public async Task<ScheduleSummaryDto> SendScheduleAsync(string? path, string file, DateOnly date, string title, CancellationToken cancellationToken = default)
+    {
+        var client = Client ?? throw new PortalClientException(PortalFailure.Unlinked, "This app is not linked to a portal.");
+        var sent = await client.UploadScheduleAsync(() => File.OpenRead(file), date, title, cancellationToken).ConfigureAwait(false);
+        if (!string.IsNullOrEmpty(path))
+        {
+            await RememberAsync(path, sent).ConfigureAwait(false);
+        }
+
+        return sent;
+    }
+
+    private async Task RememberAsync(string path, ScheduleSummaryDto schedule)
+    {
+        var full = Path.GetFullPath(path);
+        var list = _services.Settings.PortalSchedules;
+        list.RemoveAll(l => string.Equals(l.Path, full, PathComparison));
+        list.Add(new PortalScheduleLink { Path = full, Id = schedule.Id, Version = schedule.Version, Title = schedule.Title, Date = schedule.Date });
+        if (list.Count > RememberedSchedules)
+        {
+            list.RemoveRange(0, list.Count - RememberedSchedules);
+        }
+
+        await _services.SaveSettingsAsync().ConfigureAwait(false);
+    }
 
     string? IPortalTokenStore.RefreshToken => _services.Settings.PortalTokenValue;
 

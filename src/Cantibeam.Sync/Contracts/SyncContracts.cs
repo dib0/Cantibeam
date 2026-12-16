@@ -156,7 +156,7 @@ public enum ScheduleStatus
 }
 
 /// <summary>A schedule in a list.</summary>
-public sealed record ScheduleSummaryDto(Guid Id, DateOnly Date, string Title, ScheduleStatus Status, DateTimeOffset Modified, int ItemCount);
+public sealed record ScheduleSummaryDto(Guid Id, DateOnly Date, string Title, ScheduleStatus Status, DateTimeOffset Modified, int ItemCount, int Version = 0);
 
 /// <summary>The answer of the OAuth token endpoint (RFC 6749 section 5.1).</summary>
 public sealed record TokenResponseDto(

@@ -1137,5 +1137,10 @@
   "Listening for Bible references...": "Escuchando referencias bíblicas...",
   "Bible references could not be found:": "No se pudieron encontrar referencias bíblicas:",
   "Listening for Bible references needs OpenAI, Mistral or an OpenAI-compatible server with speech recognition. Choose one in Options, AI.": "Escuchar referencias bíblicas necesita OpenAI, Mistral o un servidor compatible con OpenAI con reconocimiento de voz. Elija uno en Opciones, IA.",
-  "Video and audio need VLC. Download it from videolan.org, put it in Applications, then restart Cantibeam.": "El vídeo y el audio necesitan VLC. Descárguelo de videolan.org, póngalo en Aplicaciones y reinicie Cantibeam."
+  "Video and audio need VLC. Download it from videolan.org, put it in Applications, then restart Cantibeam.": "El vídeo y el audio necesitan VLC. Descárguelo de videolan.org, póngalo en Aplicaciones y reinicie Cantibeam.",
+  "Open schedule from the portal...": "Abrir programa del portal...",
+  "Save schedule to the portal": "Guardar programa en el portal",
+  "Saved “{0}” on the portal.": "«{0}» se ha guardado en el portal.",
+  "“{0}” was changed on the portal after you opened it, or someone is editing it there now ({1}). Your changes are not saved over theirs. Send your version as a new draft instead?": "«{0}» se cambió en el portal después de que usted lo abriera, o alguien lo está editando ahora ({1}). Sus cambios no se guardan encima de los suyos. ¿Enviar su versión como un nuevo borrador?",
+  "Someone changed this on the portal: {0}": "Alguien cambió esto en el portal: {0}"
 }

@@ -431,7 +431,7 @@ La vinculación conecta un ordenador de Cantibeam con su organización. A partir
 - mantiene las canciones, las Biblias y los medios al día con el portal, en ambos sentidos;
 - envía al portal el uso de las canciones, para las estadísticas;
 - ofrece el programa listo del día cuando Cantibeam se inicia;
-- le permite descargar cualquier programa y enviar al portal el programa abierto.
+- le permite abrir cualquier programa, enviar al portal el programa abierto y guardar allí sus cambios.
 
 Solo los propietarios, y los miembros a los que un propietario lo ha permitido, pueden vincular una aplicación.
 
@@ -456,12 +456,18 @@ sincronizar inmediatamente.
 
 - **El programa de hoy**: cuando Cantibeam se inicia y el portal tiene un programa listo para hoy, Cantibeam
   pregunta si desea abrirlo.
-- **Cualquier programa**: en la ventana Portal, en *Programas en el portal*, elija las fechas con *Desde* y *a*,
+- **Cualquier programa**, por ejemplo el de mañana: elija *Archivo > Abrir programa del portal...* (o
+  *Herramientas > Portal...*). En la ventana Portal, en *Programas en el portal*, elija las fechas con *Desde* y *a*,
   marque *También borradores* si hace falta, y elija *Buscar*. Seleccione un programa y elija *Descargar y abrir*.
   Los programas descargados se guardan en la *Carpeta de programas* (normalmente *Documents\Cantibeam*); *Elegir...*
   selecciona otra.
 - **Enviar un programa**: un programa creado en Cantibeam solo va al portal cuando usted lo pide. En *Enviar el
   programa abierto*, compruebe el título y la fecha y elija *Enviar como borrador*. Llega al portal como borrador.
+- **Guardar los cambios**: cuando haya cambiado un programa que vino del portal (o que envió como borrador), elija
+  *Archivo > Guardar programa en el portal*. Cantibeam lo guarda en el equipo y pone sus elementos sobre el programa
+  del portal; la fecha, el título y el estado se mantienen. Si alguien cambió el programa en el portal después de que
+  usted lo abriera, o lo está editando ahora, no se sobrescribe nada: Cantibeam ofrece enviar su versión como un
+  nuevo borrador.
 
 ### Quitar la vinculación
 

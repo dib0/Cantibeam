@@ -50,8 +50,13 @@ public sealed class StorageTests : IDisposable
 
         // A user who chooses "follow system" again afterwards keeps that choice.
         settings.UiTheme = Cantibeam.Core.Settings.UiTheme.System;
+        var id = Guid.NewGuid();
+        settings.PortalSchedules.Add(new Cantibeam.Core.Settings.PortalScheduleLink { Path = file, Id = id, Version = 3, Title = "Evening", Date = new DateOnly(2026, 12, 17) });
         await store.SaveAsync(settings, ct);
-        Assert.Equal(Cantibeam.Core.Settings.UiTheme.System, (await store.LoadAsync(ct)).UiTheme);
+        var loaded = await store.LoadAsync(ct);
+        Assert.Equal(Cantibeam.Core.Settings.UiTheme.System, loaded.UiTheme);
+        var link = Assert.Single(loaded.PortalSchedules);
+        Assert.Equal((file, id, 3, "Evening", new DateOnly(2026, 12, 17)), (link.Path, link.Id, link.Version, link.Title, link.Date));
     }
 
     [Fact]

@@ -1137,5 +1137,10 @@
   "Listening for Bible references...": "Luisteren naar Bijbelverwijzingen...",
   "Bible references could not be found:": "Bijbelverwijzingen konden niet worden gevonden:",
   "Listening for Bible references needs OpenAI, Mistral or an OpenAI-compatible server with speech recognition. Choose one in Options, AI.": "Luisteren naar Bijbelverwijzingen vraagt OpenAI, Mistral of een OpenAI-compatibele server met spraakherkenning. Kies er een bij Opties, AI.",
-  "Video and audio need VLC. Download it from videolan.org, put it in Applications, then restart Cantibeam.": "Video en audio hebben VLC nodig. Download het van videolan.org, zet het in Programma's en start Cantibeam opnieuw."
+  "Video and audio need VLC. Download it from videolan.org, put it in Applications, then restart Cantibeam.": "Video en audio hebben VLC nodig. Download het van videolan.org, zet het in Programma's en start Cantibeam opnieuw.",
+  "Open schedule from the portal...": "Liturgie van het portaal openen...",
+  "Save schedule to the portal": "Liturgie op het portaal opslaan",
+  "Saved “{0}” on the portal.": "“{0}” is op het portaal opgeslagen.",
+  "“{0}” was changed on the portal after you opened it, or someone is editing it there now ({1}). Your changes are not saved over theirs. Send your version as a new draft instead?": "“{0}” is op het portaal gewijzigd nadat je hem opende, of iemand bewerkt hem daar nu ({1}). Je wijzigingen worden niet over die van hen opgeslagen. Wil je je versie in plaats daarvan als nieuw concept versturen?",
+  "Someone changed this on the portal: {0}": "Iemand heeft dit op het portaal gewijzigd: {0}"
 }

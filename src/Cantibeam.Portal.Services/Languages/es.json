@@ -601,5 +601,6 @@
   "A slide with the titles of the other items in this schedule. It follows the schedule, so it is always up to date.": "Una diapositiva con los títulos de los demás elementos de este programa. Sigue el programa, así que siempre está al día.",
   "The order of service was added.": "Se ha añadido el orden del culto.",
   "Songs, Bible passages, texts, countdowns and the order of service go into the template; pictures, videos, music and presentations do not.": "Las canciones, pasajes bíblicos, textos, cuentas atrás y el orden del culto van en la plantilla; las imágenes, vídeos, música y presentaciones no.",
-  "The organisation's protected data cannot be opened: the portal's master key is not the one it was saved with. Ask the portal administrator to restore the original master key.": "No se pueden abrir los datos protegidos de la organización: la clave maestra del portal no es la que se usó al guardarlos. Pide al administrador del portal que restaure la clave maestra original."
+  "The organisation's protected data cannot be opened: the portal's master key is not the one it was saved with. Ask the portal administrator to restore the original master key.": "No se pueden abrir los datos protegidos de la organización: la clave maestra del portal no es la que se usó al guardarlos. Pide al administrador del portal que restaure la clave maestra original.",
+  "Someone changed this schedule on the portal after you opened it.": "Alguien cambió este programa en el portal después de que lo abrieras."
 }

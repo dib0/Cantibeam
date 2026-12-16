@@ -442,7 +442,7 @@ Das Verknüpfen verbindet einen Cantibeam-Computer mit Ihrer Organisation. Er da
 - hält Lieder, Bibeln und Medien mit dem Portal abgeglichen, in beide Richtungen;
 - sendet die Liednutzung an das Portal, für die Statistik;
 - bietet beim Start von Cantibeam den bereiten Ablauf des Tages an;
-- lässt Sie jeden Ablauf herunterladen und den offenen Ablauf an das Portal senden.
+- lässt Sie jeden Ablauf öffnen, den offenen Ablauf an das Portal senden und Ihre Änderungen dort speichern.
 
 Nur Inhaber und Mitglieder, denen ein Inhaber es erlaubt hat, können eine App verknüpfen.
 
@@ -468,13 +468,19 @@ um sofort zu synchronisieren.
 
 - **Heutiger Ablauf**: Wenn Cantibeam startet und das Portal einen bereiten Ablauf für heute hat, fragt
   Cantibeam, ob er geöffnet werden soll.
-- **Ein beliebiger Ablauf**: Wählen Sie im Portal-Fenster unter *Abläufe auf dem Portal* die Daten mit *Von* und
+- **Ein beliebiger Ablauf**, etwa der von morgen: Wählen Sie *Datei > Ablauf aus dem Portal öffnen...* (oder
+  *Extras > Portal...*). Wählen Sie im Portal-Fenster unter *Abläufe auf dem Portal* die Daten mit *Von* und
   *bis*, setzen Sie bei Bedarf das Häkchen bei *Auch Entwürfe*, und wählen Sie *Suchen*. Wählen Sie einen Ablauf aus
   und dann *Herunterladen und öffnen*. Heruntergeladene Abläufe werden im *Ordner für Abläufe* gespeichert
   (normalerweise *Dokumente\Cantibeam*); mit *Wählen...* wählen Sie einen anderen.
 - **Einen Ablauf senden**: Ein in Cantibeam erstellter Ablauf geht nur dann an das Portal, wenn Sie es möchten.
   Prüfen Sie unter *Den offenen Ablauf senden* Titel und Datum und wählen Sie *Als Entwurf senden*. Er kommt im
   Portal als Entwurf an.
+- **Änderungen speichern**: Haben Sie einen Ablauf aus dem Portal geändert (oder einen, den Sie als Entwurf gesendet
+  haben), wählen Sie *Datei > Ablauf im Portal speichern*. Cantibeam speichert ihn auf dem Computer und setzt seine
+  Elemente über den Ablauf im Portal; Datum, Titel und Status bleiben. Hat jemand den Ablauf im Portal geändert,
+  nachdem Sie ihn geöffnet haben, oder bearbeitet ihn dort gerade, wird nichts überschrieben: Cantibeam bietet an,
+  Ihre Version stattdessen als neuen Entwurf zu senden.
 
 ### Die Verknüpfung entfernen
 

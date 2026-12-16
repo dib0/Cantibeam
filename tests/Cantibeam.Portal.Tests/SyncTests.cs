@@ -240,6 +240,75 @@ public sealed class SyncTests
     }
 
     [Fact]
+    public async Task Apps_save_changes_over_a_schedule_unless_it_changed_on_the_portal()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        var member = await portal.AddMemberAsync(owner);
+        var (app, _) = await portal.LinkAppAsync(owner);
+        var sunday = new DateOnly(2026, 12, 20);
+        var id = await portal.Schedules.CreateAsync(owner.Id, sunday, "Morning", ScheduleStatus.Final, Ct);
+
+        // The app opens it, with a picture added, and saves it back.
+        async Task<string> PackageAsync(string name, params ScheduleItem[] items)
+        {
+            var local = new Schedule();
+            foreach (var item in items)
+            {
+                local.Items.Add(item);
+            }
+
+            var path = Path.Combine(portal.DataDirectory, name + ScheduleFile.Extension);
+            await ScheduleFile.SaveAsync(local, path, embedMedia: true, Ct);
+            return path;
+        }
+
+        var picture = Path.Combine(portal.DataDirectory, "cross.png");
+        await File.WriteAllBytesAsync(picture, [1, 2], Ct);
+        var version = Assert.Single(await portal.Sync.ListSchedulesAsync(app, sunday, sunday, false, Ct)).Version;
+        var first = await PackageAsync("first", new TextItem("Welcome", "Hello"), new ImageItem(picture) { FileName = "cross.png" });
+        ScheduleSummaryDto saved;
+        await using (var upload = File.OpenRead(first))
+        {
+            saved = await portal.Sync.ReplaceScheduleAsync(app, id, version, upload, Ct);
+        }
+
+        Assert.Equal((id, sunday, "Morning", ScheduleStatus.Final, 2, version + 1), (saved.Id, saved.Date, saved.Title, saved.Status, saved.ItemCount, saved.Version));
+        var detail = await portal.Schedules.GetAsync(owner.Id, id, Ct);
+        Assert.Equal(["Welcome", "cross.png"], detail.Items.Select(i => i.Title));
+        Assert.Equal("cross.png", Assert.Single(detail.Files).FileName);
+
+        // Saving again replaces the items; the picture no item uses any more goes.
+        var second = await PackageAsync("second", new TextItem("Notices", "Coffee"));
+        await using (var upload = File.OpenRead(second))
+        {
+            saved = await portal.Sync.ReplaceScheduleAsync(app, id, saved.Version, upload, Ct);
+        }
+
+        detail = await portal.Schedules.GetAsync(owner.Id, id, Ct);
+        Assert.Equal(["Notices"], detail.Items.Select(i => i.Title));
+        Assert.Empty(detail.Files);
+
+        // An older version, or someone editing it on the portal, is refused, and nothing changes.
+        await using (var upload = File.OpenRead(first))
+        {
+            Assert.Equal(PortalErrorKind.Conflict, (await Assert.ThrowsAsync<PortalException>(() => portal.Sync.ReplaceScheduleAsync(app, id, version, upload, Ct))).Kind);
+        }
+
+        Assert.True((await portal.Schedules.AcquireLockAsync(member.Id, id, Ct)).Acquired);
+        await using (var upload = File.OpenRead(first))
+        {
+            Assert.Equal(PortalErrorKind.Conflict, (await Assert.ThrowsAsync<PortalException>(() => portal.Sync.ReplaceScheduleAsync(app, id, saved.Version, upload, Ct))).Kind);
+        }
+
+        await portal.Schedules.ReleaseLockAsync(member.Id, id, Ct);
+        Assert.Equal(["Notices"], (await portal.Schedules.GetAsync(owner.Id, id, Ct)).Items.Select(i => i.Title));
+        await Assert.ThrowsAsync<PortalException>(() => portal.Sync.ReplaceScheduleAsync(app, id, saved.Version, new MemoryStream([1, 2, 3]), Ct));
+        await Assert.ThrowsAsync<PortalException>(() => portal.Sync.ReplaceScheduleAsync(app, Guid.NewGuid(), 0, new MemoryStream([1]), Ct));
+        Assert.Empty((await portal.Schedules.GetAsync(owner.Id, id, Ct)).Files);
+    }
+
+    [Fact]
     public async Task Retention_removes_old_schedules_tombstones_and_expired_tokens()
     {
         await using var portal = await PortalFixture.CreateAsync();

@@ -287,6 +287,16 @@ public sealed class SyncService(PortalDb portal, OrganisationFiles files, Schedu
         return await schedules.ImportPackageAsync(db, app.UserId, package, date, title, scratch, cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>Replaces a schedule's items with those of a file sent by the app (only when its user asks).</summary>
+    public async Task<ScheduleSummaryDto> ReplaceScheduleAsync(AppPrincipal app, Guid scheduleId, int version, Stream package, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(app);
+        await using var db = portal.For(app.OrganisationId);
+        await LivingOrganisationAsync(db, cancellationToken).ConfigureAwait(false);
+        var scratch = Path.Combine(Path.GetTempPath(), "cantibeam-portal");
+        return await schedules.ReplacePackageAsync(db, app.UserId, scheduleId, version, package, scratch, cancellationToken).ConfigureAwait(false);
+    }
+
     private async Task RemoveStoredAsync(Guid organisationId, Guid storedId, CancellationToken cancellationToken)
     {
         await using var db = portal.For(organisationId);

@@ -128,6 +128,103 @@ public sealed class PortalViewModelTests
     });
 
     [Fact]
+    public Task Changes_to_a_schedule_from_the_portal_are_saved_back_to_it() => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        await LinkAsync(h);
+        h.Portal.Package = await PackageAsync(h, "Welcome slide");
+        var tomorrow = Today.AddDays(1);
+        var id = Guid.NewGuid();
+        h.Portal.Schedules.Add(new ScheduleSummaryDto(id, tomorrow, "Evening", ScheduleStatus.Draft, DateTimeOffset.UtcNow, 1, 4));
+
+        // Any date can be opened: tomorrow's draft here.
+        h.Dialogs.Portal = async vm =>
+        {
+            await vm.LoadCommand.ExecuteAsync(null);
+            vm.SelectedSchedule = vm.Schedules.Single(s => s.Schedule.Id == id);
+            await vm.DownloadCommand.ExecuteAsync(null);
+        };
+        await h.Vm.ShowPortalCommand.ExecuteAsync(null);
+        var link = Assert.Single(h.Settings.PortalSchedules);
+        Assert.Equal((id, 4, "Evening", tomorrow, Path.GetFullPath(h.Vm.Document.FilePath!)), (link.Id, link.Version, link.Title, link.Date, link.Path));
+
+        // A change is saved here first, then over the schedule on the portal, which then has a new version.
+        h.Vm.InsertItem(new TextItem("Notices", "Coffee"), 1);
+        Assert.True(h.Vm.SaveScheduleToPortalCommand.CanExecute(null));
+        await h.Vm.SaveScheduleToPortalCommand.ExecuteAsync(null);
+        Assert.False(h.Vm.Document.IsModified);
+        Assert.Equal(2, (await ScheduleFile.LoadAsync(h.Vm.Document.FilePath!, h.Data.File("check"), TestContext.Current.CancellationToken)).Items.Count);
+        var replaced = Assert.Single(h.Portal.Replacements);
+        Assert.Equal((id, 4), (replaced.Id, replaced.Version));
+        Assert.True(replaced.Size > 0);
+        Assert.Equal(5, Assert.Single(h.Settings.PortalSchedules).Version);
+        Assert.Equal(Loc.F("Saved “{0}” on the portal.", "Evening"), h.Vm.StatusText);
+
+        // Someone changed it on the portal meanwhile: nothing is overwritten; declined, nothing is sent at all.
+        h.Portal.Schedules[0] = h.Portal.Schedules[0] with { Version = 9 };
+        h.Dialogs.ConfirmResults.Enqueue(false);
+        await h.Vm.SaveScheduleToPortalCommand.ExecuteAsync(null);
+        Assert.Contains(h.Dialogs.Confirms, c => c.Title == Loc.T("Save schedule to the portal") && c.Message.Contains("Evening", StringComparison.Ordinal));
+        Assert.Single(h.Portal.Replacements);
+        Assert.Empty(h.Portal.Uploads);
+
+        // Accepted: it goes as a new draft for the same date, and further saves update that draft.
+        h.Dialogs.ConfirmResults.Enqueue(true);
+        await h.Vm.SaveScheduleToPortalCommand.ExecuteAsync(null);
+        var upload = Assert.Single(h.Portal.Uploads);
+        Assert.Equal((tomorrow, "Evening"), (upload.Date, upload.Title));
+        Assert.NotEqual(id, Assert.Single(h.Settings.PortalSchedules).Id);
+
+        // The portal could not be reached: said so.
+        h.Portal.Failure = HttpStatusCode.ServiceUnavailable;
+        h.Portal.Schedules.Add(new ScheduleSummaryDto(h.Settings.PortalSchedules[0].Id, tomorrow, "Evening", ScheduleStatus.Draft, DateTimeOffset.UtcNow, 2, h.Settings.PortalSchedules[0].Version));
+        await h.Vm.SaveScheduleToPortalCommand.ExecuteAsync(null);
+        Assert.Contains(h.Dialogs.Messages, m => m.Title == Loc.T("Could not save schedule") && m.Message == PortalViewModel.Describe(new PortalClientException(PortalFailure.Unreachable, "x")));
+    });
+
+    [Fact]
+    public Task A_schedule_not_from_the_portal_opens_the_portal_window_to_send_it() => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        var shown = 0;
+        h.Dialogs.Portal = _ =>
+        {
+            shown++;
+            return Task.CompletedTask;
+        };
+        Assert.False(h.Vm.SaveScheduleToPortalCommand.CanExecute(null));
+        h.Vm.InsertItem(new TextItem("Notices", "Coffee"), 0);
+        Assert.True(h.Vm.SaveScheduleToPortalCommand.CanExecute(null));
+
+        // Not linked yet.
+        await h.Vm.SaveScheduleToPortalCommand.ExecuteAsync(null);
+        Assert.Equal(1, shown);
+
+        // Linked, but the schedule was never on the portal; once sent from a saved file, it is linked to that draft.
+        await LinkAsync(h);
+        h.Dialogs.Portal = _ =>
+        {
+            shown++;
+            return Task.CompletedTask;
+        };
+        await h.Vm.SaveScheduleToPortalCommand.ExecuteAsync(null);
+        Assert.Equal(2, shown);
+        Assert.Empty(h.Portal.Replacements);
+
+        var file = h.Data.File("mine" + ScheduleFile.Extension);
+        await h.Vm.Document.SaveAsync(file);
+        h.Dialogs.Portal = async vm =>
+        {
+            vm.SendTitle = "Mine";
+            vm.SendDate = new DateTime(2026, 12, 27);
+            await vm.SendCommand.ExecuteAsync(null);
+        };
+        await h.Vm.ShowPortalCommand.ExecuteAsync(null);
+        var link = Assert.Single(h.Settings.PortalSchedules);
+        Assert.Equal(("Mine", new DateOnly(2026, 12, 27), Path.GetFullPath(file)), (link.Title, link.Date, link.Path));
+    });
+
+    [Fact]
     public Task The_start_offers_todays_final_schedule() => UI.Run(async () =>
     {
         using var h = await MainHarness.CreateAsync();
@@ -149,6 +246,7 @@ public sealed class PortalViewModelTests
         await h.Vm.InitialiseAsync();
         Assert.Contains(h.Dialogs.Confirms, c => c.Title == Loc.T("Today's schedule") && c.Message.Contains("Morning", StringComparison.Ordinal));
         Assert.Equal("From the portal", Assert.Single(h.Vm.ScheduleItems).Title);
+        Assert.Equal("Morning", Assert.Single(h.Settings.PortalSchedules).Title);
 
         // A broken download is reported, not thrown.
         h.Vm.Document.Replace(new Schedule());
