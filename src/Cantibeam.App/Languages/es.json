@@ -1080,5 +1080,7 @@
   "Sending the schedule...": "Enviando el programa...",
   "The schedule could not be sent": "No se pudo enviar el programa",
   "Added {0} items to “{1}”; {2} were already in the plan.": "Se añadieron {0} elementos a “{1}”; {2} ya estaban en el plan.",
-  "Planning Center did not let this account change the plan. Ask for Editor rights on the service type.": "Planning Center no permitió que esta cuenta cambiara el plan. Pida permisos de Editor en el tipo de servicio."
+  "Planning Center did not let this account change the plan. Ask for Editor rights on the service type.": "Planning Center no permitió que esta cuenta cambiara el plan. Pida permisos de Editor en el tipo de servicio.",
+  "Pick one or more OpenSong song files, from the Songs folder of OpenSong's data folder.": "Elija uno o más archivos de cantos de OpenSong, de la carpeta Songs de la carpeta de datos de OpenSong.",
+  "This is not an OpenSong song file.": "Este no es un archivo de canto de OpenSong."
 }

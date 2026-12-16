@@ -1080,5 +1080,7 @@
   "Sending the schedule...": "De liturgie wordt verstuurd...",
   "The schedule could not be sent": "De liturgie kon niet worden verstuurd",
   "Added {0} items to “{1}”; {2} were already in the plan.": "{0} onderdelen toegevoegd aan “{1}”; {2} stonden al in het plan.",
-  "Planning Center did not let this account change the plan. Ask for Editor rights on the service type.": "Planning Center liet dit account het plan niet wijzigen. Vraag om Editor-rechten op het diensttype."
+  "Planning Center did not let this account change the plan. Ask for Editor rights on the service type.": "Planning Center liet dit account het plan niet wijzigen. Vraag om Editor-rechten op het diensttype.",
+  "Pick one or more OpenSong song files, from the Songs folder of OpenSong's data folder.": "Kies een of meer OpenSong-liedbestanden, uit de map Songs in de gegevensmap van OpenSong.",
+  "This is not an OpenSong song file.": "Dit is geen OpenSong-liedbestand."
 }

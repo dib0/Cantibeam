@@ -53,6 +53,7 @@ public static class SongFormats
         new Formats.ChordProFormat(),
         new Formats.SongSelectFormat(),
         new Formats.SongBeamerFormat(),
+        new Formats.OpenSongFormat(),
         new Formats.QueleaSongPackFormat(),
         new Formats.PlanningCenterFormat(),
         new Formats.PlainTextFormat(),
