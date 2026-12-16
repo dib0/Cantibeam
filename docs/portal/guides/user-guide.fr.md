@@ -103,6 +103,20 @@ les présentations, dans l'ordre où ils sont affichés.
 Les nouveaux déroulements sont des **brouillons**. Les ordinateurs Cantibeam ne récupèrent pas les brouillons
 d'eux-mêmes ; vous pouvez donc travailler sur un déroulement en toute tranquillité.
 
+### Modèles et copies
+
+La plupart des cultes suivent le même ordre. Sous *Commencer avec*, à côté du titre, choisissez ce par quoi commence
+un nouveau déroulement : *Un déroulement vide*, l'un des *Modèles*, ou *Une copie de* l'un des derniers déroulements.
+Laissez le titre vide pour reprendre le nom du modèle ou le titre du déroulement copié.
+
+Une copie reprend tout le déroulement précédent, images et vidéos comprises ; changez ce qui est différent cette fois.
+
+Pour créer un modèle, ouvrez un déroulement et choisissez *Enregistrer comme modèle*. Saisissez un nom, ou laissez-le
+vide pour reprendre le titre du déroulement, et choisissez *Enregistrer le modèle*. Les chants, passages bibliques,
+textes et comptes à rebours vont dans le modèle ; les images, vidéos, musiques et présentations non. Enregistrer sous
+le nom d'un modèle existant le remplace. Les modèles sont listés sous *Modèles* sur la page *Déroulements*, où vous
+pouvez aussi en supprimer.
+
 ### Modifier : une personne à la fois
 
 Tout le monde dans votre organisation peut modifier chaque déroulement, mais une seule personne à la fois.

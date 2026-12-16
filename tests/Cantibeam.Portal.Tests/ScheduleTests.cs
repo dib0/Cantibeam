@@ -2,6 +2,7 @@ using Cantibeam.Core.Schedules;
 using Cantibeam.Core.Songs;
 using Cantibeam.Portal.Data.Entities;
 using Cantibeam.Portal.Services;
+using Cantibeam.Portal.Services.Planning;
 using Cantibeam.Portal.Services.Storage;
 using Cantibeam.Sync.Contracts;
 using Microsoft.EntityFrameworkCore;
@@ -90,6 +91,98 @@ public sealed class ScheduleTests
         await Assert.ThrowsAsync<PortalException>(() => portal.Schedules.SetStatusAsync(owner.Id, id, (ScheduleStatus)9, Ct));
         await Assert.ThrowsAsync<PortalException>(() => portal.Schedules.CreateAsync(owner.Id, Sunday, string.Empty, cancellationToken: Ct));
         await Assert.ThrowsAsync<PortalException>(() => portal.Schedules.GetAsync(owner.Id, Guid.NewGuid(), Ct));
+    }
+
+    [Fact]
+    public async Task A_schedule_is_copied_with_its_own_copies_of_the_media()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        var member = await portal.AddMemberAsync(owner);
+        var id = await portal.Schedules.CreateAsync(owner.Id, Sunday, "Morning service", ScheduleStatus.Final, Ct);
+        await portal.Schedules.AcquireLockAsync(owner.Id, id, Ct);
+        var picture = await portal.Schedules.AddFileAsync(owner.Id, id, new MemoryStream([4, 5]), "cross.png", null, Ct);
+        var text = new TextItem("Welcome", "Good morning") { BackgroundPath = ((ImageItem)picture).Path, BackgroundName = "cross.png" };
+        var detail = await portal.Schedules.GetAsync(owner.Id, id, Ct);
+        await portal.Schedules.SaveAsync(owner.Id, id, detail.Version, Sunday, "Morning service", ScheduleStatus.Final, [text, picture, new CountdownItem("Countdown", new CountdownSpec { Duration = TimeSpan.FromMinutes(5) })], Ct);
+
+        var copyId = await portal.Schedules.CopyAsync(member.Id, id, Sunday.AddDays(7), "Next Sunday", Ct);
+        var copy = await portal.Schedules.GetAsync(member.Id, copyId, Ct);
+        Assert.Equal(("Next Sunday", Sunday.AddDays(7), ScheduleStatus.Draft, 3), (copy.Title, copy.Date, copy.Status, copy.Items.Count));
+        var copiedPicture = Assert.IsType<ImageItem>(copy.Items[1]);
+        Assert.NotEqual(((ImageItem)picture).Path, copiedPicture.Path);
+        Assert.Equal(copiedPicture.Path, Assert.IsType<TextItem>(copy.Items[0]).BackgroundPath); // One file, used twice: one copy.
+        Assert.Equal("cross.png", Assert.Single(copy.Files).FileName);
+        var opened = await portal.Schedules.OpenFileAsync(member.Id, copyId, OrganisationFiles.FileIdOf(copiedPicture.Path)!.Value, Ct);
+        await using (var content = opened!.Value.Content)
+        {
+            var bytes = new MemoryStream();
+            await content.CopyToAsync(bytes, Ct);
+            Assert.Equal([4, 5], bytes.ToArray());
+        }
+
+        // Each has its own file: deleting the original leaves the copy whole.
+        await portal.Schedules.DeleteAsync(owner.Id, id, Ct);
+        portal.Clock.Advance(ScheduleService.TrashLifetime + TimeSpan.FromDays(1));
+        await portal.Schedules.PurgeExpiredAsync(Ct);
+        Assert.NotNull(await portal.Schedules.OpenFileAsync(member.Id, copyId, OrganisationFiles.FileIdOf(copiedPicture.Path)!.Value, Ct));
+        await Assert.ThrowsAsync<PortalException>(() => portal.Schedules.CopyAsync(owner.Id, Guid.NewGuid(), Sunday, "Nothing", Ct));
+    }
+
+    [Fact]
+    public async Task Templates_keep_the_order_of_a_service_without_its_media()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        var member = await portal.AddMemberAsync(owner);
+        var id = await portal.Schedules.CreateAsync(owner.Id, Sunday, "Morning service", cancellationToken: Ct);
+        await portal.Schedules.AcquireLockAsync(owner.Id, id, Ct);
+        var picture = await portal.Schedules.AddFileAsync(owner.Id, id, new MemoryStream([4, 5]), "cross.png", null, Ct);
+        var text = new TextItem("Welcome", "Good morning") { BackgroundPath = ((ImageItem)picture).Path, BackgroundName = "cross.png" };
+        var detail = await portal.Schedules.GetAsync(owner.Id, id, Ct);
+        await portal.Schedules.SaveAsync(owner.Id, id, detail.Version, Sunday, "Morning service", ScheduleStatus.Draft, [text, picture, new CountdownItem("Countdown", new CountdownSpec { Duration = TimeSpan.FromMinutes(5) })], Ct);
+
+        await Assert.ThrowsAsync<PortalException>(() => portal.Schedules.SaveTemplateAsync(member.Id, id, " ", Ct));
+        var templateId = await portal.Schedules.SaveTemplateAsync(member.Id, id, "Sunday morning", Ct);
+        var template = Assert.Single(await portal.Schedules.ListTemplatesAsync(owner.Id, Ct));
+        Assert.Equal(("Sunday morning", 2), (template.Name, template.ItemCount));
+
+        var newId = await portal.Schedules.CreateFromTemplateAsync(owner.Id, templateId, Sunday.AddDays(7), "Next Sunday", Ct);
+        var made = await portal.Schedules.GetAsync(owner.Id, newId, Ct);
+        Assert.Equal(["Welcome", "Countdown"], made.Items.Select(i => i.Title));
+        Assert.Null(Assert.IsType<TextItem>(made.Items[0]).BackgroundPath);
+        Assert.Empty(made.Files);
+        Assert.Equal(ScheduleStatus.Draft, made.Status);
+
+        // Saving under the same name (in any case) replaces the template.
+        await portal.Schedules.SaveTemplateAsync(owner.Id, newId, "SUNDAY MORNING", Ct);
+        Assert.Equal("SUNDAY MORNING", Assert.Single(await portal.Schedules.ListTemplatesAsync(owner.Id, Ct)).Name);
+
+        // Another organisation does not see it, and cannot use or delete it.
+        var stranger = await portal.RegisterAsync("stranger@example.org");
+        Assert.Empty(await portal.Schedules.ListTemplatesAsync(stranger.Id, Ct));
+        await Assert.ThrowsAsync<PortalException>(() => portal.Schedules.CreateFromTemplateAsync(stranger.Id, templateId, Sunday, "Mine", Ct));
+        await Assert.ThrowsAsync<PortalException>(() => portal.Schedules.DeleteTemplateAsync(stranger.Id, templateId, Ct));
+
+        await portal.Schedules.DeleteTemplateAsync(member.Id, templateId, Ct);
+        Assert.Empty(await portal.Schedules.ListTemplatesAsync(owner.Id, Ct));
+        Assert.Equal(2, (await portal.Schedules.GetAsync(owner.Id, newId, Ct)).Items.Count); // Schedules made from it stay.
+        await Assert.ThrowsAsync<PortalException>(() => portal.Schedules.DeleteTemplateAsync(owner.Id, templateId, Ct));
+    }
+
+    [Fact]
+    public async Task An_organisation_keeps_a_limited_number_of_templates()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        var id = await portal.Schedules.CreateAsync(owner.Id, Sunday, "Service", cancellationToken: Ct);
+        for (var i = 0; i < ScheduleService.MaxTemplates; i++)
+        {
+            await portal.Schedules.SaveTemplateAsync(owner.Id, id, $"Template {i}", Ct);
+        }
+
+        await Assert.ThrowsAsync<PortalException>(() => portal.Schedules.SaveTemplateAsync(owner.Id, id, "One too many", Ct));
+        await portal.Schedules.SaveTemplateAsync(owner.Id, id, "Template 0", Ct); // Replacing one is fine.
     }
 
     [Fact]

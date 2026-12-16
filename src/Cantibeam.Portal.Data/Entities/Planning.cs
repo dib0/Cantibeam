@@ -81,3 +81,25 @@ public sealed class Note : IOrganisationOwned
 
     public DateTimeOffset? ReadAt { get; set; }
 }
+
+/// <summary>
+/// The usual order of a service, to start new schedules from: items without media (songs, Bible passages, texts,
+/// countdowns), stored the way schedules store theirs.
+/// </summary>
+public sealed class ScheduleTemplate : IOrganisationOwned
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+
+    public Guid OrganisationId { get; set; }
+
+    [MaxLength(200)]
+    public string Name { get; set; } = string.Empty;
+
+    public string ItemsJson { get; set; } = """{"version":1,"items":[]}""";
+
+    public int ItemCount { get; set; }
+
+    public Guid ModifiedById { get; set; }
+
+    public DateTimeOffset Modified { get; set; } = DateTimeOffset.UtcNow;
+}

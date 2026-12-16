@@ -103,6 +103,20 @@ Präsentationen, in der Reihenfolge, in der sie gezeigt werden.
 Neue Abläufe sind **Entwürfe**. Cantibeam-Computer holen Entwürfe nicht von selbst ab, sodass Sie in Ruhe an einem
 Ablauf arbeiten können.
 
+### Vorlagen und Kopien
+
+Die meisten Gottesdienste haben denselben Ablauf. Wählen Sie unter *Beginnen mit*, neben dem Titel, womit ein neuer
+Ablauf beginnt: *Einem leeren Ablauf*, einer der *Vorlagen* oder *Einer Kopie von* einem der letzten Abläufe. Lassen
+Sie den Titel leer, erhält der Ablauf den Namen der Vorlage oder den Titel des kopierten Ablaufs.
+
+Eine Kopie enthält alles aus dem früheren Ablauf, auch Bilder und Videos; ändern Sie, was diesmal anders ist.
+
+Um eine Vorlage zu erstellen, öffnen Sie einen Ablauf und wählen *Als Vorlage speichern*. Geben Sie einen Namen ein
+oder lassen Sie ihn leer, um den Titel des Ablaufs zu verwenden, und wählen Sie *Vorlage speichern*. Lieder,
+Bibelstellen, Texte und Countdowns kommen in die Vorlage, Bilder, Videos, Musik und Präsentationen nicht. Speichern
+unter dem Namen einer vorhandenen Vorlage ersetzt diese. Die Vorlagen stehen unter *Vorlagen* auf der Seite *Abläufe*,
+wo Sie sie auch löschen können.
+
 ### Bearbeiten: immer eine Person gleichzeitig
 
 Alle in Ihrer Organisation können jeden Ablauf bearbeiten, aber immer nur eine Person gleichzeitig.

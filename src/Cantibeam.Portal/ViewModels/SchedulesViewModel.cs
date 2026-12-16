@@ -24,6 +24,21 @@ public sealed partial class SchedulesViewModel(CurrentUser user, ScheduleService
     [ObservableProperty]
     public partial string NewTitle { get; set; } = string.Empty;
 
+    /// <summary>What a new schedule starts with: empty, "template:{id}" or "copy:{id}" (an earlier schedule).</summary>
+    [ObservableProperty]
+    public partial string StartWith { get; set; } = string.Empty;
+
+    /// <summary>The organisation's templates, to start a schedule from.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<TemplateListItem> Templates { get; set; } = [];
+
+    /// <summary>The latest schedules, newest first, to copy from.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<ScheduleListItem> Earlier { get; set; } = [];
+
+    /// <summary>How many schedules <see cref="Earlier"/> offers.</summary>
+    public const int EarlierCount = 12;
+
     /// <summary>The id of the schedule just made, so the page can open it.</summary>
     public Guid? Created { get; private set; }
 
@@ -42,15 +57,30 @@ public sealed partial class SchedulesViewModel(CurrentUser user, ScheduleService
     {
         Schedules = await schedules.ListAsync(id, ShowPast ? null : Today, null).ConfigureAwait(false);
         Deleted = await schedules.ListDeletedAsync(id).ConfigureAwait(false);
+        Templates = await schedules.ListTemplatesAsync(id).ConfigureAwait(false);
+        var today = Today;
+        Earlier = [.. (await schedules.ListAsync(id, today.AddYears(-1), today.AddDays(60)).ConfigureAwait(false))
+            .OrderByDescending(s => s.Date).Take(EarlierCount)];
     });
 
     public async Task<bool> CreateAsync()
     {
         Created = null;
-        var ok = await RunAsync(async id => Created = await schedules.CreateAsync(id, NewDate, NewTitle, ScheduleStatus.Draft).ConfigureAwait(false)).ConfigureAwait(false);
+        var (kind, source) = Source(StartWith);
+        // Without a title of its own, the new schedule takes the title of what it starts from.
+        var title = !string.IsNullOrWhiteSpace(NewTitle) ? NewTitle
+            : kind == "template" ? Templates.FirstOrDefault(t => t.Id == source)?.Name ?? NewTitle
+            : kind == "copy" ? Earlier.FirstOrDefault(s => s.Id == source)?.Title ?? NewTitle
+            : NewTitle;
+        var ok = await RunAsync(async id => Created = kind switch
+        {
+            "template" => await schedules.CreateFromTemplateAsync(id, source, NewDate, title).ConfigureAwait(false),
+            "copy" => await schedules.CopyAsync(id, source, NewDate, title).ConfigureAwait(false),
+            _ => await schedules.CreateAsync(id, NewDate, title, ScheduleStatus.Draft).ConfigureAwait(false),
+        }).ConfigureAwait(false);
         if (ok)
         {
-            NewTitle = string.Empty;
+            NewTitle = StartWith = string.Empty;
         }
 
         return ok;
@@ -76,6 +106,25 @@ public sealed partial class SchedulesViewModel(CurrentUser user, ScheduleService
         {
             await LoadAsync().ConfigureAwait(false);
             Status = PortalText.F("{0} is back.", title ?? string.Empty);
+        }
+    }
+
+    private static (string Kind, Guid Id) Source(string? value) =>
+        value?.Split(':') is [var kind, var id] && Guid.TryParse(id, out var guid) ? (kind, guid) : (string.Empty, Guid.Empty);
+
+    /// <summary>Deletes a template; schedules made from it keep their items.</summary>
+    public async Task DeleteTemplateAsync(Guid templateId)
+    {
+        var name = Templates.FirstOrDefault(t => t.Id == templateId)?.Name ?? string.Empty;
+        if (await RunAsync(id => schedules.DeleteTemplateAsync(id, templateId)).ConfigureAwait(false))
+        {
+            Templates = [.. Templates.Where(t => t.Id != templateId)];
+            if (StartWith == "template:" + templateId)
+            {
+                StartWith = string.Empty;
+            }
+
+            Status = PortalText.F("The template {0} was deleted.", name);
         }
     }
 

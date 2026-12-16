@@ -521,5 +521,21 @@
   "Add mine anyway": "Añadir la mía de todos modos",
   "Save mine anyway": "Guardar la mía de todos modos",
   "Choose or type a language": "Elige o escribe un idioma",
-  "Slides ({0})": "Diapositivas ({0})"
+  "Slides ({0})": "Diapositivas ({0})",
+  "Start with": "Empezar con",
+  "An empty schedule": "Un programa vacío",
+  "Templates": "Plantillas",
+  "A copy of": "Una copia de",
+  "Templates ({0})": "Plantillas ({0})",
+  "A template holds the usual order of a service. Choose one under Start with to create a schedule from it. Save a schedule as a template on its page.": "Una plantilla contiene el orden habitual de un culto. Elige una en Empezar con para crear un programa a partir de ella. Guarda un programa como plantilla desde su página.",
+  "changed {0}": "cambiada el {0}",
+  "Delete the template {0}?": "¿Eliminar la plantilla {0}?",
+  "The template {0} was deleted.": "Se eliminó la plantilla {0}.",
+  "Save as template": "Guardar como plantilla",
+  "Template name": "Nombre de la plantilla",
+  "Songs, Bible passages, texts and countdowns go into the template; pictures, videos, music and presentations do not.": "Las canciones, pasajes bíblicos, textos y cuentas atrás van en la plantilla; las imágenes, vídeos, música y presentaciones no.",
+  "Save template": "Guardar plantilla",
+  "The template {0} was saved. Choose it under Start with when you create a schedule.": "Se guardó la plantilla {0}. Elígela en Empezar con cuando crees un programa.",
+  "Enter a name for the template.": "Escribe un nombre para la plantilla.",
+  "An organisation can keep at most {0} templates.": "Una organización puede guardar como máximo {0} plantillas."
 }

@@ -304,6 +304,57 @@ public sealed class ViewModelTests
     }
 
     [Fact]
+    public async Task A_schedule_starts_from_a_template_or_a_copy_of_an_earlier_one()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        var first = await portal.Schedules.CreateAsync(owner.Id, new DateOnly(2026, 11, 29), "First Advent", cancellationToken: Ct);
+        var editor = Editor(portal, owner);
+        await editor.LoadAsync(first);
+        await editor.BeginEditAsync();
+        editor.AddText("Welcome", "Good morning");
+        await editor.SaveAsync();
+        Assert.False(await editor.SaveAsTemplateAsync(" "));
+        Assert.True(await editor.SaveAsTemplateAsync(" Sunday "));
+        Assert.Equal("The template Sunday was saved. Choose it under Start with when you create a schedule.", editor.Status);
+
+        var list = new SchedulesViewModel(FixedAuthentication.For(owner), portal.Schedules, portal.Portal);
+        await list.InitializeAsync();
+        var template = Assert.Single(list.Templates);
+        Assert.Equal(first, Assert.Single(list.Earlier).Id); // Past schedules can be copied too.
+
+        // Without a title, the new schedule is named after what it starts from.
+        list.StartWith = "template:" + template.Id;
+        Assert.True(await list.CreateAsync());
+        Assert.Equal(("Sunday", 1), await TitleAndCount(list.Created!.Value));
+        Assert.Equal(string.Empty, list.StartWith);
+
+        list.StartWith = "copy:" + first;
+        list.NewTitle = "Second Advent";
+        Assert.True(await list.CreateAsync());
+        Assert.Equal(("Second Advent", 1), await TitleAndCount(list.Created!.Value));
+
+        list.StartWith = "nonsense";
+        list.NewTitle = "Empty";
+        Assert.True(await list.CreateAsync());
+        Assert.Equal(("Empty", 0), await TitleAndCount(list.Created!.Value));
+
+        list.StartWith = "template:" + template.Id;
+        await list.DeleteTemplateAsync(template.Id);
+        Assert.Empty(list.Templates);
+        Assert.Equal(string.Empty, list.StartWith);
+        Assert.Equal("The template Sunday was deleted.", list.Status);
+        await list.DeleteTemplateAsync(template.Id);
+        Assert.NotNull(list.Error);
+
+        async Task<(string, int)> TitleAndCount(Guid id)
+        {
+            var detail = await portal.Schedules.GetAsync(owner.Id, id, Ct);
+            return (detail.Title, detail.Items.Count);
+        }
+    }
+
+    [Fact]
     public async Task The_song_editor_saves_reformats_and_translates()
     {
         await using var portal = await PortalFixture.CreateAsync(NoteAndSongTests.AllowLocalAi);

@@ -22,7 +22,31 @@
         </div>
         <div class="field">
             <label for="new-title">@T("Title")</label>
-            <input id="new-title" type="text" @bind="Vm.NewTitle" placeholder="@T("Morning service")" maxlength="200" required />
+            <input id="new-title" type="text" @bind="Vm.NewTitle" placeholder="@T("Morning service")" maxlength="200" required="@string.IsNullOrEmpty(Vm.StartWith)" />
+        </div>
+        <div class="field">
+            <label for="start-with">@T("Start with")</label>
+            <select id="start-with" @bind="Vm.StartWith">
+                <option value="">@T("An empty schedule")</option>
+                @if (Vm.Templates.Count > 0)
+                {
+                    <optgroup label="@T("Templates")">
+                        @foreach (var template in Vm.Templates)
+                        {
+                            <option value="template:@template.Id">@template.Name</option>
+                        }
+                    </optgroup>
+                }
+                @if (Vm.Earlier.Count > 0)
+                {
+                    <optgroup label="@T("A copy of")">
+                        @foreach (var earlier in Vm.Earlier)
+                        {
+                            <option value="copy:@earlier.Id">@earlier.Date.ToString("d", System.Globalization.CultureInfo.CurrentCulture) @earlier.Title</option>
+                        }
+                    </optgroup>
+                }
+            </select>
         </div>
         <button type="submit" class="btn btn-primary" disabled="@Vm.IsBusy">@T("Create")</button>
     </form>
@@ -78,6 +102,29 @@
         </div>
     }
 </section>
+
+@if (Vm.Templates.Count > 0)
+{
+    <details class="card panel" style="margin-top:28px">
+        <summary><span class="panel-title panel-title-large">@F("Templates ({0})", Vm.Templates.Count)</span></summary>
+        <p class="hint">@T("A template holds the usual order of a service. Choose one under Start with to create a schedule from it. Save a schedule as a template on its page.")</p>
+        <ul class="item-list" aria-label="@T("Templates")">
+            @foreach (var template in Vm.Templates)
+            {
+                <li class="item" @key="template.Id">
+                    <span class="item-glyph" aria-hidden="true">▤</span>
+                    <span>
+                        <span class="item-title">@template.Name</span><br />
+                        <span class="item-kind">@F("{0} items", template.ItemCount) · @F("changed {0}", template.Modified.ToLocalTime().ToString("d", System.Globalization.CultureInfo.CurrentCulture))</span>
+                    </span>
+                    <span class="item-actions">
+                        <ConfirmButton Label="@T("Delete")" Question="@F("Delete the template {0}?", template.Name)" OnConfirm="() => Vm.DeleteTemplateAsync(template.Id)" />
+                    </span>
+                </li>
+            }
+        </ul>
+    </details>
+}
 
 @if (Vm.Deleted.Count > 0)
 {

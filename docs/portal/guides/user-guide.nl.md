@@ -99,6 +99,20 @@ presentaties, in de volgorde waarin ze worden getoond.
 Nieuwe liturgieën zijn **concepten**. Cantibeam-computers halen concepten niet zelf op, dus je kunt rustig aan een
 liturgie werken.
 
+### Sjablonen en kopieën
+
+De meeste diensten hebben dezelfde volgorde. Kies bij *Beginnen met*, naast de titel, waarmee een nieuwe liturgie
+begint: *Een lege liturgie*, een van de *Sjablonen*, of *Een kopie van* een van de laatste liturgieën. Laat je de
+titel leeg, dan krijgt de liturgie de naam van het sjabloon of de titel van de gekopieerde liturgie.
+
+Een kopie heeft alles van de eerdere liturgie, ook afbeeldingen en video's; pas aan wat deze keer anders is.
+
+Om een sjabloon te maken open je een liturgie en kies je *Opslaan als sjabloon*. Typ een naam, of laat die leeg om de
+titel van de liturgie te gebruiken, en kies *Sjabloon opslaan*. Liederen, bijbelgedeelten, teksten en aftellers gaan
+mee in het sjabloon; afbeeldingen, video's, muziek en presentaties niet. Opslaan onder de naam van een bestaand
+sjabloon vervangt dat sjabloon. De sjablonen staan onder *Sjablonen* op de pagina *Liturgieën*, waar je ze ook kunt
+verwijderen.
+
 ### Bewerken: één persoon tegelijk
 
 Iedereen in je organisatie kan elke liturgie bewerken, maar maar één persoon tegelijk.

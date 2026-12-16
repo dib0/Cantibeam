@@ -521,5 +521,21 @@
   "Add mine anyway": "Ajouter quand même le mien",
   "Save mine anyway": "Enregistrer quand même le mien",
   "Choose or type a language": "Choisissez ou saisissez une langue",
-  "Slides ({0})": "Diapositives ({0})"
+  "Slides ({0})": "Diapositives ({0})",
+  "Start with": "Commencer avec",
+  "An empty schedule": "Un déroulement vide",
+  "Templates": "Modèles",
+  "A copy of": "Une copie de",
+  "Templates ({0})": "Modèles ({0})",
+  "A template holds the usual order of a service. Choose one under Start with to create a schedule from it. Save a schedule as a template on its page.": "Un modèle contient l'ordre habituel d'un culte. Choisissez-en un sous Commencer avec pour créer un déroulement à partir de celui-ci. Enregistrez un déroulement comme modèle depuis sa page.",
+  "changed {0}": "modifié le {0}",
+  "Delete the template {0}?": "Supprimer le modèle {0} ?",
+  "The template {0} was deleted.": "Le modèle {0} a été supprimé.",
+  "Save as template": "Enregistrer comme modèle",
+  "Template name": "Nom du modèle",
+  "Songs, Bible passages, texts and countdowns go into the template; pictures, videos, music and presentations do not.": "Les chants, passages bibliques, textes et comptes à rebours vont dans le modèle ; les images, vidéos, musiques et présentations non.",
+  "Save template": "Enregistrer le modèle",
+  "The template {0} was saved. Choose it under Start with when you create a schedule.": "Le modèle {0} a été enregistré. Choisissez-le sous Commencer avec quand vous créez un déroulement.",
+  "Enter a name for the template.": "Saisissez un nom pour le modèle.",
+  "An organisation can keep at most {0} templates.": "Une organisation peut garder au plus {0} modèles."
 }

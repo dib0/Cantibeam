@@ -521,5 +521,21 @@
   "Add mine anyway": "Die van mij toch toevoegen",
   "Save mine anyway": "Die van mij toch opslaan",
   "Choose or type a language": "Kies of typ een taal",
-  "Slides ({0})": "Dia's ({0})"
+  "Slides ({0})": "Dia's ({0})",
+  "Start with": "Beginnen met",
+  "An empty schedule": "Een lege liturgie",
+  "Templates": "Sjablonen",
+  "A copy of": "Een kopie van",
+  "Templates ({0})": "Sjablonen ({0})",
+  "A template holds the usual order of a service. Choose one under Start with to create a schedule from it. Save a schedule as a template on its page.": "Een sjabloon bevat de vaste volgorde van een dienst. Kies er een bij Beginnen met om er een liturgie mee te maken. Een liturgie sla je als sjabloon op via de pagina van die liturgie.",
+  "changed {0}": "gewijzigd {0}",
+  "Delete the template {0}?": "Het sjabloon {0} verwijderen?",
+  "The template {0} was deleted.": "Het sjabloon {0} is verwijderd.",
+  "Save as template": "Opslaan als sjabloon",
+  "Template name": "Naam van het sjabloon",
+  "Songs, Bible passages, texts and countdowns go into the template; pictures, videos, music and presentations do not.": "Liederen, bijbelgedeelten, teksten en aftellers gaan mee in het sjabloon; afbeeldingen, video's, muziek en presentaties niet.",
+  "Save template": "Sjabloon opslaan",
+  "The template {0} was saved. Choose it under Start with when you create a schedule.": "Het sjabloon {0} is opgeslagen. Kies het bij Beginnen met als je een liturgie maakt.",
+  "Enter a name for the template.": "Vul een naam in voor het sjabloon.",
+  "An organisation can keep at most {0} templates.": "Een organisatie kan hoogstens {0} sjablonen bewaren."
 }

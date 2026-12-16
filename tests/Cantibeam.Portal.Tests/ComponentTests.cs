@@ -367,6 +367,41 @@ public sealed class ComponentTests
     }
 
     [Fact]
+    public async Task Templates_are_saved_from_a_schedule_and_used_for_new_ones()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        var id = await portal.Schedules.CreateAsync(owner.Id, new DateOnly(2026, 11, 29), "Advent", cancellationToken: Ct);
+        await portal.Schedules.AcquireLockAsync(owner.Id, id, Ct);
+        var version = (await portal.Schedules.GetAsync(owner.Id, id, Ct)).Version;
+        await portal.Schedules.SaveAsync(owner.Id, id, version, new DateOnly(2026, 11, 29), "Advent", ScheduleStatus.Draft, [new Cantibeam.Core.Schedules.TextItem("Welcome", "Good morning")], Ct);
+        await portal.Schedules.ReleaseLockAsync(owner.Id, id, Ct);
+        using var context = Context(portal, owner);
+
+        IRenderedComponent<IComponent> schedule = context.Render<ScheduleEdit>(p => p.Add(x => x.Id, id));
+        schedule.WaitForAssertion(() => Assert.Equal("Advent", schedule.Find("#template-name").GetAttribute("placeholder")));
+        schedule.Find(".save-template-form").Submit(); // No name typed: named after the schedule.
+        schedule.WaitForAssertion(() => Assert.Contains("The template Advent was saved.", schedule.Markup, StringComparison.Ordinal));
+
+        IRenderedComponent<IComponent> page = context.Render<Schedules>();
+        page.WaitForAssertion(() => Assert.Contains("Templates (1)", page.Markup, StringComparison.Ordinal));
+        var template = Assert.Single(await portal.Schedules.ListTemplatesAsync(owner.Id, Ct));
+        Assert.Contains(page.FindAll("#start-with option"), o => o.GetAttribute("value") == "copy:" + id);
+        Assert.NotNull(page.Find("#new-title").GetAttribute("required"));
+        page.Find("#start-with").Change("template:" + template.Id);
+        Assert.Null(page.Find("#new-title").GetAttribute("required")); // The template's name will do.
+        page.Find("form").Submit();
+        var navigation = context.Services.GetRequiredService<NavigationManager>();
+        page.WaitForAssertion(() => Assert.EndsWith("?edit=true", navigation.Uri, StringComparison.Ordinal));
+        Assert.Equal(2, (await portal.Schedules.ListAsync(owner.Id, null, null, Ct)).Count(s => s.Title == "Advent"));
+
+        Labelled(page, "Delete the template Advent?").Click();
+        Button(page, "Yes").Click();
+        page.WaitForAssertion(() => Assert.Contains("The template Advent was deleted.", page.Markup, StringComparison.Ordinal));
+        Assert.DoesNotContain("Templates (", page.Markup, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Planning_and_deleting_schedules()
     {
         await using var portal = await PortalFixture.CreateAsync();

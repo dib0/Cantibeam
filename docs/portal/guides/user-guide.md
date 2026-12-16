@@ -97,6 +97,19 @@ presentations, in the order they are shown.
 New schedules are **drafts**. Cantibeam computers do not pick up drafts by themselves, so you can work on a
 schedule in peace.
 
+### Templates and copies
+
+Most services follow the same order. Under *Start with*, next to the title, choose what a new schedule starts with:
+*An empty schedule*, one of the *Templates*, or *A copy of* one of the latest schedules. Leave the title empty to use
+the name of the template or the title of the copied schedule.
+
+A copy has everything of the earlier schedule, pictures and videos included; change what is different this time.
+
+To make a template, open a schedule and choose *Save as template*. Type a name, or leave it empty to use the
+schedule's title, and choose *Save template*. Songs, Bible passages, texts and countdowns go into the template;
+pictures, videos, music and presentations do not. Saving under the name of an existing template replaces it. The
+templates are listed under *Templates* on the *Schedules* page, where you can delete one.
+
 ### Editing: one person at a time
 
 Everyone in your organisation can edit every schedule, but only one person at a time.

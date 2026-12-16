@@ -401,6 +401,18 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
     }
 
     /// <summary>Marks the schedule final (apps may then download it) or back to draft, without edit mode.</summary>
+    /// <summary>Saves the schedule's items, without media, as a template to start later schedules from.</summary>
+    public async Task<bool> SaveAsTemplateAsync(string? name)
+    {
+        var ok = await RunAsync(id => schedules.SaveTemplateAsync(id, _id, name ?? string.Empty)).ConfigureAwait(false);
+        if (ok)
+        {
+            Status = PortalText.F("The template {0} was saved. Choose it under Start with when you create a schedule.", name!.Trim());
+        }
+
+        return ok;
+    }
+
     public Task SetStatusAsync(ScheduleStatus status) => RunAsync(async id =>
     {
         await schedules.SetStatusAsync(id, _id, status).ConfigureAwait(false);

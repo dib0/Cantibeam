@@ -49,6 +49,15 @@
                     <button type="button" class="btn" @onclick="() => Vm.SetStatusAsync(ScheduleStatus.Draft)" disabled="@Vm.IsBusy">@T("Back to draft")</button>
                 }
                 <a class="btn" href="/download/schedule/@schedule.Id" download title="@T("A file to open in the Cantibeam app on a computer.")">@T("Download for Cantibeam")</a>
+                <details class="save-template">
+                    <summary class="btn">@T("Save as template")</summary>
+                    <form class="save-template-form" @onsubmit="SaveTemplateAsync">
+                        <label for="template-name">@T("Template name")</label>
+                        <input id="template-name" type="text" @bind="templateName" maxlength="200" placeholder="@schedule.Title" />
+                        <p class="hint">@T("Songs, Bible passages, texts and countdowns go into the template; pictures, videos, music and presentations do not.")</p>
+                        <button type="submit" class="btn btn-small btn-primary" disabled="@Vm.IsBusy">@T("Save template")</button>
+                    </form>
+                </details>
             }
         </div>
     </div>
@@ -451,6 +460,7 @@
     private string newSongLyrics = string.Empty;
     private string? announcement;
     private bool newSongOpen;
+    private string? templateName;
     private string? passageBible;
     private string passageReference = string.Empty;
     private CancellationTokenSource? renewing;
@@ -792,6 +802,12 @@
         {
             ClearNewSong();
         }
+    }
+
+    // The template is named after the schedule unless another name is typed.
+    private async Task SaveTemplateAsync()
+    {
+        await Vm.SaveAsTemplateAsync(string.IsNullOrWhiteSpace(templateName) ? Vm.Schedule?.Title : templateName);
     }
 
     private void ClearNewSong()

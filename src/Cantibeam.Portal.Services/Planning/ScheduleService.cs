@@ -12,6 +12,9 @@ using Schedule = Cantibeam.Core.Schedules.Schedule;
 namespace Cantibeam.Portal.Services.Planning;
 
 /// <summary>A schedule in a list.</summary>
+/// <summary>A schedule template in a list.</summary>
+public sealed record TemplateListItem(Guid Id, string Name, int ItemCount, DateTimeOffset Modified);
+
 public sealed record ScheduleListItem(Guid Id, DateOnly Date, string Title, ScheduleStatus Status, int ItemCount, DateTimeOffset Modified, string? LockedBy);
 
 /// <summary>A deleted schedule in the trash, with when it goes for good.</summary>
@@ -84,6 +87,146 @@ public sealed class ScheduleService(PortalDb portal, OrganisationFiles files, Au
         db.Schedules.Add(schedule);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return schedule.Id;
+    }
+
+    /// <summary>
+    /// Creates a draft schedule with the items of another schedule, its media files copied with it, and returns its
+    /// id. The usual way to plan a service like an earlier one.
+    /// </summary>
+    public async Task<Guid> CopyAsync(Guid userId, Guid sourceId, DateOnly date, string title, CancellationToken cancellationToken = default)
+    {
+        var id = await CreateAsync(userId, date, title, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await using var db = await MemberDbAsync(userId, cancellationToken).ConfigureAwait(false);
+        var source = await FindAsync(db, sourceId, cancellationToken).ConfigureAwait(false);
+        var schedule = await FindAsync(db, id, cancellationToken).ConfigureAwait(false);
+        var organisation = await db.Organisations.SingleAsync(o => o.Id == db.CurrentOrganisationId, cancellationToken).ConfigureAwait(false);
+        var items = ScheduleFile.ItemsFromJson(source.ItemsJson, p => p);
+        var paths = new Dictionary<string, string>(StringComparer.Ordinal);
+        var copies = new List<StoredFile>();
+        try
+        {
+            foreach (var file in await db.StoredFiles.AsNoTracking().Where(f => f.ScheduleId == sourceId).ToListAsync(cancellationToken).ConfigureAwait(false))
+            {
+                await using var content = files.Open(organisation, file.Id);
+                if (content is null)
+                {
+                    continue; // Gone from the store: the item keeps a path the editor shows as missing.
+                }
+
+                var copy = await files.AddAsync(db, organisation, content, file.FileName, file.ContentType, id, cancellationToken).ConfigureAwait(false);
+                copies.Add(copy);
+                paths[OrganisationFiles.SchedulePath(file)] = OrganisationFiles.SchedulePath(copy);
+            }
+
+            schedule.ItemsJson = ScheduleFile.ItemsToJson(items, p => paths.GetValueOrDefault(p, p));
+            schedule.ItemCount = items.Count;
+            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch
+        {
+            foreach (var copy in copies)
+            {
+                files.Delete(copy.OrganisationId, copy.Id);
+            }
+
+            throw;
+        }
+
+        return id;
+    }
+
+    /// <summary>The organisation's schedule templates, by name.</summary>
+    public async Task<IReadOnlyList<TemplateListItem>> ListTemplatesAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        await using var db = await MemberDbAsync(userId, cancellationToken).ConfigureAwait(false);
+        var templates = await db.ScheduleTemplates.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false);
+        return [.. templates.OrderBy(t => t.Name, StringComparer.CurrentCultureIgnoreCase).Select(t => new TemplateListItem(t.Id, t.Name, t.ItemCount, t.Modified))];
+    }
+
+    /// <summary>
+    /// Saves the items of a schedule as a template named <paramref name="name"/>, replacing a template of that name.
+    /// Media are left out (pictures, videos, music, presentations, and text backgrounds): they belong to one service.
+    /// </summary>
+    public async Task<Guid> SaveTemplateAsync(Guid userId, Guid scheduleId, string name, CancellationToken cancellationToken = default)
+    {
+        var templateName = Organisations.OrganisationService.RequireText(name, 200, "Enter a name for the template.");
+        await using var db = await MemberDbAsync(userId, cancellationToken).ConfigureAwait(false);
+        var schedule = await FindAsync(db, scheduleId, cancellationToken).ConfigureAwait(false);
+        var items = WithoutMedia(ScheduleFile.ItemsFromJson(schedule.ItemsJson, p => p));
+        var existing = await db.ScheduleTemplates.ToListAsync(cancellationToken).ConfigureAwait(false);
+        var template = existing.FirstOrDefault(t => string.Equals(t.Name, templateName, StringComparison.CurrentCultureIgnoreCase));
+        if (template is null)
+        {
+            if (existing.Count >= MaxTemplates)
+            {
+                throw PortalException.Invalid("An organisation can keep at most {0} templates.", MaxTemplates);
+            }
+
+            template = new ScheduleTemplate { OrganisationId = db.CurrentOrganisationId };
+            db.ScheduleTemplates.Add(template);
+        }
+
+        template.Name = templateName;
+        template.ItemsJson = ScheduleFile.ItemsToJson(items, p => p);
+        template.ItemCount = items.Count;
+        template.Modified = portal.Now;
+        template.ModifiedById = userId;
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return template.Id;
+    }
+
+    /// <summary>The most templates an organisation keeps.</summary>
+    public const int MaxTemplates = 50;
+
+    /// <summary>Creates a draft schedule with the items of a template and returns its id.</summary>
+    public async Task<Guid> CreateFromTemplateAsync(Guid userId, Guid templateId, DateOnly date, string title, CancellationToken cancellationToken = default)
+    {
+        string json;
+        int count;
+        await using (var db = await MemberDbAsync(userId, cancellationToken).ConfigureAwait(false))
+        {
+            var template = await db.ScheduleTemplates.AsNoTracking().SingleOrDefaultAsync(t => t.Id == templateId, cancellationToken).ConfigureAwait(false)
+                           ?? throw PortalException.NotFound();
+            (json, count) = (template.ItemsJson, template.ItemCount);
+        }
+
+        var id = await CreateAsync(userId, date, title, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await using var save = await MemberDbAsync(userId, cancellationToken).ConfigureAwait(false);
+        var schedule = await FindAsync(save, id, cancellationToken).ConfigureAwait(false);
+        schedule.ItemsJson = json;
+        schedule.ItemCount = count;
+        await save.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return id;
+    }
+
+    /// <summary>Deletes a template; schedules made from it keep their items.</summary>
+    public async Task DeleteTemplateAsync(Guid userId, Guid templateId, CancellationToken cancellationToken = default)
+    {
+        await using var db = await MemberDbAsync(userId, cancellationToken).ConfigureAwait(false);
+        var template = await db.ScheduleTemplates.SingleOrDefaultAsync(t => t.Id == templateId, cancellationToken).ConfigureAwait(false)
+                       ?? throw PortalException.NotFound();
+        db.ScheduleTemplates.Remove(template);
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    // Items that need no file of one service: media items are left out, and a text keeps its words but not its background.
+    internal static List<ScheduleItem> WithoutMedia(IEnumerable<ScheduleItem> items)
+    {
+        var kept = new List<ScheduleItem>();
+        foreach (var item in items)
+        {
+            if (item is TextItem text)
+            {
+                text.BackgroundPath = text.BackgroundName = null;
+                kept.Add(text);
+            }
+            else if (item.Files.Count == 0)
+            {
+                kept.Add(item);
+            }
+        }
+
+        return kept;
     }
 
     /// <summary>A schedule with its items and files.</summary>

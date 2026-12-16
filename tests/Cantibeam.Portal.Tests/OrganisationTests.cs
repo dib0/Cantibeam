@@ -132,7 +132,8 @@ public sealed class OrganisationTests
         await portal.Organisations.RestoreAsync(owner.Id, Ct);
         Assert.Empty(await portal.Schedules.ListAsync(member.Id, null, null, Ct));
 
-        await portal.Schedules.CreateAsync(owner.Id, new DateOnly(2026, 12, 13), "Advent", cancellationToken: Ct);
+        var advent = await portal.Schedules.CreateAsync(owner.Id, new DateOnly(2026, 12, 13), "Advent", cancellationToken: Ct);
+        await portal.Schedules.SaveTemplateAsync(owner.Id, advent, "Advent", Ct);
         await portal.Organisations.RequestDeletionAsync(owner.Id, Ct);
         portal.Clock.Advance(TimeSpan.FromDays(13));
         Assert.Equal(0, await portal.Organisations.PurgeDeletedAsync(Ct));
@@ -143,6 +144,7 @@ public sealed class OrganisationTests
         Assert.Equal(1, await db.Organisations.CountAsync(Ct));
         Assert.Equal(other.Id, (await db.Users.SingleAsync(Ct)).Id);
         Assert.Equal(0, await db.Schedules.IgnoreQueryFilters().CountAsync(Ct));
+        Assert.Equal(0, await db.ScheduleTemplates.IgnoreQueryFilters().CountAsync(Ct));
         Assert.False(Directory.Exists(Path.Combine(portal.DataDirectory, "organisations", owner.OrganisationId.ToString("N"))));
     }
 

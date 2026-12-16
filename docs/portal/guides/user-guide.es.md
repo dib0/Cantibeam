@@ -102,6 +102,19 @@ y las presentaciones, en el orden en que se muestran.
 Los programas nuevos son **borradores**. Los ordenadores de Cantibeam no recogen los borradores por sí mismos, así
 que puede trabajar en un programa con tranquilidad.
 
+### Plantillas y copias
+
+La mayoría de los cultos siguen el mismo orden. En *Empezar con*, junto al título, elija con qué empieza un programa
+nuevo: *Un programa vacío*, una de las *Plantillas*, o *Una copia de* uno de los últimos programas. Deje el título
+vacío para usar el nombre de la plantilla o el título del programa copiado.
+
+Una copia tiene todo lo del programa anterior, imágenes y vídeos incluidos; cambie lo que sea distinto esta vez.
+
+Para crear una plantilla, abra un programa y elija *Guardar como plantilla*. Escriba un nombre, o déjelo vacío para
+usar el título del programa, y elija *Guardar plantilla*. Las canciones, pasajes bíblicos, textos y cuentas atrás van
+en la plantilla; las imágenes, vídeos, música y presentaciones no. Guardar con el nombre de una plantilla existente la
+sustituye. Las plantillas aparecen en *Plantillas* en la página *Programas*, donde también puede eliminarlas.
+
 ### Editar: una persona cada vez
 
 Todas las personas de su organización pueden editar cualquier programa, pero solo una persona cada vez.

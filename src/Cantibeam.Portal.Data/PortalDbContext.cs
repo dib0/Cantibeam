@@ -54,6 +54,8 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options, I
 
     public DbSet<PortalSchedule> Schedules => Set<PortalSchedule>();
 
+    public DbSet<ScheduleTemplate> ScheduleTemplates => Set<ScheduleTemplate>();
+
     public DbSet<Note> Notes => Set<Note>();
 
     /// <summary>AI systems registered to use the MCP server.</summary>
@@ -128,6 +130,7 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options, I
             e.Property(s => s.Status).HasConversion<string>().HasMaxLength(20);
             e.HasIndex(s => new { s.OrganisationId, s.Date });
         });
+        builder.Entity<ScheduleTemplate>().HasIndex(t => new { t.OrganisationId, t.Name });
         builder.Entity<MailCount>(e =>
         {
             e.Property(m => m.Kind).HasConversion<string>().HasMaxLength(20);

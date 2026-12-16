@@ -521,5 +521,21 @@
   "Add mine anyway": "Meins trotzdem hinzufügen",
   "Save mine anyway": "Meins trotzdem speichern",
   "Choose or type a language": "Wähle oder tippe eine Sprache",
-  "Slides ({0})": "Folien ({0})"
+  "Slides ({0})": "Folien ({0})",
+  "Start with": "Beginnen mit",
+  "An empty schedule": "Einem leeren Ablauf",
+  "Templates": "Vorlagen",
+  "A copy of": "Einer Kopie von",
+  "Templates ({0})": "Vorlagen ({0})",
+  "A template holds the usual order of a service. Choose one under Start with to create a schedule from it. Save a schedule as a template on its page.": "Eine Vorlage enthält den üblichen Ablauf eines Gottesdienstes. Wähle eine unter Beginnen mit, um daraus einen Ablauf zu erstellen. Einen Ablauf speicherst du auf seiner Seite als Vorlage.",
+  "changed {0}": "geändert {0}",
+  "Delete the template {0}?": "Die Vorlage {0} löschen?",
+  "The template {0} was deleted.": "Die Vorlage {0} wurde gelöscht.",
+  "Save as template": "Als Vorlage speichern",
+  "Template name": "Name der Vorlage",
+  "Songs, Bible passages, texts and countdowns go into the template; pictures, videos, music and presentations do not.": "Lieder, Bibelstellen, Texte und Countdowns kommen in die Vorlage, Bilder, Videos, Musik und Präsentationen nicht.",
+  "Save template": "Vorlage speichern",
+  "The template {0} was saved. Choose it under Start with when you create a schedule.": "Die Vorlage {0} wurde gespeichert. Wähle sie unter Beginnen mit, wenn du einen Ablauf erstellst.",
+  "Enter a name for the template.": "Gib einen Namen für die Vorlage ein.",
+  "An organisation can keep at most {0} templates.": "Eine Organisation kann höchstens {0} Vorlagen behalten."
 }
