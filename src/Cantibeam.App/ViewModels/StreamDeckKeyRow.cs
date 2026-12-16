@@ -52,9 +52,19 @@ public sealed partial class StreamDeckKeyRow : ObservableObject
 
     public string Label => Loc.F("Key {0}", Number);
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(NeedsArgument), nameof(ArgumentHint))]
-    public partial StreamDeckActionChoice Choice { get; set; }
+    // A drop-down whose list goes away (its row or window being taken down) sets null: the choice stays.
+    public StreamDeckActionChoice Choice
+    {
+        get;
+        set
+        {
+            if (value is not null && SetProperty(ref field, value))
+            {
+                OnPropertyChanged(nameof(NeedsArgument));
+                OnPropertyChanged(nameof(ArgumentHint));
+            }
+        }
+    } = StreamDeckActionChoice.All[0];
 
     [ObservableProperty]
     public partial string Argument { get; set; }

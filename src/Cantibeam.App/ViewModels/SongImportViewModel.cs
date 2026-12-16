@@ -20,9 +20,19 @@ public sealed partial class SongImportViewModel : ViewModelBase, IDisposable
 
     public IReadOnlyList<ISongFormat> Formats => SongFormats.All;
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(BrowseText))]
-    public partial ISongFormat Format { get; set; }
+    // A drop-down whose list goes away (its row or window being taken down) sets null: the choice stays.
+    public ISongFormat Format
+    {
+        get;
+        set
+        {
+            if (value is not null && SetProperty(ref field, value))
+            {
+                OnPropertyChanged(nameof(BrowseText));
+                OnFormatChanged(value);
+            }
+        }
+    } = null!;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ImportCommand))]
@@ -65,7 +75,7 @@ public sealed partial class SongImportViewModel : ViewModelBase, IDisposable
         _ => Loc.F("{0} files chosen.", Paths.Count),
     };
 
-    partial void OnFormatChanged(ISongFormat value)
+    private void OnFormatChanged(ISongFormat value)
     {
         OnPropertyChanged(nameof(IsAccount));
         ImportCommand.NotifyCanExecuteChanged();

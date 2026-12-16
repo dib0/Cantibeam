@@ -59,9 +59,30 @@ public sealed partial class ReportsViewModel : ViewModelBase
 
     public IReadOnlyList<PeriodChoice> Periods { get; }
 
-    [ObservableProperty] public partial ReportChoice Kind { get; set; }
+    // A drop-down whose list goes away (its row or window being taken down) sets null: the choice stays.
+    public ReportChoice Kind
+    {
+        get;
+        set
+        {
+            if (value is not null && SetProperty(ref field, value))
+            {
+                OnKindChanged(value);
+            }
+        }
+    } = null!;
 
-    [ObservableProperty] public partial PeriodChoice PeriodChoice { get; set; }
+    public PeriodChoice PeriodChoice
+    {
+        get;
+        set
+        {
+            if (value is not null && SetProperty(ref field, value))
+            {
+                OnPeriodChoiceChanged(value);
+            }
+        }
+    } = null!;
 
     /// <summary>First day of the period; null is from the start of the log.</summary>
     [ObservableProperty] public partial DateTime? From { get; set; }
@@ -89,9 +110,9 @@ public sealed partial class ReportsViewModel : ViewModelBase
         return (period == ReportPeriod.Everything ? null : from, to);
     }
 
-    partial void OnKindChanged(ReportChoice value) => Reload();
+    private void OnKindChanged(ReportChoice value) => Reload();
 
-    partial void OnPeriodChoiceChanged(PeriodChoice value)
+    private void OnPeriodChoiceChanged(PeriodChoice value)
     {
         if (_settingPeriod || value.Period is not { } period)
         {

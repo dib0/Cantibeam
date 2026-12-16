@@ -359,6 +359,151 @@ public sealed class MainWindowTests
         Press(h.Window, Key.A);
     });
 
+    /// <summary>
+    /// Opens every window the menus open, shows each tab, empties and refills every list and drop-down, removes
+    /// rows and closes the window, while watching for crashes in Cantibeam's own code: a binding that writes null
+    /// into a property the code then uses, or a cast that does not hold.
+    /// </summary>
+    [Fact]
+    public Task Every_window_survives_its_lists_being_emptied_and_closing() => UI.Run(async () =>
+    {
+        await using var h = await Harness.OpenAsync();
+        h.Vm.Library.SelectedSong = h.Vm.Library.Results.FirstOrDefault();
+        h.Vm.InsertItem(new SongItem(new Core.Songs.Song { Title = "Song", Lyrics = "Verse 1\nOne" }), 0);
+        UI.Pump();
+        var problems = new List<string>();
+        var current = "the main window";
+        void OnException(object? sender, System.Runtime.ExceptionServices.FirstChanceExceptionEventArgs e)
+        {
+            if (e.Exception is NullReferenceException or InvalidCastException or ArgumentNullException or IndexOutOfRangeException or ArgumentOutOfRangeException
+                && Avalonia.Threading.Dispatcher.UIThread.CheckAccess()
+                && e.Exception.TargetSite?.DeclaringType?.Assembly.GetName().Name?.StartsWith("Cantibeam", StringComparison.Ordinal) == true)
+            {
+                lock (problems)
+                {
+                    problems.Add($"{current}: {e.Exception.GetType().Name} in {e.Exception.TargetSite.DeclaringType!.Name}.{e.Exception.TargetSite.Name}");
+                }
+            }
+        }
+
+        AppDomain.CurrentDomain.FirstChanceException += OnException;
+        try
+        {
+            Stress(h.Window);
+            string[] menus = ["_New song...", "_Edit song...", "N_otices...", "_Check before the service...", "_Themes...", "_Portal...", "_Options...",
+                "_Statistics...", "Song usage and _CCLI report...", "Import songs from _other programs...",
+                "_Restore backup...", "_Print song sheet...", "New schedule from _template...", "_Keyboard shortcuts",
+                "Add announcement...", "Add countdown...", "Edit item"];
+            foreach (var menu in menus)
+            {
+                current = menu;
+                var before = h.Window.OwnedWindows.Where(w => w.IsVisible).ToList();
+                // The schedule's add menu and context menu are flyouts, outside the window until opened: run their commands.
+                switch (menu)
+                {
+                    case "Add announcement...":
+                        h.Vm.AddAnnouncementCommand.Execute(null);
+                        break;
+                    case "Add countdown...":
+                        h.Vm.AddCountdownCommand.Execute(null);
+                        break;
+                    case "Edit item":
+                        h.Vm.SelectedScheduleItem = h.Vm.ScheduleItems.OfType<SongItem>().First();
+                        h.Vm.EditScheduleItemCommand.Execute(null);
+                        break;
+                    default:
+                        Find.ClickMenu(h.Window, menu);
+                        break;
+                }
+
+                UI.Pump();
+                try
+                {
+                    await UI.WaitFor(() => h.Window.OwnedWindows.Any(w => w.IsVisible && !before.Contains(w)), 5000, menu);
+                }
+                catch (TimeoutException)
+                {
+                    problems.Add($"{menu}: no window opened");
+                    continue;
+                }
+
+                var window = h.Window.OwnedWindows.Last(w => w.IsVisible && !before.Contains(w));
+                current = $"{menu} ({window.GetType().Name})";
+                if (window.DataContext is OptionsViewModel options)
+                {
+                    // MIDI rows come and go while the window is open.
+                    options.AddMidiRowCommand.Execute(null);
+                    options.AddMidiRowCommand.Execute(null);
+                    UI.Pump();
+                    options.RemoveMidiRowCommand.Execute(options.MidiRows[0]);
+                    UI.Pump();
+                }
+
+                Stress(window);
+                window.Close();
+                UI.Pump();
+                foreach (var question in h.Window.OwnedWindows.Concat(window.OwnedWindows).OfType<MessageWindow>().Where(w => w.IsVisible).ToList())
+                {
+                    question.GetVisualDescendants().OfType<Button>().First().RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    UI.Pump();
+                }
+
+                await UI.WaitFor(() => !window.IsVisible, 5000, "closing " + current);
+                UI.Pump();
+            }
+        }
+        finally
+        {
+            AppDomain.CurrentDomain.FirstChanceException -= OnException;
+        }
+
+        Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems.Distinct()));
+    });
+
+    /// <summary>Shows every tab and, on each, empties and restores every list, drop-down and row list.</summary>
+    private static void Stress(Window window)
+    {
+        UI.Pump();
+        var tabs = window.GetVisualDescendants().OfType<TabControl>().ToList();
+        if (tabs.Count == 0)
+        {
+            StressLists(window);
+            return;
+        }
+
+        foreach (var tab in tabs)
+        {
+            for (var i = 0; i < tab.ItemCount; i++)
+            {
+                tab.SelectedIndex = i;
+                UI.Pump();
+                StressLists(window);
+            }
+        }
+    }
+
+    private static void StressLists(Window window)
+    {
+        foreach (var box in window.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.SelectingItemsControl>().Where(c => c is ComboBox or ListBox && c.IsEffectivelyVisible).ToList())
+        {
+            var selected = box.SelectedItem;
+            box.SelectedItem = null;
+            UI.Pump();
+            box.SelectedItem = selected;
+            UI.Pump();
+        }
+
+        // Rows of an ItemsControl are taken out of the window when its list is replaced.
+        foreach (var rows in window.GetVisualDescendants().OfType<ItemsControl>().Where(c => c.GetType() == typeof(ItemsControl) && c.IsEffectivelyVisible).ToList())
+        {
+            var source = rows.ItemsSource;
+            rows.ItemsSource = null;
+            UI.Pump();
+            rows.ItemsSource = source;
+            UI.Pump();
+        }
+    }
+
     [Fact]
     public Task Shortcuts_set_in_Options_replace_the_default_ones() => UI.Run(async () =>
     {

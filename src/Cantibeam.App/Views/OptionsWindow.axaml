@@ -312,7 +312,7 @@
               <DataTemplate x:DataType="vm:StreamDeckKeyRow">
                 <Grid ColumnDefinitions="Auto,220,*" ColumnSpacing="12" Margin="0,0,0,6">
                   <TextBlock Text="{Binding Label}" MinWidth="60" VerticalAlignment="Center" />
-                  <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding $parent[ItemsControl].((vm:OptionsViewModel)DataContext).StreamDeckActions}"
+                  <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:StreamDeckActionChoice.All}"
                             SelectedItem="{Binding Choice}" AutomationProperties.Name="{Binding Label}" />
                   <TextBox Grid.Column="2" Text="{Binding Argument}" PlaceholderText="{Binding ArgumentHint}" IsVisible="{Binding NeedsArgument}" MaxLength="100"
                            AutomationProperties.Name="{Binding ArgumentHint}" />
@@ -371,7 +371,7 @@
               <DataTemplate x:DataType="vm:MidiRow">
                 <Grid ColumnDefinitions="110,220,*,Auto" ColumnSpacing="12" Margin="0,0,0,6">
                   <TextBox Text="{Binding Trigger}" PlaceholderText="note 60" AutomationProperties.Name="Note or controller" />
-                  <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding $parent[ItemsControl].((vm:OptionsViewModel)DataContext).StreamDeckActions}"
+                  <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:StreamDeckActionChoice.All}"
                             SelectedItem="{Binding Key.Choice}" AutomationProperties.Name="Action" />
                   <TextBox Grid.Column="2" Text="{Binding Key.Argument}" PlaceholderText="{Binding Key.ArgumentHint}" IsVisible="{Binding Key.NeedsArgument}" MaxLength="100"
                            AutomationProperties.Name="{Binding Key.ArgumentHint}" />

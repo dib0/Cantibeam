@@ -38,7 +38,18 @@ public sealed partial class ThemesViewModel : ViewModelBase
     /// <summary>The cameras to choose from for a camera background: the default one first, then those found on this computer.</summary>
     [ObservableProperty] public partial IReadOnlyList<CameraChoice> Cameras { get; private set; } = [CameraChoice.Default];
 
-    [ObservableProperty] public partial CameraChoice Camera { get; set; } = CameraChoice.Default;
+    // A drop-down whose list goes away (its row or window being taken down) sets null: the choice stays.
+    public CameraChoice Camera
+    {
+        get;
+        set
+        {
+            if (value is not null)
+            {
+                SetProperty(ref field, value);
+            }
+        }
+    } = CameraChoice.Default;
 
     public bool IsCameraBackground => BackgroundKind == BackgroundKind.Camera;
 
@@ -69,7 +80,18 @@ public sealed partial class ThemesViewModel : ViewModelBase
     /// <summary>The transitions a theme can have; a theme from a file with another fade time gets its own entry.</summary>
     [ObservableProperty] public partial IReadOnlyList<TransitionChoice> Transitions { get; private set; } = TransitionChoice.Standard;
 
-    [ObservableProperty] public partial TransitionChoice Transition { get; set; } = TransitionChoice.Standard[0];
+    // A drop-down whose list goes away (its row or window being taken down) sets null: the choice stays.
+    public TransitionChoice Transition
+    {
+        get;
+        set
+        {
+            if (value is not null)
+            {
+                SetProperty(ref field, value);
+            }
+        }
+    } = TransitionChoice.Standard[0];
 
     public Slide SampleSlide { get; } = new()
     {

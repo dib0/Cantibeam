@@ -546,9 +546,25 @@ public sealed partial class OptionsViewModel : ViewModelBase
         new(AiProvider.Custom, Loc.T("Other server (OpenAI-compatible, such as Ollama or LM Studio)")),
     ];
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(AiEnabled), nameof(AiIsCustom), nameof(AiModelHint), nameof(AiKeyHint), nameof(AiKeyPage), nameof(AiKeyPageUri), nameof(HasAiKeyPage), nameof(HasAiKey))]
-    public partial ProviderChoice AiProviderChoice { get; set; }
+    // A drop-down whose list goes away (its row or window being taken down) sets null: the choice stays.
+    public ProviderChoice AiProviderChoice
+    {
+        get;
+        set
+        {
+            if (value is null || !SetProperty(ref field, value))
+            {
+                return;
+            }
+
+            foreach (var name in (string[])[nameof(AiEnabled), nameof(AiIsCustom), nameof(AiModelHint), nameof(AiKeyHint), nameof(AiKeyPage), nameof(AiKeyPageUri), nameof(HasAiKeyPage), nameof(HasAiKey)])
+            {
+                OnPropertyChanged(name);
+            }
+
+            OnAiProviderChoiceChanged(value);
+        }
+    } = null!;
 
     public bool AiEnabled => AiProviderChoice.Value != AiProvider.None;
 
@@ -593,7 +609,7 @@ public sealed partial class OptionsViewModel : ViewModelBase
         : Loc.T("On this system the key is not encrypted, only encoded in the settings file. Keep your user folder private.");
 
     // Each provider has its own model names: a model typed for one would fail on another.
-    partial void OnAiProviderChoiceChanged(ProviderChoice value)
+    private void OnAiProviderChoiceChanged(ProviderChoice value)
     {
         if (_loaded)
         {
