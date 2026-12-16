@@ -1,0 +1,20 @@
+@* A small line icon for icon-only buttons; the button carries the text (aria-label), so the icon is hidden. *@
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path d="@Path" />
+</svg>
+
+@code {
+    /// <summary>up, down, remove, edit or move.</summary>
+    [Parameter, EditorRequired]
+    public string Name { get; set; } = string.Empty;
+
+    private string Path => Name switch
+    {
+        "up" => "M12 19V5M6 11l6-6 6 6",
+        "down" => "M12 5v14M6 13l6 6 6-6",
+        "remove" => "M6 6l12 12M18 6L6 18",
+        "edit" => "M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4",
+        "move" => "M8 3v18M4 7l4-4 4 4M16 21V3M12 17l4 4 4-4",
+        _ => throw new ArgumentOutOfRangeException(nameof(Name), Name, "Unknown icon."),
+    };
+}

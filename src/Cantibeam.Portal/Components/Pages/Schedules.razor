@@ -40,7 +40,7 @@
     else
     {
         <div class="table-wrap">
-            <table>
+            <table class="cards">
                 <caption class="visually-hidden">@T("Schedules")</caption>
                 <thead>
                     <tr>
@@ -64,7 +64,7 @@
                                     <span class="pill pill-lock">@F("{0} is editing", s.LockedBy)</span>
                                 }
                             </td>
-                            <td class="num">@s.ItemCount</td>
+                            <td class="num" data-label="@T("Items")">@s.ItemCount</td>
                             <td>
                                 <div class="item-actions">
                                     <a class="btn btn-small" href="/download/schedule/@s.Id" download aria-label="@F("Download {0} for Cantibeam", s.Title)" title="@T("A file to open in the Cantibeam app on a computer.")">@T("Download for Cantibeam")</a>
@@ -83,7 +83,7 @@
 {
     @* Deleted schedules wait here for a while, so a schedule deleted by mistake can come back. *@
     <details class="card panel" style="margin-top:28px">
-        <summary><h2>@F("Recently deleted ({0})", Vm.Deleted.Count)</h2></summary>
+        <summary><span class="panel-title panel-title-large">@F("Recently deleted ({0})", Vm.Deleted.Count)</span></summary>
         <p class="hint">@T("Deleted schedules can be restored for 14 days, with their files and notes. After that they are removed for good.")</p>
         <ul class="item-list" aria-label="@T("Recently deleted")">
             @foreach (var d in Vm.Deleted)

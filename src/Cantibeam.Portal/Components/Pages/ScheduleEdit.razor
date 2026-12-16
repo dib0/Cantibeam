@@ -152,16 +152,16 @@
                                     @if (item is TextItem or CountdownItem or BiblePassageItem)
                                     {
                                         <button type="button" class="icon-btn" id="edit-@item.Id" @onclick="() => StartEditing(item)" aria-label="@F("Change {0}", item.Title)"
-                                                aria-expanded="@(ReferenceEquals(editingItem, item) ? "true" : "false")">✎</button>
+                                                aria-expanded="@(ReferenceEquals(editingItem, item) ? "true" : "false")"><Icon Name="edit" /></button>
                                     }
-                                    <button type="button" class="icon-btn" id="up-@item.Id" disabled="@(index == 0)" @onclick="() => Move(index, -1)" aria-label="@F("Move {0} up", item.Title)">↑</button>
-                                    <button type="button" class="icon-btn" id="down-@item.Id" disabled="@(index == Vm.Items.Count - 1)" @onclick="() => Move(index, 1)" aria-label="@F("Move {0} down", item.Title)">↓</button>
+                                    <button type="button" class="icon-btn" id="up-@item.Id" disabled="@(index == 0)" @onclick="() => Move(index, -1)" aria-label="@F("Move {0} up", item.Title)"><Icon Name="up" /></button>
+                                    <button type="button" class="icon-btn" id="down-@item.Id" disabled="@(index == Vm.Items.Count - 1)" @onclick="() => Move(index, 1)" aria-label="@F("Move {0} down", item.Title)"><Icon Name="down" /></button>
                                     @if (Vm.Items.Count > 2)
                                     {
                                         <button type="button" class="icon-btn" id="moveto-@item.Id" @onclick="() => StartMoving(item, index)" aria-label="@F("Move {0} to another place", item.Title)"
-                                                aria-expanded="@(ReferenceEquals(movingItem, item) ? "true" : "false")">⇅</button>
+                                                aria-expanded="@(ReferenceEquals(movingItem, item) ? "true" : "false")"><Icon Name="move" /></button>
                                     }
-                                    <button type="button" class="icon-btn" id="remove-@item.Id" @onclick="() => Remove(index)" aria-label="@F("Remove {0}", item.Title)">✕</button>
+                                    <button type="button" class="icon-btn" id="remove-@item.Id" @onclick="() => Remove(index)" aria-label="@F("Remove {0}", item.Title)"><Icon Name="remove" /></button>
                                 </span>
                             }
                             else
@@ -260,7 +260,7 @@
                 }
                 @* Each kind of item folds open on its own, so the panel stays short; the song search is open at first. *@
                 <details class="card panel" open>
-                    <summary><h3>@T("Song")</h3></summary>
+                    <summary><span class="panel-title">@T("Song")</span></summary>
                     @* Results follow the typing (after a short pause); Enter searches at once. *@
                     <form role="search" @onsubmit="SearchSongsAsync">
                         <div class="field">
@@ -343,7 +343,7 @@
                     </details>
                 </details>
                 <details class="card panel">
-                    <summary><h3>@T("Bible passage")</h3></summary>
+                    <summary><span class="panel-title">@T("Bible passage")</span></summary>
                     @if (Vm.Bibles.Count == 0)
                     {
                         <p class="muted">@T("The library has no Bibles yet.") <a href="/library">@T("Add one on the Bibles & media page.")</a></p>
@@ -377,7 +377,7 @@
                     }
                 </details>
                 <details class="card panel">
-                    <summary><h3>@T("Announcement")</h3></summary>
+                    <summary><span class="panel-title">@T("Announcement")</span></summary>
                     <div class="field">
                         <label for="text-title">@T("Title")</label>
                         <input id="text-title" type="text" @bind="textTitle" maxlength="200" />
@@ -390,7 +390,7 @@
                     <button type="button" class="btn" @onclick="AddText">@T("Add")</button>
                 </details>
                 <details class="card panel">
-                    <summary><h3>@T("Countdown")</h3></summary>
+                    <summary><span class="panel-title">@T("Countdown")</span></summary>
                     <div class="field">
                         <label for="countdown-minutes">@T("Minutes")</label>
                         <input id="countdown-minutes" type="number" min="1" max="600" @bind="countdownMinutes" />
@@ -399,7 +399,7 @@
                     <button type="button" class="btn" @onclick="AddCountdown">@T("Add")</button>
                 </details>
                 <details class="card panel">
-                    <summary><h3>@T("Picture, video, music or presentation")</h3></summary>
+                    <summary><span class="panel-title">@T("Picture, video, music or presentation")</span></summary>
                     <FileUpload Id="file" Label="@T("Choose files")" Url="@Cantibeam.Portal.Api.Uploads.ScheduleUrl(Id)" MaxMegabytes="Options.Value.MaxUploadMegabytes"
                                 Accept=".jpg,.jpeg,.png,.gif,.bmp,.webp,.mp4,.mov,.mkv,.avi,.webm,.wmv,.m4v,.mp3,.wav,.ogg,.flac,.m4a,.aac,.wma,.pdf,.ppt,.pptx,.odp"
                                 Hint="@F("Up to {0} MB a file. Stored encrypted.", Options.Value.MaxUploadMegabytes)"

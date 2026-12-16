@@ -107,6 +107,20 @@ public sealed class ComponentTests
     }
 
     [Fact]
+    public void Icons_are_hidden_from_screen_readers_and_known_by_name()
+    {
+        using var context = new BunitContext();
+        foreach (var name in new[] { "up", "down", "remove", "edit", "move" })
+        {
+            var icon = context.Render<Components.Ui.Icon>(p => p.Add(i => i.Name, name));
+            Assert.Equal("true", icon.Find("svg").GetAttribute("aria-hidden"));
+            Assert.NotEmpty(icon.Find("path").GetAttribute("d")!);
+        }
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => context.Render<Components.Ui.Icon>(p => p.Add(i => i.Name, "nope")));
+    }
+
+    [Fact]
     public async Task Editing_a_schedule()
     {
         await using var portal = await PortalFixture.CreateAsync();

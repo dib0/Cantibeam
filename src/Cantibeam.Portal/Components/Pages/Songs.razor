@@ -26,7 +26,7 @@
 else
 {
     <div class="table-wrap">
-        <table>
+        <table class="cards">
             <caption class="visually-hidden">@T("Songs")</caption>
             <thead>
                 <tr>
@@ -40,8 +40,8 @@ else
                 {
                     <tr>
                         <th scope="row"><a href="/songs/@song.Id">@song.Title</a></th>
-                        <td>@song.Author</td>
-                        <td>@song.Ccli</td>
+                        <td data-label="@T("Author")">@song.Author</td>
+                        <td data-label="CCLI">@song.Ccli</td>
                     </tr>
                 }
             </tbody>

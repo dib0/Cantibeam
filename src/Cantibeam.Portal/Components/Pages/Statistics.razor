@@ -31,7 +31,7 @@
     else
     {
         <div class="table-wrap">
-            <table>
+            <table class="cards">
                 <caption>@F("{0} songs used", Vm.Report.Count)</caption>
                 <thead>
                     <tr>
@@ -47,10 +47,10 @@
                     {
                         <tr>
                             <th scope="row">@row.Title</th>
-                            <td>@row.Author</td>
-                            <td>@row.Ccli</td>
-                            <td class="num">@row.Times</td>
-                            <td>@row.LastUsed.ToLocalTime().ToString("d", System.Globalization.CultureInfo.CurrentCulture)</td>
+                            <td data-label="@T("Author")">@row.Author</td>
+                            <td data-label="CCLI">@row.Ccli</td>
+                            <td class="num" data-label="@T("Times")">@row.Times</td>
+                            <td data-label="@T("Last used")">@row.LastUsed.ToLocalTime().ToString("d", System.Globalization.CultureInfo.CurrentCulture)</td>
                         </tr>
                     }
                 </tbody>

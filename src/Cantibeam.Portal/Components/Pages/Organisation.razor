@@ -45,7 +45,7 @@ else if (Vm.Organisation is not null)
         <section class="card" aria-labelledby="members-heading">
             <h2 id="members-heading">@T("Members")</h2>
             <div class="table-wrap">
-                <table>
+                <table class="cards">
                     <caption class="visually-hidden">@T("Members")</caption>
                     <thead>
                         <tr>
@@ -65,11 +65,11 @@ else if (Vm.Organisation is not null)
                             var isMe = m.Id == Vm.Me?.Id;
                             <tr>
                                 <th scope="row">@m.DisplayName @(isMe ? T("(you)") : null)</th>
-                                <td>@m.Email</td>
-                                <td>@(m.IsOwner ? T("Owner") : T("Member")) @(m.TwoFactorEnabled ? null : (MarkupString)$"<span class=\"muted small\">· {System.Net.WebUtility.HtmlEncode(T("no two-step verification"))}</span>")</td>
+                                <td data-label="@T("E-mail address")">@m.Email</td>
+                                <td data-label="@T("Role")">@(m.IsOwner ? T("Owner") : T("Member")) @(m.TwoFactorEnabled ? null : (MarkupString)$"<span class=\"muted small\">· {System.Net.WebUtility.HtmlEncode(T("no two-step verification"))}</span>")</td>
                                 @if (Vm.IsOwner)
                                 {
-                                    <td>
+                                    <td data-label="@T("May link apps")">
                                         @if (m.IsOwner)
                                         {
                                             <span class="muted">@T("Always")</span>
@@ -285,15 +285,15 @@ else if (Vm.Organisation is not null)
                 else
                 {
                     <div class="table-wrap">
-                        <table>
+                        <table class="cards">
                             <thead><tr><th scope="col">@T("When")</th><th scope="col">@T("Who")</th><th scope="col">@T("What")</th></tr></thead>
                             <tbody>
                                 @foreach (var entry in Vm.Activity)
                                 {
                                     <tr>
-                                        <td>@entry.At.ToLocalTime().ToString("g", System.Globalization.CultureInfo.CurrentCulture)</td>
-                                        <td>@(entry.ActorName.Length > 0 ? entry.ActorName : "Cantibeam Portal")</td>
-                                        <td>@T(AuditLog.Describe(entry.Action))@(entry.Subject.Length > 0 ? ": " + entry.Subject : string.Empty)</td>
+                                        <td data-label="@T("When")">@entry.At.ToLocalTime().ToString("g", System.Globalization.CultureInfo.CurrentCulture)</td>
+                                        <td data-label="@T("Who")">@(entry.ActorName.Length > 0 ? entry.ActorName : "Cantibeam Portal")</td>
+                                        <td data-label="@T("What")">@T(AuditLog.Describe(entry.Action))@(entry.Subject.Length > 0 ? ": " + entry.Subject : string.Empty)</td>
                                     </tr>
                                 }
                             </tbody>
