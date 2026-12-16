@@ -205,7 +205,7 @@ public sealed class VlcAudioCapture : IAudioCapture
     {
         StopRecording();
         _samples = samples;
-        LibVLCSharp.Shared.Core.Initialize();
+        VlcLibrary.Initialize();
         _libVlc ??= new LibVLC("--no-video", "--quiet");
         _player = new MediaPlayer(_libVlc);
         _play = OnPlay;

@@ -275,7 +275,7 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
         _initialised = true;
         try
         {
-            LibVLCSharp.Shared.Core.Initialize();
+            VlcLibrary.Initialize();
             string[] options = ["--no-video-title-show", "--no-osd", "--quiet"];
             _libVlc = new LibVLC(AudioOutput is null ? options : [.. options, "--aout=" + AudioOutput]);
             _player = new MediaPlayer(_libVlc);
@@ -294,7 +294,9 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
         {
             UnavailableReason = OperatingSystem.IsLinux()
                 ? Loc.T("Video and audio need VLC. Install it with your package manager (for example: sudo apt install vlc), then restart Cantibeam.")
-                : Loc.T("Video and audio playback is not available:") + " " + ex.Message;
+                : OperatingSystem.IsMacOS()
+                    ? Loc.T("Video and audio need VLC. Download it from videolan.org, put it in Applications, then restart Cantibeam.")
+                    : Loc.T("Video and audio playback is not available:") + " " + ex.Message;
             return false;
         }
     }

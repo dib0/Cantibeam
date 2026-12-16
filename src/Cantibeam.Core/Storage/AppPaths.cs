@@ -57,7 +57,9 @@ public sealed class AppPaths
             return new AppPaths(Path.Combine(baseDir, "data"));
         }
 
-        var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.Create);
+        // macOS keeps program data in ~/Library/Application Support, which .NET calls LocalApplicationData there.
+        var appData = Environment.GetFolderPath(OperatingSystem.IsMacOS() ? Environment.SpecialFolder.LocalApplicationData : Environment.SpecialFolder.ApplicationData,
+            Environment.SpecialFolderOption.Create);
         return new AppPaths(Path.Combine(appData, "Cantibeam"));
     }
 

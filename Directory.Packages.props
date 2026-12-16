@@ -16,6 +16,7 @@
     <PackageVersion Include="VideoLAN.LibVLC.Windows" Version="3.0.24" />
     <PackageVersion Include="bblanchon.PDFium.Win32" Version="160.0.8193" />
     <PackageVersion Include="bblanchon.PDFium.Linux" Version="160.0.8193" />
+    <PackageVersion Include="bblanchon.PDFium.macOS" Version="160.0.8193" />
     <PackageVersion Include="Microsoft.Data.Sqlite" Version="10.0.16" />
     <PackageVersion Include="ModelContextProtocol.AspNetCore" Version="2.4.1" />
     <PackageVersion Include="Anthropic" Version="13.18.0" />

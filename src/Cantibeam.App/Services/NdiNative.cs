@@ -133,6 +133,13 @@ internal static unsafe class NdiNative
 
             yield return "Processing.NDI.Lib.x64.dll";
         }
+        else if (OperatingSystem.IsMacOS())
+        {
+            // The NDI SDK for Apple and NDI Tools put the library here.
+            yield return "/Library/NDI SDK for Apple/lib/macOS/libndi.dylib";
+            yield return "/usr/local/lib/libndi.dylib";
+            yield return "libndi.dylib";
+        }
         else
         {
             yield return "libndi.so.6";

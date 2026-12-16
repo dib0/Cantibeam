@@ -4,12 +4,13 @@
 
 Cantibeam is free, open-source projection software for churches. It displays song lyrics, Bible passages, images, videos, presentations, announcements and countdowns on a projector or second screen during worship services.
 
-Cantibeam is a .NET 10 port of [Quelea](https://github.com/quelea-projection/Quelea), rebuilt for speed, security and a cleaner interface, and it runs on Windows and Linux.
+Cantibeam is a .NET 10 port of [Quelea](https://github.com/quelea-projection/Quelea), rebuilt for speed, security and a cleaner interface, and it runs on Windows, Linux and (new, less tested) macOS.
 
 **Are you here to download the latest version? Great! You want one of these:**
 
 - **Windows x64:** `cantibeam-<version>-win-x64-setup.exe` (installer) from the releases page
 - **Linux x64:** `cantibeam-<version>-linux-x64.tar.gz` (a single binary, plus `install.sh` for a per-user install)
+- **macOS (Apple silicon or Intel):** `cantibeam-<version>-osx-arm64.zip` or `-osx-x64.zip` with `Cantibeam.app`; it is not notarised, so open it the first time with right-click > Open, and install VLC from videolan.org for video and audio
 - **Arch Linux and Flatpak:** the package files are in `packaging/` (see `packaging/README.md`)
 
 No Java or .NET runtime is needed. The Windows installer includes everything; on Linux, install VLC for video and audio, and LibreOffice to show PowerPoint files.
@@ -164,6 +165,7 @@ The interface, the lyrics page and the remote are available in English, Dutch, G
 | --- | --- |
 | Windows | `%APPDATA%\Cantibeam` |
 | Linux | `~/.config/Cantibeam` |
+| macOS | `~/Library/Application Support/Cantibeam` |
 
 Set the `CANTIBEAM_HOME` environment variable, or place an empty file named `portable` next to the executable, to keep data elsewhere (for example on a USB stick). Uninstalling never deletes this data.
 
@@ -224,6 +226,9 @@ pwsh build/build-installer.ps1
 
 # Linux: single-file binary packed with a desktop entry in artifacts/
 build/publish-linux.sh
+
+# macOS (on a Mac, which signs the app ad hoc): Cantibeam.app zipped in artifacts/
+build/publish-macos.sh "" osx-arm64
 ```
 
 To sign `Cantibeam.exe`, the installer and its uninstaller, give a code-signing certificate; its password is read from the environment, never from the command line. This needs the Windows SDK's signtool and NSIS 3.08 or later. Without a certificate the build is unsigned and Windows SmartScreen warns about the installer; `-RequireSigning` makes a release build fail instead.

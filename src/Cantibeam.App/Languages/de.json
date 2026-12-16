@@ -1136,5 +1136,6 @@
   "Show this passage in the Bible panel": "Diese Stelle im Bibelbereich zeigen",
   "Listening for Bible references...": "Höre auf Bibelstellen...",
   "Bible references could not be found:": "Bibelstellen konnten nicht gefunden werden:",
-  "Listening for Bible references needs OpenAI, Mistral or an OpenAI-compatible server with speech recognition. Choose one in Options, AI.": "Das Hören auf Bibelstellen braucht OpenAI, Mistral oder einen OpenAI-kompatiblen Server mit Spracherkennung. Wählen Sie einen unter Optionen, KI."
+  "Listening for Bible references needs OpenAI, Mistral or an OpenAI-compatible server with speech recognition. Choose one in Options, AI.": "Das Hören auf Bibelstellen braucht OpenAI, Mistral oder einen OpenAI-kompatiblen Server mit Spracherkennung. Wählen Sie einen unter Optionen, KI.",
+  "Video and audio need VLC. Download it from videolan.org, put it in Applications, then restart Cantibeam.": "Video und Audio brauchen VLC. Laden Sie es von videolan.org herunter, legen Sie es in Programme und starten Sie Cantibeam neu."
 }

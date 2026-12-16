@@ -1,0 +1,68 @@
+name: macOS
+
+# Tests Cantibeam on macOS and builds Cantibeam.app for Apple silicon and Intel Macs.
+# Runs for release tags, or by hand from the Actions tab.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-latest
+    steps:
+      # actions/checkout cannot fetch from SHA-256 repositories (this one is), so fetch with git directly.
+      - name: Check out
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          auth="$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '[:space:]')"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 origin "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build
+        run: dotnet build Cantibeam.slnx -c Release
+      - name: Core tests
+        run: dotnet test --project tests/Cantibeam.Tests -c Release --no-build
+      - name: App tests
+        run: dotnet test --project tests/Cantibeam.App.Tests -c Release --no-build
+
+  package:
+    needs: test
+    runs-on: macos-latest
+    strategy:
+      matrix:
+        rid: [osx-arm64, osx-x64]
+    steps:
+      - name: Check out
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          auth="$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '[:space:]')"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 origin "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build Cantibeam.app
+        run: |
+          version=""
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then version="${GITHUB_REF_NAME#v}"; fi
+          build/publish-macos.sh $version ${{ matrix.rid }}
+      - name: Check the signature
+        run: codesign --verify --deep --strict "artifacts/macos-${{ matrix.rid }}/Cantibeam.app"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: cantibeam-${{ matrix.rid }}
+          path: artifacts/cantibeam-*-${{ matrix.rid }}.zip*
