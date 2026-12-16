@@ -193,6 +193,13 @@ legend { padding: 0 6px; font-weight: 600; color: var(--lamp); }
 .item[draggable="true"] .item-glyph { cursor: grab; }
 .item.dragging { opacity: .5; }
 .edit-bar { display: none; }
+.nav-compact { display: none; }
+.nav-compact > summary, .nav-compact > summary:focus-visible { display: flex; align-items: center; gap: 8px; width: auto; border-radius: 999px; padding: 0 14px 0 10px; }
+.nav-compact .menu-panel a { padding: 11px 12px; }
+@media (max-width: 760px) {
+  .top .nav { display: none; }
+  .nav-compact { display: block; margin-left: auto; }
+}
 .item-kind.newer { color: var(--amber); }
 .item-kind.newer .btn { margin-left: 8px; }
 .undo-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }

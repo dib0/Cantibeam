@@ -1,21 +1,28 @@
 @implements IDisposable
 @inject NavMenuViewModel Vm
 
+@* Wide screens show the links in a row; narrow ones fold them into a Menu disclosure (a native one, so it also
+   works on the account pages, which have no live connection). CSS shows one of the two. *@
 <nav class="nav" aria-label="@T("Main")">
-    <NavLink href="/" Match="NavLinkMatch.All">@T("Overview")</NavLink>
-    <NavLink href="/schedules">@T("Schedules")</NavLink>
-    <NavLink href="/songs">@T("Songs")</NavLink>
-    <NavLink href="/library">@T("Library")</NavLink>
-    <NavLink href="/statistics">@T("Statistics")</NavLink>
-    <NavLink href="/notes">
-        @T("Notes")
+    @Links
+</nav>
+<details class="user-menu nav-compact">
+    <summary>
+        <svg class="avatar" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+        <span class="nav-compact-label">@T("Menu")</span>
         @if (Vm.UnreadNotes > 0)
         {
-            <span class="badge">@Vm.UnreadNotes<span class="visually-hidden"> @T("unread")</span></span>
+            <span class="badge" aria-hidden="true">@Vm.UnreadNotes</span>
         }
-    </NavLink>
-    <NavLink href="/organisation">@T("Organisation")</NavLink>
-</nav>
+    </summary>
+    <div class="menu-panel">
+        <nav aria-label="@T("Main")">
+            @Links
+        </nav>
+    </div>
+</details>
 @* The account menu: a native disclosure, so it works with a keyboard, a screen reader and without the live
    connection; js/portal.js closes it on a click outside, on Escape and after choosing an item. *@
 <details class="user-menu">
@@ -44,6 +51,22 @@
 
 @code {
     private string? email;
+
+    // Statistics live under Organisation: they are looked at a few times a year, for copyright reports.
+    private RenderFragment Links => @<text>
+        <NavLink href="/" Match="NavLinkMatch.All">@T("Overview")</NavLink>
+        <NavLink href="/schedules">@T("Schedules")</NavLink>
+        <NavLink href="/songs">@T("Songs")</NavLink>
+        <NavLink href="/library">@T("Bibles & media")</NavLink>
+        <NavLink href="/notes">
+            @T("Notes")
+            @if (Vm.UnreadNotes > 0)
+            {
+                <span class="badge">@Vm.UnreadNotes<span class="visually-hidden"> @T("unread")</span></span>
+            }
+        </NavLink>
+        <NavLink href="/organisation">@T("Organisation")</NavLink>
+    </text>;
 
     [CascadingParameter]
     private Task<AuthenticationState>? Authentication { get; set; }

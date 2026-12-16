@@ -4,7 +4,6 @@
   "A key is stored. Leave empty to keep it.": "Hay una clave guardada. Déjalo vacío para conservarla.",
   "A schedule can hold at most {0} items.": "Un programa puede tener como máximo {0} elementos.",
   "A schedule holds at most {0} items.": "Un programa tiene como máximo {0} elementos.",
-  "Add one on the Library page.": "Añada una en la página Biblioteca.",
   "Add to the library and the schedule": "Añadir a la biblioteca y al programa",
   "After approval you go back to {0}.": "Tras su aprobación volverá a {0}.",
   "AI assistant": "Asistente de IA",
@@ -118,7 +117,6 @@
   "last used {0}": "último uso {0}",
   "Leave a note for someone in your organisation, or for yourself.": "Deja una nota para alguien de tu organización o para ti.",
   "Leave empty for the default": "Déjalo vacío para usar el valor predeterminado",
-  "Library": "Biblioteca",
   "Lines per slide": "Líneas por diapositiva",
   "Link a Cantibeam app": "Vincular una aplicación de Cantibeam",
   "Link the app": "Vincular la aplicación",
@@ -243,7 +241,6 @@
   "The key was removed.": "Se ha quitado la clave.",
   "The language the portal and its e-mails use for you.": "El idioma que el portal y sus correos usan contigo.",
   "The library has no Bibles yet.": "La biblioteca aún no tiene Biblias.",
-  "The library has no Bibles yet. Add one on the Library page.": "La biblioteca aún no tiene Biblias. Añada una en la página Biblioteca.",
   "The lyrics were reformatted. Save to keep them.": "Se ha cambiado el formato de la letra. Guarda para conservarla.",
   "The member and their account were removed.": "Se han quitado el miembro y su cuenta.",
   "The note was deleted.": "Se ha eliminado la nota.",
@@ -488,5 +485,10 @@
   "The song library has a newer version. Choose Edit to take it over.": "La biblioteca de canciones tiene una versión más reciente. Elige Editar para usarla.",
   "Update {0} from the library": "Actualizar {0} desde la biblioteca",
   "Update": "Actualizar",
-  "{0} now has the library version.": "{0} tiene ahora la versión de la biblioteca."
+  "{0} now has the library version.": "{0} tiene ahora la versión de la biblioteca.",
+  "Bibles & media": "Biblias y medios",
+  "Add one on the Bibles & media page.": "Añade una en la página Biblias y medios.",
+  "The library has no Bibles yet. Add one on the Bibles & media page.": "La biblioteca aún no tiene Biblias. Añade una en la página Biblias y medios.",
+  "Menu": "Menú",
+  "Open the song statistics": "Abrir las estadísticas de canciones"
 }

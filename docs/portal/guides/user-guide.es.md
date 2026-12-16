@@ -13,9 +13,9 @@ Cantibeam a él. La instalación de un portal se explica en la [guía de instala
 2. [El resumen](#el-resumen)
 3. [Programas](#programas)
 4. [Canciones](#canciones)
-5. [Biblioteca: Biblias, imágenes y vídeos](#biblioteca-biblias-imágenes-y-vídeos)
+5. [Biblias y medios](#biblias-y-medios)
 6. [Notas](#notas)
-7. [Estadísticas](#estadísticas)
+7. [Estadísticas de canciones](#estadísticas-de-canciones)
 8. [Organización (para propietarios)](#organización-para-propietarios)
 9. [Su perfil y seguridad](#su-perfil-y-seguridad)
 10. [Vincular una aplicación de Cantibeam](#vincular-una-aplicación-de-cantibeam)
@@ -63,6 +63,8 @@ dispositivo* solo en su propio ordenador.
 
 Para cerrar sesión, elija el **icono de perfil** redondo arriba a la derecha y después *Cerrar sesión*. El mismo menú
 muestra con qué dirección ha iniciado sesión y lleva a *Perfil* y *Seguridad*.
+
+En un teléfono o en una ventana estrecha, las páginas se agrupan en *Menú* arriba a la derecha.
 
 Después de cinco contraseñas incorrectas, la cuenta se bloquea durante 15 minutos. ¿Ha olvidado su contraseña? Elija
 *¿Has olvidado tu contraseña?* en la página de inicio de sesión; el correo que recibe contiene un enlace para elegir
@@ -125,7 +127,7 @@ Mientras edita, use *Añadir al programa*. Cada tipo de elemento tiene su propia
 | Elemento | Cómo |
 | --- | --- |
 | Canción | Escriba parte del título, el autor, el número CCLI o la letra en *Buscar en la biblioteca de canciones*, las canciones encontradas aparecen mientras escribe (o pulse Intro); elija después *Añadir* junto a la canción. *Vista previa* muestra antes la letra, para comprobar que es la correcta. ¿No está en la biblioteca? Abra *¿No está en la biblioteca? Añada una canción nueva* (se abre sola cuando no se encuentra nada), escriba el título y la letra y elija *Añadir a la biblioteca y al programa*: la canción se guarda de inmediato en la biblioteca de canciones. |
-| Pasaje bíblico | Escriba una referencia con el nombre inglés del libro, por ejemplo *John 3:16-18* o *Psalm 23*, y elija *Añadir*. Si la biblioteca tiene varias Biblias, elija primero la *Biblia*. Si aún no hay ninguna, añada una en la página *Biblioteca*. |
+| Pasaje bíblico | Escriba una referencia con el nombre inglés del libro, por ejemplo *John 3:16-18* o *Psalm 23*, y elija *Añadir*. Si la biblioteca tiene varias Biblias, elija primero la *Biblia*. Si aún no hay ninguna, añada una en la página *Biblias y medios*. |
 | Aviso | Escriba el texto y elija *Añadir*. |
 | Cuenta atrás | Rellene el número de minutos y elija *Añadir*. |
 | Imagen, vídeo, música o presentación | Elija *Elegir archivos* y seleccione uno o varios archivos de su ordenador. Se guardan cifrados. |
@@ -211,9 +213,9 @@ Revise una traducción automática antes de usarla: es un borrador, no una tradu
 Elija *Guardar* para conservar sus cambios, o *Eliminar* para borrar la canción (también de las aplicaciones
 vinculadas, en su siguiente sincronización).
 
-## Biblioteca: Biblias, imágenes y vídeos
+## Biblias y medios
 
-*Biblioteca* contiene las Biblias y los medios que recibe cada aplicación de Cantibeam vinculada.
+*Biblias y medios* contiene las Biblias y los medios que recibe cada aplicación de Cantibeam vinculada.
 
 - **Biblias**: archivos de Biblia en un formato que Cantibeam lee, como Zefania XML.
 - **Imágenes y vídeos**: fondos y otros medios. Las imágenes van a *imágenes*, los vídeos a *vídeos*.
@@ -232,9 +234,9 @@ En *Notas* deja un mensaje para alguien de su organización, o para usted mismo.
 El menú muestra cuántas notas aún no ha leído. Elija *Marcar como leída* cuando haya leído una nota, y *Eliminar*
 para borrarla. Las notas sobre un programa se eliminan junto con el programa.
 
-## Estadísticas
+## Estadísticas de canciones
 
-*Estadísticas* muestra con qué frecuencia se usó cada canción, contando desde todas las aplicaciones de Cantibeam
+*Estadísticas de canciones*, en la página *Organización* bajo *Abrir las estadísticas de canciones*, muestra con qué frecuencia se usó cada canción, contando desde todas las aplicaciones de Cantibeam
 vinculadas. Esto ayuda con los informes de derechos de autor, por ejemplo para CCLI.
 
 1. Elija el periodo con *Desde* y *Hasta*, y elija *Mostrar*.

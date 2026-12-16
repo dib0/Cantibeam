@@ -612,7 +612,7 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
         var name = string.IsNullOrWhiteSpace(bibleName) ? (Bibles.Count == 1 ? Bibles[0] : null) : bibleName.Trim();
         if (name is null)
         {
-            Error = PortalText.T(Bibles.Count == 0 ? "The library has no Bibles yet. Add one on the Library page." : "Choose a Bible.");
+            Error = PortalText.T(Bibles.Count == 0 ? "The library has no Bibles yet. Add one on the Bibles & media page." : "Choose a Bible.");
             return null;
         }
 

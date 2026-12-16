@@ -467,6 +467,19 @@ public sealed class ComponentTests
         IRenderedComponent<IComponent> page = context.Render<Components.Pages.Organisation>();
         page.WaitForAssertion(() => Assert.Contains("Mark Member", page.Markup, StringComparison.Ordinal));
         Assert.Contains("no two-step verification", page.Markup, StringComparison.Ordinal);
+        Assert.Equal("/statistics", page.FindAll("a").Single(a => a.TextContent.Trim() == "Open the song statistics").GetAttribute("href"));
+
+        // The main menu: a row of links, and the same links folded into Menu for narrow screens (the unread count shows
+        // on the Notes links and on Menu itself); no Statistics.
+        await portal.Notes.SendAsync(member.Id, owner.Id, "Hello", null, Ct);
+        IRenderedComponent<IComponent> menu = context.Render<Components.Layout.NavMenu>();
+        menu.WaitForAssertion(() => Assert.Equal(3, menu.FindAll(".badge").Count(b => b.TextContent.StartsWith('1'))));
+        var row = menu.Find("nav.nav").QuerySelectorAll("a").Select(a => a.TextContent.Trim()).ToList();
+        var folded = menu.Find("details.nav-compact nav").QuerySelectorAll("a").Select(a => a.TextContent.Trim()).ToList();
+        Assert.Equal(row, folded);
+        Assert.Contains("Bibles & media", row);
+        Assert.DoesNotContain(row, t => t.Contains("Statistics", StringComparison.Ordinal));
+        Assert.Contains("Menu", menu.Find("details.nav-compact summary").TextContent, StringComparison.Ordinal);
         Assert.Contains("Registered the organisation: St. Example", page.Markup, StringComparison.Ordinal);
 
         page.Find("#invite").Change("new@example.org");

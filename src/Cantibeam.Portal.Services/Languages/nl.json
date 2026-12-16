@@ -4,7 +4,6 @@
   "A key is stored. Leave empty to keep it.": "Er is een sleutel opgeslagen. Laat leeg om die te houden.",
   "A schedule can hold at most {0} items.": "Een liturgie kan hoogstens {0} onderdelen bevatten.",
   "A schedule holds at most {0} items.": "Een liturgie bevat hoogstens {0} onderdelen.",
-  "Add one on the Library page.": "Voeg er een toe op de pagina Bibliotheek.",
   "Add to the library and the schedule": "Toevoegen aan de bibliotheek en de liturgie",
   "After approval you go back to {0}.": "Na je toestemming ga je terug naar {0}.",
   "AI assistant": "AI-assistent",
@@ -118,7 +117,6 @@
   "last used {0}": "laatst gebruikt {0}",
   "Leave a note for someone in your organisation, or for yourself.": "Laat een notitie achter voor iemand in je organisatie, of voor jezelf.",
   "Leave empty for the default": "Laat leeg voor de standaard",
-  "Library": "Bibliotheek",
   "Lines per slide": "Regels per dia",
   "Link a Cantibeam app": "Een Cantibeam-app koppelen",
   "Link the app": "App koppelen",
@@ -243,7 +241,6 @@
   "The key was removed.": "De sleutel is verwijderd.",
   "The language the portal and its e-mails use for you.": "De taal die het portaal en de e-mails voor jou gebruiken.",
   "The library has no Bibles yet.": "De bibliotheek heeft nog geen bijbels.",
-  "The library has no Bibles yet. Add one on the Library page.": "De bibliotheek heeft nog geen bijbels. Voeg er een toe op de pagina Bibliotheek.",
   "The lyrics were reformatted. Save to keep them.": "De liedtekst is opnieuw opgemaakt. Sla op om dit te bewaren.",
   "The member and their account were removed.": "Het lid en het account zijn verwijderd.",
   "The note was deleted.": "De notitie is verwijderd.",
@@ -488,5 +485,10 @@
   "The song library has a newer version. Choose Edit to take it over.": "De liederenbibliotheek heeft een nieuwere versie. Kies Bewerken om die over te nemen.",
   "Update {0} from the library": "{0} bijwerken uit de bibliotheek",
   "Update": "Bijwerken",
-  "{0} now has the library version.": "{0} heeft nu de versie uit de bibliotheek."
+  "{0} now has the library version.": "{0} heeft nu de versie uit de bibliotheek.",
+  "Bibles & media": "Bijbels & media",
+  "Add one on the Bibles & media page.": "Voeg er een toe op de pagina Bijbels & media.",
+  "The library has no Bibles yet. Add one on the Bibles & media page.": "De bibliotheek heeft nog geen bijbels. Voeg er een toe op de pagina Bijbels & media.",
+  "Menu": "Menu",
+  "Open the song statistics": "Liedstatistieken openen"
 }

@@ -13,9 +13,9 @@ man ein Portal installiert, steht in der [Installationsanleitung](installation.d
 2. [Die Übersicht](#die-übersicht)
 3. [Abläufe](#abläufe)
 4. [Lieder](#lieder)
-5. [Bibliothek: Bibeln, Bilder und Videos](#bibliothek-bibeln-bilder-und-videos)
+5. [Bibeln & Medien](#bibeln--medien)
 6. [Notizen](#notizen)
-7. [Statistik](#statistik)
+7. [Liedstatistik](#liedstatistik)
 8. [Organisation (für Inhaber)](#organisation-für-inhaber)
 9. [Ihr Profil und Sicherheit](#ihr-profil-und-sicherheit)
 10. [Eine Cantibeam-App verknüpfen](#eine-cantibeam-app-verknüpfen)
@@ -62,6 +62,8 @@ angemeldet bleiben* nur auf Ihrem eigenen Computer.
 
 Zum Abmelden wählen Sie oben rechts das runde **Profilsymbol** und dann *Abmelden*. Dasselbe Menü zeigt, mit
 welcher Adresse Sie angemeldet sind, und führt zu *Profil* und *Sicherheit*.
+
+Auf einem Telefon oder in einem schmalen Fenster sind die Seiten oben rechts unter *Menü* zusammengefasst.
 
 Nach fünf falschen Passwörtern wird das Konto für 15 Minuten gesperrt. Passwort vergessen? Wählen Sie auf der
 Anmeldeseite *Passwort vergessen?*; die E-Mail, die Sie dann bekommen, enthält einen Link, mit dem Sie ein neues
@@ -126,7 +128,7 @@ Während des Bearbeitens verwenden Sie *Zum Ablauf hinzufügen*. Jede Art von El
 | Element | So geht es |
 | --- | --- |
 | Lied | Geben Sie einen Teil des Titels, den Autor, die CCLI-Nummer oder Worte aus dem Text in *Liedbibliothek durchsuchen* ein, die gefundenen Lieder erscheinen während der Eingabe (oder drücken Sie die Eingabetaste); wählen Sie dann *Hinzufügen* neben dem Lied. *Vorschau* zeigt vorher den Liedtext, damit Sie prüfen können, ob es das richtige ist. Nicht in der Bibliothek? Öffnen Sie *Nicht in der Bibliothek? Neues Lied hinzufügen* (das öffnet sich von selbst, wenn nichts gefunden wurde), füllen Sie Titel und Liedtext aus und wählen Sie *Zur Bibliothek und zum Ablauf hinzufügen*: Das Lied wird sofort in der Liedbibliothek gespeichert. |
-| Bibelstelle | Geben Sie eine Stellenangabe mit dem englischen Buchnamen ein, zum Beispiel *John 3:16-18* oder *Psalm 23*, und wählen Sie *Hinzufügen*. Enthält die Bibliothek mehrere Bibeln, wählen Sie zuerst die *Bibel*. Gibt es noch keine, fügen Sie eine auf der Seite *Bibliothek* hinzu. |
+| Bibelstelle | Geben Sie eine Stellenangabe mit dem englischen Buchnamen ein, zum Beispiel *John 3:16-18* oder *Psalm 23*, und wählen Sie *Hinzufügen*. Enthält die Bibliothek mehrere Bibeln, wählen Sie zuerst die *Bibel*. Gibt es noch keine, fügen Sie eine auf der Seite *Bibeln & Medien* hinzu. |
 | Ankündigung | Geben Sie den Text ein und wählen Sie *Hinzufügen*. |
 | Countdown | Geben Sie die Anzahl der Minuten ein und wählen Sie *Hinzufügen*. |
 | Bild, Video, Musik oder Präsentation | Wählen Sie *Dateien auswählen* und wählen Sie eine oder mehrere Dateien auf Ihrem Computer aus. Sie werden verschlüsselt gespeichert. |
@@ -213,9 +215,9 @@ Sie eine automatische Übersetzung, bevor Sie sie verwenden: Sie ist ein Entwurf
 Wählen Sie *Speichern*, um Ihre Änderungen zu behalten, oder *Löschen*, um das Lied zu entfernen (auch aus den
 verknüpften Apps, bei ihrer nächsten Synchronisierung).
 
-## Bibliothek: Bibeln, Bilder und Videos
+## Bibeln & Medien
 
-*Bibliothek* enthält die Bibeln und Medien, die jede verknüpfte Cantibeam-App bekommt.
+*Bibeln & Medien* enthält die Bibeln und Medien, die jede verknüpfte Cantibeam-App bekommt.
 
 - **Bibeln**: Bibeldateien in einem Format, das Cantibeam lesen kann, etwa Zefania XML.
 - **Bilder und Videos**: Hintergründe und andere Medien. Bilder kommen zu *Bilder*, Videos zu *Videos*.
@@ -235,9 +237,9 @@ Das Menü zeigt, wie viele Notizen Sie noch nicht gelesen haben. Wählen Sie *Al
 Notiz gelesen haben, und *Löschen*, um sie zu entfernen. Notizen zu einem Ablauf werden zusammen mit dem Ablauf
 entfernt.
 
-## Statistik
+## Liedstatistik
 
-*Statistik* zeigt, wie oft jedes Lied verwendet wurde, gezählt aus allen verknüpften Cantibeam-Apps. Das hilft bei
+*Liedstatistik*, auf der Seite *Organisation* unter *Liedstatistik öffnen*, zeigt, wie oft jedes Lied verwendet wurde, gezählt aus allen verknüpften Cantibeam-Apps. Das hilft bei
 Urheberrechtsmeldungen, etwa an CCLI.
 
 1. Wählen Sie den Zeitraum mit *Von* und *Bis*, und wählen Sie *Zeigen*.

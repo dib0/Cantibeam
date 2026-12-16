@@ -13,9 +13,9 @@ a portal is explained in the [installation guide](installation.md).
 2. [The overview](#the-overview)
 3. [Schedules](#schedules)
 4. [Songs](#songs)
-5. [Library: Bibles, pictures and videos](#library-bibles-pictures-and-videos)
+5. [Bibles & media](#bibles--media)
 6. [Notes](#notes)
-7. [Statistics](#statistics)
+7. [Song statistics](#song-statistics)
 8. [Organisation (for owners)](#organisation-for-owners)
 9. [Your profile and security](#your-profile-and-security)
 10. [Linking a Cantibeam app](#linking-a-cantibeam-app)
@@ -60,6 +60,8 @@ Sign in with your e-mail address and password. Tick *Keep me signed in on this d
 
 To sign out, choose the round **profile icon** at the top right and then *Sign out*. The same menu shows with which
 address you are signed in and leads to *Profile* and *Security*.
+
+On a phone or a narrow window, the pages are folded into *Menu* at the top right.
 
 After five wrong passwords, the account is locked for 15 minutes. Forgot your password? Choose *Forgot your
 password?* on the sign-in page; the e-mail you get has a link to choose a new one, valid for one day.
@@ -118,7 +120,7 @@ While editing, use *Add to the schedule*. Each kind of item has its own section:
 | Item | How |
 | --- | --- |
 | Song | Type part of the title, author, CCLI number or words in *Search the song library*, the songs found appear while you type (or press Enter), then choose *Add* next to the song. *Preview* shows its lyrics first, to check it is the right one. Not in the library? Open *Not in the library? Add a new song* (it opens by itself when nothing is found), fill in the title and lyrics and choose *Add to the library and the schedule*: the song is saved in the song library straight away. |
-| Bible passage | Type a reference with the English book name, such as *John 3:16-18* or *Psalm 23*, and choose *Add*. With more than one Bible in the library, choose the *Bible* first. With none yet, add one on the *Library* page. |
+| Bible passage | Type a reference with the English book name, such as *John 3:16-18* or *Psalm 23*, and choose *Add*. With more than one Bible in the library, choose the *Bible* first. With none yet, add one on the *Bibles & media* page. |
 | Announcement | Type the text and choose *Add*. |
 | Countdown | Fill in the number of minutes and choose *Add*. |
 | Picture, video, music or presentation | Choose *Choose files* and pick one or more files from your computer. They are stored encrypted. |
@@ -197,9 +199,9 @@ translation before you use it: it is a draft, not a finished translation.
 
 Choose *Save* to keep your changes, or *Delete* to remove the song (also from the linked apps, at their next sync).
 
-## Library: Bibles, pictures and videos
+## Bibles & media
 
-*Library* holds the Bibles and media that every linked Cantibeam app gets.
+*Bibles & media* holds the Bibles and media that every linked Cantibeam app gets.
 
 - **Bibles**: Bible files in a format Cantibeam reads, such as Zefania XML.
 - **Pictures and videos**: backgrounds and other media. Pictures go to *images*, videos to *videos*.
@@ -217,9 +219,9 @@ Under *Notes* you leave a message for someone in your organisation, or for yours
 The menu shows how many notes you have not read yet. Choose *Mark as read* when you have read a note, and *Delete*
 to remove it. Notes about a schedule are removed together with the schedule.
 
-## Statistics
+## Song statistics
 
-*Statistics* shows how often each song was used, counted from all linked Cantibeam apps. This helps with copyright
+*Song statistics*, on the *Organisation* page under *Open the song statistics*, shows how often each song was used, counted from all linked Cantibeam apps. This helps with copyright
 reporting, such as for CCLI.
 
 1. Choose the period with *From* and *To*, and choose *Show*.

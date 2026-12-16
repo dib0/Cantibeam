@@ -13,9 +13,9 @@ verbindt. Het installeren van een portaal staat in de [installatiehandleiding](i
 2. [Het overzicht](#het-overzicht)
 3. [Liturgieën](#liturgieën)
 4. [Liederen](#liederen)
-5. [Bibliotheek: bijbels, afbeeldingen en video's](#bibliotheek-bijbels-afbeeldingen-en-videos)
+5. [Bijbels & media](#bijbels--media)
 6. [Notities](#notities)
-7. [Statistieken](#statistieken)
+7. [Liedstatistieken](#liedstatistieken)
 8. [Organisatie (voor eigenaren)](#organisatie-voor-eigenaren)
 9. [Je profiel en beveiliging](#je-profiel-en-beveiliging)
 10. [Een Cantibeam-app koppelen](#een-cantibeam-app-koppelen)
@@ -61,6 +61,8 @@ Log in met je e-mailadres en wachtwoord. Vink *Ingelogd blijven op dit apparaat*
 
 Om uit te loggen kies je het ronde **profielicoon** rechtsboven en daarna *Uitloggen*. Hetzelfde menu laat zien met
 welk adres je bent ingelogd en leidt naar *Profiel* en *Beveiliging*.
+
+Op een telefoon of in een smal venster staan de pagina's samen onder *Menu* rechtsboven.
 
 Na vijf keer een verkeerd wachtwoord wordt het account 15 minuten geblokkeerd. Wachtwoord vergeten? Kies
 *Wachtwoord vergeten?* op de inlogpagina; in de e-mail die je krijgt staat een link om een nieuw wachtwoord te
@@ -123,7 +125,7 @@ Gebruik tijdens het bewerken *Aan de liturgie toevoegen*. Elk soort onderdeel he
 | Onderdeel | Hoe |
 | --- | --- |
 | Lied | Typ een deel van de titel, de auteur, het CCLI-nummer of de tekst in *Liederenbibliotheek doorzoeken*, de gevonden liederen verschijnen terwijl je typt (of druk op Enter); kies daarna *Toevoegen* naast het lied. *Voorbeeld* toont eerst de tekst, zodat je kunt controleren of het het goede lied is. Staat het lied er niet tussen? Open *Staat het lied er niet tussen? Voeg een nieuw lied toe* (dat gaat vanzelf open als er niets gevonden is), vul de titel en de tekst in en kies *Toevoegen aan de bibliotheek en de liturgie*: het lied wordt meteen in de liederenbibliotheek opgeslagen. |
-| Bijbelgedeelte | Typ een tekstverwijzing met de Engelse boeknaam, zoals *John 3:16-18* of *Psalm 23*, en kies *Toevoegen*. Staan er meerdere bijbels in de bibliotheek, kies dan eerst de *Bijbel*. Is er nog geen, voeg er dan een toe op de pagina *Bibliotheek*. |
+| Bijbelgedeelte | Typ een tekstverwijzing met de Engelse boeknaam, zoals *John 3:16-18* of *Psalm 23*, en kies *Toevoegen*. Staan er meerdere bijbels in de bibliotheek, kies dan eerst de *Bijbel*. Is er nog geen, voeg er dan een toe op de pagina *Bijbels & media*. |
 | Mededeling | Typ de tekst en kies *Toevoegen*. |
 | Aftelklok | Vul het aantal minuten in en kies *Toevoegen*. |
 | Afbeelding, video, muziek of presentatie | Kies *Bestanden kiezen* en selecteer een of meer bestanden op je computer. Ze worden versleuteld opgeslagen. |
@@ -211,9 +213,9 @@ een automatische vertaling voordat je hem gebruikt: het is een eerste versie, ge
 Kies *Opslaan* om je wijzigingen te bewaren, of *Verwijderen* om het lied te verwijderen (ook uit de gekoppelde
 apps, bij hun volgende synchronisatie).
 
-## Bibliotheek: bijbels, afbeeldingen en video's
+## Bijbels & media
 
-*Bibliotheek* bevat de bijbels en media die elke gekoppelde Cantibeam-app krijgt.
+*Bijbels & media* bevat de bijbels en media die elke gekoppelde Cantibeam-app krijgt.
 
 - **Bijbels**: bijbelbestanden in een formaat dat Cantibeam kan lezen, zoals Zefania XML.
 - **Afbeeldingen en video's**: achtergronden en andere media. Afbeeldingen gaan naar *afbeeldingen*, video's naar
@@ -233,9 +235,9 @@ Onder *Notities* laat je een bericht achter voor iemand in je organisatie, of vo
 Het menu laat zien hoeveel notities je nog niet hebt gelezen. Kies *Markeren als gelezen* als je een notitie hebt
 gelezen, en *Verwijderen* om hem weg te halen. Notities over een liturgie worden samen met de liturgie verwijderd.
 
-## Statistieken
+## Liedstatistieken
 
-*Statistieken* laat zien hoe vaak elk lied is gebruikt, geteld over alle gekoppelde Cantibeam-apps. Dat helpt bij
+*Liedstatistieken*, op de pagina *Organisatie* onder *Liedstatistieken openen*, laat zien hoe vaak elk lied is gebruikt, geteld over alle gekoppelde Cantibeam-apps. Dat helpt bij
 het melden van auteursrechtelijk gebruik, bijvoorbeeld aan CCLI.
 
 1. Kies de periode met *Van* en *Tot en met*, en kies *Tonen*.

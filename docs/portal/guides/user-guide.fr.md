@@ -13,9 +13,9 @@ connecter Cantibeam. L'installation d'un portail est expliquée dans le [guide d
 2. [La vue d'ensemble](#la-vue-densemble)
 3. [Déroulements](#déroulements)
 4. [Chants](#chants)
-5. [Bibliothèque : Bibles, images et vidéos](#bibliothèque--bibles-images-et-vidéos)
+5. [Bibles et médias](#bibles-et-médias)
 6. [Notes](#notes)
-7. [Statistiques](#statistiques)
+7. [Statistiques des chants](#statistiques-des-chants)
 8. [Organisation (pour les propriétaires)](#organisation-pour-les-propriétaires)
 9. [Votre profil et la sécurité](#votre-profil-et-la-sécurité)
 10. [Lier une application Cantibeam](#lier-une-application-cantibeam)
@@ -63,6 +63,8 @@ votre propre ordinateur.
 
 Pour vous déconnecter, choisissez l'**icône de profil** ronde en haut à droite, puis *Se déconnecter*. Ce même menu
 indique avec quelle adresse vous êtes connecté et mène à *Profil* et *Sécurité*.
+
+Sur un téléphone ou dans une fenêtre étroite, les pages sont regroupées sous *Menu* en haut à droite.
 
 Après cinq mots de passe erronés, le compte est bloqué pendant 15 minutes. Vous avez oublié votre mot de passe ?
 Choisissez *Mot de passe oublié ?* sur la page de connexion ; l'e-mail que vous recevez contient un lien pour en
@@ -128,7 +130,7 @@ Pendant la modification, utilisez *Ajouter au déroulement*. Chaque type d'élé
 | Élément | Comment |
 | --- | --- |
 | Chant | Saisissez une partie du titre, l'auteur, le numéro CCLI ou des paroles dans *Rechercher dans la bibliothèque de chants*, les chants trouvés s'affichent pendant la saisie (ou appuyez sur Entrée) ; choisissez ensuite *Ajouter* à côté du chant. *Aperçu* affiche d'abord les paroles, pour vérifier que c'est le bon. Absent de la bibliothèque ? Ouvrez *Absent de la bibliothèque ? Ajoutez un nouveau chant* (cela s'ouvre tout seul quand rien n'est trouvé), saisissez le titre et les paroles et choisissez *Ajouter à la bibliothèque et au déroulement* : le chant est enregistré tout de suite dans la bibliothèque de chants. |
-| Passage biblique | Saisissez une référence avec le nom anglais du livre, par exemple *John 3:16-18* ou *Psalm 23*, et choisissez *Ajouter*. Si la bibliothèque contient plusieurs Bibles, choisissez d'abord la *Bible*. S'il n'y en a pas encore, ajoutez-en une sur la page *Bibliothèque*. |
+| Passage biblique | Saisissez une référence avec le nom anglais du livre, par exemple *John 3:16-18* ou *Psalm 23*, et choisissez *Ajouter*. Si la bibliothèque contient plusieurs Bibles, choisissez d'abord la *Bible*. S'il n'y en a pas encore, ajoutez-en une sur la page *Bibles et médias*. |
 | Annonce | Saisissez le texte et choisissez *Ajouter*. |
 | Compte à rebours | Indiquez le nombre de minutes et choisissez *Ajouter*. |
 | Image, vidéo, musique ou présentation | Choisissez *Choisir des fichiers* et sélectionnez un ou plusieurs fichiers sur votre ordinateur. Ils sont stockés chiffrés. |
@@ -215,9 +217,9 @@ une traduction automatique avant de l'utiliser : c'est un brouillon, pas une tra
 Choisissez *Enregistrer* pour garder vos modifications, ou *Supprimer* pour supprimer le chant (également des
 applications liées, à leur prochaine synchronisation).
 
-## Bibliothèque : Bibles, images et vidéos
+## Bibles et médias
 
-*Bibliothèque* contient les Bibles et les médias que reçoit chaque application Cantibeam liée.
+*Bibles et médias* contient les Bibles et les médias que reçoit chaque application Cantibeam liée.
 
 - **Bibles** : des fichiers de Bible dans un format que Cantibeam lit, comme Zefania XML.
 - **Images et vidéos** : des arrière-plans et d'autres médias. Les images vont dans *images*, les vidéos dans
@@ -238,9 +240,9 @@ Le menu indique combien de notes vous n'avez pas encore lues. Choisissez *Marque
 note, et *Supprimer* pour la supprimer. Les notes concernant un déroulement sont supprimées en même temps que le
 déroulement.
 
-## Statistiques
+## Statistiques des chants
 
-*Statistiques* indique combien de fois chaque chant a été utilisé, d'après toutes les applications Cantibeam liées.
+*Statistiques des chants*, sur la page *Organisation* sous *Ouvrir les statistiques des chants*, indique combien de fois chaque chant a été utilisé, d'après toutes les applications Cantibeam liées.
 Cela aide pour les déclarations de droits d'auteur, par exemple pour CCLI.
 
 1. Choisissez la période avec *Du* et *Au*, puis choisissez *Afficher*.
