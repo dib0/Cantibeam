@@ -1033,5 +1033,13 @@
   "Default camera": "Caméra par défaut",
   "Camera or capture card": "Caméra ou carte d'acquisition",
   "Look again": "Chercher à nouveau",
-  "The camera picture shows behind the text while the item is live, without sound, for example a camera on the stage or the output of a video mixer through a capture card. This preview shows the background colour.": "L'image de la caméra s'affiche derrière le texte tant que l'élément est en direct, sans le son, par exemple une caméra sur scène ou la sortie d'une régie vidéo via une carte d'acquisition. Cet aperçu montre la couleur d'arrière-plan."
+  "The camera picture shows behind the text while the item is live, without sound, for example a camera on the stage or the output of a video mixer through a capture card. This preview shows the background colour.": "L'image de la caméra s'affiche derrière le texte tant que l'élément est en direct, sans le son, par exemple une caméra sur scène ou la sortie d'une régie vidéo via une carte d'acquisition. Cet aperçu montre la couleur d'arrière-plan.",
+  "“{0}” goes live at {1}": "« {0} » passe en direct à {1}",
+  "Type the time as hours and minutes, for example 9:45.": "Tapez l'heure en heures et minutes, par exemple 9:45.",
+  "{0} has already passed today.": "{0} est déjà passé aujourd'hui.",
+  "Go live at a set time": "Passer en direct à une heure fixe",
+  "Let the selected item go live by itself at a set time, for example the welcome loop before the service": "Faire passer l'élément choisi en direct tout seul à une heure fixe, par exemple la boucle d'accueil avant le culte",
+  "The item selected in the schedule goes live by itself at this time today. Put a countdown until the same time before it to count down to the start.": "L'élément choisi dans le déroulement passe en direct tout seul à cette heure aujourd'hui. Placez avant lui un compte à rebours jusqu'à la même heure pour compter jusqu'au début.",
+  "Time to go live": "Heure du passage en direct",
+  "Set": "Définir"
 }

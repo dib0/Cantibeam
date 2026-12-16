@@ -205,13 +205,112 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
 
     public ObservableCollection<ScheduleItem> ScheduleItems => Document.Items;
 
+    private Avalonia.Threading.DispatcherTimer? _goLiveTimer;
+
+    /// <summary>The item that goes live by itself at a set time, and when; null when none is set.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasScheduledGoLive), nameof(ScheduledGoLiveText))]
+    [NotifyCanExecuteChangedFor(nameof(CancelScheduledGoLiveCommand))]
+    public partial ScheduledGoLive? ScheduledGoLive { get; private set; }
+
+    public bool HasScheduledGoLive => ScheduledGoLive is not null;
+
+    /// <summary>The time typed for <see cref="GoLiveAtCommand"/>, as hours and minutes.</summary>
+    [ObservableProperty]
+    public partial string GoLiveAtTime { get; set; } = string.Empty;
+
+    /// <summary>What goes live when, in words.</summary>
+    public string ScheduledGoLiveText => ScheduledGoLive is { } s
+        ? Loc.F("“{0}” goes live at {1}", s.Item.Title, s.At.ToString("HH:mm", System.Globalization.CultureInfo.CurrentCulture))
+        : string.Empty;
+
+    /// <summary>Reads a time of day such as 9:45, 09.45 or 0945.</summary>
+    public static TimeOnly? ParseTimeOfDay(string? text)
+    {
+        var t = (text ?? string.Empty).Trim().Replace('.', ':');
+        if (t.Length is 3 or 4 && t.All(char.IsAsciiDigit))
+        {
+            t = t[..^2] + ":" + t[^2..];
+        }
+
+        return TimeOnly.TryParseExact(t, ["H:mm", "HH:mm"], System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var time) ? time : null;
+    }
+
+    /// <summary>Sets the selected schedule item to go live by itself at the typed time, today.</summary>
+    [RelayCommand(CanExecute = nameof(HasSelection))]
+    private void GoLiveAt() => ScheduleGoLive(DateTime.Now);
+
+    /// <summary>Sets the go-live time, as of <paramref name="now"/>; returns false with a status message when the time cannot be used.</summary>
+    public bool ScheduleGoLive(DateTime now)
+    {
+        if (SelectedScheduleItem is not { } item)
+        {
+            return false;
+        }
+
+        if (ParseTimeOfDay(GoLiveAtTime) is not { } time)
+        {
+            StatusText = Loc.T("Type the time as hours and minutes, for example 9:45.");
+            return false;
+        }
+
+        var at = now.Date + time.ToTimeSpan();
+        if (at <= now)
+        {
+            StatusText = Loc.F("{0} has already passed today.", time.ToString("HH:mm", System.Globalization.CultureInfo.CurrentCulture));
+            return false;
+        }
+
+        ScheduledGoLive = new ScheduledGoLive(item, at);
+        StatusText = ScheduledGoLiveText;
+        if (_goLiveTimer is null)
+        {
+            _goLiveTimer = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+            _goLiveTimer.Tick += (_, _) => CheckScheduledGoLive(DateTime.Now);
+        }
+
+        _goLiveTimer.Start();
+        return true;
+    }
+
+    /// <summary>Puts the scheduled item live once its time has come; drops it when it left the schedule.</summary>
+    public void CheckScheduledGoLive(DateTime now)
+    {
+        if (ScheduledGoLive is not { } scheduled)
+        {
+            _goLiveTimer?.Stop();
+            return;
+        }
+
+        if (!ScheduleItems.Contains(scheduled.Item))
+        {
+            CancelScheduledGoLive();
+            return;
+        }
+
+        if (now >= scheduled.At)
+        {
+            ScheduledGoLive = null;
+            _goLiveTimer?.Stop();
+            SelectedScheduleItem = scheduled.Item;
+            GoLive();
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(HasScheduledGoLive))]
+    private void CancelScheduledGoLive()
+    {
+        ScheduledGoLive = null;
+        _goLiveTimer?.Stop();
+    }
+
     public SlideDeckViewModel Preview { get; } = new();
 
     /// <summary>The live slides (the deck of <see cref="LiveControl"/>).</summary>
     public SlideDeckViewModel Live => LiveControl.Deck;
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(RemoveFromScheduleCommand), nameof(MoveUpCommand), nameof(MoveDownCommand), nameof(GoLiveCommand), nameof(EditScheduleItemCommand))]
+    [NotifyCanExecuteChangedFor(nameof(RemoveFromScheduleCommand), nameof(MoveUpCommand), nameof(MoveDownCommand), nameof(GoLiveCommand), nameof(GoLiveAtCommand), nameof(EditScheduleItemCommand))]
     public partial ScheduleItem? SelectedScheduleItem { get; set; }
 
     public string? LogoPath => _services.Settings.LogoPath;
@@ -1993,6 +2092,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         ErrorHandling.Reported -= OnErrorReported;
         _portal.Sync.StatusChanged -= OnPortalStatusChanged;
         _portal.Sync.LibraryChanged -= OnPortalLibraryChanged;
+        _goLiveTimer?.Stop();
         Stage.Dispose();
         Bible.Dispose();
         Library.Dispose();
@@ -2004,3 +2104,6 @@ public sealed record TranslationOption(string? Name, string Label)
 {
     public override string ToString() => Label;
 }
+
+/// <summary>A schedule item that goes live by itself at a time of day.</summary>
+public sealed record ScheduledGoLive(ScheduleItem Item, DateTime At);

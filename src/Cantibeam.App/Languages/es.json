@@ -1033,5 +1033,13 @@
   "Default camera": "Cámara predeterminada",
   "Camera or capture card": "Cámara o capturadora",
   "Look again": "Buscar de nuevo",
-  "The camera picture shows behind the text while the item is live, without sound, for example a camera on the stage or the output of a video mixer through a capture card. This preview shows the background colour.": "La imagen de la cámara se muestra detrás del texto mientras el elemento está en directo, sin sonido, por ejemplo una cámara en el escenario o la salida de un mezclador de vídeo a través de una capturadora. Esta vista previa muestra el color de fondo."
+  "The camera picture shows behind the text while the item is live, without sound, for example a camera on the stage or the output of a video mixer through a capture card. This preview shows the background colour.": "La imagen de la cámara se muestra detrás del texto mientras el elemento está en directo, sin sonido, por ejemplo una cámara en el escenario o la salida de un mezclador de vídeo a través de una capturadora. Esta vista previa muestra el color de fondo.",
+  "“{0}” goes live at {1}": "«{0}» pasa a directo a las {1}",
+  "Type the time as hours and minutes, for example 9:45.": "Escriba la hora en horas y minutos, por ejemplo 9:45.",
+  "{0} has already passed today.": "Las {0} ya han pasado hoy.",
+  "Go live at a set time": "Pasar a directo a una hora fija",
+  "Let the selected item go live by itself at a set time, for example the welcome loop before the service": "Hacer que el elemento elegido pase a directo solo a una hora fija, por ejemplo el bucle de bienvenida antes del culto",
+  "The item selected in the schedule goes live by itself at this time today. Put a countdown until the same time before it to count down to the start.": "El elemento elegido en el programa pasa a directo solo a esta hora hoy. Ponga antes una cuenta atrás hasta la misma hora para contar hasta el inicio.",
+  "Time to go live": "Hora de pasar a directo",
+  "Set": "Fijar"
 }

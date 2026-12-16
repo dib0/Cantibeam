@@ -18,6 +18,63 @@ public sealed class MainWindowViewModelLiveTests
     }
 
     [Fact]
+    public void Times_of_day_are_read_in_several_ways()
+    {
+        Assert.Equal(new TimeOnly(9, 45), Cantibeam.App.ViewModels.MainWindowViewModel.ParseTimeOfDay(" 9:45 "));
+        Assert.Equal(new TimeOnly(9, 45), Cantibeam.App.ViewModels.MainWindowViewModel.ParseTimeOfDay("09.45"));
+        Assert.Equal(new TimeOnly(9, 45), Cantibeam.App.ViewModels.MainWindowViewModel.ParseTimeOfDay("945"));
+        Assert.Equal(new TimeOnly(18, 30), Cantibeam.App.ViewModels.MainWindowViewModel.ParseTimeOfDay("1830"));
+        Assert.Null(Cantibeam.App.ViewModels.MainWindowViewModel.ParseTimeOfDay("25:00"));
+        Assert.Null(Cantibeam.App.ViewModels.MainWindowViewModel.ParseTimeOfDay("soon"));
+        Assert.Null(Cantibeam.App.ViewModels.MainWindowViewModel.ParseTimeOfDay(null));
+    }
+
+    [Fact]
+    public Task An_item_goes_live_by_itself_at_the_set_time() => UI.Run(async () =>
+    {
+        using var h = await WithAnnouncementsAsync("Welcome", "First song");
+        var vm = h.Vm;
+        var now = DateTime.Today.AddHours(9);
+        vm.SelectedScheduleItem = vm.ScheduleItems[1];
+
+        vm.GoLiveAtTime = "nine";
+        Assert.False(vm.ScheduleGoLive(now));
+        Assert.StartsWith("Type the time", vm.StatusText, StringComparison.Ordinal);
+        vm.GoLiveAtTime = "8:00";
+        Assert.False(vm.ScheduleGoLive(now));
+        Assert.Equal("08:00 has already passed today.", vm.StatusText);
+        Assert.False(vm.CancelScheduledGoLiveCommand.CanExecute(null));
+
+        vm.GoLiveAtTime = "9:45";
+        Assert.True(vm.ScheduleGoLive(now));
+        Assert.True(vm.HasScheduledGoLive);
+        Assert.Equal("“Item 2” goes live at 09:45", vm.ScheduledGoLiveText);
+        vm.SelectedScheduleItem = vm.ScheduleItems[0];
+        vm.CheckScheduledGoLive(now.AddMinutes(44));
+        Assert.Null(vm.Live.Item);
+        vm.CheckScheduledGoLive(now.AddMinutes(45));
+        Assert.Same(vm.ScheduleItems[1], vm.Live.Item);
+        Assert.False(vm.HasScheduledGoLive);
+        vm.CheckScheduledGoLive(now.AddMinutes(46));
+
+        // Cancelled, or the item left the schedule: nothing happens.
+        vm.SelectedScheduleItem = vm.ScheduleItems[0];
+        vm.GoLiveAtTime = "10:00";
+        Assert.True(vm.ScheduleGoLive(now));
+        vm.CancelScheduledGoLiveCommand.Execute(null);
+        Assert.False(vm.HasScheduledGoLive);
+        vm.GoLiveAtTime = "10:00";
+        Assert.True(vm.ScheduleGoLive(now));
+        vm.ScheduleItems.RemoveAt(0);
+        vm.CheckScheduledGoLive(now.AddHours(2));
+        Assert.False(vm.HasScheduledGoLive);
+        Assert.Same(vm.ScheduleItems[0], vm.Live.Item);
+        vm.SelectedScheduleItem = null;
+        Assert.False(vm.ScheduleGoLive(now));
+        Assert.False(vm.GoLiveAtCommand.CanExecute(null));
+    });
+
+    [Fact]
     public Task Going_live_shows_the_preview_on_the_projector() => UI.Run(async () =>
     {
         using var h = await WithAnnouncementsAsync("Line one\n\nLine two", "Line three");

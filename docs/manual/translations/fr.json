@@ -22,2483 +22,2491 @@
   "style": "b"
  },
  {
-  "id": 66,
+  "id": 67,
   "text": "1. Prise en main"
  },
  {
-  "id": 67,
+  "id": 68,
   "text": "Installation"
  },
  {
-  "id": 68,
+  "id": 69,
   "text": "<b>Windows (64 bits) :</b> lancez cantibeam-<version>-win-x64-setup.exe et suivez les étapes. Tout ce dont Cantibeam a besoin, y compris le lecteur vidéo, est inclus. Ni Java ni .NET ne sont nécessaires."
  },
  {
-  "id": 69,
+  "id": 70,
   "text": "<b>Linux (64 bits) :</b> décompressez cantibeam-<version>-linux-x64.tar.gz et lancez install.sh pour une installation pour votre utilisateur, ou démarrez directement le fichier Cantibeam. Installez VLC (paquet vlc) pour la vidéo et le son, et LibreOffice pour afficher les fichiers PowerPoint."
  },
  {
-  "id": 70,
+  "id": 71,
   "text": "La désinstallation de Cantibeam ne supprime jamais vos chants, déroulements ou réglages. Voir le chapitre 15 pour savoir où ils sont enregistrés."
  },
  {
-  "id": 71,
+  "id": 72,
   "text": "Passer de Quelea à Cantibeam"
  },
  {
-  "id": 72,
+  "id": 73,
   "text": "Cantibeam peut tout copier depuis une installation existante de Quelea. Il lit directement les fichiers de Quelea : ni Java ni Quelea ne sont nécessaires, et les fichiers de Quelea ne sont jamais modifiés."
  },
  {
-  "id": 73,
+  "id": 74,
   "text": "Fermez Quelea, afin que sa base de chants soit complète sur le disque."
  },
  {
-  "id": 74,
+  "id": 75,
   "text": "Démarrez Cantibeam. S'il trouve Quelea sur l'ordinateur, il propose de l'importer tout de suite. Sinon, choisissez <b>Fichier > Importer depuis Quelea...</b>."
  },
  {
-  "id": 75,
+  "id": 76,
   "text": "Si nécessaire, utilisez <b>Parcourir...</b> pour indiquer le dossier de données de Quelea (.quelea dans votre dossier personnel)."
  },
  {
-  "id": 76,
+  "id": 77,
   "text": "Cochez ce qu'il faut reprendre : <b>Chants</b> (avec les traductions, les ordres et les thèmes propres à chaque chant), <b>Thèmes</b>, <b>Bibles</b>, <b>Images et vidéos</b> et <b>Réglages</b> (comme le numéro de licence CCLI et les thèmes par défaut des chants et de la Bible)."
  },
  {
-  "id": 77,
+  "id": 78,
   "text": "Appuyez sur <b>Importer</b>. Vous pouvez arrêter avec <b>Annuler l'import</b>."
  },
  {
-  "id": 78,
+  "id": 79,
   "text": "Vous pouvez importer à nouveau plus tard : les chants déjà importés sont mis à jour, pas dupliqués. Les déroulements Quelea (.qsch) s'ouvrent directement avec <b>Fichier > Ouvrir un déroulement...</b> ou en les déposant sur le déroulement."
  },
  {
-  "id": 79,
+  "id": 80,
   "text": "Un premier culte en cinq étapes"
  },
  {
-  "id": 80,
+  "id": 81,
   "text": "Dans l'onglet <b>Chants</b>, tapez une partie d'un titre, d'un auteur ou des paroles dans la zone de recherche (Ctrl+F)."
  },
  {
-  "id": 81,
+  "id": 82,
   "text": "Appuyez sur <b>Enter</b> pour ajouter le chant sélectionné au déroulement, ou faites-le glisser jusqu'au déroulement. Procédez de même pour les passages bibliques et les médias ; le bouton <b>Ajouter</b> au-dessus du déroulement liste tous les types d'éléments."
  },
  {
-  "id": 82,
+  "id": 83,
   "text": "Cliquez sur un élément du déroulement : ses diapositives apparaissent dans le panneau <b>Aperçu</b>."
  },
  {
-  "id": 83,
+  "id": 84,
   "text": "Appuyez sur <b>F5</b> (ou <b>Passer en direct</b>). L'élément passe dans le panneau <b>Direct</b> et apparaît sur le projecteur."
  },
  {
-  "id": 84,
+  "id": 85,
   "text": "Faites défiler les diapositives avec <b>Page Down</b> et <b>Page Up</b>, ou avec une télécommande de présentation."
  },
  {
-  "id": 85,
+  "id": 86,
   "text": "2. La fenêtre principale"
  },
  {
-  "id": 87,
+  "id": 88,
   "text": "La fenêtre principale : bibliothèque, déroulement, aperçu et direct, de gauche à droite.",
   "style": "i"
  },
  {
-  "id": 88,
+  "id": 89,
   "text": "La fenêtre principale comporte quatre panneaux :"
  },
  {
-  "id": 89,
+  "id": 90,
   "text": "<b>Bibliothèque</b> (à gauche), avec trois onglets : <b>Chants</b>, <b>Bible</b> et <b>Médias</b>."
  },
  {
-  "id": 90,
+  "id": 91,
   "text": "<b>Déroulement</b> : les éléments de ce culte, dans l'ordre."
  },
  {
-  "id": 91,
+  "id": 92,
   "text": "<b>Aperçu</b> : les diapositives de l'élément sélectionné dans le déroulement, pour que vous puissiez les vérifier avant que quiconque les voie."
  },
  {
-  "id": 92,
+  "id": 93,
   "text": "<b>Direct</b> : ce qui est actuellement sur le projecteur. Un cadre rouge signale l'image en direct."
  },
  {
-  "id": 93,
+  "id": 94,
   "text": "La barre d'état en bas affiche les messages, les adresses pour les téléphones et tablettes (quand cette fonction est activée ; cliquez dessus pour obtenir des codes QR, chapitre 10), le nom de la source NDI (quand NDI est activé) et ce qui est en direct, par exemple « Direct : Amazing Grace (1/3) ». La fenêtre s'ouvre à une taille adaptée à l'écran ; sur un petit écran d'ordinateur portable, elle s'ouvre agrandie."
  },
  {
-  "id": 94,
+  "id": 95,
   "text": "Cliquez avec le bouton droit sur un chant ou un élément du déroulement pour obtenir un menu avec les commandes qui s'y appliquent, comme <b>Ajouter au déroulement</b>, <b>Modifier le chant...</b>, <b>Passer en direct</b>, <b>Monter</b>, <b>Retirer du déroulement</b> ou, pour un chant avec des traductions, <b>Traduction</b>. Shift+F10 ouvre le même menu au clavier."
  },
  {
-  "id": 95,
+  "id": 96,
   "text": "<b>Problèmes.</b> Quand quelque chose ne va pas, par exemple une image ou une vidéo introuvable, une présentation qui ne peut pas être ouverte ou une télécommande pour téléphone qui ne peut pas démarrer, un signe d'avertissement avec un nombre apparaît à gauche de la barre d'état, et l'élément du déroulement concerné reçoit un signe d'avertissement avec la raison. Cliquez sur le nombre pour voir la liste des problèmes, du plus récent au plus ancien ; cliquez sur un problème pour sélectionner l'élément du déroulement correspondant. <b>Effacer</b> vide la liste. Les détails sont dans le journal (<b>Aide > Ouvrir le dossier des journaux</b>)."
  },
  {
-  "id": 96,
+  "id": 97,
   "text": "Cantibeam ne s'exécute qu'une fois par dossier de données. Le démarrer à nouveau, par exemple en double-cliquant sur un fichier de déroulement pendant un culte, ramène au premier plan le Cantibeam déjà ouvert et y ouvre ce déroulement, après avoir demandé quoi faire des modifications non enregistrées."
  },
  {
-  "id": 97,
+  "id": 98,
   "text": "Menus"
  },
  {
-  "id": 98,
+  "id": 99,
   "text": "Menu",
   "style": "b"
  },
  {
-  "id": 99,
+  "id": 100,
   "text": "Commandes",
   "style": "b"
  },
  {
-  "id": 100,
+  "id": 101,
   "text": "Fichier"
  },
  {
-  "id": 101,
+  "id": 102,
   "text": "Nouveau déroulement ; Nouveau déroulement depuis un modèle... ; Nouveau déroulement depuis le programme du culte (IA)... ; Nouveau déroulement depuis Planning Center... ; Ouvrir un déroulement... (Ctrl+O) ; Enregistrer le déroulement (Ctrl+S) ; Enregistrer le déroulement sous... (Ctrl+Shift+S) ; Imprimer les feuilles de chant du déroulement... ; Importer depuis Quelea... ; Importer un déroulement Quelea... ; Importer des chants d'autres logiciels... ; Sauvegarder la bibliothèque... ; Restaurer une sauvegarde... ; Quitter"
  },
  {
-  "id": 102,
+  "id": 103,
   "text": "Édition"
  },
  {
-  "id": 103,
+  "id": 104,
   "text": "Annuler (Ctrl+Z) ; Rétablir (Ctrl+Y). Les deux nomment la modification, par exemple Annuler : Ajouter « Amazing Grace »."
  },
  {
-  "id": 104,
+  "id": 105,
   "text": "Bibliothèque"
  },
  {
-  "id": 105,
+  "id": 106,
   "text": "Nouveau chant... (Ctrl+N) ; Nouveau chant depuis une image ou un PDF (IA)... ; Modifier le chant... ; Supprimer le chant ; Exporter les chants (en OpenLyrics ou en ChordPro) ; Imprimer la feuille de chant..."
  },
  {
-  "id": 106,
+  "id": 107,
   "text": "Projection"
  },
  {
-  "id": 107,
+  "id": 108,
   "text": "Passer en direct (F5) ; Diapositive suivante (Page Down) ; Diapositive précédente (Page Up) ; Écran noir (Ctrl+B) ; Masquer le texte (Ctrl+T) ; Logo (Ctrl+L) ; Effacer le direct ; Message pour la scène... ; Messages défilants... ; Afficher/masquer le projecteur (Ctrl+Shift+P)"
  },
  {
-  "id": 108,
+  "id": 109,
   "text": "Outils"
  },
  {
-  "id": 109,
+  "id": 110,
   "text": "Vérifier avant le culte... (F7) ; Thèmes... ; Options..."
  },
  {
-  "id": 110,
+  "id": 111,
   "text": "Rapports"
  },
  {
-  "id": 111,
+  "id": 112,
   "text": "Statistiques... ; Chants utilisés... ; Artistes... ; Chants par mois... ; Chants non utilisés... ; Utilisation des chants et rapport CCLI..."
  },
  {
-  "id": 112,
+  "id": 113,
   "text": "Aide"
  },
  {
-  "id": 113,
+  "id": 114,
   "text": "Raccourcis clavier ; Ouvrir le dossier des journaux ; À propos de Cantibeam"
  },
  {
-  "id": 115,
+  "id": 116,
   "text": "3. Chants"
  },
  {
-  "id": 116,
+  "id": 117,
   "text": "Trouver des chants"
  },
  {
-  "id": 117,
+  "id": 118,
   "text": "Tapez dans la zone de recherche en haut de l'onglet <b>Chants</b>. La recherche porte sur les titres, les auteurs et chaque mot des paroles, ignore les accents et trouve le début des mots : « amaz gra » trouve « Amazing Grace ». Un recueil et un numéro, comme « aec 245 », « ps 42 » ou seulement « 245 », placent en tête les chants portant ce numéro. Le nombre de chants trouvés s'affiche sous la zone de recherche."
  },
  {
-  "id": 118,
+  "id": 119,
   "text": "Sous la liste se trouvent les boutons <b>Ajouter au déroulement</b>, <b>Nouveau chant</b>, <b>Modifier le chant</b> et <b>Supprimer le chant</b>. Un double-clic sur un chant ou un appui sur <b>Enter</b> l'ajoute aussi au déroulement. Cliquez avec le bouton droit sur un chant pour obtenir les mêmes commandes et <b>Imprimer la feuille de chant...</b>. Le chant sélectionné s'affiche sous la liste, avec son auteur, son numéro CCLI, sa tonalité, ses traductions et ses paroles partie par partie, pour que vous puissiez vérifier qu'il s'agit du bon chant avant de l'ajouter."
  },
  {
-  "id": 119,
+  "id": 120,
   "text": "Écrire et modifier des chants"
  },
  {
-  "id": 121,
+  "id": 122,
   "text": "L'éditeur de chants, avec un aperçu en direct des diapositives à droite.",
   "style": "i"
  },
  {
-  "id": 122,
+  "id": 123,
   "text": "Ouvrez l'éditeur avec <b>Bibliothèque > Nouveau chant...</b> (Ctrl+N) ou <b>Modifier le chant...</b>. La partie droite montre les diapositives telles qu'elles apparaîtront pendant que vous tapez, avec les codes de parties que vous pouvez utiliser dans un ordre."
  },
  {
-  "id": 123,
+  "id": 124,
   "text": "Onglet Paroles"
  },
  {
-  "id": 124,
+  "id": 125,
   "text": "<b>Titre</b> et <b>Auteur</b>."
  },
  {
-  "id": 125,
+  "id": 126,
   "text": "<b>Paroles :</b> séparez les parties par une ligne vide. Une partie peut commencer par un titre comme Verse 1, Chorus, Bridge ou Pre-Chorus. Une ligne ne compte comme titre que si le mot de la partie est seul ou suivi d'un numéro, d'une ponctuation ou d'une courte remarque, comme dans Verse 2, Bridge: softly ou Intro instrumental ; une ligne de paroles comme « Verses of praise we bring » reste une ligne de paroles."
  },
  {
-  "id": 126,
+  "id": 127,
   "text": "<b>Les lignes d'accords</b> au-dessus des paroles sont reconnues et conservées avec le chant, mais jamais projetées. Elles servent pour l'écran de scène, la page des paroles sur téléphone et les feuilles de chant."
  },
  {
-  "id": 127,
+  "id": 128,
   "text": "<b>Détecter les sections.</b> Quand un service d'IA est configuré dans <b>Outils > Options > IA</b> (chapitre 13), l'onglet Paroles comporte un bouton <b>Détecter les sections</b>. Il demande à l'IA où commence chaque couplet, refrain et pont, donne aux parties des titres comme Verse 1 et Chorus, et remplit un ordre proposé dans l'onglet Détails. Cela aide pour les paroles collées ou importées sans titres de section. L'IA décide seulement où commencent les parties : Cantibeam reconstruit les paroles à partir de vos propres lignes, si bien qu'aucun mot n'est modifié, perdu ou ajouté, et que les lignes d'accords restent avec leur ligne de paroles. Vérifiez le résultat dans l'aperçu des diapositives ; <b>Annuler</b> remet les paroles et l'ordre tels qu'ils étaient."
  },
  {
-  "id": 128,
+  "id": 129,
   "text": "Onglet Détails"
  },
  {
-  "id": 129,
-  "text": "Option",
-  "style": "b"
- },
- {
   "id": 130,
-  "text": "Effet",
+  "text": "Option",
   "style": "b"
  },
  {
   "id": 131,
-  "text": "Ordre"
+  "text": "Effet",
+  "style": "b"
  },
  {
   "id": 132,
-  "text": "L'ordre dans lequel les parties sont affichées, avec leurs codes, par exemple V1 C V2 C B C. Laissez vide pour afficher les parties dans l'ordre où elles sont écrites."
+  "text": "Ordre"
  },
  {
   "id": 133,
-  "text": "Thème"
+  "text": "L'ordre dans lequel les parties sont affichées, avec leurs codes, par exemple V1 C V2 C B C. Laissez vide pour afficher les parties dans l'ordre où elles sont écrites."
  },
  {
   "id": 134,
-  "text": "Un thème pour ce chant uniquement. Le réglage qui décide s'il l'emporte sur le thème par défaut des chants se trouve dans les Options (voir le chapitre 13)."
+  "text": "Thème"
  },
  {
   "id": 135,
-  "text": "Numéro CCLI"
+  "text": "Un thème pour ce chant uniquement. Le réglage qui décide s'il l'emporte sur le thème par défaut des chants se trouve dans les Options (voir le chapitre 13)."
  },
  {
   "id": 136,
-  "text": "Le numéro CCLI du chant, affiché en pied de page avec la licence de votre église."
+  "text": "Numéro CCLI"
  },
  {
   "id": 137,
-  "text": "Recueil / numéro"
+  "text": "Le numéro CCLI du chant, affiché en pied de page avec la licence de votre église."
  },
  {
   "id": 138,
-  "text": "Le recueil et le numéro du chant dans celui-ci, par exemple Arc-en-Ciel 245 ou Psaumes 42. Affiché avant le titre dans le pied de page (sauf si le titre contient déjà le numéro) et dans la liste des chants, et trouvé en cherchant « aec 245 » ou « ps 42 »."
+  "text": "Recueil / numéro"
  },
  {
   "id": 139,
-  "text": "Copyright, Année, Éditeur"
+  "text": "Le recueil et le numéro du chant dans celui-ci, par exemple Arc-en-Ciel 245 ou Psaumes 42. Affiché avant le titre dans le pied de page (sauf si le titre contient déjà le numéro) et dans la liste des chants, et trouvé en cherchant « aec 245 » ou « ps 42 »."
  },
  {
   "id": 140,
-  "text": "Affichés en pied de page et sur les feuilles de chant."
+  "text": "Copyright, Année, Éditeur"
  },
  {
   "id": 141,
-  "text": "Tonalité / capo"
+  "text": "Affichés en pied de page et sur les feuilles de chant."
  },
  {
   "id": 142,
-  "text": "La tonalité dans laquelle les accords sont écrits, et la position du capodastre. Sert pour les feuilles de chant et la transposition."
+  "text": "Tonalité / capo"
  },
  {
   "id": 143,
-  "text": "Notes"
+  "text": "La tonalité dans laquelle les accords sont écrits, et la position du capodastre. Sert pour les feuilles de chant et la transposition."
  },
  {
   "id": 144,
+  "text": "Notes"
+ },
+ {
+  "id": 145,
   "text": "Notes libres pour l'équipe de louange ; jamais projetées."
  },
  {
-  "id": 146,
+  "id": 147,
   "text": "Onglet Traductions"
  },
  {
-  "id": 147,
+  "id": 148,
   "text": "Un chant peut contenir les mêmes paroles dans d'autres langues. Appuyez sur <b>Ajouter une traduction</b>, saisissez la langue (par exemple « Nederlands ») et les paroles traduites, avec les mêmes parties que l'original. Sur la diapositive, chaque ligne est suivie de sa ligne traduite, dans la police et la couleur de traduction du thème. La traduction affichée se choisit pour chaque chant dans le déroulement (voir Modifier les éléments du déroulement)."
  },
  {
-  "id": 148,
+  "id": 149,
   "text": "<b>Traduire automatiquement.</b> Quand un service d'IA est configuré dans <b>Outils > Options > IA</b> (chapitre 13), l'onglet Traductions comporte aussi <b>Traduire automatiquement</b>, qui demande à un service d'IA de traduire les paroles pour vous :"
  },
  {
-  "id": 149,
+  "id": 150,
   "text": "<b>Choisissez la langue</b> dans la zone à côté du bouton : prenez l'une des langues de l'interface de Cantibeam (English, Nederlands, Deutsch, Français, Español) ou tapez n'importe quelle autre langue."
  },
  {
-  "id": 150,
+  "id": 151,
   "text": "<b>Appuyez sur Traduire automatiquement.</b> Les paroles sont envoyées au service sans les lignes d'accords, avec le titre et l'auteur du chant. Cela prend de quelques secondes à une minute ; appuyez sur <b>Arrêter</b> pour annuler."
  },
  {
-  "id": 151,
+  "id": 152,
   "text": "<b>Vérifiez le résultat.</b> La traduction est ajoutée comme nouvelle traduction, ou remplace les paroles de la traduction portant le même nom de langue. Appuyez sur <b>Enregistrer</b> pour la garder."
  },
  {
-  "id": 152,
+  "id": 153,
   "text": "Les titres de section comme Verse 1 et Chorus restent tels quels, afin que la traduction suive l'ordre du chant. Une traduction par IA peut être fausse ou difficile à chanter : vérifiez-la toujours, de préférence avec un locuteur natif, avant de la projeter. Le service peut facturer chaque traduction sur votre compte. Si quelque chose ne va pas, le message sous le bouton en indique la raison, par exemple quand la clé API n'a pas été acceptée."
  },
  {
-  "id": 153,
+  "id": 154,
   "text": "Des chants à partir d'une image ou d'un PDF"
  },
  {
-  "id": 154,
+  "id": 155,
   "text": "Avec un service d'IA configuré dans <b>Outils > Options > IA</b>, Cantibeam peut retranscrire pour vous un chant depuis une page de recueil, une feuille de paroles ou une partition :"
  },
  {
-  "id": 155,
+  "id": 156,
   "text": "Choisissez <b>Bibliothèque > Nouveau chant depuis une image ou un PDF (IA)...</b>."
  },
  {
-  "id": 156,
+  "id": 157,
   "text": "<b>Choisissez les fichiers</b> : une ou plusieurs photos ou numérisations du chant (PNG, JPEG, WebP, BMP ou GIF), ou un PDF. Jusqu'à six images ou pages sont utilisées, dans l'ordre où vous les avez choisies. Les grandes photos sont réduites avant d'être envoyées."
  },
  {
-  "id": 157,
+  "id": 158,
   "text": "<b>Attendez la réponse.</b> Une fenêtre montre ce qui se passe ; appuyez sur <b>Arrêter</b> pour annuler."
  },
  {
-  "id": 158,
+  "id": 159,
   "text": "<b>Vérifiez le chant</b> dans l'éditeur de chants, qui s'ouvre avec le titre, les paroles et les parties remplis, puis appuyez sur <b>Enregistrer</b> pour l'ajouter à la bibliothèque."
  },
  {
-  "id": 159,
+  "id": 160,
   "text": "L'IA retranscrit les mots tels qu'ils sont imprimés, en parties, sans accords. Elle ne remplit l'auteur, le copyright et le numéro CCLI que lorsqu'ils sont imprimés sur la page : vérifiez-les donc par rapport à la source avant de déclarer le chant à CCLI. L'écriture manuscrite, les photos de mauvaise qualité et les mises en page inhabituelles peuvent entraîner des erreurs. Quand les images ne montrent aucun chant, Cantibeam le signale et rien n'est ajouté."
  },
  {
-  "id": 160,
+  "id": 161,
   "text": "Feuilles de chant et accords"
  },
  {
-  "id": 161,
+  "id": 162,
   "text": "<b>Bibliothèque > Imprimer la feuille de chant...</b> imprime un chant ; <b>Fichier > Imprimer les feuilles de chant du déroulement...</b> imprime tous les chants du déroulement. Options de la fenêtre :"
  },
  {
-  "id": 162,
+  "id": 163,
   "text": "<b>Avec les accords :</b> imprime les lignes d'accords au-dessus des paroles (seulement quand le chant a des accords)."
  },
  {
-  "id": 163,
+  "id": 164,
   "text": "<b>Transposer (demi-tons) :</b> de -11 à +11."
  },
  {
-  "id": 164,
+  "id": 165,
   "text": "<b>Enregistrer et imprimer...</b> enregistre la feuille comme page web et l'ouvre dans votre navigateur, où vous pouvez l'imprimer ou l'enregistrer en PDF."
  },
  {
-  "id": 165,
+  "id": 166,
   "text": "Utilisation des chants et déclaration CCLI"
  },
  {
-  "id": 166,
+  "id": 167,
   "text": "Cantibeam note chaque chant quand il passe en direct, avec son titre, son auteur, son numéro CCLI et son copyright. Réutiliser le même chant dans les six heures compte une seule fois : revenir à un refrain ou mettre le chant deux fois en direct pendant un culte compte pour une utilisation, comme le compte CCLI."
  },
  {
-  "id": 167,
+  "id": 168,
   "text": "Choisissez Rapports > Utilisation des chants et rapport CCLI... pour voir les chants utilisés sur une période : choisissez le premier et le dernier jour avec Du et Au (au départ, les six derniers mois). La liste montre chaque chant avec son numéro CCLI, le nombre de fois où il a été utilisé et sa dernière utilisation, les plus utilisés en premier. Exporter pour CCLI (CSV)... enregistre la liste dans un fichier qu'Excel et d'autres tableurs savent ouvrir, pour saisir les chiffres dans la déclaration en ligne de CCLI avec le numéro de licence de votre église (réglé dans Options > Texte)."
  },
  {
-  "id": 168,
+  "id": 169,
   "text": "Le journal conserve les chants supprimés depuis de la bibliothèque. Effacer le journal... supprime tout le journal après confirmation ; exportez-le d'abord si vous en avez encore besoin. Les chants utilisés il y a plus de cinq ans sont retirés du journal au démarrage de Cantibeam ; modifiez cette durée avec Conserver l'utilisation des chants (années) dans Options > Général. Pour ne plus tenir le journal, désactivez Tenir un journal des chants affichés, pour les rapports CCLI et le menu Rapports dans Options > Texte."
  },
  {
-  "id": 169,
+  "id": 170,
   "text": "Rapports et statistiques"
  },
  {
-  "id": 170,
+  "id": 171,
   "text": "Le menu Rapports transforme le journal d'utilisation des chants en vues d'ensemble, chacune dans sa propre fenêtre :"
  },
  {
-  "id": 171,
+  "id": 172,
   "text": "Statistiques : le nombre de services (jours avec des chants), le nombre d'utilisations de chants, le nombre de chants et d'artistes différents, le nombre moyen de chants par service, le nombre de chants de la bibliothèque non utilisés, ainsi que le chant et l'artiste les plus utilisés."
  },
  {
-  "id": 172,
+  "id": 173,
   "text": "Chants utilisés : chaque chant avec son artiste, son numéro CCLI, le nombre de fois où il a été utilisé, sa première et sa dernière utilisation, les plus utilisés en premier."
  },
  {
-  "id": 173,
+  "id": 174,
   "text": "Artistes : chaque artiste avec le nombre de chants différents et le nombre de fois où ils ont été utilisés. Les chants sans auteur sont comptés ensemble sous Inconnu."
  },
  {
-  "id": 174,
+  "id": 175,
   "text": "Chants par mois : pour chaque mois, le nombre de services, le nombre d'utilisations de chants et le nombre de chants différents."
  },
  {
-  "id": 175,
+  "id": 176,
   "text": "Chants non utilisés : les chants de la bibliothèque qui n'ont pas été utilisés sur la période, avec leur dernière utilisation, par exemple pour retrouver des chants qui n'ont pas été chantés depuis longtemps."
  },
  {
-  "id": 176,
+  "id": 177,
   "text": "Choisissez la période en haut : Le dernier mois, Les 3 derniers mois, Les 6 derniers mois, Les 12 derniers mois, Cette année, L'année dernière ou Tout. Modifier à la main les dates Du et Au crée une période personnalisée. Les rapports s'ouvrent sur la période réglée dans Options > Général (au départ, Les 12 derniers mois). Un autre rapport peut être choisi dans la fenêtre sans la fermer."
  },
  {
-  "id": 177,
+  "id": 178,
   "text": "Exporter en PDF... enregistre le rapport en PDF pour l'imprimer ou l'envoyer, avec la période et, s'il est renseigné, le numéro de licence CCLI de votre église. Exporter en CSV... l'enregistre dans un fichier qu'Excel et d'autres tableurs savent ouvrir."
  },
  {
-  "id": 178,
+  "id": 179,
   "text": "Les rapports ne comptent que les chants passés en direct pendant que le journal était tenu."
  },
  {
-  "id": 179,
+  "id": 180,
   "text": "4. Importer des chants"
  },
  {
-  "id": 180,
+  "id": 181,
   "text": "<b>Fichier > Importer des chants d'autres logiciels...</b> lit les chants d'autres logiciels de louange. Choisissez le format sous <b>Importer depuis</b>, sélectionnez les fichiers ou le dossier avec <b>Choisir des fichiers...</b>, puis appuyez sur <b>Importer</b>. Les fichiers d'origine sont seulement lus, jamais modifiés. Importer à nouveau les mêmes fichiers met les chants à jour au lieu d'ajouter des copies."
  },
  {
-  "id": 181,
+  "id": 182,
   "text": "Format",
   "style": "b"
  },
  {
-  "id": 182,
+  "id": 183,
   "text": "Que choisir",
   "style": "b"
  },
  {
-  "id": 183,
+  "id": 184,
   "text": "OpenLyrics"
  },
  {
-  "id": 184,
+  "id": 185,
   "text": "Un ou plusieurs fichiers OpenLyrics .xml, comme un export de chants OpenLP (OpenSong et d'autres logiciels savent aussi exporter en OpenLyrics)."
  },
  {
-  "id": 185,
+  "id": 186,
   "text": "Base de chants OpenLP"
  },
  {
-  "id": 186,
+  "id": 187,
   "text": "La base de chants OpenLP (songs.sqlite)."
  },
  {
-  "id": 187,
+  "id": 188,
   "text": "EasyWorship 6 / 7"
  },
  {
-  "id": 188,
+  "id": 189,
   "text": "Le dossier de données d'EasyWorship."
  },
  {
-  "id": 189,
+  "id": 190,
   "text": "ProPresenter 4 à 6"
  },
  {
-  "id": 190,
+  "id": 191,
   "text": "Fichiers ProPresenter .pro4, .pro5 ou .pro6."
  },
  {
-  "id": 191,
+  "id": 192,
   "text": "ChordPro"
  },
  {
-  "id": 192,
+  "id": 193,
   "text": "Fichiers ChordPro (.cho, .chopro, .chordpro, .crd ou .txt) ; les accords sont conservés."
  },
  {
-  "id": 193,
+  "id": 194,
   "text": "CCLI SongSelect"
  },
  {
-  "id": 194,
+  "id": 195,
   "text": "Chants téléchargés depuis SongSelect : le fichier de paroles (.usr) ou les paroles en texte (.txt). Le titre, les auteurs, le copyright et le numéro de chant CCLI sont conservés, pour que le rapport d'utilisation des chants puisse indiquer le numéro CCLI."
  },
  {
-  "id": 195,
+  "id": 196,
   "text": "SongBeamer"
  },
  {
-  "id": 196,
+  "id": 197,
   "text": "Fichiers SongBeamer .sng."
  },
  {
-  "id": 197,
+  "id": 198,
   "text": "Pack de chants Quelea"
  },
  {
-  "id": 198,
+  "id": 199,
   "text": "Un pack de chants Quelea (.qsp)."
  },
  {
-  "id": 199,
+  "id": 200,
   "text": "Texte brut"
  },
  {
-  "id": 200,
+  "id": 201,
   "text": "Des fichiers texte contenant chacun un chant, au format de paroles décrit au chapitre 3."
  },
  {
-  "id": 201,
+  "id": 202,
   "text": "Planning Center"
  },
  {
-  "id": 202,
+  "id": 203,
   "text": "Le compte Planning Center Services de votre église (voir ci-dessous)."
  },
  {
-  "id": 204,
+  "id": 205,
   "text": "Planning Center"
  },
  {
-  "id": 205,
+  "id": 206,
   "text": "Cantibeam peut reprendre toute la bibliothèque de chants de votre église depuis Planning Center Services, par la connexion officielle de Planning Center. Pour chaque chant, il importe le titre, l'auteur, le copyright, le numéro CCLI, les paroles avec les accords, la tonalité et l'ordre des parties du premier arrangement du chant."
  },
  {
-  "id": 206,
+  "id": 207,
   "text": "Connectez-vous sur https://api.planningcenteronline.com/oauth/applications et créez un <b>jeton d'accès personnel</b>. Planning Center affiche un <b>ID d'application</b> et un <b>secret</b>."
  },
  {
-  "id": 207,
+  "id": 208,
   "text": "Dans Cantibeam, choisissez <b>Fichier > Importer des chants d'autres logiciels...</b> et sélectionnez <b>Planning Center</b> sous Importer depuis."
  },
  {
-  "id": 208,
+  "id": 209,
   "text": "Saisissez l'<b>ID d'application</b> et le <b>Secret</b>, puis appuyez sur <b>Importer</b>."
  },
  {
-  "id": 209,
+  "id": 210,
   "text": "Le secret ne sert qu'à cette importation et n'est jamais enregistré. Cantibeam ne retient que l'ID d'application. Vous pouvez supprimer le jeton dans Planning Center après l'importation."
  },
  {
-  "id": 210,
+  "id": 211,
   "text": "Les chants sans paroles dans Planning Center sont ignorés et listés dans le résultat. Les grandes bibliothèques prennent du temps, car Planning Center limite le nombre de requêtes par minute ; Cantibeam attend automatiquement quand on le lui demande."
  },
  {
-  "id": 211,
+  "id": 212,
   "text": "5. Passages bibliques"
  },
  {
-  "id": 212,
+  "id": 213,
   "text": "L'onglet <b>Bible</b> affiche des passages des Bibles que vous avez installées."
  },
  {
-  "id": 213,
+  "id": 214,
   "text": "Choisissez la Bible en haut."
  },
  {
-  "id": 214,
+  "id": 215,
   "text": "Tapez une référence comme vous l'écririez, par exemple <b>Jean 3:16</b>, <b>jn 3:16-18</b>, <b>1 Cor 13</b> ou <b>Ps 23:1-4</b>, ou choisissez un <b>Livre</b> et un chapitre (<b>Ch.</b>) dans les listes."
  },
  {
-  "id": 215,
+  "id": 216,
   "text": "Appuyez sur <b>Ajouter le passage au déroulement</b> ou sur <b>Enter</b>."
  },
  {
-  "id": 216,
+  "id": 217,
   "text": "Rechercher dans le texte"
  },
  {
-  "id": 217,
+  "id": 218,
   "text": "Quand vous ne savez pas où se trouve un verset, tapez plutôt quelques-uns de ses mots dans la zone de référence, par exemple <b>aimer prochain</b>. Après un instant, l'onglet liste les versets qui contiennent tous les mots, dans l'ordre de la Bible. Les majuscules et les accents n'ont pas d'importance, et un mot trouve aussi les mots plus longs qui commencent par lui : <b>aim</b> trouve « aime », « aimé » et « aimez ». Cliquez sur un verset pour l'afficher comme passage, puis ajoutez-le comme d'habitude. Au plus 200 versets sont listés : tapez plus de mots pour en trouver moins. En chinois et dans les langues semblables, qui ne mettent pas d'espaces entre les mots, les caractères sont trouvés n'importe où dans le verset."
  },
  {
-  "id": 218,
+  "id": 219,
   "text": "Deux traductions côte à côte"
  },
  {
-  "id": 219,
+  "id": 220,
   "text": "Pour un culte bilingue, choisissez une Bible sous <b>Deuxième traduction</b>. L'aperçu montre alors chaque verset dans les deux traductions, et les diapositives les présentent en deux colonnes de même largeur, la première Bible à gauche (à droite pour l'hébreu et l'arabe). Le pied de page nomme les deux Bibles. Les versets sont associés par livre, chapitre et numéro de verset, si bien que les deux Bibles peuvent nommer les livres différemment ; un verset absent de la deuxième Bible n'est affiché que dans la première. Cantibeam retient ce choix, et un passage dans un déroulement enregistré garde les deux traductions. Choisissez <b>Pas de deuxième traduction</b> pour revenir à une seule."
  },
  {
-  "id": 220,
+  "id": 221,
   "text": "Cantibeam lit les Bibles au format Zefania XML (le format utilisé par Quelea) et les fichiers OSIS simples. Placez-les dans le dossier bibles du dossier de données (chapitre 15), ou importez-les depuis Quelea. Le nombre de versets par diapositive, la Bible par défaut et le thème de la Bible se règlent dans les Options."
  },
  {
-  "id": 221,
+  "id": 222,
   "text": "6. Médias, annonces et comptes à rebours"
  },
  {
-  "id": 222,
+  "id": 223,
   "text": "Le bouton <b>Ajouter</b> au-dessus du déroulement ajoute tous les types d'éléments. <b>Ajouter un chant...</b> et <b>Ajouter un passage biblique...</b> ouvrent l'onglet Chants ou Bible avec le curseur dans la zone de recherche, pour que vous puissiez y faire votre choix. Les autres entrées sont aussi des boutons de l'onglet Médias :"
  },
  {
-  "id": 223,
-  "text": "Option",
-  "style": "b"
- },
- {
   "id": 224,
-  "text": "Effet",
+  "text": "Option",
   "style": "b"
  },
  {
   "id": 225,
-  "text": "Ajouter des images..."
- },
- {
-  "id": 226,
-  "text": "Une ou plusieurs images ; chacune devient un élément distinct du déroulement."
- },
- {
-  "id": 227,
-  "text": "Ajouter un groupe d'images..."
- },
- {
-  "id": 228,
-  "text": "Plusieurs images en un seul élément du déroulement, une diapositive par image, par exemple les photos d'une sortie de l'église. L'élément porte le nom du dossier. Il peut aussi devenir un diaporama minuté (voir ci-dessous)."
- },
- {
-  "id": 229,
-  "text": "Ajouter une vidéo..."
- },
- {
-  "id": 230,
-  "text": "Un fichier vidéo. Il est lu quand il passe en direct."
- },
- {
-  "id": 231,
-  "text": "Ajouter une présentation..."
- },
- {
-  "id": 232,
-  "text": "Un fichier PDF ou PowerPoint. Chaque page devient une diapositive. Les fichiers PowerPoint sont convertis par Microsoft PowerPoint s'il est installé, sinon par LibreOffice ; le résultat est conservé, donc la conversion n'a lieu qu'une fois."
- },
- {
-  "id": 233,
-  "text": "Ajouter un son..."
- },
- {
-  "id": 234,
-  "text": "Un fichier de musique, par exemple pour avant le culte. Il est lu quand il passe en direct."
- },
- {
-  "id": 235,
-  "text": "Ajouter une annonce..."
- },
- {
-  "id": 236,
-  "text": "Un nom pour le déroulement et un texte. Une ligne vide dans le texte commence une nouvelle diapositive. Une image ou une vidéo peut s'afficher derrière le texte (voir plus bas). Partir d'un texte tout prêt remplit l'invocation et la salutation, l'offrande ou la bénédiction (paroles bibliques selon Louis Segond 1910) ; modifiez-les à votre guise. La liturgie standard (chapitre 7) utilise les mêmes textes."
- },
- {
-  "id": 237,
-  "text": "Ajouter un compte à rebours..."
- },
- {
-  "id": 238,
-  "text": "Un compte à rebours (voir ci-dessous)."
- },
- {
-  "id": 239,
-  "text": "Ajouter le programme du culte"
- },
- {
-  "id": 240,
-  "text": "Une diapositive avec les titres des autres éléments du déroulement, pour l'assemblée. Elle suit le déroulement : si vous ajoutez, déplacez ou retirez un élément, la diapositive change avec lui, même en direct. Un long déroulement est réparti sur plusieurs diapositives."
- },
- {
-  "id": 241,
-  "text": "Diaporamas avant le culte"
- },
- {
-  "id": 242,
-  "text": "Pour afficher des images seules avant le culte, par exemple des diapositives d'accueil et des annonces pendant que les gens arrivent, ajoutez-les comme groupe d'images. Sélectionnez ensuite le groupe dans le déroulement et choisissez <b>Modifier l'élément</b> (dans son menu du clic droit). Dans la fenêtre :"
- },
- {
-  "id": 243,
-  "text": "<b>Nom dans le déroulement</b> renomme le groupe."
- },
- {
-  "id": 244,
-  "text": "<b>Image suivante après</b>, avec un nombre de secondes, fait avancer les images toutes seules."
- },
- {
-  "id": 245,
-  "text": "<b>Recommencer après la dernière image</b> réaffiche la première image après la dernière, en boucle, jusqu'à ce que quelque chose d'autre passe en direct. Sans cette option, la dernière image reste affichée."
- },
- {
-  "id": 246,
-  "text": "Mettez le groupe en direct comme d'habitude. Pendant le diaporama, Suivante et Précédente fonctionnent toujours, et l'attente repart de l'image choisie. L'écran noir et le logo figent le diaporama là où il en est ; il reprend quand vous ramenez l'image. Le minutage est enregistré avec le déroulement. Pour que les images n'avancent plus, modifiez à nouveau l'élément et désactivez Image suivante après."
- },
- {
-  "id": 247,
-  "text": "Annonces avec leur propre arrière-plan"
- },
- {
-  "id": 248,
-  "text": "Une annonce affiche normalement l'arrière-plan de son thème. Pour l'afficher sur une image ou une vidéo à elle, par exemple une photo de l'église pour l'accueil, cliquez sur <b>Image...</b> ou <b>Vidéo...</b> sous <b>Arrière-plan</b> dans la fenêtre de l'annonce (rouvrez-la avec <b>Modifier l'élément</b>). Seul l'arrière-plan change : la police, les couleurs et la position viennent toujours du thème. Une vidéo est lue sans son et en boucle tant que l'annonce est en direct. <b>Retirer</b> revient à l'arrière-plan du thème. Le fichier est enregistré avec le déroulement comme les autres médias ; s'il manque, l'annonce reçoit un signe d'avertissement et la couleur d'arrière-plan du thème s'affiche."
- },
- {
-  "id": 250,
-  "text": "Le dossier des médias"
- },
- {
-  "id": 251,
-  "text": "Sous les boutons, l'onglet Médias liste les images, vidéos, musiques et présentations du dossier des médias de Cantibeam. Les images et vidéos importées de Quelea y sont conservées, et vous pouvez y copier vos propres fichiers. Double-cliquez sur un fichier ou appuyez sur Enter pour l'ajouter au déroulement. Le bouton Actualiser relit le dossier ; le bouton dossier l'ouvre dans l'Explorateur ou dans votre gestionnaire de fichiers. Les médias fournis avec un fichier de déroulement ouvert sont conservés dans un dossier à part et ne sont pas listés ici."
- },
- {
-  "id": 252,
-  "text": "Glisser-déposer"
- },
- {
-  "id": 253,
-  "text": "Vous pouvez faire glisser ces éléments sur le déroulement ; une ligne montre où ils vont arriver :"
- },
- {
-  "id": 254,
-  "text": "un chant de la liste <b>Chants</b> ;"
- },
- {
-  "id": 255,
-  "text": "le passage affiché dans l'onglet <b>Bible</b> (faites glisser le texte du passage) ;"
- },
- {
-  "id": 256,
-  "text": "un fichier de la liste du dossier des médias ;"
- },
- {
-  "id": 257,
-  "text": "des images, vidéos, musiques, présentations et fichiers de déroulement depuis l'Explorateur ou votre gestionnaire de fichiers ;"
- },
- {
-  "id": 258,
-  "text": "un élément du déroulement lui-même, pour le déplacer."
- },
- {
-  "id": 259,
-  "text": "Commandes vidéo et audio"
- },
- {
-  "id": 260,
-  "text": "Quand une vidéo ou une musique est en direct, des commandes apparaissent sous le panneau Direct : <b>Lecture / pause</b>, <b>Arrêter</b>, un curseur de <b>position</b> pour se déplacer, <b>Répéter</b> et <b>Volume</b>. La lecture utilise VLC, inclus dans le programme d'installation pour Windows."
- },
- {
-  "id": 261,
-  "text": "Comptes à rebours"
- },
- {
-  "id": 262,
-  "text": "Option",
+  "text": "Effet",
   "style": "b"
  },
  {
+  "id": 226,
+  "text": "Ajouter des images..."
+ },
+ {
+  "id": 227,
+  "text": "Une ou plusieurs images ; chacune devient un élément distinct du déroulement."
+ },
+ {
+  "id": 228,
+  "text": "Ajouter un groupe d'images..."
+ },
+ {
+  "id": 229,
+  "text": "Plusieurs images en un seul élément du déroulement, une diapositive par image, par exemple les photos d'une sortie de l'église. L'élément porte le nom du dossier. Il peut aussi devenir un diaporama minuté (voir ci-dessous)."
+ },
+ {
+  "id": 230,
+  "text": "Ajouter une vidéo..."
+ },
+ {
+  "id": 231,
+  "text": "Un fichier vidéo. Il est lu quand il passe en direct."
+ },
+ {
+  "id": 232,
+  "text": "Ajouter une présentation..."
+ },
+ {
+  "id": 233,
+  "text": "Un fichier PDF ou PowerPoint. Chaque page devient une diapositive. Les fichiers PowerPoint sont convertis par Microsoft PowerPoint s'il est installé, sinon par LibreOffice ; le résultat est conservé, donc la conversion n'a lieu qu'une fois."
+ },
+ {
+  "id": 234,
+  "text": "Ajouter un son..."
+ },
+ {
+  "id": 235,
+  "text": "Un fichier de musique, par exemple pour avant le culte. Il est lu quand il passe en direct."
+ },
+ {
+  "id": 236,
+  "text": "Ajouter une annonce..."
+ },
+ {
+  "id": 237,
+  "text": "Un nom pour le déroulement et un texte. Une ligne vide dans le texte commence une nouvelle diapositive. Une image ou une vidéo peut s'afficher derrière le texte (voir plus bas). Partir d'un texte tout prêt remplit l'invocation et la salutation, l'offrande ou la bénédiction (paroles bibliques selon Louis Segond 1910) ; modifiez-les à votre guise. La liturgie standard (chapitre 7) utilise les mêmes textes."
+ },
+ {
+  "id": 238,
+  "text": "Ajouter un compte à rebours..."
+ },
+ {
+  "id": 239,
+  "text": "Un compte à rebours (voir ci-dessous)."
+ },
+ {
+  "id": 240,
+  "text": "Ajouter le programme du culte"
+ },
+ {
+  "id": 241,
+  "text": "Une diapositive avec les titres des autres éléments du déroulement, pour l'assemblée. Elle suit le déroulement : si vous ajoutez, déplacez ou retirez un élément, la diapositive change avec lui, même en direct. Un long déroulement est réparti sur plusieurs diapositives."
+ },
+ {
+  "id": 242,
+  "text": "Diaporamas avant le culte"
+ },
+ {
+  "id": 243,
+  "text": "Pour afficher des images seules avant le culte, par exemple des diapositives d'accueil et des annonces pendant que les gens arrivent, ajoutez-les comme groupe d'images. Sélectionnez ensuite le groupe dans le déroulement et choisissez <b>Modifier l'élément</b> (dans son menu du clic droit). Dans la fenêtre :"
+ },
+ {
+  "id": 244,
+  "text": "<b>Nom dans le déroulement</b> renomme le groupe."
+ },
+ {
+  "id": 245,
+  "text": "<b>Image suivante après</b>, avec un nombre de secondes, fait avancer les images toutes seules."
+ },
+ {
+  "id": 246,
+  "text": "<b>Recommencer après la dernière image</b> réaffiche la première image après la dernière, en boucle, jusqu'à ce que quelque chose d'autre passe en direct. Sans cette option, la dernière image reste affichée."
+ },
+ {
+  "id": 247,
+  "text": "Mettez le groupe en direct comme d'habitude. Pendant le diaporama, Suivante et Précédente fonctionnent toujours, et l'attente repart de l'image choisie. L'écran noir et le logo figent le diaporama là où il en est ; il reprend quand vous ramenez l'image. Le minutage est enregistré avec le déroulement. Pour que les images n'avancent plus, modifiez à nouveau l'élément et désactivez Image suivante après."
+ },
+ {
+  "id": 248,
+  "text": "Annonces avec leur propre arrière-plan"
+ },
+ {
+  "id": 249,
+  "text": "Une annonce affiche normalement l'arrière-plan de son thème. Pour l'afficher sur une image ou une vidéo à elle, par exemple une photo de l'église pour l'accueil, cliquez sur <b>Image...</b> ou <b>Vidéo...</b> sous <b>Arrière-plan</b> dans la fenêtre de l'annonce (rouvrez-la avec <b>Modifier l'élément</b>). Seul l'arrière-plan change : la police, les couleurs et la position viennent toujours du thème. Une vidéo est lue sans son et en boucle tant que l'annonce est en direct. <b>Retirer</b> revient à l'arrière-plan du thème. Le fichier est enregistré avec le déroulement comme les autres médias ; s'il manque, l'annonce reçoit un signe d'avertissement et la couleur d'arrière-plan du thème s'affiche."
+ },
+ {
+  "id": 251,
+  "text": "Le dossier des médias"
+ },
+ {
+  "id": 252,
+  "text": "Sous les boutons, l'onglet Médias liste les images, vidéos, musiques et présentations du dossier des médias de Cantibeam. Les images et vidéos importées de Quelea y sont conservées, et vous pouvez y copier vos propres fichiers. Double-cliquez sur un fichier ou appuyez sur Enter pour l'ajouter au déroulement. Le bouton Actualiser relit le dossier ; le bouton dossier l'ouvre dans l'Explorateur ou dans votre gestionnaire de fichiers. Les médias fournis avec un fichier de déroulement ouvert sont conservés dans un dossier à part et ne sont pas listés ici."
+ },
+ {
+  "id": 253,
+  "text": "Glisser-déposer"
+ },
+ {
+  "id": 254,
+  "text": "Vous pouvez faire glisser ces éléments sur le déroulement ; une ligne montre où ils vont arriver :"
+ },
+ {
+  "id": 255,
+  "text": "un chant de la liste <b>Chants</b> ;"
+ },
+ {
+  "id": 256,
+  "text": "le passage affiché dans l'onglet <b>Bible</b> (faites glisser le texte du passage) ;"
+ },
+ {
+  "id": 257,
+  "text": "un fichier de la liste du dossier des médias ;"
+ },
+ {
+  "id": 258,
+  "text": "des images, vidéos, musiques, présentations et fichiers de déroulement depuis l'Explorateur ou votre gestionnaire de fichiers ;"
+ },
+ {
+  "id": 259,
+  "text": "un élément du déroulement lui-même, pour le déplacer."
+ },
+ {
+  "id": 260,
+  "text": "Commandes vidéo et audio"
+ },
+ {
+  "id": 261,
+  "text": "Quand une vidéo ou une musique est en direct, des commandes apparaissent sous le panneau Direct : <b>Lecture / pause</b>, <b>Arrêter</b>, un curseur de <b>position</b> pour se déplacer, <b>Répéter</b> et <b>Volume</b>. La lecture utilise VLC, inclus dans le programme d'installation pour Windows."
+ },
+ {
+  "id": 262,
+  "text": "Comptes à rebours"
+ },
+ {
   "id": 263,
-  "text": "Effet",
+  "text": "Option",
   "style": "b"
  },
  {
   "id": 264,
-  "text": "Nom dans le déroulement"
- },
- {
-  "id": 265,
-  "text": "Le nom de l'élément dans le déroulement."
- },
- {
-  "id": 266,
-  "text": "Décompter pendant ... minutes"
- },
- {
-  "id": 267,
-  "text": "Décompte à partir du moment où il passe en direct, de 0,25 à 600 minutes."
- },
- {
-  "id": 268,
-  "text": "Décompter jusqu'à"
- },
- {
-  "id": 269,
-  "text": "Décompte jusqu'à une heure de la journée, par exemple 10:00."
- },
- {
-  "id": 270,
-  "text": "Texte"
- },
- {
-  "id": 271,
-  "text": "Le texte à l'écran. {time} est remplacé par le temps restant, par exemple « Le culte commence dans {time} »."
- },
- {
-  "id": 272,
-  "text": "À zéro"
- },
- {
-  "id": 273,
-  "text": "Le texte affiché à zéro. Laissez vide pour afficher 0:00."
- },
- {
-  "id": 275,
-  "text": "Modifier les éléments du déroulement"
- },
- {
-  "id": 276,
-  "text": "Sélectionnez un élément et appuyez sur le bouton crayon sous le déroulement pour modifier un chant, une annonce, un compte à rebours ou un groupe d'images. Faites glisser un élément, ou utilisez les boutons fléchés (Alt+Up, Alt+Down), pour changer l'ordre, et le bouton corbeille (Delete) pour retirer un élément. Cliquez avec le bouton droit sur un élément pour obtenir les mêmes commandes et Passer en direct."
- },
- {
-  "id": 277,
-  "text": "<b>Traduction.</b> Quand un chant du déroulement a des traductions, une liste <b>Traduction</b> apparaît sous l'écran d'aperçu, et le menu du clic droit du chant comporte un sous-menu <b>Traduction</b>. Choisissez une traduction pour l'afficher sur les diapositives, chaque ligne suivie de sa ligne traduite, ou <b>Aucune traduction</b>. Le choix est enregistré avec le déroulement, et <b>Édition > Annuler</b> le défait."
- },
- {
-  "id": 278,
-  "text": "<b>Couplets.</b> Quand un chant du déroulement est sélectionné, une zone <b>Couplets</b> apparaît sous l'écran d'aperçu. Tapez les couplets à chanter dans ce culte, par exemple <b>1, 3, 5</b>, <b>1-3</b> ou <b>1 et 3</b>, et appuyez sur <b>Entrée</b> ; l'info-bulle indique les couplets du chant. Les couplets non chantés sont retirés avec le refrain qui les suit, le chant s'appelle <b>Psaume 42: 1, 3, 5</b> dans le déroulement, et le chant de la bibliothèque garde tous ses couplets. Un chant sans titres de couplets compte chaque bloc comme un couplet. Videz la zone pour le chant entier. Le choix est enregistré avec le déroulement, et <b>Édition > Annuler</b> le reprend."
- },
- {
-  "id": 279,
-  "text": "<b>Annuler.</b> <b>Édition > Annuler</b> (Ctrl+Z) défait la dernière modification du déroulement : ajout, retrait, déplacement ou dépôt d'un élément, ou modification d'une annonce ou d'un compte à rebours. <b>Édition > Rétablir</b> (Ctrl+Y) la refait. Le menu nomme la modification, par exemple <b>Annuler : Retirer « Annonces »</b>, et les 100 dernières modifications sont conservées. Quand l'élément en direct quitte ainsi le déroulement, l'écran est effacé comme lorsque vous le retirez (si cette option est activée). Les modifications des paroles d'un chant sont enregistrées dans la bibliothèque de chants et ne sont pas annulées ici. Ouvrir ou commencer un autre déroulement démarre un nouvel historique."
- },
- {
-  "id": 280,
-  "text": "7. Déroulements"
- },
- {
-  "id": 281,
-  "text": "<b>Fichier > Nouveau déroulement</b> commence un déroulement vide."
- },
- {
-  "id": 282,
-  "text": "<b>Fichier > Nouveau déroulement depuis un modèle...</b> part d'un modèle. <b>Liturgie standard</b> est intégrée : une diapositive de texte pour chaque partie d'un culte habituel (accueil, invocation et salutation, chants, prière, la loi, lecture biblique, prédication, intercession, offrande, chant final et bénédiction), à compléter avec les chants et les lectures. Pour garder un déroulement comme modèle, par exemple un culte de jeunes ou un culte de Noël, ouvrez la même fenêtre, tapez un nom sous <b>Enregistrer le déroulement à l'écran comme modèle</b> et cliquez sur <b>Enregistrer comme modèle</b> ; les images et les vidéos sont gardées avec lui. <b>Créer le déroulement</b> ouvre le modèle choisi comme un nouveau déroulement non enregistré, de sorte que le modèle lui-même ne change jamais, et <b>Supprimer le modèle</b> retire un modèle enregistré. Les modèles sont rangés dans le dossier des déroulements, donc les sauvegardes les emportent."
- },
- {
-  "id": 283,
-  "text": "<b>Fichier > Enregistrer le déroulement</b> (Ctrl+S) et <b>Enregistrer le déroulement sous...</b> enregistrent le déroulement. Un fichier de déroulement contient les chants, les passages et les médias, et peut donc être ouvert sur un autre ordinateur."
- },
- {
-  "id": 284,
-  "text": "<b>Fichier > Ouvrir un déroulement...</b> (Ctrl+O) ouvre un déroulement Cantibeam ou un déroulement Quelea (.qsch). Vous pouvez aussi déposer un fichier de déroulement sur le panneau du déroulement. Les images, vidéos et autres fichiers d'un déroulement peuvent occuper au plus 8 Go, et au moins 1 Go d'espace disque doit rester libre ; sinon, Cantibeam le signale au lieu de l'ouvrir."
- },
- {
-  "id": 285,
-  "text": "<b>Fichier > Importer un déroulement Quelea...</b> ouvre explicitement un déroulement Quelea."
- },
- {
-  "id": 286,
-  "text": "Le titre de la fenêtre affiche le nom du déroulement, avec un astérisque quand il y a des modifications non enregistrées."
- },
- {
-  "id": 287,
-  "text": "Si Cantibeam s'arrête de façon inattendue"
- },
- {
-  "id": 288,
-  "text": "Tant que le déroulement a des modifications non enregistrées, Cantibeam en garde une copie, environ une seconde après chaque modification. Un chant ouvert dans l'éditeur de chants est copié toutes les quelques secondes pendant que vous le modifiez. Quand Cantibeam se ferme normalement, ces copies sont supprimées."
- },
- {
-  "id": 289,
-  "text": "Après un plantage ou une coupure de courant, au démarrage suivant, Cantibeam affiche <b>Restaurer le travail non enregistré</b> : appuyez sur <b>Restaurer</b> pour retrouver le déroulement tel qu'il était, toujours marqué comme modifié et lié au fichier d'origine, puis enregistrez-le. Si un chant était en cours de modification, Cantibeam propose ensuite de l'ouvrir dans l'éditeur de chants avec ces modifications ; appuyez sur <b>Enregistrer</b> dans l'éditeur pour les garder. Le travail que vous ne restaurez pas n'est plus proposé. Si vous lancez Cantibeam deux fois sur le même ordinateur, chacun garde ses propres copies, si bien que l'un ne prend jamais le travail de l'autre pour un plantage."
- },
- {
-  "id": 290,
-  "text": "Un déroulement à partir d'un programme du culte"
- },
- {
-  "id": 291,
-  "text": "Avec un service d'IA configuré dans <b>Outils > Options > IA</b>, Cantibeam peut créer un déroulement à partir d'un programme du culte, comme celui que le responsable de la louange fait circuler :"
- },
- {
-  "id": 292,
-  "text": "Choisissez <b>Fichier > Nouveau déroulement depuis le programme du culte (IA)...</b>. Si le déroulement actuel a des modifications non enregistrées, Cantibeam pose d'abord la question."
- },
- {
-  "id": 293,
-  "text": "<b>Choisissez le programme du culte</b> : un document Word (.docx) ou un fichier texte (.txt)."
- },
- {
-  "id": 294,
-  "text": "<b>Patientez pendant que l'IA travaille.</b> La fenêtre liste chaque étape, comme la recherche d'un titre parmi les chants ou d'une lecture biblique. Appuyez sur <b>Arrêter</b> pour annuler."
- },
- {
-  "id": 295,
-  "text": "<b>Lisez le rapport.</b> Une fois terminé, le nouveau déroulement s'ouvre avec, au-dessus, un rapport qui liste ce qui a été ajouté et les parties du programme du culte qui ont été omises ou introuvables, avec la raison. Le rapport reste affiché pendant que vous vérifiez le déroulement ; fermez-le avec sa croix. Quand aucun déroulement n'a pu être créé, le rapport s'affiche plutôt dans un message."
- },
- {
-  "id": 296,
-  "text": "<b>Vérifiez le déroulement</b>, ajoutez ce qui manque, puis enregistrez-le avec <b>Fichier > Enregistrer le déroulement sous...</b>."
- },
- {
-  "id": 297,
-  "text": "L'IA cherche les chants dans votre propre bibliothèque et les lectures bibliques dans vos Bibles installées, et peut ajouter des diapositives de texte pour les parties dont le texte figure dans le programme du culte, comme un mot d'accueil ou une prière. Elle n'ajoute jamais de chants à la bibliothèque et n'enregistre ni ne modifie jamais de fichiers : le déroulement s'ouvre sans être enregistré. Le texte du programme du culte et les titres des chants trouvés sont envoyés au service d'IA. Pour qu'un assistant comme Claude Code fasse la même chose depuis l'extérieur de Cantibeam, voir le chapitre 10, Assistants IA."
- },
- {
-  "id": 298,
-  "text": "Un déroulement depuis Planning Center"
- },
- {
-  "id": 299,
-  "text": "Si votre église prépare ses cultes dans Planning Center Services, choisissez <b>Fichier > Nouveau déroulement depuis Planning Center...</b> pour créer un déroulement à partir d'un plan à venir. Si le déroulement actuel a des modifications non enregistrées, Cantibeam pose d'abord la question."
- },
- {
-  "id": 300,
-  "text": "Saisissez l'<b>ID d'application</b> et le <b>Secret</b> d'un jeton d'accès personnel (voir Planning Center au chapitre 4 pour savoir comment en créer un). Cantibeam retient l'ID d'application ; le secret ne sert qu'à cette opération et n'est jamais enregistré."
- },
- {
-  "id": 301,
-  "text": "Appuyez sur <b>Chercher les plans</b>. La liste montre les prochains plans de chaque type de service, les plus proches en premier, avec le type de service, la date et le titre du plan."
- },
- {
-  "id": 302,
-  "text": "Choisissez un plan et appuyez sur <b>Créer le déroulement</b> (ou double-cliquez sur le plan)."
- },
- {
-  "id": 303,
-  "text": "Cantibeam parcourt les éléments du plan dans l'ordre. Un chant est pris dans votre propre bibliothèque quand un chant de celle-ci a le même numéro CCLI, ou à défaut le même titre : il garde ainsi vos paroles et votre thème. Un chant qui n'est pas dans votre bibliothèque utilise les paroles et les accords de l'arrangement choisi dans le plan, pour ce déroulement uniquement : il n'est pas ajouté à la bibliothèque. Un chant sans paroles nulle part devient une diapositive de texte avec son titre. Les autres éléments, comme l'accueil ou la prédication, deviennent des diapositives de texte avec leur description (ou leur titre), et les intertitres sont omis. Un rapport au-dessus du déroulement liste les chants introuvables dans la bibliothèque. Vérifiez le déroulement, puis enregistrez-le. Rien n'est modifié dans Planning Center."
- },
- {
-  "id": 304,
-  "text": "8. Passer en direct"
- },
- {
-  "id": 305,
-  "text": "Sélectionnez un élément dans le déroulement pour le voir en aperçu, puis appuyez sur <b>F5</b>, <b>Ctrl+Enter</b> ou <b>Passer en direct</b>. Cliquez sur n'importe quelle diapositive du panneau Direct pour l'afficher, ou utilisez <b>Suivante</b> et <b>Précédente</b> (Page Down, Page Up, ou Space dans le panneau Direct). Les télécommandes de présentation fonctionnent sans configuration : elles envoient ces touches, et <b>B</b> pour un écran noir."
- },
- {
-  "id": 306,
-  "text": "Quand <b>Après la dernière diapositive, passer à l'élément suivant du déroulement</b> est activé dans les Options, Suivante sur la dernière diapositive met en direct l'élément suivant du déroulement."
- },
- {
-  "id": 307,
-  "text": "Aller à une partie d'un chant"
- },
- {
-  "id": 308,
-  "text": "Quand un chant est en direct, les musiciens ne suivent pas toujours l'ordre des diapositives. Allez directement à une partie en maintenant <b>Shift</b> et en tapant sa lettre : <b>Shift+C</b> va au refrain, <b>Shift+B</b> au pont et <b>Shift+V</b> au couplet suivant. Pour une partie numérotée, tapez le numéro juste après la lettre : <b>Shift+V</b>, puis <b>2</b>, va au couplet 2. Ce sont les mêmes codes que dans l'ordre d'un chant (V1, C, B, PC pour un pré-refrain, etc.)."
- },
- {
-  "id": 309,
-  "text": "Appuyer à nouveau sur la même lettre va à la partie suivante portant cette lettre, comme le deuxième refrain ; après la dernière, on repart de la première. Une partie répartie sur plusieurs diapositives commence à sa première diapositive. Les codes de parties du chant en direct sont aussi affichés comme boutons au-dessus des diapositives en direct : cliquez sur l'un d'eux pour y aller. Si le chant n'a pas cette partie, la barre d'état le signale et la diapositive reste affichée. B et le point sans Shift mettent toujours l'écran au noir, car ce sont les touches qu'envoient les télécommandes de présentation."
- },
- {
-  "id": 310,
-  "text": "Vérifier avant le culte"
- },
- {
-  "id": 311,
-  "text": "Avant le début du culte, choisissez <b>Outils > Vérifier avant le culte...</b> (F7) ou appuyez sur le bouton de vérification à côté d'<b>Ajouter</b> au-dessus du déroulement. Cantibeam examine le déroulement et les écrans et liste ce qu'il trouve, les problèmes en premier :"
- },
- {
-  "id": 312,
-  "text": "les images, vidéos, musiques, présentations et arrière-plans d'annonces dont le fichier est manquant ;"
- },
- {
-  "id": 313,
-  "text": "les présentations qui n'ont pas pu être ouvertes, et la vidéo ou la musique qui ne peut pas être lue parce que le lecteur vidéo est absent ;"
- },
- {
-  "id": 314,
-  "text": "les éléments sans rien à afficher, comme un chant sans paroles, et les arrière-plans de thème disparus ;"
- },
- {
-  "id": 315,
-  "text": "aucun projecteur branché, un écran de projection ou de scène choisi qui n'est pas branché, ou l'écran de projection réglé sur Aucun ;"
- },
- {
-  "id": 316,
-  "text": "un déroulement avec des modifications non enregistrées."
- },
- {
-  "id": 317,
-  "text": "Sélectionnez une constatation et appuyez sur <b>Aller à l'élément</b> (ou double-cliquez dessus) pour sélectionner cet élément du déroulement. Les éléments qui ont un problème reçoivent aussi un signe d'avertissement dans le déroulement. Corrigez ce que vous pouvez, puis appuyez sur <b>Vérifier à nouveau</b>. Quand rien n'est trouvé, la fenêtre indique que le déroulement est prêt pour le culte."
- },
- {
-  "id": 318,
-  "text": "Boutons du direct"
- },
- {
-  "id": 319,
-  "text": "Les boutons en haut du panneau Direct, de gauche à droite :"
- },
- {
-  "id": 320,
-  "text": "Option",
-  "style": "b"
- },
- {
-  "id": 321,
   "text": "Effet",
   "style": "b"
  },
  {
+  "id": 265,
+  "text": "Nom dans le déroulement"
+ },
+ {
+  "id": 266,
+  "text": "Le nom de l'élément dans le déroulement."
+ },
+ {
+  "id": 267,
+  "text": "Décompter pendant ... minutes"
+ },
+ {
+  "id": 268,
+  "text": "Décompte à partir du moment où il passe en direct, de 0,25 à 600 minutes."
+ },
+ {
+  "id": 269,
+  "text": "Décompter jusqu'à"
+ },
+ {
+  "id": 270,
+  "text": "Décompte jusqu'à une heure de la journée, par exemple 10:00."
+ },
+ {
+  "id": 271,
+  "text": "Texte"
+ },
+ {
+  "id": 272,
+  "text": "Le texte à l'écran. {time} est remplacé par le temps restant, par exemple « Le culte commence dans {time} »."
+ },
+ {
+  "id": 273,
+  "text": "À zéro"
+ },
+ {
+  "id": 274,
+  "text": "Le texte affiché à zéro. Laissez vide pour afficher 0:00."
+ },
+ {
+  "id": 276,
+  "text": "Passer en direct à une heure fixe"
+ },
+ {
+  "id": 277,
+  "text": "Un élément peut passer en direct tout seul, par exemple une boucle d'accueil d'images un quart d'heure avant le culte. Choisissez-le dans le déroulement, appuyez sur le bouton horloge à côté de Passer en direct au-dessus de l'aperçu, tapez l'heure (par exemple 9:45) et appuyez sur Définir. L'en-tête de l'aperçu indique quel élément passe en direct et quand ; Annuler au même endroit l'arrête. Placez un compte à rebours jusqu'à l'heure de début après la boucle pour compter jusqu'au culte."
+ },
+ {
+  "id": 278,
+  "text": "Modifier les éléments du déroulement"
+ },
+ {
+  "id": 279,
+  "text": "Sélectionnez un élément et appuyez sur le bouton crayon sous le déroulement pour modifier un chant, une annonce, un compte à rebours ou un groupe d'images. Faites glisser un élément, ou utilisez les boutons fléchés (Alt+Up, Alt+Down), pour changer l'ordre, et le bouton corbeille (Delete) pour retirer un élément. Cliquez avec le bouton droit sur un élément pour obtenir les mêmes commandes et Passer en direct."
+ },
+ {
+  "id": 280,
+  "text": "<b>Traduction.</b> Quand un chant du déroulement a des traductions, une liste <b>Traduction</b> apparaît sous l'écran d'aperçu, et le menu du clic droit du chant comporte un sous-menu <b>Traduction</b>. Choisissez une traduction pour l'afficher sur les diapositives, chaque ligne suivie de sa ligne traduite, ou <b>Aucune traduction</b>. Le choix est enregistré avec le déroulement, et <b>Édition > Annuler</b> le défait."
+ },
+ {
+  "id": 281,
+  "text": "<b>Couplets.</b> Quand un chant du déroulement est sélectionné, une zone <b>Couplets</b> apparaît sous l'écran d'aperçu. Tapez les couplets à chanter dans ce culte, par exemple <b>1, 3, 5</b>, <b>1-3</b> ou <b>1 et 3</b>, et appuyez sur <b>Entrée</b> ; l'info-bulle indique les couplets du chant. Les couplets non chantés sont retirés avec le refrain qui les suit, le chant s'appelle <b>Psaume 42: 1, 3, 5</b> dans le déroulement, et le chant de la bibliothèque garde tous ses couplets. Un chant sans titres de couplets compte chaque bloc comme un couplet. Videz la zone pour le chant entier. Le choix est enregistré avec le déroulement, et <b>Édition > Annuler</b> le reprend."
+ },
+ {
+  "id": 282,
+  "text": "<b>Annuler.</b> <b>Édition > Annuler</b> (Ctrl+Z) défait la dernière modification du déroulement : ajout, retrait, déplacement ou dépôt d'un élément, ou modification d'une annonce ou d'un compte à rebours. <b>Édition > Rétablir</b> (Ctrl+Y) la refait. Le menu nomme la modification, par exemple <b>Annuler : Retirer « Annonces »</b>, et les 100 dernières modifications sont conservées. Quand l'élément en direct quitte ainsi le déroulement, l'écran est effacé comme lorsque vous le retirez (si cette option est activée). Les modifications des paroles d'un chant sont enregistrées dans la bibliothèque de chants et ne sont pas annulées ici. Ouvrir ou commencer un autre déroulement démarre un nouvel historique."
+ },
+ {
+  "id": 283,
+  "text": "7. Déroulements"
+ },
+ {
+  "id": 284,
+  "text": "<b>Fichier > Nouveau déroulement</b> commence un déroulement vide."
+ },
+ {
+  "id": 285,
+  "text": "<b>Fichier > Nouveau déroulement depuis un modèle...</b> part d'un modèle. <b>Liturgie standard</b> est intégrée : une diapositive de texte pour chaque partie d'un culte habituel (accueil, invocation et salutation, chants, prière, la loi, lecture biblique, prédication, intercession, offrande, chant final et bénédiction), à compléter avec les chants et les lectures. Pour garder un déroulement comme modèle, par exemple un culte de jeunes ou un culte de Noël, ouvrez la même fenêtre, tapez un nom sous <b>Enregistrer le déroulement à l'écran comme modèle</b> et cliquez sur <b>Enregistrer comme modèle</b> ; les images et les vidéos sont gardées avec lui. <b>Créer le déroulement</b> ouvre le modèle choisi comme un nouveau déroulement non enregistré, de sorte que le modèle lui-même ne change jamais, et <b>Supprimer le modèle</b> retire un modèle enregistré. Les modèles sont rangés dans le dossier des déroulements, donc les sauvegardes les emportent."
+ },
+ {
+  "id": 286,
+  "text": "<b>Fichier > Enregistrer le déroulement</b> (Ctrl+S) et <b>Enregistrer le déroulement sous...</b> enregistrent le déroulement. Un fichier de déroulement contient les chants, les passages et les médias, et peut donc être ouvert sur un autre ordinateur."
+ },
+ {
+  "id": 287,
+  "text": "<b>Fichier > Ouvrir un déroulement...</b> (Ctrl+O) ouvre un déroulement Cantibeam ou un déroulement Quelea (.qsch). Vous pouvez aussi déposer un fichier de déroulement sur le panneau du déroulement. Les images, vidéos et autres fichiers d'un déroulement peuvent occuper au plus 8 Go, et au moins 1 Go d'espace disque doit rester libre ; sinon, Cantibeam le signale au lieu de l'ouvrir."
+ },
+ {
+  "id": 288,
+  "text": "<b>Fichier > Importer un déroulement Quelea...</b> ouvre explicitement un déroulement Quelea."
+ },
+ {
+  "id": 289,
+  "text": "Le titre de la fenêtre affiche le nom du déroulement, avec un astérisque quand il y a des modifications non enregistrées."
+ },
+ {
+  "id": 290,
+  "text": "Si Cantibeam s'arrête de façon inattendue"
+ },
+ {
+  "id": 291,
+  "text": "Tant que le déroulement a des modifications non enregistrées, Cantibeam en garde une copie, environ une seconde après chaque modification. Un chant ouvert dans l'éditeur de chants est copié toutes les quelques secondes pendant que vous le modifiez. Quand Cantibeam se ferme normalement, ces copies sont supprimées."
+ },
+ {
+  "id": 292,
+  "text": "Après un plantage ou une coupure de courant, au démarrage suivant, Cantibeam affiche <b>Restaurer le travail non enregistré</b> : appuyez sur <b>Restaurer</b> pour retrouver le déroulement tel qu'il était, toujours marqué comme modifié et lié au fichier d'origine, puis enregistrez-le. Si un chant était en cours de modification, Cantibeam propose ensuite de l'ouvrir dans l'éditeur de chants avec ces modifications ; appuyez sur <b>Enregistrer</b> dans l'éditeur pour les garder. Le travail que vous ne restaurez pas n'est plus proposé. Si vous lancez Cantibeam deux fois sur le même ordinateur, chacun garde ses propres copies, si bien que l'un ne prend jamais le travail de l'autre pour un plantage."
+ },
+ {
+  "id": 293,
+  "text": "Un déroulement à partir d'un programme du culte"
+ },
+ {
+  "id": 294,
+  "text": "Avec un service d'IA configuré dans <b>Outils > Options > IA</b>, Cantibeam peut créer un déroulement à partir d'un programme du culte, comme celui que le responsable de la louange fait circuler :"
+ },
+ {
+  "id": 295,
+  "text": "Choisissez <b>Fichier > Nouveau déroulement depuis le programme du culte (IA)...</b>. Si le déroulement actuel a des modifications non enregistrées, Cantibeam pose d'abord la question."
+ },
+ {
+  "id": 296,
+  "text": "<b>Choisissez le programme du culte</b> : un document Word (.docx) ou un fichier texte (.txt)."
+ },
+ {
+  "id": 297,
+  "text": "<b>Patientez pendant que l'IA travaille.</b> La fenêtre liste chaque étape, comme la recherche d'un titre parmi les chants ou d'une lecture biblique. Appuyez sur <b>Arrêter</b> pour annuler."
+ },
+ {
+  "id": 298,
+  "text": "<b>Lisez le rapport.</b> Une fois terminé, le nouveau déroulement s'ouvre avec, au-dessus, un rapport qui liste ce qui a été ajouté et les parties du programme du culte qui ont été omises ou introuvables, avec la raison. Le rapport reste affiché pendant que vous vérifiez le déroulement ; fermez-le avec sa croix. Quand aucun déroulement n'a pu être créé, le rapport s'affiche plutôt dans un message."
+ },
+ {
+  "id": 299,
+  "text": "<b>Vérifiez le déroulement</b>, ajoutez ce qui manque, puis enregistrez-le avec <b>Fichier > Enregistrer le déroulement sous...</b>."
+ },
+ {
+  "id": 300,
+  "text": "L'IA cherche les chants dans votre propre bibliothèque et les lectures bibliques dans vos Bibles installées, et peut ajouter des diapositives de texte pour les parties dont le texte figure dans le programme du culte, comme un mot d'accueil ou une prière. Elle n'ajoute jamais de chants à la bibliothèque et n'enregistre ni ne modifie jamais de fichiers : le déroulement s'ouvre sans être enregistré. Le texte du programme du culte et les titres des chants trouvés sont envoyés au service d'IA. Pour qu'un assistant comme Claude Code fasse la même chose depuis l'extérieur de Cantibeam, voir le chapitre 10, Assistants IA."
+ },
+ {
+  "id": 301,
+  "text": "Un déroulement depuis Planning Center"
+ },
+ {
+  "id": 302,
+  "text": "Si votre église prépare ses cultes dans Planning Center Services, choisissez <b>Fichier > Nouveau déroulement depuis Planning Center...</b> pour créer un déroulement à partir d'un plan à venir. Si le déroulement actuel a des modifications non enregistrées, Cantibeam pose d'abord la question."
+ },
+ {
+  "id": 303,
+  "text": "Saisissez l'<b>ID d'application</b> et le <b>Secret</b> d'un jeton d'accès personnel (voir Planning Center au chapitre 4 pour savoir comment en créer un). Cantibeam retient l'ID d'application ; le secret ne sert qu'à cette opération et n'est jamais enregistré."
+ },
+ {
+  "id": 304,
+  "text": "Appuyez sur <b>Chercher les plans</b>. La liste montre les prochains plans de chaque type de service, les plus proches en premier, avec le type de service, la date et le titre du plan."
+ },
+ {
+  "id": 305,
+  "text": "Choisissez un plan et appuyez sur <b>Créer le déroulement</b> (ou double-cliquez sur le plan)."
+ },
+ {
+  "id": 306,
+  "text": "Cantibeam parcourt les éléments du plan dans l'ordre. Un chant est pris dans votre propre bibliothèque quand un chant de celle-ci a le même numéro CCLI, ou à défaut le même titre : il garde ainsi vos paroles et votre thème. Un chant qui n'est pas dans votre bibliothèque utilise les paroles et les accords de l'arrangement choisi dans le plan, pour ce déroulement uniquement : il n'est pas ajouté à la bibliothèque. Un chant sans paroles nulle part devient une diapositive de texte avec son titre. Les autres éléments, comme l'accueil ou la prédication, deviennent des diapositives de texte avec leur description (ou leur titre), et les intertitres sont omis. Un rapport au-dessus du déroulement liste les chants introuvables dans la bibliothèque. Vérifiez le déroulement, puis enregistrez-le. Rien n'est modifié dans Planning Center."
+ },
+ {
+  "id": 307,
+  "text": "8. Passer en direct"
+ },
+ {
+  "id": 308,
+  "text": "Sélectionnez un élément dans le déroulement pour le voir en aperçu, puis appuyez sur <b>F5</b>, <b>Ctrl+Enter</b> ou <b>Passer en direct</b>. Cliquez sur n'importe quelle diapositive du panneau Direct pour l'afficher, ou utilisez <b>Suivante</b> et <b>Précédente</b> (Page Down, Page Up, ou Space dans le panneau Direct). Les télécommandes de présentation fonctionnent sans configuration : elles envoient ces touches, et <b>B</b> pour un écran noir."
+ },
+ {
+  "id": 309,
+  "text": "Quand <b>Après la dernière diapositive, passer à l'élément suivant du déroulement</b> est activé dans les Options, Suivante sur la dernière diapositive met en direct l'élément suivant du déroulement."
+ },
+ {
+  "id": 310,
+  "text": "Aller à une partie d'un chant"
+ },
+ {
+  "id": 311,
+  "text": "Quand un chant est en direct, les musiciens ne suivent pas toujours l'ordre des diapositives. Allez directement à une partie en maintenant <b>Shift</b> et en tapant sa lettre : <b>Shift+C</b> va au refrain, <b>Shift+B</b> au pont et <b>Shift+V</b> au couplet suivant. Pour une partie numérotée, tapez le numéro juste après la lettre : <b>Shift+V</b>, puis <b>2</b>, va au couplet 2. Ce sont les mêmes codes que dans l'ordre d'un chant (V1, C, B, PC pour un pré-refrain, etc.)."
+ },
+ {
+  "id": 312,
+  "text": "Appuyer à nouveau sur la même lettre va à la partie suivante portant cette lettre, comme le deuxième refrain ; après la dernière, on repart de la première. Une partie répartie sur plusieurs diapositives commence à sa première diapositive. Les codes de parties du chant en direct sont aussi affichés comme boutons au-dessus des diapositives en direct : cliquez sur l'un d'eux pour y aller. Si le chant n'a pas cette partie, la barre d'état le signale et la diapositive reste affichée. B et le point sans Shift mettent toujours l'écran au noir, car ce sont les touches qu'envoient les télécommandes de présentation."
+ },
+ {
+  "id": 313,
+  "text": "Vérifier avant le culte"
+ },
+ {
+  "id": 314,
+  "text": "Avant le début du culte, choisissez <b>Outils > Vérifier avant le culte...</b> (F7) ou appuyez sur le bouton de vérification à côté d'<b>Ajouter</b> au-dessus du déroulement. Cantibeam examine le déroulement et les écrans et liste ce qu'il trouve, les problèmes en premier :"
+ },
+ {
+  "id": 315,
+  "text": "les images, vidéos, musiques, présentations et arrière-plans d'annonces dont le fichier est manquant ;"
+ },
+ {
+  "id": 316,
+  "text": "les présentations qui n'ont pas pu être ouvertes, et la vidéo ou la musique qui ne peut pas être lue parce que le lecteur vidéo est absent ;"
+ },
+ {
+  "id": 317,
+  "text": "les éléments sans rien à afficher, comme un chant sans paroles, et les arrière-plans de thème disparus ;"
+ },
+ {
+  "id": 318,
+  "text": "aucun projecteur branché, un écran de projection ou de scène choisi qui n'est pas branché, ou l'écran de projection réglé sur Aucun ;"
+ },
+ {
+  "id": 319,
+  "text": "un déroulement avec des modifications non enregistrées."
+ },
+ {
+  "id": 320,
+  "text": "Sélectionnez une constatation et appuyez sur <b>Aller à l'élément</b> (ou double-cliquez dessus) pour sélectionner cet élément du déroulement. Les éléments qui ont un problème reçoivent aussi un signe d'avertissement dans le déroulement. Corrigez ce que vous pouvez, puis appuyez sur <b>Vérifier à nouveau</b>. Quand rien n'est trouvé, la fenêtre indique que le déroulement est prêt pour le culte."
+ },
+ {
+  "id": 321,
+  "text": "Boutons du direct"
+ },
+ {
   "id": 322,
-  "text": "Écran noir (Ctrl+B, B, point)"
+  "text": "Les boutons en haut du panneau Direct, de gauche à droite :"
  },
  {
   "id": 323,
-  "text": "Met le projecteur au noir. Appuyez à nouveau pour ramener l'image. Tant que l'écran est noir, le panneau Direct de Cantibeam affiche un grand signal rouge ÉCRAN NOIR, pour qu'un écran noir ne puisse pas être confondu avec une diapositive vide ; le projecteur, l'écran de scène et NDI n'affichent que du noir."
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 324,
-  "text": "Masquer le texte (Ctrl+T)"
+  "text": "Effet",
+  "style": "b"
  },
  {
   "id": 325,
-  "text": "N'affiche que l'arrière-plan, sans les paroles."
+  "text": "Écran noir (Ctrl+B, B, point)"
  },
  {
   "id": 326,
-  "text": "Masquer l'arrière-plan (Ctrl+Shift+T)"
+  "text": "Met le projecteur au noir. Appuyez à nouveau pour ramener l'image. Tant que l'écran est noir, le panneau Direct de Cantibeam affiche un grand signal rouge ÉCRAN NOIR, pour qu'un écran noir ne puisse pas être confondu avec une diapositive vide ; le projecteur, l'écran de scène et NDI n'affichent que du noir."
  },
  {
   "id": 327,
-  "text": "Affiche les paroles sur noir, sans l'image ou la vidéo d'arrière-plan du thème, par exemple quand une vidéo d'arrière-plan distrait. L'état du direct indique que l'arrière-plan est masqué. Appuyez de nouveau pour le faire revenir."
+  "text": "Masquer le texte (Ctrl+T)"
  },
  {
   "id": 328,
-  "text": "Masquer les messages défilants (Ctrl+Shift+N)"
+  "text": "N'affiche que l'arrière-plan, sans les paroles."
  },
  {
   "id": 329,
-  "text": "Retire les messages défilants du projecteur, de la sortie 2 et de NDI ; ils restent dans la liste des messages et reviennent quand vous appuyez de nouveau."
+  "text": "Masquer l'arrière-plan (Ctrl+Shift+T)"
  },
  {
   "id": 330,
-  "text": "Logo (Ctrl+L)"
+  "text": "Affiche les paroles sur noir, sans l'image ou la vidéo d'arrière-plan du thème, par exemple quand une vidéo d'arrière-plan distrait. L'état du direct indique que l'arrière-plan est masqué. Appuyez de nouveau pour le faire revenir."
  },
  {
   "id": 331,
-  "text": "Affiche le logo de votre église sur fond noir. La première fois, Cantibeam demande l'image ; vous pouvez la changer, ou modifier sa taille, dans les Options."
+  "text": "Masquer les messages défilants (Ctrl+Shift+N)"
  },
  {
   "id": 332,
-  "text": "Effacer le direct (Esc dans le panneau Direct ; Ctrl+Z le rétablit)"
+  "text": "Retire les messages défilants du projecteur, de la sortie 2 et de NDI ; ils restent dans la liste des messages et reviennent quand vous appuyez de nouveau."
  },
  {
   "id": 333,
-  "text": "Retire l'élément du panneau Direct et du projecteur."
+  "text": "Logo (Ctrl+L)"
  },
  {
   "id": 334,
-  "text": "Messages défilants"
+  "text": "Affiche le logo de votre église sur fond noir. La première fois, Cantibeam demande l'image ; vous pouvez la changer, ou modifier sa taille, dans les Options."
  },
  {
   "id": 335,
-  "text": "Ouvre la fenêtre des messages défilants (voir ci-dessous)."
+  "text": "Effacer le direct (Esc dans le panneau Direct ; Ctrl+Z le rétablit)"
  },
  {
   "id": 336,
-  "text": "Scène"
+  "text": "Retire l'élément du panneau Direct et du projecteur."
  },
  {
   "id": 337,
-  "text": "Message aux musiciens sur l'écran de scène, et le minuteur du culte (voir Horloge, minuteurs et messages sur l'écran de scène)."
- },
- {
-  "id": 338,
-  "text": "Projecteur (Ctrl+Shift+P)"
- },
- {
-  "id": 339,
-  "text": "Affiche ou masque la fenêtre de projection."
- },
- {
-  "id": 341,
   "text": "Messages défilants"
  },
  {
-  "id": 342,
-  "text": "Les messages défilants passent en bas de la projection, par-dessus ce qui est en direct, par exemple « Les parents d'Emma sont priés de venir à l'entrée » ou un message au sujet d'une voiture. Dans <b>Projection > Messages défilants...</b>, tapez le texte, choisissez combien de fois il défile (0 le garde jusqu'à ce que vous le retiriez) et appuyez sur <b>Afficher</b>. Les messages en cours peuvent être retirés un par un ou tous à la fois."
+  "id": 338,
+  "text": "Ouvre la fenêtre des messages défilants (voir ci-dessous)."
  },
  {
-  "id": 343,
-  "text": "Écrans de projection et de scène"
+  "id": 339,
+  "text": "Scène"
+ },
+ {
+  "id": 340,
+  "text": "Message aux musiciens sur l'écran de scène, et le minuteur du culte (voir Horloge, minuteurs et messages sur l'écran de scène)."
+ },
+ {
+  "id": 341,
+  "text": "Projecteur (Ctrl+Shift+P)"
+ },
+ {
+  "id": 342,
+  "text": "Affiche ou masque la fenêtre de projection."
  },
  {
   "id": 344,
-  "text": "La fenêtre de projection s'ouvre en plein écran sur l'écran choisi dans les Options. S'il n'y a qu'un seul écran, elle s'ouvre comme une fenêtre normale, pour que vous puissiez répéter sur un ordinateur portable. Un écran de scène facultatif pour les musiciens peut s'ouvrir sur un autre écran ; il montre la diapositive en cours en gros caractères, avec en dessous la première ligne de la diapositive suivante, et les accords quand cette option est activée. Cantibeam retient les écrans choisis par leur nom et leur résolution, pour les retrouver quand le projecteur est branché plus tard ou que les écrans sont numérotés autrement ; quand le projecteur est branché pendant un culte, la fenêtre de projection s'y déplace."
+  "text": "Messages défilants"
  },
  {
   "id": 345,
-  "text": "Horloge, minuteurs et messages sur l'écran de scène"
+  "text": "Les messages défilants passent en bas de la projection, par-dessus ce qui est en direct, par exemple « Les parents d'Emma sont priés de venir à l'entrée » ou un message au sujet d'une voiture. Dans <b>Projection > Messages défilants...</b>, tapez le texte, choisissez combien de fois il défile (0 le garde jusqu'à ce que vous le retiriez) et appuyez sur <b>Afficher</b>. Les messages en cours peuvent être retirés un par un ou tous à la fois."
  },
  {
   "id": 346,
-  "text": "Au-dessus des paroles, l'écran de scène affiche l'heure à gauche, et à droite depuis combien de temps l'élément en direct est à l'écran puis depuis combien de temps dure le culte. Le minuteur du culte démarre quand le premier élément passe en direct."
+  "text": "Écrans de projection et de scène"
  },
  {
   "id": 347,
-  "text": "Pour signaler quelque chose aux musiciens pendant le culte, appuyez sur le bouton Scène (le minuteur) en haut du panneau Direct, ou choisissez <b>Projection > Message pour la scène...</b>. Tapez le message, par exemple encore un refrain ou attendez la prière, et appuyez sur Enter ou sur <b>Afficher sur scène</b>. Il apparaît en grandes lettres blanches sur un bandeau rouge en bas de l'écran de scène, et nulle part ailleurs : l'assemblée ne le voit pas. <b>Retirer</b> l'enlève. La même fenêtre affiche le minuteur du culte ; <b>Remettre à zéro le minuteur du culte</b> le fait repartir de maintenant (ou du prochain élément qui passe en direct, quand rien n'est en direct)."
+  "text": "La fenêtre de projection s'ouvre en plein écran sur l'écran choisi dans les Options. S'il n'y a qu'un seul écran, elle s'ouvre comme une fenêtre normale, pour que vous puissiez répéter sur un ordinateur portable. Un écran de scène facultatif pour les musiciens peut s'ouvrir sur un autre écran ; il montre la diapositive en cours en gros caractères, avec en dessous la première ligne de la diapositive suivante, et les accords quand cette option est activée. Cantibeam retient les écrans choisis par leur nom et leur résolution, pour les retrouver quand le projecteur est branché plus tard ou que les écrans sont numérotés autrement ; quand le projecteur est branché pendant un culte, la fenêtre de projection s'y déplace."
  },
  {
   "id": 348,
-  "text": "L'horloge et les minuteurs peuvent être désactivés dans Options > Affichage."
+  "text": "Horloge, minuteurs et messages sur l'écran de scène"
  },
  {
   "id": 349,
-  "text": "La même fenêtre contient un chronomètre qui compte vers le haut, par exemple pour la durée d'une prédication ou d'une intervention. Démarrer / pause le démarre et l'arrête, Remettre le chronomètre à zéro le ramène à 0:00. Tant qu'il affiche un temps, il apparaît en orange sur la vue de scène. L'API de contrôle, la télécommande sur téléphone et les touches du Stream Deck peuvent aussi le démarrer et le remettre à zéro."
+  "text": "Au-dessus des paroles, l'écran de scène affiche l'heure à gauche, et à droite depuis combien de temps l'élément en direct est à l'écran puis depuis combien de temps dure le culte. Le minuteur du culte démarre quand le premier élément passe en direct."
  },
  {
   "id": 350,
-  "text": "Des temps au projecteur : mettez {clock}, {item}, {service} ou {stopwatch} dans le texte d'une diapositive, par exemple Bienvenue ! Il est {clock} dans un élément de texte ou une annonce. Le projecteur y affiche l'heure, depuis combien de temps l'élément est en direct, le minuteur du culte ou le chronomètre, et le met à jour chaque seconde."
+  "text": "Pour signaler quelque chose aux musiciens pendant le culte, appuyez sur le bouton Scène (le minuteur) en haut du panneau Direct, ou choisissez <b>Projection > Message pour la scène...</b>. Tapez le message, par exemple encore un refrain ou attendez la prière, et appuyez sur Enter ou sur <b>Afficher sur scène</b>. Il apparaît en grandes lettres blanches sur un bandeau rouge en bas de l'écran de scène, et nulle part ailleurs : l'assemblée ne le voit pas. <b>Retirer</b> l'enlève. La même fenêtre affiche le minuteur du culte ; <b>Remettre à zéro le minuteur du culte</b> le fait repartir de maintenant (ou du prochain élément qui passe en direct, quand rien n'est en direct)."
  },
  {
   "id": 351,
-  "text": "Dans Disposition de l'écran de scène, sous Options > Affichage, vous choisissez ce que montre l'écran de scène : les paroles avec la première ligne de la diapositive suivante, les paroles avec toute la diapositive suivante pour les musiciens qui lisent en avance, les paroles avec une petite image du projecteur dans le coin, ou seulement une grande horloge et les minuteurs pour un orateur. Taille du texte de scène agrandit le texte jusqu'au double. L'écran de scène sur les téléphones et tablettes suit les deux, sauf l'image du projecteur."
+  "text": "L'horloge et les minuteurs peuvent être désactivés dans Options > Affichage."
  },
  {
   "id": 352,
-  "text": "9. Thèmes"
+  "text": "La même fenêtre contient un chronomètre qui compte vers le haut, par exemple pour la durée d'une prédication ou d'une intervention. Démarrer / pause le démarre et l'arrête, Remettre le chronomètre à zéro le ramène à 0:00. Tant qu'il affiche un temps, il apparaît en orange sur la vue de scène. L'API de contrôle, la télécommande sur téléphone et les touches du Stream Deck peuvent aussi le démarrer et le remettre à zéro."
+ },
+ {
+  "id": 353,
+  "text": "Des temps au projecteur : mettez {clock}, {item}, {service} ou {stopwatch} dans le texte d'une diapositive, par exemple Bienvenue ! Il est {clock} dans un élément de texte ou une annonce. Le projecteur y affiche l'heure, depuis combien de temps l'élément est en direct, le minuteur du culte ou le chronomètre, et le met à jour chaque seconde."
  },
  {
   "id": 354,
+  "text": "Dans Disposition de l'écran de scène, sous Options > Affichage, vous choisissez ce que montre l'écran de scène : les paroles avec la première ligne de la diapositive suivante, les paroles avec toute la diapositive suivante pour les musiciens qui lisent en avance, les paroles avec une petite image du projecteur dans le coin, ou seulement une grande horloge et les minuteurs pour un orateur. Taille du texte de scène agrandit le texte jusqu'au double. L'écran de scène sur les téléphones et tablettes suit les deux, sauf l'image du projecteur."
+ },
+ {
+  "id": 355,
+  "text": "9. Thèmes"
+ },
+ {
+  "id": 357,
   "text": "Outils > Thèmes, avec un aperçu en direct à droite.",
   "style": "i"
  },
  {
-  "id": 355,
+  "id": 358,
   "text": "Un thème définit l'apparence du texte sur le projecteur. Ouvrez <b>Outils > Thèmes...</b>. Choisissez un thème à gauche, modifiez-le et appuyez sur <b>Enregistrer le thème</b>. <b>Nouveau</b> crée un nouveau thème ; <b>Supprimer</b> supprime le thème sélectionné."
  },
  {
-  "id": 356,
+  "id": 359,
   "text": "Option",
   "style": "b"
  },
  {
-  "id": 357,
+  "id": 360,
   "text": "Effet",
   "style": "b"
  },
  {
-  "id": 358,
+  "id": 361,
   "text": "Nom"
  },
  {
-  "id": 359,
+  "id": 362,
   "text": "Le nom affiché dans les listes de thèmes."
  },
  {
-  "id": 360,
+  "id": 363,
   "text": "Police"
  },
  {
-  "id": 361,
+  "id": 364,
   "text": "La police de caractères du texte."
  },
  {
-  "id": 362,
+  "id": 365,
   "text": "Gras, Italique, Ombre"
  },
  {
-  "id": 363,
+  "id": 366,
   "text": "Style du texte, et une ombre derrière les lettres pour la lisibilité sur des images."
  },
  {
-  "id": 364,
+  "id": 367,
   "text": "MAJUSCULES"
  },
  {
-  "id": 365,
+  "id": 368,
   "text": "Affiche le texte en majuscules ; le chant lui-même n'est pas modifié."
  },
  {
-  "id": 366,
+  "id": 369,
   "text": "Couleur du texte, Couleur de la traduction, Couleur de l'ombre"
  },
  {
-  "id": 367,
+  "id": 370,
   "text": "Les couleurs du texte principal, des lignes traduites et de l'ombre."
  },
  {
-  "id": 368,
+  "id": 371,
   "text": "Position"
  },
  {
-  "id": 369,
+  "id": 372,
   "text": "L'emplacement du bloc de texte : en haut, au milieu ou en bas, et à gauche, au centre ou à droite."
  },
  {
-  "id": 370,
+  "id": 373,
   "text": "Alignement"
  },
  {
-  "id": 371,
+  "id": 374,
   "text": "L'alignement des lignes dans le bloc de texte : à gauche, centré ou à droite. Les lignes en arabe, en hébreu et dans d'autres langues écrites de droite à gauche se lisent depuis la droite, et la gauche et la droite sont inversées pour elles : À gauche les place au début de la ligne."
  },
  {
-  "id": 372,
+  "id": 375,
   "text": "Marge supplémentaire autour du texte"
  },
  {
-  "id": 373,
+  "id": 376,
   "text": "Éloigne le texte des bords, de 0 à 30 % de l'écran. Utile quand un projecteur coupe les bords."
  },
  {
-  "id": 374,
+  "id": 377,
   "text": "Transition entre les diapositives"
  },
  {
-  "id": 375,
+  "id": 378,
   "text": "Comment changent les diapositives des éléments avec ce thème : Comme dans les Options (la durée du fondu dans l'onglet Affichage), Coupe franche, Fondu rapide (0,3 s), Fondu (0,8 s) ou Fondu lent (2 s). Par exemple un fondu lent pour un chant calme et une coupe franche pour les annonces."
  },
  {
-  "id": 376,
+  "id": 379,
   "text": "Arrière-plan"
  },
  {
-  "id": 377,
+  "id": 380,
   "text": "Une <b>Couleur</b>, une <b>Image</b>, une <b>Vidéo</b> ou une <b>Caméra ou carte d'acquisition</b>. Choisissez le fichier avec Image... ou Vidéo...."
  },
  {
-  "id": 378,
+  "id": 381,
   "text": "Remplir l'écran avec la vidéo"
  },
  {
-  "id": 379,
+  "id": 382,
   "text": "Pour un arrière-plan vidéo : remplit tout l'écran, en rognant les bords si nécessaire, au lieu d'afficher des bandes noires."
  },
  {
-  "id": 380,
+  "id": 383,
   "text": "Caméra ou carte d'acquisition"
  },
  {
-  "id": 381,
+  "id": 384,
   "text": "Une image en direct derrière le texte, sans le son : une caméra sur scène, ou la sortie d'une régie vidéo via une carte d'acquisition. Choisissez Caméra par défaut ou l'une des caméras trouvées sur cet ordinateur ; Chercher à nouveau trouve une caméra branchée plus tard. La caméra démarre quand un élément avec ce thème passe en direct et s'arrête ensuite. Sur macOS, la caméra par défaut est utilisée."
  },
  {
-  "id": 383,
+  "id": 386,
   "text": "Une vidéo d'arrière-plan est lue sans son et en boucle derrière le texte tant que l'élément est en direct. L'aperçu de la fenêtre Thèmes montre la couleur d'arrière-plan à la place."
  },
  {
-  "id": 384,
+  "id": 387,
   "text": "Quel thème est utilisé : un chant qui a son propre thème utilise ce thème (quand le réglage des Options le permet) ; sinon, les chants utilisent le <b>Thème par défaut des chants</b> et les passages bibliques le <b>Thème par défaut de la Bible</b>."
  },
  {
-  "id": 385,
+  "id": 388,
   "text": "10. Téléphones et tablettes"
  },
  {
-  "id": 386,
+  "id": 389,
   "text": "Cantibeam peut fournir des pages web aux téléphones et tablettes du même réseau. Activez cette fonction dans <b>Options > Réseau</b>. Les adresses apparaissent dans la barre d'état. Cliquez dessus pour afficher un code QR pour chaque adresse : pointez l'appareil photo d'un téléphone vers le code pour ouvrir la page sans rien taper."
  },
  {
-  "id": 387,
+  "id": 390,
   "text": "<b>Page des paroles</b> (port 1111, par exemple http://192.168.0.120:1111/) : affiche les paroles en direct, avec ou sans accords, pour les musiciens, les chanteurs ou les personnes qui ne peuvent pas lire l'écran. Aucun mot de passe n'est nécessaire."
  },
  {
-  "id": 388,
+  "id": 391,
   "text": "<b>Écran de scène</b> (le même port, par exemple http://192.168.0.120:1111/stage) : l'écran de scène sur un téléphone ou une tablette, pour les musiciens et les orateurs. Il montre en grand la diapositive en direct, la diapositive suivante en dessous (sur la dernière diapositive, l'élément suivant du déroulement), l'heure, depuis combien de temps durent l'élément en direct et le culte, et le message envoyé depuis <b>Projection > Message pour la scène...</b> dans un bandeau jaune. L'horloge et les minuteurs suivent les réglages de l'écran de scène dans les Options et se basent sur l'heure de l'ordinateur : un téléphone dont l'horloge est décalée les affiche donc correctement. Cochez <b>Accords</b> pour avoir les accords au-dessus des paroles. Quand le navigateur le permet, l'écran du téléphone reste allumé tant que la page est ouverte. Aucun mot de passe n'est nécessaire : tout le monde sur le réseau peut donc lire le message pour la scène ; ne l'utilisez pour rien de privé."
  },
  {
-  "id": 389,
+  "id": 392,
   "text": "<b>Télécommande</b> (port 1113, par exemple https://192.168.0.120:1113/remote) : diapositive suivante et précédente, écran noir, masquer le texte, logo, et un appui sur n'importe quelle diapositive ou n'importe quel élément du déroulement pour l'afficher. Elle demande le mot de passe défini dans les Options. Elle a son propre port, si bien que rien sur la page des paroles ne peut l'atteindre ; l'ancienne adresse sur le port 1111 redirige vers elle."
  },
  {
-  "id": 390,
+  "id": 393,
   "text": "La télécommande est chiffrée (HTTPS) avec un certificat que Cantibeam crée lui-même et conserve dans le dossier de données. Comme aucune autorité publique ne l'a signé, un téléphone affiche un avertissement la première fois qu'il ouvre la télécommande ; acceptez l'avertissement une fois. Pour être sûr qu'il s'agit bien de votre Cantibeam, comparez l'empreinte du certificat affichée dans <b>Options > Réseau</b> avec celle que montre le téléphone. Le chiffrement peut être désactivé avec <b>Chiffrer la télécommande (HTTPS)</b> ; le mot de passe peut alors être lu par d'autres sur le réseau. La page des paroles est en HTTP simple. Choisissez un mot de passe que vous n'utilisez nulle part ailleurs. La première fois, Windows peut demander si Cantibeam peut franchir le pare-feu ; autorisez-le pour les réseaux privés."
  },
  {
-  "id": 391,
+  "id": 394,
   "text": "Les deux pages utilisent la langue choisie dans Cantibeam."
  },
  {
-  "id": 392,
+  "id": 395,
   "text": "L'apparence de la page des paroles se règle dans Options > Réseau, sous Apparence de la page des paroles : la police, la taille du texte et les couleurs du texte et de l'arrière-plan. Les pages ouvertes changent aussitôt, sans rechargement. Une police n'est utilisée que si le téléphone ou la tablette l'a ; sinon, la police de l'appareil est affichée. Avec un arrière-plan clair, les boutons de la page deviennent clairs aussi. Rétablir par défaut revient à un texte clair sur fond sombre."
  },
  {
-  "id": 393,
+  "id": 396,
   "text": "Sous Contenu de la page des paroles, dans Options > Réseau, vous choisissez ce que la page des paroles affiche en plus des paroles. Afficher le titre au-dessus des paroles affiche en haut le titre du chant ou de l'élément en direct. Proposer une case Accords permet d'afficher les accords ; sans elle, les accords ne sont jamais affichés, et un chant est donc toujours affiché avec sa traduction sous chaque ligne. Texte quand rien n’est affiché, par exemple un mot d'accueil, apparaît avant le début du culte, après Effacer, et tant que l'écran est noir ou le texte masqué."
  },
  {
-  "id": 394,
+  "id": 397,
   "text": "Pour ajouter votre propre contenu à la page des paroles, comme un script de statistiques qui compte les visiteurs (Plausible, Matomo, Google Analytics) ou une annonce, remplissez HTML supplémentaire pour la page des paroles dans Options > Réseau. Il est ajouté tel quel à la fin de la page. Un script de statistiques compte une visite par personne et par culte, car la page suit les diapositives en direct sans se recharger."
  },
  {
-  "id": 395,
+  "id": 398,
   "text": "Tant que le champ est rempli, la page des paroles peut exécuter des scripts et charger des scripts, des styles et des images d'autres sites ; la télécommande garde ses réglages stricts. N'ajoutez que du code de confiance. Comme la télécommande est sur un autre port, un script de la page des paroles ne peut ni s'y connecter ni lui envoyer de commandes."
  },
  {
-  "id": 396,
+  "id": 399,
   "text": "Stream Deck et Companion"
  },
  {
-  "id": 397,
+  "id": 400,
   "text": "Vous pouvez piloter l'écran en direct avec des boutons de trois façons :"
  },
  {
-  "id": 398,
+  "id": 401,
   "text": "<b>Un Stream Deck sur l'ordinateur de Cantibeam</b> : branchez-le et activez-le dans <b>Options > Stream Deck</b>. Cantibeam dessine lui-même les touches et n'a besoin d'aucun autre logiciel (chapitre 13)."
  },
  {
-  "id": 399,
+  "id": 402,
   "text": "<b>Le programme Elgato Stream Deck</b> : installez Cantibeam.streamDeckPlugin depuis la page des versions de Cantibeam par un double-clic et faites glisser les actions Cantibeam sur des touches. Cela fonctionne aussi avec un Stream Deck sur un autre ordinateur et avec Stream Deck Mobile sur un téléphone."
  },
  {
-  "id": 400,
+  "id": 403,
   "text": "<b>Bitfocus Companion</b> : sur la page Modules de Companion, importez cantibeam-1.0.0.tgz depuis la page des versions de Cantibeam, ajoutez une connexion Cantibeam et saisissez l'adresse, le port et le jeton. Companion propose des boutons tout prêts, des retours pour Écran noir, Masquer le texte, Logo, l'élément en direct et le message de scène, et des variables comme $(cantibeam:title)."
  },
  {
-  "id": 401,
+  "id": 404,
   "text": "Pour le plug-in et Companion, activez la page des paroles et la télécommande dans Options > Réseau, cochez Laisser le plug-in Stream Deck, Bitfocus Companion et d'autres outils piloter l'écran en direct avec un jeton et appuyez sur Copier à côté du Jeton de commande. Dans les réglages d'une touche Cantibeam quelconque, saisissez l'adresse de l'ordinateur de Cantibeam avec le port de la télécommande, par exemple 192.168.0.120:1113, et collez le jeton. La première fois, le plug-in et Companion mémorisent le certificat de Cantibeam ; l'empreinte affichée doit correspondre à celle de Options > Réseau. Écran noir, Masquer le texte, Logo, les touches d'éléments et le message de scène s'allument tant qu'ils sont actifs."
  },
  {
-  "id": 402,
+  "id": 405,
   "text": "Assistants IA"
  },
  {
-  "id": 403,
+  "id": 406,
   "text": "Cantibeam peut laisser un assistant IA du même ordinateur, comme Claude Code, Codex ou OpenCode, créer un déroulement pour vous, par exemple à partir d'un programme du culte dans un document Word. L'assistant communique avec Cantibeam par le Model Context Protocol (MCP). Pour le configurer :"
  },
  {
-  "id": 404,
+  "id": 407,
   "text": "Activez la fonction dans <b>Outils > Options > Avancé</b> : cochez <b>Permettre aux assistants IA de cet ordinateur, comme Claude Code ou Codex, de créer des déroulements</b> et appuyez sur <b>OK</b>. Cantibeam crée un jeton pour vous et démarre la connexion à chaque lancement."
  },
  {
-  "id": 405,
+  "id": 408,
   "text": "<b>Claude Code</b> : appuyez sur Copier pour Claude Code et collez la commande dans un terminal (Invite de commandes ou PowerShell sous Windows). Vous ne devez le faire qu'une fois."
  },
  {
-  "id": 406,
+  "id": 409,
   "text": "<b>Codex</b> : appuyez sur Copier pour Codex et ajoutez les lignes copiées au fichier config.toml du dossier .codex de votre dossier personnel."
  },
  {
-  "id": 407,
+  "id": 410,
   "text": "<b>OpenCode</b> : appuyez sur Copier pour OpenCode et enregistrez le texte copié sous le nom opencode.json dans le dossier .config/opencode de votre dossier personnel. Si ce fichier existe déjà, ajoutez-y la partie cantibeam."
  },
  {
-  "id": 408,
+  "id": 411,
   "text": "Demandez ensuite à l'assistant, par exemple : « Crée un déroulement Cantibeam à partir du programme du culte dans Dimanche.docx dans mon dossier Documents. » Il lit le document, cherche les chants et les passages bibliques, ajoute des diapositives de texte là où c'est utile et enregistre le déroulement dans le dossier des déroulements de Cantibeam. Ouvrez-le avec Fichier > Ouvrir un déroulement et vérifiez-le avant le culte."
  },
  {
-  "id": 409,
+  "id": 412,
   "text": "L'assistant peut lire des documents Word, chercher dans la bibliothèque de chants et dans les Bibles, ajouter les chants manquants, lister les thèmes et enregistrer des déroulements. Il ne peut pas modifier ce qui est sur l'écran en direct. Seuls les programmes de cet ordinateur peuvent se connecter, et uniquement avec le jeton, qui sous Windows est enregistré chiffré pour votre compte Windows. Si d'autres ont pu voir le jeton, appuyez sur Nouveau jeton et reconfigurez les assistants. Cantibeam doit être ouvert pendant que l'assistant travaille. Sans un tel assistant, Fichier > Nouveau déroulement depuis le programme du culte (IA)... fait la même chose dans Cantibeam avec le service d'IA choisi dans les options (chapitre 7)."
  },
  {
-  "id": 410,
+  "id": 413,
   "text": "11. Sortie NDI"
  },
  {
-  "id": 411,
+  "id": 414,
   "text": "NDI transmet de la vidéo sur le réseau local. Quand la sortie NDI est activée dans <b>Options > Réseau</b>, Cantibeam envoie l'image du projecteur, messages défilants et logo compris, comme une source NDI que OBS, vMix, un ordinateur de diffusion ou un moniteur NDI peut recevoir. Cela fonctionne avec ou sans fenêtre de projection."
  },
  {
-  "id": 412,
+  "id": 415,
   "text": "Installez <b>NDI Tools</b> ou le <b>NDI Runtime</b> gratuit depuis ndi.video sur l'ordinateur de Cantibeam."
  },
  {
-  "id": 413,
+  "id": 416,
   "text": "Dans les Options, cochez <b>Envoyer l'image du projecteur sur le réseau comme source NDI</b> et, si vous le souhaitez, modifiez le <b>Nom de la source</b> (par défaut « Cantibeam »)."
  },
  {
-  "id": 414,
+  "id": 417,
   "text": "Dans OBS, vMix ou un autre récepteur NDI, ajoutez une source NDI et choisissez la source Cantibeam."
  },
  {
-  "id": 415,
+  "id": 418,
   "text": "L'image est en 1920 x 1080 à 30 images par seconde. La barre d'état affiche « NDI : <name> » pendant l'envoi, ou un message quand le NDI Runtime est absent."
  },
  {
-  "id": 416,
+  "id": 419,
   "text": "NDI® est une marque déposée de Vizrt NDI AB. Cantibeam n'inclut pas NDI ; il utilise le NDI Runtime que vous avez installé."
  },
  {
-  "id": 417,
+  "id": 420,
   "text": "12. Langues"
  },
  {
-  "id": 418,
+  "id": 421,
   "text": "Le logiciel, la page des paroles et la télécommande sont disponibles en anglais, néerlandais, allemand, français et espagnol. Cantibeam suit la langue du système ; choisissez-en une autre sous <b>Options > Général > Langue</b>. La nouvelle langue est utilisée après le redémarrage de Cantibeam."
  },
  {
-  "id": 419,
+  "id": 422,
   "text": "13. Options"
  },
  {
-  "id": 421,
+  "id": 424,
   "text": "Outils > Options, onglet Général.",
   "style": "i"
  },
  {
-  "id": 422,
+  "id": 425,
   "text": "Ouvrez <b>Outils > Options...</b>. Les options sont regroupées en neuf onglets : Général, Affichage, Texte, Bible, IA, Réseau, Stream Deck, Mises à jour et Avancé. Appuyez sur <b>OK</b> pour enregistrer les modifications de tous les onglets, ou sur <b>Annuler</b> pour les abandonner."
  },
  {
-  "id": 423,
+  "id": 426,
   "text": "Onglet Général"
  },
  {
-  "id": 424,
+  "id": 427,
   "text": "Apparence"
  },
  {
-  "id": 425,
+  "id": 428,
   "text": "Option",
   "style": "b"
- },
- {
-  "id": 426,
-  "text": "Effet",
-  "style": "b"
- },
- {
-  "id": 427,
-  "text": "Thème du logiciel"
- },
- {
-  "id": 428,
-  "text": "L'apparence de Cantibeam lui-même : <b>Comme le système</b>, <b>Clair</b> ou <b>Sombre</b>."
  },
  {
   "id": 429,
-  "text": "Langue"
+  "text": "Effet",
+  "style": "b"
  },
  {
   "id": 430,
-  "text": "<b>Automatique (langue du système)</b> ou anglais, néerlandais, allemand, français ou espagnol. Appliqué après un redémarrage."
+  "text": "Thème du logiciel"
+ },
+ {
+  "id": 431,
+  "text": "L'apparence de Cantibeam lui-même : <b>Comme le système</b>, <b>Clair</b> ou <b>Sombre</b>."
  },
  {
   "id": 432,
-  "text": "Comportement"
+  "text": "Langue"
  },
  {
   "id": 433,
-  "text": "Option",
-  "style": "b"
- },
- {
-  "id": 434,
-  "text": "Effet",
-  "style": "b"
+  "text": "<b>Automatique (langue du système)</b> ou anglais, néerlandais, allemand, français ou espagnol. Appliqué après un redémarrage."
  },
  {
   "id": 435,
-  "text": "Après la dernière diapositive, passer à l'élément suivant du déroulement"
+  "text": "Comportement"
  },
  {
   "id": 436,
-  "text": "Suivante sur la dernière diapositive met en direct l'élément suivant du déroulement."
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 437,
-  "text": "Vider l'écran en direct quand son élément est retiré ou qu'un autre déroulement est ouvert"
+  "text": "Effet",
+  "style": "b"
  },
  {
   "id": 438,
-  "text": "Retirer l'élément en direct du déroulement vide aussi le projecteur."
+  "text": "Après la dernière diapositive, passer à l'élément suivant du déroulement"
+ },
+ {
+  "id": 439,
+  "text": "Suivante sur la dernière diapositive met en direct l'élément suivant du déroulement."
  },
  {
   "id": 440,
-  "text": "Rapports"
+  "text": "Vider l'écran en direct quand son élément est retiré ou qu'un autre déroulement est ouvert"
  },
  {
   "id": 441,
-  "text": "Option",
-  "style": "b"
- },
- {
-  "id": 442,
-  "text": "Effet",
-  "style": "b"
+  "text": "Retirer l'élément en direct du déroulement vide aussi le projecteur."
  },
  {
   "id": 443,
-  "text": "Période par défaut des rapports"
+  "text": "Rapports"
  },
  {
   "id": 444,
-  "text": "La période sur laquelle un rapport s'ouvre : Le dernier mois, Les 3 derniers mois, Les 6 derniers mois, Les 12 derniers mois, Cette année, L'année dernière ou Tout. Par défaut : Les 12 derniers mois. Une autre période peut être choisie dans le rapport lui-même."
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 445,
-  "text": "Conserver l'utilisation des chants (années)"
+  "text": "Effet",
+  "style": "b"
  },
  {
   "id": 446,
-  "text": "Les chants utilisés il y a plus longtemps sont retirés du journal d'utilisation des chants au démarrage de Cantibeam, de 1 à 100 ans. Par défaut : 5."
+  "text": "Période par défaut des rapports"
+ },
+ {
+  "id": 447,
+  "text": "La période sur laquelle un rapport s'ouvre : Le dernier mois, Les 3 derniers mois, Les 6 derniers mois, Les 12 derniers mois, Cette année, L'année dernière ou Tout. Par défaut : Les 12 derniers mois. Une autre période peut être choisie dans le rapport lui-même."
  },
  {
   "id": 448,
-  "text": "Sauvegardes"
+  "text": "Conserver l'utilisation des chants (années)"
  },
  {
   "id": 449,
-  "text": "Option",
-  "style": "b"
- },
- {
-  "id": 450,
-  "text": "Effet",
-  "style": "b"
+  "text": "Les chants utilisés il y a plus longtemps sont retirés du journal d'utilisation des chants au démarrage de Cantibeam, de 1 à 100 ans. Par défaut : 5."
  },
  {
   "id": 451,
-  "text": "Sauvegarder la bibliothèque à chaque démarrage de Cantibeam"
+  "text": "Sauvegardes"
  },
  {
   "id": 452,
-  "text": "Activé par défaut. Quelques secondes après le démarrage, Cantibeam enregistre une sauvegarde de la bibliothèque (chapitre 15)."
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 453,
-  "text": "Sauvegardes à conserver"
+  "text": "Effet",
+  "style": "b"
  },
  {
   "id": 454,
-  "text": "Le nombre de sauvegardes automatiques conservées, de 1 à 365. Par défaut : 10. Au-delà, les plus anciennes sont supprimées ; les sauvegardes faites à la main et celles faites avant une restauration sont conservées."
+  "text": "Sauvegarder la bibliothèque à chaque démarrage de Cantibeam"
  },
  {
   "id": 455,
-  "text": "Dossier des sauvegardes"
+  "text": "Activé par défaut. Quelques secondes après le démarrage, Cantibeam enregistre une sauvegarde de la bibliothèque (chapitre 15)."
  },
  {
   "id": 456,
-  "text": "L'emplacement des sauvegardes automatiques : au départ, le dossier backups du dossier de données. Choisir... en désigne un autre, comme un dossier sur un autre disque ou dans le cloud ; la croix revient au dossier par défaut."
+  "text": "Sauvegardes à conserver"
+ },
+ {
+  "id": 457,
+  "text": "Le nombre de sauvegardes automatiques conservées, de 1 à 365. Par défaut : 10. Au-delà, les plus anciennes sont supprimées ; les sauvegardes faites à la main et celles faites avant une restauration sont conservées."
  },
  {
   "id": 458,
-  "text": "Onglet Affichage"
+  "text": "Dossier des sauvegardes"
  },
  {
   "id": 459,
-  "text": "Option",
-  "style": "b"
- },
- {
-  "id": 460,
-  "text": "Effet",
-  "style": "b"
+  "text": "L'emplacement des sauvegardes automatiques : au départ, le dossier backups du dossier de données. Choisir... en désigne un autre, comme un dossier sur un autre disque ou dans le cloud ; la croix revient au dossier par défaut."
  },
  {
   "id": 461,
-  "text": "Écran de projection"
+  "text": "Onglet Affichage"
  },
  {
   "id": 462,
-  "text": "Automatique (premier écran qui n'est pas l'écran principal), Aucun (pas de fenêtre de projection, par exemple quand seul NDI est utilisé) ou un écran précis. Un écran choisi est retenu par son nom et sa résolution, et le choix est conservé tant que cet écran n'est pas branché."
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 463,
-  "text": "Écran de scène"
+  "text": "Effet",
+  "style": "b"
  },
  {
   "id": 464,
-  "text": "<b>Aucun</b> ou l'écran pour l'écran de scène des musiciens."
+  "text": "Écran de projection"
  },
  {
   "id": 465,
-  "text": "Fondu (ms)"
+  "text": "Automatique (premier écran qui n'est pas l'écran principal), Aucun (pas de fenêtre de projection, par exemple quand seul NDI est utilisé) ou un écran précis. Un écran choisi est retenu par son nom et sa résolution, et le choix est conservé tant que cet écran n'est pas branché."
  },
  {
   "id": 466,
-  "text": "Le fondu enchaîné entre les diapositives, de 0 (instantané) à 3000 millisecondes. Par défaut : 250."
+  "text": "Écran de scène"
  },
  {
   "id": 467,
-  "text": "Afficher les accords sur l'écran de scène"
+  "text": "<b>Aucun</b> ou l'écran pour l'écran de scène des musiciens."
  },
  {
   "id": 468,
-  "text": "Affiche les lignes d'accords au-dessus des paroles sur l'écran de scène."
+  "text": "Fondu (ms)"
  },
  {
   "id": 469,
-  "text": "Afficher l'heure sur l'écran de scène"
+  "text": "Le fondu enchaîné entre les diapositives, de 0 (instantané) à 3000 millisecondes. Par défaut : 250."
  },
  {
   "id": 470,
-  "text": "Affiche l'heure au-dessus des paroles sur l'écran de scène. Activé par défaut."
+  "text": "Afficher les accords sur l'écran de scène"
  },
  {
   "id": 471,
-  "text": "Afficher sur l'écran de scène depuis combien de temps l'élément et le culte durent"
+  "text": "Affiche les lignes d'accords au-dessus des paroles sur l'écran de scène."
  },
  {
   "id": 472,
-  "text": "Affiche sur l'écran de scène depuis combien de temps l'élément en direct est à l'écran, ainsi que le minuteur du culte. Activé par défaut."
+  "text": "Afficher l'heure sur l'écran de scène"
  },
  {
   "id": 473,
-  "text": "Disposition de l'écran de scène"
+  "text": "Affiche l'heure au-dessus des paroles sur l'écran de scène. Activé par défaut."
  },
  {
   "id": 474,
-  "text": "Ce que montre l'écran de scène : les paroles avec la première ligne de la diapositive suivante (par défaut), avec toute la diapositive suivante ou avec une image du projecteur, ou une grande horloge et les minuteurs sans paroles."
+  "text": "Afficher sur l'écran de scène depuis combien de temps l'élément et le culte durent"
  },
  {
   "id": 475,
-  "text": "Taille du texte de scène (%)"
+  "text": "Affiche sur l'écran de scène depuis combien de temps l'élément en direct est à l'écran, ainsi que le minuteur du culte. Activé par défaut."
  },
  {
   "id": 476,
-  "text": "De 100 à 200 %. Un texte plus grand aide les musiciens éloignés de l'écran ; les longues lignes passent alors à la ligne. Vaut aussi pour l'écran de scène sur les téléphones et tablettes."
+  "text": "Disposition de l'écran de scène"
  },
  {
   "id": 477,
-  "text": "Écran de la sortie 2"
+  "text": "Ce que montre l'écran de scène : les paroles avec la première ligne de la diapositive suivante (par défaut), avec toute la diapositive suivante ou avec une image du projecteur, ou une grande horloge et les minuteurs sans paroles."
  },
  {
   "id": 478,
-  "text": "Aucun ou l'écran de la sortie 2 : un deuxième écran pour l'assemblée avec sa propre apparence, pour un écran dans la salle, à la garderie ou une diffusion en direct. Il montre les mêmes diapositives que la projection."
+  "text": "Taille du texte de scène (%)"
  },
  {
   "id": 479,
-  "text": "Apparence de la sortie 2"
+  "text": "De 100 à 200 %. Un texte plus grand aide les musiciens éloignés de l'écran ; les longues lignes passent alors à la ligne. Vaut aussi pour l'écran de scène sur les téléphones et tablettes."
  },
  {
   "id": 480,
-  "text": "(comme la projection), ou un seul thème pour tous les éléments. Le thème intégré Lower Third place le texte en bas sur un fond vert, à incruster sur l'image de la caméra dans OBS ou vMix."
+  "text": "Écran de la sortie 2"
  },
  {
   "id": 481,
-  "text": "L'écran noir et le logo s'appliquent aussi à la sortie 2"
+  "text": "Aucun ou l'écran de la sortie 2 : un deuxième écran pour l'assemblée avec sa propre apparence, pour un écran dans la salle, à la garderie ou une diffusion en direct. Il montre les mêmes diapositives que la projection."
  },
  {
   "id": 482,
-  "text": "Activé par défaut. Sans cela, l'écran noir et le logo masquent seulement le texte sur la sortie 2, de sorte qu'une diffusion en direct garde l'image de la caméra quand la salle passe au noir."
+  "text": "Apparence de la sortie 2"
  },
  {
   "id": 483,
-  "text": "Logo"
+  "text": "(comme la projection), ou un seul thème pour tous les éléments. Le thème intégré Lower Third place le texte en bas sur un fond vert, à incruster sur l'image de la caméra dans OBS ou vMix."
  },
  {
   "id": 484,
-  "text": "L'image de l'écran du logo. <b>Choisir...</b> la sélectionne, la croix la retire."
+  "text": "L'écran noir et le logo s'appliquent aussi à la sortie 2"
  },
  {
   "id": 485,
-  "text": "Taille du logo (% de l'écran)"
+  "text": "Activé par défaut. Sans cela, l'écran noir et le logo masquent seulement le texte sur la sortie 2, de sorte qu'une diffusion en direct garde l'image de la caméra quand la salle passe au noir."
  },
  {
   "id": 486,
-  "text": "La taille du logo, de 5 à 100 % de l'écran. Par défaut : 50."
+  "text": "Logo"
  },
  {
   "id": 487,
-  "text": "Fondu de sortie vidéo et son (ms)"
+  "text": "L'image de l'écran du logo. <b>Choisir...</b> la sélectionne, la croix la retire."
  },
  {
   "id": 488,
-  "text": "Quand la vidéo ou le son s'arrête parce qu'un autre élément passe en direct ou que l'écran est effacé, le son diminue pendant ce temps, de 0 (arrêt immédiat) à 5000 millisecondes. 1000 par défaut."
+  "text": "Taille du logo (% de l'écran)"
+ },
+ {
+  "id": 489,
+  "text": "La taille du logo, de 5 à 100 % de l'écran. Par défaut : 50."
  },
  {
   "id": 490,
-  "text": "Onglet Texte"
+  "text": "Fondu de sortie vidéo et son (ms)"
  },
  {
   "id": 491,
-  "text": "Option",
-  "style": "b"
- },
- {
-  "id": 492,
-  "text": "Effet",
-  "style": "b"
+  "text": "Quand la vidéo ou le son s'arrête parce qu'un autre élément passe en direct ou que l'écran est effacé, le son diminue pendant ce temps, de 0 (arrêt immédiat) à 5000 millisecondes. 1000 par défaut."
  },
  {
   "id": 493,
-  "text": "Thème par défaut des chants"
+  "text": "Onglet Texte"
  },
  {
   "id": 494,
-  "text": "Le thème des chants qui n'ont pas de thème propre."
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 495,
-  "text": "Un thème choisi pour un chant remplace celui par défaut"
+  "text": "Effet",
+  "style": "b"
  },
  {
   "id": 496,
-  "text": "Activé, le thème propre d'un chant l'emporte ; désactivé, tous les chants utilisent le thème par défaut des chants."
+  "text": "Thème par défaut des chants"
  },
  {
   "id": 497,
-  "text": "Thème par défaut de la Bible"
+  "text": "Le thème des chants qui n'ont pas de thème propre."
  },
  {
   "id": 498,
-  "text": "Le thème des passages bibliques, ou <b>(comme pour les chants)</b>."
+  "text": "Un thème choisi pour un chant remplace celui par défaut"
  },
  {
   "id": 499,
-  "text": "Taille du texte (pt en 1080p)"
+  "text": "Activé, le thème propre d'un chant l'emporte ; désactivé, tous les chants utilisent le thème par défaut des chants."
  },
  {
   "id": 500,
-  "text": "La plus petite et la plus grande taille de texte. Le texte est affiché aussi grand que la diapositive le permet dans cette plage. Par défaut : 24 à 96."
+  "text": "Thème par défaut de la Bible"
  },
  {
   "id": 501,
-  "text": "Lignes max. par diapositive"
+  "text": "Le thème des passages bibliques, ou <b>(comme pour les chants)</b>."
  },
  {
   "id": 502,
-  "text": "Les longues parties sont réparties sur plusieurs diapositives d'au plus ce nombre de lignes. 0 signifie aucune limite. Par défaut : 8."
+  "text": "Taille du texte (pt en 1080p)"
  },
  {
   "id": 503,
-  "text": "Licence CCLI de l'église"
+  "text": "La plus petite et la plus grande taille de texte. Le texte est affiché aussi grand que la diapositive le permet dans cette plage. Par défaut : 24 à 96."
  },
  {
   "id": 504,
-  "text": "Le numéro de licence CCLI de votre église, affiché dans le pied de page des chants."
+  "text": "Lignes max. par diapositive"
  },
  {
   "id": 505,
-  "text": "Afficher le titre, l'auteur et le copyright du chant sur les diapositives"
+  "text": "Les longues parties sont réparties sur plusieurs diapositives d'au plus ce nombre de lignes. 0 signifie aucune limite. Par défaut : 8."
  },
  {
   "id": 506,
-  "text": "Affiche un petit pied de page avec le recueil et le numéro, le titre, l'auteur, le copyright et les informations CCLI."
+  "text": "Licence CCLI de l'église"
  },
  {
   "id": 507,
-  "text": "Seulement sur la première diapositive d'un chant"
+  "text": "Le numéro de licence CCLI de votre église, affiché dans le pied de page des chants."
  },
  {
   "id": 508,
-  "text": "Avec l'option ci-dessus, n'affiche le pied de page que sur la première diapositive d'un chant ; les autres diapositives ne montrent que les paroles."
+  "text": "Afficher le titre, l'auteur et le copyright du chant sur les diapositives"
  },
  {
   "id": 509,
-  "text": "Mettre une majuscule au début de chaque ligne"
+  "text": "Affiche un petit pied de page avec le recueil et le numéro, le titre, l'auteur, le copyright et les informations CCLI."
  },
  {
   "id": 510,
-  "text": "Commence chaque ligne projetée par une majuscule."
+  "text": "Seulement sur la première diapositive d'un chant"
  },
  {
   "id": 511,
-  "text": "Tenir un journal des chants affichés, pour les rapports CCLI et le menu Rapports"
+  "text": "Avec l'option ci-dessus, n'affiche le pied de page que sur la première diapositive d'un chant ; les autres diapositives ne montrent que les paroles."
  },
  {
   "id": 512,
-  "text": "Activé par défaut. Note chaque chant quand il passe en direct, pour le menu Rapports (chapitre 3)."
+  "text": "Mettre une majuscule au début de chaque ligne"
+ },
+ {
+  "id": 513,
+  "text": "Commence chaque ligne projetée par une majuscule."
  },
  {
   "id": 514,
-  "text": "Onglet Bible"
+  "text": "Tenir un journal des chants affichés, pour les rapports CCLI et le menu Rapports"
  },
  {
   "id": 515,
-  "text": "Option",
-  "style": "b"
- },
- {
-  "id": 516,
-  "text": "Effet",
-  "style": "b"
+  "text": "Activé par défaut. Note chaque chant quand il passe en direct, pour le menu Rapports (chapitre 3)."
  },
  {
   "id": 517,
-  "text": "Bible par défaut"
+  "text": "Onglet Bible"
  },
  {
   "id": 518,
-  "text": "La Bible sélectionnée au démarrage de Cantibeam."
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 519,
-  "text": "Versets max. par diapositive"
+  "text": "Effet",
+  "style": "b"
  },
  {
   "id": 520,
-  "text": "Le nombre de versets par diapositive, de 1 à 20. Par défaut : 2."
+  "text": "Bible par défaut"
+ },
+ {
+  "id": 521,
+  "text": "La Bible sélectionnée au démarrage de Cantibeam."
  },
  {
   "id": 522,
-  "text": "Onglet IA"
+  "text": "Versets max. par diapositive"
  },
  {
   "id": 523,
-  "text": "Choisit le service d'IA pour Traduire automatiquement et Détecter les sections (chapitre 3, éditeur de chants), Nouveau chant depuis une image ou un PDF (chapitre 3) et Nouveau déroulement depuis le programme du culte (chapitre 7). Ce sur quoi vous le faites travailler (paroles, images, programme du culte et titres de chants de votre bibliothèque) est envoyé au service choisi, selon les conditions de ce service, qui peut facturer chaque demande sur votre compte."
- },
- {
-  "id": 524,
-  "text": "Option",
-  "style": "b"
+  "text": "Le nombre de versets par diapositive, de 1 à 20. Par défaut : 2."
  },
  {
   "id": 525,
-  "text": "Effet",
-  "style": "b"
+  "text": "Onglet IA"
  },
  {
   "id": 526,
-  "text": "Service"
+  "text": "Choisit le service d'IA pour Traduire automatiquement et Détecter les sections (chapitre 3, éditeur de chants), Nouveau chant depuis une image ou un PDF (chapitre 3) et Nouveau déroulement depuis le programme du culte (chapitre 7). Ce sur quoi vous le faites travailler (paroles, images, programme du culte et titres de chants de votre bibliothèque) est envoyé au service choisi, selon les conditions de ce service, qui peut facturer chaque demande sur votre compte."
  },
  {
   "id": 527,
-  "text": "Le service d'IA : Désactivé, Claude (Anthropic), ChatGPT (OpenAI), Gemini (Google), DeepSeek, Mistral, OpenRouter, ou Autre serveur pour tout serveur doté d'une API compatible OpenAI, comme Ollama ou LM Studio sur votre propre ordinateur. Désactivé désactive les fonctions d'IA et masque leurs boutons."
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 528,
-  "text": "Adresse du serveur"
+  "text": "Effet",
+  "style": "b"
  },
  {
   "id": 529,
-  "text": "Uniquement pour Autre serveur : l'adresse de l'API du serveur, comme http://localhost:11434/v1 pour Ollama."
+  "text": "Service"
  },
  {
   "id": 530,
-  "text": "Clé API"
+  "text": "Le service d'IA : Désactivé, Claude (Anthropic), ChatGPT (OpenAI), Gemini (Google), DeepSeek, Mistral, OpenRouter, ou Autre serveur pour tout serveur doté d'une API compatible OpenAI, comme Ollama ou LM Studio sur votre propre ordinateur. Désactivé désactive les fonctions d'IA et masque leurs boutons."
  },
  {
   "id": 531,
-  "text": "La clé de votre compte auprès du service ; Obtenir une clé sur indique où en créer une. Chaque service garde sa propre clé. Laissez le champ vide pour garder la clé actuelle ; le bouton croix la supprime. Un serveur sur votre propre ordinateur n'a généralement pas besoin de clé. Sous Windows, la clé est enregistrée chiffrée pour votre compte Windows ; sous Linux, elle est seulement encodée : gardez donc votre dossier personnel privé."
+  "text": "Adresse du serveur"
  },
  {
   "id": 532,
-  "text": "Modèle"
+  "text": "Uniquement pour Autre serveur : l'adresse de l'API du serveur, comme http://localhost:11434/v1 pour Ollama."
  },
  {
   "id": 533,
-  "text": "Le modèle à utiliser. Laissez vide pour le modèle par défaut du service, que le champ affiche. Autre serveur nécessite un nom de modèle, comme llama3.1."
+  "text": "Clé API"
  },
  {
   "id": 534,
-  "text": "Instructions pour la traduction"
+  "text": "La clé de votre compte auprès du service ; Obtenir une clé sur indique où en créer une. Chaque service garde sa propre clé. Laissez le champ vide pour garder la clé actuelle ; le bouton croix la supprime. Un serveur sur votre propre ordinateur n'a généralement pas besoin de clé. Sous Windows, la clé est enregistrée chiffrée pour votre compte Windows ; sous Linux, elle est seulement encodée : gardez donc votre dossier personnel privé."
  },
  {
   "id": 535,
-  "text": "Les instructions envoyées avec les paroles à traduire. {language}, {title} et {author} sont remplacés par la langue demandée et par le titre et l'auteur du chant. Gardez la règle selon laquelle les titres de section restent inchangés, sinon les traductions ne suivront pas l'ordre du chant. Rétablir par défaut remet les instructions d'origine."
+  "text": "Modèle"
+ },
+ {
+  "id": 536,
+  "text": "Le modèle à utiliser. Laissez vide pour le modèle par défaut du service, que le champ affiche. Autre serveur nécessite un nom de modèle, comme llama3.1."
  },
  {
   "id": 537,
-  "text": "Onglet Réseau"
+  "text": "Instructions pour la traduction"
  },
  {
   "id": 538,
-  "text": "Sortie NDI"
- },
- {
-  "id": 539,
-  "text": "Option",
-  "style": "b"
+  "text": "Les instructions envoyées avec les paroles à traduire. {language}, {title} et {author} sont remplacés par la langue demandée et par le titre et l'auteur du chant. Gardez la règle selon laquelle les titres de section restent inchangés, sinon les traductions ne suivront pas l'ordre du chant. Rétablir par défaut remet les instructions d'origine."
  },
  {
   "id": 540,
-  "text": "Effet",
-  "style": "b"
+  "text": "Onglet Réseau"
  },
  {
   "id": 541,
-  "text": "Envoyer l'image du projecteur sur le réseau comme source NDI"
+  "text": "Sortie NDI"
  },
  {
   "id": 542,
-  "text": "Active ou désactive la sortie NDI (chapitre 11)."
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 543,
-  "text": "Nom de la source"
+  "text": "Effet",
+  "style": "b"
  },
  {
   "id": 544,
-  "text": "Le nom que voient les récepteurs. Par défaut : « Cantibeam »."
+  "text": "Envoyer l'image du projecteur sur le réseau comme source NDI"
  },
  {
   "id": 545,
-  "text": "Envoyer plutôt l'image de la sortie 2, avec sa propre apparence"
+  "text": "Active ou désactive la sortie NDI (chapitre 11)."
  },
  {
   "id": 546,
-  "text": "Envoie la sortie 2 par NDI au lieu de la projection, par exemple des lower thirds pour la diffusion en direct sans carte d'acquisition. La sortie 2 n'a pas besoin de son propre écran pour cela."
+  "text": "Nom de la source"
+ },
+ {
+  "id": 547,
+  "text": "Le nom que voient les récepteurs. Par défaut : « Cantibeam »."
  },
  {
   "id": 548,
-  "text": "Téléphones et tablettes"
+  "text": "Envoyer plutôt l'image de la sortie 2, avec sa propre apparence"
  },
  {
   "id": 549,
-  "text": "Option",
-  "style": "b"
- },
- {
-  "id": 550,
-  "text": "Effet",
-  "style": "b"
+  "text": "Envoie la sortie 2 par NDI au lieu de la projection, par exemple des lower thirds pour la diffusion en direct sans carte d'acquisition. La sortie 2 n'a pas besoin de son propre écran pour cela."
  },
  {
   "id": 551,
-  "text": "Afficher les paroles et une télécommande sur les téléphones et tablettes de ce réseau"
+  "text": "Téléphones et tablettes"
  },
  {
   "id": 552,
-  "text": "Active ou désactive la page des paroles et la télécommande (chapitre 10)."
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 553,
-  "text": "Port de la page des paroles"
+  "text": "Effet",
+  "style": "b"
  },
  {
   "id": 554,
-  "text": "Le port de la page des paroles, de 1024 à 65535. Par défaut : 1111."
+  "text": "Afficher les paroles et une télécommande sur les téléphones et tablettes de ce réseau"
  },
  {
   "id": 555,
-  "text": "Port de la télécommande"
+  "text": "Active ou désactive la page des paroles et la télécommande (chapitre 10)."
  },
  {
   "id": 556,
-  "text": "Le port de la télécommande, de 1024 à 65535. Par défaut : 1113. Utilisez un port différent de celui de la page des paroles."
+  "text": "Port de la page des paroles"
  },
  {
   "id": 557,
-  "text": "Mot de passe de la télécommande"
+  "text": "Le port de la page des paroles, de 1024 à 65535. Par défaut : 1111."
  },
  {
   "id": 558,
-  "text": "Le mot de passe de la télécommande. Laissez le champ vide pour garder le mot de passe actuel."
+  "text": "Port de la télécommande"
  },
  {
   "id": 559,
-  "text": "Chiffrer la télécommande (HTTPS)"
+  "text": "Le port de la télécommande, de 1024 à 65535. Par défaut : 1113. Utilisez un port différent de celui de la page des paroles."
  },
  {
   "id": 560,
-  "text": "Activé par défaut : la télécommande utilise HTTPS avec le certificat propre à Cantibeam, dont l'empreinte est affichée sous l'option (chapitre 10). Ne le désactivez que si un téléphone ne parvient pas à ouvrir la télécommande ; le mot de passe peut alors être lu sur le réseau."
+  "text": "Mot de passe de la télécommande"
  },
  {
   "id": 561,
-  "text": "HTML supplémentaire pour la page des paroles"
+  "text": "Le mot de passe de la télécommande. Laissez le champ vide pour garder le mot de passe actuel."
  },
  {
   "id": 562,
-  "text": "Du HTML ajouté tel quel à la fin de la page des paroles, comme un script de statistiques ou une annonce. Tant qu'il est rempli, la page des paroles peut charger des scripts d'autres sites ; n'ajoutez que du code de confiance (chapitre 10)."
+  "text": "Chiffrer la télécommande (HTTPS)"
  },
  {
   "id": 563,
-  "text": "Laisser le plug-in Stream Deck, Bitfocus Companion et d'autres outils piloter l'écran en direct avec un jeton"
+  "text": "Activé par défaut : la télécommande utilise HTTPS avec le certificat propre à Cantibeam, dont l'empreinte est affichée sous l'option (chapitre 10). Ne le désactivez que si un téléphone ne parvient pas à ouvrir la télécommande ; le mot de passe peut alors être lu sur le réseau."
  },
  {
   "id": 564,
-  "text": "Active l'API de commande sur le port de la télécommande, pour le plug-in Cantibeam pour le Stream Deck, le module Bitfocus Companion ou vos propres outils (chapitre 10). La page des paroles et la télécommande doivent aussi être activées."
+  "text": "HTML supplémentaire pour la page des paroles"
  },
  {
   "id": 565,
-  "text": "Jeton de commande"
+  "text": "Du HTML ajouté tel quel à la fin de la page des paroles, comme un script de statistiques ou une annonce. Tant qu'il est rempli, la page des paroles peut charger des scripts d'autres sites ; n'ajoutez que du code de confiance (chapitre 10)."
  },
  {
   "id": 566,
-  "text": "Le secret que le plug-in ou Companion envoie. Copier le copie ; Nouveau jeton en crée un autre, après quoi l'ancien ne fonctionne plus. Enregistré chiffré sous Windows."
+  "text": "Laisser le plug-in Stream Deck, Bitfocus Companion et d'autres outils piloter l'écran en direct avec un jeton"
+ },
+ {
+  "id": 567,
+  "text": "Active l'API de commande sur le port de la télécommande, pour le plug-in Cantibeam pour le Stream Deck, le module Bitfocus Companion ou vos propres outils (chapitre 10). La page des paroles et la télécommande doivent aussi être activées."
  },
  {
   "id": 568,
-  "text": "Apparence de la page des paroles"
+  "text": "Jeton de commande"
  },
  {
   "id": 569,
-  "text": "Option",
-  "style": "b"
- },
- {
-  "id": 570,
-  "text": "Effet",
-  "style": "b"
+  "text": "Le secret que le plug-in ou Companion envoie. Copier le copie ; Nouveau jeton en crée un autre, après quoi l'ancien ne fonctionne plus. Enregistré chiffré sous Windows."
  },
  {
   "id": 571,
-  "text": "Police"
+  "text": "Apparence de la page des paroles"
  },
  {
   "id": 572,
-  "text": "(la police de l'appareil), une police courante comme Arial, Verdana, Georgia ou Times New Roman, ou un nom de police saisi. Une police n'est utilisée que si le téléphone ou la tablette l'a."
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 573,
-  "text": "Taille du texte (%)"
+  "text": "Effet",
+  "style": "b"
  },
  {
   "id": 574,
-  "text": "La taille des paroles, de 50 à 300 %. Par défaut : 100."
+  "text": "Police"
  },
  {
   "id": 575,
-  "text": "Couleur du texte, Couleur d'arrière-plan"
+  "text": "(la police de l'appareil), une police courante comme Arial, Verdana, Georgia ou Times New Roman, ou un nom de police saisi. Une police n'est utilisée que si le téléphone ou la tablette l'a."
  },
  {
   "id": 576,
-  "text": "Les couleurs de la page des paroles. Par défaut : texte clair sur fond sombre."
+  "text": "Taille du texte (%)"
  },
  {
   "id": 577,
-  "text": "Rétablir par défaut"
+  "text": "La taille des paroles, de 50 à 300 %. Par défaut : 100."
  },
  {
   "id": 578,
-  "text": "Remet la police, la taille et les couleurs à leurs valeurs par défaut."
+  "text": "Couleur du texte, Couleur d'arrière-plan"
+ },
+ {
+  "id": 579,
+  "text": "Les couleurs de la page des paroles. Par défaut : texte clair sur fond sombre."
  },
  {
   "id": 580,
-  "text": "Contenu de la page des paroles"
+  "text": "Rétablir par défaut"
  },
  {
   "id": 581,
-  "text": "Option",
-  "style": "b"
- },
- {
-  "id": 582,
-  "text": "Effet",
-  "style": "b"
+  "text": "Remet la police, la taille et les couleurs à leurs valeurs par défaut."
  },
  {
   "id": 583,
-  "text": "Afficher le titre au-dessus des paroles"
+  "text": "Contenu de la page des paroles"
  },
  {
   "id": 584,
-  "text": "Activé par défaut : le titre du chant ou de l'élément en direct est affiché en haut de la page des paroles."
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 585,
-  "text": "Proposer une case Accords"
+  "text": "Effet",
+  "style": "b"
  },
  {
   "id": 586,
-  "text": "Activé par défaut. Sans cette case, la page des paroles n’affiche jamais les accords : les chants sont donc toujours affichés avec leur traduction sous chaque ligne."
+  "text": "Afficher le titre au-dessus des paroles"
  },
  {
   "id": 587,
-  "text": "Texte quand rien n’est affiché"
+  "text": "Activé par défaut : le titre du chant ou de l'élément en direct est affiché en haut de la page des paroles."
  },
  {
   "id": 588,
-  "text": "Affiché sur la page des paroles avant le début du culte, après Effacer, et tant que l'écran est noir ou le texte masqué, par exemple un mot d'accueil. Jusqu'à 1000 caractères ; laissez vide pour ne rien afficher."
+  "text": "Proposer une case Accords"
+ },
+ {
+  "id": 589,
+  "text": "Activé par défaut. Sans cette case, la page des paroles n’affiche jamais les accords : les chants sont donc toujours affichés avec leur traduction sous chaque ligne."
  },
  {
   "id": 590,
-  "text": "Onglet Stream Deck"
+  "text": "Texte quand rien n’est affiché"
  },
  {
   "id": 591,
-  "text": "Utilisez un Stream Deck branché sur cet ordinateur comme panneau de commande de Cantibeam, sans le logiciel d'Elgato."
- },
- {
-  "id": 592,
-  "text": "Stream Deck sur cet ordinateur"
+  "text": "Affiché sur la page des paroles avant le début du culte, après Effacer, et tant que l'écran est noir ou le texte masqué, par exemple un mot d'accueil. Jusqu'à 1000 caractères ; laissez vide pour ne rien afficher."
  },
  {
   "id": 593,
-  "text": "Option",
-  "style": "b"
+  "text": "Onglet Stream Deck"
  },
  {
   "id": 594,
-  "text": "Effet",
-  "style": "b"
+  "text": "Utilisez un Stream Deck branché sur cet ordinateur comme panneau de commande de Cantibeam, sans le logiciel d'Elgato."
  },
  {
   "id": 595,
-  "text": "Utiliser un Stream Deck branché sur cet ordinateur"
+  "text": "Stream Deck sur cet ordinateur"
  },
  {
   "id": 596,
-  "text": "Cantibeam trouve en quelques secondes un Stream Deck, MK.2 ou XL, même branché plus tard, et dessine lui-même les touches. La barre d'état indique lequel est utilisé. Fermez d'abord le programme Elgato Stream Deck : un seul programme peut utiliser les touches. Pour continuer à utiliser le programme d'Elgato, utilisez-y plutôt le plug-in Cantibeam (onglet Réseau)."
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 597,
-  "text": "Luminosité (%)"
+  "text": "Effet",
+  "style": "b"
  },
  {
   "id": 598,
-  "text": "La luminosité des touches, de 10 à 100. 70 par défaut."
+  "text": "Utiliser un Stream Deck branché sur cet ordinateur"
  },
  {
   "id": 599,
-  "text": "Touches"
+  "text": "Cantibeam trouve en quelques secondes un Stream Deck, MK.2 ou XL, même branché plus tard, et dessine lui-même les touches. La barre d'état indique lequel est utilisé. Fermez d'abord le programme Elgato Stream Deck : un seul programme peut utiliser les touches. Pour continuer à utiliser le programme d'Elgato, utilisez-y plutôt le plug-in Cantibeam (onglet Réseau)."
  },
  {
   "id": 600,
-  "text": "Ce que fait chaque touche, numérotées de gauche à droite à partir de la rangée du haut. Aller à une section demande la section, par exemple C, V2 ou B ; Aller à un élément le numéro de l'élément dans le déroulement ; Message sur l'écran de scène le texte pour l'écran de scène. Réinitialiser les touches remet la disposition standard : la rangée du haut parcourt les éléments et les diapositives et efface l'écran, la deuxième rangée a Écran noir, Masquer le texte, Logo, le couplet et le refrain, et la rangée du bas met en direct les éléments 1 à 5."
+  "text": "Luminosité (%)"
  },
  {
   "id": 601,
-  "text": "Ce que montrent les touches"
+  "text": "La luminosité des touches, de 10 à 100. 70 par défaut."
  },
  {
   "id": 602,
-  "text": "Chaque touche affiche son symbole et son nom. Écran noir devient rouge tant que l'écran est noir, Masquer le texte orange tant que le texte est masqué et Logo bleu tant que le logo s'affiche. Une touche d'élément affiche le titre de l'élément et devient verte tant que cet élément est en direct. Les touches qui ne peuvent rien faire pour l'instant sont assombries."
+  "text": "Touches"
  },
  {
   "id": 603,
-  "text": "Onglet Mises à jour"
+  "text": "Ce que fait chaque touche, numérotées de gauche à droite à partir de la rangée du haut. Aller à une section demande la section, par exemple C, V2 ou B ; Aller à un élément le numéro de l'élément dans le déroulement ; Message sur l'écran de scène le texte pour l'écran de scène. Réinitialiser les touches remet la disposition standard : la rangée du haut parcourt les éléments et les diapositives et efface l'écran, la deuxième rangée a Écran noir, Masquer le texte, Logo, le couplet et le refrain, et la rangée du bas met en direct les éléments 1 à 5."
  },
  {
   "id": 604,
-  "text": "Si Cantibeam recherche une nouvelle version au démarrage."
+  "text": "Ce que montrent les touches"
  },
  {
   "id": 605,
-  "text": "Mises à jour automatiques"
+  "text": "Chaque touche affiche son symbole et son nom. Écran noir devient rouge tant que l'écran est noir, Masquer le texte orange tant que le texte est masqué et Logo bleu tant que le logo s'affiche. Une touche d'élément affiche le titre de l'élément et devient verte tant que cet élément est en direct. Les touches qui ne peuvent rien faire pour l'instant sont assombries."
  },
  {
   "id": 606,
-  "text": "Option",
-  "style": "b"
+  "text": "Onglet Mises à jour"
  },
  {
   "id": 607,
-  "text": "Effet",
-  "style": "b"
+  "text": "Si Cantibeam recherche une nouvelle version au démarrage."
  },
  {
   "id": 608,
-  "text": "Rechercher une nouvelle version à chaque démarrage de Cantibeam"
+  "text": "Mises à jour automatiques"
  },
  {
   "id": 609,
-  "text": "Activé par défaut. À chaque démarrage, Cantibeam demande à GitHub la dernière version publiée. Si une version plus récente existe, il demande Télécharger la mise à jour maintenant ? : Oui ouvre la page de la version dans votre navigateur, Non continue simplement. Rien n'est installé automatiquement et rien sur vous ou votre église n'est envoyé."
- },
- {
-  "id": 610,
-  "text": "Cette version"
- },
- {
-  "id": 611,
-  "text": "La version de Cantibeam en cours d'exécution."
- },
- {
-  "id": 613,
-  "text": "Onglet Avancé"
- },
- {
-  "id": 614,
-  "text": "Des réglages dont la plupart des églises n'ont jamais besoin. Ne les modifiez que si vous savez à quoi ils servent."
- },
- {
-  "id": 615,
-  "text": "Assistants IA"
- },
- {
-  "id": 616,
   "text": "Option",
   "style": "b"
  },
  {
-  "id": 617,
+  "id": 610,
   "text": "Effet",
   "style": "b"
  },
  {
+  "id": 611,
+  "text": "Rechercher une nouvelle version à chaque démarrage de Cantibeam"
+ },
+ {
+  "id": 612,
+  "text": "Activé par défaut. À chaque démarrage, Cantibeam demande à GitHub la dernière version publiée. Si une version plus récente existe, il demande Télécharger la mise à jour maintenant ? : Oui ouvre la page de la version dans votre navigateur, Non continue simplement. Rien n'est installé automatiquement et rien sur vous ou votre église n'est envoyé."
+ },
+ {
+  "id": 613,
+  "text": "Cette version"
+ },
+ {
+  "id": 614,
+  "text": "La version de Cantibeam en cours d'exécution."
+ },
+ {
+  "id": 616,
+  "text": "Onglet Avancé"
+ },
+ {
+  "id": 617,
+  "text": "Des réglages dont la plupart des églises n'ont jamais besoin. Ne les modifiez que si vous savez à quoi ils servent."
+ },
+ {
   "id": 618,
-  "text": "Permettre aux assistants IA de cet ordinateur, comme Claude Code ou Codex, de créer des déroulements"
+  "text": "Assistants IA"
  },
  {
   "id": 619,
-  "text": "Active ou désactive la connexion pour les assistants IA (chapitre 10). Cantibeam crée un jeton la première fois."
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 620,
-  "text": "Port"
+  "text": "Effet",
+  "style": "b"
  },
  {
   "id": 621,
-  "text": "Le port sur cet ordinateur, de 1024 à 65535. Par défaut : 1112."
+  "text": "Permettre aux assistants IA de cet ordinateur, comme Claude Code ou Codex, de créer des déroulements"
  },
  {
   "id": 622,
-  "text": "Adresse"
+  "text": "Active ou désactive la connexion pour les assistants IA (chapitre 10). Cantibeam crée un jeton la première fois."
  },
  {
   "id": 623,
-  "text": "L'adresse à laquelle les assistants se connectent, comme http://localhost:1112/mcp."
+  "text": "Port"
  },
  {
   "id": 624,
-  "text": "Jeton"
+  "text": "Le port sur cet ordinateur, de 1024 à 65535. Par défaut : 1112."
  },
  {
   "id": 625,
-  "text": "Le secret que les assistants doivent envoyer. Copier le place dans le presse-papiers ; Nouveau jeton en crée un nouveau, après quoi les assistants doivent être reconfigurés."
+  "text": "Adresse"
  },
  {
   "id": 626,
-  "text": "Configurer un assistant"
+  "text": "L'adresse à laquelle les assistants se connectent, comme http://localhost:1112/mcp."
  },
  {
   "id": 627,
-  "text": "Copier pour Claude Code copie une commande à coller dans un terminal ; Copier pour Codex copie les lignes pour le config.toml de Codex ; Copier pour OpenCode copie un opencode.json (chapitre 10)."
+  "text": "Jeton"
+ },
+ {
+  "id": 628,
+  "text": "Le secret que les assistants doivent envoyer. Copier le place dans le presse-papiers ; Nouveau jeton en crée un nouveau, après quoi les assistants doivent être reconfigurés."
  },
  {
   "id": 629,
-  "text": "14. Raccourcis clavier"
+  "text": "Configurer un assistant"
  },
  {
   "id": 630,
+  "text": "Copier pour Claude Code copie une commande à coller dans un terminal ; Copier pour Codex copie les lignes pour le config.toml de Codex ; Copier pour OpenCode copie un opencode.json (chapitre 10)."
+ },
+ {
+  "id": 632,
+  "text": "14. Raccourcis clavier"
+ },
+ {
+  "id": 633,
   "text": "<b>Aide > Raccourcis clavier</b> affiche aussi ce tableau dans le logiciel."
  },
  {
-  "id": 631,
+  "id": 634,
   "text": "Touches",
   "style": "b"
  },
  {
-  "id": 632,
+  "id": 635,
   "text": "Action",
   "style": "b"
  },
  {
-  "id": 633,
+  "id": 636,
   "text": "Ctrl+F"
  },
  {
-  "id": 634,
+  "id": 637,
   "text": "Rechercher des chants"
  },
  {
-  "id": 635,
+  "id": 638,
   "text": "Enter"
  },
  {
-  "id": 636,
+  "id": 639,
   "text": "Ajouter le chant ou le passage sélectionné au déroulement"
  },
  {
-  "id": 637,
+  "id": 640,
   "text": "F5, Ctrl+Enter"
  },
  {
-  "id": 638,
+  "id": 641,
   "text": "Passer en direct avec l'élément de l'aperçu"
  },
  {
-  "id": 639,
+  "id": 642,
   "text": "F7"
  },
  {
-  "id": 640,
+  "id": 643,
   "text": "Vérifier avant le culte"
  },
  {
-  "id": 641,
+  "id": 644,
   "text": "Page Down, Ctrl+Right ; Space dans le panneau Direct"
  },
  {
-  "id": 642,
+  "id": 645,
   "text": "Diapositive suivante"
  },
  {
-  "id": 643,
+  "id": 646,
   "text": "Page Up, Ctrl+Left"
  },
  {
-  "id": 644,
+  "id": 647,
   "text": "Diapositive précédente"
  },
  {
-  "id": 645,
+  "id": 648,
   "text": "B, point, Ctrl+B"
  },
  {
-  "id": 646,
+  "id": 649,
   "text": "Écran noir"
  },
  {
-  "id": 647,
+  "id": 650,
   "text": "Shift+lettre, puis un numéro"
  },
  {
-  "id": 648,
+  "id": 651,
   "text": "Aller à une partie du chant en direct : Shift+C refrain, Shift+V puis 2 couplet 2"
  },
  {
-  "id": 649,
+  "id": 652,
   "text": "Ctrl+T"
  },
  {
-  "id": 650,
+  "id": 653,
   "text": "Masquer le texte, garder l'arrière-plan"
  },
  {
-  "id": 651,
+  "id": 654,
   "text": "Ctrl+L"
  },
  {
-  "id": 652,
+  "id": 655,
   "text": "Afficher le logo"
  },
  {
-  "id": 653,
+  "id": 656,
   "text": "Ctrl+Shift+T"
  },
  {
-  "id": 654,
+  "id": 657,
   "text": "Masquer l'arrière-plan, garder le texte"
  },
  {
-  "id": 655,
+  "id": 658,
   "text": "Ctrl+Shift+N"
  },
  {
-  "id": 656,
+  "id": 659,
   "text": "Masquer les messages défilants"
  },
  {
-  "id": 657,
+  "id": 660,
   "text": "Esc (dans le panneau Direct)"
  },
  {
-  "id": 658,
+  "id": 661,
   "text": "Effacer l'écran en direct"
  },
  {
-  "id": 659,
+  "id": 662,
   "text": "Ctrl+Z"
  },
  {
-  "id": 660,
+  "id": 663,
   "text": "Annuler la dernière modification du déroulement ou Effacer le direct, selon ce qui est venu en dernier"
  },
  {
-  "id": 661,
+  "id": 664,
   "text": "Ctrl+Y, Ctrl+Shift+Z"
  },
  {
-  "id": 662,
+  "id": 665,
   "text": "Rétablir"
  },
  {
-  "id": 663,
+  "id": 666,
   "text": "Shift+F10"
  },
  {
-  "id": 664,
+  "id": 667,
   "text": "Ouvrir le menu du chant ou de l'élément du déroulement sélectionné"
  },
  {
-  "id": 665,
+  "id": 668,
   "text": "Ctrl+Shift+P"
  },
  {
-  "id": 666,
+  "id": 669,
   "text": "Afficher ou masquer la fenêtre de projection"
  },
  {
-  "id": 667,
+  "id": 670,
   "text": "Ctrl+P"
  },
  {
-  "id": 668,
+  "id": 671,
   "text": "Imprimer la feuille de chant du chant sélectionné"
  },
  {
-  "id": 669,
+  "id": 672,
   "text": "Alt+Up, Alt+Down"
  },
  {
-  "id": 670,
+  "id": 673,
   "text": "Déplacer l'élément sélectionné du déroulement (ou le faire glisser)"
  },
  {
-  "id": 671,
+  "id": 674,
   "text": "Delete"
  },
  {
-  "id": 672,
+  "id": 675,
   "text": "Retirer l'élément sélectionné du déroulement"
  },
  {
-  "id": 673,
+  "id": 676,
   "text": "Ctrl+N"
  },
  {
-  "id": 674,
+  "id": 677,
   "text": "Nouveau chant"
  },
  {
-  "id": 675,
+  "id": 678,
   "text": "Ctrl+O, Ctrl+S, Ctrl+Shift+S"
  },
  {
-  "id": 676,
+  "id": 679,
   "text": "Ouvrir, enregistrer, enregistrer le déroulement sous"
  },
  {
-  "id": 678,
+  "id": 681,
   "text": "15. Emplacement de vos données"
  },
  {
-  "id": 679,
+  "id": 682,
   "text": "Plateforme",
   "style": "b"
  },
  {
-  "id": 680,
+  "id": 683,
   "text": "Dossier",
   "style": "b"
  },
  {
-  "id": 681,
+  "id": 684,
   "text": "Windows"
  },
  {
-  "id": 682,
+  "id": 685,
   "text": "%APPDATA%\\Cantibeam (en général C:\\Users\\<name>\\AppData\\Roaming\\Cantibeam)"
  },
  {
-  "id": 683,
+  "id": 686,
   "text": "Linux"
  },
  {
-  "id": 684,
+  "id": 687,
   "text": "~/.config/Cantibeam"
  },
  {
-  "id": 686,
+  "id": 689,
   "text": "Le dossier contient la base de chants (cantibeam.db), settings.json, les dossiers bibles et media, les déroulements enregistrés, les fichiers journaux, le certificat de la télécommande et le dossier recovery avec les copies du travail non enregistré (chapitre 7). Sauvegardez-le pour mettre vos chants à l'abri (voir Sauvegardes ci-dessous). Une erreur inattendue ne ferme ni Cantibeam ni la projection : elle est affichée dans la barre d'état, ajoutée à la liste des problèmes (chapitre 2) et écrite dans un fichier daté du dossier logs (<b>Aide > Ouvrir le dossier des journaux</b>). Les journaux de plus de 30 jours sont supprimés."
  },
  {
-  "id": 687,
+  "id": 690,
   "text": "Utilisation portable"
  },
  {
-  "id": 688,
+  "id": 691,
   "text": "Pour tout garder ailleurs, par exemple sur une clé USB, placez un fichier vide nommé portable à côté du fichier programme de Cantibeam ; les données sont alors enregistrées à côté du programme. Vous pouvez aussi définir la variable d'environnement CANTIBEAM_HOME sur le dossier de votre choix."
  },
  {
-  "id": 689,
+  "id": 692,
   "text": "Sauvegardes"
  },
  {
-  "id": 690,
+  "id": 693,
   "text": "Cantibeam crée une sauvegarde de la bibliothèque à chaque démarrage, quelques secondes après l'ouverture de la fenêtre principale. Les dix sauvegardes automatiques les plus récentes sont conservées dans le dossier backups du dossier de données ; les plus anciennes sont supprimées. Le nombre de sauvegardes conservées et le dossier se règlent dans Options > Général, sous Sauvegardes. Un dossier sur un autre disque ou dans le cloud les protège si cet ordinateur tombe en panne. Rien n'est enregistré tant que la bibliothèque est vide."
  },
  {
-  "id": 691,
+  "id": 694,
   "text": "Pour faire vous-même une sauvegarde, choisissez Fichier > Sauvegarder la bibliothèque... et indiquez où enregistrer le fichier zip, par exemple sur une clé USB ou dans un dossier cloud ; il doit se trouver hors du dossier de données, à l'exception de son dossier backups. La sauvegarde contient la base de chants, les réglages, les Bibles, les médias, les images des déroulements ouverts et le dossier des déroulements. La base de données est copiée de façon sûre : vous pouvez donc sauvegarder pendant que Cantibeam est ouvert. Les fichiers journaux, les fichiers reconstructibles et les copies du travail non enregistré sont exclus."
  },
  {
-  "id": 692,
+  "id": 695,
   "text": "Les clés d'IA et le jeton de l'assistant ne sont pas dans la sauvegarde : une clé USB perdue ne donne donc vos clés à personne. Une restauration garde les clés déjà présentes sur cet ordinateur ; sur un autre ordinateur, saisissez-les à nouveau dans les Options. Le certificat de la télécommande est également exclu ; Cantibeam en crée un nouveau, et les téléphones affichent alors un avertissement une nouvelle fois."
  },
  {
-  "id": 693,
+  "id": 696,
   "text": "Pour revenir à une sauvegarde, choisissez Fichier > Restaurer une sauvegarde... La fenêtre liste les sauvegardes du dossier des sauvegardes, les plus récentes en premier ; Autre fichier de sauvegarde... en ouvre une enregistrée ailleurs, par exemple sur une clé USB. Choisissez une sauvegarde et appuyez sur Restaurer... Après votre confirmation, Cantibeam se ferme, met en place les chants, réglages, Bibles, médias et déroulements de la sauvegarde, puis redémarre. L'état précédent est d'abord enregistré comme sauvegarde Avant une restauration, si bien qu'une restauration peut être annulée de la même façon."
  },
  {
-  "id": 694,
+  "id": 697,
   "text": "Exporter des chants"
  },
  {
-  "id": 695,
+  "id": 698,
   "text": "Pour emporter vos chants dans un autre logiciel, ou les conserver sous une forme lisible, choisissez <b>Bibliothèque > Exporter les chants</b>, puis <b>En OpenLyrics (OpenLP et autres)...</b> ou <b>En ChordPro...</b>, et choisissez un dossier. Chaque chant de la bibliothèque devient un fichier distinct, nommé d'après son titre et son auteur. Les fichiers OpenLyrics conservent le titre, les auteurs, le copyright, le numéro CCLI, la tonalité, les notes, l'ordre et les traductions ; les fichiers ChordPro conservent les informations principales et les paroles. Dans les deux cas, les accords sont écrits dans le texte, comme dans [G]Amazing [C]grace. Cantibeam relit les deux formats avec Fichier > Importer des chants d'autres logiciels...."
  },
  {
-  "id": 696,
+  "id": 699,
   "text": "16. Aide et commentaires"
  },
  {
-  "id": 697,
+  "id": 700,
   "text": "Vous avez trouvé un problème ou avez une suggestion ? Ouvrez un ticket (issue) sur la page du projet Cantibeam sur GitHub, https://github.com/dib0/Cantibeam (<b>Aide > À propos de Cantibeam</b> affiche aussi l'adresse), et décrivez, étape par étape, comment reproduire le problème après le démarrage de Cantibeam. Plus il y a de détails, plus la correction est facile."
  },
  {
-  "id": 698,
+  "id": 701,
   "text": "Quand une nouvelle version de Cantibeam sort, Cantibeam vous le signale au démarrage et propose d'ouvrir sa page de téléchargement sur GitHub. Pour qu'il ne recherche plus, décochez l'option dans <b>Outils > Options > Mises à jour</b> (chapitre 13). Les nouvelles versions se trouvent toujours sur la page Releases du projet."
  },
  {
-  "id": 699,
+  "id": 702,
   "text": "Cantibeam est un logiciel libre sous licence GNU General Public License v3.0. C'est un portage de Quelea, et il doit sa conception, ses formats et des années d'expérience concrète à Quelea et à tous ceux qui y ont contribué."
  }
 ]
