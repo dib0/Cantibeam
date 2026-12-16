@@ -177,7 +177,7 @@
   "Lyrics": "Liedtext",
   "Title": "Titel",
   "Author": "Autor",
-  "Separate sections with a blank line. Start a section with a title such as 'Verse 1' or 'Chorus'. Chord lines are kept but not projected.": "Abschnitte durch eine Leerzeile trennen. Einen Abschnitt mit einem Titel wie 'Verse 1' oder 'Chorus' beginnen. Akkordzeilen bleiben erhalten, werden aber nicht projiziert.",
+  "Separate sections with a blank line. Start a section with a title such as 'Verse 1' or 'Chorus'. Put chords on a line of their own above the words, or inline as in [G]Amazing [C]grace; chords are not projected.": "Trennen Sie Abschnitte durch eine Leerzeile. Beginnen Sie einen Abschnitt mit einem Titel wie 'Verse 1' oder 'Chorus'. Setzen Sie Akkorde in eine eigene Zeile über den Text oder in den Text wie in [G]Amazing [C]grace; Akkorde werden nicht projiziert.",
   "Details": "Details",
   "Sequence": "Reihenfolge",
   "e.g. V1 C V2 C B C": "z. B. V1 C V2 C B C",

@@ -259,7 +259,7 @@
  },
  {
   "id": 132,
-  "text": "<b>Les lignes d'accords</b> au-dessus des paroles sont reconnues et conservées avec le chant, mais jamais projetées. Elles servent pour l'écran de scène, la page des paroles sur téléphone et les feuilles de chant."
+  "text": "<b>Les lignes d'accords</b> au-dessus des paroles sont reconnues et conservées avec le chant, mais jamais projetées. Elles servent pour l'écran de scène, la page des paroles sur téléphone et les feuilles de chant. Vous pouvez aussi taper les accords dans le texte, comme dans [G]Amazing [C]grace : à l'enregistrement, Cantibeam en fait une ligne d'accords au-dessus des paroles. Les crochets qui ne contiennent pas d'accord, comme [Chorus] ou [2x], restent du texte."
  },
  {
   "id": 133,

@@ -259,7 +259,7 @@
  },
  {
   "id": 132,
-  "text": "<b>Akkordzeilen</b> über dem Liedtext werden erkannt und mit dem Lied gespeichert, aber nie projiziert. Sie werden in der Bühnenansicht, auf der Liedtextseite für Telefone und auf Liedblättern verwendet."
+  "text": "<b>Akkordzeilen</b> über dem Liedtext werden erkannt und mit dem Lied gespeichert, aber nie projiziert. Sie werden in der Bühnenansicht, auf der Liedtextseite für Telefone und auf Liedblättern verwendet. Sie können Akkorde auch in den Text schreiben, wie in [G]Amazing [C]grace: Beim Speichern macht Cantibeam daraus eine Akkordzeile über dem Text. Klammern ohne Akkord, wie [Chorus] oder [2x], bleiben Text."
  },
  {
   "id": 133,

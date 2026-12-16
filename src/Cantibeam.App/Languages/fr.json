@@ -177,7 +177,7 @@
   "Lyrics": "Paroles",
   "Title": "Titre",
   "Author": "Auteur",
-  "Separate sections with a blank line. Start a section with a title such as 'Verse 1' or 'Chorus'. Chord lines are kept but not projected.": "Séparez les parties par une ligne vide. Commencez une partie par un titre comme 'Verse 1' ou 'Chorus'. Les lignes d'accords sont conservées mais pas projetées.",
+  "Separate sections with a blank line. Start a section with a title such as 'Verse 1' or 'Chorus'. Put chords on a line of their own above the words, or inline as in [G]Amazing [C]grace; chords are not projected.": "Séparez les sections par une ligne vide. Commencez une section par un titre comme 'Verse 1' ou 'Chorus'. Placez les accords sur une ligne à part au-dessus des paroles, ou dans le texte comme dans [G]Amazing [C]grace ; les accords ne sont pas projetés.",
   "Details": "Détails",
   "Sequence": "Ordre",
   "e.g. V1 C V2 C B C": "p. ex. V1 C V2 C B C",

@@ -307,7 +307,7 @@ public sealed partial class SongEditorViewModel : ViewModelBase
 
     private void UpdatePreview()
     {
-        var song = new Song { Title = Title, Lyrics = Lyrics, Sequence = Sequence };
+        var song = new Song { Title = Title, Lyrics = InlineChords.FromTyped(Lyrics), Sequence = Sequence };
         var slides = new SongItem(song).BuildSlides(new SlideOptions { ShowSongFooter = false });
         PreviewSlides.Clear();
         foreach (var slide in slides)
@@ -315,7 +315,7 @@ public sealed partial class SongEditorViewModel : ViewModelBase
             PreviewSlides.Add(slide);
         }
 
-        var sections = LyricsParser.Parse(Lyrics);
+        var sections = LyricsParser.Parse(song.Lyrics);
         var keys = sections.Select(s => LyricsParser.SequenceKey(s.Title)).Where(k => k.Length > 0).Distinct().ToArray();
         SectionSummary = Loc.F("Sections: {0}, slides: {1}", sections.Count, slides.Count) + (keys.Length > 0 ? Loc.F(". Sequence keys: {0}", string.Join(' ', keys)) : string.Empty);
     }
@@ -325,7 +325,8 @@ public sealed partial class SongEditorViewModel : ViewModelBase
         var song = _original.Clone();
         song.Title = Title.Trim();
         song.Author = Author.Trim();
-        song.Lyrics = Lyrics.Replace("\r\n", "\n", StringComparison.Ordinal);
+        // Chords typed inline ([G]Amazing) are stored as a chord line above the words, as everywhere else.
+        song.Lyrics = InlineChords.FromTyped(Lyrics.Replace("\r\n", "\n", StringComparison.Ordinal));
         song.Ccli = Ccli.Trim();
         song.Copyright = Copyright.Trim();
         song.Year = Year.Trim();

@@ -41,6 +41,14 @@ public sealed class SongEditorViewModelTests
     });
 
     [Fact]
+    public Task Chords_typed_inline_are_not_projected_and_are_saved_as_a_chord_line() => UI.Run(() =>
+    {
+        var vm = new SongEditorViewModel(Sample(), Themes) { Lyrics = "Verse 1\n[G]Amazing [C]grace\n[Chorus] stays" };
+        Assert.Equal(["Amazing grace", "[Chorus] stays"], vm.PreviewSlides[0].Lines);
+        Assert.Equal("Verse 1\nG       C\nAmazing grace\n[Chorus] stays", vm.ToSong().Lyrics);
+    });
+
+    [Fact]
     public Task Editing_shows_a_preview_and_gives_back_a_trimmed_copy() => UI.Run(() =>
     {
         var song = Sample();

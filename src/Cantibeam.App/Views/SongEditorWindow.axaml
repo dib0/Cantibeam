@@ -23,7 +23,7 @@
               <TextBox Grid.Row="1" Grid.Column="2" Text="{Binding Author}" />
             </Grid>
             <TextBlock DockPanel.Dock="Top" Margin="0,10,0,4" TextWrapping="Wrap" Opacity="0.65" FontSize="12"
-                       Text="Separate sections with a blank line. Start a section with a title such as 'Verse 1' or 'Chorus'. Chord lines are kept but not projected." />
+                       Text="Separate sections with a blank line. Start a section with a title such as 'Verse 1' or 'Chorus'. Put chords on a line of their own above the words, or inline as in [G]Amazing [C]grace; chords are not projected." />
             <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
               <Button Margin="0,0,6,0" Command="{Binding ReformatCommand}"
                       ToolTip.Tip="Remove all blank lines and put them back after every few lines. Each section (Verse 1, Chorus...) starts a new block. Translations are laid out the same way."><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Edit}" /><TextBlock Text="Reformat" /></StackPanel></Button>

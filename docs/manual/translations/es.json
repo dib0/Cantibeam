@@ -259,7 +259,7 @@
  },
  {
   "id": 132,
-  "text": "<b>Las líneas de acordes</b> encima de la letra se reconocen y se guardan con el canto, pero nunca se proyectan. Se usan en la pantalla de escenario, en la página de letras para teléfonos y en las hojas de canto."
+  "text": "<b>Las líneas de acordes</b> encima de la letra se reconocen y se guardan con el canto, pero nunca se proyectan. Se usan en la pantalla de escenario, en la página de letras para teléfonos y en las hojas de canto. También puede escribir los acordes dentro del texto, como en [G]Amazing [C]grace: al guardar, Cantibeam los convierte en una línea de acordes encima de la letra. Los corchetes que no contienen un acorde, como [Chorus] o [2x], quedan como texto."
  },
  {
   "id": 133,

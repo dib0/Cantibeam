@@ -115,4 +115,24 @@ public class SongSheetHtmlTests
         Assert.Contains("&lt;b&gt;bold&lt;/b&gt;", html, StringComparison.Ordinal);
         Assert.Contains("A &amp; B", html, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void Chords_typed_inline_become_a_chord_line_above_the_words()
+    {
+        const string Typed = "Verse 1\n[G]Amazing [C]grace, how [G]sweet the sound\n[Chorus]\nRepeat [2x]\n[D/F#] [Em7]\nNo chords here";
+        var lines = InlineChords.FromTyped(Typed).Split('\n');
+        Assert.Equal(["Verse 1", "G       C          G", "Amazing grace, how sweet the sound", "[Chorus]", "Repeat [2x]", "D/F# Em7", "No chords here"], lines);
+
+        // As written in the editor: the slides show the words only, the chords stay with them.
+        var slide = new SongItem(new Song { Title = "T", Lyrics = InlineChords.FromTyped(Typed) }).BuildSlides(new SlideOptions())[0];
+        Assert.DoesNotContain(slide.Lines, l => l.Contains('[', StringComparison.Ordinal) && l.Contains('G', StringComparison.Ordinal));
+        Assert.Contains("Amazing grace, how sweet the sound", slide.Lines);
+
+        Assert.Equal("Plain\r\nlyrics", InlineChords.FromTyped("Plain\r\nlyrics"));
+        Assert.Equal("G\r\nWord\r\nNext", InlineChords.FromTyped("[G]Word\r\nNext"));
+        Assert.Equal("Open [G bracket", InlineChords.FromTyped("Open [G bracket"));
+        Assert.True(LineTypeChecker.IsChordName("F#m7"));
+        Assert.False(LineTypeChecker.IsChordName("Chorus"));
+        Assert.False(LineTypeChecker.IsChordName(string.Empty));
+    }
 }

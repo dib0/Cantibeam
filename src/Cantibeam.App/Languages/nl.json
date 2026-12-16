@@ -177,7 +177,7 @@
   "Lyrics": "Liedtekst",
   "Title": "Titel",
   "Author": "Auteur",
-  "Separate sections with a blank line. Start a section with a title such as 'Verse 1' or 'Chorus'. Chord lines are kept but not projected.": "Scheid delen met een lege regel. Begin een deel met een titel zoals 'Verse 1' of 'Chorus'. Akkoordregels blijven bewaard maar worden niet geprojecteerd.",
+  "Separate sections with a blank line. Start a section with a title such as 'Verse 1' or 'Chorus'. Put chords on a line of their own above the words, or inline as in [G]Amazing [C]grace; chords are not projected.": "Scheid secties met een lege regel. Begin een sectie met een titel zoals 'Verse 1' of 'Chorus'. Zet akkoorden op een eigen regel boven de woorden, of tussen de tekst zoals in [G]Amazing [C]grace; akkoorden worden niet geprojecteerd.",
   "Details": "Gegevens",
   "Sequence": "Volgorde",
   "e.g. V1 C V2 C B C": "bijv. V1 C V2 C B C",

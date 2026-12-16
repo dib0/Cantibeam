@@ -106,6 +106,60 @@ public static class InlineChords
         return merged.ToString();
     }
 
+    /// <summary>
+    /// Lyrics as typed in the song editor, with chords inline as in "[G]Amazing [C]grace", turned into a chord line
+    /// above each such lyric line. Only lines where every [...] is a chord name are changed, so "[Chorus]" or "[2x]"
+    /// stay as typed; lines without brackets, chord lines and section titles are left alone.
+    /// </summary>
+    public static string FromTyped(string lyrics)
+    {
+        ArgumentNullException.ThrowIfNull(lyrics);
+        if (!lyrics.Contains('[', StringComparison.Ordinal))
+        {
+            return lyrics;
+        }
+
+        var newline = lyrics.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
+        var output = new List<string>();
+        foreach (var line in lyrics.Split('\n'))
+        {
+            var text = line.TrimEnd('\r');
+            if (!HasOnlyChordsInBrackets(text))
+            {
+                output.Add(text);
+                continue;
+            }
+
+            output.AddRange(ToChordLines([text]));
+        }
+
+        return string.Join(newline, output);
+    }
+
+    private static bool HasOnlyChordsInBrackets(string line)
+    {
+        var any = false;
+        var i = line.IndexOf('[', StringComparison.Ordinal);
+        while (i >= 0)
+        {
+            var end = line.IndexOf(']', i + 1);
+            if (end < 0)
+            {
+                return false;
+            }
+
+            if (!LineTypeChecker.IsChordName(line[(i + 1)..end].Trim()))
+            {
+                return false;
+            }
+
+            any = true;
+            i = line.IndexOf('[', end + 1);
+        }
+
+        return any;
+    }
+
     /// <summary>Converts every line of a block; lines with chords get a chord line above them.</summary>
     public static IEnumerable<string> ToChordLines(IEnumerable<string> lines, char open = '[', char close = ']')
     {

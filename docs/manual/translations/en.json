@@ -259,7 +259,7 @@
  },
  {
   "id": 132,
-  "text": "<b>Chord lines</b> above the lyrics are recognised and kept with the song, but never projected. They are used on the stage view, the phone lyrics page and song sheets."
+  "text": "<b>Chord lines</b> above the lyrics are recognised and kept with the song, but never projected. They are used on the stage view, the phone lyrics page and song sheets. You can also type chords inline, as in [G]Amazing [C]grace: when you save, Cantibeam turns them into a chord line above the words. Brackets that do not hold a chord, such as [Chorus] or [2x], stay as text."
  },
  {
   "id": 133,

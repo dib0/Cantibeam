@@ -159,6 +159,9 @@ public static partial class LineTypeChecker
         return true;
     }
 
+    /// <summary>True when <paramref name="word"/> is one chord name, such as G, F#m7 or D/F#.</summary>
+    public static bool IsChordName(string word) => !string.IsNullOrEmpty(word) && IsChord(word);
+
     private static bool IsChord(string word)
     {
         // Rule out nearly every lyric word on characters alone: far cheaper than the regex.
