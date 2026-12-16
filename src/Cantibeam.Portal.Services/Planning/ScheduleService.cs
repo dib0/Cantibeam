@@ -368,8 +368,15 @@ public sealed class ScheduleService(PortalDb portal, OrganisationFiles files, Au
                 paths[path] = OrganisationFiles.SchedulePath(record);
             }
 
-            var items = ScheduleFile.ItemsFromJson(ScheduleFile.ItemsToJson(loaded.Items, p => paths.GetValueOrDefault(p, p)), p => p)
-                .Where(i => i.Files.All(p => OrganisationFiles.FileIdOf(p) is not null)).Take(MaxItems).ToList();
+            var imported = ScheduleFile.ItemsFromJson(ScheduleFile.ItemsToJson(loaded.Items, p => paths.GetValueOrDefault(p, p)), p => p);
+
+            // An announcement whose background did not come along keeps its text, on the theme's background.
+            foreach (var text in imported.OfType<TextItem>().Where(t => t.BackgroundPath is { } b && OrganisationFiles.FileIdOf(b) is null))
+            {
+                (text.BackgroundPath, text.BackgroundName) = (null, null);
+            }
+
+            var items = imported.Where(i => i.Files.All(p => OrganisationFiles.FileIdOf(p) is not null)).Take(MaxItems).ToList();
             schedule.ItemsJson = ScheduleFile.ItemsToJson(items, p => p);
             schedule.ItemCount = items.Count;
             db.Schedules.Add(schedule);
@@ -521,6 +528,7 @@ public sealed class ScheduleService(PortalDb portal, OrganisationFiles files, Au
         VideoItem v when v.Path == path => v.FileName,
         AudioItem a when a.Path == path => a.FileName,
         PresentationItem p when p.Path == path => p.FileName,
+        TextItem t when t.BackgroundPath == path => t.BackgroundName,
         ImageGroupItem g => g.Paths.Select((p, k) => (p, k)).Where(x => x.p == path).Select(x => g.FileNames.ElementAtOrDefault(x.k)).FirstOrDefault(),
         _ => null,
     };

@@ -6,20 +6,66 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace Cantibeam.App.ViewModels;
 
-/// <summary>Edits an announcement: a title for the schedule and free text; blank lines separate slides.</summary>
+/// <summary>
+/// Edits an announcement: a title for the schedule and free text (blank lines separate slides), and
+/// optionally a picture or video shown behind the text instead of the theme's background.
+/// </summary>
 public sealed partial class AnnouncementViewModel : ViewModelBase
 {
-    public AnnouncementViewModel(string title, string text)
+    public AnnouncementViewModel(string title, string text, string? backgroundPath = null, string? backgroundName = null)
     {
         Title = title;
         Text = text;
+        BackgroundPath = string.IsNullOrEmpty(backgroundPath) ? null : backgroundPath;
+        BackgroundName = BackgroundPath is null ? null : string.IsNullOrWhiteSpace(backgroundName) ? Path.GetFileName(BackgroundPath) : backgroundName;
     }
+
+    /// <summary>Asks for a file (title, filter); null when cancelled. Without it the background cannot be chosen.</summary>
+    public Func<string, FileFilter, Task<string?>>? OpenFile { get; init; }
 
     [ObservableProperty] public partial string Title { get; set; }
 
     [ObservableProperty] public partial string Text { get; set; }
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasBackground), nameof(BackgroundDescription))]
+    public partial string? BackgroundPath { get; private set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(BackgroundDescription))]
+    public partial string? BackgroundName { get; private set; }
+
+    public bool HasBackground => BackgroundPath is not null;
+
+    public string BackgroundDescription => BackgroundPath is null ? Loc.T("The theme's background")
+        : TextItem.IsVideo(BackgroundPath) ? Loc.F("Video: {0}", BackgroundName)
+        : Loc.F("Image: {0}", BackgroundName);
+
     public bool IsValid => !string.IsNullOrWhiteSpace(Text);
+
+    [RelayCommand]
+    private Task ChooseBackgroundPictureAsync() =>
+        ChooseBackgroundAsync(Loc.T("Background image"), new FileFilter(Loc.T("Images"), "*.png", "*.jpg", "*.jpeg", "*.bmp", "*.webp"));
+
+    [RelayCommand]
+    private Task ChooseBackgroundVideoAsync() =>
+        ChooseBackgroundAsync(Loc.T("Background video"), new FileFilter(Loc.T("Videos"), "*.mp4", "*.m4v", "*.mov", "*.mkv", "*.webm", "*.avi", "*.wmv", "*.mpg", "*.mpeg"));
+
+    [RelayCommand]
+    private void RemoveBackground()
+    {
+        BackgroundPath = null;
+        BackgroundName = null;
+    }
+
+    private async Task ChooseBackgroundAsync(string title, FileFilter filter)
+    {
+        if (OpenFile is not null && await OpenFile(title, filter) is { Length: > 0 } path)
+        {
+            BackgroundPath = path;
+            BackgroundName = Path.GetFileName(path);
+        }
+    }
 }
 
 /// <summary>Edits a countdown: minutes from going live, or a time of day.</summary>

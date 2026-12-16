@@ -151,12 +151,22 @@ public static class ScheduleItemTypes
         new()
         {
             Kind = ScheduleItemKind.Text, Id = "text", ItemClass = typeof(TextItem), DisplayName = () => CoreText.T("Announcement"), Icon = "Icon.Announcement",
-            Write = static (item, o, _) =>
+            Write = static (item, o, media) =>
             {
-                o["title"] = ((TextItem)item).Title;
-                o["text"] = ((TextItem)item).Text;
+                var text = (TextItem)item;
+                o["title"] = text.Title;
+                o["text"] = text.Text;
+                if (text.BackgroundPath is { Length: > 0 } background)
+                {
+                    o["background"] = media(background);
+                    o["backgroundName"] = text.BackgroundName ?? Path.GetFileName(background);
+                }
             },
-            Read = static (o, _) => new TextItem(Text(o, "title") ?? string.Empty, Text(o, "text") ?? string.Empty),
+            Read = static (o, media) => new TextItem(Text(o, "title") ?? string.Empty, Text(o, "text") ?? string.Empty)
+            {
+                BackgroundPath = Text(o, "background") is { Length: > 0 } background ? media(background) : null,
+                BackgroundName = Text(o, "background") is { Length: > 0 } stored ? StoredName(Text(o, "backgroundName"), stored) : null,
+            },
         },
         new()
         {

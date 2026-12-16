@@ -101,6 +101,56 @@ public sealed class MainWindowViewModelScheduleTests
     });
 
     [Fact]
+    public Task An_announcement_shows_its_own_background_and_the_change_can_be_undone() => UI.Run(async () =>
+    {
+        using var h = await WithItemsAsync("Welcome");
+        var vm = h.Vm;
+        var welcome = (TextItem)vm.ScheduleItems[0];
+        vm.SelectedScheduleItem = welcome;
+        var themeBackground = vm.Preview.Theme!.BackgroundPath;
+
+        var picture = TestFiles.Png(h.Data.File("sunrise.png"));
+        h.Dialogs.EditAnnouncement = (_, _) => new Cantibeam.App.ViewModels.AnnouncementViewModel("Welcome", "Good morning", picture, "sunrise.png");
+        await vm.EditScheduleItemCommand.ExecuteAsync(null);
+        Assert.Equal((null, null), h.Dialogs.AnnouncementBackground);
+        Assert.Equal((picture, "sunrise.png"), (welcome.BackgroundPath, welcome.BackgroundName));
+        Assert.Equal((Cantibeam.Core.Themes.BackgroundKind.Image, picture), (vm.Preview.Theme!.BackgroundKind, vm.Preview.Theme.BackgroundPath));
+
+        // Live, the picture is shown too, and the editor opens with it.
+        vm.GoLiveCommand.Execute(null);
+        Assert.Equal(picture, vm.Live.Theme?.BackgroundPath);
+        h.Dialogs.EditAnnouncement = (_, _) => null;
+        await vm.EditScheduleItemCommand.ExecuteAsync(null);
+        Assert.Equal((picture, "sunrise.png"), h.Dialogs.AnnouncementBackground);
+
+        // A background that is gone marks the item, by the name it was chosen under.
+        File.Delete(picture);
+        var missing = h.Data.File("gone.mp4");
+        h.Dialogs.EditAnnouncement = (_, _) => new Cantibeam.App.ViewModels.AnnouncementViewModel("Welcome", "Good morning", missing, "Waves.mp4");
+        await vm.EditScheduleItemCommand.ExecuteAsync(null);
+        Assert.Equal("The file Waves.mp4 was not found.", welcome.Problem);
+        Assert.Equal(Cantibeam.Core.Themes.BackgroundKind.Video, vm.Live.Theme?.BackgroundKind);
+
+        vm.UndoCommand.Execute(null);
+        vm.UndoCommand.Execute(null);
+        Assert.Null(welcome.BackgroundPath);
+        Assert.Null(welcome.Problem);
+        Assert.Equal(themeBackground, vm.Preview.Theme!.BackgroundPath);
+    });
+
+    [Fact]
+    public Task A_new_announcement_takes_the_background_chosen_for_it() => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        var picture = TestFiles.Png(h.Data.File("notices.png"));
+        h.Dialogs.EditAnnouncement = (_, _) => new Cantibeam.App.ViewModels.AnnouncementViewModel(" ", "Coffee", picture);
+        await h.Vm.AddAnnouncementCommand.ExecuteAsync(null);
+        var added = Assert.IsType<TextItem>(Assert.Single(h.Vm.ScheduleItems));
+        Assert.Equal(("Announcement", picture, "notices.png"), (added.Title, added.BackgroundPath, added.BackgroundName));
+        Assert.Null(added.Problem);
+    });
+
+    [Fact]
     public Task The_live_item_can_stay_on_screen_when_removed() => UI.Run(async () =>
     {
         using var h = await WithItemsAsync("A", "B");

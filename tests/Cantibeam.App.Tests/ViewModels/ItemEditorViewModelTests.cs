@@ -13,6 +13,55 @@ public sealed class ItemEditorViewModelTests
         Assert.False(vm.IsValid);
         vm.Text = "Coffee after the service";
         Assert.True(vm.IsValid);
+        Assert.False(vm.HasBackground);
+        Assert.Equal("The theme's background", vm.BackgroundDescription);
+    }
+
+    [Fact]
+    public async Task An_announcement_background_is_chosen_and_removed()
+    {
+        var asked = new List<(string Title, string[] Patterns)>();
+        var answers = new Queue<string?>(["/media/sunrise.jpg", null, "/media/waves.mp4"]);
+        var vm = new AnnouncementViewModel("Notices", "Coffee")
+        {
+            OpenFile = (title, filter) =>
+            {
+                asked.Add((title, filter.Patterns));
+                return Task.FromResult(answers.Dequeue());
+            },
+        };
+
+        await vm.ChooseBackgroundPictureCommand.ExecuteAsync(null);
+        Assert.True(vm.HasBackground);
+        Assert.Equal("/media/sunrise.jpg", vm.BackgroundPath);
+        Assert.Equal("Image: sunrise.jpg", vm.BackgroundDescription);
+
+        // Cancelling the file dialog keeps the background.
+        await vm.ChooseBackgroundVideoCommand.ExecuteAsync(null);
+        Assert.Equal("sunrise.jpg", vm.BackgroundName);
+
+        await vm.ChooseBackgroundVideoCommand.ExecuteAsync(null);
+        Assert.Equal("Video: waves.mp4", vm.BackgroundDescription);
+        Assert.Equal(["Background image", "Background video", "Background video"], asked.Select(a => a.Title));
+        Assert.Contains("*.png", asked[0].Patterns);
+        Assert.Contains("*.mp4", asked[1].Patterns);
+
+        vm.RemoveBackgroundCommand.Execute(null);
+        Assert.False(vm.HasBackground);
+        Assert.Null(vm.BackgroundName);
+    }
+
+    [Fact]
+    public async Task An_announcement_keeps_the_name_its_background_was_chosen_under()
+    {
+        var vm = new AnnouncementViewModel("Notices", "Coffee", "/embedded/0a1b2c.png", "sunrise.png");
+        Assert.Equal("Image: sunrise.png", vm.BackgroundDescription);
+        Assert.Equal("0a1b2c.png", new AnnouncementViewModel("Notices", "Coffee", "/embedded/0a1b2c.png").BackgroundName);
+        Assert.False(new AnnouncementViewModel("Notices", "Coffee", string.Empty).HasBackground);
+
+        // Without a file dialog nothing changes.
+        await vm.ChooseBackgroundPictureCommand.ExecuteAsync(null);
+        Assert.Equal("sunrise.png", vm.BackgroundName);
     }
 
     [Fact]

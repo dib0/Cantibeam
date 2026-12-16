@@ -4,6 +4,7 @@ using Cantibeam.Core.Songs;
 using Cantibeam.Portal.Services;
 using Cantibeam.Portal.Services.Hosting;
 using Cantibeam.Portal.Services.Library;
+using Cantibeam.Portal.Services.Storage;
 using Cantibeam.Sync.Contracts;
 
 namespace Cantibeam.Portal.Tests;
@@ -214,14 +215,25 @@ public sealed class SyncTests
         await File.WriteAllBytesAsync(picture, [9, 9], Ct);
         local.Items.Add(new ImageItem(picture) { FileName = "local.png" });
         local.Items.Add(new TextItem("Welcome", "Hello"));
+
+        // Announcements keep their text when their background stayed behind on the sender's disk.
+        var sunrise = Path.Combine(portal.DataDirectory, "sunrise.jpg");
+        await File.WriteAllBytesAsync(sunrise, [7, 7], Ct);
+        local.Items.Add(new TextItem("Notices", "Coffee") { BackgroundPath = sunrise, BackgroundName = "sunrise.jpg" });
+        local.Items.Add(new TextItem("Prayer", "Let us pray") { BackgroundPath = Path.Combine(portal.DataDirectory, "absent.mp4") });
         var path = Path.Combine(portal.DataDirectory, "local" + ScheduleFile.Extension);
         await ScheduleFile.SaveAsync(local, path, embedMedia: true, Ct);
         await using (var upload = File.OpenRead(path))
         {
             var id = await portal.Sync.UploadScheduleAsync(app, upload, sunday.AddDays(7), "From the app", Ct);
             var detail = await portal.Schedules.GetAsync(owner.Id, id, Ct);
-            Assert.Equal((ScheduleStatus.Draft, 2), (detail.Status, detail.Items.Count));
-            Assert.Equal("local.png", Assert.Single(detail.Files).FileName);
+            Assert.Equal((ScheduleStatus.Draft, 4), (detail.Status, detail.Items.Count));
+            Assert.Equal(["local.png", "sunrise.jpg"], detail.Files.Select(f => f.FileName).Order(StringComparer.Ordinal));
+            var notices = Assert.IsType<TextItem>(detail.Items[2]);
+            Assert.NotNull(OrganisationFiles.FileIdOf(notices.BackgroundPath!));
+            Assert.Equal("sunrise.jpg", notices.BackgroundName);
+            var prayer = Assert.IsType<TextItem>(detail.Items[3]);
+            Assert.Equal(("Let us pray", null, null), (prayer.Text, prayer.BackgroundPath, prayer.BackgroundName));
         }
 
         await Assert.ThrowsAsync<PortalException>(() => portal.Sync.UploadScheduleAsync(app, new MemoryStream([1, 2, 3]), sunday, "Junk", Ct));

@@ -88,5 +88,51 @@ public sealed class ScheduleItemTypesTests : IDisposable
         Assert.Equal("For God so loved the world", Assert.Single(((BiblePassageItem)loaded.Items[1]).Verses).Text);
         Assert.Equal(["p.png", "p.png"], ((ImageGroupItem)loaded.Items[3]).FileNames);
         Assert.Equal(TimeSpan.FromMinutes(5), ((CountdownItem)loaded.Items[8]).Spec.Duration);
+        Assert.Null(((TextItem)loaded.Items[7]).BackgroundPath);
+        Assert.Empty(loaded.Items[7].Files);
+    }
+
+    [Fact]
+    public async Task An_announcement_background_is_embedded_and_comes_back_under_its_name()
+    {
+        var picture = Path.Combine(_dir, "sunrise.png");
+        await File.WriteAllBytesAsync(picture, [1, 2, 3], TestContext.Current.CancellationToken);
+        var schedule = new Schedule();
+        schedule.Items.Add(new TextItem("Welcome", "Good morning") { BackgroundPath = picture, BackgroundName = "sunrise.png" });
+        schedule.Items.Add(new TextItem("Clip", "Loop") { BackgroundPath = Path.Combine(_dir, "waves.mp4") });
+        var path = Path.Combine(_dir, "backgrounds" + ScheduleFile.Extension);
+        await ScheduleFile.SaveAsync(schedule, path, embedMedia: true, TestContext.Current.CancellationToken);
+
+        var loaded = await ScheduleFile.LoadAsync(path, Path.Combine(_dir, "media"), TestContext.Current.CancellationToken);
+        var welcome = Assert.IsType<TextItem>(loaded.Items[0]);
+        Assert.NotEqual(picture, welcome.BackgroundPath);
+        Assert.Equal([1, 2, 3], await File.ReadAllBytesAsync(welcome.BackgroundPath!, TestContext.Current.CancellationToken));
+        Assert.Equal("sunrise.png", welcome.BackgroundName);
+        Assert.Equal([welcome.BackgroundPath!], welcome.Files);
+        Assert.False(welcome.HasVideoBackground);
+
+        // A file that was not there is not embedded: the item keeps the path, named after the file.
+        var clip = Assert.IsType<TextItem>(loaded.Items[1]);
+        Assert.Equal(Path.Combine(_dir, "waves.mp4"), clip.BackgroundPath);
+        Assert.Equal("waves.mp4", clip.BackgroundName);
+        Assert.True(clip.HasVideoBackground);
+    }
+
+    [Fact]
+    public void An_announcement_background_replaces_the_theme_background_only()
+    {
+        var theme = Cantibeam.Core.Themes.Theme.Default with { Name = "Blue", BackgroundKind = Cantibeam.Core.Themes.BackgroundKind.Color };
+        var text = new TextItem("Welcome", "Good morning");
+        Assert.Same(theme, text.WithBackground(theme));
+
+        text.BackgroundPath = "sunrise.JPG";
+        var withPicture = text.WithBackground(theme);
+        Assert.Equal((Cantibeam.Core.Themes.BackgroundKind.Image, "sunrise.JPG", "Blue"), (withPicture.BackgroundKind, withPicture.BackgroundPath, withPicture.Name));
+        Assert.Equal(theme.FontColor, withPicture.FontColor);
+
+        text.BackgroundPath = "waves.webm";
+        Assert.Equal(Cantibeam.Core.Themes.BackgroundKind.Video, text.WithBackground(theme).BackgroundKind);
+        Assert.False(TextItem.IsVideo(null));
+        Assert.False(TextItem.IsVideo("still.gif"));
     }
 }

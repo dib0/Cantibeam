@@ -27,7 +27,7 @@ public interface IDialogService
 
     Task ShowQueleaImportAsync();
 
-    Task<ViewModels.AnnouncementViewModel?> EditAnnouncementAsync(string title, string text);
+    Task<ViewModels.AnnouncementViewModel?> EditAnnouncementAsync(string title, string text, string? backgroundPath = null, string? backgroundName = null);
 
     Task<ViewModels.CountdownViewModel?> EditCountdownAsync(string title, Core.Schedules.CountdownSpec spec);
 

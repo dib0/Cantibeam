@@ -443,8 +443,11 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         }
     }
 
-    private Core.Themes.Theme ThemeFor(ScheduleItem? item) =>
-        _services.ResolveTheme(item is BiblePassageItem, item?.ThemeName, (item as SongItem)?.Song.ThemeName);
+    private Core.Themes.Theme ThemeFor(ScheduleItem? item)
+    {
+        var theme = _services.ResolveTheme(item is BiblePassageItem, item?.ThemeName, (item as SongItem)?.Song.ThemeName);
+        return item is TextItem text ? text.WithBackground(theme) : theme;
+    }
 
     // ---- Library ----
 
@@ -489,11 +492,14 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             case SongItem song:
                 await EditScheduleSongAsync(song);
                 break;
-            case TextItem text when await _dialogs.EditAnnouncementAsync(text.Title, text.Text) is { } edited:
+            case TextItem text when await _dialogs.EditAnnouncementAsync(text.Title, text.Text, text.BackgroundPath, text.BackgroundName) is { } edited:
             {
-                var (oldName, oldText) = (text.Name, text.Text);
-                var (newName, newText) = (string.IsNullOrWhiteSpace(edited.Title) ? Loc.T("Announcement") : edited.Title.Trim(), edited.Text);
-                Document.Edit(text, () => (text.Name, text.Text) = (oldName, oldText), () => (text.Name, text.Text) = (newName, newText));
+                var before = (text.Name, text.Text, text.BackgroundPath, text.BackgroundName);
+                var after = (string.IsNullOrWhiteSpace(edited.Title) ? Loc.T("Announcement") : edited.Title.Trim(), edited.Text, edited.BackgroundPath, edited.BackgroundName);
+                Document.Edit(
+                    text,
+                    () => (text.Name, text.Text, text.BackgroundPath, text.BackgroundName) = before,
+                    () => (text.Name, text.Text, text.BackgroundPath, text.BackgroundName) = after);
                 break;
             }
 
@@ -528,6 +534,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             SelectedScheduleItem = item;
         }
 
+        // An announcement's background may have changed, or come back with an Undo.
+        CheckFiles([item]);
         RefreshPreview(Preview.SelectedIndex);
         if (ReferenceEquals(Live.Item, item))
         {
@@ -722,7 +730,11 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     {
         if (await _dialogs.EditAnnouncementAsync(Loc.T("Announcement"), string.Empty) is { } edited)
         {
-            AddItem(new TextItem(string.IsNullOrWhiteSpace(edited.Title) ? Loc.T("Announcement") : edited.Title.Trim(), edited.Text));
+            AddItem(new TextItem(string.IsNullOrWhiteSpace(edited.Title) ? Loc.T("Announcement") : edited.Title.Trim(), edited.Text)
+            {
+                BackgroundPath = edited.BackgroundPath,
+                BackgroundName = edited.BackgroundName,
+            });
         }
     }
 
@@ -841,7 +853,13 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     }
 
     // A schedule file stores media under made-up names: show the name it had when it was added.
-    private static string MediaName(ScheduleItem item, string path) => item.Files.Count == 1 && item.Title.Length > 0 && item is not ImageGroupItem ? item.Title : Path.GetFileName(path);
+    private static string MediaName(ScheduleItem item, string path) => item switch
+    {
+        ImageGroupItem => Path.GetFileName(path),
+        TextItem { BackgroundName: { Length: > 0 } name } => name,
+        TextItem => Path.GetFileName(path),
+        _ => item.Files.Count == 1 && item.Title.Length > 0 ? item.Title : Path.GetFileName(path),
+    };
 
     private readonly HashSet<PresentationItem> _preparing = [];
 

@@ -88,7 +88,14 @@ internal sealed class FakeDialogs : IDialogService
         return Task.CompletedTask;
     }
 
-    public Task<AnnouncementViewModel?> EditAnnouncementAsync(string title, string text) => Task.FromResult(EditAnnouncement(title, text));
+    /// <summary>The background the last announcement editor was opened with.</summary>
+    public (string? Path, string? Name) AnnouncementBackground { get; private set; }
+
+    public Task<AnnouncementViewModel?> EditAnnouncementAsync(string title, string text, string? backgroundPath = null, string? backgroundName = null)
+    {
+        AnnouncementBackground = (backgroundPath, backgroundName);
+        return Task.FromResult(EditAnnouncement(title, text));
+    }
 
     public Task<CountdownViewModel?> EditCountdownAsync(string title, CountdownSpec spec) => Task.FromResult(EditCountdown(title, spec));
 

@@ -137,6 +137,33 @@ public sealed class TextItem(string title, string text) : ScheduleItem
 
     public override string Title => Name;
 
+    /// <summary>
+    /// A picture, or a video that plays in a loop, shown behind the text instead of the theme's background;
+    /// null keeps the theme's background. Whether it is a video follows from the file's extension.
+    /// </summary>
+    public string? BackgroundPath { get; set; }
+
+    /// <summary>The name the background file had when it was chosen; a schedule file stores media under made-up names.</summary>
+    public string? BackgroundName { get; set; }
+
+    /// <summary>Whether the background is a video rather than a picture.</summary>
+    public bool HasVideoBackground => IsVideo(BackgroundPath);
+
+    public override IReadOnlyList<string> Files => BackgroundPath is { Length: > 0 } background ? [background] : [];
+
+    /// <summary>Whether a background file is a video; anything else counts as a picture.</summary>
+    public static bool IsVideo(string? path) =>
+        path is { Length: > 0 } && ScheduleItemTypes.ForFile(path)?.Kind == ScheduleItemKind.Video;
+
+    /// <summary>The theme to show this item with: <paramref name="theme"/>, with this item's background when it has one.</summary>
+    public Themes.Theme WithBackground(Themes.Theme theme)
+    {
+        ArgumentNullException.ThrowIfNull(theme);
+        return BackgroundPath is { Length: > 0 } background
+            ? theme with { BackgroundKind = IsVideo(background) ? Themes.BackgroundKind.Video : Themes.BackgroundKind.Image, BackgroundPath = background }
+            : theme;
+    }
+
     public override IReadOnlyList<Slide> BuildSlides(SlideOptions options) =>
         Lyrics.LyricsParser.Parse(Text)
             .Select((s, i) => new Slide { Label = string.IsNullOrEmpty(s.Title) ? $"{i + 1}" : s.Title, Lines = s.Lines, IsProse = true })
