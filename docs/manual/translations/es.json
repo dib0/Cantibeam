@@ -1408,7 +1408,7 @@
  },
  {
   "id": 423,
-  "text": "<b>Bitfocus Companion</b>: en la página Modules de Companion, importe cantibeam-1.0.0.tgz desde la página de versiones de Cantibeam, añada una conexión de Cantibeam y escriba la dirección, el puerto y el token. Companion ofrece botones listos para usar, indicaciones para Pantalla negra, Ocultar texto, Logotipo, el elemento en directo y el mensaje de escenario, y variables como $(cantibeam:title)."
+  "text": "<b>Bitfocus Companion</b>: en la página Modules de Companion, importe cantibeam-1.1.0.tgz desde la página de versiones de Cantibeam, añada una conexión de Cantibeam y escriba la dirección, el puerto y el token. Companion ofrece botones listos para usar, indicaciones para Pantalla negra, Ocultar texto, Logotipo, el elemento en directo y el mensaje de escenario, y variables como $(cantibeam:title)."
  },
  {
   "id": 424,

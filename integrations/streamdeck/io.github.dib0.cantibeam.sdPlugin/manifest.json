@@ -1,8 +1,8 @@
 {
   "Name": "Cantibeam",
-  "Version": "1.0.0.0",
+  "Version": "1.1.0.0",
   "Author": "Cantibeam",
-  "Description": "Control Cantibeam, the free church presentation program: slides, items, black screen, logo, song sections and stage messages, with keys that show the live state.",
+  "Description": "Control Cantibeam, the free church presentation program: slides, items, black screen, logo, captions, song sections, stage messages, the stopwatch and the chords, with keys that show the live state.",
   "URL": "https://github.com/dib0/Cantibeam",
   "Icon": "imgs/plugin",
   "Category": "Cantibeam",
@@ -196,6 +196,30 @@
       "DisableAutomaticStates": true
     },
     {
+      "UUID": "io.github.dib0.cantibeam.captions",
+      "Name": "Live captions",
+      "Tooltip": "Switches live captions on the projector on or off (Cantibeam needs a speech recognition service). Lit green while on.",
+      "Icon": "imgs/actions/captions",
+      "States": [
+        {
+          "Image": "imgs/actions/captions-key",
+          "TitleAlignment": "bottom",
+          "FontSize": 10
+        },
+        {
+          "Image": "imgs/actions/captions-on",
+          "TitleAlignment": "bottom",
+          "FontSize": 10
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "pi/settings.html",
+      "SupportedInMultiActions": true,
+      "DisableAutomaticStates": true
+    },
+    {
       "UUID": "io.github.dib0.cantibeam.logo",
       "Name": "Logo",
       "Tooltip": "Shows or hides the logo. Lit blue while the logo shows.",
@@ -316,6 +340,108 @@
         },
         {
           "Image": "imgs/actions/clear-message-on",
+          "TitleAlignment": "bottom",
+          "FontSize": 10
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "pi/settings.html",
+      "SupportedInMultiActions": true,
+      "DisableAutomaticStates": true
+    },
+    {
+      "UUID": "io.github.dib0.cantibeam.stopwatch",
+      "Name": "Stopwatch",
+      "Tooltip": "Starts or pauses the count-up stopwatch on the stage view. Shows its time; lit green while it runs.",
+      "Icon": "imgs/actions/stopwatch",
+      "States": [
+        {
+          "Image": "imgs/actions/stopwatch-key",
+          "TitleAlignment": "bottom",
+          "FontSize": 10
+        },
+        {
+          "Image": "imgs/actions/stopwatch-on",
+          "TitleAlignment": "bottom",
+          "FontSize": 10
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "pi/settings.html",
+      "SupportedInMultiActions": true,
+      "DisableAutomaticStates": true
+    },
+    {
+      "UUID": "io.github.dib0.cantibeam.stopwatch-reset",
+      "Name": "Reset stopwatch",
+      "Tooltip": "Sets the stopwatch back to 0:00.",
+      "Icon": "imgs/actions/stopwatch-reset",
+      "States": [
+        {
+          "Image": "imgs/actions/stopwatch-reset-key",
+          "TitleAlignment": "bottom",
+          "FontSize": 10
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "pi/settings.html",
+      "SupportedInMultiActions": true
+    },
+    {
+      "UUID": "io.github.dib0.cantibeam.transpose-up",
+      "Name": "Chords up",
+      "Tooltip": "Moves the chords on the stage view and the phone pages a semitone up. The song is not changed.",
+      "Icon": "imgs/actions/transpose-up",
+      "States": [
+        {
+          "Image": "imgs/actions/transpose-up-key",
+          "TitleAlignment": "bottom",
+          "FontSize": 10
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "pi/settings.html",
+      "SupportedInMultiActions": true
+    },
+    {
+      "UUID": "io.github.dib0.cantibeam.transpose-down",
+      "Name": "Chords down",
+      "Tooltip": "Moves the chords on the stage view and the phone pages a semitone down. The song is not changed.",
+      "Icon": "imgs/actions/transpose-down",
+      "States": [
+        {
+          "Image": "imgs/actions/transpose-down-key",
+          "TitleAlignment": "bottom",
+          "FontSize": 10
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "pi/settings.html",
+      "SupportedInMultiActions": true
+    },
+    {
+      "UUID": "io.github.dib0.cantibeam.transpose-reset",
+      "Name": "Chords as written",
+      "Tooltip": "Puts the chords back as written. Shows how far they are moved; lit orange while moved.",
+      "Icon": "imgs/actions/transpose-reset",
+      "States": [
+        {
+          "Image": "imgs/actions/transpose-reset-key",
+          "TitleAlignment": "bottom",
+          "FontSize": 10
+        },
+        {
+          "Image": "imgs/actions/transpose-reset-on",
           "TitleAlignment": "bottom",
           "FontSize": 10
         }

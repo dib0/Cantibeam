@@ -73,9 +73,18 @@ const until = async check => {
 
 test('variables and feedbacks follow the live state', () => {
   assert.deepEqual(api.variablesFor(STATE), { title: 'Psalm 42', slide: 2, slides: 2, section: 'Chorus', item: 1, item_title: 'Psalm 42',
-    next_item_title: 'Notices', items: 2, message: 'Wrap up', black: true, text_hidden: false, logo: false, background_hidden: false, notices_hidden: true });
+    next_item_title: 'Notices', items: 2, message: 'Wrap up', black: true, text_hidden: false, logo: false, background_hidden: false, notices_hidden: true,
+    captions: false, stopwatch: '', stopwatch_running: false, transpose: '' });
   assert.deepEqual(api.variablesFor(null), { title: '', slide: 0, slides: 0, section: '', item: 0, item_title: '', next_item_title: '',
-    items: 0, message: '', black: false, text_hidden: false, logo: false, background_hidden: false, notices_hidden: false });
+    items: 0, message: '', black: false, text_hidden: false, logo: false, background_hidden: false, notices_hidden: false,
+    captions: false, stopwatch: '', stopwatch_running: false, transpose: '' });
+  const stage = { areCaptionsOn: true, stage: { stopwatch: '3:07', isStopwatchRunning: true, transpose: -1 } };
+  assert.deepEqual([api.variablesFor(stage).captions, api.variablesFor(stage).stopwatch, api.variablesFor(stage).transpose], [true, '3:07', '-1']);
+  assert.equal(api.variablesFor({ stage: { transpose: 2 } }).transpose, '+2');
+  assert.equal(api.feedbackOn('captions', {}, stage), true);
+  assert.equal(api.feedbackOn('stopwatch_running', {}, stage), true);
+  assert.equal(api.feedbackOn('transposed', {}, stage), true);
+  assert.equal(api.feedbackOn('transposed', {}, { stage: { transpose: 0 } }), false);
   assert.equal(api.variablesFor({ liveItem: -1, schedule: [{ title: 'First' }] }).next_item_title, 'First');
   assert.equal(api.feedbackOn('black', {}, STATE), true);
   assert.equal(api.feedbackOn('hidden', {}, STATE), false);
@@ -132,7 +141,7 @@ test('the module runs actions, sets variables and checks feedbacks', async () =>
     await instance.init({ host: '127.0.0.1', port: server.address().port, https: false, token: 'good' });
     await until(() => recorded.variables.length > 0);
     assert.equal(recorded.variables[0].title, 'Psalm 42');
-    assert.deepEqual(recorded.checked[0], ['black', 'hidden', 'logo', 'background_hidden', 'notices_hidden', 'item_live', 'message_shown']);
+    assert.deepEqual(recorded.checked[0], ['black', 'hidden', 'logo', 'background_hidden', 'notices_hidden', 'item_live', 'message_shown', 'captions', 'stopwatch_running', 'transposed']);
     assert.equal(recorded.status.at(-1)[0], 'ok');
     assert.equal(instance.feedbackDefs.black.callback({ options: {} }), true);
     assert.equal(instance.feedbackDefs.item_live.callback({ options: { item: 2 } }), false);
@@ -146,9 +155,13 @@ test('the module runs actions, sets variables and checks feedbacks', async () =>
     await instance.actionDefs.section.callback({ options: { section: '' } }, context);
     await instance.actionDefs.message.callback({ options: { message: 'Wrap up in $(x) minutes' } }, context);
     await instance.actionDefs.message.callback({ options: { message: '  ' } }, context);
+    for (const id of ['captions', 'stopwatch', 'stopwatch_reset', 'transpose_up', 'transpose_down', 'transpose_reset']) {
+      await instance.actionDefs[id].callback({ options: {} }, context);
+    }
     const commands = seen.filter(s => s.url === '/api/v1/command').map(s => JSON.parse(s.body));
     assert.deepEqual(commands, [{ action: 'next' }, { action: 'item', index: 2 }, { action: 'slide', index: 1 }, { action: 'section', text: 'C' },
-      { action: 'message', text: 'Wrap up in two minutes' }]);
+      { action: 'message', text: 'Wrap up in two minutes' }, { action: 'captions' }, { action: 'stopwatch' }, { action: 'stopwatch-reset' },
+      { action: 'transpose-up' }, { action: 'transpose-down' }, { action: 'transpose-reset' }]);
 
     // A wrong token: the connection shows a configuration problem and commands are logged.
     await instance.configUpdated({ host: '127.0.0.1', port: server.address().port, https: false, token: 'bad' });

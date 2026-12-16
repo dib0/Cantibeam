@@ -1408,7 +1408,7 @@
  },
  {
   "id": 423,
-  "text": "<b>Bitfocus Companion</b>: Importieren Sie auf der Seite Modules von Companion cantibeam-1.0.0.tgz von der Release-Seite von Cantibeam, fügen Sie eine Cantibeam-Verbindung hinzu und tragen Sie die Adresse, den Port und das Token ein. Companion bietet fertige Tasten, Rückmeldungen für Schwarzbild, Text ausblenden, Logo, das Live-Element und die Bühnennachricht sowie Variablen wie $(cantibeam:title)."
+  "text": "<b>Bitfocus Companion</b>: Importieren Sie auf der Seite Modules von Companion cantibeam-1.1.0.tgz von der Release-Seite von Cantibeam, fügen Sie eine Cantibeam-Verbindung hinzu und tragen Sie die Adresse, den Port und das Token ein. Companion bietet fertige Tasten, Rückmeldungen für Schwarzbild, Text ausblenden, Logo, das Live-Element und die Bühnennachricht sowie Variablen wie $(cantibeam:title)."
  },
  {
   "id": 424,

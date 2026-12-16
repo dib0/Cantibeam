@@ -1408,7 +1408,7 @@
  },
  {
   "id": 423,
-  "text": "<b>Bitfocus Companion</b>: importeer op de pagina Modules van Companion cantibeam-1.0.0.tgz van de releasepagina van Cantibeam, voeg een Cantibeam-verbinding toe en vul het adres, de poort en het token in. Companion biedt kant-en-klare knoppen, feedback voor Zwart scherm, Tekst verbergen, Logo, het live onderdeel en het podiumbericht, en variabelen zoals $(cantibeam:title)."
+  "text": "<b>Bitfocus Companion</b>: importeer op de pagina Modules van Companion cantibeam-1.1.0.tgz van de releasepagina van Cantibeam, voeg een Cantibeam-verbinding toe en vul het adres, de poort en het token in. Companion biedt kant-en-klare knoppen, feedback voor Zwart scherm, Tekst verbergen, Logo, het live onderdeel en het podiumbericht, en variabelen zoals $(cantibeam:title)."
  },
  {
   "id": 424,

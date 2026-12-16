@@ -1408,7 +1408,7 @@
  },
  {
   "id": 423,
-  "text": "<b>Bitfocus Companion</b>: on the Modules page of Companion, import cantibeam-1.0.0.tgz from the Cantibeam release page, add a Cantibeam connection and fill in the address, the port and the token. Companion offers ready-made buttons, feedbacks for Black screen, Hide text, Logo, the live item and the stage message, and variables such as $(cantibeam:title)."
+  "text": "<b>Bitfocus Companion</b>: on the Modules page of Companion, import cantibeam-1.1.0.tgz from the Cantibeam release page, add a Cantibeam connection and fill in the address, the port and the token. Companion offers ready-made buttons, feedbacks for Black screen, Hide text, Logo, the live item and the stage message, and variables such as $(cantibeam:title)."
  },
  {
   "id": 424,

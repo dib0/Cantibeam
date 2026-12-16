@@ -107,7 +107,17 @@ function variablesFor(state) {
     logo: Boolean(live.isLogoShown),
     background_hidden: Boolean(live.isBackgroundHidden),
     notices_hidden: Boolean(live.areNoticesHidden),
+    captions: Boolean(live.areCaptionsOn),
+    stopwatch: live.stage?.stopwatch ?? '',
+    stopwatch_running: Boolean(live.stage?.isStopwatchRunning),
+    transpose: transposeText(live.stage?.transpose),
   };
+}
+
+/** How far the chords are moved, as "+2" or "-1"; empty when they are as written. */
+function transposeText(steps) {
+  const value = Number(steps ?? 0) || 0;
+  return value > 0 ? `+${value}` : value < 0 ? `${value}` : '';
 }
 
 /** Whether a feedback is on for the live state. */
@@ -128,6 +138,12 @@ function feedbackOn(id, options, state) {
       return Number.isInteger(live.liveItem) && live.liveItem >= 0 && live.liveItem === Number(options?.item) - 1;
     case 'message_shown':
       return Boolean(live.stage?.message);
+    case 'captions':
+      return Boolean(live.areCaptionsOn);
+    case 'stopwatch_running':
+      return Boolean(live.stage?.isStopwatchRunning);
+    case 'transposed':
+      return Boolean(Number(live.stage?.transpose ?? 0));
     default:
       return false;
   }

@@ -66,7 +66,7 @@ class CantibeamInstance extends InstanceBase {
           this.version = answer.version;
           this.state = answer.state;
           this.setVariableValues(variablesFor(this.state));
-          this.checkFeedbacks('black', 'hidden', 'logo', 'background_hidden', 'notices_hidden', 'item_live', 'message_shown');
+          this.checkFeedbacks('black', 'hidden', 'logo', 'background_hidden', 'notices_hidden', 'item_live', 'message_shown', 'captions', 'stopwatch_running', 'transposed');
         }
       } catch (error) {
         if (generation !== this.generation) return;
@@ -100,6 +100,12 @@ class CantibeamInstance extends InstanceBase {
       logo: simple('Logo on or off', 'logo'),
       clear: simple('Clear the live screen', 'clear'),
       clear_message: simple('Clear stage message', 'clear-message'),
+      captions: simple('Live captions on or off', 'captions', 'Cantibeam needs a speech recognition service for this (Options, AI).'),
+      stopwatch: simple('Start or pause the stopwatch', 'stopwatch', 'The count-up stopwatch on the stage view.'),
+      stopwatch_reset: simple('Reset the stopwatch', 'stopwatch-reset', 'Back to 0:00.'),
+      transpose_up: simple('Chords a semitone up', 'transpose-up', 'On the stage view and the phone pages; the song is not changed.'),
+      transpose_down: simple('Chords a semitone down', 'transpose-down', 'On the stage view and the phone pages; the song is not changed.'),
+      transpose_reset: simple('Chords as written', 'transpose-reset'),
       slide: {
         name: 'Go to slide',
         options: [{ type: 'number', id: 'slide', label: 'Slide (from 1)', default: 1, min: 1, max: 999 }],
@@ -145,6 +151,9 @@ class CantibeamInstance extends InstanceBase {
         callback: on('item_live'),
       },
       message_shown: { ...boolean('A stage message is showing', ORANGE), callback: on('message_shown') },
+      captions: { ...boolean('Live captions are on', GREEN), callback: on('captions') },
+      stopwatch_running: { ...boolean('The stopwatch is running', GREEN), callback: on('stopwatch_running') },
+      transposed: { ...boolean('The chords are moved', ORANGE), callback: on('transposed') },
     };
   }
 }
@@ -164,6 +173,10 @@ const VARIABLES = [
   { variableId: 'logo', name: 'Logo is showing' },
   { variableId: 'background_hidden', name: 'Background is hidden' },
   { variableId: 'notices_hidden', name: 'Notices are hidden' },
+  { variableId: 'captions', name: 'Live captions are on' },
+  { variableId: 'stopwatch', name: 'Stopwatch time' },
+  { variableId: 'stopwatch_running', name: 'The stopwatch is running' },
+  { variableId: 'transpose', name: 'How far the chords are moved (+2, -1; empty as written)' },
 ];
 
 function presets() {
@@ -190,6 +203,14 @@ function presets() {
     message: button('Stage', 'Stage message', 'Message', 'message', { message: 'Please wrap up' },
       [{ feedbackId: 'message_shown', options: {}, style: { bgcolor: ORANGE, color: WHITE } }]),
     clear_message: button('Stage', 'Clear stage message', 'Clear message', 'clear_message'),
+    captions: button('Screen', 'Live captions', 'Captions', 'captions', {}, [{ feedbackId: 'captions', options: {}, style: { bgcolor: GREEN, color: WHITE } }]),
+    stopwatch: button('Stage', 'Stopwatch', 'Stopwatch\\n$(cantibeam:stopwatch)', 'stopwatch', {},
+      [{ feedbackId: 'stopwatch_running', options: {}, style: { bgcolor: GREEN, color: WHITE } }]),
+    stopwatch_reset: button('Stage', 'Reset the stopwatch', 'Reset stopwatch', 'stopwatch_reset'),
+    transpose_down: button('Chords', 'Chords a semitone down', '♭ −1', 'transpose_down'),
+    transpose_up: button('Chords', 'Chords a semitone up', '♯ +1', 'transpose_up'),
+    transpose_reset: button('Chords', 'Chords as written', 'As written\\n$(cantibeam:transpose)', 'transpose_reset', {},
+      [{ feedbackId: 'transposed', options: {}, style: { bgcolor: ORANGE, color: WHITE } }]),
   };
   for (const section of ['V1', 'V2', 'V3', 'C', 'B']) {
     result[`section_${section}`] = button('Sections', `Section ${section}`, section, 'section', { section });

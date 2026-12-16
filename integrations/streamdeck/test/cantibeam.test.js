@@ -53,6 +53,20 @@ test('keys show the live state', () => {
   assert.deepEqual(lib.viewFor('clear-message', {}, state), { state: 1 });
   assert.deepEqual(lib.viewFor('clear-message', {}, null), { state: 0 });
   assert.deepEqual(lib.viewFor('next', {}, state), { state: null });
+
+  // Captions, the stopwatch and the chords.
+  const stage = { areCaptionsOn: true, stage: { stopwatch: '12:05', isStopwatchRunning: true, transpose: -2 } };
+  assert.deepEqual(lib.viewFor('captions', {}, stage), { state: 1 });
+  assert.deepEqual(lib.viewFor('captions', {}, null), { state: 0 });
+  assert.deepEqual(lib.viewFor('stopwatch', {}, stage), { state: 1, title: '12:05' });
+  assert.deepEqual(lib.viewFor('stopwatch', {}, {}), { state: 0, title: '' });
+  assert.deepEqual(lib.viewFor('transpose-reset', {}, stage), { state: 1, title: '-2' });
+  assert.deepEqual(lib.viewFor('transpose-reset', {}, { stage: { transpose: 3 } }), { state: 1, title: '+3' });
+  assert.deepEqual(lib.viewFor('transpose-reset', {}, { stage: { transpose: 0 } }), { state: 0, title: '' });
+  assert.deepEqual(lib.viewFor('transpose-up', {}, stage), { state: null });
+  for (const action of ['captions', 'stopwatch', 'stopwatch-reset', 'transpose-up', 'transpose-down', 'transpose-reset']) {
+    assert.deepEqual(lib.commandFor(action, {}), { action });
+  }
 });
 
 test('the manifest lists every action with its images', () => {
