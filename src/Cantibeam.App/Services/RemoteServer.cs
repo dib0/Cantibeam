@@ -14,8 +14,8 @@ using Microsoft.Extensions.Logging;
 
 namespace Cantibeam.App.Services;
 
-/// <summary>What a remote client asks the program to do.</summary>
-public sealed record RemoteCommand(string Action, int Index = -1);
+/// <summary>What a remote client asks the program to do: an action, with a number or text for some.</summary>
+public sealed record RemoteCommand(string Action, int Index = -1, string? Text = null);
 
 /// <summary>
 /// Serves the lyrics page (anyone on the network, read-only) and the remote control (password)
@@ -37,6 +37,8 @@ public sealed partial class RemoteServer : IAsyncDisposable
     private readonly Lock _stateGate = new();
     private WebApplication? _app;
     private string? _passwordHash;
+    private string? _controlToken;
+    private Mcp.BearerToken? _control;
     private string _state = "{}";
     private long _version = 1;
     private TaskCompletionSource _changed = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -122,14 +124,15 @@ public sealed partial class RemoteServer : IAsyncDisposable
     // What each port serves. The lyrics page may carry the church's own scripts (custom HTML), so the remote
     // control and its sign-in live on another port: another web origin, which those scripts cannot reach.
     private static readonly HashSet<string> LyricsPaths = ["/", "/stage", "/style.css", "/lyrics-look.css", "/lyrics.js", "/stage.js", "/api/state"];
-    private static readonly HashSet<string> RemotePaths = ["/remote", "/style.css", "/remote.js", "/api/state", "/api/session", "/api/login", "/api/command"];
+    private static readonly HashSet<string> RemotePaths = ["/remote", "/style.css", "/remote.js", "/api/state", "/api/session", "/api/login", "/api/command", "/api/v1/state", "/api/v1/command"];
 
     /// <summary>
     /// Starts the server, or restarts it when a port or the password changed; throws
     /// <see cref="IOException"/> when a port is in use.
     /// </summary>
     /// <param name="certificate">Serves the remote control over HTTPS with this certificate; null for plain HTTP.</param>
-    public async Task StartAsync(int port, int remotePort, string? passwordHash, System.Security.Cryptography.X509Certificates.X509Certificate2? certificate = null)
+    /// <param name="controlToken">The token for the control API (Stream Deck, Companion); null turns it off.</param>
+    public async Task StartAsync(int port, int remotePort, string? passwordHash, System.Security.Cryptography.X509Certificates.X509Certificate2? certificate = null, string? controlToken = null)
     {
         if (port == remotePort)
         {
@@ -140,11 +143,14 @@ public sealed partial class RemoteServer : IAsyncDisposable
         if (IsRunning && Port == port && RemotePort == remotePort && string.Equals(_passwordHash, passwordHash, StringComparison.Ordinal)
             && string.Equals(Certificate?.Thumbprint, certificate?.Thumbprint, StringComparison.Ordinal))
         {
+            // A new or removed control token takes effect without restarting.
+            SetControlToken(controlToken);
             return;
         }
 
         await StopAsync();
         _passwordHash = passwordHash;
+        SetControlToken(controlToken);
         _sessions.Clear();
 
         var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { ContentRootPath = AppContext.BaseDirectory });
@@ -204,6 +210,15 @@ public sealed partial class RemoteServer : IAsyncDisposable
         Port = port;
         RemotePort = remotePort;
         Certificate = certificate;
+    }
+
+    private void SetControlToken(string? token)
+    {
+        if (!string.Equals(token, _controlToken, StringComparison.Ordinal))
+        {
+            _controlToken = token;
+            _control = string.IsNullOrEmpty(token) ? null : new Mcp.BearerToken(token);
+        }
     }
 
     public async Task StopAsync()
@@ -280,6 +295,43 @@ public sealed partial class RemoteServer : IAsyncDisposable
             }
         });
 
+        // The control API: the same state and commands as the remote control, for tools that send a token instead
+        // of signing in (a Stream Deck plugin, Bitfocus Companion). A token cannot be sent by another web page, so
+        // it needs no extra header.
+        app.MapGet("/api/v1/state", async (HttpContext context, long? v) =>
+        {
+            if (CheckControlToken(context) is { } refused)
+            {
+                return refused;
+            }
+
+            Task wait;
+            lock (_stateGate)
+            {
+                wait = _changed.Task;
+                if (v != _version)
+                {
+                    return StateJson();
+                }
+            }
+
+            await Task.WhenAny(wait, Task.Delay(PollTimeout, context.RequestAborted));
+            lock (_stateGate)
+            {
+                return StateJson();
+            }
+        });
+
+        app.MapPost("/api/v1/command", async (HttpContext context) =>
+        {
+            if (CheckControlToken(context) is { } refused)
+            {
+                return refused;
+            }
+
+            return await RunCommandAsync(context);
+        });
+
         app.MapGet("/api/session", (HttpContext context) => Results.Json(new
         {
             passwordSet = _passwordHash is not null,
@@ -337,24 +389,55 @@ public sealed partial class RemoteServer : IAsyncDisposable
                 return Results.StatusCode(StatusCodes.Status403Forbidden);
             }
 
-            RemoteCommand? command;
-            try
-            {
-                command = await context.Request.ReadFromJsonAsync<RemoteCommand>(context.RequestAborted);
-            }
-            catch (JsonException)
-            {
-                return Results.BadRequest();
-            }
-
-            if (command is null || !KnownActions.Contains(command.Action))
-            {
-                return Results.BadRequest();
-            }
-
-            await _execute(command);
-            return Results.NoContent();
+            return await RunCommandAsync(context);
         });
+    }
+
+    private async Task<IResult> RunCommandAsync(HttpContext context)
+    {
+        RemoteCommand? command;
+        try
+        {
+            command = await context.Request.ReadFromJsonAsync<RemoteCommand>(context.RequestAborted);
+        }
+        catch (JsonException)
+        {
+            return Results.BadRequest();
+        }
+
+        if (command is null || !KnownActions.Contains(command.Action) || command.Text?.Length > MaxCommandText)
+        {
+            return Results.BadRequest();
+        }
+
+        await _execute(command);
+        return Results.NoContent();
+    }
+
+    /// <summary>The longest text a command may carry (a stage message, a section key).</summary>
+    public const int MaxCommandText = 200;
+
+    /// <summary>Null when the request carries the control token; otherwise the answer to give.</summary>
+    private IResult? CheckControlToken(HttpContext context)
+    {
+        if (_control is not { } control)
+        {
+            return Results.NotFound();
+        }
+
+        var ip = context.Connection.RemoteIpAddress ?? IPAddress.None;
+        if (IsLockedOut(ip))
+        {
+            return Results.StatusCode(StatusCodes.Status429TooManyRequests);
+        }
+
+        if (!control.Accepts(context.Request.Headers.Authorization))
+        {
+            RecordFailure(ip);
+            return Results.StatusCode(StatusCodes.Status401Unauthorized);
+        }
+
+        return null;
     }
 
     // Called with _stateGate held. "look" tells the lyrics page to load its font and colours again; "page" says
@@ -362,7 +445,8 @@ public sealed partial class RemoteServer : IAsyncDisposable
     private IResult StateJson() =>
         Results.Content($"{{\"version\":{_version},\"look\":{_lookVersion},\"page\":{_lyricsPageOptions},\"state\":{_state}}}", "application/json");
 
-    private static readonly HashSet<string> KnownActions = ["next", "previous", "black", "hide", "logo", "clear", "slide", "item"];
+    private static readonly HashSet<string> KnownActions =
+        ["next", "previous", "black", "hide", "logo", "clear", "slide", "item", "next-item", "previous-item", "section", "message", "clear-message"];
 
     private sealed record LoginRequest(string? Password);
 

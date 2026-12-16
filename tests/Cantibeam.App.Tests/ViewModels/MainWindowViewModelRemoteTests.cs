@@ -103,6 +103,49 @@ public sealed class MainWindowViewModelRemoteTests
     });
 
     [Fact]
+    public Task The_control_api_drives_items_sections_and_the_stage_message() => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        var vm = h.Vm;
+        vm.InsertItem(new SongItem(new Core.Songs.Song { Title = "Psalm 42", Lyrics = "Verse 1\nOne\n\nChorus\nRefrain\n\nVerse 2\nTwo" }), 0);
+        vm.InsertItem(new TextItem("Notices", "Coffee"), 1);
+        h.Settings.RemoteEnabled = true;
+        h.Settings.RemoteHttps = false;
+        h.Settings.RemotePort = FakeAiServer.FreePort();
+        h.Settings.RemoteControlPort = FakeAiServer.FreePort();
+        h.Settings.ControlApiEnabled = true;
+        h.Settings.ControlTokenValue = "a-control-token-of-enough-length";
+        await vm.ApplyRemoteSettingsAsync();
+
+        using var client = new HttpClient { BaseAddress = new Uri($"http://127.0.0.1:{h.Settings.RemoteControlPort}/") };
+        client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", "a-control-token-of-enough-length");
+        Task Send(string action, string? text = null) =>
+            client.PostAsJsonAsync("api/v1/command", new { action, text }, TestContext.Current.CancellationToken);
+
+        await Send("next-item");
+        Assert.Equal("Psalm 42", vm.Live.Item?.Title);
+        await Send("section", "C");
+        Assert.Equal("Chorus", vm.Live.CurrentSlide?.Label);
+        await Send("section", "B");
+        Assert.Equal("This song has no section B.", vm.StatusText);
+        await Send("next-item");
+        Assert.Equal("Notices", vm.Live.Item?.Title);
+        await Send("next-item");
+        Assert.Equal("Notices", vm.Live.Item?.Title);
+        await Send("previous-item");
+        Assert.Equal("Psalm 42", vm.Live.Item?.Title);
+        await Send("message", "Two minutes");
+        Assert.Equal("Two minutes", vm.Stage.Message);
+        await Send("message", "  ");
+        Assert.Equal("Two minutes", vm.Stage.Message);
+        await Send("clear-message");
+        Assert.Equal(string.Empty, vm.Stage.Message);
+
+        var state = JsonDocument.Parse(await client.GetStringAsync("api/v1/state", TestContext.Current.CancellationToken)).RootElement.GetProperty("state");
+        Assert.Equal("Psalm 42", state.GetProperty("title").GetString());
+    });
+
+    [Fact]
     public Task The_remote_timer_publishes_changes_made_in_the_window() => UI.Run(async () =>
     {
         using var h = await MainHarness.CreateAsync();

@@ -64,6 +64,54 @@ public sealed class RemoteServerTests : IAsyncDisposable
         client.PostAsJsonAsync("api/command", new { action, index }, Ct);
 
     [Fact]
+    public async Task The_control_api_needs_the_token_and_runs_commands_with_text()
+    {
+        await _server.StartAsync(_port, _remotePort, null, controlToken: "0123456789abcdef0123456789abcdef");
+        _server.Publish(new { title = "Psalm 42" });
+        using var client = Client(header: false, remote: true);
+
+        // Without a token, or with a wrong one: refused; five wrong tries lock the address out for a while.
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("api/v1/state", Ct)).StatusCode);
+        client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", "0123456789abcdef0123456789abcdef");
+        var state = JsonDocument.Parse(await client.GetStringAsync("api/v1/state", Ct)).RootElement;
+        Assert.Equal("Psalm 42", state.GetProperty("state").GetProperty("title").GetString());
+        var version = state.GetProperty("version").GetInt64();
+
+        Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsJsonAsync("api/v1/command", new { action = "section", text = "C" }, Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsJsonAsync("api/v1/command", new { action = "next-item" }, Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync("api/v1/command", new { action = "reboot" }, Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync("api/v1/command", new { action = "message", text = new string('x', RemoteServer.MaxCommandText + 1) }, Ct)).StatusCode);
+        lock (_commands)
+        {
+            Assert.Equal([new RemoteCommand("section", -1, "C"), new RemoteCommand("next-item")], _commands);
+        }
+
+        // The state waits for a change, as for the phones.
+        var waiting = client.GetStringAsync($"api/v1/state?v={version}", Ct);
+        _server.Publish(new { title = "Psalm 43" });
+        Assert.Contains("Psalm 43", await waiting, StringComparison.Ordinal);
+
+        // A new token takes effect without a restart; turning it off hides the API.
+        await _server.StartAsync(_port, _remotePort, null, controlToken: "fedcba9876543210fedcba9876543210");
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("api/v1/state", Ct)).StatusCode);
+        await _server.StartAsync(_port, _remotePort, null);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("api/v1/state", Ct)).StatusCode);
+
+        await _server.StartAsync(_port, _remotePort, null, controlToken: "0123456789abcdef0123456789abcdef");
+        client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", "wrong");
+        for (var i = 0; i < 3; i++) // Two wrong tries above, three here: five.
+        {
+            Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("api/v1/state", Ct)).StatusCode);
+        }
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await client.GetAsync("api/v1/state", Ct)).StatusCode);
+
+        // Only on the remote control's port.
+        using var lyrics = Client(header: false);
+        Assert.Equal(HttpStatusCode.NotFound, (await lyrics.GetAsync("api/v1/state", Ct)).StatusCode);
+    }
+
+    [Fact]
     public async Task Pages_are_served_with_their_texts_and_strict_headers()
     {
         await _server.StartAsync(_port, _remotePort, null);

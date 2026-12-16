@@ -301,6 +301,30 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
                 SelectedScheduleItem = ScheduleItems[command.Index];
                 GoLive();
                 break;
+            case "next-item" or "previous-item":
+                GoToNeighbourItem(command.Action == "next-item" ? 1 : -1);
+                break;
+            case "section" when IsLive():
+                JumpToSection(command.Text);
+                break;
+            case "message" when !string.IsNullOrWhiteSpace(command.Text):
+                Stage.MessageDraft = command.Text;
+                Stage.SendMessageCommand.Execute(null);
+                break;
+            case "clear-message":
+                Stage.ClearMessageCommand.Execute(null);
+                break;
+        }
+    }
+
+    /// <summary>Puts the item after (or before) the live one live; with nothing live, the first item.</summary>
+    private void GoToNeighbourItem(int step)
+    {
+        var index = Live.Item is { } live ? ScheduleItems.IndexOf(live) + step : 0;
+        if (index >= 0 && index < ScheduleItems.Count)
+        {
+            SelectedScheduleItem = ScheduleItems[index];
+            GoLive();
         }
     }
 

@@ -1876,451 +1876,467 @@
   "text": "HTML, das unverändert am Ende der Liedtextseite eingefügt wird, etwa ein Statistikskript oder ein Hinweis. Solange es ausgefüllt ist, darf die Liedtextseite Skripte von anderen Websites laden; fügen Sie nur Code ein, dem Sie vertrauen (Kapitel 10)."
  },
  {
+  "id": 538,
+  "text": "Das Stream-Deck-Plugin, Bitfocus Companion und andere Programme das Livebild mit einem Token steuern lassen"
+ },
+ {
   "id": 539,
-  "text": "Aussehen der Liedtextseite"
+  "text": "Schaltet die Steuerungs-API am Port der Fernbedienung ein, für das Cantibeam-Plugin für das Stream Deck, das Modul für Bitfocus Companion oder Ihre eigenen Programme (Kapitel 10). Die Liedtextseite und die Fernbedienung müssen ebenfalls eingeschaltet sein."
  },
  {
   "id": 540,
-  "text": "Option",
-  "style": "b"
+  "text": "Steuerungs-Token"
  },
  {
   "id": 541,
-  "text": "Funktion",
-  "style": "b"
- },
- {
-  "id": 542,
-  "text": "Schriftart"
+  "text": "Das Geheimnis, das das Plugin oder Companion mitsendet. Kopieren kopiert es; Neues Token erstellt ein anderes, danach gilt das alte nicht mehr. Unter Windows verschlüsselt gespeichert."
  },
  {
   "id": 543,
-  "text": "(die eigene Schrift des Geräts), eine verbreitete Schriftart wie Arial, Verdana, Georgia oder Times New Roman oder ein eingetippter Schriftname. Eine Schriftart wird nur verwendet, wenn das Telefon oder Tablet sie hat."
+  "text": "Aussehen der Liedtextseite"
  },
  {
   "id": 544,
-  "text": "Textgröße (%)"
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 545,
-  "text": "Die Größe des Liedtexts, von 50 bis 300 %. Standard: 100."
+  "text": "Funktion",
+  "style": "b"
  },
  {
   "id": 546,
-  "text": "Textfarbe, Hintergrundfarbe"
+  "text": "Schriftart"
  },
  {
   "id": 547,
-  "text": "Die Farben der Liedtextseite. Standard: heller Text auf dunklem Hintergrund."
+  "text": "(die eigene Schrift des Geräts), eine verbreitete Schriftart wie Arial, Verdana, Georgia oder Times New Roman oder ein eingetippter Schriftname. Eine Schriftart wird nur verwendet, wenn das Telefon oder Tablet sie hat."
  },
  {
   "id": 548,
-  "text": "Auf Standard zurücksetzen"
+  "text": "Textgröße (%)"
  },
  {
   "id": 549,
-  "text": "Setzt Schriftart, Größe und Farben auf die Standardwerte zurück."
+  "text": "Die Größe des Liedtexts, von 50 bis 300 %. Standard: 100."
+ },
+ {
+  "id": 550,
+  "text": "Textfarbe, Hintergrundfarbe"
  },
  {
   "id": 551,
-  "text": "Inhalt der Liedtextseite"
+  "text": "Die Farben der Liedtextseite. Standard: heller Text auf dunklem Hintergrund."
  },
  {
   "id": 552,
-  "text": "Option",
-  "style": "b"
+  "text": "Auf Standard zurücksetzen"
  },
  {
   "id": 553,
-  "text": "Funktion",
-  "style": "b"
- },
- {
-  "id": 554,
-  "text": "Titel über dem Text anzeigen"
+  "text": "Setzt Schriftart, Größe und Farben auf die Standardwerte zurück."
  },
  {
   "id": 555,
-  "text": "Standardmäßig an: Der Titel des live gezeigten Liedes oder Elements steht oben auf der Liedtextseite."
+  "text": "Inhalt der Liedtextseite"
  },
  {
   "id": 556,
-  "text": "Kontrollkästchen Akkorde anbieten"
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 557,
-  "text": "Standardmäßig an. Ohne das Kontrollkästchen zeigt die Liedtextseite nie Akkorde, Lieder erscheinen also immer mit ihrer Übersetzung unter jeder Zeile."
+  "text": "Funktion",
+  "style": "b"
  },
  {
   "id": 558,
-  "text": "Text, wenn nichts angezeigt wird"
+  "text": "Titel über dem Text anzeigen"
  },
  {
   "id": 559,
-  "text": "Wird auf der Liedtextseite vor Beginn des Gottesdienstes, nach Leeren und solange der Bildschirm schwarz oder der Text ausgeblendet ist angezeigt, zum Beispiel ein Willkommensgruß. Bis zu 1000 Zeichen; leer lassen, um nichts anzuzeigen."
+  "text": "Standardmäßig an: Der Titel des live gezeigten Liedes oder Elements steht oben auf der Liedtextseite."
+ },
+ {
+  "id": 560,
+  "text": "Kontrollkästchen Akkorde anbieten"
  },
  {
   "id": 561,
-  "text": "Registerkarte Updates"
+  "text": "Standardmäßig an. Ohne das Kontrollkästchen zeigt die Liedtextseite nie Akkorde, Lieder erscheinen also immer mit ihrer Übersetzung unter jeder Zeile."
  },
  {
   "id": 562,
-  "text": "Ob Cantibeam beim Start nach einer neuen Version sucht."
+  "text": "Text, wenn nichts angezeigt wird"
  },
  {
   "id": 563,
-  "text": "Automatische Updates"
- },
- {
-  "id": 564,
-  "text": "Option",
-  "style": "b"
+  "text": "Wird auf der Liedtextseite vor Beginn des Gottesdienstes, nach Leeren und solange der Bildschirm schwarz oder der Text ausgeblendet ist angezeigt, zum Beispiel ein Willkommensgruß. Bis zu 1000 Zeichen; leer lassen, um nichts anzuzeigen."
  },
  {
   "id": 565,
-  "text": "Funktion",
-  "style": "b"
+  "text": "Registerkarte Updates"
  },
  {
   "id": 566,
-  "text": "Bei jedem Start von Cantibeam nach einer neuen Version suchen"
+  "text": "Ob Cantibeam beim Start nach einer neuen Version sucht."
  },
  {
   "id": 567,
-  "text": "Standardmäßig eingeschaltet. Bei jedem Start fragt Cantibeam GitHub nach der neuesten Veröffentlichung. Gibt es eine neuere Version, fragt es Das Update jetzt herunterladen?: Ja öffnet die Veröffentlichungsseite in Ihrem Browser, Nein macht einfach weiter. Es wird nichts von selbst installiert, und es wird nichts über Sie oder Ihre Gemeinde gesendet."
+  "text": "Automatische Updates"
  },
  {
   "id": 568,
-  "text": "Diese Version"
- },
- {
-  "id": 569,
-  "text": "Die Version von Cantibeam, die gerade läuft."
- },
- {
-  "id": 571,
-  "text": "Registerkarte Erweitert"
- },
- {
-  "id": 572,
-  "text": "Einstellungen, die die meisten Gemeinden nie brauchen. Ändern Sie sie nur, wenn Sie wissen, wofür sie sind."
- },
- {
-  "id": 573,
-  "text": "KI-Assistenten"
- },
- {
-  "id": 574,
   "text": "Option",
   "style": "b"
  },
  {
-  "id": 575,
+  "id": 569,
   "text": "Funktion",
   "style": "b"
  },
  {
+  "id": 570,
+  "text": "Bei jedem Start von Cantibeam nach einer neuen Version suchen"
+ },
+ {
+  "id": 571,
+  "text": "Standardmäßig eingeschaltet. Bei jedem Start fragt Cantibeam GitHub nach der neuesten Veröffentlichung. Gibt es eine neuere Version, fragt es Das Update jetzt herunterladen?: Ja öffnet die Veröffentlichungsseite in Ihrem Browser, Nein macht einfach weiter. Es wird nichts von selbst installiert, und es wird nichts über Sie oder Ihre Gemeinde gesendet."
+ },
+ {
+  "id": 572,
+  "text": "Diese Version"
+ },
+ {
+  "id": 573,
+  "text": "Die Version von Cantibeam, die gerade läuft."
+ },
+ {
+  "id": 575,
+  "text": "Registerkarte Erweitert"
+ },
+ {
   "id": 576,
-  "text": "KI-Assistenten auf diesem Computer, etwa Claude Code oder Codex, Abläufe erstellen lassen"
+  "text": "Einstellungen, die die meisten Gemeinden nie brauchen. Ändern Sie sie nur, wenn Sie wissen, wofür sie sind."
  },
  {
   "id": 577,
-  "text": "Schaltet die Verbindung für KI-Assistenten ein oder aus (Kapitel 10). Cantibeam erstellt beim ersten Mal ein Token."
+  "text": "KI-Assistenten"
  },
  {
   "id": 578,
-  "text": "Port"
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 579,
-  "text": "Der Port auf diesem Computer, von 1024 bis 65535. Standard: 1112."
+  "text": "Funktion",
+  "style": "b"
  },
  {
   "id": 580,
-  "text": "Adresse"
+  "text": "KI-Assistenten auf diesem Computer, etwa Claude Code oder Codex, Abläufe erstellen lassen"
  },
  {
   "id": 581,
-  "text": "Die Adresse, mit der sich Assistenten verbinden, etwa http://localhost:1112/mcp."
+  "text": "Schaltet die Verbindung für KI-Assistenten ein oder aus (Kapitel 10). Cantibeam erstellt beim ersten Mal ein Token."
  },
  {
   "id": 582,
-  "text": "Token"
+  "text": "Port"
  },
  {
   "id": 583,
-  "text": "Das Geheimnis, das Assistenten senden müssen. Kopieren legt es in die Zwischenablage; Neues Token erstellt ein neues, wonach Assistenten neu eingerichtet werden müssen."
+  "text": "Der Port auf diesem Computer, von 1024 bis 65535. Standard: 1112."
  },
  {
   "id": 584,
-  "text": "Assistent einrichten"
+  "text": "Adresse"
  },
  {
   "id": 585,
-  "text": "Für Claude Code kopieren kopiert einen Befehl zum Einfügen in ein Terminal; Für Codex kopieren kopiert die Zeilen für die config.toml von Codex; Für OpenCode kopieren kopiert eine opencode.json (Kapitel 10)."
+  "text": "Die Adresse, mit der sich Assistenten verbinden, etwa http://localhost:1112/mcp."
+ },
+ {
+  "id": 586,
+  "text": "Token"
  },
  {
   "id": 587,
-  "text": "14. Tastenkürzel"
+  "text": "Das Geheimnis, das Assistenten senden müssen. Kopieren legt es in die Zwischenablage; Neues Token erstellt ein neues, wonach Assistenten neu eingerichtet werden müssen."
  },
  {
   "id": 588,
-  "text": "<b>Hilfe > Tastenkürzel</b> zeigt diese Tabelle auch im Programm."
+  "text": "Assistent einrichten"
  },
  {
   "id": 589,
+  "text": "Für Claude Code kopieren kopiert einen Befehl zum Einfügen in ein Terminal; Für Codex kopieren kopiert die Zeilen für die config.toml von Codex; Für OpenCode kopieren kopiert eine opencode.json (Kapitel 10)."
+ },
+ {
+  "id": 591,
+  "text": "14. Tastenkürzel"
+ },
+ {
+  "id": 592,
+  "text": "<b>Hilfe > Tastenkürzel</b> zeigt diese Tabelle auch im Programm."
+ },
+ {
+  "id": 593,
   "text": "Tasten",
   "style": "b"
  },
  {
-  "id": 590,
+  "id": 594,
   "text": "Aktion",
   "style": "b"
  },
  {
-  "id": 591,
+  "id": 595,
   "text": "Ctrl+F"
  },
  {
-  "id": 592,
+  "id": 596,
   "text": "Lieder suchen"
  },
  {
-  "id": 593,
+  "id": 597,
   "text": "Enter"
  },
  {
-  "id": 594,
+  "id": 598,
   "text": "Das ausgewählte Lied oder den ausgewählten Abschnitt zum Ablauf hinzufügen"
  },
  {
-  "id": 595,
+  "id": 599,
   "text": "F5, Ctrl+Enter"
  },
  {
-  "id": 596,
+  "id": 600,
   "text": "Das Element in der Vorschau live schalten"
  },
  {
-  "id": 597,
+  "id": 601,
   "text": "F7"
  },
  {
-  "id": 598,
+  "id": 602,
   "text": "Vor dem Gottesdienst prüfen"
  },
  {
-  "id": 599,
+  "id": 603,
   "text": "Page Down, Ctrl+Right; Space im Live-Bereich"
  },
  {
-  "id": 600,
+  "id": 604,
   "text": "Nächste Folie"
  },
  {
-  "id": 601,
+  "id": 605,
   "text": "Page Up, Ctrl+Left"
  },
  {
-  "id": 602,
+  "id": 606,
   "text": "Vorherige Folie"
  },
  {
-  "id": 603,
+  "id": 607,
   "text": "B, Punkt, Ctrl+B"
  },
  {
-  "id": 604,
+  "id": 608,
   "text": "Schwarzbild"
  },
  {
-  "id": 605,
+  "id": 609,
   "text": "Shift+Buchstabe, dann eine Zahl"
  },
  {
-  "id": 606,
+  "id": 610,
   "text": "Zu einem Abschnitt des Live-Lieds springen: Shift+C Refrain, Shift+V dann 2 Strophe 2"
  },
  {
-  "id": 607,
+  "id": 611,
   "text": "Ctrl+T"
  },
  {
-  "id": 608,
+  "id": 612,
   "text": "Text ausblenden, Hintergrund behalten"
  },
  {
-  "id": 609,
+  "id": 613,
   "text": "Ctrl+L"
  },
  {
-  "id": 610,
+  "id": 614,
   "text": "Logo zeigen"
  },
  {
-  "id": 611,
+  "id": 615,
   "text": "Esc (im Live-Bereich)"
  },
  {
-  "id": 612,
+  "id": 616,
   "text": "Den Live-Bildschirm leeren"
  },
  {
-  "id": 613,
+  "id": 617,
   "text": "Ctrl+Z"
  },
  {
-  "id": 614,
+  "id": 618,
   "text": "Die letzte Änderung am Ablauf oder Live leeren rückgängig machen, je nachdem, was zuletzt kam"
  },
  {
-  "id": 615,
+  "id": 619,
   "text": "Ctrl+Y, Ctrl+Shift+Z"
  },
  {
-  "id": 616,
+  "id": 620,
   "text": "Wiederholen"
  },
  {
-  "id": 617,
+  "id": 621,
   "text": "Shift+F10"
  },
  {
-  "id": 618,
+  "id": 622,
   "text": "Das Menü des ausgewählten Liedes oder Elements im Ablauf öffnen"
  },
  {
-  "id": 619,
+  "id": 623,
   "text": "Ctrl+Shift+P"
  },
  {
-  "id": 620,
+  "id": 624,
   "text": "Das Projektorfenster ein- oder ausblenden"
  },
  {
-  "id": 621,
+  "id": 625,
   "text": "Ctrl+P"
  },
  {
-  "id": 622,
+  "id": 626,
   "text": "Das Liedblatt des ausgewählten Liedes drucken"
  },
  {
-  "id": 623,
+  "id": 627,
   "text": "Alt+Up, Alt+Down"
  },
  {
-  "id": 624,
+  "id": 628,
   "text": "Das ausgewählte Element im Ablauf verschieben (oder ziehen)"
  },
  {
-  "id": 625,
+  "id": 629,
   "text": "Delete"
  },
  {
-  "id": 626,
+  "id": 630,
   "text": "Das ausgewählte Element aus dem Ablauf entfernen"
  },
  {
-  "id": 627,
+  "id": 631,
   "text": "Ctrl+N"
  },
  {
-  "id": 628,
+  "id": 632,
   "text": "Neues Lied"
  },
  {
-  "id": 629,
+  "id": 633,
   "text": "Ctrl+O, Ctrl+S, Ctrl+Shift+S"
  },
  {
-  "id": 630,
+  "id": 634,
   "text": "Ablauf öffnen, speichern, speichern unter"
  },
  {
-  "id": 632,
+  "id": 636,
   "text": "15. Wo Ihre Daten gespeichert sind"
  },
  {
-  "id": 633,
+  "id": 637,
   "text": "Plattform",
   "style": "b"
  },
  {
-  "id": 634,
+  "id": 638,
   "text": "Ordner",
   "style": "b"
  },
  {
-  "id": 635,
+  "id": 639,
   "text": "Windows"
  },
  {
-  "id": 636,
+  "id": 640,
   "text": "%APPDATA%\\Cantibeam (meist C:\\Users\\<name>\\AppData\\Roaming\\Cantibeam)"
  },
  {
-  "id": 637,
+  "id": 641,
   "text": "Linux"
  },
  {
-  "id": 638,
+  "id": 642,
   "text": "~/.config/Cantibeam"
  },
  {
-  "id": 640,
+  "id": 644,
   "text": "Der Ordner enthält die Liederdatenbank (cantibeam.db), settings.json, die Ordner bibles und media, gespeicherte Abläufe, Protokolldateien, das Zertifikat der Fernbedienung und den Ordner recovery mit Kopien ungespeicherter Arbeit (Kapitel 7). Sichern Sie ihn, um Ihre Lieder zu schützen (siehe Sicherungen unten). Ein unerwarteter Fehler schließt weder Cantibeam noch den Projektor: Er wird in der Statusleiste gezeigt, zur Liste der Probleme hinzugefügt (Kapitel 2) und in eine datierte Datei im Ordner logs geschrieben (<b>Hilfe > Protokollordner öffnen</b>). Protokolle, die älter als 30 Tage sind, werden entfernt."
  },
  {
-  "id": 641,
+  "id": 645,
   "text": "Portable Nutzung"
  },
  {
-  "id": 642,
+  "id": 646,
   "text": "Um alles an einem anderen Ort aufzubewahren, zum Beispiel auf einem USB-Stick, legen Sie eine leere Datei namens portable neben die Programmdatei von Cantibeam; die Daten werden dann neben dem Programm gespeichert. Alternativ setzen Sie die Umgebungsvariable CANTIBEAM_HOME auf den gewünschten Ordner."
  },
  {
-  "id": 643,
+  "id": 647,
   "text": "Sicherungen"
  },
  {
-  "id": 644,
+  "id": 648,
   "text": "Cantibeam erstellt bei jedem Start eine Sicherung der Bibliothek, einige Sekunden nachdem sich das Hauptfenster öffnet. Die zehn neuesten automatischen Sicherungen werden im Ordner backups im Datenordner aufbewahrt; ältere werden gelöscht. Wie viele aufbewahrt werden und der Ordner werden unter Optionen > Allgemein bei Sicherungen eingestellt. Ein Ordner auf einem anderen Laufwerk oder in der Cloud schützt sie auch, wenn dieser Computer ausfällt. Solange die Bibliothek noch leer ist, wird nichts gesichert."
  },
  {
-  "id": 645,
+  "id": 649,
   "text": "Um selbst eine Sicherung zu erstellen, wählen Sie Datei > Bibliothek sichern... und wählen Sie, wo die ZIP-Datei gespeichert werden soll, zum Beispiel auf einem USB-Stick oder in einem Cloud-Ordner; sie muss außerhalb des Datenordners liegen, abgesehen von dessen Ordner backups. Die Sicherung enthält die Liederdatenbank, Einstellungen, Bibeln, Medien, Bilder aus geöffneten Abläufen und den Ordner schedules. Die Datenbank wird sicher kopiert, sodass Sie sichern können, während Cantibeam läuft. Protokolldateien, wiederherstellbare Dateien und Kopien ungespeicherter Arbeit werden ausgelassen."
  },
  {
-  "id": 646,
+  "id": 650,
   "text": "KI-Schlüssel und das Token für Assistenten sind nicht in der Sicherung, sodass ein verlorener USB-Stick niemandem Ihre Schlüssel gibt. Eine Wiederherstellung behält die Schlüssel, die dieser Computer bereits hat; auf einem anderen Computer geben Sie sie in den Optionen erneut ein. Das Zertifikat der Fernbedienung wird ebenfalls ausgelassen; Cantibeam erstellt ein neues, und Telefone warnen dann noch einmal davor."
  },
  {
-  "id": 647,
+  "id": 651,
   "text": "Um zu einer Sicherung zurückzukehren, wählen Sie Datei > Sicherung wiederherstellen... Das Fenster listet die Sicherungen im Sicherungsordner auf, die neuesten zuerst; Andere Sicherungsdatei... öffnet eine an einem anderen Ort gespeicherte, etwa auf einem USB-Stick. Wählen Sie eine Sicherung und drücken Sie Wiederherstellen... Nach Ihrer Bestätigung schließt sich Cantibeam, setzt Lieder, Einstellungen, Bibeln, Medien und Abläufe aus der Sicherung ein und startet neu. Der vorherige Stand wird zuerst als Sicherung vor einer Wiederherstellung gespeichert, sodass eine Wiederherstellung auf dieselbe Weise rückgängig gemacht werden kann."
  },
  {
-  "id": 648,
+  "id": 652,
   "text": "Lieder exportieren"
  },
  {
-  "id": 649,
+  "id": 653,
   "text": "Um Ihre Lieder in ein anderes Programm mitzunehmen oder sie in lesbarer Form aufzubewahren, wählen Sie <b>Bibliothek > Lieder exportieren</b> und dann <b>Als OpenLyrics (OpenLP und andere)...</b> oder <b>Als ChordPro...</b> und wählen Sie einen Ordner. Jedes Lied der Bibliothek wird eine eigene Datei, benannt nach Titel und Autor. OpenLyrics-Dateien behalten Titel, Autoren, Copyright, CCLI-Nummer, Tonart, Notizen, Reihenfolge und Übersetzungen; ChordPro-Dateien behalten die wichtigsten Angaben und den Liedtext. In beiden werden Akkorde in den Text geschrieben, wie in [G]Amazing [C]grace. Cantibeam liest beide Formate mit Datei > Lieder aus anderen Programmen importieren... wieder ein."
  },
  {
-  "id": 650,
+  "id": 654,
   "text": "16. Hilfe und Rückmeldungen"
  },
  {
-  "id": 651,
+  "id": 655,
   "text": "Haben Sie ein Problem gefunden oder einen Vorschlag? Eröffnen Sie ein Issue auf der Projektseite von Cantibeam auf GitHub, https://github.com/dib0/Cantibeam (<b>Hilfe > Über Cantibeam</b> zeigt die Adresse ebenfalls), und beschreiben Sie Schritt für Schritt, wie das Problem nach dem Start von Cantibeam auftritt. Je mehr Details, desto leichter lässt es sich beheben."
  },
  {
-  "id": 652,
+  "id": 656,
   "text": "Wenn eine neue Version von Cantibeam erscheint, meldet Cantibeam das beim Start und bietet an, die Downloadseite auf GitHub zu öffnen. Soll es nicht mehr suchen, schalten Sie die Option unter <b>Extras > Optionen > Updates</b> aus (Kapitel 13). Neue Versionen stehen immer auf der Releases-Seite des Projekts."
  },
  {
-  "id": 653,
+  "id": 657,
   "text": "Cantibeam ist freie Software unter der GNU General Public License v3.0. Es ist eine Portierung von Quelea und verdankt sein Design, seine Formate und jahrelange Praxiserfahrung Quelea und allen, die dazu beigetragen haben."
  }
 ]

@@ -967,5 +967,10 @@
   "Look of output 2": "Aussehen von Ausgabe 2",
   "Black screen and the logo also apply to output 2": "Schwarzbild und Logo gelten auch für Ausgabe 2",
   "A second audience screen with its own look, for a screen in the hall or a livestream: for example the Lower Third theme on a green background, to key over the camera picture. Without the check box, Black screen and the logo only hide the text there.": "Ein zweiter Bildschirm für die Gemeinde mit eigenem Aussehen, für einen Bildschirm im Saal oder einen Livestream: zum Beispiel das Design Lower Third auf grünem Hintergrund, um es über das Kamerabild zu keyen. Ohne das Häkchen blenden Schwarzbild und Logo dort nur den Text aus.",
-  "Send the picture of output 2, with its own look, instead": "Stattdessen das Bild von Ausgabe 2 mit eigenem Aussehen senden"
+  "Send the picture of output 2, with its own look, instead": "Stattdessen das Bild von Ausgabe 2 mit eigenem Aussehen senden",
+  "STREAM DECK AND COMPANION": "STREAM DECK UND COMPANION",
+  "Let the Stream Deck plugin, Bitfocus Companion and other tools control the live screen with a token": "Das Stream-Deck-Plugin, Bitfocus Companion und andere Programme das Livebild mit einem Token steuern lassen",
+  "Control token": "Steuerungs-Token",
+  "Address: this computer's network address, port {0} ({1}). Turn on the lyrics page and remote above as well.": "Adresse: die Netzwerkadresse dieses Computers, Port {0} ({1}). Schalten Sie oben auch die Liedtextseite und die Fernbedienung ein.",
+  "A new token was made. Enter it in the Stream Deck plugin or Companion again.": "Ein neues Token wurde erstellt. Geben Sie es im Stream-Deck-Plugin oder in Companion erneut ein."
 }

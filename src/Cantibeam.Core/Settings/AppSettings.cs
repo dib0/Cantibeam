@@ -202,6 +202,23 @@ public sealed class AppSettings
         set => McpToken = string.IsNullOrEmpty(value) ? null : Security.ApiKeyProtector.Protect(value);
     }
 
+    /// <summary>
+    /// Let a Stream Deck plugin, Bitfocus Companion or another tool control the live screen with a token, on the
+    /// remote control's port (<c>/api/v1/state</c> and <c>/api/v1/command</c>).
+    /// </summary>
+    public bool ControlApiEnabled { get; set; }
+
+    /// <summary>The control token as stored, protected like <see cref="McpToken"/>; use <see cref="ControlTokenValue"/>.</summary>
+    public string? ControlToken { get; set; }
+
+    /// <summary>The token control tools must send, or null when there is none or it cannot be decrypted.</summary>
+    [JsonIgnore]
+    public string? ControlTokenValue
+    {
+        get => Security.ApiKeyProtector.Unprotect(ControlToken);
+        set => ControlToken = string.IsNullOrEmpty(value) ? null : Security.ApiKeyProtector.Protect(value);
+    }
+
     /// <summary>The AI service for translating, detecting sections, reading songs and building schedules; None turns those off.</summary>
     public AiProvider AiProvider { get; set; }
 

@@ -967,5 +967,10 @@
   "Look of output 2": "Uiterlijk van uitvoer 2",
   "Black screen and the logo also apply to output 2": "Zwart scherm en het logo gelden ook voor uitvoer 2",
   "A second audience screen with its own look, for a screen in the hall or a livestream: for example the Lower Third theme on a green background, to key over the camera picture. Without the check box, Black screen and the logo only hide the text there.": "Een tweede scherm voor de gemeente met een eigen uiterlijk, voor een scherm in de zaal of een livestream: bijvoorbeeld het thema Lower Third op een groene achtergrond, om over het camerabeeld te keyen. Zonder het vinkje verbergen Zwart scherm en het logo daar alleen de tekst.",
-  "Send the picture of output 2, with its own look, instead": "In plaats daarvan het beeld van uitvoer 2 sturen, met zijn eigen uiterlijk"
+  "Send the picture of output 2, with its own look, instead": "In plaats daarvan het beeld van uitvoer 2 sturen, met zijn eigen uiterlijk",
+  "STREAM DECK AND COMPANION": "STREAM DECK EN COMPANION",
+  "Let the Stream Deck plugin, Bitfocus Companion and other tools control the live screen with a token": "De Stream Deck-plug-in, Bitfocus Companion en andere programma's het livebeeld laten bedienen met een token",
+  "Control token": "Bedieningstoken",
+  "Address: this computer's network address, port {0} ({1}). Turn on the lyrics page and remote above as well.": "Adres: het netwerkadres van deze computer, poort {0} ({1}). Zet hierboven ook de liedtekstpagina en afstandsbediening aan.",
+  "A new token was made. Enter it in the Stream Deck plugin or Companion again.": "Er is een nieuw token gemaakt. Vul het opnieuw in bij de Stream Deck-plug-in of Companion."
 }

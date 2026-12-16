@@ -436,4 +436,34 @@ public sealed class OptionsViewModelTests
         Assert.False(withCertificate.RemoteHttps);
         Assert.EndsWith("Certificate fingerprint (SHA-256): AB:CD", withCertificate.RemoteHttpsHelp, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task The_control_token_is_made_when_switched_on_and_can_be_renewed_and_copied()
+    {
+        var settings = new AppSettings { RemoteControlPort = 2222, RemoteHttps = false };
+        var copied = new List<string>();
+        var vm = new OptionsViewModel(settings, [], [], []) { CopyText = text => { copied.Add(text); return Task.CompletedTask; } };
+        Assert.False(vm.HasControlToken);
+        Assert.Contains("port 2222 (http)", vm.ControlAddress, StringComparison.Ordinal);
+        await vm.CopyControlTokenCommand.ExecuteAsync(null);
+        Assert.Empty(copied);
+
+        vm.ControlApiEnabled = true;
+        var first = vm.ControlToken;
+        Assert.True(first.Length >= 40);
+        vm.NewControlTokenCommand.Execute(null);
+        Assert.NotEqual(first, vm.ControlToken);
+        Assert.Equal("A new token was made. Enter it in the Stream Deck plugin or Companion again.", vm.ControlCopyStatus);
+        await vm.CopyControlTokenCommand.ExecuteAsync(null);
+        Assert.Equal([vm.ControlToken], copied);
+        Assert.Equal("Copied.", vm.ControlCopyStatus);
+        vm.RemoteHttps = true;
+        Assert.Contains("(https)", vm.ControlAddress, StringComparison.Ordinal);
+
+        vm.Apply();
+        Assert.True(settings.ControlApiEnabled);
+        Assert.Equal(vm.ControlToken, settings.ControlTokenValue);
+        Assert.True(new OptionsViewModel(settings, [], [], []).ControlApiEnabled);
+    }
+
 }

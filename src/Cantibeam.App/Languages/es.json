@@ -967,5 +967,10 @@
   "Look of output 2": "Aspecto de la salida 2",
   "Black screen and the logo also apply to output 2": "La pantalla negra y el logotipo también se aplican a la salida 2",
   "A second audience screen with its own look, for a screen in the hall or a livestream: for example the Lower Third theme on a green background, to key over the camera picture. Without the check box, Black screen and the logo only hide the text there.": "Una segunda pantalla para la congregación con su propio aspecto, para una pantalla en la sala o una transmisión en directo: por ejemplo el tema Lower Third sobre fondo verde, para incrustarlo sobre la imagen de la cámara. Sin la casilla, la pantalla negra y el logotipo solo ocultan allí el texto.",
-  "Send the picture of output 2, with its own look, instead": "Enviar en su lugar la imagen de la salida 2, con su propio aspecto"
+  "Send the picture of output 2, with its own look, instead": "Enviar en su lugar la imagen de la salida 2, con su propio aspecto",
+  "STREAM DECK AND COMPANION": "STREAM DECK Y COMPANION",
+  "Let the Stream Deck plugin, Bitfocus Companion and other tools control the live screen with a token": "Permitir que el complemento de Stream Deck, Bitfocus Companion y otras herramientas controlen la pantalla en directo con un token",
+  "Control token": "Token de control",
+  "Address: this computer's network address, port {0} ({1}). Turn on the lyrics page and remote above as well.": "Dirección: la dirección de red de este equipo, puerto {0} ({1}). Active también arriba la página de letras y el mando a distancia.",
+  "A new token was made. Enter it in the Stream Deck plugin or Companion again.": "Se ha creado un token nuevo. Vuelva a introducirlo en el complemento de Stream Deck o en Companion."
 }

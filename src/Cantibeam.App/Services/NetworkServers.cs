@@ -62,7 +62,8 @@ public sealed class NetworkServers : IDisposable
         _remote.LyricsPageOptions = Core.Settings.LyricsPageLook.PageJson(settings);
         try
         {
-            await _remote.StartAsync(settings.RemotePort, settings.RemoteControlPort, settings.RemotePasswordHash, CertificateFor(settings));
+            await _remote.StartAsync(settings.RemotePort, settings.RemoteControlPort, settings.RemotePasswordHash, CertificateFor(settings),
+                settings.ControlApiEnabled ? settings.ControlTokenValue : null);
         }
         catch (Exception ex) when (ex is IOException or ArgumentException or CryptographicException)
         {

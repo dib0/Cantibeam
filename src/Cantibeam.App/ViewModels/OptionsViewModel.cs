@@ -101,6 +101,8 @@ public sealed partial class OptionsViewModel : ViewModelBase
         McpPort = settings.McpPort;
         McpToken = settings.McpTokenValue ?? string.Empty;
         McpEnabled = settings.McpEnabled;
+        ControlToken = settings.ControlTokenValue ?? string.Empty;
+        ControlApiEnabled = settings.ControlApiEnabled;
         _aiKeys = new Dictionary<string, string>(settings.AiApiKeys, StringComparer.Ordinal);
         AiProviderChoice = AiProviderChoices.FirstOrDefault(p => p.Value == settings.AiProvider) ?? AiProviderChoices[0];
         foreach (var (provider, model) in settings.AiModels)
@@ -327,6 +329,47 @@ public sealed partial class OptionsViewModel : ViewModelBase
         McpCopyStatus = Loc.T("Copied.");
     }
 
+    // ---- Control API (Stream Deck, Bitfocus Companion) ----
+
+    [ObservableProperty] public partial bool ControlApiEnabled { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasControlToken))]
+    public partial string ControlToken { get; set; } = string.Empty;
+
+    public bool HasControlToken => !string.IsNullOrEmpty(ControlToken);
+
+    [ObservableProperty] public partial string ControlCopyStatus { get; set; } = string.Empty;
+
+    /// <summary>Where control tools connect: the remote control's port on this computer.</summary>
+    public string ControlAddress => Loc.F("Address: this computer's network address, port {0} ({1}). Turn on the lyrics page and remote above as well.",
+        (int)Math.Clamp(RemoteControlPort ?? 1113, 1024, 65535), RemoteHttps ? "https" : "http");
+
+    partial void OnControlApiEnabledChanged(bool value)
+    {
+        if (value && string.IsNullOrEmpty(ControlToken))
+        {
+            ControlToken = BearerToken.Generate();
+        }
+    }
+
+    [RelayCommand]
+    private void NewControlToken()
+    {
+        ControlToken = BearerToken.Generate();
+        ControlCopyStatus = Loc.T("A new token was made. Enter it in the Stream Deck plugin or Companion again.");
+    }
+
+    [RelayCommand]
+    private async Task CopyControlTokenAsync()
+    {
+        if (CopyText is not null && HasControlToken)
+        {
+            await CopyText(ControlToken);
+            ControlCopyStatus = Loc.T("Copied.");
+        }
+    }
+
     // ---- AI service (translating, sections, reading songs, schedules) ----
 
     private readonly Dictionary<string, string> _aiKeys;
@@ -420,8 +463,13 @@ public sealed partial class OptionsViewModel : ViewModelBase
 
     [ObservableProperty] public partial bool RemoteEnabled { get; set; }
     [ObservableProperty] public partial decimal? RemotePort { get; set; }
-    [ObservableProperty] public partial decimal? RemoteControlPort { get; set; }
-    [ObservableProperty] public partial bool RemoteHttps { get; set; }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ControlAddress))]
+    public partial decimal? RemoteControlPort { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ControlAddress))]
+    public partial bool RemoteHttps { get; set; }
 
     /// <summary>What HTTPS means for the phones, with the certificate's fingerprint once there is one.</summary>
     public string RemoteHttpsHelp =>
@@ -543,6 +591,8 @@ public sealed partial class OptionsViewModel : ViewModelBase
         _settings.LyricsPageTextColor = ColorText(LyricsPageTextColor);
         _settings.LyricsPageBackgroundColor = ColorText(LyricsPageBackgroundColor);
         _settings.McpEnabled = McpEnabled;
+        _settings.ControlApiEnabled = ControlApiEnabled && !string.IsNullOrEmpty(ControlToken);
+        _settings.ControlTokenValue = ControlToken;
         _settings.McpPort = McpPortValue;
         _settings.McpTokenValue = McpToken;
         if (!string.IsNullOrWhiteSpace(NewAiApiKey))

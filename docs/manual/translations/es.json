@@ -1876,451 +1876,467 @@
   "text": "HTML que se añade sin cambios al final de la página de letras, como un script de estadísticas o un aviso. Mientras está rellenado, la página de letras puede cargar scripts de otros sitios; añada solo código de confianza (capítulo 10)."
  },
  {
+  "id": 538,
+  "text": "Permitir que el complemento de Stream Deck, Bitfocus Companion y otras herramientas controlen la pantalla en directo con un token"
+ },
+ {
   "id": 539,
-  "text": "Aspecto de la página de letras"
+  "text": "Activa la API de control en el puerto del mando a distancia, para el complemento de Cantibeam para el Stream Deck, el módulo de Bitfocus Companion o sus propias herramientas (capítulo 10). La página de letras y el mando a distancia también deben estar activados."
  },
  {
   "id": 540,
-  "text": "Opción",
-  "style": "b"
+  "text": "Token de control"
  },
  {
   "id": 541,
-  "text": "Para qué sirve",
-  "style": "b"
- },
- {
-  "id": 542,
-  "text": "Fuente"
+  "text": "El secreto que envían el complemento o Companion. Copiar lo copia; Nuevo token crea otro, tras lo cual el anterior deja de funcionar. Se guarda cifrado en Windows."
  },
  {
   "id": 543,
-  "text": "(la fuente propia del dispositivo), una fuente común como Arial, Verdana, Georgia o Times New Roman, o el nombre de una fuente escrito a mano. Una fuente solo se usa si el teléfono o la tableta la tiene."
+  "text": "Aspecto de la página de letras"
  },
  {
   "id": 544,
-  "text": "Tamaño del texto (%)"
+  "text": "Opción",
+  "style": "b"
  },
  {
   "id": 545,
-  "text": "El tamaño de la letra, de 50 a 300 %. Predeterminado: 100."
+  "text": "Para qué sirve",
+  "style": "b"
  },
  {
   "id": 546,
-  "text": "Color del texto, Color de fondo"
+  "text": "Fuente"
  },
  {
   "id": 547,
-  "text": "Los colores de la página de letras. Predeterminado: texto claro sobre fondo oscuro."
+  "text": "(la fuente propia del dispositivo), una fuente común como Arial, Verdana, Georgia o Times New Roman, o el nombre de una fuente escrito a mano. Una fuente solo se usa si el teléfono o la tableta la tiene."
  },
  {
   "id": 548,
-  "text": "Restablecer el predeterminado"
+  "text": "Tamaño del texto (%)"
  },
  {
   "id": 549,
-  "text": "Devuelve la fuente, el tamaño y los colores a los valores predeterminados."
+  "text": "El tamaño de la letra, de 50 a 300 %. Predeterminado: 100."
+ },
+ {
+  "id": 550,
+  "text": "Color del texto, Color de fondo"
  },
  {
   "id": 551,
-  "text": "Contenido de la página de letras"
+  "text": "Los colores de la página de letras. Predeterminado: texto claro sobre fondo oscuro."
  },
  {
   "id": 552,
-  "text": "Opción",
-  "style": "b"
+  "text": "Restablecer el predeterminado"
  },
  {
   "id": 553,
-  "text": "Para qué sirve",
-  "style": "b"
- },
- {
-  "id": 554,
-  "text": "Mostrar el título sobre la letra"
+  "text": "Devuelve la fuente, el tamaño y los colores a los valores predeterminados."
  },
  {
   "id": 555,
-  "text": "Activado por defecto: el título de la canción o el elemento en directo se muestra arriba en la página de letras."
+  "text": "Contenido de la página de letras"
  },
  {
   "id": 556,
-  "text": "Ofrecer una casilla Acordes"
+  "text": "Opción",
+  "style": "b"
  },
  {
   "id": 557,
-  "text": "Activado por defecto. Sin ella, la página de letras nunca muestra acordes, así que las canciones siempre se muestran con su traducción bajo cada línea."
+  "text": "Para qué sirve",
+  "style": "b"
  },
  {
   "id": 558,
-  "text": "Texto cuando no se muestra nada"
+  "text": "Mostrar el título sobre la letra"
  },
  {
   "id": 559,
-  "text": "Se muestra en la página de letras antes de que empiece el culto, después de Borrar y mientras la pantalla está en negro o el texto oculto, por ejemplo una bienvenida. Hasta 1000 caracteres; déjelo vacío para no mostrar nada."
+  "text": "Activado por defecto: el título de la canción o el elemento en directo se muestra arriba en la página de letras."
+ },
+ {
+  "id": 560,
+  "text": "Ofrecer una casilla Acordes"
  },
  {
   "id": 561,
-  "text": "Pestaña Actualizaciones"
+  "text": "Activado por defecto. Sin ella, la página de letras nunca muestra acordes, así que las canciones siempre se muestran con su traducción bajo cada línea."
  },
  {
   "id": 562,
-  "text": "Si Cantibeam busca una nueva versión al iniciarse."
+  "text": "Texto cuando no se muestra nada"
  },
  {
   "id": 563,
-  "text": "Actualizaciones automáticas"
- },
- {
-  "id": 564,
-  "text": "Opción",
-  "style": "b"
+  "text": "Se muestra en la página de letras antes de que empiece el culto, después de Borrar y mientras la pantalla está en negro o el texto oculto, por ejemplo una bienvenida. Hasta 1000 caracteres; déjelo vacío para no mostrar nada."
  },
  {
   "id": 565,
-  "text": "Para qué sirve",
-  "style": "b"
+  "text": "Pestaña Actualizaciones"
  },
  {
   "id": 566,
-  "text": "Buscar una nueva versión cada vez que se inicia Cantibeam"
+  "text": "Si Cantibeam busca una nueva versión al iniciarse."
  },
  {
   "id": 567,
-  "text": "Activada de forma predeterminada. En cada inicio, Cantibeam consulta a GitHub la última versión publicada. Si hay una versión más reciente, pregunta ¿Descargar la actualización ahora?: Sí abre la página de la versión en su navegador, No simplemente continúa. No se instala nada por sí solo y no se envía nada sobre usted ni su iglesia."
+  "text": "Actualizaciones automáticas"
  },
  {
   "id": 568,
-  "text": "Esta versión"
- },
- {
-  "id": 569,
-  "text": "La versión de Cantibeam que se está ejecutando."
- },
- {
-  "id": 571,
-  "text": "Pestaña Avanzado"
- },
- {
-  "id": 572,
-  "text": "Ajustes que la mayoría de las iglesias nunca necesitan. Cámbielos solo si sabe para qué sirven."
- },
- {
-  "id": 573,
-  "text": "Asistentes de IA"
- },
- {
-  "id": 574,
   "text": "Opción",
   "style": "b"
  },
  {
-  "id": 575,
+  "id": 569,
   "text": "Para qué sirve",
   "style": "b"
  },
  {
+  "id": 570,
+  "text": "Buscar una nueva versión cada vez que se inicia Cantibeam"
+ },
+ {
+  "id": 571,
+  "text": "Activada de forma predeterminada. En cada inicio, Cantibeam consulta a GitHub la última versión publicada. Si hay una versión más reciente, pregunta ¿Descargar la actualización ahora?: Sí abre la página de la versión en su navegador, No simplemente continúa. No se instala nada por sí solo y no se envía nada sobre usted ni su iglesia."
+ },
+ {
+  "id": 572,
+  "text": "Esta versión"
+ },
+ {
+  "id": 573,
+  "text": "La versión de Cantibeam que se está ejecutando."
+ },
+ {
+  "id": 575,
+  "text": "Pestaña Avanzado"
+ },
+ {
   "id": 576,
-  "text": "Permitir que los asistentes de IA de este equipo, como Claude Code o Codex, creen programas"
+  "text": "Ajustes que la mayoría de las iglesias nunca necesitan. Cámbielos solo si sabe para qué sirven."
  },
  {
   "id": 577,
-  "text": "Activa o desactiva la conexión para asistentes de IA (capítulo 10). Cantibeam crea un token la primera vez."
+  "text": "Asistentes de IA"
  },
  {
   "id": 578,
-  "text": "Puerto"
+  "text": "Opción",
+  "style": "b"
  },
  {
   "id": 579,
-  "text": "El puerto en este equipo, de 1024 a 65535. Predeterminado: 1112."
+  "text": "Para qué sirve",
+  "style": "b"
  },
  {
   "id": 580,
-  "text": "Dirección"
+  "text": "Permitir que los asistentes de IA de este equipo, como Claude Code o Codex, creen programas"
  },
  {
   "id": 581,
-  "text": "La dirección a la que se conectan los asistentes, como http://localhost:1112/mcp."
+  "text": "Activa o desactiva la conexión para asistentes de IA (capítulo 10). Cantibeam crea un token la primera vez."
  },
  {
   "id": 582,
-  "text": "Token"
+  "text": "Puerto"
  },
  {
   "id": 583,
-  "text": "El secreto que deben enviar los asistentes. Copiar lo pone en el portapapeles; Nuevo token crea uno nuevo, tras lo cual los asistentes deben configurarse de nuevo."
+  "text": "El puerto en este equipo, de 1024 a 65535. Predeterminado: 1112."
  },
  {
   "id": 584,
-  "text": "Configurar un asistente"
+  "text": "Dirección"
  },
  {
   "id": 585,
-  "text": "Copiar para Claude Code copia un comando para pegarlo en un terminal; Copiar para Codex copia las líneas para el config.toml de Codex; Copiar para OpenCode copia un opencode.json (capítulo 10)."
+  "text": "La dirección a la que se conectan los asistentes, como http://localhost:1112/mcp."
+ },
+ {
+  "id": 586,
+  "text": "Token"
  },
  {
   "id": 587,
-  "text": "14. Atajos de teclado"
+  "text": "El secreto que deben enviar los asistentes. Copiar lo pone en el portapapeles; Nuevo token crea uno nuevo, tras lo cual los asistentes deben configurarse de nuevo."
  },
  {
   "id": 588,
-  "text": "<b>Ayuda > Atajos de teclado</b> muestra también esta tabla en el programa."
+  "text": "Configurar un asistente"
  },
  {
   "id": 589,
+  "text": "Copiar para Claude Code copia un comando para pegarlo en un terminal; Copiar para Codex copia las líneas para el config.toml de Codex; Copiar para OpenCode copia un opencode.json (capítulo 10)."
+ },
+ {
+  "id": 591,
+  "text": "14. Atajos de teclado"
+ },
+ {
+  "id": 592,
+  "text": "<b>Ayuda > Atajos de teclado</b> muestra también esta tabla en el programa."
+ },
+ {
+  "id": 593,
   "text": "Teclas",
   "style": "b"
  },
  {
-  "id": 590,
+  "id": 594,
   "text": "Acción",
   "style": "b"
  },
  {
-  "id": 591,
+  "id": 595,
   "text": "Ctrl+F"
  },
  {
-  "id": 592,
+  "id": 596,
   "text": "Buscar cantos"
  },
  {
-  "id": 593,
+  "id": 597,
   "text": "Enter"
  },
  {
-  "id": 594,
+  "id": 598,
   "text": "Añadir el canto o pasaje seleccionado al programa"
  },
  {
-  "id": 595,
+  "id": 599,
   "text": "F5, Ctrl+Enter"
  },
  {
-  "id": 596,
+  "id": 600,
   "text": "Proyectar el elemento de la vista previa"
  },
  {
-  "id": 597,
+  "id": 601,
   "text": "F7"
  },
  {
-  "id": 598,
+  "id": 602,
   "text": "Comprobar antes del culto"
  },
  {
-  "id": 599,
+  "id": 603,
   "text": "Page Down, Ctrl+Right; barra espaciadora en el panel de proyección"
  },
  {
-  "id": 600,
+  "id": 604,
   "text": "Diapositiva siguiente"
  },
  {
-  "id": 601,
+  "id": 605,
   "text": "Page Up, Ctrl+Left"
  },
  {
-  "id": 602,
+  "id": 606,
   "text": "Diapositiva anterior"
  },
  {
-  "id": 603,
+  "id": 607,
   "text": "B, punto, Ctrl+B"
  },
  {
-  "id": 604,
+  "id": 608,
   "text": "Pantalla negra"
  },
  {
-  "id": 605,
+  "id": 609,
   "text": "Shift+letra y luego un número"
  },
  {
-  "id": 606,
+  "id": 610,
   "text": "Saltar a una sección del canto proyectado: Shift+C estribillo, Shift+V y luego 2 estrofa 2"
  },
  {
-  "id": 607,
+  "id": 611,
   "text": "Ctrl+T"
  },
  {
-  "id": 608,
+  "id": 612,
   "text": "Ocultar el texto y mantener el fondo"
  },
  {
-  "id": 609,
+  "id": 613,
   "text": "Ctrl+L"
  },
  {
-  "id": 610,
+  "id": 614,
   "text": "Mostrar el logotipo"
  },
  {
-  "id": 611,
+  "id": 615,
   "text": "Esc (en el panel de proyección)"
  },
  {
-  "id": 612,
+  "id": 616,
   "text": "Borrar la pantalla proyectada"
  },
  {
-  "id": 613,
+  "id": 617,
   "text": "Ctrl+Z"
  },
  {
-  "id": 614,
+  "id": 618,
   "text": "Deshacer el último cambio del programa o Borrar proyección, lo que haya sido lo último"
  },
  {
-  "id": 615,
+  "id": 619,
   "text": "Ctrl+Y, Ctrl+Shift+Z"
  },
  {
-  "id": 616,
+  "id": 620,
   "text": "Rehacer"
  },
  {
-  "id": 617,
+  "id": 621,
   "text": "Shift+F10"
  },
  {
-  "id": 618,
+  "id": 622,
   "text": "Abrir el menú del canto o del elemento del programa seleccionado"
  },
  {
-  "id": 619,
+  "id": 623,
   "text": "Ctrl+Shift+P"
  },
  {
-  "id": 620,
+  "id": 624,
   "text": "Mostrar u ocultar la ventana del proyector"
  },
  {
-  "id": 621,
+  "id": 625,
   "text": "Ctrl+P"
  },
  {
-  "id": 622,
+  "id": 626,
   "text": "Imprimir la hoja de canto del canto seleccionado"
  },
  {
-  "id": 623,
+  "id": 627,
   "text": "Alt+Up, Alt+Down"
  },
  {
-  "id": 624,
+  "id": 628,
   "text": "Mover el elemento seleccionado del programa (o arrastrarlo)"
  },
  {
-  "id": 625,
+  "id": 629,
   "text": "Delete"
  },
  {
-  "id": 626,
+  "id": 630,
   "text": "Quitar el elemento seleccionado del programa"
  },
  {
-  "id": 627,
+  "id": 631,
   "text": "Ctrl+N"
  },
  {
-  "id": 628,
+  "id": 632,
   "text": "Nuevo canto"
  },
  {
-  "id": 629,
+  "id": 633,
   "text": "Ctrl+O, Ctrl+S, Ctrl+Shift+S"
  },
  {
-  "id": 630,
+  "id": 634,
   "text": "Abrir, guardar, guardar programa como"
  },
  {
-  "id": 632,
+  "id": 636,
   "text": "15. Dónde se guardan sus datos"
  },
  {
-  "id": 633,
+  "id": 637,
   "text": "Plataforma",
   "style": "b"
  },
  {
-  "id": 634,
+  "id": 638,
   "text": "Carpeta",
   "style": "b"
  },
  {
-  "id": 635,
+  "id": 639,
   "text": "Windows"
  },
  {
-  "id": 636,
+  "id": 640,
   "text": "%APPDATA%\\Cantibeam (normalmente C:\\Users\\<nombre>\\AppData\\Roaming\\Cantibeam)"
  },
  {
-  "id": 637,
+  "id": 641,
   "text": "Linux"
  },
  {
-  "id": 638,
+  "id": 642,
   "text": "~/.config/Cantibeam"
  },
  {
-  "id": 640,
+  "id": 644,
   "text": "La carpeta contiene la base de datos de cantos (cantibeam.db), settings.json, las carpetas bibles y media, los programas guardados, los archivos de registro, el certificado del control remoto y la carpeta recovery con copias del trabajo sin guardar (capítulo 7). Haga copias de seguridad de ella para proteger sus cantos (consulte Copias de seguridad más abajo). Un error inesperado no cierra Cantibeam ni el proyector: se muestra en la barra de estado, se añade a la lista de problemas (capítulo 2) y se escribe en un archivo con fecha en la carpeta logs (<b>Ayuda > Abrir carpeta de registros</b>). Los registros de más de 30 días se eliminan."
  },
  {
-  "id": 641,
+  "id": 645,
   "text": "Uso portátil"
  },
  {
-  "id": 642,
+  "id": 646,
   "text": "Para guardarlo todo en otro sitio, por ejemplo en una memoria USB, coloque un archivo vacío llamado portable junto al archivo del programa Cantibeam; los datos se guardan entonces junto al programa. También puede asignar a la variable de entorno CANTIBEAM_HOME la carpeta que desee."
  },
  {
-  "id": 643,
+  "id": 647,
   "text": "Copias de seguridad"
  },
  {
-  "id": 644,
+  "id": 648,
   "text": "Cantibeam hace una copia de seguridad de la biblioteca cada vez que se inicia, unos segundos después de que se abra la ventana principal. Las diez copias automáticas más recientes se conservan en la carpeta backups de la carpeta de datos; las más antiguas se eliminan. Cuántas se conservan, y la carpeta, se configuran en Opciones > General, en Copias de seguridad. Una carpeta en otro disco o en la nube las protege si este equipo falla. No se guarda nada mientras la biblioteca siga vacía."
  },
  {
-  "id": 645,
+  "id": 649,
   "text": "Para hacer usted mismo una copia de seguridad, elija Archivo > Hacer copia de seguridad de la biblioteca... y elija dónde guardar el archivo zip, por ejemplo en una memoria USB o en una carpeta en la nube; debe estar fuera de la carpeta de datos, salvo su carpeta backups. La copia contiene la base de datos de cantos, los ajustes, las Biblias, los archivos multimedia, las imágenes de los programas abiertos y la carpeta de programas. La base de datos se copia de forma segura, así que puede hacer la copia mientras Cantibeam está abierto. Se omiten los archivos de registro, los archivos que se pueden regenerar y las copias del trabajo sin guardar."
  },
  {
-  "id": 646,
+  "id": 650,
   "text": "Las claves de IA y el token del asistente no están en la copia, así que una memoria USB perdida no da a nadie sus claves. Una restauración conserva las claves que ya tiene este equipo; en otro equipo, introdúzcalas de nuevo en Opciones. El certificado del control remoto también se omite; Cantibeam crea uno nuevo, y los teléfonos vuelven a mostrar un aviso una vez."
  },
  {
-  "id": 647,
+  "id": 651,
   "text": "Para volver a una copia de seguridad, elija Archivo > Restaurar copia de seguridad... La ventana muestra las copias de la carpeta de copias, de la más reciente a la más antigua; Otro archivo de copia... abre una guardada en otro lugar, como una memoria USB. Elija una copia y pulse Restaurar... Tras confirmar, Cantibeam se cierra, coloca los cantos, ajustes, Biblias, archivos multimedia y programas de la copia, y se reinicia. Lo que había antes se guarda primero como copia anterior a la restauración, así que una restauración se puede deshacer de la misma forma."
  },
  {
-  "id": 648,
+  "id": 652,
   "text": "Exportar cantos"
  },
  {
-  "id": 649,
+  "id": 653,
   "text": "Para llevar sus cantos a otro programa, o para conservarlos en un formato legible, elija <b>Biblioteca > Exportar canciones</b> y luego <b>Como OpenLyrics (OpenLP y otros)...</b> o <b>Como ChordPro...</b>, y elija una carpeta. Cada canto de la biblioteca se convierte en un archivo propio, con el nombre de su título y su autor. Los archivos OpenLyrics conservan el título, los autores, el copyright, el número CCLI, la tonalidad, las notas, el orden y las traducciones; los archivos ChordPro conservan los datos principales y la letra. En ambos, los acordes se escriben dentro de la línea, como en [G]Amazing [C]grace. Cantibeam vuelve a leer ambos formatos con Archivo > Importar cantos de otros programas...."
  },
  {
-  "id": 650,
+  "id": 654,
   "text": "16. Ayuda y comentarios"
  },
  {
-  "id": 651,
+  "id": 655,
   "text": "¿Ha encontrado un problema o tiene una sugerencia? Abra una incidencia (issue) en la página del proyecto Cantibeam en GitHub, https://github.com/dib0/Cantibeam (<b>Ayuda > Acerca de Cantibeam</b> también muestra la dirección), y describa, paso a paso, cómo provocar el problema después de iniciar Cantibeam. Cuantos más detalles, más fácil será corregirlo."
  },
  {
-  "id": 652,
+  "id": 656,
   "text": "Cuando sale una nueva versión de Cantibeam, Cantibeam se lo indica al iniciarse y le ofrece abrir su página de descarga en GitHub. Para que deje de buscar, desmarque la opción en <b>Herramientas > Opciones > Actualizaciones</b> (capítulo 13). Las nuevas versiones están siempre en la página Releases del proyecto."
  },
  {
-  "id": 653,
+  "id": 657,
   "text": "Cantibeam es software libre bajo la GNU General Public License v3.0. Es una adaptación de Quelea, y debe su diseño, sus formatos y años de experiencia práctica a Quelea y a todas las personas que han contribuido a él."
  }
 ]
