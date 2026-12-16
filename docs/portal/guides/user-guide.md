@@ -125,6 +125,8 @@ While editing, use *Add to the schedule*. Each kind of item has its own section:
 
 Change the order with the arrow buttons (*Move up*, *Move down*), and take an item out with *Remove*.
 
+Removed an item by mistake? Choose *Undo* in the line above the list to put it back in its place, with its file.
+
 To move an item further, drag it with the mouse by its icon, or choose ⇅ (*Move ... to another place*), pick the
 *Place* and choose *Move*. The ⇅ button works on a phone and with a keyboard too.
 

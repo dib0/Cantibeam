@@ -193,6 +193,7 @@ legend { padding: 0 6px; font-weight: 600; color: var(--lamp); }
 .item[draggable="true"] .item-glyph { cursor: grab; }
 .item.dragging { opacity: .5; }
 .edit-bar { display: none; }
+.undo-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: 20; padding: 10px 18px; border-radius: 999px; background: var(--pew-2); border: 1px solid rgba(159, 220, 159, .5); color: #d6f2d6; box-shadow: 0 8px 24px rgba(0, 0, 0, .4); max-width: calc(100vw - 32px); }
 @media (max-width: 900px) {
   .edit-bar { display: flex; position: sticky; bottom: 0; z-index: 10; gap: 10px; align-items: center; justify-content: flex-end; flex-wrap: wrap; margin: 16px -16px 0; padding: 10px 16px; background: var(--nave); border-top: 1px solid var(--line); }

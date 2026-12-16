@@ -476,5 +476,6 @@
   "Move {0} to another place": "{0} naar een andere plek verplaatsen",
   "Place": "Plek",
   "{0} (now)": "{0} (nu)",
-  "Move": "Verplaatsen"
+  "Move": "Verplaatsen",
+  "{0} is back.": "{0} is terug."
 }

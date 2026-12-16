@@ -134,6 +134,9 @@ Während des Bearbeitens verwenden Sie *Zum Ablauf hinzufügen*. Jede Art von El
 Die Reihenfolge ändern Sie mit den Pfeiltasten (*Nach oben verschieben*, *Nach unten verschieben*), und mit
 *Entfernen* nehmen Sie ein Element heraus.
 
+Versehentlich ein Element entfernt? Wählen Sie *Rückgängig* in der Zeile über der Liste, um es mit seiner Datei an
+seine Stelle zurückzusetzen.
+
 Um ein Element weiter zu verschieben, ziehen Sie es mit der Maus an seinem Symbol, oder wählen Sie ⇅ (*... an eine
 andere Stelle verschieben*), wählen die *Stelle* und dann *Verschieben*. Die Schaltfläche ⇅ funktioniert auch auf dem
 Telefon und mit der Tastatur.

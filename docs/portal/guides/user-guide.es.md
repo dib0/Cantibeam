@@ -132,6 +132,9 @@ Mientras edita, use *Añadir al programa*. Cada tipo de elemento tiene su propia
 
 Cambie el orden con los botones de flecha (*Subir*, *Bajar*) y saque un elemento con *Quitar*.
 
+¿Quitó un elemento por error? Elija *Deshacer* en la línea encima de la lista para devolverlo a su lugar, con su
+archivo.
+
 Para mover un elemento más lejos, arrástrelo con el ratón por su icono, o elija ⇅ (*Mover ... a otro lugar*), elija el
 *Lugar* y después *Mover*. El botón ⇅ también funciona en un teléfono y con el teclado.
 

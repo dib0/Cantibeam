@@ -95,6 +95,13 @@
                 </div>
             }
             <h2 id="items-heading" tabindex="-1">@T("Items")</h2>
+            @if (Vm.IsEditing && Vm.LastRemoved is { } removed)
+            {
+                <p class="alert alert-ok undo-line" role="status">
+                    @F("{0} was removed.", removed.Item.Title)
+                    <button type="button" class="btn btn-small" id="undo-remove" @onclick="UndoRemove">@T("Undo")</button>
+                </p>
+            }
             @if (Vm.Items.Count == 0)
             {
                 <p class="empty">@(Vm.IsEditing ? T("Add songs, announcements, a countdown or files with the panel.") : T("This schedule is empty."))</p>
@@ -613,10 +620,20 @@
     {
         var title = Vm.Items[index].Title;
         Vm.Remove(index);
-        announcement = F("{0} was removed.", title);
+        announcement = null; // The line with the Undo button above the list says it.
 
         // The keyboard goes to the item that took its place, or the one before it, or the list heading.
         focusAfterRender = Vm.Items.Count == 0 ? "items-heading" : "remove-" + Vm.Items[Math.Min(index, Vm.Items.Count - 1)].Id;
+    }
+
+    private void UndoRemove()
+    {
+        var item = Vm.LastRemoved?.Item;
+        if (Vm.UndoRemove() && item is not null)
+        {
+            announcement = F("{0} is back.", item.Title);
+            focusAfterRender = "remove-" + item.Id;
+        }
     }
 
     // The element to give the keyboard focus to once the page shows a move or removal.

@@ -131,6 +131,9 @@ Gebruik tijdens het bewerken *Aan de liturgie toevoegen*. Elk soort onderdeel he
 Verander de volgorde met de pijlknoppen (*Omhoog verplaatsen*, *Omlaag verplaatsen*) en haal een onderdeel weg
 met *Verwijderen*.
 
+Per ongeluk een onderdeel weggehaald? Kies *Ongedaan maken* in de regel boven de lijst om het terug te zetten op zijn
+plek, met zijn bestand.
+
 Om een onderdeel verder te verplaatsen, sleep je het met de muis aan zijn pictogram, of kies je ⇅ (*... naar een
 andere plek verplaatsen*), kies je de *Plek* en kies je *Verplaatsen*. De knop ⇅ werkt ook op een telefoon en met een
 toetsenbord.

@@ -221,6 +221,13 @@ public sealed class ComponentTests
         Labelled(page, "Remove star.png").Click();
         page.WaitForAssertion(() => Assert.Contains("star.png was removed.", page.Markup, StringComparison.Ordinal));
         page.WaitForAssertion(() => Assert.StartsWith("remove-", Focused(), StringComparison.Ordinal));
+
+        // A removed item can be put back, in its place.
+        Button(page, "Undo").Click();
+        page.WaitForAssertion(() => Assert.Contains("star.png is back.", page.Markup, StringComparison.Ordinal));
+        Assert.Empty(page.FindAll("#undo-remove"));
+        Labelled(page, "Remove star.png").Click();
+        page.WaitForAssertion(() => Assert.NotNull(page.Find("#undo-remove")));
         Assert.Contains("Not saved yet", page.Markup, StringComparison.Ordinal);
 
         // The changes are saved a moment after the editing pauses, while the page keeps editing.

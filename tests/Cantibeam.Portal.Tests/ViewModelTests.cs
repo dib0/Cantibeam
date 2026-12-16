@@ -742,6 +742,14 @@ public sealed class ViewModelTests
         editor.AddText("Call to worship", string.Empty);
         Assert.Equal(["Prelude", "Call to worship", "Welcome everyone"], editor.Items.Take(3).Select(i => i.Title));
 
+        // A removed item comes back in its place, once.
+        Assert.False(editor.UndoRemove());
+        editor.Remove(1);
+        Assert.Equal(("Call to worship", 1), (editor.LastRemoved?.Item.Title, editor.LastRemoved?.Index));
+        Assert.True(editor.UndoRemove());
+        Assert.Equal("Call to worship", editor.Items[1].Title);
+        Assert.False(editor.UndoRemove());
+
         // Removing the insert point moves it to the item before; a changed item stays the insert point.
         editor.Remove(1);
         Assert.Equal("Prelude", editor.InsertAfter?.Title);

@@ -476,5 +476,6 @@
   "Move {0} to another place": "Mover {0} a otro lugar",
   "Place": "Lugar",
   "{0} (now)": "{0} (ahora)",
-  "Move": "Mover"
+  "Move": "Mover",
+  "{0} is back.": "{0} ha vuelto."
 }

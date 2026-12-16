@@ -103,6 +103,7 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
                 Show(await schedules.GetAsync(id, _id).ConfigureAwait(false));
                 _version = result.Version;
                 _start = new UnsavedVersion(Date, Title, [.. Items]);
+                LastRemoved = null;
                 _savedSinceStart = false;
                 SavedAt = null;
             }
@@ -392,9 +393,28 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
                 InsertAfter = index > 0 ? Items[index - 1] : null;
             }
 
+            LastRemoved = (Items[index], index);
             Items.RemoveAt(index);
             Changed();
         }
+    }
+
+    /// <summary>The item removed last and its place, until it is put back or editing ends; for an Undo button.</summary>
+    [ObservableProperty]
+    public partial (ScheduleItem Item, int Index)? LastRemoved { get; set; }
+
+    /// <summary>Puts the item removed last back in its place (or at the end when the list got shorter).</summary>
+    public bool UndoRemove()
+    {
+        if (!IsEditing || LastRemoved is not { } removed || Items.Count >= ScheduleService.MaxItems)
+        {
+            return false;
+        }
+
+        Items.Insert(Math.Min(removed.Index, Items.Count), removed.Item);
+        LastRemoved = null;
+        Changed();
+        return true;
     }
 
     /// <summary>
