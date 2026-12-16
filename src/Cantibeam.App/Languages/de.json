@@ -1084,5 +1084,9 @@
   "Pick one or more OpenSong song files, from the Songs folder of OpenSong's data folder.": "Wählen Sie eine oder mehrere OpenSong-Lieddateien aus dem Ordner Songs im Datenordner von OpenSong.",
   "This is not an OpenSong song file.": "Dies ist keine OpenSong-Lieddatei.",
   "Pick one or more VideoPsalm song books exported as .json files.": "Wählen Sie ein oder mehrere VideoPsalm-Liederbücher, als .json-Dateien exportiert.",
-  "This is not a VideoPsalm song book.": "Dies ist kein VideoPsalm-Liederbuch."
+  "This is not a VideoPsalm song book.": "Dies ist kein VideoPsalm-Liederbuch.",
+  "Pick the CSV file made from ZionWorx's MainTable.dat with a TurboDB data exchange tool.": "Wählen Sie die CSV-Datei, die mit einem TurboDB-Datenaustauschwerkzeug aus MainTable.dat von ZionWorx erstellt wurde.",
+  "This is not a ZionWorx CSV file: each line needs at least the song number, titles, lyrics, writer and copyright.": "Dies ist keine ZionWorx-CSV-Datei: Jede Zeile braucht mindestens Liednummer, Titel, Liedtext, Autor und Copyright.",
+  "This is not a ZionWorx CSV file: a quoted field is not closed.": "Dies ist keine ZionWorx-CSV-Datei: Ein Feld in Anführungszeichen wird nicht geschlossen.",
+  "Also known as: {0}": "Auch bekannt als: {0}"
 }
