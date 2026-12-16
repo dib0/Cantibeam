@@ -58,11 +58,14 @@ public sealed class SecurityTests : IDisposable
         Assert.Equal("sk-test", ring.UnprotectSecret(wrapped, secret));
         Assert.Equal(string.Empty, ring.UnprotectSecret(wrapped, []));
 
+        // Another master key, a changed byte or a damaged value: a clear error, and the data stays as it was.
         var other = new KeyRing(RandomNumberGenerator.GetBytes(32));
-        Assert.ThrowsAny<CryptographicException>(() => other.UnwrapDataKey(wrapped));
+        Assert.Equal(PortalErrorKind.Unavailable, Assert.Throws<PortalException>(() => other.UnwrapDataKey(wrapped)).Kind);
+        Assert.StartsWith("The organisation's protected data cannot be opened", Assert.Throws<PortalException>(() => other.UnprotectSecret(wrapped, secret)).Message, StringComparison.Ordinal);
+        Assert.Equal("sk-test", ring.UnprotectSecret(wrapped, secret));
         wrapped[^1] ^= 1;
-        Assert.ThrowsAny<CryptographicException>(() => ring.UnwrapDataKey(wrapped));
-        Assert.ThrowsAny<CryptographicException>(() => ring.UnwrapDataKey([1, 2, 3]));
+        Assert.Throws<PortalException>(() => ring.UnwrapDataKey(wrapped));
+        Assert.Throws<PortalException>(() => ring.UnwrapDataKey([1, 2, 3]));
         Assert.Throws<ArgumentException>(() => new KeyRing(new byte[5]));
     }
 
@@ -77,7 +80,7 @@ public sealed class SecurityTests : IDisposable
 
         var configured = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
         var ring = new KeyRing(Options.Create(new PortalOptions { DataDirectory = _dir, MasterKey = configured }));
-        Assert.ThrowsAny<CryptographicException>(() => ring.UnwrapDataKey(wrapped));
+        Assert.Throws<PortalException>(() => ring.UnwrapDataKey(wrapped));
 
         Assert.Throws<InvalidOperationException>(() => new KeyRing(Options.Create(new PortalOptions { DataDirectory = _dir, MasterKey = "not base64!" })));
         Assert.Throws<InvalidOperationException>(() => new KeyRing(Options.Create(new PortalOptions { DataDirectory = _dir, MasterKey = Convert.ToBase64String(new byte[8]) })));

@@ -220,7 +220,18 @@ public sealed class OrganisationService(
             return null;
         }
 
-        var key = keys.UnprotectSecret(organisation.WrappedDataKey, organisation.AiApiKeyProtected);
+        string key;
+        try
+        {
+            key = keys.UnprotectSecret(organisation.WrappedDataKey, organisation.AiApiKeyProtected);
+        }
+        catch (PortalException ex) when (ex.Kind == PortalErrorKind.Unavailable)
+        {
+            // The pages that only ask whether AI is there keep working; saving or using the key says why it fails.
+            logger.LogError("The AI key of organisation {Organisation} cannot be opened: the master key is not the one it was saved with", organisationId);
+            return null;
+        }
+
         if (AiProviders.NeedsKey(provider) && key.Length == 0)
         {
             return null;

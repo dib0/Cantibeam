@@ -55,8 +55,23 @@ public sealed class KeyRing
     /// <summary>A new data key, wrapped for storage.</summary>
     public byte[] NewWrappedDataKey() => Protect(RandomNumberGenerator.GetBytes(KeyBytes), _masterKey);
 
-    /// <summary>The data key from its wrapped form; throws <see cref="CryptographicException"/> if it was tampered with or the master key differs.</summary>
-    public byte[] UnwrapDataKey(byte[] wrapped) => Unprotect(wrapped, _masterKey);
+    /// <summary>
+    /// The data key from its wrapped form. Throws a <see cref="PortalException"/> of kind
+    /// <see cref="PortalErrorKind.Unavailable"/> when it was tampered with or the master key is not the one it was
+    /// wrapped with (Portal:MasterKey changed, or keys/master.key replaced). The data is left as it is, so restoring
+    /// the original master key makes it readable again.
+    /// </summary>
+    public byte[] UnwrapDataKey(byte[] wrapped)
+    {
+        try
+        {
+            return Unprotect(wrapped, _masterKey);
+        }
+        catch (CryptographicException ex)
+        {
+            throw new PortalException(PortalErrorKind.Unavailable, "The organisation's protected data cannot be opened: the portal's master key is not the one it was saved with. Ask the portal administrator to restore the original master key.", ex);
+        }
+    }
 
     /// <summary>Encrypts a small secret (an API key) with an organisation's data key.</summary>
     public byte[] ProtectSecret(byte[] wrappedDataKey, string secret)

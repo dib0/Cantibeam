@@ -14,6 +14,9 @@ public enum PortalErrorKind
 
     /// <summary>Someone else changed or locked it first.</summary>
     Conflict,
+
+    /// <summary>The portal cannot do this until its administrator fixes something (such as a changed master key).</summary>
+    Unavailable,
 }
 
 /// <summary>
@@ -41,6 +44,12 @@ public sealed class PortalException : Exception
     public PortalException(string message, Exception innerException)
         : base(message, innerException)
     {
+    }
+
+    public PortalException(PortalErrorKind kind, string message, Exception innerException)
+        : base(message, innerException)
+    {
+        Kind = kind;
     }
 
     public PortalErrorKind Kind { get; }

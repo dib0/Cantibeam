@@ -1,6 +1,7 @@
 using Cantibeam.Portal.Services.Organisations;
 using Cantibeam.Portal.Services.Hosting;
 using Cantibeam.Portal.Services;
+using Cantibeam.Portal.Services.Security;
 using Microsoft.EntityFrameworkCore;
 
 namespace Cantibeam.Portal.Tests;
@@ -56,12 +57,43 @@ public sealed class MemberTests
     {
         await using var portal = await PortalFixture.CreateAsync();
         var context = new Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckContext();
-        var healthy = new PortalHealthCheck(portal.Portal, Microsoft.Extensions.Options.Options.Create(new PortalOptions { DataDirectory = portal.DataDirectory }));
+        var keys = portal.Get<KeyRing>();
+        var healthy = new PortalHealthCheck(portal.Portal, Microsoft.Extensions.Options.Options.Create(new PortalOptions { DataDirectory = portal.DataDirectory }), keys);
         Assert.Equal(Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus.Healthy, (await healthy.CheckHealthAsync(context, Ct)).Status);
         Assert.Empty(Directory.EnumerateFiles(portal.DataDirectory, ".health-*"));
+        await portal.RegisterAsync();
+        Assert.Equal(Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus.Healthy, (await healthy.CheckHealthAsync(context, Ct)).Status);
 
-        var missing = new PortalHealthCheck(portal.Portal, Microsoft.Extensions.Options.Options.Create(new PortalOptions { DataDirectory = Path.Combine(portal.DataDirectory, "does", "not", "exist") }));
+        var missing = new PortalHealthCheck(portal.Portal, Microsoft.Extensions.Options.Options.Create(new PortalOptions { DataDirectory = Path.Combine(portal.DataDirectory, "does", "not", "exist") }), keys);
         Assert.Equal(Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus.Unhealthy, (await missing.CheckHealthAsync(context, Ct)).Status);
+
+        var otherKey = new PortalHealthCheck(portal.Portal, Microsoft.Extensions.Options.Options.Create(new PortalOptions { DataDirectory = portal.DataDirectory }), new KeyRing(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32)));
+        var result = await otherKey.CheckHealthAsync(context, Ct);
+        Assert.Equal(Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus.Unhealthy, result.Status);
+        Assert.Equal("The master key does not open the stored data.", result.Description);
+    }
+
+    [Fact]
+    public async Task A_changed_master_key_gives_a_clear_error_instead_of_a_crash()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        await portal.Organisations.UpdateAiAsync(owner.Id, new AiSettings("Claude", "model", "", "sk-test"), Ct);
+        Assert.NotNull(await portal.Organisations.GetAiConfigAsync(owner.OrganisationId, Ct));
+
+        // As if the portal started with another master key than the one the data was saved with.
+        await using (var db = portal.Portal.Unscoped())
+        {
+            var organisation = await db.Organisations.SingleAsync(o => o.Id == owner.OrganisationId, Ct);
+            organisation.WrappedDataKey = new KeyRing(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32)).NewWrappedDataKey();
+            await db.SaveChangesAsync(Ct);
+        }
+
+        // Pages that only ask whether AI is set up keep working; changing the key says what is wrong.
+        Assert.Null(await portal.Organisations.GetAiConfigAsync(owner.OrganisationId, Ct));
+        var error = await Assert.ThrowsAsync<PortalException>(() => portal.Organisations.UpdateAiAsync(owner.Id, new AiSettings("Claude", "model", "", "sk-new"), Ct));
+        Assert.Equal(PortalErrorKind.Unavailable, error.Kind);
+        Assert.StartsWith("The organisation's protected data cannot be opened", error.Message, StringComparison.Ordinal);
     }
 
     [Fact]

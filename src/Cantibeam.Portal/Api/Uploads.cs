@@ -76,6 +76,7 @@ public static class Uploads
                 PortalErrorKind.NotFound => StatusCodes.Status404NotFound,
                 PortalErrorKind.Forbidden => StatusCodes.Status403Forbidden,
                 PortalErrorKind.Conflict => StatusCodes.Status409Conflict,
+                PortalErrorKind.Unavailable => StatusCodes.Status503ServiceUnavailable,
                 _ => StatusCodes.Status400BadRequest,
             };
             return Results.Json(new UploadError(PortalText.Message(ex)), statusCode: status);

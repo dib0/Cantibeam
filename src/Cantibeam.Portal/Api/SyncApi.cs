@@ -163,6 +163,7 @@ public static class SyncApiEndpoints
                 PortalErrorKind.NotFound => Results.NotFound(),
                 PortalErrorKind.Forbidden => Results.StatusCode(StatusCodes.Status403Forbidden),
                 PortalErrorKind.Conflict => Results.Conflict(ex.Message),
+                PortalErrorKind.Unavailable => Results.StatusCode(StatusCodes.Status503ServiceUnavailable),
                 _ => Results.BadRequest(PortalText.T("en", ex.Message)),
             };
         }
