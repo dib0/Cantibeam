@@ -237,14 +237,24 @@ public sealed partial class PlanningCenterFormat(Func<HttpMessageHandler>? handl
         return keys.Count > 0 && keys.All(known.Contains) ? string.Join(' ', keys) : string.Empty;
     }
 
-    internal static async Task<JsonDocument> GetJsonAsync(HttpClient http, string url, CancellationToken cancellationToken)
+    internal static Task<JsonDocument> GetJsonAsync(HttpClient http, string url, CancellationToken cancellationToken) =>
+        SendJsonAsync(http, HttpMethod.Get, url, null, cancellationToken);
+
+    /// <summary>Sends a request (with a JSON:API body, or none) and reads the JSON answer, waiting when Planning Center asks to.</summary>
+    internal static async Task<JsonDocument> SendJsonAsync(HttpClient http, HttpMethod method, string url, string? json, CancellationToken cancellationToken)
     {
         for (var attempt = 0; ; attempt++)
         {
             HttpResponseMessage response;
             try
             {
-                response = await http.GetAsync(url, cancellationToken).ConfigureAwait(false);
+                using var request = new HttpRequestMessage(method, url);
+                if (json is not null)
+                {
+                    request.Content = new StringContent(json, Encoding.UTF8, "application/json");
+                }
+
+                response = await http.SendAsync(request, cancellationToken).ConfigureAwait(false);
             }
             catch (HttpRequestException ex)
             {
@@ -267,7 +277,9 @@ public sealed partial class PlanningCenterFormat(Func<HttpMessageHandler>? handl
 
                 if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
                 {
-                    throw new UnauthorizedAccessException(CoreText.T("Planning Center did not accept the application ID and secret, or the account has no access to Services."));
+                    throw new UnauthorizedAccessException(method == HttpMethod.Get
+                        ? CoreText.T("Planning Center did not accept the application ID and secret, or the account has no access to Services.")
+                        : CoreText.T("Planning Center did not let this account change the plan. Ask for Editor rights on the service type."));
                 }
 
                 if (!response.IsSuccessStatusCode)

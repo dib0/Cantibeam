@@ -123,9 +123,9 @@ public sealed class DialogService(Window owner, AppServices services) : IDialogS
     public Task<bool> ShowTemplatesAsync(TemplatesViewModel templates) =>
         new TemplatesWindow { DataContext = templates }.ShowDialog<bool>(owner);
 
-    public async Task<PlanPickerViewModel?> ChoosePlanAsync(Import.Songs.PlanningCenterPlans client, string applicationId)
+    public async Task<PlanPickerViewModel?> ChoosePlanAsync(Import.Songs.PlanningCenterPlans client, string applicationId, bool sending = false)
     {
-        var vm = new PlanPickerViewModel(client, applicationId);
+        var vm = new PlanPickerViewModel(client, applicationId, sending);
         return await new PlanPickerWindow { DataContext = vm }.ShowDialog<PlanChoice?>(owner) is not null ? vm : null;
     }
 

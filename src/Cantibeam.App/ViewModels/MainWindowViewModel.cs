@@ -1022,6 +1022,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         SaveScheduleCommand.NotifyCanExecuteChanged();
         SaveScheduleAsCommand.NotifyCanExecuteChanged();
         PrintScheduleSongsCommand.NotifyCanExecuteChanged();
+        SendScheduleToPlanningCenterCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(IsScheduleEmpty));
         CheckFiles(ScheduleItems.Where(i => _checked.Add(i)));
         PreparePresentations();
@@ -2090,6 +2091,43 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         Document.Replace(result.Schedule);
         StatusText = Loc.F("Made a schedule from “{0}” with {1} items. Check it, then save it.", choice.Plan.ToString(), result.Schedule.Items.Count);
         ScheduleReport = result.Report.Count > 0 ? string.Join(Environment.NewLine, result.Report) : null;
+    }
+
+    /// <summary>What a schedule item is called in a plan: its title, and for an announcement its text.</summary>
+    public static Import.Songs.PlanItemToSend ForPlan(ScheduleItem item) =>
+        new(item.Title, item is TextItem text ? text.Text : string.Empty);
+
+    /// <summary>
+    /// Adds the schedule's items that a Planning Center plan does not have yet to the end of that plan. Nothing in the
+    /// plan is moved, changed or deleted, so the planners keep their order and times.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(HasScheduleItems))]
+    private async Task SendScheduleToPlanningCenterAsync()
+    {
+        if (await _dialogs.ChoosePlanAsync(PlanningCenter, _services.Settings.PlanningCenterApplicationId ?? string.Empty, sending: true) is not { Choice: { } choice })
+        {
+            return;
+        }
+
+        _services.Settings.PlanningCenterApplicationId = choice.ApplicationId;
+        await _services.SaveSettingsAsync();
+        var items = ScheduleItems.Select(ForPlan).ToList();
+        Import.Songs.PlanSendResult? result;
+        try
+        {
+            result = await _dialogs.RunWithProgressAsync(Loc.T("Send schedule to Planning Center"), Loc.T("Sending the schedule..."), (_, token) =>
+                PlanningCenter.SendAsync(choice.ApplicationId, choice.Secret, choice.Plan, items, token));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            await _dialogs.ShowMessageAsync(Loc.T("The schedule could not be sent"), ex.Message);
+            return;
+        }
+
+        if (result is not null)
+        {
+            StatusText = Loc.F("Added {0} items to “{1}”; {2} were already in the plan.", result.Added.Count, choice.Plan.ToString(), result.AlreadyThere.Count);
+        }
     }
 
     /// <summary>

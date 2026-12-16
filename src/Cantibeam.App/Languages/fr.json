@@ -1073,5 +1073,12 @@
   "This copy of Cantibeam cannot open cameras yet: VLC's DirectShow plugin (libdshow_plugin.dll) is missing from its plugins folder. Until then the theme shows its background colour.": "Cette copie de Cantibeam ne peut pas encore ouvrir de caméras : le module DirectShow de VLC (libdshow_plugin.dll) manque dans son dossier de modules. D'ici là, le thème affiche sa couleur d'arrière-plan.",
   "Search on Song_Select...": "Chercher sur Song_Select...",
   "Search on SongSelect": "Chercher sur SongSelect",
-  "Download the song from SongSelect as a lyrics file, then import it with File > Import songs from other programs.": "Téléchargez le chant depuis SongSelect sous forme de fichier de paroles, puis importez-le avec Fichier > Importer des chants d'autres logiciels."
+  "Download the song from SongSelect as a lyrics file, then import it with File > Import songs from other programs.": "Téléchargez le chant depuis SongSelect sous forme de fichier de paroles, puis importez-le avec Fichier > Importer des chants d'autres logiciels.",
+  "Send schedule to Planning Center...": "Envoyer le déroulement à Planning Center...",
+  "Send schedule to Planning Center": "Envoyer le déroulement à Planning Center",
+  "Send to this plan": "Envoyer à ce plan",
+  "Sending the schedule...": "Envoi du déroulement...",
+  "The schedule could not be sent": "Le déroulement n'a pas pu être envoyé",
+  "Added {0} items to “{1}”; {2} were already in the plan.": "{0} éléments ajoutés à « {1} » ; {2} étaient déjà dans le plan.",
+  "Planning Center did not let this account change the plan. Ask for Editor rights on the service type.": "Planning Center n'a pas permis à ce compte de modifier le plan. Demandez les droits Editor sur le type de culte."
 }

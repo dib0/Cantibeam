@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Cantibeam.Core;
 using Cantibeam.Core.Songs;
 using Cantibeam.Import.Songs.Formats;
@@ -29,9 +30,16 @@ public enum PlanEntryKind
 /// <summary>One item of a plan, in order.</summary>
 public sealed record PlanEntry(PlanEntryKind Kind, string Title, string Description, Song? Song);
 
+/// <summary>One item of a schedule to send to a plan: its title, and for an announcement its text.</summary>
+public sealed record PlanItemToSend(string Title, string Description);
+
+/// <summary>What sending a schedule to a plan did.</summary>
+public sealed record PlanSendResult(IReadOnlyList<string> Added, IReadOnlyList<string> AlreadyThere);
+
 /// <summary>
 /// Reads upcoming plans and their items from Planning Center Services with a personal access token, the same
-/// way as the song import (<see cref="PlanningCenterFormat"/>). Nothing is written to Planning Center.
+/// way as the song import (<see cref="PlanningCenterFormat"/>), and adds a schedule's items to a plan. Sending only
+/// adds: items already in the plan are found by title and left as they are, and nothing is moved or deleted.
 /// </summary>
 public sealed class PlanningCenterPlans(Func<HttpMessageHandler>? handlerFactory = null)
 {
@@ -128,6 +136,73 @@ public sealed class PlanningCenterPlans(Func<HttpMessageHandler>? handlerFactory
         }
 
         return entries;
+    }
+
+    /// <summary>
+    /// Adds the items that the plan does not have yet (by title, ignoring case) at the end of the plan, in the
+    /// schedule's order. Planning Center's headings, songs and times are left alone.
+    /// </summary>
+    public async Task<PlanSendResult> SendAsync(string applicationId, string secret, PlanSummary plan, IReadOnlyList<PlanItemToSend> items, CancellationToken cancellationToken = default)
+    {
+        Check(applicationId, secret);
+        ArgumentNullException.ThrowIfNull(plan);
+        ArgumentNullException.ThrowIfNull(items);
+        using var http = PlanningCenterFormat.CreateClient(handlerFactory, applicationId, secret);
+        var path = $"service_types/{Uri.EscapeDataString(plan.ServiceTypeId)}/plans/{Uri.EscapeDataString(plan.PlanId)}/items";
+        using var page = await PlanningCenterFormat.GetJsonAsync(http, path + "?per_page=100", cancellationToken).ConfigureAwait(false);
+        var existing = new HashSet<string>(StringComparer.CurrentCultureIgnoreCase);
+        var last = 0;
+        foreach (var item in PlanningCenterFormat.Data(page.RootElement))
+        {
+            if (item.TryGetProperty("attributes", out var attributes))
+            {
+                existing.Add(PlanningCenterFormat.Text(attributes, "title"));
+                last = Math.Max(last, Sequence(item) == int.MaxValue ? 0 : Sequence(item));
+            }
+        }
+
+        var added = new List<string>();
+        var there = new List<string>();
+        foreach (var item in items)
+        {
+            var title = item.Title.Trim();
+            if (title.Length == 0)
+            {
+                continue;
+            }
+
+            if (!existing.Add(title))
+            {
+                there.Add(title);
+                continue;
+            }
+
+            var body = new JsonObject
+            {
+                ["data"] = new JsonObject
+                {
+                    ["type"] = "Item",
+                    ["attributes"] = new JsonObject
+                    {
+                        ["title"] = title,
+                        ["item_type"] = "item",
+                        ["description"] = Shorten(item.Description),
+                        ["sequence"] = ++last,
+                    },
+                },
+            }.ToJsonString();
+            using var answer = await PlanningCenterFormat.SendJsonAsync(http, HttpMethod.Post, path, body, cancellationToken).ConfigureAwait(false);
+            added.Add(title);
+        }
+
+        return new PlanSendResult(added, there);
+    }
+
+    // Planning Center keeps descriptions short; the first lines of an announcement are enough to know what it is.
+    private static string Shorten(string text)
+    {
+        text = text.Trim();
+        return text.Length <= 250 ? text : text[..249].TrimEnd() + "…";
     }
 
     private static void Check(string applicationId, string secret)

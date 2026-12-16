@@ -68,6 +68,42 @@ public class PlanningCenterScheduleTests
         Assert.Contains(h.Dialogs.Messages, m => m.Title == "The plan could not be read");
     });
 
+    [Fact]
+    public Task The_schedule_is_sent_to_a_plan_without_changing_what_is_there() => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        var vm = h.Vm;
+        var server = new FakeServer();
+        vm.PlanningCenter = new PlanningCenterPlans(() => server);
+        Assert.False(vm.SendScheduleToPlanningCenterCommand.CanExecute(null)); // nothing to send
+        vm.InsertItem(new TextItem("Welcome", "Good morning"), 0);
+        vm.InsertItem(new TextItem("Notices", "Coffee after the service"), 1);
+        Assert.True(vm.SendScheduleToPlanningCenterCommand.CanExecute(null));
+        Assert.Equal(new PlanItemToSend("Notices", "Coffee after the service"), MainWindowViewModel.ForPlan(vm.ScheduleItems[1]));
+
+        await vm.SendScheduleToPlanningCenterCommand.ExecuteAsync(null); // cancelled
+        Assert.Empty(server.Posted);
+
+        PlanPickerViewModel? shown = null;
+        h.Dialogs.PlanPick = async picker =>
+        {
+            shown = picker;
+            picker.ApplicationId = "app";
+            picker.Secret = "secret";
+            await picker.FindPlansCommand.ExecuteAsync(null);
+        };
+        await vm.SendScheduleToPlanningCenterCommand.ExecuteAsync(null);
+        Assert.True(shown!.IsSending);
+        Assert.Equal(("Send schedule to Planning Center", "Send to this plan"), (shown.WindowTitle, shown.OkText));
+        Assert.Equal(["Notices"], server.Posted);
+        Assert.Equal("Added 1 items to “Sunday – 15 December 2026”; 1 were already in the plan.", vm.StatusText);
+        Assert.Equal(("New schedule from Planning Center", "Make schedule"), (new PlanPickerViewModel(vm.PlanningCenter, "").WindowTitle, new PlanPickerViewModel(vm.PlanningCenter, "").OkText));
+
+        vm.PlanningCenter = new PlanningCenterPlans(() => new FakeServer { FailItems = true });
+        await vm.SendScheduleToPlanningCenterCommand.ExecuteAsync(null);
+        Assert.Contains(h.Dialogs.Messages, m => m.Title == "The schedule could not be sent");
+    });
+
     /// <summary>One service type with one plan of two items.</summary>
     internal sealed class FakeServer : HttpMessageHandler
     {
@@ -77,9 +113,17 @@ public class PlanningCenterScheduleTests
 
         public bool FailItems { get; init; }
 
+        /// <summary>The titles of the items added to the plan.</summary>
+        public List<string> Posted { get; } = [];
+
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             var path = request.RequestUri!.PathAndQuery;
+            if (request.Method == HttpMethod.Post)
+            {
+                using var posted = JsonDocument.Parse(request.Content!.ReadAsStringAsync(cancellationToken).GetAwaiter().GetResult());
+                Posted.Add(posted.RootElement.GetProperty("data").GetProperty("attributes").GetProperty("title").GetString()!);
+            }
             if (Reject)
             {
                 return Task.FromResult(new HttpResponseMessage(HttpStatusCode.Unauthorized));

@@ -9,9 +9,19 @@ namespace Cantibeam.App.ViewModels;
 /// <summary>The plan the user chose, with the token to read it.</summary>
 public sealed record PlanChoice(string ApplicationId, string Secret, PlanSummary Plan);
 
-/// <summary>File > New schedule from Planning Center: sign in with a personal access token and pick an upcoming plan.</summary>
-public sealed partial class PlanPickerViewModel(PlanningCenterPlans client, string applicationId) : ViewModelBase
+/// <summary>
+/// File > New schedule from Planning Center, or Send schedule to Planning Center: sign in with a personal access
+/// token and pick an upcoming plan.
+/// </summary>
+public sealed partial class PlanPickerViewModel(PlanningCenterPlans client, string applicationId, bool sending = false) : ViewModelBase
 {
+    /// <summary>True when the schedule is sent to the plan, false when a schedule is made from it.</summary>
+    public bool IsSending => sending;
+
+    public string WindowTitle => sending ? Loc.T("Send schedule to Planning Center") : Loc.T("New schedule from Planning Center");
+
+    public string OkText => sending ? Loc.T("Send to this plan") : Loc.T("Make schedule");
+
     public ObservableCollection<PlanSummary> Plans { get; } = [];
 
     public string TokenHelp => Loc.F("Sign in with a personal access token: make one at {0} and enter its application ID and secret. The secret is used now only and not saved.", Import.Songs.Formats.PlanningCenterFormat.TokenPage);

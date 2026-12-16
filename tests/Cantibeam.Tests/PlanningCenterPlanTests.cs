@@ -75,26 +75,68 @@ public sealed class PlanningCenterPlanTests : IDisposable
     }
 
     /// <summary>A Planning Center Services API with two service types, three plans and one plan's items.</summary>
+    [Fact]
+    public async Task Sending_a_schedule_adds_only_what_the_plan_does_not_have()
+    {
+        var server = new FakePlans();
+        var plan = new PlanSummary("10", "100", "Sunday morning", "Advent 3", "15 December 2026", null);
+        var result = await new PlanningCenterPlans(() => server).SendAsync("app", "secret", plan,
+        [
+            new PlanItemToSend("welcome", "Good morning"),
+            new PlanItemToSend("Children's corner", "  Story time\nfor the children  "),
+            new PlanItemToSend(" ", "nothing"),
+            new PlanItemToSend("Notices", new string('x', 400)),
+            new PlanItemToSend("children's corner", "twice"),
+        ], Ct);
+        Assert.Equal(["Children's corner", "Notices"], result.Added);
+        Assert.Equal(["welcome", "children's corner"], result.AlreadyThere);
+        var first = server.Posted[0].GetProperty("data");
+        Assert.Equal("Item", first.GetProperty("type").GetString());
+        var attributes = first.GetProperty("attributes");
+        Assert.Equal(("Children's corner", "item", 8), (attributes.GetProperty("title").GetString(), attributes.GetProperty("item_type").GetString(), attributes.GetProperty("sequence").GetInt32()));
+        Assert.Equal("Story time\nfor the children", attributes.GetProperty("description").GetString());
+        var notices = server.Posted[1].GetProperty("data").GetProperty("attributes");
+        Assert.Equal(9, notices.GetProperty("sequence").GetInt32());
+        Assert.Equal(250, notices.GetProperty("description").GetString()!.Length);
+        Assert.Contains("POST /services/v2/service_types/10/plans/100/items", server.Requests);
+
+        var readOnly = new FakePlans { RejectWrites = true };
+        var denied = await Assert.ThrowsAsync<UnauthorizedAccessException>(() => new PlanningCenterPlans(() => readOnly).SendAsync("app", "secret", plan, [new PlanItemToSend("New", "")], Ct));
+        Assert.Contains("Editor", denied.Message, StringComparison.Ordinal);
+        await Assert.ThrowsAsync<InvalidDataException>(() => new PlanningCenterPlans(() => server).SendAsync("app", "", plan, [], Ct));
+    }
+
     internal sealed class FakePlans : HttpMessageHandler
     {
         public bool Reject { get; init; }
 
         public string? Authorization { get; private set; }
 
+        public bool RejectWrites { get; init; }
+
         public List<string> Requests { get; } = [];
 
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        /// <summary>The bodies of the items added to a plan.</summary>
+        public List<JsonElement> Posted { get; } = [];
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             Authorization = request.Headers.Authorization?.ToString();
             var path = request.RequestUri!.PathAndQuery;
             lock (Requests)
             {
-                Requests.Add(path);
+                Requests.Add(request.Method + " " + path);
             }
 
-            if (Reject)
+            if (Reject || (RejectWrites && request.Method != HttpMethod.Get))
             {
-                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.Unauthorized));
+                return new HttpResponseMessage(RejectWrites ? HttpStatusCode.Forbidden : HttpStatusCode.Unauthorized);
+            }
+
+            if (request.Method == HttpMethod.Post)
+            {
+                Posted.Add(JsonElement.Parse(await request.Content!.ReadAsStringAsync(cancellationToken)));
+                return new HttpResponseMessage(HttpStatusCode.Created) { Content = new StringContent("""{"data":{"id":"99","type":"Item"}}""", Encoding.UTF8, "application/json") };
             }
 
             object body = path switch
@@ -144,10 +186,10 @@ public sealed class PlanningCenterPlanTests : IDisposable
                 _ => new { data = Array.Empty<object>() },
             };
 
-            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            return new HttpResponseMessage(HttpStatusCode.OK)
             {
                 Content = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json"),
-            });
+            };
         }
 
         private static object Plan(string id, string title, string dates, string sort) =>

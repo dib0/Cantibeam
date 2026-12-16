@@ -121,14 +121,14 @@ internal sealed class FakeDialogs : IDialogService
     /// <summary>What the plan picker does when shown: null is Cancel; otherwise it is run on the picker, which is returned.</summary>
     public Func<PlanPickerViewModel, Task>? PlanPick { get; set; }
 
-    public async Task<PlanPickerViewModel?> ChoosePlanAsync(Cantibeam.Import.Songs.PlanningCenterPlans client, string applicationId)
+    public async Task<PlanPickerViewModel?> ChoosePlanAsync(Cantibeam.Import.Songs.PlanningCenterPlans client, string applicationId, bool sending = false)
     {
         if (PlanPick is not { } pick)
         {
             return null;
         }
 
-        var vm = new PlanPickerViewModel(client, applicationId);
+        var vm = new PlanPickerViewModel(client, applicationId, sending);
         await pick(vm);
         return vm;
     }

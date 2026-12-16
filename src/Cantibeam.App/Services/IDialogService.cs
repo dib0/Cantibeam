@@ -55,7 +55,7 @@ public interface IDialogService
     /// <summary>Shows the templates; true when the user chose one to start a schedule from.</summary>
     Task<bool> ShowTemplatesAsync(ViewModels.TemplatesViewModel templates);
 
-    Task<ViewModels.PlanPickerViewModel?> ChoosePlanAsync(Import.Songs.PlanningCenterPlans client, string applicationId);
+    Task<ViewModels.PlanPickerViewModel?> ChoosePlanAsync(Import.Songs.PlanningCenterPlans client, string applicationId, bool sending = false);
 
     /// <summary>Shows the song usage log, with the report for CCLI.</summary>
     Task ShowSongUsageAsync();
