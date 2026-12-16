@@ -1029,5 +1029,9 @@
   "Start / pause": "Start / pauze",
   "Reset the stopwatch": "Stopwatch op nul zetten",
   "Stopwatch": "Stopwatch",
-  "Reset watch": "Op nul"
+  "Reset watch": "Op nul",
+  "Default camera": "Standaardcamera",
+  "Camera or capture card": "Camera of capturekaart",
+  "Look again": "Opnieuw zoeken",
+  "The camera picture shows behind the text while the item is live, without sound, for example a camera on the stage or the output of a video mixer through a capture card. This preview shows the background colour.": "Het camerabeeld staat achter de tekst zolang het onderdeel live is, zonder geluid, bijvoorbeeld een camera op het podium of de uitgang van een videomixer via een capturekaart. Deze voorbeeldweergave toont de achtergrondkleur."
 }

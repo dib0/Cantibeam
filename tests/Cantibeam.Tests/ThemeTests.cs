@@ -5,6 +5,41 @@ namespace Cantibeam.Tests;
 public class ThemeTests
 {
     [Fact]
+    public void A_camera_background_is_kept_and_quelea_sees_the_colour()
+    {
+        var theme = Theme.Default with { BackgroundKind = BackgroundKind.Camera, BackgroundPath = "Cam Link 4K", BackgroundColor = new ThemeColor(0, 0, 255) };
+        var text = QueleaThemeFormat.Format(theme);
+        Assert.Contains("$backgroundcolour:", text, StringComparison.Ordinal);
+        var back = QueleaThemeFormat.Parse(text);
+        Assert.Equal(BackgroundKind.Camera, back.BackgroundKind);
+        Assert.Equal("Cam Link 4K", back.BackgroundPath);
+        Assert.Equal("capture:Cam Link 4K", back.BackgroundSource);
+        Assert.Equal(BackgroundKind.Camera, QueleaThemeFormat.Parse("themename:x$backgroundcamera:").BackgroundKind);
+        Assert.Equal("capture:", QueleaThemeFormat.Parse("themename:x$backgroundcamera:").BackgroundSource);
+        Assert.Null(Theme.Default.BackgroundSource);
+        Assert.Equal("a.mp4", (Theme.Default with { BackgroundKind = BackgroundKind.Video, BackgroundPath = "a.mp4" }).BackgroundSource);
+    }
+
+    [Fact]
+    public void Cameras_open_the_way_each_system_does_it()
+    {
+        Assert.Equal("Cam", CaptureDevice.FromSource(CaptureDevice.Source(" Cam ")));
+        Assert.Equal(string.Empty, CaptureDevice.FromSource(CaptureDevice.Source(null)));
+        Assert.Null(CaptureDevice.FromSource("C:/video.mp4"));
+        Assert.Null(CaptureDevice.FromSource(null));
+
+        var (windows, options) = CaptureDevice.Open("Cam Link 4K", System.Runtime.InteropServices.OSPlatform.Windows);
+        Assert.Equal("dshow://", windows);
+        Assert.Equal(":dshow-vdev=Cam Link 4K", options[0]);
+        Assert.Contains(":dshow-adev=none", options);
+        Assert.DoesNotContain(CaptureDevice.Open("", System.Runtime.InteropServices.OSPlatform.Windows).Options, o => o.StartsWith(":dshow-vdev", StringComparison.Ordinal));
+        Assert.Equal("v4l2:///dev/video2", CaptureDevice.Open("/dev/video2", System.Runtime.InteropServices.OSPlatform.Linux).Location);
+        Assert.Equal("v4l2:///dev/video0", CaptureDevice.Open(" ", System.Runtime.InteropServices.OSPlatform.Linux).Location);
+        Assert.Equal("avcapture://", CaptureDevice.Open("", System.Runtime.InteropServices.OSPlatform.OSX).Location);
+        Assert.Equal(System.Runtime.InteropServices.OSPlatform.Windows, CaptureDevice.CurrentPlatform);
+    }
+
+    [Fact]
     public void A_theme_keeps_its_own_transition()
     {
         Assert.Null(QueleaThemeFormat.Parse(QueleaThemeFormat.Format(Theme.Default)).FadeMilliseconds);

@@ -14,7 +14,7 @@ public sealed class ThemesViewModelTests
         var vm = new ThemesViewModel(data.Services, dialogs);
         Assert.Same(data.Services.Themes[0], vm.SelectedTheme);
         Assert.NotEmpty(vm.Fonts);
-        Assert.Equal(3, vm.BackgroundKinds.Count);
+        Assert.Equal(4, vm.BackgroundKinds.Count);
         Assert.NotEmpty(vm.Positions);
         Assert.NotEmpty(vm.Alignments);
         Assert.Equal(2, vm.SampleSlide.Lines.Count);
@@ -132,5 +132,39 @@ public sealed class ThemesViewModelTests
         Assert.False(vm.DeleteCommand.CanExecute(null));
         await vm.DeleteCommand.ExecuteAsync(null);
         Assert.Single(vm.Themes);
+    });
+
+    [Fact]
+    public Task A_camera_background_is_chosen_from_the_cameras_found() => UI.Run(async () =>
+    {
+        using var data = await TestData.CreateAsync();
+        var found = new List<string> { "Cam Link 4K", "USB Video" };
+        var vm = new ThemesViewModel(data.Services, new FakeDialogs(), () => found);
+        Assert.Single(vm.Cameras);
+        Assert.Equal(4, vm.BackgroundKinds.Count);
+
+        vm.BackgroundKind = BackgroundKind.Camera;
+        Assert.True(vm.IsCameraBackground && vm.IsMovingBackground && !vm.IsVideoBackground);
+        Assert.Equal(3, vm.Cameras.Count);
+        Assert.Equal("Default camera", vm.Camera.ToString());
+        Assert.Equal(string.Empty, vm.PreviewTheme!.BackgroundPath);
+        vm.Camera = vm.Cameras[1];
+        Assert.Equal("capture:Cam Link 4K", vm.PreviewTheme!.BackgroundSource);
+        await vm.SaveCommand.ExecuteAsync(null);
+
+        // A theme with a camera that is not plugged in keeps it in the list.
+        found.Clear();
+        var saved = vm.SelectedTheme!;
+        vm.SelectedTheme = null;
+        vm.SelectedTheme = saved;
+        Assert.Equal("Cam Link 4K", vm.Camera.Device);
+        Assert.Equal(2, vm.Cameras.Count);
+        found.Add("Elgato");
+        vm.FindCamerasCommand.Execute(null);
+        Assert.Equal(3, vm.Cameras.Count);
+        Assert.Equal("Cam Link 4K", vm.Camera.Device);
+        vm.BackgroundKind = BackgroundKind.Color;
+        Assert.False(vm.IsMovingBackground);
+        Assert.Null(vm.PreviewTheme!.BackgroundPath);
     });
 }

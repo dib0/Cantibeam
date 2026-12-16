@@ -220,7 +220,8 @@ public sealed partial class LiveController : ViewModelBase, IDisposable
     private void SyncPlayback()
     {
         // The theme's video background plays behind text slides; pictures and videos cover it.
-        if (Deck.Theme is { BackgroundKind: BackgroundKind.Video, BackgroundPath: { } background }
+        // A camera background plays the same way.
+        if (Deck.Theme?.BackgroundSource is { } background
             && Deck.CurrentSlide is { ImagePath: null, VideoPath: null })
         {
             BackgroundPlayback.Play(background);

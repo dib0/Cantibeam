@@ -54,6 +54,7 @@ public static class QueleaThemeFormat
                     }
 
                     break;
+                case "backgroundcamera": background = (BackgroundKind.Camera, value); break;
                 case "vidstretch": theme = theme with { StretchVideo = ParseBool(value) }; break;
                 case "themename": theme = theme with { Name = value }; break;
                 case "themename64":
@@ -111,6 +112,12 @@ public static class QueleaThemeFormat
                 break;
             case BackgroundKind.Video:
                 sb.Append("$backgroundvideo:").Append(theme.BackgroundPath)
+                  .Append("$vidstretch:").Append(Bool(theme.StretchVideo));
+                break;
+            case BackgroundKind.Camera:
+                // Quelea has no camera backgrounds; it shows the colour and ignores the camera key.
+                sb.Append("$backgroundcolour:").Append(theme.BackgroundColor.ToQueleaString())
+                  .Append("$backgroundcamera:").Append(theme.BackgroundPath)
                   .Append("$vidstretch:").Append(Bool(theme.StretchVideo));
                 break;
             default:

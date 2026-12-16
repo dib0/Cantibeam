@@ -390,8 +390,8 @@ public sealed class SlideView : Control
         {
             context.DrawImage(bitmap, Fit(bitmap.Size, bounds, cover: true));
         }
-        else if (theme.BackgroundKind == BackgroundKind.Video && BackgroundPlayback is { } player
-            && string.Equals(player.CurrentPath, theme.BackgroundPath, StringComparison.Ordinal) && player.Frame is { } frame)
+        else if (theme.BackgroundSource is { } source && BackgroundPlayback is { } player
+            && string.Equals(player.CurrentPath, source, StringComparison.Ordinal) && player.Frame is { } frame)
         {
             // A stretched video fills the screen (cropping the edges); otherwise it is fitted inside it.
             context.DrawImage(frame, Fit(frame.Size, bounds, cover: theme.StretchVideo));
@@ -400,7 +400,7 @@ public sealed class SlideView : Control
 
     private void OnBackgroundFrameReady(object? sender, EventArgs e)
     {
-        if (SlideTheme?.BackgroundKind == BackgroundKind.Video || _previous?.Theme?.BackgroundKind == BackgroundKind.Video)
+        if (SlideTheme?.BackgroundSource is not null || _previous?.Theme?.BackgroundSource is not null)
         {
             InvalidateVisual();
         }

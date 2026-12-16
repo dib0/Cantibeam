@@ -5,6 +5,9 @@ public enum BackgroundKind
     Color,
     Image,
     Video,
+
+    /// <summary>A live picture from a camera or capture card; <see cref="Theme.BackgroundPath"/> names the device, empty for the default one.</summary>
+    Camera,
 }
 
 /// <summary>Horizontal text alignment. Values match Quelea's theme integers.</summary>
@@ -56,6 +59,14 @@ public sealed record Theme
 
     /// <summary>Path to the image or video background, for Image and Video kinds.</summary>
     public string? BackgroundPath { get; init; }
+
+    /// <summary>What the background player plays for this theme: the video file or the camera, or null for none.</summary>
+    public string? BackgroundSource => BackgroundKind switch
+    {
+        BackgroundKind.Video => BackgroundPath,
+        BackgroundKind.Camera => CaptureDevice.Source(BackgroundPath),
+        _ => null,
+    };
 
     public bool StretchVideo { get; init; } = true;
     public TextShadow Shadow { get; init; } = new();

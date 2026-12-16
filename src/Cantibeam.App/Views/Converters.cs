@@ -17,6 +17,7 @@ public static class Converters
         BackgroundKind.Color => Loc.T("Colour"),
         BackgroundKind.Image => Loc.T("Picture"),
         BackgroundKind.Video => Loc.T("Video"),
+        BackgroundKind.Camera => Loc.T("Camera or capture card"),
         TextPosition.Default => Loc.T("Default (middle)"),
         TextPosition.TopLeft => Loc.T("Top left"),
         TextPosition.TopCenter => Loc.T("Top centre"),

@@ -1029,5 +1029,9 @@
   "Start / pause": "Iniciar / pausa",
   "Reset the stopwatch": "Poner el cronómetro a cero",
   "Stopwatch": "Cronómetro",
-  "Reset watch": "Poner a cero"
+  "Reset watch": "Poner a cero",
+  "Default camera": "Cámara predeterminada",
+  "Camera or capture card": "Cámara o capturadora",
+  "Look again": "Buscar de nuevo",
+  "The camera picture shows behind the text while the item is live, without sound, for example a camera on the stage or the output of a video mixer through a capture card. This preview shows the background colour.": "La imagen de la cámara se muestra detrás del texto mientras el elemento está en directo, sin sonido, por ejemplo una cámara en el escenario o la salida de un mezclador de vídeo a través de una capturadora. Esta vista previa muestra el color de fondo."
 }

@@ -160,7 +160,8 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
 
         Stop();
         CurrentPath = path;
-        if (!File.Exists(path))
+        var device = Core.Themes.CaptureDevice.FromSource(path);
+        if (device is null && !File.Exists(path))
         {
             UnavailableReason = Loc.F("The file {0} was not found.", Path.GetFileName(path));
             return;
@@ -176,7 +177,7 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
         var volume = (int)Math.Clamp(Volume, 0, 100);
         Enqueue(player =>
         {
-            using var media = new Media(libVlc, path, FromType.FromPath);
+            using var media = device is null ? new Media(libVlc, path, FromType.FromPath) : CaptureMedia(libVlc, device);
             if (noAudio)
             {
                 media.AddOption(":no-audio");
@@ -186,6 +187,19 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
             player.Volume = volume;
             player.Play();
         });
+    }
+
+    // A camera or capture card, opened the way this system does it.
+    private static Media CaptureMedia(LibVLC libVlc, string device)
+    {
+        var (location, options) = Core.Themes.CaptureDevice.Open(device, Core.Themes.CaptureDevice.CurrentPlatform);
+        var media = new Media(libVlc, location, FromType.FromLocation);
+        foreach (var option in options)
+        {
+            media.AddOption(option);
+        }
+
+        return media;
     }
 
     public void TogglePause()
