@@ -122,6 +122,50 @@ public class StageDisplayTests
     });
 
     [Fact]
+    public Task Background_and_notices_can_be_hidden_one_by_one() => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        var vm = h.Vm;
+        vm.InsertItem(new TextItem("Notices", "Coffee"), 0);
+        var projector = new ProjectorWindow(stage: false) { DataContext = vm, Width = 640, Height = 360 };
+        var stageWindow = new ProjectorWindow(stage: true) { DataContext = vm, Width = 640, Height = 360 };
+        projector.Show();
+        stageWindow.Show();
+        try
+        {
+            UI.Pump();
+            var notices = Find.Named<Cantibeam.App.Controls.NoticeOverlay>(projector, "Notices");
+            var view = Find.Named<Cantibeam.App.Controls.SlideView>(projector, "View");
+            Assert.True(notices.IsVisible);
+            Assert.False(view.HideBackground);
+
+            vm.ToggleHideNoticesCommand.Execute(null);
+            vm.ToggleHideBackgroundCommand.Execute(null);
+            UI.Pump();
+            Assert.False(notices.IsVisible);
+            Assert.True(view.HideBackground);
+            Assert.False(Find.Named<Cantibeam.App.Controls.NoticeOverlay>(stageWindow, "Notices").IsVisible);
+
+            vm.RunCommand(new Cantibeam.App.Services.RemoteCommand("notices"));
+            vm.RunCommand(new Cantibeam.App.Services.RemoteCommand("background"));
+            UI.Pump();
+            Assert.True(notices.IsVisible);
+            Assert.False(view.HideBackground);
+
+            // The live status says the background is hidden while an item is live.
+            vm.RunCommand(new Cantibeam.App.Services.RemoteCommand("item", 0));
+            vm.LiveControl.IsBackgroundHidden = true;
+            Assert.EndsWith("background hidden", vm.LiveControl.LiveStatus, StringComparison.Ordinal);
+            Assert.Contains(Cantibeam.App.Views.ShortcutsWindow.Shortcuts, s => s.Keys == "Ctrl+Shift+N");
+        }
+        finally
+        {
+            projector.Close();
+            stageWindow.Close();
+        }
+    });
+
+    [Fact]
     public Task Stage_layouts_show_the_next_slide_the_projector_or_only_the_time() => UI.Run(async () =>
     {
         using var h = await MainHarness.CreateAsync();

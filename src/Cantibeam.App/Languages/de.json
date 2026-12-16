@@ -1003,5 +1003,14 @@
   "Lyrics with the first line of the next slide": "Text mit der ersten Zeile der nächsten Folie",
   "Lyrics with the whole next slide": "Text mit der ganzen nächsten Folie",
   "Lyrics with a picture of the projector": "Text mit einem Bild des Beamers",
-  "Large clock and timers, no lyrics": "Große Uhr und Timer, ohne Text"
+  "Large clock and timers, no lyrics": "Große Uhr und Timer, ohne Text",
+  "Hide background": "Hintergrund ausblenden",
+  "Hide notices": "Laufschriften ausblenden",
+  "Hide _background": "Hinter_grund ausblenden",
+  "Hide n_otices": "Lauf_schriften ausblenden",
+  "Show the text without the background picture or video (Ctrl+Shift+T)": "Den Text ohne Hintergrundbild oder -video zeigen (Strg+Umschalt+T)",
+  "Take the scrolling notices off the projector; they stay in the list (Ctrl+Shift+N)": "Die Laufschriften vom Beamer nehmen; sie bleiben in der Liste (Strg+Umschalt+N)",
+  "Hide the background (text on black)": "Hintergrund ausblenden (Text auf Schwarz)",
+  "Hide the notices": "Laufschriften ausblenden",
+  "Live: {0}  ({1}/{2}), background hidden": "Live: {0}  ({1}/{2}), Hintergrund ausgeblendet"
 }

@@ -1003,5 +1003,14 @@
   "Lyrics with the first line of the next slide": "Tekst met de eerste regel van de volgende dia",
   "Lyrics with the whole next slide": "Tekst met de hele volgende dia",
   "Lyrics with a picture of the projector": "Tekst met een beeld van de beamer",
-  "Large clock and timers, no lyrics": "Grote klok en timers, zonder tekst"
+  "Large clock and timers, no lyrics": "Grote klok en timers, zonder tekst",
+  "Hide background": "Achtergrond verbergen",
+  "Hide notices": "Meldingen verbergen",
+  "Hide _background": "Achter_grond verbergen",
+  "Hide n_otices": "Meldingen ver_bergen",
+  "Show the text without the background picture or video (Ctrl+Shift+T)": "De tekst tonen zonder achtergrondafbeelding of -video (Ctrl+Shift+T)",
+  "Take the scrolling notices off the projector; they stay in the list (Ctrl+Shift+N)": "De lopende meldingen van de beamer halen; ze blijven in de lijst (Ctrl+Shift+N)",
+  "Hide the background (text on black)": "Achtergrond verbergen (tekst op zwart)",
+  "Hide the notices": "Meldingen verbergen",
+  "Live: {0}  ({1}/{2}), background hidden": "Live: {0}  ({1}/{2}), achtergrond verborgen"
 }

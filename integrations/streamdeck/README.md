@@ -12,6 +12,8 @@ Elgato program, you need no plugin: turn it on in Cantibeam under **Options > St
 | Previous item, Next item | Puts the item before or after the live one live. | |
 | Black screen | Black screen on or off. | red while black |
 | Hide text | Hides or shows the text. | orange while hidden |
+| Hide background | The text without the background picture or video. | orange while hidden |
+| Hide notices | Takes the scrolling notices off the projector. | orange while hidden |
 | Logo | Shows or hides the logo. | blue while shown |
 | Clear | Clears the live screen. | |
 | Go to section | Jumps to a section of the live song: C, V2, B. | |

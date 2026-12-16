@@ -43,6 +43,8 @@ test('keys show the live state', () => {
   assert.deepEqual(lib.viewFor('black', {}, state), { state: 1 });
   assert.deepEqual(lib.viewFor('hide', {}, state), { state: 0 });
   assert.deepEqual(lib.viewFor('logo', {}, state), { state: 1 });
+  assert.deepEqual(lib.viewFor('background', {}, { isBackgroundHidden: true }), { state: 1 });
+  assert.deepEqual(lib.viewFor('notices', {}, state), { state: 0 });
   assert.deepEqual(lib.viewFor('item', { argument: '2' }, state), { state: 1, title: '2\nPsalm 42 …' });
   assert.deepEqual(lib.viewFor('item', { argument: '1' }, state), { state: 0, title: '1\nWelcome' });
   assert.deepEqual(lib.viewFor('item', { argument: '9' }, state), { state: 0, title: '9' });

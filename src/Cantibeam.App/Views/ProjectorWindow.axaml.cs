@@ -30,6 +30,10 @@ public partial class ProjectorWindow : Window
             StageMessage.Bind(IsVisibleProperty, new Avalonia.Data.Binding("Stage.HasMessage"));
             SizeChanged += (_, e) => ScaleStageText(e.NewSize);
         }
+        else
+        {
+            Notices.Bind(IsVisibleProperty, new Avalonia.Data.Binding("!LiveControl.AreNoticesHidden"));
+        }
     }
 
     /// <summary>Whether this window is the stage view.</summary>

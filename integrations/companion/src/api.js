@@ -105,6 +105,8 @@ function variablesFor(state) {
     black: Boolean(live.isBlack),
     text_hidden: Boolean(live.isTextHidden),
     logo: Boolean(live.isLogoShown),
+    background_hidden: Boolean(live.isBackgroundHidden),
+    notices_hidden: Boolean(live.areNoticesHidden),
   };
 }
 
@@ -118,6 +120,10 @@ function feedbackOn(id, options, state) {
       return Boolean(live.isTextHidden);
     case 'logo':
       return Boolean(live.isLogoShown);
+    case 'background_hidden':
+      return Boolean(live.isBackgroundHidden);
+    case 'notices_hidden':
+      return Boolean(live.areNoticesHidden);
     case 'item_live':
       return Number.isInteger(live.liveItem) && live.liveItem >= 0 && live.liveItem === Number(options?.item) - 1;
     case 'message_shown':

@@ -10,15 +10,15 @@ Controls [Cantibeam](https://github.com/dib0/Cantibeam), the free church present
 
 ### Actions
 
-Next and previous slide, Go to slide, Next and previous item, Go to item, Go to section of the live song (C, V2, B), Black screen, Hide text, Logo, Clear, Stage message (variables allowed) and Clear stage message.
+Next and previous slide, Go to slide, Next and previous item, Go to item, Go to section of the live song (C, V2, B), Black screen, Hide text, Hide background, Hide notices, Logo, Clear, Stage message (variables allowed) and Clear stage message.
 
 ### Feedbacks
 
-Black screen is on, Text is hidden, Logo is showing, Item is live and A stage message is showing.
+Black screen is on, Text is hidden, Background is hidden, Notices are hidden, Logo is showing, Item is live and A stage message is showing.
 
 ### Variables
 
-`title`, `slide`, `slides`, `section`, `item`, `item_title`, `next_item_title`, `items`, `message`, `black`, `text_hidden` and `logo`, for example `$(cantibeam:title)`.
+`title`, `slide`, `slides`, `section`, `item`, `item_title`, `next_item_title`, `items`, `message`, `black`, `text_hidden`, `background_hidden`, `notices_hidden` and `logo`, for example `$(cantibeam:title)`.
 
 ### Presets
 

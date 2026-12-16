@@ -20,7 +20,7 @@
     </Border>
     <Panel>
       <c:SlideView x:Name="View" Slide="{Binding Live.CurrentSlide}" SlideTheme="{Binding Live.Theme}"
-                   IsBlack="{Binding LiveControl.IsBlack}" HideText="{Binding LiveControl.IsTextHidden}" ShowLogo="{Binding LiveControl.IsLogoShown}" LogoPath="{Binding LogoPath}" LogoSizePercent="{Binding LogoSizePercent}" TimerStart="{Binding LiveControl.LiveStartedAt}" Playback="{Binding LiveControl.Playback}" BackgroundPlayback="{Binding LiveControl.BackgroundPlayback}" ShowMediaLabels="False"
+                   IsBlack="{Binding LiveControl.IsBlack}" HideText="{Binding LiveControl.IsTextHidden}" HideBackground="{Binding LiveControl.IsBackgroundHidden}" ShowLogo="{Binding LiveControl.IsLogoShown}" LogoPath="{Binding LogoPath}" LogoSizePercent="{Binding LogoSizePercent}" TimerStart="{Binding LiveControl.LiveStartedAt}" Playback="{Binding LiveControl.Playback}" BackgroundPlayback="{Binding LiveControl.BackgroundPlayback}" ShowMediaLabels="False"
                    FadeMilliseconds="{Binding FadeMilliseconds}"
                    MinFontSize="{Binding MinFontSize}" MaxFontSize="{Binding MaxFontSize}" />
       <c:NoticeOverlay x:Name="Notices" Board="{Binding Notices}" />
@@ -28,7 +28,7 @@
       <Border x:Name="StageProjector" IsVisible="False" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,24,16"
               BorderBrush="#FF606060" BorderThickness="2" Background="Black">
         <c:SlideView x:Name="StageProjectorView" Slide="{Binding Live.CurrentSlide}" SlideTheme="{Binding Live.Theme}"
-                     IsBlack="{Binding LiveControl.IsBlack}" HideText="{Binding LiveControl.IsTextHidden}" ShowLogo="{Binding LiveControl.IsLogoShown}"
+                     IsBlack="{Binding LiveControl.IsBlack}" HideText="{Binding LiveControl.IsTextHidden}" HideBackground="{Binding LiveControl.IsBackgroundHidden}" ShowLogo="{Binding LiveControl.IsLogoShown}"
                      LogoPath="{Binding LogoPath}" LogoSizePercent="{Binding LogoSizePercent}" TimerStart="{Binding LiveControl.LiveStartedAt}" ShowMediaLabels="False"
                      FadeMilliseconds="0" MinFontSize="{Binding MinFontSize}" MaxFontSize="{Binding MaxFontSize}" />
       </Border>

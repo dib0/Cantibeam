@@ -1003,5 +1003,14 @@
   "Lyrics with the first line of the next slide": "Letra con la primera línea de la diapositiva siguiente",
   "Lyrics with the whole next slide": "Letra con toda la diapositiva siguiente",
   "Lyrics with a picture of the projector": "Letra con una imagen del proyector",
-  "Large clock and timers, no lyrics": "Reloj y temporizadores grandes, sin letra"
+  "Large clock and timers, no lyrics": "Reloj y temporizadores grandes, sin letra",
+  "Hide background": "Ocultar fondo",
+  "Hide notices": "Ocultar avisos",
+  "Hide _background": "Ocultar _fondo",
+  "Hide n_otices": "Ocultar a_visos",
+  "Show the text without the background picture or video (Ctrl+Shift+T)": "Mostrar el texto sin la imagen o el vídeo de fondo (Ctrl+Mayús+T)",
+  "Take the scrolling notices off the projector; they stay in the list (Ctrl+Shift+N)": "Quitar los avisos del proyector; siguen en la lista (Ctrl+Mayús+N)",
+  "Hide the background (text on black)": "Ocultar el fondo (texto sobre negro)",
+  "Hide the notices": "Ocultar los avisos",
+  "Live: {0}  ({1}/{2}), background hidden": "En vivo: {0}  ({1}/{2}), fondo oculto"
 }

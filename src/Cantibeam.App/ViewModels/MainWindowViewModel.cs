@@ -264,6 +264,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         isBlack = LiveControl.IsBlack,
         isTextHidden = LiveControl.IsTextHidden,
         isLogoShown = LiveControl.IsLogoShown,
+        isBackgroundHidden = LiveControl.IsBackgroundHidden,
+        areNoticesHidden = LiveControl.AreNoticesHidden,
         liveItem = Live.Item is { } live ? ScheduleItems.IndexOf(live) : -1,
         slides = Live.Slides.Select(s => new
         {
@@ -314,6 +316,12 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
                 break;
             case "hide":
                 ToggleHideText();
+                break;
+            case "background":
+                ToggleHideBackground();
+                break;
+            case "notices":
+                ToggleHideNotices();
                 break;
             case "logo" when HasLogo():
                 LiveControl.IsLogoShown = !LiveControl.IsLogoShown;
@@ -1628,6 +1636,14 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
 
     [RelayCommand]
     private void ToggleHideText() => LiveControl.IsTextHidden = !LiveControl.IsTextHidden;
+
+    /// <summary>Takes the theme's background off the projector, or puts it back; the text stays.</summary>
+    [RelayCommand]
+    private void ToggleHideBackground() => LiveControl.IsBackgroundHidden = !LiveControl.IsBackgroundHidden;
+
+    /// <summary>Takes the scrolling notices off the projector, or puts them back; they stay in the list.</summary>
+    [RelayCommand]
+    private void ToggleHideNotices() => LiveControl.AreNoticesHidden = !LiveControl.AreNoticesHidden;
 
     private bool HasLogo() => !string.IsNullOrEmpty(LogoPath) && File.Exists(LogoPath);
 

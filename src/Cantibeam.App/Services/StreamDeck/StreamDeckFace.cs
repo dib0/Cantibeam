@@ -36,6 +36,8 @@ public enum StreamDeckIcon
     NextItem,
     Black,
     HideText,
+    HideBackground,
+    HideNotices,
     Logo,
     Clear,
     Message,
@@ -136,6 +138,26 @@ public sealed record StreamDeckFace(StreamDeckIcon Icon, string Label, string? B
                     canvas.DrawLine(l, b, r, t, cross);
                 }
 
+                break;
+            case StreamDeckIcon.HideBackground:
+                canvas.DrawRect(box, stroke);
+                Triangle(canvas, ink, l + w * 0.2f, b - h * 0.2f, cx, cy - h * 0.05f, r - w * 0.2f, b - h * 0.2f);
+                using (var gap = new SKPaint { Color = background, IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = w / 5 })
+                {
+                    canvas.DrawLine(l, t, r, b, gap);
+                }
+
+                canvas.DrawLine(l, t, r, b, stroke);
+                break;
+            case StreamDeckIcon.HideNotices:
+                canvas.DrawRoundRect(new SKRect(l, t, r, b - h * 0.25f), w * 0.15f, h * 0.15f, stroke);
+                Triangle(canvas, ink, l + w * 0.2f, b - h * 0.3f, l + w * 0.45f, b - h * 0.3f, l + w * 0.2f, b);
+                using (var gap = new SKPaint { Color = background, IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = w / 5 })
+                {
+                    canvas.DrawLine(l, t, r, b, gap);
+                }
+
+                canvas.DrawLine(l, t, r, b, stroke);
                 break;
             case StreamDeckIcon.Logo:
                 canvas.DrawCircle(cx, cy, w * 0.45f, stroke);

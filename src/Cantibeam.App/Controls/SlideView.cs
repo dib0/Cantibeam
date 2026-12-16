@@ -20,6 +20,9 @@ public sealed class SlideView : Control
     public static readonly StyledProperty<Theme?> SlideThemeProperty = AvaloniaProperty.Register<SlideView, Theme?>(nameof(SlideTheme));
     public static readonly StyledProperty<bool> IsBlackProperty = AvaloniaProperty.Register<SlideView, bool>(nameof(IsBlack));
     public static readonly StyledProperty<bool> HideTextProperty = AvaloniaProperty.Register<SlideView, bool>(nameof(HideText));
+
+    /// <summary>Leave out the theme's background picture or video: the text shows on black.</summary>
+    public static readonly StyledProperty<bool> HideBackgroundProperty = AvaloniaProperty.Register<SlideView, bool>(nameof(HideBackground));
     public static readonly StyledProperty<int> FadeMillisecondsProperty = AvaloniaProperty.Register<SlideView, int>(nameof(FadeMilliseconds));
     public static readonly StyledProperty<double> MinFontSizeProperty = AvaloniaProperty.Register<SlideView, double>(nameof(MinFontSize), 24);
     public static readonly StyledProperty<double> MaxFontSizeProperty = AvaloniaProperty.Register<SlideView, double>(nameof(MaxFontSize), 96);
@@ -66,7 +69,7 @@ public sealed class SlideView : Control
 
     static SlideView()
     {
-        AffectsRender<SlideView>(SlideProperty, SlideThemeProperty, IsBlackProperty, HideTextProperty, ShowLogoProperty, LogoPathProperty, LogoSizePercentProperty, StageModeProperty, NextSlideProperty, ShowChordsProperty, WholeNextSlideProperty, StageTextScaleProperty, MinFontSizeProperty, MaxFontSizeProperty);
+        AffectsRender<SlideView>(SlideProperty, SlideThemeProperty, IsBlackProperty, HideTextProperty, HideBackgroundProperty, ShowLogoProperty, LogoPathProperty, LogoSizePercentProperty, StageModeProperty, NextSlideProperty, ShowChordsProperty, WholeNextSlideProperty, StageTextScaleProperty, MinFontSizeProperty, MaxFontSizeProperty);
         ClipToBoundsProperty.OverrideDefaultValue<SlideView>(true);
     }
 
@@ -79,6 +82,7 @@ public sealed class SlideView : Control
     public Theme? SlideTheme { get => GetValue(SlideThemeProperty); set => SetValue(SlideThemeProperty, value); }
     public bool IsBlack { get => GetValue(IsBlackProperty); set => SetValue(IsBlackProperty, value); }
     public bool HideText { get => GetValue(HideTextProperty); set => SetValue(HideTextProperty, value); }
+    public bool HideBackground { get => GetValue(HideBackgroundProperty); set => SetValue(HideBackgroundProperty, value); }
     public int FadeMilliseconds { get => GetValue(FadeMillisecondsProperty); set => SetValue(FadeMillisecondsProperty, value); }
     public double MinFontSize { get => GetValue(MinFontSizeProperty); set => SetValue(MinFontSizeProperty, value); }
     public double MaxFontSize { get => GetValue(MaxFontSizeProperty); set => SetValue(MaxFontSizeProperty, value); }
@@ -367,6 +371,12 @@ public sealed class SlideView : Control
 
     private void DrawBackground(DrawingContext context, Rect bounds, Theme theme)
     {
+        if (HideBackground)
+        {
+            context.FillRectangle(Brushes.Black, bounds);
+            return;
+        }
+
         context.FillRectangle(new SolidColorBrush(ToColor(theme.BackgroundColor)), bounds);
         if (theme.BackgroundKind == BackgroundKind.Image && Picture(theme.BackgroundPath) is { } bitmap)
         {

@@ -148,6 +148,54 @@
       "DisableAutomaticStates": true
     },
     {
+      "UUID": "io.github.dib0.cantibeam.background",
+      "Name": "Hide background",
+      "Tooltip": "Shows the text without the background picture or video. Lit orange while hidden.",
+      "Icon": "imgs/actions/background",
+      "States": [
+        {
+          "Image": "imgs/actions/background-key",
+          "TitleAlignment": "bottom",
+          "FontSize": 10
+        },
+        {
+          "Image": "imgs/actions/background-on",
+          "TitleAlignment": "bottom",
+          "FontSize": 10
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "pi/settings.html",
+      "SupportedInMultiActions": true,
+      "DisableAutomaticStates": true
+    },
+    {
+      "UUID": "io.github.dib0.cantibeam.notices",
+      "Name": "Hide notices",
+      "Tooltip": "Takes the scrolling notices off the projector; they stay in the list. Lit orange while hidden.",
+      "Icon": "imgs/actions/notices",
+      "States": [
+        {
+          "Image": "imgs/actions/notices-key",
+          "TitleAlignment": "bottom",
+          "FontSize": 10
+        },
+        {
+          "Image": "imgs/actions/notices-on",
+          "TitleAlignment": "bottom",
+          "FontSize": 10
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "pi/settings.html",
+      "SupportedInMultiActions": true,
+      "DisableAutomaticStates": true
+    },
+    {
       "UUID": "io.github.dib0.cantibeam.logo",
       "Name": "Logo",
       "Tooltip": "Shows or hides the logo. Lit blue while the logo shows.",

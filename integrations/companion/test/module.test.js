@@ -35,7 +35,7 @@ require.cache[basePath] = {
 };
 const { CantibeamInstance, presets, VARIABLES } = require('../src/main.js');
 
-const STATE = { title: 'Psalm 42', index: 1, isBlack: true, isTextHidden: false, isLogoShown: false, liveItem: 0,
+const STATE = { title: 'Psalm 42', index: 1, isBlack: true, isTextHidden: false, isLogoShown: false, isBackgroundHidden: false, areNoticesHidden: true, liveItem: 0,
   slides: [{ label: 'Verse 1' }, { label: 'Chorus' }], schedule: [{ title: 'Psalm 42' }, { title: 'Notices' }], stage: { message: 'Wrap up' } };
 
 function cantibeam(seen, { secure = false } = {}) {
@@ -73,13 +73,15 @@ const until = async check => {
 
 test('variables and feedbacks follow the live state', () => {
   assert.deepEqual(api.variablesFor(STATE), { title: 'Psalm 42', slide: 2, slides: 2, section: 'Chorus', item: 1, item_title: 'Psalm 42',
-    next_item_title: 'Notices', items: 2, message: 'Wrap up', black: true, text_hidden: false, logo: false });
+    next_item_title: 'Notices', items: 2, message: 'Wrap up', black: true, text_hidden: false, logo: false, background_hidden: false, notices_hidden: true });
   assert.deepEqual(api.variablesFor(null), { title: '', slide: 0, slides: 0, section: '', item: 0, item_title: '', next_item_title: '',
-    items: 0, message: '', black: false, text_hidden: false, logo: false });
+    items: 0, message: '', black: false, text_hidden: false, logo: false, background_hidden: false, notices_hidden: false });
   assert.equal(api.variablesFor({ liveItem: -1, schedule: [{ title: 'First' }] }).next_item_title, 'First');
   assert.equal(api.feedbackOn('black', {}, STATE), true);
   assert.equal(api.feedbackOn('hidden', {}, STATE), false);
   assert.equal(api.feedbackOn('logo', {}, STATE), false);
+  assert.equal(api.feedbackOn('background_hidden', {}, STATE), false);
+  assert.equal(api.feedbackOn('notices_hidden', {}, STATE), true);
   assert.equal(api.feedbackOn('item_live', { item: 1 }, STATE), true);
   assert.equal(api.feedbackOn('item_live', { item: 2 }, STATE), false);
   assert.equal(api.feedbackOn('item_live', { item: 0 }, { liveItem: -1 }), false);
@@ -130,7 +132,7 @@ test('the module runs actions, sets variables and checks feedbacks', async () =>
     await instance.init({ host: '127.0.0.1', port: server.address().port, https: false, token: 'good' });
     await until(() => recorded.variables.length > 0);
     assert.equal(recorded.variables[0].title, 'Psalm 42');
-    assert.deepEqual(recorded.checked[0], ['black', 'hidden', 'logo', 'item_live', 'message_shown']);
+    assert.deepEqual(recorded.checked[0], ['black', 'hidden', 'logo', 'background_hidden', 'notices_hidden', 'item_live', 'message_shown']);
     assert.equal(recorded.status.at(-1)[0], 'ok');
     assert.equal(instance.feedbackDefs.black.callback({ options: {} }), true);
     assert.equal(instance.feedbackDefs.item_live.callback({ options: { item: 2 } }), false);

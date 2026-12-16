@@ -66,7 +66,7 @@ class CantibeamInstance extends InstanceBase {
           this.version = answer.version;
           this.state = answer.state;
           this.setVariableValues(variablesFor(this.state));
-          this.checkFeedbacks('black', 'hidden', 'logo', 'item_live', 'message_shown');
+          this.checkFeedbacks('black', 'hidden', 'logo', 'background_hidden', 'notices_hidden', 'item_live', 'message_shown');
         }
       } catch (error) {
         if (generation !== this.generation) return;
@@ -95,6 +95,8 @@ class CantibeamInstance extends InstanceBase {
       previous_item: simple('Previous item', 'previous-item', 'Puts the item before the live one live.'),
       black: simple('Black screen on or off', 'black'),
       hide: simple('Hide text on or off', 'hide'),
+      background: simple('Hide background on or off', 'background', 'The text stays, on black.'),
+      notices: simple('Hide notices on or off', 'notices', 'The scrolling notices leave the projector but stay in the list.'),
       logo: simple('Logo on or off', 'logo'),
       clear: simple('Clear the live screen', 'clear'),
       clear_message: simple('Clear stage message', 'clear-message'),
@@ -136,6 +138,8 @@ class CantibeamInstance extends InstanceBase {
       black: { ...boolean('Black screen is on', RED), callback: on('black') },
       hidden: { ...boolean('Text is hidden', ORANGE), callback: on('hidden') },
       logo: { ...boolean('Logo is showing', BLUE), callback: on('logo') },
+      background_hidden: { ...boolean('Background is hidden', ORANGE), callback: on('background_hidden') },
+      notices_hidden: { ...boolean('Notices are hidden', ORANGE), callback: on('notices_hidden') },
       item_live: {
         ...boolean('Item is live', GREEN, [{ type: 'number', id: 'item', label: 'Item in the schedule (from 1)', default: 1, min: 1, max: 999 }]),
         callback: on('item_live'),
@@ -158,6 +162,8 @@ const VARIABLES = [
   { variableId: 'black', name: 'Black screen is on' },
   { variableId: 'text_hidden', name: 'Text is hidden' },
   { variableId: 'logo', name: 'Logo is showing' },
+  { variableId: 'background_hidden', name: 'Background is hidden' },
+  { variableId: 'notices_hidden', name: 'Notices are hidden' },
 ];
 
 function presets() {
@@ -175,6 +181,8 @@ function presets() {
     black: button('Screen', 'Black screen', 'Black', 'black', {}, [{ feedbackId: 'black', options: {}, style: { bgcolor: RED, color: WHITE } }]),
     hide: button('Screen', 'Hide text', 'Hide text', 'hide', {}, [{ feedbackId: 'hidden', options: {}, style: { bgcolor: ORANGE, color: WHITE } }]),
     logo: button('Screen', 'Logo', 'Logo', 'logo', {}, [{ feedbackId: 'logo', options: {}, style: { bgcolor: BLUE, color: WHITE } }]),
+    background: button('Screen', 'Hide background', 'Hide back-ground', 'background', {}, [{ feedbackId: 'background_hidden', options: {}, style: { bgcolor: ORANGE, color: WHITE } }]),
+    notices: button('Screen', 'Hide notices', 'Hide notices', 'notices', {}, [{ feedbackId: 'notices_hidden', options: {}, style: { bgcolor: ORANGE, color: WHITE } }]),
     clear: button('Screen', 'Clear', 'Clear', 'clear'),
     live_title: { type: 'button', category: 'Screen', name: 'Live title and slide',
       style: { text: '$(cantibeam:title)\\n$(cantibeam:slide)/$(cantibeam:slides)', size: 'auto', color: WHITE, bgcolor: combineRgb(0, 0, 0) },

@@ -29,6 +29,8 @@
     <KeyBinding Gesture="Ctrl+B" Command="{Binding ToggleBlackCommand}" />
     <KeyBinding Gesture="Ctrl+T" Command="{Binding ToggleHideTextCommand}" />
     <KeyBinding Gesture="Ctrl+L" Command="{Binding ToggleLogoCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+T" Command="{Binding ToggleHideBackgroundCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+N" Command="{Binding ToggleHideNoticesCommand}" />
     <KeyBinding Gesture="Ctrl+Shift+P" Command="{Binding ToggleProjectorCommand}" />
     <KeyBinding Gesture="F7" Command="{Binding CheckServiceCommand}" />
     <KeyBinding Gesture="Ctrl+P" Command="{Binding PrintSelectedSongCommand}" />
@@ -114,6 +116,12 @@
           </MenuItem>
           <MenuItem Header="_Hide text" Command="{Binding ToggleHideTextCommand}" InputGesture="Ctrl+T" >
             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.HideText}" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="Hide _background" Command="{Binding ToggleHideBackgroundCommand}" InputGesture="Ctrl+Shift+T" >
+            <MenuItem.Icon><PathIcon Data="{StaticResource Icon.HideBackground}" /></MenuItem.Icon>
+          </MenuItem>
+          <MenuItem Header="Hide n_otices" Command="{Binding ToggleHideNoticesCommand}" InputGesture="Ctrl+Shift+N" >
+            <MenuItem.Icon><PathIcon Data="{StaticResource Icon.HideNotices}" /></MenuItem.Icon>
           </MenuItem>
           <MenuItem Header="_Logo" Command="{Binding ToggleLogoCommand}" InputGesture="Ctrl+L" >
             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Logo}" /></MenuItem.Icon>
@@ -566,6 +574,8 @@
               <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4">
                 <ToggleButton Classes="danger square" AutomationProperties.Name="Black screen" ToolTip.Tip="Black screen (Ctrl+B)" IsChecked="{Binding LiveControl.IsBlack}"><PathIcon Data="{StaticResource Icon.Black}" /></ToggleButton>
                 <ToggleButton Classes="danger square" AutomationProperties.Name="Hide text" ToolTip.Tip="Show background only (Ctrl+T)" IsChecked="{Binding LiveControl.IsTextHidden}"><PathIcon Data="{StaticResource Icon.HideText}" /></ToggleButton>
+                <ToggleButton x:Name="HideBackgroundButton" Classes="danger square" AutomationProperties.Name="Hide background" ToolTip.Tip="Show the text without the background picture or video (Ctrl+Shift+T)" IsChecked="{Binding LiveControl.IsBackgroundHidden}"><PathIcon Data="{StaticResource Icon.HideBackground}" /></ToggleButton>
+                <ToggleButton x:Name="HideNoticesButton" Classes="danger square" AutomationProperties.Name="Hide notices" ToolTip.Tip="Take the scrolling notices off the projector; they stay in the list (Ctrl+Shift+N)" IsChecked="{Binding LiveControl.AreNoticesHidden}"><PathIcon Data="{StaticResource Icon.HideNotices}" /></ToggleButton>
                 <ToggleButton Classes="square" AutomationProperties.Name="Logo" ToolTip.Tip="Show the logo (Ctrl+L)" IsChecked="{Binding LiveControl.IsLogoShown, Mode=OneWay}" Command="{Binding ToggleLogoCommand}"><PathIcon Data="{StaticResource Icon.Logo}" /></ToggleButton>
                 <Button Classes="square" AutomationProperties.Name="Clear live" ToolTip.Tip="Clear the live screen (Esc)" Command="{Binding ClearLiveCommand}"><PathIcon Data="{StaticResource Icon.Clear}" /></Button>
                 <Button Classes="square" AutomationProperties.Name="Notices" ToolTip.Tip="Notices scrolling over the projector" Command="{Binding ShowNoticesCommand}"><PathIcon Data="{StaticResource Icon.Notice}" /></Button>
@@ -600,7 +610,7 @@
               <Viewbox Stretch="Uniform">
                 <Panel Width="1920" Height="1080">
                   <c:SlideView Width="1920" Height="1080" Slide="{Binding Live.CurrentSlide}" SlideTheme="{Binding Live.Theme}"
-                               IsBlack="{Binding LiveControl.IsBlack}" HideText="{Binding LiveControl.IsTextHidden}" ShowLogo="{Binding LiveControl.IsLogoShown}" LogoPath="{Binding LogoPath}" LogoSizePercent="{Binding LogoSizePercent}" TimerStart="{Binding LiveControl.LiveStartedAt}" Playback="{Binding LiveControl.Playback}" BackgroundPlayback="{Binding LiveControl.BackgroundPlayback}"
+                               IsBlack="{Binding LiveControl.IsBlack}" HideText="{Binding LiveControl.IsTextHidden}" HideBackground="{Binding LiveControl.IsBackgroundHidden}" ShowLogo="{Binding LiveControl.IsLogoShown}" LogoPath="{Binding LogoPath}" LogoSizePercent="{Binding LogoSizePercent}" TimerStart="{Binding LiveControl.LiveStartedAt}" Playback="{Binding LiveControl.Playback}" BackgroundPlayback="{Binding LiveControl.BackgroundPlayback}"
                                MinFontSize="{Binding MinFontSize}" MaxFontSize="{Binding MaxFontSize}" />
                   <!-- Only on this monitor, not on the projector: makes a black screen impossible to miss. -->
                   <Border x:Name="BlackSign" IsVisible="{Binding LiveControl.IsBlack}" IsHitTestVisible="False"

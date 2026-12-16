@@ -61,6 +61,18 @@ public sealed class SlideViewTests : IDisposable
     });
 
     [Fact]
+    public Task Hiding_the_background_keeps_the_text_on_black() => UI.Run(() =>
+    {
+        var view = new SlideView { Slide = Words("Amazing grace", "how sweet the sound"), SlideTheme = BlueTheme, HideBackground = true };
+        using var render = new Render(view);
+        var frame = render.Capture();
+        Assert.Equal(Colors.Black, Render.Pixel(frame, 2, 2));
+        Assert.True(Render.CountNot(frame, Colors.Black) > 50);
+        view.HideBackground = false;
+        Assert.Equal(Blue, Render.Pixel(render.Capture(), 2, 2));
+    });
+
+    [Fact]
     public void A_song_translation_is_woven_in_line_by_line()
     {
         var (text, ranges) = SlideView.Interleave(["Amazing grace", "how sweet the sound", "that saved"], ["Genade zo", "", "oneindig", "groot"]);

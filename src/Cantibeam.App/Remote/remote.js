@@ -42,6 +42,8 @@ function render(state) {
   $('black').classList.toggle('on', !!state.isBlack);
   $('hide').classList.toggle('on', !!state.isTextHidden);
   $('logo').classList.toggle('on', !!state.isLogoShown);
+  $('background').classList.toggle('on', !!state.isBackgroundHidden);
+  $('notices').classList.toggle('on', !!state.areNoticesHidden);
   $('liveTitle').textContent = state.title ? document.body.dataset.live.replace('{0}', state.title) : document.body.dataset.nothingLive;
   $('slides').replaceChildren(...(state.slides || []).map((slide, i) =>
     entry(slide.label, slide.lines.join('\n'), i === state.index, () => command('slide', i))));
@@ -71,6 +73,8 @@ $('next').addEventListener('click', () => command('next'));
 $('black').addEventListener('click', () => command('black'));
 $('hide').addEventListener('click', () => command('hide'));
 $('logo').addEventListener('click', () => command('logo'));
+$('background').addEventListener('click', () => command('background'));
+$('notices').addEventListener('click', () => command('notices'));
 $('clear').addEventListener('click', () => command('clear'));
 document.addEventListener('keydown', e => {
   if (e.target instanceof HTMLInputElement) return;

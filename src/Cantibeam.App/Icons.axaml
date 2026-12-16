@@ -46,6 +46,9 @@
   <StreamGeometry x:Key="Icon.Audio">M12,3V13.55C11.41,13.21 10.73,13 10,13C7.79,13 6,14.79 6,17C6,19.21 7.79,21 10,21C12.21,21 14,19.21 14,17V7H18V3H12Z</StreamGeometry>
   <StreamGeometry x:Key="Icon.Presentation">M2,3H10A2,2 0 0,1 12,1A2,2 0 0,1 14,3H22V5H21V16H15.25L17,22H15L13.25,16H10.75L9,22H7L8.75,16H3V5H2V3M5,5V14H19V5H5Z</StreamGeometry>
   <StreamGeometry x:Key="Icon.Phone">M17,19H7V5H17M17,1H7C5.89,1 5,1.89 5,3V21A2,2 0 0,0 7,23H17A2,2 0 0,0 19,21V3C19,1.89 18.1,1 17,1Z</StreamGeometry>
+  <!-- A picture and a speech bubble, struck through: the background and the notices taken off the projector. -->
+  <StreamGeometry x:Key="Icon.HideBackground">M19,19H5V5H19M19,3H5A2,2 0 0,0 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3M13.96,12.29L11.21,15.83L9.25,13.47L6.5,17H17.5L13.96,12.29M2.1,4.3L3.5,2.9L21.9,21.3L20.5,22.7Z</StreamGeometry>
+  <StreamGeometry x:Key="Icon.HideNotices">M20,2H4A2,2 0 0,0 2,4V22L6,18H20A2,2 0 0,0 22,16V4A2,2 0 0,0 20,2M20,16H5.17L4,17.17V4H20V16M2.1,4.3L3.5,2.9L21.9,21.3L20.5,22.7Z</StreamGeometry>
   <StreamGeometry x:Key="Icon.Notice">M20,2H4A2,2 0 0,0 2,4V22L6,18H20A2,2 0 0,0 22,16V4A2,2 0 0,0 20,2M6,9H18V11H6M14,14H6V12H14M18,8H6V6H18</StreamGeometry>
   <StreamGeometry x:Key="Icon.Repeat">M17,17H7V14L3,18L7,22V19H19V13H17M7,7H17V10L21,6L17,2V5H5V11H7V7Z</StreamGeometry>
 </ResourceDictionary>

@@ -446,7 +446,7 @@ public sealed partial class RemoteServer : IAsyncDisposable
         Results.Content($"{{\"version\":{_version},\"look\":{_lookVersion},\"page\":{_lyricsPageOptions},\"state\":{_state}}}", "application/json");
 
     private static readonly HashSet<string> KnownActions =
-        ["next", "previous", "black", "hide", "logo", "clear", "slide", "item", "next-item", "previous-item", "section", "message", "clear-message"];
+        ["next", "previous", "black", "hide", "background", "notices", "logo", "clear", "slide", "item", "next-item", "previous-item", "section", "message", "clear-message"];
 
     private sealed record LoginRequest(string? Password);
 

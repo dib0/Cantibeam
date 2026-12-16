@@ -135,11 +135,19 @@ public sealed class StreamDeckControllerTests
         Assert.True(controller.IsConnected);
 
         // Options applied: the new layout shows at once.
-        h.Settings.StreamDeckKeys = ["logo"];
+        h.Settings.StreamDeckKeys = ["logo", "background", "notices"];
         h.Settings.StreamDeckBrightness = 100;
         controller.Apply();
         Assert.Equal(100, second.Brightness);
         Assert.Equal(StreamDeckIcon.Logo, controller.Faces[0].Icon);
+        Assert.Equal(StreamDeckIcon.HideBackground, controller.Faces[1].Icon);
+        second.Press(1);
+        second.Press(2);
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(h.Vm.LiveControl.IsBackgroundHidden);
+        Assert.True(h.Vm.LiveControl.AreNoticesHidden);
+        Assert.Equal(StreamDeckTone.Warning, controller.Faces[1].Tone);
+        Assert.Equal(StreamDeckTone.Warning, controller.Faces[2].Tone);
 
         h.Settings.StreamDeckEnabled = false;
         controller.Apply();

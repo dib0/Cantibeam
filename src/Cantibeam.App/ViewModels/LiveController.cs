@@ -117,6 +117,15 @@ public sealed partial class LiveController : ViewModelBase, IDisposable
     [NotifyPropertyChangedFor(nameof(LiveStatus))]
     public partial bool IsTextHidden { get; set; }
 
+    /// <summary>The theme's background (picture or video) is off: the text stays, on black.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LiveStatus))]
+    public partial bool IsBackgroundHidden { get; set; }
+
+    /// <summary>The scrolling notices are off the projector; they stay in the list and come back when turned on.</summary>
+    [ObservableProperty]
+    public partial bool AreNoticesHidden { get; set; }
+
     /// <summary>The logo is shown instead of the live content; black and logo exclude each other.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(LiveStatus))]
@@ -139,6 +148,7 @@ public sealed partial class LiveController : ViewModelBase, IDisposable
         IsBlack ? Loc.T("Screen is black") :
         IsLogoShown ? Loc.T("Logo shown") :
         IsTextHidden ? Loc.T("Text hidden") :
+        IsBackgroundHidden && Deck.Item is not null ? Loc.F("Live: {0}  ({1}/{2}), background hidden", Deck.Title, Deck.SelectedIndex + 1, Deck.Slides.Count) :
         Deck.Item is null ? Loc.T("Nothing live") :
         Loc.F("Live: {0}  ({1}/{2})", Deck.Title, Deck.SelectedIndex + 1, Deck.Slides.Count);
 

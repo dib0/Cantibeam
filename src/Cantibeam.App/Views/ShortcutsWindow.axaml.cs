@@ -11,7 +11,7 @@ public sealed record ShortcutRow(string Keys, string Action);
 public partial class ShortcutsWindow : Window
 {
     // The actions are translated; the translation test reads them from the pairs below.
-    private static readonly (string Keys, string Action)[] Shortcuts =
+    public static readonly IReadOnlyList<(string Keys, string Action)> Shortcuts =
     [
         ("Ctrl+F", "Search songs"),
         ("Enter", "Add selected song / passage to schedule"),
@@ -23,6 +23,8 @@ public partial class ShortcutsWindow : Window
         ("B, ., Ctrl+B", "Black screen"),
         ("Ctrl+T", "Hide text (background only)"),
         ("Ctrl+L", "Show the logo"),
+        ("Ctrl+Shift+T", "Hide the background (text on black)"),
+        ("Ctrl+Shift+N", "Hide the notices"),
         ("Space, Esc", "In the Live panel: next slide, clear live"),
         ("Ctrl+Z", "Undo the last schedule change or clear live"),
         ("Ctrl+Y, Ctrl+Shift+Z", "Redo"),

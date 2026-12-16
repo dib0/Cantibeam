@@ -129,6 +129,7 @@ public sealed unsafe class NdiOutput : IDisposable
         Bind(slide, SlideView.SlideThemeProperty, output2 ? "Output2." + nameof(Output2ViewModel.Theme) : "Live.Theme");
         Bind(slide, SlideView.IsBlackProperty, output2 ? "Output2." + nameof(Output2ViewModel.IsBlack) : "LiveControl." + nameof(LiveController.IsBlack));
         Bind(slide, SlideView.HideTextProperty, output2 ? "Output2." + nameof(Output2ViewModel.HideText) : "LiveControl." + nameof(LiveController.IsTextHidden));
+        Bind(slide, SlideView.HideBackgroundProperty, "LiveControl." + nameof(LiveController.IsBackgroundHidden));
         Bind(slide, SlideView.ShowLogoProperty, output2 ? "Output2." + nameof(Output2ViewModel.ShowLogo) : "LiveControl." + nameof(LiveController.IsLogoShown));
         Bind(slide, SlideView.LogoPathProperty, nameof(MainWindowViewModel.LogoPath));
         Bind(slide, SlideView.LogoSizePercentProperty, nameof(MainWindowViewModel.LogoSizePercent));
@@ -140,6 +141,7 @@ public sealed unsafe class NdiOutput : IDisposable
         Bind(slide, SlideView.MaxFontSizeProperty, nameof(MainWindowViewModel.MaxFontSize));
         var notices = new NoticeOverlay();
         Bind(notices, NoticeOverlay.BoardProperty, nameof(MainWindowViewModel.Notices));
+        notices.Bind(Visual.IsVisibleProperty, new Binding("!LiveControl." + nameof(LiveController.AreNoticesHidden)));
 
         // Kept in the main window, inside a zero-sized clipped host: attached, so its timers and
         // animations run, but never visible there.

@@ -32,6 +32,8 @@ tries from one address, requests from it answer `429` for five minutes. With the
     "isBlack": false,
     "isTextHidden": false,
     "isLogoShown": false,
+    "isBackgroundHidden": false,
+    "areNoticesHidden": false,
     "liveItem": 2,
     "slides": [ { "label": "Verse 1", "lines": ["..."], "chords": [], "translation": [] } ],
     "schedule": [ { "title": "Welcome", "kind": "Announcement" } ],
@@ -56,6 +58,7 @@ the state differs, or after 20 seconds with the same state.
 | `next-item`, `previous-item` | Puts the item after or before the live one live; with nothing live, the first item. |
 | `section` | Jumps to a section of the live song by its key in `text`: `C` (chorus), `V2`, `B`. |
 | `black`, `hide`, `logo` | Switch Black screen, Hide text and the logo on or off. |
+| `background`, `notices` | Switch Hide background (the text on black) and Hide notices on or off. |
 | `clear` | Clears the live screen. |
 | `message`, `clear-message` | Shows `text` (at most 200 characters) on the stage view, or removes it. |
 
