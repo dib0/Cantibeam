@@ -80,6 +80,11 @@ hij heeft en wie hem bewerkt, met *Bewerken* en *Openen*. Daaronder staan bij *C
 die binnen een week zijn en nog concept zijn. Daarna komen de latere liturgieën en je ongelezen notities. *Liturgie
 plannen* opent het formulier voor een nieuwe liturgie, met de volgende zondag al ingevuld.
 
+Voor eigenaren van een nieuwe organisatie begint het overzicht met *Aan de slag*: nodig de mensen uit die de diensten
+voorbereiden, voeg een bijbel toe, koppel de Cantibeam-app op de kerkcomputer en plan de eerste dienst. Elke stap
+verwijst naar de pagina waar je hem doet en wordt afgevinkt als hij gedaan is. De lijst verdwijnt als alle stappen
+gedaan zijn; *Deze lijst verbergen* verbergt hem eerder, in deze browser.
+
 ## Liturgieën
 
 Een liturgie is de volgorde van één dienst: de liederen, bijbellezingen, mededelingen, afbeeldingen, video's en

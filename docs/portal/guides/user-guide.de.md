@@ -83,6 +83,12 @@ Gottesdienste, die in weniger als einer Woche sind und noch Entwürfe sind. Dana
 ungelesenen Notizen. *Ablauf planen* öffnet das Formular für einen neuen Ablauf, mit dem nächsten Sonntag schon
 eingetragen.
 
+Für Inhaber einer neuen Organisation beginnt die Übersicht mit *Erste Schritte*: die Leute einladen, die die
+Gottesdienste planen, eine Bibel hinzufügen, die Cantibeam-App auf dem Gemeindecomputer verbinden und den ersten
+Gottesdienst planen. Jeder Schritt führt zu der Seite, auf der Sie ihn erledigen, und wird abgehakt, sobald er
+erledigt ist. Die Liste verschwindet, wenn alle Schritte erledigt sind; *Diese Liste ausblenden* blendet sie vorher
+aus, in diesem Browser.
+
 ## Abläufe
 
 Ein Ablauf ist die Reihenfolge eines Gottesdienstes: die Lieder, Bibellesungen, Ankündigungen, Bilder, Videos und

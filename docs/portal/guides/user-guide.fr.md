@@ -84,6 +84,11 @@ cultes qui ont lieu dans moins d'une semaine et sont encore des brouillons. Vien
 et vos notes non lues. *Planifier un déroulement* ouvre le formulaire de nouveau déroulement, avec le dimanche suivant
 déjà rempli.
 
+Pour les propriétaires d'une nouvelle organisation, la vue d'ensemble commence par *Premiers pas* : inviter les
+personnes qui préparent les cultes, ajouter une Bible, lier l'application Cantibeam sur l'ordinateur de l'église et
+planifier le premier culte. Chaque étape mène à la page où vous la faites et est cochée une fois faite. La liste
+disparaît quand toutes les étapes sont faites ; *Masquer cette liste* la masque plus tôt, dans ce navigateur.
+
 ## Déroulements
 
 Un déroulement est l'ordre d'un culte : les chants, les lectures bibliques, les annonces, les images, les vidéos et

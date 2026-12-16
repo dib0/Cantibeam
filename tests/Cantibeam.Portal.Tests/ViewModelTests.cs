@@ -429,7 +429,7 @@ public sealed class ViewModelTests
         await menu.InitializeAsync();
         Assert.Equal(0, menu.UnreadNotes);
 
-        var dashboard = new DashboardViewModel(user, portal.Members, portal.Schedules, portal.Notes, portal.Portal);
+        var dashboard = new DashboardViewModel(user, portal.Members, portal.Schedules, portal.Notes, portal.Portal, portal.Library, portal.Links);
         await dashboard.InitializeAsync();
         Assert.Equal("Olivia Owner", dashboard.Profile!.DisplayName);
 
@@ -718,7 +718,7 @@ public sealed class ViewModelTests
         await using var portal = await PortalFixture.CreateAsync(); // The clock says Sunday 6 December 2026.
         var owner = await portal.RegisterAsync();
         var user = FixedAuthentication.For(owner);
-        var dashboard = new DashboardViewModel(user, portal.Members, portal.Schedules, portal.Notes, portal.Portal);
+        var dashboard = new DashboardViewModel(user, portal.Members, portal.Schedules, portal.Notes, portal.Portal, portal.Library, portal.Links);
         await dashboard.InitializeAsync();
         Assert.Null(dashboard.Next);
         Assert.Empty(dashboard.DraftsDue);
@@ -734,6 +734,34 @@ public sealed class ViewModelTests
         Assert.Equal("Today", dashboard.Next?.Title);
         Assert.Equal(["Thursday", "Next Sunday"], dashboard.DraftsDue.Select(s => s.Title));
         Assert.Equal(["Thursday", "Saturday", "Next Sunday", "Monday"], dashboard.Upcoming.Select(s => s.Title));
+    }
+
+    [Fact]
+    public async Task Owners_of_a_new_organisation_get_a_getting_started_list()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        DashboardViewModel Dashboard(PortalUser who) => new(FixedAuthentication.For(who), portal.Members, portal.Schedules, portal.Notes, portal.Portal, portal.Library, portal.Links);
+        var dashboard = Dashboard(owner);
+        bool[] Done() => [.. dashboard.Setup.Select(s => s.Done)];
+        await dashboard.InitializeAsync();
+        Assert.Equal(4, dashboard.Setup.Count);
+        Assert.Equal([false, false, false, false], Done());
+        Assert.Equal("/schedules?new=true", dashboard.Setup[3].Href);
+
+        var member = await portal.AddMemberAsync(owner);
+        await portal.Library.UploadAsync(owner.Id, LibraryFileKind.Bible, "Test.xml", new MemoryStream(System.Text.Encoding.UTF8.GetBytes(TestBibles.Xml)), Ct);
+        await dashboard.InitializeAsync();
+        Assert.Equal([true, true, false, false], Done());
+
+        // Members never see it; owners see it until every step is done.
+        var asMember = Dashboard(member);
+        await asMember.InitializeAsync();
+        Assert.Empty(asMember.Setup);
+        await portal.LinkAppAsync(owner);
+        await portal.Schedules.CreateAsync(owner.Id, new DateOnly(2026, 12, 13), "Advent", cancellationToken: Ct);
+        await dashboard.InitializeAsync();
+        Assert.Empty(dashboard.Setup);
     }
 
     [Fact]

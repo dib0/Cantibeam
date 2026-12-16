@@ -133,7 +133,14 @@ else if (Vm.Organisation is not null)
                 <h2 id="apps-heading">@T("Linked apps")</h2>
                 @if (Vm.Me!.MayLinkApps)
                 {
-                    <p class="muted">@F("To link the Cantibeam app, choose Tools > Portal... in the app and enter {0}. The app then opens this portal to ask for your approval.", PortalAddress.AbsoluteUri.TrimEnd('/'))</p>
+                    <div class="alert alert-info link-steps">
+                        <p><strong>@T("To link the Cantibeam app on a church computer:")</strong></p>
+                        <ol>
+                            <li>@T("In Cantibeam, choose Tools > Portal...")</li>
+                            <li>@T("Under Portal address, enter:") <code class="address">@PortalAddress.AbsoluteUri.TrimEnd('/')</code></li>
+                            <li>@T("Choose Link. Your browser opens this portal: sign in if asked, and approve.")</li>
+                        </ol>
+                    </div>
                 }
                 @if (Vm.Me.AssistantsEnabled)
                 {

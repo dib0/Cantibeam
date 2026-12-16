@@ -193,6 +193,10 @@ legend { padding: 0 6px; font-weight: 600; color: var(--lamp); }
 .item[draggable="true"] .item-glyph { cursor: grab; }
 .item.dragging { opacity: .5; }
 .edit-bar { display: none; }
+.setup-steps { margin: 8px 0 12px; padding-left: 0; list-style: none; display: grid; gap: 8px; }
+.setup-steps li.done { color: var(--muted); }
+.link-steps ol { margin: 8px 0 0 1.2em; display: grid; gap: 6px; }
+.link-steps .address { user-select: all; overflow-wrap: anywhere; }
 .nav-compact { display: none; }
 .nav-compact > summary, .nav-compact > summary:focus-visible { display: flex; align-items: center; gap: 8px; width: auto; border-radius: 999px; padding: 0 14px 0 10px; }
 .nav-compact .menu-panel a { padding: 11px 12px; }

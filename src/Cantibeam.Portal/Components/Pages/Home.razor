@@ -1,6 +1,7 @@
 @page "/"
 @attribute [Authorize]
 @inherits ViewModelPage<DashboardViewModel>
+@inject IJSRuntime JS
 
 <PageName Text="@T("Overview")" />
 @if (Vm.Profile is { } me)
@@ -18,6 +19,30 @@
     </div>
 }
 <Messages Error="@Vm.Error" />
+
+@if (Vm.Setup.Count > 0 && checklistHidden == false)
+{
+    @* For owners of a new organisation, until every step is done or they hide it (remembered in this browser). *@
+    <section class="card card-highlight setup" aria-labelledby="setup-heading" style="margin-bottom:20px">
+        <h2 id="setup-heading">@T("Getting started")</h2>
+        <ol class="setup-steps">
+            @foreach (var step in Vm.Setup)
+            {
+                <li class="@(step.Done ? "done" : null)">
+                    @if (step.Done)
+                    {
+                        <span aria-hidden="true">✓</span> <s>@step.Text</s><span class="visually-hidden"> (@T("done"))</span>
+                    }
+                    else
+                    {
+                        <span aria-hidden="true">○</span> <a href="@step.Href">@step.Text</a>
+                    }
+                </li>
+            }
+        </ol>
+        <button type="button" class="link-button small" @onclick="HideChecklistAsync">@T("Hide this list")</button>
+    </section>
+}
 
 @if (Vm.Next is { } next)
 {
@@ -116,6 +141,26 @@
     private bool Welcome { get; set; }
 
     protected override Task LoadAsync() => Vm.InitializeAsync();
+
+    // Null until this browser says whether the owner hid the list.
+    private bool? checklistHidden;
+    private const string ChecklistKey = "cantibeam.setup.hidden";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+        if (firstRender)
+        {
+            checklistHidden = await JS.InvokeAsync<string?>("localStorage.getItem", ChecklistKey) == "1";
+            StateHasChanged();
+        }
+    }
+
+    private async Task HideChecklistAsync()
+    {
+        checklistHidden = true;
+        await JS.InvokeVoidAsync("localStorage.setItem", ChecklistKey, "1");
+    }
 
     // "Today", "Tomorrow" or "In 5 days", for how soon a service is.
     private string When(DateOnly date) => (date.DayNumber - Vm.Today.DayNumber) switch

@@ -85,6 +85,28 @@ public sealed class ComponentTests
     }
 
     [Fact]
+    public async Task A_new_owner_sees_the_getting_started_list_until_hiding_it()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        using var context = Context(portal, owner);
+        IRenderedComponent<IComponent> home = context.Render<Home>();
+        home.WaitForAssertion(() => Assert.Contains("Getting started", home.Markup, StringComparison.Ordinal));
+        Assert.Equal(["/organisation#members-heading", "/library", "/organisation#apps-heading", "/schedules?new=true"],
+            home.FindAll(".setup-steps a").Select(a => a.GetAttribute("href")));
+        Assert.Contains(context.JSInterop.Invocations, i => i.Identifier == "localStorage.getItem");
+
+        Button(home, "Hide this list").Click();
+        home.WaitForAssertion(() => Assert.DoesNotContain("Getting started", home.Markup, StringComparison.Ordinal));
+        Assert.Contains(context.JSInterop.Invocations, i => i.Identifier == "localStorage.setItem" && (string?)i.Arguments[1] == "1");
+
+        // The steps for linking the app are spelled out on the Organisation page.
+        IRenderedComponent<IComponent> organisation = context.Render<Components.Pages.Organisation>();
+        organisation.WaitForAssertion(() => Assert.Contains("In Cantibeam, choose Tools &gt; Portal...", organisation.Markup, StringComparison.Ordinal));
+        Assert.NotEmpty(organisation.Find(".link-steps code.address").TextContent);
+    }
+
+    [Fact]
     public async Task Editing_a_schedule()
     {
         await using var portal = await PortalFixture.CreateAsync();

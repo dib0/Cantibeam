@@ -1,15 +1,28 @@
 using Cantibeam.Portal.Infrastructure;
+using Cantibeam.Portal.Data.Entities;
+using Cantibeam.Portal.Services;
 using Cantibeam.Portal.Services.Hosting;
+using Cantibeam.Portal.Services.Library;
 using Cantibeam.Portal.Services.Organisations;
 using Cantibeam.Portal.Services.Planning;
+using Cantibeam.Portal.Services.Sync;
+using Cantibeam.Sync.Contracts;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Cantibeam.Portal.ViewModels;
 
 /// <summary>The overview: who you are, the next service, drafts due soon, the coming schedules and unread notes.</summary>
-public sealed partial class DashboardViewModel(CurrentUser user, MemberService members, ScheduleService schedules, NoteService notes, PortalDb portal)
+public sealed partial class DashboardViewModel(
+    CurrentUser user, MemberService members, ScheduleService schedules, NoteService notes, PortalDb portal, LibraryService library, AppLinkService links)
     : ViewModelBase(user)
 {
+    /// <summary>One step of getting an organisation started, for its owners.</summary>
+    public sealed record SetupStep(string Text, string Href, bool Done);
+
+    /// <summary>The first steps for a new organisation, shown to owners until they are all done; empty otherwise.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<SetupStep> Setup { get; set; } = [];
+
     [ObservableProperty]
     public partial ProfileView? Profile { get; set; }
 
@@ -42,5 +55,23 @@ public sealed partial class DashboardViewModel(CurrentUser user, MemberService m
         DraftsDue = [.. coming.Skip(1).Where(s => s.Status == Sync.Contracts.ScheduleStatus.Draft && s.Date <= today.AddDays(DueDays))];
         Upcoming = [.. coming.Skip(1).Take(5)];
         UnreadNotes = [.. (await notes.ListAsync(id).ConfigureAwait(false)).Where(n => n.ToMe && !n.IsRead).Take(5)];
+        Setup = Profile.IsOwner ? await SetupAsync(id).ConfigureAwait(false) : [];
     });
+
+    private async Task<IReadOnlyList<SetupStep>> SetupAsync(Guid id)
+    {
+        var invited = (await members.ListAsync(id).ConfigureAwait(false)).Count > 1
+                      || (await members.ListInvitationsAsync(id).ConfigureAwait(false)).Count > 0;
+        var bible = (await library.ListFilesAsync(id, LibraryFileKind.Bible).ConfigureAwait(false)).Count > 0;
+        var linked = (await links.ListAsync(id).ConfigureAwait(false)).Any(l => l.Kind == AppLinkKind.Desktop);
+        var planned = (await schedules.ListAsync(id, null, null).ConfigureAwait(false)).Count > 0;
+        SetupStep[] steps =
+        [
+            new(PortalText.T("Invite the people who plan the services"), "/organisation#members-heading", invited),
+            new(PortalText.T("Add a Bible"), "/library", bible),
+            new(PortalText.T("Link the Cantibeam app on the church computer"), "/organisation#apps-heading", linked),
+            new(PortalText.T("Plan the first service"), "/schedules?new=true", planned),
+        ];
+        return steps.All(s => s.Done) ? [] : steps;
+    }
 }

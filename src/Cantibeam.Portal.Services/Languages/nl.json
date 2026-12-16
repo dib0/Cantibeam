@@ -271,7 +271,6 @@
   "This recovery code is not right or was used already.": "Deze herstelcode klopt niet of is al gebruikt.",
   "This schedule is empty.": "Deze liturgie is leeg.",
   "To connect an AI assistant, add {0} as a custom connector (remote MCP server) in your AI system. It then opens this portal to ask for your approval.": "Om een AI-assistent te koppelen, voeg je {0} toe als eigen connector (externe MCP-server) in je AI-systeem. Dat opent dan dit portaal om je toestemming te vragen.",
-  "To link the Cantibeam app, choose Tools > Portal... in the app and enter {0}. The app then opens this portal to ask for your approval.": "Kies om de Cantibeam-app te koppelen in de app Extra > Portaal... en vul {0} in. De app opent dan dit portaal om je toestemming te vragen.",
   "To the overview": "Naar het overzicht",
   "To {0}": "Naar {0}",
   "Too many attempts. Try again in 15 minutes.": "Te veel pogingen. Probeer het over 15 minuten opnieuw.",
@@ -504,5 +503,16 @@
   "Draft: the Cantibeam computers of your church do not pick it up yet.": "Concept: de Cantibeam-computers van je kerk halen hem nog niet op.",
   "The schedule is ready: the church computers can pick it up.": "De liturgie is gereed: de kerkcomputers kunnen hem ophalen.",
   "Choose draft or ready.": "Kies concept of gereed.",
-  "Plan services together. Everyone can edit, one person at a time. The church computers pick a schedule up once it is ready.": "Plan samen diensten. Iedereen kan bewerken, één persoon tegelijk. De kerkcomputers halen een liturgie op zodra die gereed is."
+  "Plan services together. Everyone can edit, one person at a time. The church computers pick a schedule up once it is ready.": "Plan samen diensten. Iedereen kan bewerken, één persoon tegelijk. De kerkcomputers halen een liturgie op zodra die gereed is.",
+  "Getting started": "Aan de slag",
+  "done": "gedaan",
+  "Hide this list": "Deze lijst verbergen",
+  "Invite the people who plan the services": "Nodig de mensen uit die de diensten voorbereiden",
+  "Add a Bible": "Voeg een bijbel toe",
+  "Link the Cantibeam app on the church computer": "Koppel de Cantibeam-app op de kerkcomputer",
+  "Plan the first service": "Plan de eerste dienst",
+  "To link the Cantibeam app on a church computer:": "Zo koppel je de Cantibeam-app op een kerkcomputer:",
+  "In Cantibeam, choose Tools > Portal...": "Kies in Cantibeam Extra > Portaal...",
+  "Under Portal address, enter:": "Vul bij Adres van het portaal in:",
+  "Choose Link. Your browser opens this portal: sign in if asked, and approve.": "Kies Koppelen. Je browser opent dit portaal: log in als daarom wordt gevraagd en geef toestemming."
 }

@@ -78,6 +78,11 @@ who is editing it, with *Edit* and *Open*. Below it, *Drafts for this week* list
 are still drafts. Then come the later schedules and your unread notes. *Plan a schedule* opens the new-schedule form
 with the next Sunday filled in.
 
+For owners of a new organisation, the overview starts with *Getting started*: invite the people who plan the services,
+add a Bible, link the Cantibeam app on the church computer and plan the first service. Each step links to the page
+where you do it and is ticked off once done. The list goes away when every step is done; *Hide this list* hides it
+sooner, in this browser.
+
 ## Schedules
 
 A schedule is the order of one service: the songs, Bible readings, announcements, pictures, videos and

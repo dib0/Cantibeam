@@ -271,7 +271,6 @@
   "This recovery code is not right or was used already.": "Ce code de récupération est incorrect ou a déjà été utilisé.",
   "This schedule is empty.": "Ce déroulement est vide.",
   "To connect an AI assistant, add {0} as a custom connector (remote MCP server) in your AI system. It then opens this portal to ask for your approval.": "Pour connecter un assistant IA, ajoutez {0} comme connecteur personnalisé (serveur MCP distant) dans votre système d'IA. Celui-ci ouvre alors ce portail pour demander votre accord.",
-  "To link the Cantibeam app, choose Tools > Portal... in the app and enter {0}. The app then opens this portal to ask for your approval.": "Pour lier l'application Cantibeam, choisissez Outils > Portail... dans l'application et saisissez {0}. L'application ouvre alors ce portail pour demander votre accord.",
   "To the overview": "Vers la vue d'ensemble",
   "To {0}": "À {0}",
   "Too many attempts. Try again in 15 minutes.": "Trop de tentatives. Réessayez dans 15 minutes.",
@@ -504,5 +503,16 @@
   "Draft: the Cantibeam computers of your church do not pick it up yet.": "Brouillon : les ordinateurs Cantibeam de votre église ne le récupèrent pas encore.",
   "The schedule is ready: the church computers can pick it up.": "Le déroulement est prêt : les ordinateurs de l'église peuvent le récupérer.",
   "Choose draft or ready.": "Choisissez brouillon ou prêt.",
-  "Plan services together. Everyone can edit, one person at a time. The church computers pick a schedule up once it is ready.": "Préparez les cultes ensemble. Tout le monde peut modifier, une personne à la fois. Les ordinateurs de l'église récupèrent un déroulement dès qu'il est prêt."
+  "Plan services together. Everyone can edit, one person at a time. The church computers pick a schedule up once it is ready.": "Préparez les cultes ensemble. Tout le monde peut modifier, une personne à la fois. Les ordinateurs de l'église récupèrent un déroulement dès qu'il est prêt.",
+  "Getting started": "Premiers pas",
+  "done": "fait",
+  "Hide this list": "Masquer cette liste",
+  "Invite the people who plan the services": "Invitez les personnes qui préparent les cultes",
+  "Add a Bible": "Ajoutez une Bible",
+  "Link the Cantibeam app on the church computer": "Liez l'application Cantibeam sur l'ordinateur de l'église",
+  "Plan the first service": "Planifiez le premier culte",
+  "To link the Cantibeam app on a church computer:": "Pour lier l'application Cantibeam sur un ordinateur de l'église :",
+  "In Cantibeam, choose Tools > Portal...": "Dans Cantibeam, choisissez Outils > Portail...",
+  "Under Portal address, enter:": "Sous Adresse du portail, saisissez :",
+  "Choose Link. Your browser opens this portal: sign in if asked, and approve.": "Choisissez Lier. Votre navigateur ouvre ce portail : connectez-vous si on vous le demande, puis approuvez."
 }

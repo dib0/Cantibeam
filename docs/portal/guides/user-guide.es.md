@@ -83,6 +83,11 @@ está editando, con *Editar* y *Abrir*. Debajo, *Borradores para esta semana* en
 menos de una semana y siguen siendo borradores. Después vienen los programas posteriores y sus notas sin leer.
 *Planificar un programa* abre el formulario de programa nuevo, con el próximo domingo ya rellenado.
 
+Para los propietarios de una organización nueva, el resumen empieza con *Primeros pasos*: invitar a las personas que
+preparan los cultos, añadir una Biblia, vincular la aplicación Cantibeam en el ordenador de la iglesia y planificar el
+primer culto. Cada paso lleva a la página donde se hace y se marca cuando está hecho. La lista desaparece cuando todos
+los pasos están hechos; *Ocultar esta lista* la oculta antes, en este navegador.
+
 ## Programas
 
 Un programa es el orden de un culto: las canciones, las lecturas de la Biblia, los avisos, las imágenes, los vídeos
