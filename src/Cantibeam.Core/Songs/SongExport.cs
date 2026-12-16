@@ -47,6 +47,17 @@ public static class SongExport
         Add("released", song.Year);
         Add("publisher", song.Publisher);
         Add("key", song.Key);
+        if (!string.IsNullOrWhiteSpace(song.SongBook))
+        {
+            var book = new XElement(Ns + "songbook", new XAttribute("name", song.SongBook.Trim()));
+            if (!string.IsNullOrWhiteSpace(song.SongNumber))
+            {
+                book.Add(new XAttribute("entry", song.SongNumber.Trim()));
+            }
+
+            properties.Add(new XElement(Ns + "songbooks", book));
+        }
+
         Add("verseOrder", VerseOrder(song.Sequence, sections, codes));
         if (!string.IsNullOrWhiteSpace(song.Notes))
         {

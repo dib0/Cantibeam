@@ -37,6 +37,14 @@ public sealed class LibrarySong : ISyncedRecord
     [MaxLength(400)]
     public string Publisher { get; set; } = string.Empty;
 
+    /// <summary>The song book, such as "Opwekking".</summary>
+    [MaxLength(100)]
+    public string SongBook { get; set; } = string.Empty;
+
+    /// <summary>The number in the song book, such as "733".</summary>
+    [MaxLength(20)]
+    public string SongNumber { get; set; } = string.Empty;
+
     [MaxLength(20)]
     public string Key { get; set; } = string.Empty;
 

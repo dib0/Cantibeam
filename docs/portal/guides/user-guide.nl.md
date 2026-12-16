@@ -220,7 +220,8 @@ portaal.
 
 ### Liederen zoeken en toevoegen
 
-- Zoek op titel, auteur, CCLI-nummer of tekst en kies *Zoeken*.
+- Zoek op titel, auteur, CCLI-nummer, liedbundel en nummer (`opw 733`, `ps 42`) of tekst en kies *Zoeken*. Liederen
+  met dat nummer staan bovenaan.
 - Kies *Nieuw lied* om er een toe te voegen. Staat er al een lied in de bibliotheek dat erop lijkt, dan toont
   *Opslaan* dat eerst; kies *Die van mij toch opslaan* als het echt een ander lied is.
 
@@ -242,6 +243,9 @@ Onder de tekst toont *Dia's* de dia's zoals ze op het scherm komen; de weergave 
 
 Onder *Gegevens* kun je de auteur, het CCLI-nummer, het copyright, het jaar, de toonsoort, de uitgever, de
 volgorde van de onderdelen (bijvoorbeeld `Verse 1, Chorus, Verse 2, Chorus`) en notities invullen.
+
+*Liedbundel* en *Nummer* geven de plaats van het lied in een liedbundel, zoals Opwekking 733. De liederenlijst toont
+die na de titel, en Cantibeam toont hem vóór de titel in de voettekst van het lied.
 
 ### Opnieuw indelen
 

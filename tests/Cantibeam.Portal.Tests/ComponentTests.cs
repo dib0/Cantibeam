@@ -28,7 +28,7 @@ public sealed class ComponentTests
             .QuerySelectorAll("button").Single(b => b.TextContent.Trim() == "Add");
 
     /// <summary>A bUnit context whose pages talk to <paramref name="portal"/> as <paramref name="user"/>.</summary>
-    private static BunitContext Context(PortalFixture portal, PortalUser user)
+    internal static BunitContext Context(PortalFixture portal, PortalUser user)
     {
         var context = new BunitContext();
         context.JSInterop.Mode = JSRuntimeMode.Loose;

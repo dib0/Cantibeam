@@ -20,7 +20,8 @@ public sealed class PortalMcpTools(IHttpContextAccessor http, AssistantPlanner p
         app at church shows it. These tools work in the portal of one church, as the person who connected you.
         Typical flow for an order of service:
         1. list_schedules to see what is planned; get_schedule to read one.
-        2. For each song: search_songs by title (or a line of the lyrics), check a likely match with get_song.
+        2. For each song: search_songs by song book and number when given ('opwekking 733', 'psalm 42'), else by title
+           (or a line of the lyrics), check a likely match with get_song.
         3. For Bible readings: list_bibles shows the Bibles; give the reference as 'John 3:16-18'.
         4. create_schedule with the date, the title and all items in order, or add_schedule_items to an existing one.
            Use text items for announcements, prayers or the welcome when they should be on screen.
@@ -31,7 +32,7 @@ public sealed class PortalMcpTools(IHttpContextAccessor http, AssistantPlanner p
         """;
 
     [McpServerTool(Name = "search_songs", ReadOnly = true, Idempotent = true)]
-    [Description("Searches the song library by title, author, CCLI number or words of the lyrics. An empty query lists songs. Returns at most 50.")]
+    [Description("Searches the song library by title, author, CCLI number, song book and number ('Opwekking 733') or words of the lyrics. An empty query lists songs. Returns at most 50.")]
     public Task<IReadOnlyList<AssistantSong>> SearchSongs(
         [Description("Words to look for; leave empty to list songs.")] string? query = null,
         CancellationToken cancellationToken = default) =>

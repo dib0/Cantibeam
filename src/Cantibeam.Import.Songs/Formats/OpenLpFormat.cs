@@ -89,6 +89,7 @@ public sealed partial class OpenLpFormat : ISongFormat
             }
         }
 
+        var books = ReadSongBooks(connection, columns);
         string Column(string name) => columns.Contains(name) ? name : "NULL";
         using var select = connection.CreateCommand();
         select.CommandText = $"""
@@ -111,6 +112,10 @@ public sealed partial class OpenLpFormat : ISongFormat
                 Ccli = Text(6),
                 Author = authors.TryGetValue(id, out var names) ? string.Join(", ", names) : string.Empty,
             };
+            if (books.TryGetValue(id, out var book))
+            {
+                (song.SongBook, song.SongNumber) = book;
+            }
 
             try
             {
@@ -132,6 +137,54 @@ public sealed partial class OpenLpFormat : ISongFormat
             songs.Add(new ImportedSong(song, $"{Path.GetFullPath(path)}#{id}"));
             progress?.Report(++count);
         }
+    }
+
+    /// <summary>
+    /// The first song book of each song: OpenLP 2.4 and later keep them in songs_songbooks (a song may be in several),
+    /// older versions in the song_book_id and song_number columns.
+    /// </summary>
+    private static Dictionary<long, (string Book, string Number)> ReadSongBooks(SqliteConnection connection, HashSet<string> songColumns)
+    {
+        var books = new Dictionary<long, (string, string)>();
+        string? sql = null;
+        using (var tables = connection.CreateCommand())
+        {
+            tables.CommandText = "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('songs_songbooks', 'song_books')";
+            using var reader = tables.ExecuteReader();
+            var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            while (reader.Read())
+            {
+                names.Add(reader.GetString(0));
+            }
+
+            if (names.Contains("songs_songbooks") && names.Contains("song_books"))
+            {
+                sql = "SELECT sb.song_id, b.name, sb.entry FROM songs_songbooks sb JOIN song_books b ON b.id = sb.songbook_id ORDER BY sb.song_id, b.name";
+            }
+            else if (names.Contains("song_books") && songColumns.Contains("song_book_id") && songColumns.Contains("song_number"))
+            {
+                sql = "SELECT s.id, b.name, s.song_number FROM songs s JOIN song_books b ON b.id = s.song_book_id";
+            }
+        }
+
+        if (sql is null)
+        {
+            return books;
+        }
+
+        using var command = connection.CreateCommand();
+        command.CommandText = sql;
+        using var rows = command.ExecuteReader();
+        while (rows.Read())
+        {
+            var name = rows.IsDBNull(1) ? string.Empty : rows.GetString(1).Trim();
+            if (name.Length > 0)
+            {
+                books.TryAdd(rows.GetInt64(0), (name, rows.IsDBNull(2) ? string.Empty : rows.GetValue(2)?.ToString()?.Trim() ?? string.Empty));
+            }
+        }
+
+        return books;
     }
 
     /// <summary>OpenLP lyrics: &lt;song&gt;&lt;lyrics&gt;&lt;verse type="v" label="1"&gt;text&lt;/verse&gt;...; very old songs hold plain text.</summary>

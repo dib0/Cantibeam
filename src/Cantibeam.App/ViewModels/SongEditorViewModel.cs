@@ -29,7 +29,8 @@ public sealed partial class SongEditorViewModel : ViewModelBase
 
     /// <param name="ai">The AI service for Auto translate and Detect sections; null hides those buttons.</param>
     /// <param name="translationPrompt">The instructions for translating; null uses the default.</param>
-    public SongEditorViewModel(Song song, IEnumerable<Theme> themes, AiConfig? ai = null, string? translationPrompt = null)
+    /// <param name="songBooks">The song books the library uses, as suggestions.</param>
+    public SongEditorViewModel(Song song, IEnumerable<Theme> themes, AiConfig? ai = null, string? translationPrompt = null, IEnumerable<string>? songBooks = null)
     {
         ArgumentNullException.ThrowIfNull(song);
         _original = song;
@@ -42,6 +43,9 @@ public sealed partial class SongEditorViewModel : ViewModelBase
         Copyright = song.Copyright;
         Year = song.Year;
         Publisher = song.Publisher;
+        SongBook = song.SongBook;
+        SongNumber = song.SongNumber;
+        SongBooks = [.. (songBooks ?? []).Concat(SongReference.CommonBooks).Distinct(StringComparer.CurrentCultureIgnoreCase)];
         Key = song.Key;
         Capo = song.Capo;
         Notes = song.Notes;
@@ -83,6 +87,17 @@ public sealed partial class SongEditorViewModel : ViewModelBase
 
     [ObservableProperty]
     public partial string Publisher { get; set; } = string.Empty;
+
+    /// <summary>The song book, such as "Opwekking".</summary>
+    [ObservableProperty]
+    public partial string SongBook { get; set; } = string.Empty;
+
+    /// <summary>The number in the song book.</summary>
+    [ObservableProperty]
+    public partial string SongNumber { get; set; } = string.Empty;
+
+    /// <summary>Song books to choose from: those in the library, then well-known ones.</summary>
+    public IReadOnlyList<string> SongBooks { get; }
 
     [ObservableProperty]
     public partial string Key { get; set; } = string.Empty;
@@ -315,6 +330,8 @@ public sealed partial class SongEditorViewModel : ViewModelBase
         song.Copyright = Copyright.Trim();
         song.Year = Year.Trim();
         song.Publisher = Publisher.Trim();
+        song.SongBook = SongBook.Trim();
+        song.SongNumber = SongNumber.Trim();
         song.Key = Key.Trim();
         song.Capo = Capo.Trim();
         song.Notes = Notes;

@@ -57,6 +57,13 @@ public sealed partial class OpenLyricsFormat : FileSongFormat
             Notes = string.Join("\n", properties?.Element(ns + "comments")?.Elements(ns + "comment").Select(c => c.Value.Trim()) ?? []),
         };
 
+        // <songbooks><songbook name="Opwekking" entry="733"/></songbooks>: the first one.
+        if (properties?.Element(ns + "songbooks")?.Elements(ns + "songbook").FirstOrDefault(b => !string.IsNullOrWhiteSpace((string?)b.Attribute("name"))) is { } book)
+        {
+            song.SongBook = ((string?)book.Attribute("name"))!.Trim();
+            song.SongNumber = ((string?)book.Attribute("entry"))?.Trim() ?? string.Empty;
+        }
+
         // Group verses by language; the first language is the main lyrics, the others translations.
         var verses = root.Element(ns + "lyrics")?.Elements(ns + "verse").ToList() ?? [];
         var languages = verses.Select(v => (string?)v.Attribute("lang") ?? string.Empty).Distinct().ToList();

@@ -82,6 +82,16 @@
         <section class="card" aria-labelledby="details-heading">
             <h3 id="details-heading">@T("Details")</h3>
             <div class="field"><label for="author">@T("Author")</label><input id="author" type="text" @bind="Vm.Song.Author" maxlength="400" /></div>
+            <div class="grid-2">
+                <div class="field"><label for="song-book">@T("Song book")</label><input id="song-book" type="text" @bind="Vm.Song.SongBook" maxlength="100" list="song-books" placeholder="Opwekking" /></div>
+                <div class="field"><label for="song-number">@T("Number")</label><input id="song-number" type="text" @bind="Vm.Song.SongNumber" maxlength="20" /></div>
+            </div>
+            <datalist id="song-books">
+                @foreach (var book in Vm.SongBooks)
+                {
+                    <option value="@book"></option>
+                }
+            </datalist>
             <div class="field"><label for="ccli">@T("CCLI number")</label><input id="ccli" type="text" @bind="Vm.Song.Ccli" maxlength="50" inputmode="numeric" /></div>
             <div class="field"><label for="copyright">@T("Copyright")</label><input id="copyright" type="text" @bind="Vm.Song.Copyright" maxlength="400" /></div>
             <div class="grid-2">

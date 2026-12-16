@@ -71,14 +71,17 @@ public sealed class SongItem(Song song) : ScheduleItem
             copyright = "© " + copyright;
         }
 
+        // "Opwekking 733 · Title", unless the title already says it ("Psalm 42").
+        var reference = Song.Reference;
+        var prefix = reference.Length == 0 || SongReference.TitleHasNumber(Song.Title, reference) ? string.Empty : reference + " · ";
         var songNumber = Song.Ccli.Trim();
         if (string.IsNullOrWhiteSpace(options.ChurchCcliNumber))
         {
             var author = Song.Author + (songNumber.Length == 0 ? string.Empty : $" ({songNumber})");
-            return [.. new[] { Song.Title, author.Trim(), copyright }.Where(l => l.Length > 0)];
+            return [.. new[] { prefix + Song.Title, author.Trim(), copyright }.Where(l => l.Length > 0)];
         }
 
-        var first = $"\"{Song.Title}\"" + (string.IsNullOrWhiteSpace(Song.Author) ? string.Empty : $" by {Song.Author}");
+        var first = prefix + $"\"{Song.Title}\"" + (string.IsNullOrWhiteSpace(Song.Author) ? string.Empty : $" by {Song.Author}");
         var lines = new List<string> { first };
         if (copyright.Length > 0)
         {

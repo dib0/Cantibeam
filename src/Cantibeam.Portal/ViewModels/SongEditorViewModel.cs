@@ -51,6 +51,7 @@ public sealed partial class SongEditorViewModel(CurrentUser user, SongLibrarySer
         _saved = Snapshot(Song);
         CanTranslate = await songs.CanTranslateAsync(id).ConfigureAwait(false);
         Languages = await songs.TranslationLanguagesAsync(id).ConfigureAwait(false);
+        SongBooks = await songs.SongBooksAsync(id).ConfigureAwait(false);
     });
 
     /// <summary>Library songs that look like the new song; set by <see cref="SaveAsync"/>, which then saves nothing.</summary>
@@ -96,11 +97,15 @@ public sealed partial class SongEditorViewModel(CurrentUser user, SongLibrarySer
     // The song as last loaded or saved, to tell whether the page holds changes.
     private string _saved = Snapshot(new Song());
 
+    /// <summary>The song books the library uses, as suggestions.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<string> SongBooks { get; set; } = [];
+
     /// <summary>True when the song on the page differs from the one last loaded or saved.</summary>
     public bool HasChanges => !string.Equals(Snapshot(Song), _saved, StringComparison.Ordinal);
 
     private static string Snapshot(Song song) => string.Join((char)1,
-        [song.Title, song.Author, song.Lyrics, song.Ccli, song.Copyright, song.Year, song.Publisher, song.Key, song.Capo, song.Notes, song.Sequence,
+        [song.Title, song.Author, song.Lyrics, song.Ccli, song.Copyright, song.Year, song.Publisher, song.Key, song.Capo, song.Notes, song.Sequence, song.SongBook, song.SongNumber,
             .. song.Translations.OrderBy(t => t.Key, StringComparer.Ordinal).SelectMany(t => new[] { t.Key, t.Value })]);
 
     /// <summary>Splits the lyrics and all translations into blocks of <see cref="LinesPerBlock"/> lines.</summary>

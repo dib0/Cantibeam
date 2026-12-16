@@ -40,7 +40,13 @@ else
                 @foreach (var song in Vm.Songs)
                 {
                     <tr>
-                        <th scope="row"><a href="/songs/@song.Id">@song.Title</a></th>
+                        <th scope="row">
+                            <a href="/songs/@song.Id">@song.Title</a>
+                            @if (song.Reference.Length > 0 && !Cantibeam.Core.Songs.SongReference.TitleHasNumber(song.Title, song.Reference))
+                            {
+                                <span class="muted small"> · @song.Reference</span>
+                            }
+                        </th>
                         <td data-label="@T("Author")">@song.Author</td>
                         <td data-label="CCLI">@song.Ccli</td>
                         <td data-label="@T("Last used")">@(Vm.LastUsed.TryGetValue(song.Id, out var used) ? used.ToLocalTime().ToString("d", System.Globalization.CultureInfo.CurrentCulture) : null)</td>

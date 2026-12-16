@@ -7,7 +7,8 @@ using ModelContextProtocol.Server;
 
 namespace Cantibeam.Mcp;
 
-public sealed record SongMatch(long Id, string Title, string Author);
+/// <summary>A song found by search_songs; Songbook is "Opwekking 733" when the song has a book and number.</summary>
+public sealed record SongMatch(long Id, string Title, string Author, string? Songbook = null);
 
 public sealed record SongDetails(long Id, string Title, string Author, string Lyrics, string Ccli, string Copyright, string Key, string Sequence, IReadOnlyList<string> Translations);
 
@@ -66,12 +67,12 @@ public sealed class CantibeamTools(CantibeamLibrary library)
     [McpServerTool(Name = "search_songs", ReadOnly = true, Idempotent = true)]
     [Description("Searches the song library by title, author and lyrics. The best matches come first.")]
     public async Task<IReadOnlyList<SongMatch>> SearchSongs(
-        [Description("Words from the title or the lyrics.")] string query,
+        [Description("Words from the title or the lyrics, or a song book and number such as 'Opwekking 733' or 'Psalm 42'.")] string query,
         [Description("Most results to return, 1 to 100.")] int limit = 20,
         CancellationToken cancellationToken = default)
     {
         var found = await library.Songs.SearchAsync(query ?? string.Empty, Math.Clamp(limit, 1, 100), cancellationToken);
-        return [.. found.Select(s => new SongMatch(s.Id, s.Title, s.Author))];
+        return [.. found.Select(s => new SongMatch(s.Id, s.Title, s.Author, s.Reference.Length == 0 ? null : s.Reference))];
     }
 
     [McpServerTool(Name = "get_song", ReadOnly = true, Idempotent = true)]

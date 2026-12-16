@@ -20,7 +20,8 @@ public sealed class AssistantException : Exception
 }
 
 /// <summary>A song in the library.</summary>
-public sealed record AssistantSong(Guid Id, string Title, string Author, string Ccli);
+/// <summary>A song found by search_songs; Songbook is "Opwekking 733" when the song has a book and number.</summary>
+public sealed record AssistantSong(Guid Id, string Title, string Author, string Ccli, string? Songbook = null);
 
 /// <summary>A song with its lyrics.</summary>
 public sealed record AssistantSongDetail(Guid Id, string Title, string Author, string Ccli, string Copyright, string Lyrics, IReadOnlyList<string> Translations);
@@ -85,7 +86,7 @@ public sealed class AssistantPlanner(SongLibraryService songs, LibraryService li
     /// <summary>Songs whose title, author, CCLI number or lyrics contain the query; all songs for an empty query.</summary>
     public async Task<IReadOnlyList<AssistantSong>> SearchSongsAsync(Guid userId, string? query, CancellationToken cancellationToken = default) =>
         [.. (await Guard(() => songs.SearchAsync(userId, query, cancellationToken)).ConfigureAwait(false))
-            .Take(MaxSongResults).Select(s => new AssistantSong(s.Id, s.Title, s.Author, s.Ccli))];
+            .Take(MaxSongResults).Select(s => new AssistantSong(s.Id, s.Title, s.Author, s.Ccli, s.Reference.Length == 0 ? null : s.Reference))];
 
     /// <summary>A song with its lyrics and the names of its translations.</summary>
     public async Task<AssistantSongDetail> GetSongAsync(Guid userId, Guid songId, CancellationToken cancellationToken = default)

@@ -11,7 +11,11 @@ using Microsoft.EntityFrameworkCore;
 namespace Cantibeam.Portal.Services.Library;
 
 /// <summary>A song in a list.</summary>
-public sealed record SongListItem(Guid Id, string Title, string Author, string Ccli);
+public sealed record SongListItem(Guid Id, string Title, string Author, string Ccli, string SongBook = "", string SongNumber = "")
+{
+    /// <summary>"Opwekking 733"; empty without a book and number.</summary>
+    public string Reference => Song.FormatReference(SongBook, SongNumber);
+}
 
 /// <summary>
 /// The organisation's song library on the portal: the same songs the linked apps sync, edited with the same rules
@@ -24,24 +28,48 @@ public sealed class SongLibraryService(PortalDb portal, OrganisationService orga
 
     /// <summary>
     /// Songs whose title, author, CCLI number or lyrics contain every word of <paramref name="query"/> (all songs, up
-    /// to the limit, when empty). Songs found by title, author or CCLI number come first, then those found by their
-    /// lyrics, each in title order.
+    /// to the limit, when empty). Songs found by book and number ("opw 733", "ps 42") come first, then those found by
+    /// title, author or CCLI number, then those found by their lyrics, each in title order.
     /// </summary>
     public async Task<IReadOnlyList<SongListItem>> SearchAsync(Guid userId, string? query, CancellationToken cancellationToken = default)
     {
         await using var db = await MemberDbAsync(userId, cancellationToken).ConfigureAwait(false);
         var words = Words(query);
+        var byNumber = new List<SongListItem>();
+        if (SongReference.Parse(query) is { } wanted)
+        {
+            var number = wanted.Number;
+            byNumber = [.. (await db.Songs.AsNoTracking().Where(s => !s.Deleted && s.SongNumber == number).OrderBy(s => s.SongBook).ThenBy(s => s.Title).Take(SearchLimit)
+                    .Select(s => new SongListItem(s.Id, s.Title, s.Author, s.Ccli, s.SongBook, s.SongNumber)).ToListAsync(cancellationToken).ConfigureAwait(false))
+                .Where(s => SongReference.BookMatches(s.SongBook, wanted.Book))];
+        }
+
         var byName = await Matching(db, words, lyrics: false).OrderBy(s => s.Title).Take(SearchLimit)
-            .Select(s => new SongListItem(s.Id, s.Title, s.Author, s.Ccli)).ToListAsync(cancellationToken).ConfigureAwait(false);
+            .Select(s => new SongListItem(s.Id, s.Title, s.Author, s.Ccli, s.SongBook, s.SongNumber)).ToListAsync(cancellationToken).ConfigureAwait(false);
+        if (byNumber.Count > 0)
+        {
+            var numbered = byNumber.Select(s => s.Id).ToHashSet();
+            byName = [.. byNumber.Concat(byName.Where(s => !numbered.Contains(s.Id))).Take(SearchLimit)];
+        }
+
         if (words.Length == 0 || byName.Count == SearchLimit)
         {
             return byName;
         }
 
         var byWords = await Matching(db, words, lyrics: true).OrderBy(s => s.Title).Take(SearchLimit)
-            .Select(s => new SongListItem(s.Id, s.Title, s.Author, s.Ccli)).ToListAsync(cancellationToken).ConfigureAwait(false);
+            .Select(s => new SongListItem(s.Id, s.Title, s.Author, s.Ccli, s.SongBook, s.SongNumber)).ToListAsync(cancellationToken).ConfigureAwait(false);
         var ids = byName.Select(s => s.Id).ToHashSet();
         return [.. byName.Concat(byWords.Where(s => !ids.Contains(s.Id))).Take(SearchLimit)];
+    }
+
+    /// <summary>The song books the library uses, most used first, for suggestions.</summary>
+    public async Task<IReadOnlyList<string>> SongBooksAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        await using var db = await MemberDbAsync(userId, cancellationToken).ConfigureAwait(false);
+        var books = await db.Songs.AsNoTracking().Where(s => !s.Deleted && s.SongBook != "").GroupBy(s => s.SongBook)
+            .Select(g => new { Book = g.Key, Count = g.Count() }).ToListAsync(cancellationToken).ConfigureAwait(false);
+        return [.. books.OrderByDescending(b => b.Count).ThenBy(b => b.Book, StringComparer.CurrentCultureIgnoreCase).Take(50).Select(b => b.Book)];
     }
 
     /// <summary>How many songs <see cref="SearchAsync"/> would find without its limit.</summary>
@@ -99,7 +127,7 @@ public sealed class SongLibraryService(PortalDb portal, OrganisationService orga
         var found = new List<SongListItem>();
         if (wanted.Length > 0)
         {
-            var all = await songs.Select(s => new SongListItem(s.Id, s.Title, s.Author, s.Ccli)).ToListAsync(cancellationToken).ConfigureAwait(false);
+            var all = await songs.Select(s => new SongListItem(s.Id, s.Title, s.Author, s.Ccli, s.SongBook, s.SongNumber)).ToListAsync(cancellationToken).ConfigureAwait(false);
             found.AddRange(all.Where(s => TitlesLookAlike(wanted, Normalise(s.Title))).OrderBy(s => s.Title, StringComparer.CurrentCultureIgnoreCase).Take(SimilarLimit));
         }
 
@@ -108,7 +136,7 @@ public sealed class SongLibraryService(PortalDb portal, OrganisationService orga
             var pattern = "%" + EscapeLike(line) + "%";
             var ids = found.Select(s => s.Id).ToList();
             found.AddRange(await songs.Where(s => !ids.Contains(s.Id) && EF.Functions.Like(s.Lyrics, pattern, "!")).OrderBy(s => s.Title)
-                .Take(SimilarLimit - found.Count).Select(s => new SongListItem(s.Id, s.Title, s.Author, s.Ccli)).ToListAsync(cancellationToken).ConfigureAwait(false));
+                .Take(SimilarLimit - found.Count).Select(s => new SongListItem(s.Id, s.Title, s.Author, s.Ccli, s.SongBook, s.SongNumber)).ToListAsync(cancellationToken).ConfigureAwait(false));
         }
 
         return found;
@@ -308,6 +336,7 @@ public sealed class SongLibraryService(PortalDb portal, OrganisationService orga
     {
         SyncId = s.Id, Title = s.Title, Author = s.Author, Lyrics = s.Lyrics, Ccli = s.Ccli, Copyright = s.Copyright, Year = s.Year,
         Publisher = s.Publisher, Key = s.Key, Capo = s.Capo, Notes = s.Notes, Sequence = s.Sequence, ThemeName = s.ThemeName,
+        SongBook = s.SongBook, SongNumber = s.SongNumber,
         Translations = ReadTranslations(s.TranslationsJson), Modified = s.Modified,
     };
 
@@ -321,6 +350,8 @@ public sealed class SongLibraryService(PortalDb portal, OrganisationService orga
         record.Copyright = Cut(song.Copyright, 400);
         record.Year = Cut(song.Year, 20);
         record.Publisher = Cut(song.Publisher, 400);
+        record.SongBook = Cut(song.SongBook.Trim(), 100);
+        record.SongNumber = Cut(song.SongNumber.Trim(), 20);
         record.Key = Cut(song.Key, 20);
         record.Capo = Cut(song.Capo, 20);
         record.Notes = song.Notes;

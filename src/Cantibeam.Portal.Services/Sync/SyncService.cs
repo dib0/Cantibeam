@@ -47,7 +47,14 @@ public sealed class SyncService(PortalDb portal, OrganisationFiles files, Schedu
                     existing[dto.SyncId] = record;
                 }
 
-                SongLibraryService.CopyFields(dto.ToSong(), record);
+                var song = dto.ToSong();
+                if (dto.SongBook is null && dto.SongNumber is null)
+                {
+                    // An older app that does not know book and number keeps what the portal has.
+                    (song.SongBook, song.SongNumber) = (record.SongBook, record.SongNumber);
+                }
+
+                SongLibraryService.CopyFields(song, record);
                 record.Modified = dto.Modified;
                 record.ChangeVersion = ++organisation.ChangeCounter;
                 written.Add(record.Id);

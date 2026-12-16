@@ -260,8 +260,17 @@ internal sealed record SongDto(
     string Publisher, string Key, string Capo, string Notes, string Sequence, string? ThemeName,
     Dictionary<string, string>? Translations, Guid? SyncId = null)
 {
+    // Song book and number; absent in older files and for songs without them.
+    public string? SongBook { get; init; }
+
+    public string? SongNumber { get; init; }
+
     public static SongDto From(Song s) => new(s.Id, s.Title, s.Author, s.Lyrics, s.Ccli, s.Copyright, s.Year,
-        s.Publisher, s.Key, s.Capo, s.Notes, s.Sequence, s.ThemeName, s.Translations, s.SyncId == Guid.Empty ? null : s.SyncId);
+        s.Publisher, s.Key, s.Capo, s.Notes, s.Sequence, s.ThemeName, s.Translations, s.SyncId == Guid.Empty ? null : s.SyncId)
+    {
+        SongBook = s.SongBook.Length == 0 ? null : s.SongBook,
+        SongNumber = s.SongNumber.Length == 0 ? null : s.SongNumber,
+    };
 
     public Song ToSong() => new()
     {
@@ -271,6 +280,7 @@ internal sealed record SongDto(
         Notes = Notes ?? string.Empty, Sequence = Sequence ?? string.Empty, ThemeName = ThemeName,
         Translations = Translations is null ? new(StringComparer.Ordinal) : new(Translations, StringComparer.Ordinal),
         SyncId = SyncId ?? Guid.Empty,
+        SongBook = SongBook ?? string.Empty, SongNumber = SongNumber ?? string.Empty,
     };
 }
 

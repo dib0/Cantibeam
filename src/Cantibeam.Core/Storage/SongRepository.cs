@@ -14,7 +14,7 @@ namespace Cantibeam.Core.Storage;
 /// </summary>
 public sealed partial class SongRepository : IDisposable
 {
-    private const int SchemaVersion = 3;
+    private const int SchemaVersion = 4;
     private readonly string _connectionString;
     private readonly SemaphoreSlim _writeGate = new(1, 1);
 
@@ -120,15 +120,39 @@ public sealed partial class SongRepository : IDisposable
                 """);
         }
 
+        if (version < 4)
+        {
+            // Version 4: the song book and number ("Opwekking 733"), searched as "opw 733".
+            AddColumnIfMissing(connection, "songs", "song_book", "TEXT NOT NULL DEFAULT ''");
+            AddColumnIfMissing(connection, "songs", "song_number", "TEXT NOT NULL DEFAULT ''");
+            Execute(connection, "CREATE INDEX IF NOT EXISTS ix_songs_number ON songs(song_number COLLATE NOCASE) WHERE song_number <> '';");
+        }
+
         Execute(connection, $"PRAGMA user_version = {SchemaVersion};");
         tx.Commit();
+    }, cancellationToken);
+
+    /// <summary>The song books the library uses, most used first.</summary>
+    public Task<IReadOnlyList<string>> SongBooksAsync(CancellationToken cancellationToken = default) => Task.Run<IReadOnlyList<string>>(() =>
+    {
+        using var connection = Open();
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = "SELECT song_book FROM songs WHERE song_book <> '' GROUP BY song_book COLLATE NOCASE ORDER BY COUNT(*) DESC, song_book COLLATE NOCASE LIMIT 50;";
+        var books = new List<string>();
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            books.Add(reader.GetString(0));
+        }
+
+        return books;
     }, cancellationToken);
 
     public Task<IReadOnlyList<SongSummary>> GetAllSummariesAsync(CancellationToken cancellationToken = default) => Task.Run<IReadOnlyList<SongSummary>>(() =>
     {
         using var connection = Open();
         using var cmd = connection.CreateCommand();
-        cmd.CommandText = "SELECT id, title, author FROM songs ORDER BY title COLLATE NOCASE, author COLLATE NOCASE;";
+        cmd.CommandText = "SELECT id, title, author, song_book, song_number FROM songs ORDER BY title COLLATE NOCASE, author COLLATE NOCASE;";
         return ReadSummaries(cmd, cancellationToken);
     }, cancellationToken);
 
@@ -145,16 +169,19 @@ public sealed partial class SongRepository : IDisposable
             return SubstringSearch(query, limit, cancellationToken);
         }
 
+        using var connection = Open();
+
+        // "opw 733", "Ps. 42" or "868": songs by book and number come first.
+        var byNumber = NumberSearch(connection, query, cancellationToken);
         var match = BuildMatchExpression(query);
         if (match is null)
         {
-            return [];
+            return byNumber;
         }
 
-        using var connection = Open();
         using var cmd = connection.CreateCommand();
         cmd.CommandText = """
-            SELECT s.id, s.title, s.author
+            SELECT s.id, s.title, s.author, s.song_book, s.song_number
             FROM songs_fts f JOIN songs s ON s.id = f.rowid
             WHERE songs_fts MATCH $match
             ORDER BY bm25(songs_fts, 10.0, 3.0, 1.0), s.title COLLATE NOCASE
@@ -162,7 +189,8 @@ public sealed partial class SongRepository : IDisposable
             """;
         cmd.Parameters.AddWithValue("$match", match);
         cmd.Parameters.AddWithValue("$limit", limit);
-        return ReadSummaries(cmd, cancellationToken);
+        var found = ReadSummaries(cmd, cancellationToken);
+        return byNumber.Count == 0 ? found : [.. byNumber.Concat(found.Where(f => byNumber.All(n => n.Id != f.Id))).Take(limit)];
     }, cancellationToken);
 
     public Task<Song?> GetAsync(long id, CancellationToken cancellationToken = default) => Task.Run(() =>
@@ -479,6 +507,40 @@ public sealed partial class SongRepository : IDisposable
         }
     }
 
+    /// <summary>
+    /// Songs whose book and number match a query such as "opw 733", "Ps. 42", "liedboek 868" or a bare "868":
+    /// the number must match exactly, and the words before it the start of the book's name (accents and case
+    /// ignored). Empty when the query does not end in a number.
+    /// </summary>
+    private static List<SongSummary> NumberSearch(SqliteConnection connection, string query, CancellationToken cancellationToken)
+    {
+        if (SongReference.Parse(query) is not { } wanted)
+        {
+            return [];
+        }
+
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = """
+            SELECT id, title, author, song_book, song_number FROM songs
+            WHERE song_number = $number COLLATE NOCASE
+            ORDER BY song_book COLLATE NOCASE, title COLLATE NOCASE
+            LIMIT 200;
+            """;
+        cmd.Parameters.AddWithValue("$number", wanted.Number);
+        var list = new List<SongSummary>();
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (SongReference.BookMatches(reader.GetString(3), wanted.Book))
+            {
+                list.Add(new SongSummary(reader.GetInt64(0), reader.GetString(1), reader.GetString(2), Song.FormatReference(reader.GetString(3), reader.GetString(4))));
+            }
+        }
+
+        return list;
+    }
+
     /// <summary>Turns free text into a safe FTS5 expression: each word becomes a quoted prefix term.</summary>
     internal static string? BuildMatchExpression(string? query)
     {
@@ -547,7 +609,7 @@ public sealed partial class SongRepository : IDisposable
         }
 
         cmd.CommandText = $"""
-            SELECT id, title, author FROM songs
+            SELECT id, title, author, song_book, song_number FROM songs
             WHERE {where}
             ORDER BY (title LIKE $t0 ESCAPE '!') DESC, title COLLATE NOCASE
             LIMIT $limit;
@@ -597,8 +659,8 @@ public sealed partial class SongRepository : IDisposable
         if (song.Id == 0)
         {
             cmd.CommandText = """
-                INSERT INTO songs(title, author, lyrics, ccli, copyright, year, publisher, song_key, capo, notes, sequence, theme_name, translations, modified, source, source_id, sync_id, sync_pending)
-                VALUES ($title, $author, $lyrics, $ccli, $copyright, $year, $publisher, $key, $capo, $notes, $sequence, $theme, $translations, $modified, $source, $sid, $syncId, $pending)
+                INSERT INTO songs(title, author, lyrics, ccli, copyright, year, publisher, song_key, capo, notes, sequence, theme_name, translations, modified, source, source_id, sync_id, sync_pending, song_book, song_number)
+                VALUES ($title, $author, $lyrics, $ccli, $copyright, $year, $publisher, $key, $capo, $notes, $sequence, $theme, $translations, $modified, $source, $sid, $syncId, $pending, $book, $number)
                 RETURNING id;
                 """;
             cmd.Parameters.AddWithValue("$source", (object?)source ?? DBNull.Value);
@@ -609,7 +671,8 @@ public sealed partial class SongRepository : IDisposable
             cmd.CommandText = """
                 UPDATE songs SET title=$title, author=$author, lyrics=$lyrics, ccli=$ccli, copyright=$copyright, year=$year,
                     publisher=$publisher, song_key=$key, capo=$capo, notes=$notes, sequence=$sequence, theme_name=$theme,
-                    translations=$translations, modified=$modified, sync_id=COALESCE($syncId, sync_id), sync_pending=$pending
+                    translations=$translations, modified=$modified, sync_id=COALESCE($syncId, sync_id), sync_pending=$pending,
+                    song_book=$book, song_number=$number
                 WHERE id = $id
                 RETURNING id;
                 """;
@@ -625,6 +688,8 @@ public sealed partial class SongRepository : IDisposable
         cmd.Parameters.AddWithValue("$publisher", song.Publisher);
         cmd.Parameters.AddWithValue("$key", song.Key);
         cmd.Parameters.AddWithValue("$capo", song.Capo);
+        cmd.Parameters.AddWithValue("$book", song.SongBook.Trim());
+        cmd.Parameters.AddWithValue("$number", song.SongNumber.Trim());
         cmd.Parameters.AddWithValue("$notes", song.Notes);
         cmd.Parameters.AddWithValue("$sequence", song.Sequence);
         cmd.Parameters.AddWithValue("$theme", (object?)song.ThemeName ?? DBNull.Value);
@@ -668,7 +733,7 @@ public sealed partial class SongRepository : IDisposable
         while (reader.Read())
         {
             cancellationToken.ThrowIfCancellationRequested();
-            list.Add(new SongSummary(reader.GetInt64(0), reader.GetString(1), reader.GetString(2)));
+            list.Add(new SongSummary(reader.GetInt64(0), reader.GetString(1), reader.GetString(2), Song.FormatReference(reader.GetString(3), reader.GetString(4))));
         }
 
         return list;
@@ -690,6 +755,8 @@ public sealed partial class SongRepository : IDisposable
             Key = r.GetString(r.GetOrdinal("song_key")),
             Capo = r.GetString(r.GetOrdinal("capo")),
             Notes = r.GetString(r.GetOrdinal("notes")),
+            SongBook = r.GetString(r.GetOrdinal("song_book")),
+            SongNumber = r.GetString(r.GetOrdinal("song_number")),
             Sequence = r.GetString(r.GetOrdinal("sequence")),
             ThemeName = r.IsDBNull(r.GetOrdinal("theme_name")) ? null : r.GetString(r.GetOrdinal("theme_name")),
             Translations = translations is null ? new(StringComparer.Ordinal) : new(translations, StringComparer.Ordinal),
@@ -732,9 +799,11 @@ public sealed partial class SongRepository : IDisposable
     }
 }
 
-public sealed record SongSummary(long Id, string Title, string Author)
+public sealed record SongSummary(long Id, string Title, string Author, string Reference = "")
 {
-    public override string ToString() => string.IsNullOrEmpty(Author) ? Title : $"{Title} - {Author}";
+    public override string ToString() =>
+        (Reference.Length == 0 || SongReference.TitleHasNumber(Title, Reference) ? string.Empty : Reference + " · ")
+        + (string.IsNullOrEmpty(Author) ? Title : $"{Title} - {Author}");
 }
 
 [System.Text.Json.Serialization.JsonSerializable(typeof(Dictionary<string, string>))]

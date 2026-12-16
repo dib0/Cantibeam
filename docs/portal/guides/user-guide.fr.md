@@ -226,7 +226,8 @@ apparaît sur le portail.
 
 ### Trouver et ajouter des chants
 
-- Recherchez par titre, auteur, numéro CCLI ou paroles, et choisissez *Rechercher*.
+- Recherchez par titre, auteur, numéro CCLI, recueil et numéro (`aec 245`, `ps 42`) ou paroles, et choisissez
+  *Rechercher*. Les chants portant ce numéro viennent en premier.
 - Choisissez *Nouveau chant* pour en ajouter un. Si la bibliothèque a déjà un chant qui semble identique,
   *Enregistrer* l'affiche d'abord ; choisissez *Enregistrer quand même le mien* si le vôtre est vraiment un autre
   chant.
@@ -249,6 +250,9 @@ Sous les paroles, *Diapositives* montre les diapositives telles qu'elles appara�
 
 Sous *Détails*, vous pouvez indiquer l'auteur, le numéro CCLI, le copyright, l'année, la tonalité, l'éditeur,
 l'ordre des sections (par exemple `Verse 1, Chorus, Verse 2, Chorus`) et des notes.
+
+*Recueil* et *Numéro* indiquent la place du chant dans un recueil, par exemple Arc-en-Ciel 245. La liste des chants
+l'affiche après le titre, et Cantibeam l'affiche avant le titre dans le pied de page du chant.
 
 ### Remettre en forme
 

@@ -47,26 +47,32 @@
         </TabItem>
         <TabItem Header="Details">
           <ScrollViewer>
-            <Grid Margin="0,8,0,0" ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
+            <Grid Margin="0,8,0,0" ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
               <TextBlock Text="Sequence" VerticalAlignment="Center" />
               <TextBox Grid.Column="1" Text="{Binding Sequence}" PlaceholderText="e.g. V1 C V2 C B C" />
               <TextBlock Grid.Row="1" Text="Theme" VerticalAlignment="Center" />
               <ComboBox Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding ThemeNames}" SelectedItem="{Binding ThemeName}" />
-              <TextBlock Grid.Row="2" Text="CCLI number" VerticalAlignment="Center" />
-              <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Ccli}" />
-              <TextBlock Grid.Row="3" Text="Copyright" VerticalAlignment="Center" />
-              <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Copyright}" />
-              <TextBlock Grid.Row="4" Text="Year" VerticalAlignment="Center" />
-              <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding Year}" />
-              <TextBlock Grid.Row="5" Text="Publisher" VerticalAlignment="Center" />
-              <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding Publisher}" />
-              <TextBlock Grid.Row="6" Text="Key / capo" VerticalAlignment="Center" />
-              <StackPanel Grid.Row="6" Grid.Column="1" Orientation="Horizontal" Spacing="8">
+              <TextBlock Grid.Row="2" Text="Song book / number" VerticalAlignment="Center" />
+              <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                <AutoCompleteBox x:Name="SongBookBox" Width="220" ItemsSource="{Binding SongBooks}" Text="{Binding SongBook}" FilterMode="StartsWith" MinimumPrefixLength="1"
+                                 PlaceholderText="e.g. Opwekking" AutomationProperties.Name="Song book" />
+                <TextBox Width="100" Text="{Binding SongNumber}" PlaceholderText="Number" AutomationProperties.Name="Number" />
+              </StackPanel>
+              <TextBlock Grid.Row="3" Text="CCLI number" VerticalAlignment="Center" />
+              <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Ccli}" />
+              <TextBlock Grid.Row="4" Text="Copyright" VerticalAlignment="Center" />
+              <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding Copyright}" />
+              <TextBlock Grid.Row="5" Text="Year" VerticalAlignment="Center" />
+              <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding Year}" />
+              <TextBlock Grid.Row="6" Text="Publisher" VerticalAlignment="Center" />
+              <TextBox Grid.Row="6" Grid.Column="1" Text="{Binding Publisher}" />
+              <TextBlock Grid.Row="7" Text="Key / capo" VerticalAlignment="Center" />
+              <StackPanel Grid.Row="7" Grid.Column="1" Orientation="Horizontal" Spacing="8">
                 <TextBox Width="100" Text="{Binding Key}" PlaceholderText="Key" />
                 <TextBox Width="100" Text="{Binding Capo}" PlaceholderText="Capo" />
               </StackPanel>
-              <TextBlock Grid.Row="7" Text="Notes" VerticalAlignment="Top" />
-              <TextBox Grid.Row="7" Grid.Column="1" Text="{Binding Notes}" AcceptsReturn="True" Height="120" TextWrapping="Wrap" />
+              <TextBlock Grid.Row="8" Text="Notes" VerticalAlignment="Top" />
+              <TextBox Grid.Row="8" Grid.Column="1" Text="{Binding Notes}" AcceptsReturn="True" Height="120" TextWrapping="Wrap" />
             </Grid>
           </ScrollViewer>
         </TabItem>

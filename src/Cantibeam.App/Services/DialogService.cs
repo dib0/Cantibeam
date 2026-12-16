@@ -43,7 +43,8 @@ public sealed class DialogService(Window owner, AppServices services) : IDialogS
 
     public async Task<Song?> EditSongAsync(Song song)
     {
-        var vm = new SongEditorViewModel(song, services.Themes, services.Settings.ToAiConfig(), services.Settings.TranslationPrompt);
+        var vm = new SongEditorViewModel(song, services.Themes, services.Settings.ToAiConfig(), services.Settings.TranslationPrompt,
+            await services.Songs.SongBooksAsync());
 
         // Keep a copy of the song while it is edited, so the changes survive a crash.
         var last = SongFingerprint(vm.ToSong());
@@ -80,7 +81,7 @@ public sealed class DialogService(Window owner, AppServices services) : IDialogS
     }
 
     private static string SongFingerprint(Song song) =>
-        string.Join('\u0001', song.Title, song.Author, song.Lyrics, song.Sequence, song.Copyright, song.Ccli, song.Year, song.Publisher, song.Key, song.Capo, song.Notes, song.ThemeName,
+        string.Join('\u0001', song.Title, song.Author, song.Lyrics, song.Sequence, song.Copyright, song.Ccli, song.Year, song.Publisher, song.Key, song.Capo, song.Notes, song.ThemeName, song.SongBook, song.SongNumber,
             string.Join('\u0002', song.Translations.OrderBy(t => t.Key, StringComparer.Ordinal).Select(t => t.Key + "\u0003" + t.Value)));
 
     public Task<T?> RunWithProgressAsync<T>(string title, string firstStep, Func<Action<string>, CancellationToken, Task<T>> work)

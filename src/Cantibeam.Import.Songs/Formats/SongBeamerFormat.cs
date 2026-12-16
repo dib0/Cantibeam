@@ -54,6 +54,11 @@ public sealed partial class SongBeamerFormat : FileSongFormat
                 case "ccli": song.Ccli = value; break;
                 case "key": song.Key = value; break;
                 case "editor" or "publisher": song.Publisher = value; break;
+                case "songbook":
+                    // "#Songbook=Feiern & Loben / 123".
+                    var slash = value.LastIndexOf('/');
+                    (song.SongBook, song.SongNumber) = slash < 0 ? (value, string.Empty) : (value[..slash].Trim(), value[(slash + 1)..].Trim());
+                    break;
                 case "verseorder": verseOrder = value; break;
                 case "langcount":
                     languages = int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var n) ? Math.Clamp(n, 1, 4) : 1;

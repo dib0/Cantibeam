@@ -218,7 +218,8 @@ portal.
 
 ### Buscar y añadir canciones
 
-- Busque por título, autor, número CCLI o letra, y elija *Buscar*.
+- Busque por título, autor, número CCLI, himnario y número (`hb 125`, `sal 42`) o letra, y elija *Buscar*. Las
+  canciones con ese número aparecen primero.
 - Elija *Nuevo canto* para añadir una. Si la biblioteca ya tiene una canción que parece igual, *Guardar* la muestra
   primero; elija *Guardar la mía de todos modos* si la suya es realmente otra canción.
 
@@ -240,6 +241,9 @@ escribe.
 
 En *Detalles* puede rellenar el autor, el número CCLI, los derechos de autor, el año, la tonalidad, la editorial, el
 orden de las secciones (por ejemplo `Verse 1, Chorus, Verse 2, Chorus`) y notas.
+
+*Himnario* y *Número* indican el lugar de la canción en un himnario, por ejemplo Himnario Bautista 125. La lista de
+canciones lo muestra después del título, y Cantibeam lo muestra antes del título en el pie de la canción.
 
 ### Reorganizar
 

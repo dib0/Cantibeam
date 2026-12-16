@@ -911,5 +911,9 @@
   "Cantibeam {0} is available; you have {1}.": "Cantibeam {0} est disponible ; vous avez la version {1}.",
   "Download the update now?": "Télécharger la mise à jour maintenant ?",
   "Yes": "Oui",
-  "No": "Non"
+  "No": "Non",
+  "Song book / number": "Recueil / numéro",
+  "e.g. Opwekking": "p. ex. Arc-en-Ciel",
+  "Number": "Numéro",
+  "Song book": "Recueil"
 }

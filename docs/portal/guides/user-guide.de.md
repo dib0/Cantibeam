@@ -226,7 +226,8 @@ Gemeindecomputer bei ihrer nächsten Synchronisierung, und ein in Cantibeam hinz
 
 ### Lieder finden und hinzufügen
 
-- Suchen Sie nach Titel, Autor, CCLI-Nummer oder Text, und wählen Sie *Suchen*.
+- Suchen Sie nach Titel, Autor, CCLI-Nummer, Liederbuch und Nummer (`eg 316`, `fl 123`) oder Text, und wählen Sie
+  *Suchen*. Lieder mit dieser Nummer stehen oben.
 - Wählen Sie *Neues Lied*, um ein Lied hinzuzufügen. Hat die Bibliothek schon ein Lied, das gleich aussieht, zeigt
   *Speichern* es zuerst; wählen Sie *Meins trotzdem speichern*, wenn Ihres wirklich ein anderes Lied ist.
 
@@ -248,6 +249,9 @@ Eingabe.
 
 Unter *Details* können Sie den Autor, die CCLI-Nummer, das Copyright, das Jahr, die Tonart, den Verlag, die
 Reihenfolge der Abschnitte (zum Beispiel `Verse 1, Chorus, Verse 2, Chorus`) und Notizen eintragen.
+
+*Liederbuch* und *Nummer* geben die Stelle des Liedes in einem Liederbuch an, etwa Evangelisches Gesangbuch 316. Die
+Liederliste zeigt sie nach dem Titel, und Cantibeam zeigt sie in der Fußzeile des Liedes vor dem Titel.
 
 ### Neu gliedern
 

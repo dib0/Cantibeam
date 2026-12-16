@@ -206,7 +206,8 @@ their next sync, and a song added in Cantibeam appears on the portal.
 
 ### Finding and adding songs
 
-- Search by title, author, CCLI number or words, and choose *Search*.
+- Search by title, author, CCLI number, song book and number (`opw 733`, `ps 42`) or words, and choose *Search*. Songs
+  with that number come first.
 - Choose *New song* to add one. If the library already has a song that looks the same, *Save* shows it first; choose
   *Save mine anyway* when yours really is another song.
 
@@ -227,6 +228,9 @@ Under the lyrics, *Slides* shows the slides as they will be on the screen, and f
 
 Under *Details* you can fill in the author, CCLI number, copyright, year, key, publisher, the order of sections (for
 example `Verse 1, Chorus, Verse 2, Chorus`) and notes.
+
+*Song book* and *Number* hold the song's place in a song book, such as Opwekking 733. The song list shows it after the
+title, and Cantibeam shows it before the title in the song's footer.
 
 ### Reformatting
 

@@ -17,6 +17,15 @@ public sealed class Song
     public string Capo { get; set; } = string.Empty;
     public string Notes { get; set; } = string.Empty;
 
+    /// <summary>The song book it comes from, such as "Opwekking", "Psalmen" or "Liedboek"; empty when none.</summary>
+    public string SongBook { get; set; } = string.Empty;
+
+    /// <summary>Its number in <see cref="SongBook"/>, such as "733" or "42a"; empty when none.</summary>
+    public string SongNumber { get; set; } = string.Empty;
+
+    /// <summary>Book and number as a church writes them: "Opwekking 733"; empty when the song has neither.</summary>
+    public string Reference => FormatReference(SongBook, SongNumber);
+
     /// <summary>Section order such as "V1 C V2 C". Empty means lyric order.</summary>
     public string Sequence { get; set; } = string.Empty;
 
@@ -43,10 +52,15 @@ public sealed class Song
         ArgumentNullException.ThrowIfNull(other);
         return Title == other.Title && Author == other.Author && Lyrics == other.Lyrics && Ccli == other.Ccli
                && Copyright == other.Copyright && Year == other.Year && Publisher == other.Publisher && Key == other.Key
+               && SongBook == other.SongBook && SongNumber == other.SongNumber
                && Capo == other.Capo && Notes == other.Notes && Sequence == other.Sequence
                && Translations.Count == other.Translations.Count
                && Translations.All(t => other.Translations.TryGetValue(t.Key, out var text) && text == t.Value);
     }
+
+    /// <summary>"Opwekking 733" from a book and a number, either of which may be empty.</summary>
+    public static string FormatReference(string? book, string? number) =>
+        string.Join(' ', new[] { book?.Trim(), number?.Trim() }.Where(p => !string.IsNullOrEmpty(p)));
 
     public IReadOnlyList<SongSection> GetSections() => LyricsParser.Parse(Lyrics);
 

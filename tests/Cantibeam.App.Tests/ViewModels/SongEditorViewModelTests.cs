@@ -23,6 +23,24 @@ public sealed class SongEditorViewModelTests
     private static AiConfig Ai(FakeAiServer server) => new(AiProvider.Custom, null, "test", server.OpenAiBase);
 
     [Fact]
+    public Task Song_book_and_number_are_edited_with_suggestions() => UI.Run(() =>
+    {
+        var song = Sample();
+        song.SongBook = "Opwekking";
+        song.SongNumber = "733";
+        var vm = new SongEditorViewModel(song, Themes, songBooks: ["Eigen bundel", "opwekking"]);
+        Assert.Equal(("Opwekking", "733"), (vm.SongBook, vm.SongNumber));
+        Assert.Equal(["Eigen bundel", "opwekking"], vm.SongBooks.Take(2));
+        Assert.DoesNotContain("Opwekking", vm.SongBooks);
+        Assert.Contains("Psalmen", vm.SongBooks);
+
+        vm.SongBook = " Psalmen ";
+        vm.SongNumber = " 42 ";
+        Assert.Equal("Psalmen 42", vm.ToSong().Reference);
+        Assert.Equal(("Psalmen", "42"), (vm.ToSong().SongBook, vm.ToSong().SongNumber));
+    });
+
+    [Fact]
     public Task Editing_shows_a_preview_and_gives_back_a_trimmed_copy() => UI.Run(() =>
     {
         var song = Sample();

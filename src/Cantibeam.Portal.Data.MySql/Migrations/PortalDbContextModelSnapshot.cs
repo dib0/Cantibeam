@@ -364,6 +364,16 @@ namespace Cantibeam.Portal.Data.MySql.Migrations
                         .HasMaxLength(400)
                         .HasColumnType("varchar(400)");
 
+                    b.Property<string>("SongBook")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("SongNumber")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
                     b.Property<string>("ThemeName")
                         .HasMaxLength(200)
                         .HasColumnType("varchar(200)");
