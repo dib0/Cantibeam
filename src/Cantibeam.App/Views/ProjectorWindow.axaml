@@ -25,6 +25,11 @@
                    FadeMilliseconds="{Binding FadeMilliseconds}"
                    MinFontSize="{Binding MinFontSize}" MaxFontSize="{Binding MaxFontSize}" />
       <c:NoticeOverlay x:Name="Notices" Board="{Binding Notices}" />
+      <!-- Live captions: the last words spoken, at the bottom; projector only. -->
+      <Border x:Name="CaptionBand" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,24" Padding="24,10" CornerRadius="6"
+              Background="#D0000000" IsVisible="{Binding Captions.IsShown}">
+        <TextBlock x:Name="CaptionText" Text="{Binding Captions.Text}" Foreground="White" TextAlignment="Center" TextWrapping="Wrap" />
+      </Border>
       <!-- Stage view only: a small picture of what the projector shows, in the bottom right corner. -->
       <Border x:Name="StageProjector" IsVisible="False" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,24,16"
               BorderBrush="#FF606060" BorderThickness="2" Background="Black">

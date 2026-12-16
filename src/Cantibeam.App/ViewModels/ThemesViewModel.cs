@@ -42,6 +42,11 @@ public sealed partial class ThemesViewModel : ViewModelBase
 
     public bool IsCameraBackground => BackgroundKind == BackgroundKind.Camera;
 
+    /// <summary>Why cameras cannot be opened on this computer, or null when they can.</summary>
+    public string? CameraProblem { get; } = CaptureDevices.CameraProblem();
+
+    public bool HasCameraProblem => IsCameraBackground && CameraProblem is not null;
+
     /// <summary>Video and camera backgrounds can fill the screen or keep their shape.</summary>
     public bool IsMovingBackground => BackgroundKind is BackgroundKind.Video or BackgroundKind.Camera;
 
@@ -97,6 +102,7 @@ public sealed partial class ThemesViewModel : ViewModelBase
     {
         OnPropertyChanged(nameof(IsVideoBackground));
         OnPropertyChanged(nameof(IsCameraBackground));
+        OnPropertyChanged(nameof(HasCameraProblem));
         OnPropertyChanged(nameof(IsMovingBackground));
         if (value == BackgroundKind.Camera && !_loading && Cameras.Count == 1)
         {

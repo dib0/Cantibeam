@@ -55,6 +55,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         Output2 = new Output2ViewModel(services.Settings, () => services.Themes, live);
         Stage = new StageDisplay(live);
         Stage.Start();
+        Captions = new LiveCaptions(new VlcAudioCapture(), TranscribeAsync);
+        Captions.Problem += message => StatusText = message;
         _network = network;
         _ai = ai;
         Library = new SongLibraryViewModel(services.Songs);
@@ -366,6 +368,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         isLogoShown = LiveControl.IsLogoShown,
         isBackgroundHidden = LiveControl.IsBackgroundHidden,
         areNoticesHidden = LiveControl.AreNoticesHidden,
+        areCaptionsOn = Captions.IsOn,
         liveItem = Live.Item is { } live ? ScheduleItems.IndexOf(live) : -1,
         slides = Live.Slides.Select(s => new
         {
@@ -424,6 +427,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
                 break;
             case "notices":
                 ToggleHideNotices();
+                break;
+            case "captions":
+                ToggleCaptions();
                 break;
             case "logo" when HasLogo():
                 LiveControl.IsLogoShown = !LiveControl.IsLogoShown;
@@ -1757,6 +1763,43 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private void ToggleHideNotices() => LiveControl.AreNoticesHidden = !LiveControl.AreNoticesHidden;
 
+    /// <summary>Live captions of what the microphone hears, at the bottom of the projector.</summary>
+    public LiveCaptions Captions { get; set; }
+
+    /// <summary>Turns live captions on or off; says what is missing when the AI service cannot make them.</summary>
+    [RelayCommand]
+    private void ToggleCaptions()
+    {
+        if (Captions.IsOn)
+        {
+            Captions.Stop();
+            return;
+        }
+
+        if (_services.Settings.ToAiConfig() is not { } config || !Ai.AiClient.CanTranscribe(config.Provider))
+        {
+            StatusText = Loc.T("Live captions need OpenAI, Mistral or an OpenAI-compatible server with speech recognition. Choose one in Options, AI.");
+            OnPropertyChanged(nameof(Captions));
+            return;
+        }
+
+        Captions.Start(null);
+    }
+
+    // Sends a piece of speech to the AI service chosen in the options, in the language of the interface.
+    private Task<string> TranscribeAsync(byte[] wav, CancellationToken cancellationToken)
+    {
+        if (_services.Settings.ToAiConfig() is not { } config)
+        {
+            throw new Ai.AiException(Loc.T("Live captions need OpenAI, Mistral or an OpenAI-compatible server with speech recognition. Choose one in Options, AI."));
+        }
+
+        var language = string.IsNullOrWhiteSpace(_services.Settings.Language)
+            ? System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName
+            : _services.Settings.Language[..Math.Min(2, _services.Settings.Language.Length)];
+        return Ai.AiClient.TranscribeAsync(config, wav, language, _services.Settings.CaptionModel, cancellationToken);
+    }
+
     private bool HasLogo() => !string.IsNullOrEmpty(LogoPath) && File.Exists(LogoPath);
 
     /// <summary>Whether a logo picture is chosen, so the logo can be shown from a remote or a Stream Deck.</summary>
@@ -2097,6 +2140,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         _portal.Sync.StatusChanged -= OnPortalStatusChanged;
         _portal.Sync.LibraryChanged -= OnPortalLibraryChanged;
         _goLiveTimer?.Stop();
+        Captions.Dispose();
         Stage.Dispose();
         Bible.Dispose();
         Library.Dispose();

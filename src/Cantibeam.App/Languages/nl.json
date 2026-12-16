@@ -1055,5 +1055,20 @@
   "Search the media folder": "De mediamap doorzoeken",
   "Folder": "Map",
   "_Add to the schedule": "_Aan de liturgie toevoegen",
-  "_Show live now": "Nu _live zetten"
+  "_Show live now": "Nu _live zetten",
+  "Live captions need OpenAI, Mistral or an OpenAI-compatible server with speech recognition. Choose one in Options, AI.": "Live ondertiteling heeft OpenAI, Mistral of een OpenAI-compatibele server met spraakherkenning nodig. Kies er een in Opties, AI.",
+  "The microphone could not be opened:": "De microfoon kon niet worden geopend:",
+  "Live captions stopped:": "Live ondertiteling gestopt:",
+  "VLC could not start recording.": "VLC kon de opname niet starten.",
+  "LIVE CAPTIONS": "LIVE ONDERTITELING",
+  "Speech recognition model": "Model voor spraakherkenning",
+  "Empty for the service's own (gpt-4o-mini-transcribe, voxtral-mini-latest, whisper-1)": "Leeg voor dat van de dienst (gpt-4o-mini-transcribe, voxtral-mini-latest, whisper-1)",
+  "Live captions": "Live ondertiteling",
+  "Captions": "Ondertitels",
+  "Live _captions": "Live _ondertiteling",
+  "Live captions of the microphone at the bottom of the projector (Ctrl+Shift+C)": "Live ondertiteling van de microfoon onderaan de beamer (Ctrl+Shift+C)",
+  "Live captions on or off": "Live ondertiteling aan of uit",
+  "CC": "OT",
+  "Live captions show what is said into a microphone as text at the bottom of the projector, for people who are hard of hearing. They need OpenAI, Mistral or an OpenAI-compatible server with speech recognition, such as a local Whisper server. Cantibeam listens to the computer's default microphone, set in the system's sound settings. While captions are on, its sound is sent to that service every few seconds.": "Live ondertiteling toont wat er in een microfoon gezegd wordt als tekst onderaan de beamer, voor slechthorenden. Ze heeft OpenAI, Mistral of een OpenAI-compatibele server met spraakherkenning nodig, zoals een lokale Whisper-server. Cantibeam luistert naar de standaardmicrofoon van de computer, in te stellen in de geluidsinstellingen van het systeem. Zolang de ondertiteling aan staat, wordt het geluid ervan om de paar seconden naar die dienst gestuurd.",
+  "This copy of Cantibeam cannot open cameras yet: VLC's DirectShow plugin (libdshow_plugin.dll) is missing from its plugins folder. Until then the theme shows its background colour.": "Deze Cantibeam kan nog geen camera's openen: de DirectShow-plug-in van VLC (libdshow_plugin.dll) ontbreekt in de map met plug-ins. Tot die er is, toont het thema zijn achtergrondkleur."
 }

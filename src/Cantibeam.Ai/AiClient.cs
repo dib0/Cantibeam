@@ -371,12 +371,52 @@ public static class AiClient
         return document.RootElement.Clone();
     }
 
-    private static async Task<JsonNode> PostAsync(Uri baseUrl, string? apiKey, Func<IPAddress, bool>? allowAddress, JsonObject body, CancellationToken cancellationToken)
+    private static Task<JsonNode> PostAsync(Uri baseUrl, string? apiKey, Func<IPAddress, bool>? allowAddress, JsonObject body, CancellationToken cancellationToken) =>
+        SendAsync(new Uri(baseUrl, "chat/completions"), new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json"), apiKey, allowAddress, cancellationToken);
+
+    /// <summary>The speech recognition model used when none is set, for the services that offer one.</summary>
+    public static string DefaultTranscriptionModel(AiProvider provider) => provider switch
     {
-        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(baseUrl, "chat/completions"))
+        AiProvider.OpenAI => "gpt-4o-mini-transcribe",
+        AiProvider.Mistral => "voxtral-mini-latest",
+        _ => "whisper-1",
+    };
+
+    /// <summary>Whether the service can turn speech into text: OpenAI, Mistral, or an OpenAI-compatible server.</summary>
+    public static bool CanTranscribe(AiProvider provider) => provider is AiProvider.OpenAI or AiProvider.Mistral or AiProvider.Custom;
+
+    /// <summary>
+    /// The words spoken in a WAV recording, from the service's OpenAI-compatible audio/transcriptions endpoint.
+    /// <paramref name="language"/> is a two-letter code that helps recognition; null lets the service detect it.
+    /// </summary>
+    public static async Task<string> TranscribeAsync(AiConfig config, byte[] wav, string? language, string? model, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        ArgumentNullException.ThrowIfNull(wav);
+        var baseUrl = config.Provider == AiProvider.Custom ? config.BaseUrl : AiProviders.OpenAiCompatibleBase(config.Provider);
+        if (!CanTranscribe(config.Provider) || baseUrl is null)
         {
-            Content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json"),
-        };
+            throw new AiException(CoreText.T("Live captions need OpenAI, Mistral or an OpenAI-compatible server with speech recognition. Choose one in Options, AI."));
+        }
+
+        using var form = new MultipartFormDataContent();
+        var audio = new ByteArrayContent(wav);
+        audio.Headers.ContentType = new MediaTypeHeaderValue("audio/wav");
+        form.Add(audio, "file", "speech.wav");
+        form.Add(new StringContent(string.IsNullOrWhiteSpace(model) ? DefaultTranscriptionModel(config.Provider) : model.Trim()), "model");
+        form.Add(new StringContent("json"), "response_format");
+        if (!string.IsNullOrWhiteSpace(language))
+        {
+            form.Add(new StringContent(language.Trim()), "language");
+        }
+
+        var root = await SendAsync(new Uri(baseUrl, "audio/transcriptions"), form, config.ApiKey, config.AllowAddress, cancellationToken).ConfigureAwait(false);
+        return root["text"]?.ToString().Trim() ?? string.Empty;
+    }
+
+    private static async Task<JsonNode> SendAsync(Uri url, HttpContent content, string? apiKey, Func<IPAddress, bool>? allowAddress, CancellationToken cancellationToken)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, url) { Content = content };
         if (!string.IsNullOrEmpty(apiKey))
         {
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);

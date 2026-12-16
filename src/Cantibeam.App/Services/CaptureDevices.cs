@@ -1,58 +1,140 @@
+using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.ComTypes;
 using System.Runtime.Versioning;
-using Microsoft.Win32;
 
 namespace Cantibeam.App.Services;
 
 /// <summary>
-/// The cameras and capture cards this computer has, for a camera background. Windows lists DirectShow video
-/// devices from the registry and Linux lists /dev/video*; macOS uses the default camera.
+/// The cameras, capture cards and microphones this computer has, by the names VLC opens them with. Windows asks
+/// DirectShow's device enumerator; Linux lists /dev/video*; elsewhere only the default device is used.
 /// </summary>
 public static class CaptureDevices
 {
     // DirectShow's video input device category.
-    private const string VideoInputCategory = @"SOFTWARE\Classes\CLSID\{860BB310-5D01-11d0-BD3B-00A0C911CE86}\Instance";
+    private static readonly Guid VideoInputCategory = new("860BB310-5D01-11d0-BD3B-00A0C911CE86");
 
-    /// <summary>The device names, sorted; the default camera ("") is not in the list.</summary>
+    /// <summary>The cameras and capture cards, sorted; the default camera ("") is not in the list.</summary>
     public static IReadOnlyList<string> List()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            return DirectShow(VideoInputCategory);
+        }
+
+        return OperatingSystem.IsLinux() ? Linux("/dev") : [];
+    }
+
+    /// <summary>
+    /// Why camera backgrounds cannot play here, or null when they can. On Windows VLC needs its DirectShow plugin,
+    /// which the VLC package Cantibeam is built with does not include.
+    /// </summary>
+    public static string? CameraProblem(string? pluginFolder = null)
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            return null;
+        }
+
+        pluginFolder ??= Path.Combine(AppContext.BaseDirectory, "libvlc", Environment.Is64BitProcess ? "win-x64" : "win-x86", "plugins", "access");
+        return File.Exists(Path.Combine(pluginFolder, "libdshow_plugin.dll"))
+            ? null
+            : Loc.T("This copy of Cantibeam cannot open cameras yet: VLC's DirectShow plugin (libdshow_plugin.dll) is missing from its plugins folder. Until then the theme shows its background colour.");
+    }
+
+    /// <summary>The video devices in a /dev folder.</summary>
+    public static IReadOnlyList<string> Linux(string dev)
     {
         try
         {
-            if (OperatingSystem.IsWindows())
-            {
-                return Windows();
-            }
-
-            return OperatingSystem.IsLinux() ? Linux("/dev") : [];
+            return Directory.Exists(dev) ? [.. Directory.GetFiles(dev, "video*").Order(StringComparer.Ordinal)] : [];
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             return [];
         }
     }
 
-    /// <summary>The video devices in a /dev folder.</summary>
-    public static IReadOnlyList<string> Linux(string dev) =>
-        Directory.Exists(dev) ? [.. Directory.GetFiles(dev, "video*").Order(StringComparer.Ordinal)] : [];
-
     [SupportedOSPlatform("windows")]
-    private static IReadOnlyList<string> Windows()
+    private static IReadOnlyList<string> DirectShow(Guid category)
     {
-        using var key = Registry.LocalMachine.OpenSubKey(VideoInputCategory);
-        if (key is null)
+        var names = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+        try
+        {
+            var type = Type.GetTypeFromCLSID(new Guid("62BE5D10-60EB-11d0-BD3B-00A0C911CE86"));
+            if (type is null || Activator.CreateInstance(type) is not ICreateDevEnum devices)
+            {
+                return [];
+            }
+
+            try
+            {
+                // S_FALSE (1) means the category is empty.
+                if (devices.CreateClassEnumerator(category, out var monikers, 0) != 0 || monikers is null)
+                {
+                    return [];
+                }
+
+                var one = new IMoniker[1];
+                while (monikers.Next(1, one, IntPtr.Zero) == 0)
+                {
+                    var moniker = one[0];
+                    try
+                    {
+                        var bagId = typeof(IPropertyBag).GUID;
+                        moniker.BindToStorage(null!, null, ref bagId, out var storage);
+                        if (storage is IPropertyBag bag)
+                        {
+                            if (bag.Read("FriendlyName", out var name, IntPtr.Zero) == 0 && name is string { Length: > 0 } text)
+                            {
+                                names.Add(text);
+                            }
+
+                            Marshal.ReleaseComObject(bag);
+                        }
+                    }
+                    catch (COMException)
+                    {
+                        // A device that cannot say its name is left out.
+                    }
+                    finally
+                    {
+                        Marshal.ReleaseComObject(moniker);
+                    }
+                }
+
+                Marshal.ReleaseComObject(monikers);
+            }
+            finally
+            {
+                Marshal.ReleaseComObject(devices);
+            }
+        }
+        catch (Exception ex) when (ex is COMException or InvalidCastException or NotSupportedException)
         {
             return [];
         }
 
-        var names = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var id in key.GetSubKeyNames())
-        {
-            using var device = key.OpenSubKey(id);
-            if (device?.GetValue("FriendlyName") is string { Length: > 0 } name)
-            {
-                names.Add(name);
-            }
-        }
-
         return [.. names];
+    }
+
+    [ComImport]
+    [Guid("29840822-5B84-11D0-BD3B-00A0C911CE86")]
+    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    private interface ICreateDevEnum
+    {
+        [PreserveSig]
+        int CreateClassEnumerator([In] in Guid category, out IEnumMoniker? enumerator, int flags);
+    }
+
+    [ComImport]
+    [Guid("55272A00-42CB-11CE-8135-00AA004BB851")]
+    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    private interface IPropertyBag
+    {
+        [PreserveSig]
+        int Read([MarshalAs(UnmanagedType.LPWStr)] string name, [MarshalAs(UnmanagedType.Struct)] out object? value, IntPtr errorLog);
+
+        [PreserveSig]
+        int Write([MarshalAs(UnmanagedType.LPWStr)] string name, [MarshalAs(UnmanagedType.Struct)] ref object value);
     }
 }

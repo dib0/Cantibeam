@@ -246,6 +246,9 @@ public sealed class AppSettings
     /// <summary>The model last chosen for each provider, so switching services (or turning AI off) loses none.</summary>
     public Dictionary<string, string> AiModels { get; set; } = new(StringComparer.Ordinal);
 
+    /// <summary>The speech recognition model for live captions; null for the AI service's default.</summary>
+    public string? CaptionModel { get; set; }
+
     /// <summary>Address of an OpenAI-compatible server, for <see cref="AiProvider.Custom"/>.</summary>
     public string? AiBaseUrl { get; set; }
 

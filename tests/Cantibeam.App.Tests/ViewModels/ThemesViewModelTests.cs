@@ -145,6 +145,7 @@ public sealed class ThemesViewModelTests
 
         vm.BackgroundKind = BackgroundKind.Camera;
         Assert.True(vm.IsCameraBackground && vm.IsMovingBackground && !vm.IsVideoBackground);
+        Assert.Equal(vm.CameraProblem is not null, vm.HasCameraProblem);
         Assert.Equal(3, vm.Cameras.Count);
         Assert.Equal("Default camera", vm.Camera.ToString());
         Assert.Equal(string.Empty, vm.PreviewTheme!.BackgroundPath);

@@ -128,6 +128,7 @@ public sealed partial class OptionsViewModel : ViewModelBase
         AiModel = settings.AiModel ?? _aiModels.GetValueOrDefault(AiProviderChoice.Value, string.Empty);
         _aiModelProvider = AiProviderChoice.Value;
         AiBaseUrl = settings.AiBaseUrl ?? string.Empty;
+        CaptionModel = settings.CaptionModel ?? string.Empty;
         TranslationPrompt = settings.TranslationPrompt ?? LyricsTranslator.DefaultPrompt;
         _loaded = true;
     }
@@ -455,6 +456,9 @@ public sealed partial class OptionsViewModel : ViewModelBase
 
     [ObservableProperty] public partial string AiBaseUrl { get; set; } = string.Empty;
 
+    /// <summary>The speech recognition model for live captions; empty for the service's default.</summary>
+    [ObservableProperty] public partial string CaptionModel { get; set; } = string.Empty;
+
     /// <summary>A new key for the chosen provider; empty keeps the stored one.</summary>
     [ObservableProperty] public partial string NewAiApiKey { get; set; } = string.Empty;
 
@@ -660,6 +664,7 @@ public sealed partial class OptionsViewModel : ViewModelBase
         _settings.AiProvider = AiProviderChoice.Value;
         _settings.AiApiKeys = _aiKeys;
         _settings.AiModel = string.IsNullOrWhiteSpace(AiModel) ? null : AiModel.Trim();
+        _settings.CaptionModel = string.IsNullOrWhiteSpace(CaptionModel) ? null : CaptionModel.Trim();
         _aiModels[_aiModelProvider] = AiModel;
         _settings.AiModels = _aiModels
             .Where(m => m.Key != AiProvider.None && !string.IsNullOrWhiteSpace(m.Value))

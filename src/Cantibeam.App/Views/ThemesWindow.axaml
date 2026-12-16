@@ -70,6 +70,7 @@
           <ComboBox x:Name="CameraBox" HorizontalAlignment="Stretch" ItemsSource="{Binding Cameras}" SelectedItem="{Binding Camera}" AutomationProperties.Name="Camera or capture card" />
         </DockPanel>
         <CheckBox Content="Fill the screen with the video (crop the edges)" IsChecked="{Binding StretchVideo}" IsVisible="{Binding IsMovingBackground}" />
+        <TextBlock x:Name="CameraProblemText" TextWrapping="Wrap" Foreground="{DynamicResource WarningBrush}" IsVisible="{Binding HasCameraProblem}" Text="{Binding CameraProblem}" />
         <TextBlock Classes="subtle" TextWrapping="Wrap" IsVisible="{Binding IsCameraBackground}"
                    Text="The camera picture shows behind the text while the item is live, without sound, for example a camera on the stage or the output of a video mixer through a capture card. This preview shows the background colour." />
         <TextBlock Classes="subtle" TextWrapping="Wrap" IsVisible="{Binding IsVideoBackground}"

@@ -18,6 +18,7 @@ public partial class ProjectorWindow : Window
             Title = Services.Loc.T("Cantibeam Stage");
             View.StageMode = true;
             Notices.IsVisible = false;
+            CaptionBand.Bind(IsVisibleProperty, new Avalonia.Data.Binding { Source = false });
             View.FadeMilliseconds = 0;
             View.Bind(Controls.SlideView.NextSlideProperty, new Avalonia.Data.Binding("Live.NextSlide"));
             View.Bind(Controls.SlideView.ShowChordsProperty, new Avalonia.Data.Binding(nameof(ViewModels.MainWindowViewModel.StageShowChords)));
@@ -33,6 +34,8 @@ public partial class ProjectorWindow : Window
         else
         {
             Notices.Bind(IsVisibleProperty, new Avalonia.Data.Binding("!LiveControl.AreNoticesHidden"));
+            SizeChanged += (_, e) => CaptionText.FontSize = Math.Max(14, e.NewSize.Height / 18);
+            CaptionBand.Bind(MaxWidthProperty, new Avalonia.Data.Binding("Bounds.Width") { Source = this, Converter = new Avalonia.Data.Converters.FuncValueConverter<double, double>(w => w * 0.9) });
         }
     }
 

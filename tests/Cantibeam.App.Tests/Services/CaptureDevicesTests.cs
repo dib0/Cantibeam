@@ -9,6 +9,19 @@ public sealed class CaptureDevicesTests
     {
         Assert.NotNull(CaptureDevices.List());
 
+        // On Windows a camera needs VLC's DirectShow plugin.
+        var plugins = Directory.CreateTempSubdirectory("plugins");
+        try
+        {
+            Assert.StartsWith("This copy of Cantibeam cannot open cameras", CaptureDevices.CameraProblem(plugins.FullName), StringComparison.Ordinal);
+            File.WriteAllText(Path.Combine(plugins.FullName, "libdshow_plugin.dll"), string.Empty);
+            Assert.Null(CaptureDevices.CameraProblem(plugins.FullName));
+        }
+        finally
+        {
+            plugins.Delete(recursive: true);
+        }
+
         var dev = Directory.CreateTempSubdirectory("dev");
         try
         {

@@ -1055,5 +1055,20 @@
   "Search the media folder": "Buscar en la carpeta de medios",
   "Folder": "Carpeta",
   "_Add to the schedule": "_Añadir al programa",
-  "_Show live now": "_Proyectar ahora"
+  "_Show live now": "_Proyectar ahora",
+  "Live captions need OpenAI, Mistral or an OpenAI-compatible server with speech recognition. Choose one in Options, AI.": "Los subtítulos en directo necesitan OpenAI, Mistral o un servidor compatible con OpenAI con reconocimiento de voz. Elija uno en Opciones, IA.",
+  "The microphone could not be opened:": "No se pudo abrir el micrófono:",
+  "Live captions stopped:": "Subtítulos en directo detenidos:",
+  "VLC could not start recording.": "VLC no pudo iniciar la grabación.",
+  "LIVE CAPTIONS": "SUBTÍTULOS EN DIRECTO",
+  "Speech recognition model": "Modelo de reconocimiento de voz",
+  "Empty for the service's own (gpt-4o-mini-transcribe, voxtral-mini-latest, whisper-1)": "Vacío para el del servicio (gpt-4o-mini-transcribe, voxtral-mini-latest, whisper-1)",
+  "Live captions": "Subtítulos en directo",
+  "Captions": "Subtítulos",
+  "Live _captions": "_Subtítulos en directo",
+  "Live captions of the microphone at the bottom of the projector (Ctrl+Shift+C)": "Subtítulos en directo del micrófono en la parte inferior del proyector (Ctrl+Shift+C)",
+  "Live captions on or off": "Activar o desactivar los subtítulos en directo",
+  "CC": "CC",
+  "Live captions show what is said into a microphone as text at the bottom of the projector, for people who are hard of hearing. They need OpenAI, Mistral or an OpenAI-compatible server with speech recognition, such as a local Whisper server. Cantibeam listens to the computer's default microphone, set in the system's sound settings. While captions are on, its sound is sent to that service every few seconds.": "Los subtítulos en directo muestran lo que se dice por un micrófono como texto en la parte inferior del proyector, para personas con problemas de audición. Necesitan OpenAI, Mistral o un servidor compatible con OpenAI con reconocimiento de voz, como un servidor Whisper local. Cantibeam escucha el micrófono predeterminado del equipo, que se elige en la configuración de sonido del sistema. Mientras los subtítulos están activos, su sonido se envía a ese servicio cada pocos segundos.",
+  "This copy of Cantibeam cannot open cameras yet: VLC's DirectShow plugin (libdshow_plugin.dll) is missing from its plugins folder. Until then the theme shows its background colour.": "Esta copia de Cantibeam aún no puede abrir cámaras: falta el complemento DirectShow de VLC (libdshow_plugin.dll) en su carpeta de complementos. Hasta entonces, el tema muestra su color de fondo."
 }

@@ -478,6 +478,13 @@ public sealed class OptionsViewModelTests
         vm.MediaFadeOutMilliseconds = null;
         vm.Apply();
         Assert.Equal(1000, settings.MediaFadeOutMilliseconds);
+
+        vm.CaptionModel = " whisper-large ";
+        vm.Apply();
+        Assert.Equal("whisper-large", settings.CaptionModel);
+        vm.CaptionModel = " ";
+        vm.Apply();
+        Assert.Null(settings.CaptionModel);
     }
 
     [Fact]

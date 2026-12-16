@@ -25,6 +25,7 @@ public partial class ShortcutsWindow : Window
         ("Ctrl+L", "Show the logo"),
         ("Ctrl+Shift+T", "Hide the background (text on black)"),
         ("Ctrl+Shift+N", "Hide the notices"),
+        ("Ctrl+Shift+C", "Live captions on or off"),
         ("Space, Esc", "In the Live panel: next slide, clear live"),
         ("Ctrl+Z", "Undo the last schedule change or clear live"),
         ("Ctrl+Y, Ctrl+Shift+Z", "Redo"),

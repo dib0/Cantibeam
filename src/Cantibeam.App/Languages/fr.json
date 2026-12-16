@@ -1055,5 +1055,20 @@
   "Search the media folder": "Chercher dans le dossier des médias",
   "Folder": "Dossier",
   "_Add to the schedule": "_Ajouter au déroulement",
-  "_Show live now": "Passer en _direct maintenant"
+  "_Show live now": "Passer en _direct maintenant",
+  "Live captions need OpenAI, Mistral or an OpenAI-compatible server with speech recognition. Choose one in Options, AI.": "Les sous-titres en direct ont besoin d'OpenAI, de Mistral ou d'un serveur compatible OpenAI avec reconnaissance vocale. Choisissez-en un dans Options, IA.",
+  "The microphone could not be opened:": "Le microphone n'a pas pu être ouvert :",
+  "Live captions stopped:": "Sous-titres en direct arrêtés :",
+  "VLC could not start recording.": "VLC n'a pas pu démarrer l'enregistrement.",
+  "LIVE CAPTIONS": "SOUS-TITRES EN DIRECT",
+  "Speech recognition model": "Modèle de reconnaissance vocale",
+  "Empty for the service's own (gpt-4o-mini-transcribe, voxtral-mini-latest, whisper-1)": "Vide pour celui du service (gpt-4o-mini-transcribe, voxtral-mini-latest, whisper-1)",
+  "Live captions": "Sous-titres en direct",
+  "Captions": "Sous-titres",
+  "Live _captions": "_Sous-titres en direct",
+  "Live captions of the microphone at the bottom of the projector (Ctrl+Shift+C)": "Sous-titres en direct du microphone en bas du projecteur (Ctrl+Shift+C)",
+  "Live captions on or off": "Sous-titres en direct activés ou non",
+  "CC": "ST",
+  "Live captions show what is said into a microphone as text at the bottom of the projector, for people who are hard of hearing. They need OpenAI, Mistral or an OpenAI-compatible server with speech recognition, such as a local Whisper server. Cantibeam listens to the computer's default microphone, set in the system's sound settings. While captions are on, its sound is sent to that service every few seconds.": "Les sous-titres en direct affichent ce qui est dit dans un microphone sous forme de texte en bas du projecteur, pour les personnes malentendantes. Ils ont besoin d'OpenAI, de Mistral ou d'un serveur compatible OpenAI avec reconnaissance vocale, comme un serveur Whisper local. Cantibeam écoute le microphone par défaut de l'ordinateur, réglé dans les paramètres de son du système. Tant que les sous-titres sont actifs, son son est envoyé à ce service toutes les quelques secondes.",
+  "This copy of Cantibeam cannot open cameras yet: VLC's DirectShow plugin (libdshow_plugin.dll) is missing from its plugins folder. Until then the theme shows its background colour.": "Cette copie de Cantibeam ne peut pas encore ouvrir de caméras : le module DirectShow de VLC (libdshow_plugin.dll) manque dans son dossier de modules. D'ici là, le thème affiche sa couleur d'arrière-plan."
 }
