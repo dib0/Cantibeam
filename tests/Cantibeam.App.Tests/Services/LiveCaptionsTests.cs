@@ -8,7 +8,7 @@ namespace Cantibeam.App.Tests.Services;
 public sealed class LiveCaptionsTests
 {
     /// <summary>A microphone that records what the test hands it.</summary>
-    private sealed class FakeMicrophone : IAudioCapture
+    internal sealed class FakeMicrophone : IAudioCapture
     {
         public Action<short[]>? Samples { get; private set; }
 

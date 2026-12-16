@@ -1129,5 +1129,12 @@
   "Purple": "Paars",
   "Pink": "Roze",
   "White": "Wit",
-  "Gray": "Grijs"
+  "Gray": "Grijs",
+  "Listen to the sermon through the microphone and list the Bible passages that are named, to show one with a click. Needs an AI service with speech recognition (Options, AI).": "Luister via de microfoon naar de preek en zet de genoemde Bijbelgedeelten in een lijst, om er met één klik een te tonen. Vraagt een AI-dienst met spraakherkenning (Opties, AI).",
+  "Listen for Bible references": "Luisteren naar Bijbelverwijzingen",
+  "Listen": "Luisteren",
+  "Show this passage in the Bible panel": "Dit gedeelte tonen in het Bijbelpaneel",
+  "Listening for Bible references...": "Luisteren naar Bijbelverwijzingen...",
+  "Bible references could not be found:": "Bijbelverwijzingen konden niet worden gevonden:",
+  "Listening for Bible references needs OpenAI, Mistral or an OpenAI-compatible server with speech recognition. Choose one in Options, AI.": "Luisteren naar Bijbelverwijzingen vraagt OpenAI, Mistral of een OpenAI-compatibele server met spraakherkenning. Kies er een bij Opties, AI."
 }

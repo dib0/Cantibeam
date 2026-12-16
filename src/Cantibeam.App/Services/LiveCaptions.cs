@@ -55,6 +55,9 @@ public sealed partial class LiveCaptions : ObservableObject, IDisposable
     /// <summary>Reports why captions stopped, in words.</summary>
     public event Action<string>? Problem;
 
+    /// <summary>Each piece of text as it is recognised, on the UI thread.</summary>
+    public event Action<string>? Heard;
+
     /// <summary>Starts listening to the microphone (null or empty for the default one).</summary>
     public void Start(string? microphone)
     {
@@ -149,6 +152,7 @@ public sealed partial class LiveCaptions : ObservableObject, IDisposable
                 {
                     _lines.Add(text);
                     Text = _lines.Text;
+                    Heard?.Invoke(text);
                 }
             });
         }

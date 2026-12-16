@@ -227,4 +227,37 @@ public static partial class BibleReferenceParser
 
     private static string Normalise(string s) =>
         string.Concat(s.Where(c => !char.IsWhiteSpace(c) && c != '.')).ToLower(CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// The references written in running text, such as a transcript ("as John 3:16 says"), as this Bible names
+    /// them: a book name, short name or English name followed by a chapter and verse that exist. A book's name
+    /// must be written in full here, so ordinary words are not taken for books.
+    /// </summary>
+    public static IReadOnlyList<string> FindInText(Bible bible, string text)
+    {
+        ArgumentNullException.ThrowIfNull(bible);
+        var found = new List<string>();
+        foreach (Match m in TextReferenceRegex().Matches(text ?? string.Empty))
+        {
+            var key = Normalise(m.Groups["book"].Value);
+            var book = bible.Books.FirstOrDefault(b => Normalise(b.Name) == key || Normalise(b.ShortName) == key || Normalise(BookNames.English(b.Number)) == key)
+                ?? (BookNames.Aliases.TryGetValue(key, out var number) && key.Length > 2 ? bible.GetBook(number) : null);
+            if (book is null)
+            {
+                continue;
+            }
+
+            var reference = $"{book.Name} {m.Groups["c"].Value}" + (m.Groups["v"].Success ? $":{m.Groups["v"].Value}" : string.Empty)
+                + (m.Groups["v2"].Success ? $"-{m.Groups["v2"].Value}" : string.Empty);
+            if (TryParse(reference, out var parsed) && Resolve(bible, parsed, out _).Count > 0 && !found.Contains(reference, StringComparer.OrdinalIgnoreCase))
+            {
+                found.Add(reference);
+            }
+        }
+
+        return found;
+    }
+
+    [GeneratedRegex(@"(?<book>\b(?:[1-3]\s?)?\p{L}[\p{L}.]*)\s+(?<c>\d{1,3})(?:\s*[:.,]\s*(?<v>\d{1,3})(?:\s*[-–]\s*(?<v2>\d{1,3}))?)?\b", RegexOptions.CultureInvariant)]
+    private static partial Regex TextReferenceRegex();
 }

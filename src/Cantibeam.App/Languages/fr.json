@@ -1129,5 +1129,12 @@
   "Purple": "Violet",
   "Pink": "Rose",
   "White": "Blanc",
-  "Gray": "Gris"
+  "Gray": "Gris",
+  "Listen to the sermon through the microphone and list the Bible passages that are named, to show one with a click. Needs an AI service with speech recognition (Options, AI).": "Écoute le sermon par le micro et liste les passages bibliques cités, pour en afficher un d'un clic. Nécessite un service d'IA avec reconnaissance vocale (Options, IA).",
+  "Listen for Bible references": "Écouter les références bibliques",
+  "Listen": "Écouter",
+  "Show this passage in the Bible panel": "Afficher ce passage dans le panneau Bible",
+  "Listening for Bible references...": "Écoute des références bibliques...",
+  "Bible references could not be found:": "Les références bibliques n'ont pas pu être trouvées :",
+  "Listening for Bible references needs OpenAI, Mistral or an OpenAI-compatible server with speech recognition. Choose one in Options, AI.": "L'écoute des références bibliques nécessite OpenAI, Mistral ou un serveur compatible OpenAI avec reconnaissance vocale. Choisissez-en un dans Options, IA."
 }

@@ -323,6 +323,23 @@
                 <ComboBox DockPanel.Dock="Top" HorizontalAlignment="Stretch" ItemsSource="{Binding Bible.Bibles}" SelectedItem="{Binding Bible.SelectedBible}" AutomationProperties.Name="Bible" />
                 <ComboBox x:Name="SecondBibleBox" DockPanel.Dock="Top" Margin="0,6,0,0" HorizontalAlignment="Stretch" ItemsSource="{Binding Bible.SecondBibles}" SelectedItem="{Binding Bible.SecondBible}"
                           AutomationProperties.Name="Second translation" ToolTip.Tip="A second translation, shown beside the first on the slides" />
+                <DockPanel DockPanel.Dock="Top" Margin="0,6,0,0">
+                  <ToggleButton x:Name="ScriptureButton" DockPanel.Dock="Left" Command="{Binding ToggleScriptureCommand}" IsChecked="{Binding Scripture.IsOn, Mode=OneWay}"
+                                ToolTip.Tip="Listen to the sermon through the microphone and list the Bible passages that are named, to show one with a click. Needs an AI service with speech recognition (Options, AI)."
+                                AutomationProperties.Name="Listen for Bible references">
+                    <StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Microphone}" /><TextBlock Text="Listen" /></StackPanel>
+                  </ToggleButton>
+                  <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Classes="subtle" FontSize="12" TextWrapping="Wrap" Text="{Binding Scripture.Status}" />
+                </DockPanel>
+                <ItemsControl x:Name="HeardReferences" DockPanel.Dock="Top" ItemsSource="{Binding Scripture.References}">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                      <Button Margin="0,4,4,0" Content="{Binding}" Command="{Binding $parent[ItemsControl].((vm:MainWindowViewModel)DataContext).UseHeardReferenceCommand}" CommandParameter="{Binding}"
+                              ToolTip.Tip="Show this passage in the Bible panel" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
                 <TextBox x:Name="BibleReferenceBox" DockPanel.Dock="Top" Margin="0,6,0,0" Text="{Binding Bible.ReferenceText}" PlaceholderText="Reference (John 3:16-18) or words to search" AutomationProperties.Name="Bible reference or words" KeyDown="OnReferenceKeyDown" />
                 <Grid DockPanel.Dock="Top" ColumnDefinitions="*,80" Margin="0,6,0,0">
                   <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Bible.Books}" SelectedItem="{Binding Bible.SelectedBook}" PlaceholderText="Book" />

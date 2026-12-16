@@ -57,6 +57,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         Shortcuts = new ShortcutMap(services.Settings);
         Stage.Start();
         Captions = new LiveCaptions(new VlcAudioCapture(), TranscribeAsync);
+        Scripture = new ScriptureListener(new LiveCaptions(new VlcAudioCapture(), TranscribeAsync) { ChunkSeconds = 6 }, () => Bible.SelectedBible, DetectScriptureAsync);
         Captions.Problem += message => StatusText = message;
         _network = network;
         _ai = ai;
@@ -1834,6 +1835,44 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         Captions.Start(null);
     }
 
+    /// <summary>Lists the Bible passages named in the sermon, to put one on the screen with a click.</summary>
+    public ScriptureListener Scripture { get; set; }
+
+    /// <summary>Starts or stops listening for Bible references; says what is missing when the AI service cannot.</summary>
+    [RelayCommand]
+    private void ToggleScripture()
+    {
+        if (Scripture.IsOn)
+        {
+            Scripture.Stop();
+            return;
+        }
+
+        if (_services.Settings.ToAiConfig() is not { } config || !Ai.AiClient.CanTranscribe(config.Provider))
+        {
+            StatusText = Loc.T("Listening for Bible references needs OpenAI, Mistral or an OpenAI-compatible server with speech recognition. Choose one in Options, AI.");
+            OnPropertyChanged(nameof(Scripture));
+            return;
+        }
+
+        Scripture.Start();
+    }
+
+    /// <summary>Puts a heard reference in the Bible panel, so its passage shows and can be added or shown live.</summary>
+    [RelayCommand]
+    private void UseHeardReference(string? reference)
+    {
+        if (!string.IsNullOrWhiteSpace(reference))
+        {
+            Bible.ReferenceText = reference;
+        }
+    }
+
+    private Task<IReadOnlyList<string>> DetectScriptureAsync(string transcript, CancellationToken cancellationToken) =>
+        _services.Settings.ToAiConfig() is { } config
+            ? Ai.ScriptureDetector.DetectAsync(config, transcript, cancellationToken)
+            : Task.FromResult<IReadOnlyList<string>>([]);
+
     // Sends a piece of speech to the AI service chosen in the options, in the language of the interface.
     private Task<string> TranscribeAsync(byte[] wav, CancellationToken cancellationToken)
     {
@@ -2250,6 +2289,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         _portal.Sync.LibraryChanged -= OnPortalLibraryChanged;
         _goLiveTimer?.Stop();
         Captions.Dispose();
+        Scripture.Dispose();
         Stage.Dispose();
         Bible.Dispose();
         Library.Dispose();
