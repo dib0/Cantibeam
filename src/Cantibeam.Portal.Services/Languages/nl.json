@@ -490,5 +490,13 @@
   "Add one on the Bibles & media page.": "Voeg er een toe op de pagina Bijbels & media.",
   "The library has no Bibles yet. Add one on the Bibles & media page.": "De bibliotheek heeft nog geen bijbels. Voeg er een toe op de pagina Bijbels & media.",
   "Menu": "Menu",
-  "Open the song statistics": "Liedstatistieken openen"
+  "Open the song statistics": "Liedstatistieken openen",
+  "Next service": "Volgende dienst",
+  "Today": "Vandaag",
+  "Tomorrow": "Morgen",
+  "In {0} days": "Over {0} dagen",
+  "Drafts for this week": "Concepten voor deze week",
+  "These services are less than a week away and still drafts.": "Deze diensten zijn binnen een week en nog concept.",
+  "After that": "Daarna",
+  "Nothing else planned yet.": "Verder nog niets gepland."
 }

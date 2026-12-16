@@ -77,8 +77,11 @@ Sprache.
 
 ## Die Übersicht
 
-*Übersicht* zeigt die kommenden Abläufe und Ihre ungelesenen Notizen. Wählen Sie *Ablauf planen*, um einen neuen
-Ablauf zu beginnen.
+*Übersicht* zeigt oben den nächsten Gottesdienst: wann er ist, ob er Entwurf oder endgültig ist, wie viele Elemente er
+hat und wer ihn bearbeitet, mit *Bearbeiten* und *Öffnen*. Darunter nennt *Entwürfe für diese Woche* die
+Gottesdienste, die in weniger als einer Woche sind und noch Entwürfe sind. Danach kommen die späteren Abläufe und Ihre
+ungelesenen Notizen. *Ablauf planen* öffnet das Formular für einen neuen Ablauf, mit dem nächsten Sonntag schon
+eingetragen.
 
 ## Abläufe
 

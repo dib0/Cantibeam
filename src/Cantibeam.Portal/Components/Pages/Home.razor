@@ -14,17 +14,62 @@
                 <p>@T("Your account is ready. Plan a schedule, or link the Cantibeam app on your church computer under Organisation.")</p>
             }
         </div>
-        <a class="btn btn-primary" href="/schedules">@T("Plan a schedule")</a>
+        <a class="btn btn-primary" href="/schedules?new=true">@T("Plan a schedule")</a>
     </div>
 }
 <Messages Error="@Vm.Error" />
 
-<div class="grid-2">
+@if (Vm.Next is { } next)
+{
+    <section class="card card-highlight next-service" aria-labelledby="next-heading">
+        <p class="eyebrow">@T("Next service") · @When(next.Date)</p>
+        <h2 id="next-heading"><a href="/schedules/@next.Id">@next.Title</a></h2>
+        <p>
+            @next.Date.ToString("D", System.Globalization.CultureInfo.CurrentCulture) · @F("{0} items", next.ItemCount)
+            <StatusPill Status="next.Status" />
+            @if (next.LockedBy is not null)
+            {
+                <span class="pill pill-lock">@F("{0} is editing", next.LockedBy)</span>
+            }
+        </p>
+        @if (next.ItemCount == 0)
+        {
+            <p class="hint">@T("This schedule is empty.")</p>
+        }
+        <div class="actions">
+            <a class="btn btn-primary" href="/schedules/@next.Id?edit=true">@T("Edit")</a>
+            <a class="btn" href="/schedules/@next.Id">@T("Open")</a>
+        </div>
+    </section>
+}
+
+@if (Vm.DraftsDue.Count > 0)
+{
+    <section class="card" aria-labelledby="due-heading" style="margin-top:20px">
+        <h2 id="due-heading">@T("Drafts for this week")</h2>
+        <p class="hint">@T("These services are less than a week away and still drafts.")</p>
+        <ul class="item-list">
+            @foreach (var s in Vm.DraftsDue)
+            {
+                <li class="item">
+                    <span class="item-glyph" aria-hidden="true">!</span>
+                    <span>
+                        <a class="item-title" href="/schedules/@s.Id">@s.Title</a><br />
+                        <span class="item-kind">@When(s.Date) · @F("{0} items", s.ItemCount)</span>
+                    </span>
+                    <StatusPill Status="s.Status" />
+                </li>
+            }
+        </ul>
+    </section>
+}
+
+<div class="grid-2" style="margin-top:20px">
     <section class="card" aria-labelledby="upcoming">
-        <h2 id="upcoming">@T("Coming schedules")</h2>
+        <h2 id="upcoming">@(Vm.Next is null ? T("Coming schedules") : T("After that"))</h2>
         @if (Vm.Upcoming.Count == 0)
         {
-            <p class="empty">@T("No schedules planned yet.")</p>
+            <p class="empty">@(Vm.Next is null ? T("No schedules planned yet.") : T("Nothing else planned yet."))</p>
         }
         else
         {
@@ -71,6 +116,14 @@
     private bool Welcome { get; set; }
 
     protected override Task LoadAsync() => Vm.InitializeAsync();
+
+    // "Today", "Tomorrow" or "In 5 days", for how soon a service is.
+    private string When(DateOnly date) => (date.DayNumber - Vm.Today.DayNumber) switch
+    {
+        <= 0 => T("Today"),
+        1 => T("Tomorrow"),
+        var days => F("In {0} days", days),
+    };
 
     private static string Shorten(string text) => text.Length <= 120 ? text : text[..117] + "…";
 }

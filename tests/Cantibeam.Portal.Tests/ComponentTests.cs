@@ -313,6 +313,13 @@ public sealed class ComponentTests
         using var context = Context(portal, owner);
         IRenderedComponent<IComponent> page = context.Render<Schedules>();
         page.WaitForAssertion(() => Assert.Contains("No schedules planned yet.", page.Markup, StringComparison.Ordinal));
+        Assert.DoesNotContain(context.JSInterop.Invocations, i => i.Identifier == "cantibeam.focus");
+
+        // "Plan a schedule" on the overview opens this page with the form ready to type in.
+        context.Services.GetRequiredService<NavigationManager>().NavigateTo("/schedules?new=true");
+        IRenderedComponent<IComponent> planning = context.Render<Schedules>();
+        planning.WaitForAssertion(() => Assert.Contains(context.JSInterop.Invocations, i => i.Identifier == "cantibeam.focus" && (string?)i.Arguments[0] == "new-title"));
+        Assert.Equal("2026-12-06", planning.Find("#new-date").GetAttribute("value"));
 
         page.Find("input[type=checkbox]").Change(true);
         page.WaitForAssertion(() => Assert.Contains("Last winter", page.Markup, StringComparison.Ordinal));
@@ -448,6 +455,10 @@ public sealed class ComponentTests
 
         IRenderedComponent<IComponent> home = context.Render<Home>();
         home.WaitForAssertion(() => Assert.Contains("Advent", home.Markup, StringComparison.Ordinal));
+        Assert.Contains("Next service · In 7 days", home.Find(".next-service").TextContent, StringComparison.Ordinal);
+        Assert.Equal("/schedules/" + schedule + "?edit=true", home.Find(".next-service a.btn-primary").GetAttribute("href"));
+        Assert.Contains("Nothing else planned yet.", home.Markup, StringComparison.Ordinal);
+        Assert.Equal("/schedules?new=true", home.FindAll("a").First(a => a.TextContent.Trim() == "Plan a schedule").GetAttribute("href"));
 
         IRenderedComponent<IComponent> profile = context.Render<Profile>();
         profile.WaitForAssertion(() => Assert.NotNull(profile.Find("#name")));

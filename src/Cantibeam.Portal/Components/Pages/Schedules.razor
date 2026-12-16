@@ -2,6 +2,7 @@
 @attribute [Authorize]
 @inherits ViewModelPage<SchedulesViewModel>
 @inject NavigationManager Navigation
+@inject IJSRuntime JS
 
 <PageName Text="@T("Schedules")" />
 <div class="page-head">
@@ -103,7 +104,27 @@
 }
 
 @code {
-    protected override Task LoadAsync() => Vm.InitializeAsync();
+    // Set by "Plan a schedule" on the overview: the form gets the keyboard, with the next Sunday filled in.
+    [SupplyParameterFromQuery]
+    private bool New { get; set; }
+
+    private bool focusNew;
+
+    protected override Task LoadAsync()
+    {
+        focusNew = New;
+        return Vm.InitializeAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+        if (focusNew && !Vm.IsBusy)
+        {
+            focusNew = false;
+            await JS.InvokeVoidAsync("cantibeam.focus", "new-title");
+        }
+    }
 
     private async Task CreateAsync()
     {

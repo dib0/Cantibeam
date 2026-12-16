@@ -78,8 +78,11 @@ même langue.
 
 ## La vue d'ensemble
 
-*Vue d'ensemble* affiche les prochains déroulements et vos notes non lues. Choisissez *Planifier un déroulement*
-pour en commencer un nouveau.
+*Vue d'ensemble* affiche en haut le prochain culte : sa date, s'il est en brouillon ou définitif, son nombre
+d'éléments et qui le modifie, avec *Modifier* et *Ouvrir*. En dessous, *Brouillons pour cette semaine* liste les
+cultes qui ont lieu dans moins d'une semaine et sont encore des brouillons. Viennent ensuite les déroulements suivants
+et vos notes non lues. *Planifier un déroulement* ouvre le formulaire de nouveau déroulement, avec le dimanche suivant
+déjà rempli.
 
 ## Déroulements
 

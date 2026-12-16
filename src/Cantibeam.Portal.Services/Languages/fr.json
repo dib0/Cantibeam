@@ -490,5 +490,13 @@
   "Add one on the Bibles & media page.": "Ajoutez-en une sur la page Bibles et médias.",
   "The library has no Bibles yet. Add one on the Bibles & media page.": "La bibliothèque ne contient pas encore de Bible. Ajoutez-en une sur la page Bibles et médias.",
   "Menu": "Menu",
-  "Open the song statistics": "Ouvrir les statistiques des chants"
+  "Open the song statistics": "Ouvrir les statistiques des chants",
+  "Next service": "Prochain culte",
+  "Today": "Aujourd'hui",
+  "Tomorrow": "Demain",
+  "In {0} days": "Dans {0} jours",
+  "Drafts for this week": "Brouillons pour cette semaine",
+  "These services are less than a week away and still drafts.": "Ces cultes ont lieu dans moins d'une semaine et sont encore des brouillons.",
+  "After that": "Ensuite",
+  "Nothing else planned yet.": "Rien d'autre n'est encore prévu."
 }

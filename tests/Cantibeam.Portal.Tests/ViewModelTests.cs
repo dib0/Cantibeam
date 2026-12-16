@@ -713,6 +713,30 @@ public sealed class ViewModelTests
     }
 
     [Fact]
+    public async Task The_overview_shows_the_next_service_and_drafts_due_this_week()
+    {
+        await using var portal = await PortalFixture.CreateAsync(); // The clock says Sunday 6 December 2026.
+        var owner = await portal.RegisterAsync();
+        var user = FixedAuthentication.For(owner);
+        var dashboard = new DashboardViewModel(user, portal.Members, portal.Schedules, portal.Notes, portal.Portal);
+        await dashboard.InitializeAsync();
+        Assert.Null(dashboard.Next);
+        Assert.Empty(dashboard.DraftsDue);
+        Assert.Equal(new DateOnly(2026, 12, 6), dashboard.Today);
+
+        await portal.Schedules.CreateAsync(owner.Id, new DateOnly(2026, 11, 29), "Past", cancellationToken: Ct);
+        await portal.Schedules.CreateAsync(owner.Id, new DateOnly(2026, 12, 6), "Today", ScheduleStatus.Final, Ct);
+        await portal.Schedules.CreateAsync(owner.Id, new DateOnly(2026, 12, 10), "Thursday", cancellationToken: Ct);
+        await portal.Schedules.CreateAsync(owner.Id, new DateOnly(2026, 12, 13), "Next Sunday", cancellationToken: Ct);
+        await portal.Schedules.CreateAsync(owner.Id, new DateOnly(2026, 12, 14), "Monday", cancellationToken: Ct);
+        await portal.Schedules.CreateAsync(owner.Id, new DateOnly(2026, 12, 12), "Saturday", ScheduleStatus.Final, Ct);
+        await dashboard.InitializeAsync();
+        Assert.Equal("Today", dashboard.Next?.Title);
+        Assert.Equal(["Thursday", "Next Sunday"], dashboard.DraftsDue.Select(s => s.Title));
+        Assert.Equal(["Thursday", "Saturday", "Next Sunday", "Monday"], dashboard.Upcoming.Select(s => s.Title));
+    }
+
+    [Fact]
     public async Task Leaving_saves_the_last_changes()
     {
         await using var portal = await PortalFixture.CreateAsync();

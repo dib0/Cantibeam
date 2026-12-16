@@ -73,7 +73,10 @@ your organisation, unless you choose your own under *Profile*. E-mails from the 
 
 ## The overview
 
-*Overview* shows the coming schedules and your unread notes. Choose *Plan a schedule* to start a new one.
+*Overview* shows the next service at the top: when it is, whether it is a draft or final, how many items it has and
+who is editing it, with *Edit* and *Open*. Below it, *Drafts for this week* lists services less than a week away that
+are still drafts. Then come the later schedules and your unread notes. *Plan a schedule* opens the new-schedule form
+with the next Sunday filled in.
 
 ## Schedules
 

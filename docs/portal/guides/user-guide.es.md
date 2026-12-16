@@ -78,7 +78,10 @@ idioma.
 
 ## El resumen
 
-*Resumen* muestra los próximos programas y sus notas sin leer. Elija *Planificar un programa* para empezar uno nuevo.
+*Resumen* muestra arriba el próximo culto: cuándo es, si es borrador o definitivo, cuántos elementos tiene y quién lo
+está editando, con *Editar* y *Abrir*. Debajo, *Borradores para esta semana* enumera los cultos que son dentro de
+menos de una semana y siguen siendo borradores. Después vienen los programas posteriores y sus notas sin leer.
+*Planificar un programa* abre el formulario de programa nuevo, con el próximo domingo ya rellenado.
 
 ## Programas
 

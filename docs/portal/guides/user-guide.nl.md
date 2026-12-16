@@ -75,8 +75,10 @@ tenzij je onder *Profiel* een eigen taal kiest. E-mails van het portaal gebruike
 
 ## Het overzicht
 
-*Overzicht* toont de komende liturgieën en je ongelezen notities. Kies *Liturgie plannen* om een nieuwe te
-beginnen.
+*Overzicht* toont bovenaan de volgende dienst: wanneer die is, of het een concept of definitief is, hoeveel onderdelen
+hij heeft en wie hem bewerkt, met *Bewerken* en *Openen*. Daaronder staan bij *Concepten voor deze week* de diensten
+die binnen een week zijn en nog concept zijn. Daarna komen de latere liturgieën en je ongelezen notities. *Liturgie
+plannen* opent het formulier voor een nieuwe liturgie, met de volgende zondag al ingevuld.
 
 ## Liturgieën
 
