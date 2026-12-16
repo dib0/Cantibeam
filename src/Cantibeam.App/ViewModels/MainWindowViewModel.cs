@@ -368,7 +368,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     private void RefreshPreview(int index = 0)
     {
         var item = SelectedScheduleItem;
-        Preview.Load(item, item?.BuildSlides(_services.Settings.ToSlideOptions()) ?? [], ThemeFor(item), index);
+        Preview.Load(item, item?.BuildSlides(SlideOptions()) ?? [], ThemeFor(item), index);
         RefreshTranslationOptions(item as SongItem);
         RefreshVerses(item as SongItem);
     }
@@ -594,7 +594,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         RefreshPreview(Preview.SelectedIndex);
         if (ReferenceEquals(Live.Item, item))
         {
-            LiveControl.Reload(item, item.BuildSlides(_services.Settings.ToSlideOptions()), ThemeFor(item), Live.SelectedIndex);
+            LiveControl.Reload(item, item.BuildSlides(SlideOptions()), ThemeFor(item), Live.SelectedIndex);
         }
     }
 
@@ -653,7 +653,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
 
         if (Live.Item is SongItem live && updated.Contains(live))
         {
-            Live.Load(live, live.BuildSlides(_services.Settings.ToSlideOptions()), ThemeFor(live), Live.SelectedIndex);
+            Live.Load(live, live.BuildSlides(SlideOptions()), ThemeFor(live), Live.SelectedIndex);
         }
 
         StatusText = Loc.F("Saved “{0}”.", edited.Title);
@@ -793,6 +793,13 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         }
     }
 
+    /// <summary>The slide options of the settings, with this schedule for the order of service overview.</summary>
+    private SlideOptions SlideOptions() => _services.Settings.ToSlideOptions() with { ScheduleItems = ScheduleItems };
+
+    /// <summary>Adds the order of service: the titles of the other items, kept up to date.</summary>
+    [RelayCommand]
+    private void AddOverview() => AddItem(new OverviewItem(Loc.T("Order of service")));
+
     [RelayCommand]
     private async Task AddCountdownAsync()
     {
@@ -837,6 +844,17 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         OnPropertyChanged(nameof(IsScheduleEmpty));
         CheckFiles(ScheduleItems.Where(i => _checked.Add(i)));
         PreparePresentations();
+
+        // The order of service follows the schedule.
+        if (SelectedScheduleItem is OverviewItem)
+        {
+            RefreshPreview(Preview.SelectedIndex);
+        }
+
+        if (Live.Item is OverviewItem overview)
+        {
+            LiveControl.Reload(overview, overview.BuildSlides(SlideOptions()), ThemeFor(overview), Live.SelectedIndex);
+        }
     }
 
     // Items whose files were checked when they came into the schedule; checked again when they go live.
@@ -966,7 +984,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
 
         if (ReferenceEquals(Live.Item, item))
         {
-            LiveControl.Reload(item, item.BuildSlides(_services.Settings.ToSlideOptions()), ThemeFor(item), 0);
+            LiveControl.Reload(item, item.BuildSlides(SlideOptions()), ThemeFor(item), 0);
         }
     }
 

@@ -13,6 +13,7 @@ public enum ScheduleItemKind
     Audio,
     Presentation,
     ImageGroup,
+    Overview,
 }
 
 /// <summary>Options that affect how items are split into slides.</summary>
@@ -34,6 +35,9 @@ public sealed record SlideOptions
     public string ChurchCcliNumber { get; init; } = string.Empty;
 
     public bool CapitaliseFirstLetter { get; init; }
+
+    /// <summary>The items of the schedule being shown, for the order of service overview.</summary>
+    public IReadOnlyList<ScheduleItem> ScheduleItems { get; init; } = [];
 }
 
 /// <summary>An entry in the order of service.</summary>

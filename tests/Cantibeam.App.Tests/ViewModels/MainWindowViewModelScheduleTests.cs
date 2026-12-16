@@ -101,6 +101,26 @@ public sealed class MainWindowViewModelScheduleTests
     });
 
     [Fact]
+    public Task The_order_of_service_follows_the_schedule_in_preview_and_live() => UI.Run(async () =>
+    {
+        using var h = await WithItemsAsync("Welcome", "Sermon");
+        var vm = h.Vm;
+        vm.SelectedScheduleItem = vm.ScheduleItems[0];
+        vm.AddOverviewCommand.Execute(null);
+        var overview = Assert.IsType<OverviewItem>(vm.ScheduleItems[1]);
+        Assert.Equal("Order of service", overview.Title);
+        Assert.Same(overview, vm.SelectedScheduleItem);
+        Assert.Equal(["Welcome", "Sermon"], vm.Preview.Slides[0].Lines);
+
+        vm.GoLiveCommand.Execute(null);
+        vm.InsertItem(new TextItem("Blessing", "x"), vm.ScheduleItems.Count);
+        Assert.Equal(["Welcome", "Sermon", "Blessing"], vm.Live.Slides[0].Lines);
+        vm.SelectedScheduleItem = overview;
+        vm.ScheduleItems.Insert(0, new TextItem("Prayer", "x")); // As an Undo does: the selection stays.
+        Assert.Equal(["Prayer", "Welcome", "Sermon", "Blessing"], vm.Preview.Slides[0].Lines);
+    });
+
+    [Fact]
     public Task A_schedule_starts_from_the_standard_liturgy_or_a_saved_template() => UI.Run(async () =>
     {
         using var h = await WithItemsAsync("Welcome", "Coffee");

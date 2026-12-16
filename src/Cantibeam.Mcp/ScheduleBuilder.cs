@@ -11,7 +11,7 @@ namespace Cantibeam.Mcp;
 /// <summary>One item of a schedule to create; which fields count depends on <see cref="Type"/>.</summary>
 public sealed record ScheduleItemSpec
 {
-    [Description("song, bible, text, countdown, image, images, video, audio or presentation.")]
+    [Description("song, bible, text, countdown, overview (the order of service: the titles of the other items), image, images, video, audio or presentation.")]
     public string Type { get; init; } = string.Empty;
 
     [Description("For song: the id from search_songs or add_song.")]
@@ -29,7 +29,7 @@ public sealed record ScheduleItemSpec
     [Description("For bible: the Bible name from list_bibles; leave empty for the default Bible.")]
     public string? Bible { get; init; }
 
-    [Description("For text and countdown: the name in the schedule. For images: optional group name.")]
+    [Description("For text, countdown and overview: the name in the schedule. For images: optional group name.")]
     public string? Title { get; init; }
 
     [Description("For text: the slide text, a blank line starts a new slide. For countdown: the text shown, {time} is replaced by the time left.")]
@@ -93,7 +93,7 @@ public static class ScheduleBuilder
             {
                 if (!allowFiles && !IsTextType(spec.Type))
                 {
-                    throw new ArgumentException("type must be song, bible, text or countdown.");
+                    throw new ArgumentException("type must be song, bible, text, countdown or overview.");
                 }
 
                 var item = await BuildItemAsync(spec, songs, bibles, settings, cancellationToken).ConfigureAwait(false);
@@ -121,7 +121,7 @@ public static class ScheduleBuilder
 
     /// <summary>Item types that need no file from this computer.</summary>
     public static bool IsTextType(string? type) =>
-        (type ?? string.Empty).Trim().ToLowerInvariant() is "song" or "bible" or "passage" or "text" or "announcement" or "countdown";
+        (type ?? string.Empty).Trim().ToLowerInvariant() is "song" or "bible" or "passage" or "text" or "announcement" or "countdown" or "overview";
 
     private static async Task<ScheduleItem> BuildItemAsync(ScheduleItemSpec spec, SongRepository songs, Func<Task<BibleLibrary>> bibles, AppSettings settings, CancellationToken cancellationToken)
     {
@@ -198,6 +198,9 @@ public static class ScheduleBuilder
                 return new CountdownItem(string.IsNullOrWhiteSpace(spec.Title) ? "Countdown" : spec.Title.Trim(), countdown);
             }
 
+            case "overview":
+                return new OverviewItem(string.IsNullOrWhiteSpace(spec.Title) ? "Order of service" : spec.Title.Trim());
+
             case "image":
                 return new ImageItem(ExistingFile(spec.Path));
             case "images":
@@ -218,7 +221,7 @@ public static class ScheduleBuilder
             case "presentation":
                 return new PresentationItem(ExistingFile(spec.Path));
             default:
-                throw new ArgumentException("type must be song, bible, text, countdown, image, images, video, audio or presentation.");
+                throw new ArgumentException("type must be song, bible, text, countdown, overview, image, images, video, audio or presentation.");
         }
     }
 

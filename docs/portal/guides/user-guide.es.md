@@ -115,9 +115,10 @@ y saludo, cantos, oración, la ley, lectura bíblica, sermón, oraciones, ofrend
 idioma. Añada los cantos y las lecturas junto a ellos y quite las partes que su iglesia no usa.
 
 Para crear una plantilla, abra un programa y elija *Guardar como plantilla*. Escriba un nombre, o déjelo vacío para
-usar el título del programa, y elija *Guardar plantilla*. Las canciones, pasajes bíblicos, textos y cuentas atrás van
-en la plantilla; las imágenes, vídeos, música y presentaciones no. Guardar con el nombre de una plantilla existente la
-sustituye. Las plantillas aparecen en *Plantillas* en la página *Programas*, donde también puede eliminarlas.
+usar el título del programa, y elija *Guardar plantilla*. Las canciones, pasajes bíblicos, textos, cuentas atrás y el
+orden del culto van en la plantilla; las imágenes, vídeos, música y presentaciones no. Guardar con el nombre de una
+plantilla existente la sustituye. Las plantillas aparecen en *Plantillas* en la página *Programas*, donde también
+puede eliminarlas.
 
 ### Editar: una persona cada vez
 
@@ -156,6 +157,7 @@ o cerrarla.
 | Pasaje bíblico | Escriba una referencia con el nombre inglés del libro, por ejemplo *John 3:16-18* o *Psalm 23*, y elija *Añadir*. Si la biblioteca tiene varias Biblias, elija primero la *Biblia*. Si aún no hay ninguna, añada una en la página *Biblias y medios*. |
 | Aviso | Escriba el texto y elija *Añadir*. |
 | Cuenta atrás | Rellene el número de minutos y elija *Añadir*. |
+| Orden del culto | Elija *Añadir*. La diapositiva muestra los títulos de los demás elementos y sigue el programa, así que siempre está al día. El orden del culto compartido la omite. |
 | Imagen, vídeo, música o presentación | Elija *Elegir archivos* y seleccione uno o varios archivos de su ordenador. Se guardan cifrados. |
 
 Cambie el orden con los botones de flecha (*Subir*, *Bajar*) y saque un elemento con *Quitar*.
@@ -495,7 +497,7 @@ cada miembro puede conectar uno.
 | `add_song` | Añade una canción nueva con su letra y traducciones; las canciones existentes nunca se modifican |
 | `list_bibles`, `list_media` | Lista las Biblias, imágenes y vídeos de la biblioteca |
 | `list_schedules`, `get_schedule` | Lista los programas y lee uno |
-| `create_schedule` | Crea un programa nuevo, como borrador, con canciones, pasajes bíblicos, textos y cuentas atrás |
+| `create_schedule` | Crea un programa nuevo, como borrador, con canciones, pasajes bíblicos, textos, cuentas atrás y el orden del culto |
 | `update_schedule` | Cambia la fecha, el título o el estado (borrador o definitivo) |
 | `add_schedule_items` | Añade elementos en una posición; los elementos que ya están se quedan todos |
 | `move_schedule_item` | Mueve un elemento a otra posición |

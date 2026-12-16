@@ -532,7 +532,6 @@
   "The template {0} was deleted.": "Het sjabloon {0} is verwijderd.",
   "Save as template": "Opslaan als sjabloon",
   "Template name": "Naam van het sjabloon",
-  "Songs, Bible passages, texts and countdowns go into the template; pictures, videos, music and presentations do not.": "Liederen, bijbelgedeelten, teksten en aftellers gaan mee in het sjabloon; afbeeldingen, video's, muziek en presentaties niet.",
   "Save template": "Sjabloon opslaan",
   "The template {0} was saved. Choose it under Start with when you create a schedule.": "Het sjabloon {0} is opgeslagen. Kies het bij Beginnen met als je een liturgie maakt.",
   "Enter a name for the template.": "Vul een naam in voor het sjabloon.",
@@ -598,5 +597,8 @@
   "Verses to sing": "Te zingen verzen",
   "Leave empty for the whole song.": "Laat leeg voor het hele lied.",
   "This song has verses {0}.": "Dit lied heeft de verzen {0}.",
-  "Write the verses as numbers, such as 1, 3, 5 or 1-3.": "Schrijf de verzen als nummers, zoals 1, 3, 5 of 1-3."
+  "Write the verses as numbers, such as 1, 3, 5 or 1-3.": "Schrijf de verzen als nummers, zoals 1, 3, 5 of 1-3.",
+  "A slide with the titles of the other items in this schedule. It follows the schedule, so it is always up to date.": "Een dia met de titels van de andere onderdelen van deze liturgie. Hij volgt de liturgie en is dus altijd bijgewerkt.",
+  "The order of service was added.": "De orde van dienst is toegevoegd.",
+  "Songs, Bible passages, texts, countdowns and the order of service go into the template; pictures, videos, music and presentations do not.": "Liederen, bijbelgedeelten, teksten, aftellers en de orde van dienst gaan mee in het sjabloon; afbeeldingen, video's, muziek en presentaties niet."
 }

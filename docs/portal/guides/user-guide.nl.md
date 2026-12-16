@@ -112,10 +112,10 @@ liederen, gebed, de wet, schriftlezing, preek, voorbeden, collecte, slotlied en 
 en lezingen erbij toe en verwijder de delen die jouw kerk niet gebruikt.
 
 Om een sjabloon te maken open je een liturgie en kies je *Opslaan als sjabloon*. Typ een naam, of laat die leeg om de
-titel van de liturgie te gebruiken, en kies *Sjabloon opslaan*. Liederen, bijbelgedeelten, teksten en aftellers gaan
-mee in het sjabloon; afbeeldingen, video's, muziek en presentaties niet. Opslaan onder de naam van een bestaand
-sjabloon vervangt dat sjabloon. De sjablonen staan onder *Sjablonen* op de pagina *Liturgieën*, waar je ze ook kunt
-verwijderen.
+titel van de liturgie te gebruiken, en kies *Sjabloon opslaan*. Liederen, bijbelgedeelten, teksten, aftellers en de
+orde van dienst gaan mee in het sjabloon; afbeeldingen, video's, muziek en presentaties niet. Opslaan onder de naam
+van een bestaand sjabloon vervangt dat sjabloon. De sjablonen staan onder *Sjablonen* op de pagina *Liturgieën*, waar
+je ze ook kunt verwijderen.
 
 ### Bewerken: één persoon tegelijk
 
@@ -154,6 +154,7 @@ te openen of te sluiten.
 | Bijbelgedeelte | Typ een tekstverwijzing met de Engelse boeknaam, zoals *John 3:16-18* of *Psalm 23*, en kies *Toevoegen*. Staan er meerdere bijbels in de bibliotheek, kies dan eerst de *Bijbel*. Is er nog geen, voeg er dan een toe op de pagina *Bijbels & media*. |
 | Mededeling | Typ de tekst en kies *Toevoegen*. |
 | Aftelklok | Vul het aantal minuten in en kies *Toevoegen*. |
+| Orde van dienst | Kies *Toevoegen*. De dia toont de titels van de andere onderdelen en volgt de liturgie, dus hij is altijd bijgewerkt. De gedeelde orde van dienst laat hem weg. |
 | Afbeelding, video, muziek of presentatie | Kies *Bestanden kiezen* en selecteer een of meer bestanden op je computer. Ze worden versleuteld opgeslagen. |
 
 Verander de volgorde met de pijlknoppen (*Omhoog verplaatsen*, *Omlaag verplaatsen*) en haal een onderdeel weg
@@ -495,7 +496,7 @@ een koppelen.
 | `add_song` | Voegt een nieuw lied toe met tekst en vertalingen; bestaande liederen worden nooit gewijzigd |
 | `list_bibles`, `list_media` | Somt de bijbels, afbeeldingen en video's in de bibliotheek op |
 | `list_schedules`, `get_schedule` | Somt de liturgieën op en leest er een |
-| `create_schedule` | Maakt een nieuwe liturgie, als concept, met liederen, bijbelgedeelten, teksten en aftellers |
+| `create_schedule` | Maakt een nieuwe liturgie, als concept, met liederen, bijbelgedeelten, teksten, aftellers en de orde van dienst |
 | `update_schedule` | Wijzigt de datum, titel of status (concept of definitief) |
 | `add_schedule_items` | Voegt onderdelen toe op een positie; de onderdelen die er al zijn blijven allemaal staan |
 | `move_schedule_item` | Verplaatst een onderdeel naar een andere positie |

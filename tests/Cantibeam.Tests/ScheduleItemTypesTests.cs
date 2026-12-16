@@ -61,6 +61,7 @@ public sealed class ScheduleItemTypesTests : IDisposable
             new PresentationItem(Path.Combine(_dir, "s.pdf")),
             new TextItem("Welcome", "Good morning"),
             new CountdownItem("Start", new CountdownSpec { Duration = TimeSpan.FromMinutes(5), Text = "In {time}" }),
+            new OverviewItem("Today"),
         ];
         Assert.Equal(Enum.GetValues<ScheduleItemKind>().Length, items.Select(i => i.Kind).Distinct().Count());
         var schedule = new Schedule();
@@ -79,6 +80,7 @@ public sealed class ScheduleItemTypesTests : IDisposable
         {
             var json = await reader.ReadToEndAsync(TestContext.Current.CancellationToken);
             Assert.StartsWith("{\"version\":1,\"items\":[{\"type\":\"song\",\"theme\":\"Dark Song\",\"song\":{", json, StringComparison.Ordinal);
+            Assert.Contains("{\"type\":\"overview\",\"theme\":\"Dark Overview\",\"title\":\"Today\"}", json, StringComparison.Ordinal);
             Assert.Contains("{\"type\":\"countdown\",\"theme\":\"Dark Countdown\",\"title\":\"Start\",\"seconds\":300,\"text\":\"In {time}\",\"finishedText\":\"\"}", json, StringComparison.Ordinal);
         }
 

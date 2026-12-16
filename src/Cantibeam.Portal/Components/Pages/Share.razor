@@ -39,7 +39,8 @@ else
             <p class="empty">@T("This schedule has no items yet.")</p>
         }
         <ol class="service-order">
-            @foreach (var item in shared.Items)
+            @* The order of service slide repeats this list, so it is left out. *@
+            @foreach (var item in shared.Items.Where(i => i is not OverviewItem))
             {
                 <li>
                     <h2><span class="service-kind">@ScheduleItemTypes.Of(item.Kind).DisplayName()</span> @item.Title</h2>

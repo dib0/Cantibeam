@@ -203,7 +203,7 @@ public sealed class CantibeamTools(CantibeamLibrary library)
         }
 
         await ScheduleFile.SaveAsync(schedule, path, embedMedia, cancellationToken);
-        var options = settings.ToSlideOptions();
+        var options = settings.ToSlideOptions() with { ScheduleItems = schedule.Items };
         return new ScheduleResult(path, [.. schedule.Items.Select((item, i) => new ScheduleItemResult(i + 1, item.Kind.ToString(), item.Title, item.BuildSlides(options).Count))]);
     }
 

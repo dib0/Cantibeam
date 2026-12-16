@@ -41,7 +41,7 @@ public sealed record AssistantScheduleDetail(Guid Id, string Date, string Title,
 /// <summary>One item to add to a schedule; which fields count depends on <see cref="Type"/>.</summary>
 public sealed record AssistantItemSpec
 {
-    [Description("song, bible, text or countdown.")]
+    [Description("song, bible, text, countdown or overview (the order of service: the titles of the other items).")]
     public string Type { get; init; } = string.Empty;
 
     [Description("For song: the id from search_songs.")]
@@ -59,7 +59,7 @@ public sealed record AssistantItemSpec
     [Description("For bible: the Bible file name from list_bibles; may be left empty when the library has one Bible.")]
     public string? Bible { get; init; }
 
-    [Description("For text and countdown: the name in the schedule.")]
+    [Description("For text, countdown and overview: the name in the schedule.")]
     public string? Title { get; init; }
 
     [Description("For text: the slide text, a blank line starts a new slide. For countdown: the text shown, {time} is replaced by the time left.")]
@@ -378,8 +378,11 @@ public sealed class AssistantPlanner(SongLibraryService songs, LibraryService li
                 return new CountdownItem(Limit(string.IsNullOrWhiteSpace(spec.Title) ? "Countdown" : spec.Title.Trim(), 200), countdown);
             }
 
+            case "overview":
+                return new OverviewItem(Limit(string.IsNullOrWhiteSpace(spec.Title) ? "Order of service" : spec.Title.Trim(), 200));
+
             default:
-                throw new AssistantException("type must be song, bible, text or countdown. Pictures and videos are added on the portal or in the Cantibeam app.");
+                throw new AssistantException("type must be song, bible, text, countdown or overview. Pictures and videos are added on the portal or in the Cantibeam app.");
         }
     }
 

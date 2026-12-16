@@ -305,7 +305,7 @@ public sealed class WebAssistantTests
         // Refusals come back as tool errors the assistant can read.
         var refused = await CallAsync(web, token, "add_schedule_items", new { id, items = new object[] { new { type = "image" } } });
         Assert.True(refused["isError"]!.GetValue<bool>());
-        Assert.Contains("type must be song, bible, text or countdown", Text(refused), StringComparison.Ordinal);
+        Assert.Contains("type must be song, bible, text, countdown or overview", Text(refused), StringComparison.Ordinal);
         Assert.Contains("is not a date", Text(await CallAsync(web, token, "list_schedules", new { from = "tomorrow" })), StringComparison.Ordinal);
         Assert.Contains("date is required", Text(await CallAsync(web, token, "create_schedule", new { date = "", title = "x" })), StringComparison.Ordinal);
 

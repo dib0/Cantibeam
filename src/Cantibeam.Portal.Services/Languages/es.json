@@ -532,7 +532,6 @@
   "The template {0} was deleted.": "Se eliminó la plantilla {0}.",
   "Save as template": "Guardar como plantilla",
   "Template name": "Nombre de la plantilla",
-  "Songs, Bible passages, texts and countdowns go into the template; pictures, videos, music and presentations do not.": "Las canciones, pasajes bíblicos, textos y cuentas atrás van en la plantilla; las imágenes, vídeos, música y presentaciones no.",
   "Save template": "Guardar plantilla",
   "The template {0} was saved. Choose it under Start with when you create a schedule.": "Se guardó la plantilla {0}. Elígela en Empezar con cuando crees un programa.",
   "Enter a name for the template.": "Escribe un nombre para la plantilla.",
@@ -598,5 +597,8 @@
   "Verses to sing": "Estrofas para cantar",
   "Leave empty for the whole song.": "Déjalo vacío para la canción entera.",
   "This song has verses {0}.": "Esta canción tiene las estrofas {0}.",
-  "Write the verses as numbers, such as 1, 3, 5 or 1-3.": "Escribe las estrofas como números, por ejemplo 1, 3, 5 o 1-3."
+  "Write the verses as numbers, such as 1, 3, 5 or 1-3.": "Escribe las estrofas como números, por ejemplo 1, 3, 5 o 1-3.",
+  "A slide with the titles of the other items in this schedule. It follows the schedule, so it is always up to date.": "Una diapositiva con los títulos de los demás elementos de este programa. Sigue el programa, así que siempre está al día.",
+  "The order of service was added.": "Se ha añadido el orden del culto.",
+  "Songs, Bible passages, texts, countdowns and the order of service go into the template; pictures, videos, music and presentations do not.": "Las canciones, pasajes bíblicos, textos, cuentas atrás y el orden del culto van en la plantilla; las imágenes, vídeos, música y presentaciones no."
 }

@@ -110,9 +110,9 @@ prayer, the law, Bible reading, sermon, prayers, collection, closing song and bl
 the songs and readings next to them, and remove the parts your church does not use.
 
 To make a template, open a schedule and choose *Save as template*. Type a name, or leave it empty to use the
-schedule's title, and choose *Save template*. Songs, Bible passages, texts and countdowns go into the template;
-pictures, videos, music and presentations do not. Saving under the name of an existing template replaces it. The
-templates are listed under *Templates* on the *Schedules* page, where you can delete one.
+schedule's title, and choose *Save template*. Songs, Bible passages, texts, countdowns and the order of service go
+into the template; pictures, videos, music and presentations do not. Saving under the name of an existing template
+replaces it. The templates are listed under *Templates* on the *Schedules* page, where you can delete one.
 
 ### Editing: one person at a time
 
@@ -149,6 +149,7 @@ it.
 | Bible passage | Type a reference with the English book name, such as *John 3:16-18* or *Psalm 23*, and choose *Add*. With more than one Bible in the library, choose the *Bible* first. With none yet, add one on the *Bibles & media* page. |
 | Announcement | Type the text and choose *Add*. |
 | Countdown | Fill in the number of minutes and choose *Add*. |
+| Order of service | Choose *Add*. The slide shows the titles of the other items and follows the schedule, so it is always up to date. The shared order of service leaves it out. |
 | Picture, video, music or presentation | Choose *Choose files* and pick one or more files from your computer. They are stored encrypted. |
 
 Change the order with the arrow buttons (*Move up*, *Move down*), and take an item out with *Remove*.
@@ -464,7 +465,7 @@ An owner must first turn AI assistants on (see [AI assistants](#ai-assistants)).
 | `add_song` | Adds a new song with its lyrics and translations; songs already there are never changed |
 | `list_bibles`, `list_media` | Lists the Bibles, pictures and videos in the library |
 | `list_schedules`, `get_schedule` | Lists the schedules and reads one |
-| `create_schedule` | Makes a new schedule, as a draft, with songs, Bible passages, texts and countdowns |
+| `create_schedule` | Makes a new schedule, as a draft, with songs, Bible passages, texts, countdowns and the order of service |
 | `update_schedule` | Changes the date, title or status (draft or final) |
 | `add_schedule_items` | Adds items at a position; the items already there all stay |
 | `move_schedule_item` | Moves an item to another position |

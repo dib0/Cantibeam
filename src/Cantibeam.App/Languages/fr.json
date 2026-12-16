@@ -945,5 +945,8 @@
   "Prayers": "Intercession",
   "Collection": "Offrande",
   "Closing song": "Chant final",
-  "Blessing": "Bénédiction"
+  "Blessing": "Bénédiction",
+  "Order of service": "Programme du culte",
+  "Add order of service": "Ajouter le programme du culte",
+  "The titles of the items in this schedule on one slide, kept up to date": "Les titres des éléments de ce déroulement sur une diapositive, toujours à jour"
 }

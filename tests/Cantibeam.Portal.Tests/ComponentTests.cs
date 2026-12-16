@@ -432,6 +432,33 @@ public sealed class ComponentTests
     }
 
     [Fact]
+    public async Task The_order_of_service_is_added_on_the_schedule_and_left_out_of_the_shared_page()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        var id = await portal.Schedules.CreateAsync(owner.Id, new DateOnly(2026, 12, 20), "Advent", cancellationToken: Ct);
+        await portal.Schedules.AcquireLockAsync(owner.Id, id, Ct);
+        await portal.Schedules.SaveAsync(owner.Id, id, (await portal.Schedules.GetAsync(owner.Id, id, Ct)).Version, new DateOnly(2026, 12, 20), "Advent",
+            ScheduleStatus.Draft, [new TextItem("Welcome", "Good morning"), new OverviewItem("Today's service")], Ct);
+        await portal.Schedules.ReleaseLockAsync(owner.Id, id, Ct);
+        using var context = Context(portal, owner);
+
+        var link = await portal.Sharing.ShareAsync(owner.Id, id, Ct);
+        IRenderedComponent<IComponent> shared = context.Render<Share>(p => p.Add(x => x.Id, id).Add(x => x.Token, link.Split('/')[2]));
+        shared.WaitForAssertion(() => Assert.Contains("Good morning", shared.Markup, StringComparison.Ordinal));
+        Assert.DoesNotContain("Today&#x27;s service", shared.Markup, StringComparison.Ordinal);
+        Assert.DoesNotContain("Today's service", shared.Markup, StringComparison.Ordinal);
+
+        IRenderedComponent<IComponent> page = context.Render<ScheduleEdit>(p => p.Add(x => x.Id, id));
+        void Act(Action action) => Retry(page, action);
+        page.WaitForAssertion(() => Assert.Contains("Welcome", page.Markup, StringComparison.Ordinal));
+        Act(() => Button(page, "Edit").Click());
+        Act(() => page.Find("#add-overview").Click());
+        page.WaitForAssertion(() => Assert.Contains("The order of service was added.", page.Markup, StringComparison.Ordinal));
+        Assert.Equal(3, page.FindAll("[id^='remove-']").Count);
+    }
+
+    [Fact]
     public async Task Verses_to_sing_are_chosen_on_the_schedule_and_shown_on_the_shared_page()
     {
         await using var portal = await PortalFixture.CreateAsync();

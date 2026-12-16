@@ -134,8 +134,8 @@ public sealed class LiveServiceSafetyTests : IDisposable
 
         Assert.Equal(
             [
-                "Item 2 (image): type must be song, bible, text or countdown.",
-                "Item 3 (video): type must be song, bible, text or countdown.",
+                "Item 2 (image): type must be song, bible, text, countdown or overview.",
+                "Item 3 (video): type must be song, bible, text, countdown or overview.",
             ],
             errors);
         Assert.Equal(2, schedule.Items.Count);

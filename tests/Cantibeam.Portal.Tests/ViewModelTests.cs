@@ -62,6 +62,9 @@ public sealed class ViewModelTests
         editor.AddCountdown(string.Empty, 5);
         editor.AddCountdown("Too long", 601);
         Assert.NotNull(editor.Error);
+        editor.AddOverview();
+        Assert.IsType<OverviewItem>(editor.Items[^1]);
+        editor.Remove(editor.Items.Count - 1);
         await editor.SearchSongsAsync("Emmanuel");
         Assert.Single(editor.SongResults);
         await editor.AddSongAsync(song);

@@ -652,6 +652,15 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
         Add(new CountdownItem(string.IsNullOrWhiteSpace(title) ? PortalText.T("Countdown") : title.Trim(), new CountdownSpec { Duration = TimeSpan.FromMinutes(minutes) }));
     }
 
+    /// <summary>Adds the order of service: a slide with the titles of the other items, kept up to date.</summary>
+    public void AddOverview()
+    {
+        if (IsEditing)
+        {
+            Add(new OverviewItem(PortalText.T("Order of service")));
+        }
+    }
+
     public Task SearchSongsAsync(string? query) => RunAsync(async id =>
     {
         SongResults = await songs.SearchAsync(id, query).ConfigureAwait(false);

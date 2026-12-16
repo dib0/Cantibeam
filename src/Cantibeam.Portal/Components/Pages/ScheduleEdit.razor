@@ -56,7 +56,7 @@
                     <form class="save-template-form" @onsubmit="SaveTemplateAsync">
                         <label for="template-name">@T("Template name")</label>
                         <input id="template-name" type="text" @bind="templateName" maxlength="200" placeholder="@schedule.Title" />
-                        <p class="hint">@T("Songs, Bible passages, texts and countdowns go into the template; pictures, videos, music and presentations do not.")</p>
+                        <p class="hint">@T("Songs, Bible passages, texts, countdowns and the order of service go into the template; pictures, videos, music and presentations do not.")</p>
                         <button type="submit" class="btn btn-small btn-primary" disabled="@Vm.IsBusy">@T("Save template")</button>
                     </form>
                 </details>
@@ -459,6 +459,11 @@
                     </div>
                     <PanelAlert Text="@ErrorIn("countdown")" />
                     <button type="button" class="btn" @onclick="AddCountdown">@T("Add")</button>
+                </details>
+                <details class="card panel">
+                    <summary><span class="panel-title">@T("Order of service")</span></summary>
+                    <p class="hint" id="overview-hint">@T("A slide with the titles of the other items in this schedule. It follows the schedule, so it is always up to date.")</p>
+                    <button type="button" class="btn" id="add-overview" aria-describedby="overview-hint" @onclick="AddOverview">@T("Add")</button>
                 </details>
                 <details class="card panel">
                     <summary><span class="panel-title">@T("Picture, video, music or presentation")</span></summary>
@@ -1061,6 +1066,12 @@
         var value = e.Value as string;
         Vm.InsertAfter = Guid.TryParse(value, out var id) ? Vm.Items.FirstOrDefault(i => i.Id == id) : null;
         Vm.InsertAtStart = id == Guid.Empty && value is { Length: > 0 };
+    }
+
+    private void AddOverview()
+    {
+        Vm.AddOverview();
+        Added(T("The order of service was added."));
     }
 
     private void AddCountdown()

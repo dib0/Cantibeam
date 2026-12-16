@@ -117,9 +117,9 @@ Fügen Sie die Lieder und Lesungen dazu und entfernen Sie die Teile, die Ihre Ge
 
 Um eine Vorlage zu erstellen, öffnen Sie einen Ablauf und wählen *Als Vorlage speichern*. Geben Sie einen Namen ein
 oder lassen Sie ihn leer, um den Titel des Ablaufs zu verwenden, und wählen Sie *Vorlage speichern*. Lieder,
-Bibelstellen, Texte und Countdowns kommen in die Vorlage, Bilder, Videos, Musik und Präsentationen nicht. Speichern
-unter dem Namen einer vorhandenen Vorlage ersetzt diese. Die Vorlagen stehen unter *Vorlagen* auf der Seite *Abläufe*,
-wo Sie sie auch löschen können.
+Bibelstellen, Texte, Countdowns und die Gottesdienstordnung kommen in die Vorlage, Bilder, Videos, Musik und
+Präsentationen nicht. Speichern unter dem Namen einer vorhandenen Vorlage ersetzt diese. Die Vorlagen stehen unter
+*Vorlagen* auf der Seite *Abläufe*, wo Sie sie auch löschen können.
 
 ### Bearbeiten: immer eine Person gleichzeitig
 
@@ -160,6 +160,7 @@ Wählen Sie seine Überschrift, um ihn zu öffnen oder zu schließen.
 | Bibelstelle | Geben Sie eine Stellenangabe mit dem englischen Buchnamen ein, zum Beispiel *John 3:16-18* oder *Psalm 23*, und wählen Sie *Hinzufügen*. Enthält die Bibliothek mehrere Bibeln, wählen Sie zuerst die *Bibel*. Gibt es noch keine, fügen Sie eine auf der Seite *Bibeln & Medien* hinzu. |
 | Ankündigung | Geben Sie den Text ein und wählen Sie *Hinzufügen*. |
 | Countdown | Geben Sie die Anzahl der Minuten ein und wählen Sie *Hinzufügen*. |
+| Gottesdienstordnung | Wählen Sie *Hinzufügen*. Die Folie zeigt die Titel der anderen Elemente und folgt dem Ablauf, ist also immer aktuell. Die geteilte Gottesdienstordnung lässt sie weg. |
 | Bild, Video, Musik oder Präsentation | Wählen Sie *Dateien auswählen* und wählen Sie eine oder mehrere Dateien auf Ihrem Computer aus. Sie werden verschlüsselt gespeichert. |
 
 Die Reihenfolge ändern Sie mit den Pfeiltasten (*Nach oben verschieben*, *Nach unten verschieben*), und mit
@@ -509,7 +510,7 @@ Mitglied einen verbinden.
 | `add_song` | Fügt ein neues Lied mit Text und Übersetzungen hinzu; vorhandene Lieder werden nie geändert |
 | `list_bibles`, `list_media` | Listet die Bibeln, Bilder und Videos der Bibliothek auf |
 | `list_schedules`, `get_schedule` | Listet die Abläufe auf und liest einen |
-| `create_schedule` | Erstellt einen neuen Ablauf als Entwurf, mit Liedern, Bibelstellen, Texten und Countdowns |
+| `create_schedule` | Erstellt einen neuen Ablauf als Entwurf, mit Liedern, Bibelstellen, Texten, Countdowns und der Gottesdienstordnung |
 | `update_schedule` | Ändert Datum, Titel oder Status (Entwurf oder endgültig) |
 | `add_schedule_items` | Fügt Elemente an einer Position hinzu; die vorhandenen Elemente bleiben alle erhalten |
 | `move_schedule_item` | Verschiebt ein Element an eine andere Position |

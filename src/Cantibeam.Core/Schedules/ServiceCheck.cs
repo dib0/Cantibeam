@@ -56,7 +56,7 @@ public static class ServiceCheck
             findings.Add(new(CheckLevel.Warning, CoreText.T("The schedule is empty.")));
         }
 
-        var options = input.Settings.ToSlideOptions();
+        var options = input.Settings.ToSlideOptions() with { ScheduleItems = input.Items };
         var backgrounds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var item in input.Items)
         {

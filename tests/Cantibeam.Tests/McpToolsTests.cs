@@ -300,6 +300,7 @@ public sealed class McpToolsTests : IDisposable
         [
             new() { Type = "text", Text = "Welcome\n\nPlease be seated" },
             new() { Type = "song", SongId = song.Id },
+            new() { Type = "overview" },
         ];
 
         var result = await tools.CreateSchedule("Service 13 December", items, cancellationToken: Ct);
@@ -307,7 +308,7 @@ public sealed class McpToolsTests : IDisposable
         var expectedPath = Path.Combine(_dir, "schedules", "Service 13 December.cbschedule");
         Assert.Equal(expectedPath, result.Path);
         Assert.True(File.Exists(expectedPath));
-        Assert.Equal([new ScheduleItemResult(1, "Text", "Welcome", 2), new ScheduleItemResult(2, "Song", "Amazing Grace", 2)], result.Items);
+        Assert.Equal([new ScheduleItemResult(1, "Text", "Welcome", 2), new ScheduleItemResult(2, "Song", "Amazing Grace", 2), new ScheduleItemResult(3, "Overview", "Order of service", 1)], result.Items);
 
         var again = await Assert.ThrowsAsync<McpException>(() => tools.CreateSchedule("Service 13 December", items, cancellationToken: Ct));
         Assert.Equal($"'{expectedPath}' already exists. Choose another name or set overwrite.", again.Message);

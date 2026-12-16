@@ -308,7 +308,7 @@ public sealed class AssistantTests
         Assert.Contains("Item 6: text is required.", error.Message, StringComparison.Ordinal);
         Assert.Contains("Item 7: give minutes", error.Message, StringComparison.Ordinal);
         Assert.Contains("Item 8: until 'noon' is not a time", error.Message, StringComparison.Ordinal);
-        Assert.Contains("Item 9: type must be song, bible, text or countdown.", error.Message, StringComparison.Ordinal);
+        Assert.Contains("Item 9: type must be song, bible, text, countdown or overview.", error.Message, StringComparison.Ordinal);
         Assert.Contains("Item 10: type must be", error.Message, StringComparison.Ordinal);
         Assert.Contains("Item 11: verses 'the first' are not numbers", error.Message, StringComparison.Ordinal);
         Assert.Empty(await planner.ListSchedulesAsync(owner.Id, null, null, Ct));

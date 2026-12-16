@@ -532,7 +532,6 @@
   "The template {0} was deleted.": "Le modèle {0} a été supprimé.",
   "Save as template": "Enregistrer comme modèle",
   "Template name": "Nom du modèle",
-  "Songs, Bible passages, texts and countdowns go into the template; pictures, videos, music and presentations do not.": "Les chants, passages bibliques, textes et comptes à rebours vont dans le modèle ; les images, vidéos, musiques et présentations non.",
   "Save template": "Enregistrer le modèle",
   "The template {0} was saved. Choose it under Start with when you create a schedule.": "Le modèle {0} a été enregistré. Choisissez-le sous Commencer avec quand vous créez un déroulement.",
   "Enter a name for the template.": "Saisissez un nom pour le modèle.",
@@ -598,5 +597,8 @@
   "Verses to sing": "Couplets à chanter",
   "Leave empty for the whole song.": "Laissez vide pour le chant entier.",
   "This song has verses {0}.": "Ce chant a les couplets {0}.",
-  "Write the verses as numbers, such as 1, 3, 5 or 1-3.": "Écrivez les couplets en chiffres, par exemple 1, 3, 5 ou 1-3."
+  "Write the verses as numbers, such as 1, 3, 5 or 1-3.": "Écrivez les couplets en chiffres, par exemple 1, 3, 5 ou 1-3.",
+  "A slide with the titles of the other items in this schedule. It follows the schedule, so it is always up to date.": "Une diapositive avec les titres des autres éléments de ce déroulement. Elle suit le déroulement, elle est donc toujours à jour.",
+  "The order of service was added.": "Le programme du culte a été ajouté.",
+  "Songs, Bible passages, texts, countdowns and the order of service go into the template; pictures, videos, music and presentations do not.": "Les chants, passages bibliques, textes, comptes à rebours et le programme du culte vont dans le modèle ; les images, vidéos, musiques et présentations non."
 }

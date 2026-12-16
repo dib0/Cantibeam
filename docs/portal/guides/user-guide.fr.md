@@ -118,9 +118,9 @@ n'utilise pas.
 
 Pour créer un modèle, ouvrez un déroulement et choisissez *Enregistrer comme modèle*. Saisissez un nom, ou laissez-le
 vide pour reprendre le titre du déroulement, et choisissez *Enregistrer le modèle*. Les chants, passages bibliques,
-textes et comptes à rebours vont dans le modèle ; les images, vidéos, musiques et présentations non. Enregistrer sous
-le nom d'un modèle existant le remplace. Les modèles sont listés sous *Modèles* sur la page *Déroulements*, où vous
-pouvez aussi en supprimer.
+textes, comptes à rebours et le programme du culte vont dans le modèle ; les images, vidéos, musiques et présentations
+non. Enregistrer sous le nom d'un modèle existant le remplace. Les modèles sont listés sous *Modèles* sur la page
+*Déroulements*, où vous pouvez aussi en supprimer.
 
 ### Modifier : une personne à la fois
 
@@ -161,6 +161,7 @@ titre pour l'ouvrir ou la fermer.
 | Passage biblique | Saisissez une référence avec le nom anglais du livre, par exemple *John 3:16-18* ou *Psalm 23*, et choisissez *Ajouter*. Si la bibliothèque contient plusieurs Bibles, choisissez d'abord la *Bible*. S'il n'y en a pas encore, ajoutez-en une sur la page *Bibles et médias*. |
 | Annonce | Saisissez le texte et choisissez *Ajouter*. |
 | Compte à rebours | Indiquez le nombre de minutes et choisissez *Ajouter*. |
+| Programme du culte | Choisissez *Ajouter*. La diapositive montre les titres des autres éléments et suit le déroulement, elle est donc toujours à jour. Le programme partagé la laisse de côté. |
 | Image, vidéo, musique ou présentation | Choisissez *Choisir des fichiers* et sélectionnez un ou plusieurs fichiers sur votre ordinateur. Ils sont stockés chiffrés. |
 
 Modifiez l'ordre avec les boutons fléchés (*Monter*, *Descendre*), et retirez un élément avec *Retirer*.
@@ -516,7 +517,7 @@ membre peut en connecter un.
 | `add_song` | Ajoute un nouveau chant avec ses paroles et traductions ; les chants existants ne sont jamais modifiés |
 | `list_bibles`, `list_media` | Liste les Bibles, images et vidéos de la bibliothèque |
 | `list_schedules`, `get_schedule` | Liste les déroulements et en lit un |
-| `create_schedule` | Crée un nouveau déroulement, comme brouillon, avec chants, passages bibliques, textes et comptes à rebours |
+| `create_schedule` | Crée un nouveau déroulement, comme brouillon, avec chants, passages bibliques, textes, comptes à rebours et le programme du culte |
 | `update_schedule` | Modifie la date, le titre ou le statut (brouillon ou définitif) |
 | `add_schedule_items` | Ajoute des éléments à une position ; les éléments déjà présents restent tous |
 | `move_schedule_item` | Déplace un élément vers une autre position |

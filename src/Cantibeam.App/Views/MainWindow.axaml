@@ -371,6 +371,7 @@
                   <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding AddAudioCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Audio}" /><TextBlock Text="Add audio..." /></StackPanel></Button>
                   <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding AddAnnouncementCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Announcement}" /><TextBlock Text="Add announcement..." /></StackPanel></Button>
                   <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding AddCountdownCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Timer}" /><TextBlock Text="Add countdown..." /></StackPanel></Button>
+                  <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding AddOverviewCommand}" ToolTip.Tip="The titles of the items in this schedule on one slide, kept up to date"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Schedule}" /><TextBlock Text="Add order of service" /></StackPanel></Button>
                 </StackPanel>
                 <DockPanel DockPanel.Dock="Top" Margin="0,14,0,6">
                   <Button DockPanel.Dock="Right" Classes="square" Margin="4,0,0,0" AutomationProperties.Name="Open the media folder" ToolTip.Tip="Open the media folder" Click="OnOpenMediaFolder"><PathIcon Data="{StaticResource Icon.Open}" /></Button>
@@ -427,6 +428,7 @@
                     <Separator />
                     <MenuItem Header="Add announcement..." Command="{Binding AddAnnouncementCommand}"><MenuItem.Icon><PathIcon Data="{StaticResource Icon.Announcement}" /></MenuItem.Icon></MenuItem>
                     <MenuItem Header="Add countdown..." Command="{Binding AddCountdownCommand}"><MenuItem.Icon><PathIcon Data="{StaticResource Icon.Timer}" /></MenuItem.Icon></MenuItem>
+                    <MenuItem Header="Add order of service" Command="{Binding AddOverviewCommand}"><MenuItem.Icon><PathIcon Data="{StaticResource Icon.Schedule}" /></MenuItem.Icon></MenuItem>
                   </MenuFlyout>
                 </Button.Flyout>
               </Button>
