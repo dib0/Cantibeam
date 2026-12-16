@@ -458,5 +458,6 @@
   "Your unsaved changes": "Vos modifications non enregistrées",
   "These changes were not saved. Edit the schedule again with them to save them over the version above, or forget them.": "Ces modifications n'ont pas été enregistrées. Modifiez à nouveau le déroulement avec elles pour les enregistrer à la place de la version ci-dessus, ou oubliez-les.",
   "Edit again with my changes": "Modifier à nouveau avec mes modifications",
-  "Forget my changes": "Oublier mes modifications"
+  "Forget my changes": "Oublier mes modifications",
+  "You have changes that are not saved yet. Leave this page anyway?": "Vous avez des modifications non enregistrées. Quitter quand même cette page ?"
 }

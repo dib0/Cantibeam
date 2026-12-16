@@ -98,8 +98,10 @@ Iedereen in je organisatie kan elke liturgie bewerken, maar maar één persoon t
 2. Terwijl jij bewerkt, zien anderen *{naam} is aan het bewerken* en kunnen ze de liturgie alleen lezen.
 3. Kies *Opslaan* om je wijzigingen te bewaren, of *Annuleren* om ze weg te gooien.
 
-Verlaat je de pagina zonder op te slaan, dan herinnert het portaal je eraan: *Je hebt wijzigingen die nog niet zijn
-opgeslagen.* Werk je een paar minuten niet, of sluit je de pagina, dan is de liturgie weer vrij voor anderen.
+Zolang je wijzigingen hebt die nog niet zijn opgeslagen, staat dat op de pagina: *Je hebt wijzigingen die nog niet
+zijn opgeslagen.* Klik je dan op een link, dan vraagt het portaal eerst: *Deze pagina toch verlaten?* Sluit of
+vernieuw je de pagina, dan vraagt je browser het. De liededitor doet hetzelfde. Werk je een paar minuten niet, of
+sluit je de pagina, dan is de liturgie weer vrij voor anderen.
 
 Stond je pagina een tijdje stil (een telefoon in je zak, een dichtgeklapte laptop) en heeft iemand anders de liturgie
 in de tussentijd opgeslagen, dan slaat het portaal niet over hun werk heen op. Het bewerken stopt en de pagina toont

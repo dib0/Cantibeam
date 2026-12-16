@@ -5,6 +5,7 @@
 @inject NavigationManager Navigation
 
 <PageName Text="@(Vm.Exists ? Vm.Song.Title : T("New song"))" />
+<UnsavedGuard HasChanges="@(() => Vm.HasChanges)" />
 <div class="page-head">
     <div>
         <p class="eyebrow"><a href="/songs">@T("Songs")</a></p>

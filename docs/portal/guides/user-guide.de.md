@@ -100,17 +100,17 @@ Alle in Ihrer Organisation können jeden Ablauf bearbeiten, aber immer nur eine 
 2. Während Sie bearbeiten, sehen andere *{Name} bearbeitet gerade* und können den Ablauf nur lesen.
 3. Wählen Sie *Speichern*, um Ihre Änderungen zu behalten, oder *Abbrechen*, um sie zu verwerfen.
 
-Wenn Sie die Seite verlassen, ohne zu speichern, erinnert das Portal Sie daran: *Du hast Änderungen, die noch nicht
-gespeichert sind.* Wenn Sie ein paar Minuten nicht weiterarbeiten oder die Seite schließen, ist der Ablauf wieder
-frei für andere.
+Solange Sie Änderungen haben, die noch nicht gespeichert sind, steht das auf der Seite: *Du hast Änderungen, die noch
+nicht gespeichert sind.* Folgen Sie dann einem Link, fragt das Portal zuerst: *Diese Seite trotzdem verlassen?*
+Schließen Sie die Seite oder laden Sie sie neu, fragt Ihr Browser. Der Lied-Editor macht es genauso. Wenn Sie ein paar
+Minuten nicht weiterarbeiten oder die Seite schließen, ist der Ablauf wieder frei für andere.
 
 War Ihre Seite eine Weile inaktiv (ein Telefon in der Tasche, ein zugeklappter Laptop) und hat jemand anderes den
 Ablauf in der Zwischenzeit gespeichert, dann speichert das Portal nicht über diese Arbeit hinweg. Das Bearbeiten
-endet, und die Seite zeigt deren Version mit der Meldung *Jemand anderes hat diesen Ablauf geändert, während Sie weg
-waren.*
+endet, und die Seite zeigt deren Version mit der Meldung *Jemand anderes hat diesen Ablauf geändert, während du weg warst.*
 
 In beiden Fällen, und auch wenn jemand anderes das Bearbeiten übernommen hat, gehen Ihre eigenen Änderungen nicht
-verloren. Sie erscheinen unter *Ihre nicht gespeicherten Änderungen*. Wählen Sie *Erneut mit meinen Änderungen
+verloren. Sie erscheinen unter *Deine nicht gespeicherten Änderungen*. Wählen Sie *Erneut mit meinen Änderungen
 bearbeiten*, um sie zurückzuholen und über die angezeigte Version zu speichern (sobald niemand anderes bearbeitet),
 oder *Meine Änderungen verwerfen*.
 

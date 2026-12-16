@@ -1,0 +1,19 @@
+@* Asks before leaving a page with changes that are not saved: the browser's own question for closing the tab or
+   going to another site, and a confirm for links inside the portal. *@
+@inject IJSRuntime JS
+
+<NavigationLock ConfirmExternalNavigation="@HasChanges()" OnBeforeInternalNavigation="ConfirmAsync" />
+
+@code {
+    /// <summary>Whether the page holds unsaved changes, asked at the moment of leaving (a saved page may navigate on).</summary>
+    [Parameter, EditorRequired]
+    public Func<bool> HasChanges { get; set; } = () => false;
+
+    private async Task ConfirmAsync(LocationChangingContext context)
+    {
+        if (HasChanges() && !await JS.InvokeAsync<bool>("confirm", T("You have changes that are not saved yet. Leave this page anyway?")))
+        {
+            context.PreventNavigation();
+        }
+    }
+}

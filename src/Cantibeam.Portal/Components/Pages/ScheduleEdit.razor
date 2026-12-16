@@ -7,6 +7,7 @@
 @inject IOptions<PortalOptions> Options
 
 <PageName Text="@(Vm.Schedule?.Title ?? T("Schedule"))" />
+<UnsavedGuard HasChanges="@(() => Vm.IsEditing && Vm.HasChanges)" />
 @if (Vm.Schedule is { } schedule)
 {
     <div class="page-head">

@@ -176,7 +176,14 @@ public sealed class ComponentTests
         Button(page, "Back to draft").Click();
         page.WaitForAssertion(() => Assert.NotNull(page.FindAll("button").FirstOrDefault(b => b.TextContent.Trim() == "Make final")));
 
+        // Leaving with unsaved changes asks first.
         Button(page, "Edit").Click();
+        page.WaitForAssertion(() => page.Find("#title").Change("Christmas Night"));
+        var navigation = context.Services.GetRequiredService<NavigationManager>();
+        var schedulePage = navigation.Uri;
+        navigation.NavigateTo("/songs");
+        Assert.Equal(schedulePage, navigation.Uri);
+        Assert.Contains(context.JSInterop.Invocations, i => i.Identifier == "confirm");
         page.WaitForAssertion(() => Button(page, "Cancel").Click());
         page.WaitForAssertion(() => Assert.NotNull(page.FindAll("button").FirstOrDefault(b => b.TextContent.Trim() == "Edit")));
 
@@ -251,6 +258,13 @@ public sealed class ComponentTests
         page.Find("#lines").Change("2");
         page.FindAll("button").Last(b => b.TextContent.Trim() == "Reformat").Click();
         page.WaitForAssertion(() => Assert.Contains("The lyrics were reformatted.", page.Markup, StringComparison.Ordinal));
+
+        // The reformatted lyrics are not saved: leaving the page asks first, and stays when the answer is no.
+        var songPage = navigation.Uri;
+        navigation.NavigateTo("/schedules");
+        Assert.Equal(songPage, navigation.Uri);
+        Assert.Contains(context.JSInterop.Invocations, i => i.Identifier == "confirm"
+            && (string?)i.Arguments[0] == "You have changes that are not saved yet. Leave this page anyway?");
 
         page.Find("#language").Change("Dutch");
         Button(page, "Add a translation").Click();

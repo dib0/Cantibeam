@@ -100,15 +100,17 @@ Todas las personas de su organización pueden editar cualquier programa, pero so
 2. Mientras usted edita, los demás ven *{nombre} está editando* y solo pueden leer el programa.
 3. Elija *Guardar* para conservar sus cambios, o *Cancelar* para descartarlos.
 
-Si sale de la página sin guardar, el portal se lo recuerda: *Tienes cambios que aún no se han guardado.* Cuando deja
-de trabajar durante unos minutos, o cierra la página, el programa vuelve a quedar libre para los demás.
+Mientras tenga cambios sin guardar, la página lo indica: *Tienes cambios que aún no se han guardado.* Si entonces
+sigue un enlace, el portal pregunta primero: *¿Salir de esta página de todos modos?* Si cierra o recarga la página,
+pregunta su navegador. El editor de canciones hace lo mismo. Cuando deja de trabajar durante unos minutos, o cierra la
+página, el programa vuelve a quedar libre para los demás.
 
 Si su página estuvo inactiva un tiempo (un teléfono en el bolsillo, un portátil cerrado) y otra persona guardó el
 programa mientras tanto, el portal no guarda encima de su trabajo. La edición se detiene y la página muestra su
-versión, con el mensaje *Otra persona cambió este programa mientras usted no estaba.*
+versión, con el mensaje *Otra persona cambió este programa mientras no estabas.*
 
 En ambos casos, y también cuando otra persona tomó el control de la edición, sus propios cambios no se pierden.
-Aparecen en *Sus cambios sin guardar*. Elija *Editar de nuevo con mis cambios* para recuperarlos y guardarlos sobre la
+Aparecen en *Tus cambios sin guardar*. Elija *Editar de nuevo con mis cambios* para recuperarlos y guardarlos sobre la
 versión mostrada (cuando nadie más esté editando), u *Olvidar mis cambios*.
 
 ### Añadir elementos

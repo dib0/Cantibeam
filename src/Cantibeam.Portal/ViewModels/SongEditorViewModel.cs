@@ -41,6 +41,7 @@ public sealed partial class SongEditorViewModel(CurrentUser user, SongLibrarySer
     public Task LoadAsync(Guid? songId) => RunAsync(async id =>
     {
         Song = songId is { } existing ? await songs.GetAsync(id, existing).ConfigureAwait(false) : new Song();
+        _saved = Snapshot(Song);
         CanTranslate = await songs.CanTranslateAsync(id).ConfigureAwait(false);
     });
 
@@ -55,11 +56,26 @@ public sealed partial class SongEditorViewModel(CurrentUser user, SongLibrarySer
         return await RunAsync(async id =>
         {
             Song.SyncId = await songs.SaveAsync(id, Song).ConfigureAwait(false);
+            _saved = Snapshot(Song);
             OnPropertyChanged(nameof(Exists));
         }, "The song was saved.").ConfigureAwait(false);
     }
 
-    public Task<bool> DeleteAsync() => RunAsync(id => songs.DeleteAsync(id, Song.SyncId), "The song was deleted.");
+    public Task<bool> DeleteAsync() => RunAsync(async id =>
+    {
+        await songs.DeleteAsync(id, Song.SyncId).ConfigureAwait(false);
+        _saved = Snapshot(Song); // Nothing is left to save.
+    }, "The song was deleted.");
+
+    // The song as last loaded or saved, to tell whether the page holds changes.
+    private string _saved = Snapshot(new Song());
+
+    /// <summary>True when the song on the page differs from the one last loaded or saved.</summary>
+    public bool HasChanges => !string.Equals(Snapshot(Song), _saved, StringComparison.Ordinal);
+
+    private static string Snapshot(Song song) => string.Join((char)1,
+        [song.Title, song.Author, song.Lyrics, song.Ccli, song.Copyright, song.Year, song.Publisher, song.Key, song.Capo, song.Notes, song.Sequence,
+            .. song.Translations.OrderBy(t => t.Key, StringComparer.Ordinal).SelectMany(t => new[] { t.Key, t.Value })]);
 
     /// <summary>Splits the lyrics and all translations into blocks of <see cref="LinesPerBlock"/> lines.</summary>
     public void Reformat()

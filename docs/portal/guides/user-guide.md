@@ -95,8 +95,10 @@ Everyone in your organisation can edit every schedule, but only one person at a 
 2. While you edit, others see *{name} is editing* and can only read the schedule.
 3. Choose *Save* to keep your changes, or *Cancel* to throw them away.
 
-If you leave the page without saving, the portal reminds you: *You have changes that are not saved yet.* When you
-stop working for a few minutes, or close the page, the schedule is free again for others.
+While you have changes that are not saved, the page says so: *You have changes that are not saved yet.* If you then
+follow a link, the portal asks first: *Leave this page anyway?* If you close or reload the page, your browser asks.
+The song editor does the same. When you stop working for a few minutes, or close the page, the schedule is free again
+for others.
 
 When your page was asleep for a while (a phone in your pocket, a laptop that was closed) and someone else saved the
 schedule in the meantime, the portal does not save over their work. Editing stops and the page shows their version,

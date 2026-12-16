@@ -458,5 +458,6 @@
   "Your unsaved changes": "Je niet-opgeslagen wijzigingen",
   "These changes were not saved. Edit the schedule again with them to save them over the version above, or forget them.": "Deze wijzigingen zijn niet opgeslagen. Bewerk de liturgie opnieuw met deze wijzigingen om ze over de versie hierboven op te slaan, of vergeet ze.",
   "Edit again with my changes": "Opnieuw bewerken met mijn wijzigingen",
-  "Forget my changes": "Mijn wijzigingen vergeten"
+  "Forget my changes": "Mijn wijzigingen vergeten",
+  "You have changes that are not saved yet. Leave this page anyway?": "Je hebt wijzigingen die nog niet zijn opgeslagen. Deze pagina toch verlaten?"
 }

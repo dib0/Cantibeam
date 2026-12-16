@@ -101,9 +101,10 @@ Tout le monde dans votre organisation peut modifier chaque déroulement, mais un
 2. Pendant que vous le modifiez, les autres voient *{nom} modifie* et peuvent seulement lire le déroulement.
 3. Choisissez *Enregistrer* pour garder vos modifications, ou *Annuler* pour les abandonner.
 
-Si vous quittez la page sans enregistrer, le portail vous le rappelle : *Vous avez des modifications non
-enregistrées.* Si vous arrêtez de travailler pendant quelques minutes, ou si vous fermez la page, le déroulement
-redevient libre pour les autres.
+Tant que vous avez des modifications non enregistrées, la page l'indique : *Vous avez des modifications non
+enregistrées.* Si vous suivez alors un lien, le portail demande d'abord : *Quitter quand même cette page ?* Si vous
+fermez ou rechargez la page, c'est votre navigateur qui demande. L'éditeur de chants fait de même. Si vous arrêtez de
+travailler pendant quelques minutes, ou si vous fermez la page, le déroulement redevient libre pour les autres.
 
 Si votre page est restée inactive un moment (un téléphone dans la poche, un portable refermé) et que quelqu'un d'autre
 a enregistré le déroulement entre-temps, le portail n'enregistre pas par-dessus son travail. La modification s'arrête
