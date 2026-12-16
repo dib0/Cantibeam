@@ -162,7 +162,7 @@
  },
  {
   "id": 104,
-  "text": "Nuevo programa; Nuevo programa desde plantilla...; Nuevo programa desde el orden del culto (IA)...; Nuevo programa desde Planning Center...; Abrir programa... (Ctrl+O); Guardar programa (Ctrl+S); Guardar programa como... (Ctrl+Shift+S); Imprimir hojas de canto del programa...; Importar de Quelea...; Importar programa de Quelea...; Importar cantos de otros programas...; Hacer copia de seguridad de la biblioteca...; Restaurar copia de seguridad...; Salir"
+  "text": "Nuevo programa; Nuevo programa desde plantilla...; Nuevo programa desde el orden del culto (IA)...; Nuevo programa desde Planning Center...; Abrir programa... (Ctrl+O); Guardar programa (Ctrl+S); Guardar programa como... (Ctrl+Shift+S); Imprimir hojas de canto del programa...; Importar de Quelea...; Importar programa de Quelea...; Importar cantos de otros programas...; Buscar en SongSelect...; Hacer copia de seguridad de la biblioteca...; Restaurar copia de seguridad...; Salir"
  },
  {
   "id": 105,
@@ -527,7 +527,7 @@
  },
  {
   "id": 197,
-  "text": "Cantos descargados de SongSelect: el archivo de letra (.usr) o la letra como texto (.txt). Se conservan el título, los autores, el copyright y el número de canto CCLI, para que el informe de uso de cantos pueda indicar el número CCLI."
+  "text": "Cantos descargados de SongSelect: el archivo de letra (.usr) o la letra como texto (.txt). Se conservan el título, los autores, el copyright y el número de canto CCLI, para que el informe de uso de cantos pueda indicar el número CCLI. Archivo > Buscar en SongSelect... abre SongSelect en el navegador y busca lo escrito en la búsqueda de cantos. CCLI no permite que otros programas busquen en SongSelect, así que descargue allí el canto e importe el archivo."
  },
  {
   "id": 198,

@@ -72,6 +72,7 @@
           </MenuItem>
           <MenuItem Header="Import Quelea sc_hedule..." Command="{Binding ImportQueleaScheduleCommand}" />
           <MenuItem Header="Import songs from _other programs..." Command="{Binding ImportSongsCommand}" />
+          <MenuItem Header="Search on Song_Select..." Command="{Binding SearchSongSelectCommand}" />
           <Separator />
           <MenuItem Header="_Back up library..." Command="{Binding BackUpLibraryCommand}" />
           <MenuItem Header="_Restore backup..." Command="{Binding RestoreBackupCommand}" />

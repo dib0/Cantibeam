@@ -162,7 +162,7 @@
  },
  {
   "id": 104,
-  "text": "Nouveau déroulement ; Nouveau déroulement depuis un modèle... ; Nouveau déroulement depuis le programme du culte (IA)... ; Nouveau déroulement depuis Planning Center... ; Ouvrir un déroulement... (Ctrl+O) ; Enregistrer le déroulement (Ctrl+S) ; Enregistrer le déroulement sous... (Ctrl+Shift+S) ; Imprimer les feuilles de chant du déroulement... ; Importer depuis Quelea... ; Importer un déroulement Quelea... ; Importer des chants d'autres logiciels... ; Sauvegarder la bibliothèque... ; Restaurer une sauvegarde... ; Quitter"
+  "text": "Nouveau déroulement ; Nouveau déroulement depuis un modèle... ; Nouveau déroulement depuis le programme du culte (IA)... ; Nouveau déroulement depuis Planning Center... ; Ouvrir un déroulement... (Ctrl+O) ; Enregistrer le déroulement (Ctrl+S) ; Enregistrer le déroulement sous... (Ctrl+Shift+S) ; Imprimer les feuilles de chant du déroulement... ; Importer depuis Quelea... ; Importer un déroulement Quelea... ; Importer des chants d'autres logiciels... ; Chercher sur SongSelect... ; Sauvegarder la bibliothèque... ; Restaurer une sauvegarde... ; Quitter"
  },
  {
   "id": 105,
@@ -527,7 +527,7 @@
  },
  {
   "id": 197,
-  "text": "Chants téléchargés depuis SongSelect : le fichier de paroles (.usr) ou les paroles en texte (.txt). Le titre, les auteurs, le copyright et le numéro de chant CCLI sont conservés, pour que le rapport d'utilisation des chants puisse indiquer le numéro CCLI."
+  "text": "Chants téléchargés depuis SongSelect : le fichier de paroles (.usr) ou les paroles en texte (.txt). Le titre, les auteurs, le copyright et le numéro de chant CCLI sont conservés, pour que le rapport d'utilisation des chants puisse indiquer le numéro CCLI. Fichier > Chercher sur SongSelect... ouvre SongSelect dans le navigateur et cherche ce qui est saisi dans la recherche de chants. CCLI ne permet pas aux autres logiciels de chercher dans SongSelect : téléchargez-y le chant, puis importez le fichier."
  },
  {
   "id": 198,

@@ -162,7 +162,7 @@
  },
  {
   "id": 104,
-  "text": "New schedule; New schedule from template...; New schedule from order of service (AI)...; New schedule from Planning Center...; Open schedule... (Ctrl+O); Save schedule (Ctrl+S); Save schedule as... (Ctrl+Shift+S); Print song sheets for schedule...; Import from Quelea...; Import Quelea schedule...; Import songs from other programs...; Back up library...; Restore backup...; Exit"
+  "text": "New schedule; New schedule from template...; New schedule from order of service (AI)...; New schedule from Planning Center...; Open schedule... (Ctrl+O); Save schedule (Ctrl+S); Save schedule as... (Ctrl+Shift+S); Print song sheets for schedule...; Import from Quelea...; Import Quelea schedule...; Import songs from other programs...; Search on SongSelect...; Back up library...; Restore backup...; Exit"
  },
  {
   "id": 105,
@@ -527,7 +527,7 @@
  },
  {
   "id": 197,
-  "text": "Songs downloaded from SongSelect: the lyrics file (.usr) or the lyrics as text (.txt). The title, authors, copyright and CCLI song number are kept, so the song usage report can name the CCLI number."
+  "text": "Songs downloaded from SongSelect: the lyrics file (.usr) or the lyrics as text (.txt). The title, authors, copyright and CCLI song number are kept, so the song usage report can name the CCLI number. File > Search on SongSelect... opens SongSelect in the browser, searching for what is typed in the song search. CCLI does not let other programs search SongSelect, so download the song there and import the file."
  },
  {
   "id": 198,

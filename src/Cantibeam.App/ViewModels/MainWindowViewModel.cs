@@ -2116,6 +2116,29 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         }
     }
 
+    /// <summary>
+    /// The CCLI SongSelect search page for what is typed in the song search, or its start page. CCLI offers no search
+    /// that other programs can use, so the search runs in the browser and the downloaded file is imported.
+    /// </summary>
+    public static Uri SongSelectSearch(string? query) =>
+        string.IsNullOrWhiteSpace(query)
+            ? new Uri("https://songselect.ccli.com/")
+            : new Uri("https://songselect.ccli.com/search/results?search=" + Uri.EscapeDataString(query.Trim()));
+
+    [RelayCommand]
+    private async Task SearchSongSelectAsync()
+    {
+        try
+        {
+            await _dialogs.OpenWebPageAsync(SongSelectSearch(Library.SearchText));
+            StatusText = Loc.T("Download the song from SongSelect as a lyrics file, then import it with File > Import songs from other programs.");
+        }
+        catch (InvalidOperationException ex)
+        {
+            await _dialogs.ShowMessageAsync(Loc.T("Search on SongSelect"), ex.Message);
+        }
+    }
+
     [RelayCommand]
     private async Task ImportQueleaScheduleAsync()
     {

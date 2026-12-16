@@ -162,7 +162,7 @@
  },
  {
   "id": 104,
-  "text": "Nieuwe liturgie; Nieuwe liturgie uit sjabloon...; Nieuwe liturgie uit orde van dienst (AI)...; Nieuwe liturgie uit Planning Center...; Liturgie openen... (Ctrl+O); Liturgie opslaan (Ctrl+S); Liturgie opslaan als... (Ctrl+Shift+S); Liedbladen voor de liturgie afdrukken...; Importeren uit Quelea...; Quelea-liturgie importeren...; Liederen uit andere programma's importeren...; Bibliotheek back-uppen...; Back-up terugzetten...; Afsluiten"
+  "text": "Nieuwe liturgie; Nieuwe liturgie uit sjabloon...; Nieuwe liturgie uit orde van dienst (AI)...; Nieuwe liturgie uit Planning Center...; Liturgie openen... (Ctrl+O); Liturgie opslaan (Ctrl+S); Liturgie opslaan als... (Ctrl+Shift+S); Liedbladen voor de liturgie afdrukken...; Importeren uit Quelea...; Quelea-liturgie importeren...; Liederen uit andere programma's importeren...; Zoeken op SongSelect...; Bibliotheek back-uppen...; Back-up terugzetten...; Afsluiten"
  },
  {
   "id": 105,
@@ -527,7 +527,7 @@
  },
  {
   "id": 197,
-  "text": "Liederen die je van SongSelect hebt gedownload: het tekstbestand (.usr) of de tekst als platte tekst (.txt). Titel, auteurs, copyright en CCLI-liednummer blijven bewaard, zodat het rapport over liedgebruik het CCLI-nummer kan noemen."
+  "text": "Liederen die je van SongSelect hebt gedownload: het tekstbestand (.usr) of de tekst als platte tekst (.txt). Titel, auteurs, copyright en CCLI-liednummer blijven bewaard, zodat het rapport over liedgebruik het CCLI-nummer kan noemen. Bestand > Zoeken op SongSelect... opent SongSelect in de browser en zoekt naar wat er in het zoekveld voor liederen staat. CCLI laat andere programma's niet in SongSelect zoeken, dus download het lied daar en importeer het bestand."
  },
  {
   "id": 198,

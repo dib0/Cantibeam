@@ -162,7 +162,7 @@
  },
  {
   "id": 104,
-  "text": "Neuer Ablauf; Neuer Ablauf aus Vorlage...; Neuer Ablauf aus Gottesdienstordnung (KI)...; Neuer Ablauf aus Planning Center...; Ablauf öffnen... (Ctrl+O); Ablauf speichern (Ctrl+S); Ablauf speichern unter... (Ctrl+Shift+S); Liedblätter für den Ablauf drucken...; Aus Quelea importieren...; Quelea-Ablauf importieren...; Lieder aus anderen Programmen importieren...; Bibliothek sichern...; Sicherung wiederherstellen...; Beenden"
+  "text": "Neuer Ablauf; Neuer Ablauf aus Vorlage...; Neuer Ablauf aus Gottesdienstordnung (KI)...; Neuer Ablauf aus Planning Center...; Ablauf öffnen... (Ctrl+O); Ablauf speichern (Ctrl+S); Ablauf speichern unter... (Ctrl+Shift+S); Liedblätter für den Ablauf drucken...; Aus Quelea importieren...; Quelea-Ablauf importieren...; Lieder aus anderen Programmen importieren...; Auf SongSelect suchen...; Bibliothek sichern...; Sicherung wiederherstellen...; Beenden"
  },
  {
   "id": 105,
@@ -527,7 +527,7 @@
  },
  {
   "id": 197,
-  "text": "Von SongSelect heruntergeladene Lieder: die Liedtextdatei (.usr) oder den Liedtext als Text (.txt). Titel, Autoren, Copyright und CCLI-Liednummer bleiben erhalten, sodass der Liednutzungsbericht die CCLI-Nummer nennen kann."
+  "text": "Von SongSelect heruntergeladene Lieder: die Liedtextdatei (.usr) oder den Liedtext als Text (.txt). Titel, Autoren, Copyright und CCLI-Liednummer bleiben erhalten, sodass der Liednutzungsbericht die CCLI-Nummer nennen kann. Datei > Auf SongSelect suchen... öffnet SongSelect im Browser und sucht nach dem, was in der Liedsuche steht. CCLI lässt andere Programme nicht in SongSelect suchen; laden Sie das Lied dort herunter und importieren Sie die Datei."
  },
  {
   "id": 198,
