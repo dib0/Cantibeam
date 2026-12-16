@@ -323,7 +323,6 @@
   "Yes": "Ja",
   "You are invited to join {0}. Choose your name and a password.": "Je bent uitgenodigd om lid te worden van {0}. Kies je naam en een wachtwoord.",
   "You become the owner of the new organisation: you invite the others and manage its settings.": "Je wordt eigenaar van de nieuwe organisatie: jij nodigt de anderen uit en beheert de instellingen.",
-  "You have changes that are not saved yet.": "Je hebt wijzigingen die nog niet zijn opgeslagen.",
   "You may not link apps. Ask an owner of your organisation to allow it.": "Je mag geen apps koppelen. Vraag een eigenaar van je organisatie om toestemming.",
   "Your account": "Jouw account",
   "Your account is ready. Plan a schedule, or link the Cantibeam app on your church computer under Organisation.": "Je account is klaar. Plan een liturgie, of koppel de Cantibeam-app op de computer in je kerk onder Organisatie.",
@@ -466,5 +465,11 @@
   "At the end": "Aan het eind",
   "At the start": "Aan het begin",
   "After {0}. {1}": "Na {0}. {1}",
-  "{0} was changed.": "{0} is gewijzigd."
+  "{0} was changed.": "{0} is gewijzigd.",
+  "Undo my changes": "Mijn wijzigingen ongedaan maken",
+  "Saving...": "Opslaan...",
+  "Not saved yet": "Nog niet opgeslagen",
+  "All changes saved at {0}": "Alle wijzigingen opgeslagen om {0}",
+  "Your changes were undone.": "Je wijzigingen zijn ongedaan gemaakt.",
+  "Apply": "Toepassen"
 }

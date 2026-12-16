@@ -96,12 +96,17 @@ Iedereen in je organisatie kan elke liturgie bewerken, maar maar één persoon t
 
 1. Open de liturgie en kies *Bewerken*.
 2. Terwijl jij bewerkt, zien anderen *{naam} is aan het bewerken* en kunnen ze de liturgie alleen lezen.
-3. Kies *Opslaan* om je wijzigingen te bewaren, of *Annuleren* om ze weg te gooien.
+3. Je wijzigingen worden onderweg opgeslagen, een moment na elke wijziging: de pagina toont *Alle wijzigingen opgeslagen
+   om ...*. Kies *Klaar* als je klaar bent, of *Mijn wijzigingen ongedaan maken* om de liturgie terug te zetten zoals
+   die was toen je *Bewerken* koos.
 
-Zolang je wijzigingen hebt die nog niet zijn opgeslagen, staat dat op de pagina: *Je hebt wijzigingen die nog niet
-zijn opgeslagen.* Klik je dan op een link, dan vraagt het portaal eerst: *Deze pagina toch verlaten?* Sluit of
-vernieuw je de pagina, dan vraagt je browser het. De liededitor doet hetzelfde. Werk je een paar minuten niet, of
-sluit je de pagina, dan is de liturgie weer vrij voor anderen.
+Sluit je de pagina of klik je op een link, dan wordt je laatste wijziging ook opgeslagen. Alleen als een wijziging
+niet kon worden opgeslagen (de pagina zegt waarom), vraagt het portaal eerst: *Deze pagina toch verlaten?* Omdat
+wijzigingen onderweg worden opgeslagen, kunnen Cantibeam-computers een definitieve liturgie ophalen terwijl je die nog
+aanpast; kies bij grotere wijzigingen eerst *Terug naar concept*. De liededitor slaat alleen op als je *Opslaan*
+kiest: hij vraagt het voordat je een lied met niet-opgeslagen wijzigingen verlaat, en sluit of vernieuw je die pagina,
+dan vraagt je browser het. Werk je een paar minuten niet, of sluit je de pagina, dan is de liturgie weer vrij voor
+anderen.
 
 Stond je pagina een tijdje stil (een telefoon in je zak, een dichtgeklapte laptop) en heeft iemand anders de liturgie
 in de tussentijd opgeslagen, dan slaat het portaal niet over hun werk heen op. Het bewerken stopt en de pagina toont
@@ -126,7 +131,7 @@ Gebruik tijdens het bewerken *Aan de liturgie toevoegen*. Elk soort onderdeel he
 Verander de volgorde met de pijlknoppen (*Omhoog verplaatsen*, *Omlaag verplaatsen*) en haal een onderdeel weg
 met *Verwijderen*.
 
-Een mededeling, aftelling of bijbelgedeelte kun je wijzigen waar het staat: kies het potlood (*... wijzigen*) ernaast, pas de tekst, de minuten of de verwijzing aan en kies *Klaar*. *Annuleren* sluit het formulier zonder iets te wijzigen.
+Een mededeling, aftelling of bijbelgedeelte kun je wijzigen waar het staat: kies het potlood (*... wijzigen*) ernaast, pas de tekst, de minuten of de verwijzing aan en kies *Toepassen*. *Annuleren* sluit het formulier zonder iets te wijzigen.
 
 Nieuwe onderdelen komen aan het eind. Wil je ze ergens anders hebben, kies dan een plek onder *Nieuwe onderdelen toevoegen* boven de toevoegpanelen, zoals *Na 3. Psalm 23* of *Aan het begin*. Elk onderdeel dat je daarna toevoegt komt na het vorige, zodat meerdere onderdelen achter elkaar in die volgorde blijven. Kies *Aan het eind* om terug te gaan.
 

@@ -98,12 +98,17 @@ Todas las personas de su organización pueden editar cualquier programa, pero so
 
 1. Abra el programa y elija *Editar*.
 2. Mientras usted edita, los demás ven *{nombre} está editando* y solo pueden leer el programa.
-3. Elija *Guardar* para conservar sus cambios, o *Cancelar* para descartarlos.
+3. Sus cambios se guardan sobre la marcha, un momento después de cada cambio: la página muestra *Todos los cambios
+   guardados a las ...*. Elija *Hecho* cuando termine, o *Deshacer mis cambios* para dejar el programa como estaba cuando
+   eligió *Editar*.
 
-Mientras tenga cambios sin guardar, la página lo indica: *Tienes cambios que aún no se han guardado.* Si entonces
-sigue un enlace, el portal pregunta primero: *¿Salir de esta página de todos modos?* Si cierra o recarga la página,
-pregunta su navegador. El editor de canciones hace lo mismo. Cuando deja de trabajar durante unos minutos, o cierra la
-página, el programa vuelve a quedar libre para los demás.
+Cerrar la página o seguir un enlace también guarda su último cambio. Solo cuando un cambio no se pudo guardar (la
+página dice por qué), el portal pregunta primero: *¿Salir de esta página de todos modos?* Como los cambios se guardan
+sobre la marcha, los ordenadores de Cantibeam pueden recoger un programa definitivo mientras usted aún lo cambia; para
+cambios grandes, elija primero *Volver a borrador*. El editor de canciones solo guarda cuando elige *Guardar*:
+pregunta antes de que salga de una canción con cambios sin guardar, y si cierra o recarga esa página, pregunta su
+navegador. Cuando deja de trabajar durante unos minutos, o cierra la página, el programa vuelve a quedar libre para
+los demás.
 
 Si su página estuvo inactiva un tiempo (un teléfono en el bolsillo, un portátil cerrado) y otra persona guardó el
 programa mientras tanto, el portal no guarda encima de su trabajo. La edición se detiene y la página muestra su
@@ -127,7 +132,7 @@ Mientras edita, use *Añadir al programa*. Cada tipo de elemento tiene su propia
 
 Cambie el orden con los botones de flecha (*Subir*, *Bajar*) y saque un elemento con *Quitar*.
 
-Un aviso, una cuenta atrás o un pasaje bíblico se cambia donde está: elija el lápiz (*Cambiar ...*) junto a él, cambie el texto, los minutos o la referencia y elija *Hecho*. *Cancelar* cierra el formulario sin cambiar nada.
+Un aviso, una cuenta atrás o un pasaje bíblico se cambia donde está: elija el lápiz (*Cambiar ...*) junto a él, cambie el texto, los minutos o la referencia y elija *Aplicar*. *Cancelar* cierra el formulario sin cambiar nada.
 
 Los elementos nuevos van al final. Para añadirlos en otro lugar, elija un sitio en *Añadir elementos nuevos* encima de los paneles para añadir, como *Después de 3. Salmo 23* o *Al principio*. Cada elemento que añada después va tras el anterior, de modo que varios elementos añadidos seguidos mantienen ese orden. Elija *Al final* para volver.
 

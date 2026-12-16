@@ -135,7 +135,18 @@ public sealed class ScheduleService(PortalDb portal, OrganisationFiles files, Au
     /// Saves the date, title, status and items. The user must hold the edit lock and have read the latest
     /// version. Media files no longer used by any item are deleted. Returns the new version.
     /// </summary>
-    public async Task<int> SaveAsync(Guid userId, Guid scheduleId, int version, DateOnly date, string title, ScheduleStatus status, IReadOnlyList<ScheduleItem> items, CancellationToken cancellationToken = default)
+    public Task<int> SaveAsync(Guid userId, Guid scheduleId, int version, DateOnly date, string title, ScheduleStatus status, IReadOnlyList<ScheduleItem> items, CancellationToken cancellationToken = default) =>
+        SaveAsync(userId, scheduleId, version, date, title, status, items, keepUnusedFiles: false, cancellationToken);
+
+    /// <summary>
+    /// Saves like <see cref="SaveAsync(Guid, Guid, int, DateOnly, string, ScheduleStatus, IReadOnlyList{ScheduleItem}, CancellationToken)"/>,
+    /// but keeps media files that no item uses any more: an editor that saves while the user works keeps them until
+    /// the user is done, so an item removed by mistake can come back with its file. The next ordinary save deletes them.
+    /// </summary>
+    public Task<int> SaveKeepingFilesAsync(Guid userId, Guid scheduleId, int version, DateOnly date, string title, ScheduleStatus status, IReadOnlyList<ScheduleItem> items, CancellationToken cancellationToken = default) =>
+        SaveAsync(userId, scheduleId, version, date, title, status, items, keepUnusedFiles: true, cancellationToken);
+
+    private async Task<int> SaveAsync(Guid userId, Guid scheduleId, int version, DateOnly date, string title, ScheduleStatus status, IReadOnlyList<ScheduleItem> items, bool keepUnusedFiles, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(items);
         var name = Organisations.OrganisationService.RequireText(title, 200, "Enter a title for the schedule.");
@@ -180,7 +191,7 @@ public sealed class ScheduleService(PortalDb portal, OrganisationFiles files, Au
         schedule.ModifiedById = userId;
         schedule.LockedUntil = portal.Now + PortalSchedule.LockLifetime;
         schedule.Version++;
-        var unused = own.Where(f => !used.Contains(f.Id)).ToList();
+        var unused = keepUnusedFiles ? [] : own.Where(f => !used.Contains(f.Id)).ToList();
         db.StoredFiles.RemoveRange(unused);
         try
         {

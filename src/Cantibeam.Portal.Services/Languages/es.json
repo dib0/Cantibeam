@@ -323,7 +323,6 @@
   "Yes": "Sí",
   "You are invited to join {0}. Choose your name and a password.": "Te han invitado a unirte a {0}. Elige tu nombre y una contraseña.",
   "You become the owner of the new organisation: you invite the others and manage its settings.": "Serás el propietario de la nueva organización: invitarás a los demás y gestionarás sus ajustes.",
-  "You have changes that are not saved yet.": "Tienes cambios que aún no se han guardado.",
   "You may not link apps. Ask an owner of your organisation to allow it.": "No puedes vincular aplicaciones. Pide permiso a un propietario de tu organización.",
   "Your account": "Tu cuenta",
   "Your account is ready. Plan a schedule, or link the Cantibeam app on your church computer under Organisation.": "Tu cuenta está lista. Planifica un programa o vincula la aplicación Cantibeam del ordenador de tu iglesia en Organización.",
@@ -466,5 +465,11 @@
   "At the end": "Al final",
   "At the start": "Al principio",
   "After {0}. {1}": "Después de {0}. {1}",
-  "{0} was changed.": "{0} se cambió."
+  "{0} was changed.": "{0} se cambió.",
+  "Undo my changes": "Deshacer mis cambios",
+  "Saving...": "Guardando...",
+  "Not saved yet": "Aún no guardado",
+  "All changes saved at {0}": "Todos los cambios guardados a las {0}",
+  "Your changes were undone.": "Tus cambios se deshicieron.",
+  "Apply": "Aplicar"
 }

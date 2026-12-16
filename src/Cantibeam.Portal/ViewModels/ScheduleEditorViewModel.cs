@@ -13,7 +13,8 @@ namespace Cantibeam.Portal.ViewModels;
 
 /// <summary>
 /// One schedule: read by everyone, edited by one person at a time. Entering edit mode takes the edit lock; the
-/// page renews it every <see cref="RenewInterval"/> while open, and gives it up on save, cancel or leaving.
+/// page renews it every <see cref="RenewInterval"/> while open, saves each change a moment after it is made
+/// (<see cref="AutosaveAsync"/>), and gives the lock up when the user is done, undoes the changes or leaves.
 /// </summary>
 public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleService schedules, SongLibraryService songs, LibraryService library) : ViewModelBase(user)
 {
@@ -22,6 +23,21 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
 
     private Guid _id;
     private int _version;
+
+    // Counts changes, so a change made while an autosave was on its way is not taken as saved.
+    private int _changeCount;
+
+    // The schedule as it was when editing started, for undoing every change; and whether anything was saved since.
+    private UnsavedVersion? _start;
+    private bool _savedSinceStart;
+
+    /// <summary>When the changes were last saved while editing; null when nothing was saved yet.</summary>
+    [ObservableProperty]
+    public partial DateTimeOffset? SavedAt { get; set; }
+
+    /// <summary>True while an autosave is on its way.</summary>
+    [ObservableProperty]
+    public partial bool IsSaving { get; set; }
 
     // Bibles read for passages, by file name, so adding several passages reads each file once.
     private readonly Dictionary<string, Bible> _bibles = new(StringComparer.OrdinalIgnoreCase);
@@ -86,6 +102,9 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
                 // Edit the latest version, which may be newer than the one on screen.
                 Show(await schedules.GetAsync(id, _id).ConfigureAwait(false));
                 _version = result.Version;
+                _start = new UnsavedVersion(Date, Title, [.. Items]);
+                _savedSinceStart = false;
+                SavedAt = null;
             }
         }).ConfigureAwait(false);
 
@@ -200,10 +219,57 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
         }
     }
 
+    /// <summary>
+    /// Saves the changes made so far and keeps editing (called by the page a moment after each change). Files that
+    /// no item uses any more are kept until <see cref="SaveAsync"/>. When the lock was lost or someone else saved,
+    /// stops editing like <see cref="RenewAsync"/>; any other refusal is shown and the changes stay unsaved.
+    /// </summary>
+    public async Task<bool> AutosaveAsync()
+    {
+        if (!IsEditing || !HasChanges || IsBusy || IsSaving)
+        {
+            return false;
+        }
+
+        var changes = _changeCount;
+        IsSaving = true;
+        Guid userId = default;
+        try
+        {
+            userId = await User.IdAsync().ConfigureAwait(false);
+            _version = await schedules.SaveKeepingFilesAsync(userId, _id, _version, Date, Title, ScheduleState, [.. Items]).ConfigureAwait(false);
+            _savedSinceStart = true;
+            HasChanges = _changeCount != changes;
+            SavedAt = DateTimeOffset.Now;
+            return true;
+        }
+        catch (PortalException ex) when (ex.Kind == PortalErrorKind.Conflict)
+        {
+            await StopEditingAsync(userId, PortalText.Message(ex)).ConfigureAwait(false);
+            return false;
+        }
+        catch (PortalException ex)
+        {
+            Error = PortalText.Message(ex);
+            return false;
+        }
+        finally
+        {
+            IsSaving = false;
+        }
+    }
+
+    /// <summary>Saves the last changes, gives up the lock and leaves edit mode.</summary>
     public async Task SaveAsync()
     {
         if (!IsEditing)
         {
+            return;
+        }
+
+        if (!HasChanges && !_savedSinceStart)
+        {
+            await CancelAsync().ConfigureAwait(false); // Nothing to save: only give the lock back.
             return;
         }
 
@@ -219,7 +285,36 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
         }
     }
 
-    /// <summary>Leaves edit mode without saving.</summary>
+    /// <summary>
+    /// Puts the schedule back as it was when editing started (saving that over the changes that were saved in the
+    /// meantime), gives up the lock and leaves edit mode.
+    /// </summary>
+    public async Task UndoChangesAsync()
+    {
+        if (!IsEditing)
+        {
+            return;
+        }
+
+        if (!_savedSinceStart || _start is not { } start)
+        {
+            await CancelAsync().ConfigureAwait(false);
+            return;
+        }
+
+        if (await RunAsync(async id =>
+            {
+                _version = await schedules.SaveAsync(id, _id, _version, start.Date, start.Title, ScheduleState, start.Items).ConfigureAwait(false);
+                await schedules.ReleaseLockAsync(id, _id).ConfigureAwait(false);
+                Show(await schedules.GetAsync(id, _id).ConfigureAwait(false));
+            }, "Your changes were undone.").ConfigureAwait(false))
+        {
+            IsEditing = false;
+            HasChanges = false;
+        }
+    }
+
+    /// <summary>Leaves edit mode without saving the changes made since the last save.</summary>
     public async Task CancelAsync()
     {
         if (!IsEditing)
@@ -236,12 +331,26 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
         HasChanges = false;
     }
 
-    /// <summary>Gives up the lock when the page closes; never throws.</summary>
+    /// <summary>Saves the changes not saved yet and gives up the lock when the page closes; never throws.</summary>
     public async Task LeaveAsync()
     {
         if (!IsEditing)
         {
             return;
+        }
+
+        try
+        {
+            await AutosaveAsync().ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or InvalidOperationException)
+        {
+            // The changes made in the last moment are lost; the earlier ones were saved.
+        }
+
+        if (!IsEditing)
+        {
+            return; // The save found the lock lost; nothing to give up.
         }
 
         IsEditing = false;
@@ -599,8 +708,12 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
         Changed();
     }
 
+    /// <summary>Notes a change made on the page itself, such as the title or the date.</summary>
+    public void MarkChanged() => Changed();
+
     private void Changed()
     {
+        _changeCount++;
         HasChanges = true;
         Status = null;
         OnPropertyChanged(nameof(Items));

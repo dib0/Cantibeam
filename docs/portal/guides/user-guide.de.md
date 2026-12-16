@@ -98,12 +98,17 @@ Alle in Ihrer Organisation können jeden Ablauf bearbeiten, aber immer nur eine 
 
 1. Öffnen Sie den Ablauf und wählen Sie *Bearbeiten*.
 2. Während Sie bearbeiten, sehen andere *{Name} bearbeitet gerade* und können den Ablauf nur lesen.
-3. Wählen Sie *Speichern*, um Ihre Änderungen zu behalten, oder *Abbrechen*, um sie zu verwerfen.
+3. Ihre Änderungen werden laufend gespeichert, einen Moment nach jeder Änderung: Die Seite zeigt *Alle Änderungen um
+   ... gespeichert*. Wählen Sie *Fertig*, wenn Sie fertig sind, oder *Meine Änderungen rückgängig machen*, um den Ablauf
+   so zurückzusetzen, wie er war, als Sie *Bearbeiten* gewählt haben.
 
-Solange Sie Änderungen haben, die noch nicht gespeichert sind, steht das auf der Seite: *Du hast Änderungen, die noch
-nicht gespeichert sind.* Folgen Sie dann einem Link, fragt das Portal zuerst: *Diese Seite trotzdem verlassen?*
-Schließen Sie die Seite oder laden Sie sie neu, fragt Ihr Browser. Der Lied-Editor macht es genauso. Wenn Sie ein paar
-Minuten nicht weiterarbeiten oder die Seite schließen, ist der Ablauf wieder frei für andere.
+Wenn Sie die Seite schließen oder einem Link folgen, wird Ihre letzte Änderung ebenfalls gespeichert. Nur wenn eine
+Änderung nicht gespeichert werden konnte (die Seite sagt, warum), fragt das Portal zuerst: *Diese Seite trotzdem
+verlassen?* Weil Änderungen laufend gespeichert werden, können Cantibeam-Computer einen endgültigen Ablauf abholen,
+während Sie ihn noch ändern; wählen Sie bei größeren Änderungen zuerst *Zurück zum Entwurf*. Der Lied-Editor speichert
+nur, wenn Sie *Speichern* wählen: Er fragt, bevor Sie ein Lied mit nicht gespeicherten Änderungen verlassen, und wenn
+Sie diese Seite schließen oder neu laden, fragt Ihr Browser. Wenn Sie ein paar Minuten nicht weiterarbeiten oder die
+Seite schließen, ist der Ablauf wieder frei für andere.
 
 War Ihre Seite eine Weile inaktiv (ein Telefon in der Tasche, ein zugeklappter Laptop) und hat jemand anderes den
 Ablauf in der Zwischenzeit gespeichert, dann speichert das Portal nicht über diese Arbeit hinweg. Das Bearbeiten
@@ -129,7 +134,7 @@ Während des Bearbeitens verwenden Sie *Zum Ablauf hinzufügen*. Jede Art von El
 Die Reihenfolge ändern Sie mit den Pfeiltasten (*Nach oben verschieben*, *Nach unten verschieben*), und mit
 *Entfernen* nehmen Sie ein Element heraus.
 
-Eine Ankündigung, einen Countdown oder einen Bibeltext können Sie dort ändern, wo er steht: Wählen Sie den Stift (*... ändern*) daneben, ändern Sie Text, Minuten oder Bibelstelle und wählen Sie *Fertig*. *Abbrechen* schließt das Formular, ohne etwas zu ändern.
+Eine Ankündigung, einen Countdown oder einen Bibeltext können Sie dort ändern, wo er steht: Wählen Sie den Stift (*... ändern*) daneben, ändern Sie Text, Minuten oder Bibelstelle und wählen Sie *Übernehmen*. *Abbrechen* schließt das Formular, ohne etwas zu ändern.
 
 Neue Elemente kommen ans Ende. Um sie woanders einzufügen, wählen Sie über den Hinzufügen-Feldern unter *Neue Elemente hinzufügen* eine Stelle, etwa *Nach 3. Psalm 23* oder *Am Anfang*. Jedes Element, das Sie danach hinzufügen, kommt nach dem vorigen, sodass mehrere Elemente nacheinander in dieser Reihenfolge bleiben. Mit *Am Ende* geht es zurück.
 

@@ -93,12 +93,15 @@ Everyone in your organisation can edit every schedule, but only one person at a 
 
 1. Open the schedule and choose *Edit*.
 2. While you edit, others see *{name} is editing* and can only read the schedule.
-3. Choose *Save* to keep your changes, or *Cancel* to throw them away.
+3. Your changes are saved as you go, a moment after each change: the page shows *All changes saved at ...*. Choose
+   *Done* when you are finished, or *Undo my changes* to put the schedule back as it was when you chose *Edit*.
 
-While you have changes that are not saved, the page says so: *You have changes that are not saved yet.* If you then
-follow a link, the portal asks first: *Leave this page anyway?* If you close or reload the page, your browser asks.
-The song editor does the same. When you stop working for a few minutes, or close the page, the schedule is free again
-for others.
+Closing the page or following a link saves your last change too. Only when a change could not be saved (the page says
+why) does the portal ask first: *Leave this page anyway?* Because changes are saved as you go, Cantibeam computers can
+pick up a final schedule while you are still changing it; for bigger changes, choose *Back to draft* first. The song
+editor saves only when you choose *Save*: it asks before you leave a song with changes that are not saved, and when
+you close or reload that page, your browser asks. When you stop working for a few minutes, or close the page, the
+schedule is free again for others.
 
 When your page was asleep for a while (a phone in your pocket, a laptop that was closed) and someone else saved the
 schedule in the meantime, the portal does not save over their work. Editing stops and the page shows their version,
@@ -122,7 +125,7 @@ While editing, use *Add to the schedule*. Each kind of item has its own section:
 
 Change the order with the arrow buttons (*Move up*, *Move down*), and take an item out with *Remove*.
 
-An announcement, countdown or Bible passage can be changed where it is: choose the pencil (*Change ...*) next to it, change the text, minutes or reference, and choose *Done*. *Cancel* closes the form without changing anything.
+An announcement, countdown or Bible passage can be changed where it is: choose the pencil (*Change ...*) next to it, change the text, minutes or reference, and choose *Apply*. *Cancel* closes the form without changing anything.
 
 New items go at the end. To add them somewhere else, choose a place under *Add new items* above the add panels, such as *After 3. Psalm 23* or *At the start*. Each item you then add goes after the one before, so several items added one after the other stay in that order. Choose *At the end* to go back.
 

@@ -99,12 +99,18 @@ Tout le monde dans votre organisation peut modifier chaque déroulement, mais un
 
 1. Ouvrez le déroulement et choisissez *Modifier*.
 2. Pendant que vous le modifiez, les autres voient *{nom} modifie* et peuvent seulement lire le déroulement.
-3. Choisissez *Enregistrer* pour garder vos modifications, ou *Annuler* pour les abandonner.
+3. Vos modifications sont enregistrées au fur et à mesure, un instant après chaque modification : la page affiche
+   *Toutes les modifications enregistrées à ...*. Choisissez *Terminé* quand vous avez fini, ou *Annuler mes
+   modifications* pour remettre le déroulement tel qu'il était quand vous avez choisi *Modifier*.
 
-Tant que vous avez des modifications non enregistrées, la page l'indique : *Vous avez des modifications non
-enregistrées.* Si vous suivez alors un lien, le portail demande d'abord : *Quitter quand même cette page ?* Si vous
-fermez ou rechargez la page, c'est votre navigateur qui demande. L'éditeur de chants fait de même. Si vous arrêtez de
-travailler pendant quelques minutes, ou si vous fermez la page, le déroulement redevient libre pour les autres.
+Fermer la page ou suivre un lien enregistre aussi votre dernière modification. Ce n'est que lorsqu'une modification
+n'a pas pu être enregistrée (la page dit pourquoi) que le portail demande d'abord : *Quitter quand même cette page ?*
+Comme les modifications sont enregistrées au fur et à mesure, les ordinateurs Cantibeam peuvent récupérer un
+déroulement définitif pendant que vous le modifiez encore ; pour des modifications importantes, choisissez d'abord
+*Repasser en brouillon*. L'éditeur de chants n'enregistre que lorsque vous choisissez *Enregistrer* : il demande avant
+que vous quittiez un chant avec des modifications non enregistrées, et si vous fermez ou rechargez cette page, c'est
+votre navigateur qui demande. Si vous arrêtez de travailler pendant quelques minutes, ou si vous fermez la page, le
+déroulement redevient libre pour les autres.
 
 Si votre page est restée inactive un moment (un téléphone dans la poche, un portable refermé) et que quelqu'un d'autre
 a enregistré le déroulement entre-temps, le portail n'enregistre pas par-dessus son travail. La modification s'arrête
@@ -129,7 +135,7 @@ Pendant la modification, utilisez *Ajouter au déroulement*. Chaque type d'élé
 
 Modifiez l'ordre avec les boutons fléchés (*Monter*, *Descendre*), et retirez un élément avec *Retirer*.
 
-Une annonce, un compte à rebours ou un passage biblique se modifie là où il est : choisissez le crayon (*Modifier ...*) à côté, changez le texte, les minutes ou la référence, puis choisissez *Terminé*. *Annuler* ferme le formulaire sans rien changer.
+Une annonce, un compte à rebours ou un passage biblique se modifie là où il est : choisissez le crayon (*Modifier ...*) à côté, changez le texte, les minutes ou la référence, puis choisissez *Appliquer*. *Annuler* ferme le formulaire sans rien changer.
 
 Les nouveaux éléments vont à la fin. Pour les ajouter ailleurs, choisissez une place sous *Ajouter les nouveaux éléments* au-dessus des panneaux d'ajout, par exemple *Après 3. Psaume 23* ou *Au début*. Chaque élément ajouté ensuite vient après le précédent, si bien que plusieurs éléments ajoutés à la suite gardent cet ordre. Choisissez *À la fin* pour revenir.
 

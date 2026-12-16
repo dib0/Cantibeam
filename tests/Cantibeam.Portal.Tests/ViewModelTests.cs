@@ -600,6 +600,104 @@ public sealed class ViewModelTests
     }
 
     [Fact]
+    public async Task Changes_are_saved_while_editing_and_can_be_undone()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        var id = await portal.Schedules.CreateAsync(owner.Id, new DateOnly(2026, 12, 13), "Advent", cancellationToken: Ct);
+        var editor = Editor(portal, owner);
+        await editor.LoadAsync(id);
+        Assert.False(await editor.AutosaveAsync()); // Not editing.
+        Assert.True(await editor.BeginEditAsync());
+        Assert.False(await editor.AutosaveAsync()); // Nothing changed.
+
+        // Done without changes only gives the lock back.
+        await editor.SaveAsync();
+        Assert.False(editor.IsEditing);
+        Assert.Null(editor.Status);
+        Assert.Equal(1, (await portal.Schedules.GetAsync(owner.Id, id, Ct)).Version);
+
+        // A picture removed while editing keeps its file until Done, so undo can bring it back.
+        Assert.True(await editor.BeginEditAsync());
+        var (path, name) = ScheduleService.FileOf(await portal.Schedules.AddFileAsync(owner.Id, id, new MemoryStream([1, 2, 3]), "cross.png", "image/png", Ct));
+        editor.AddUploaded($"{{\"path\":\"{path}\",\"name\":\"{name}\"}}");
+        editor.AddText("Welcome", string.Empty);
+        Assert.True(await editor.AutosaveAsync());
+        Assert.False(editor.HasChanges);
+        Assert.NotNull(editor.SavedAt);
+        Assert.True(editor.IsEditing);
+        await editor.UndoChangesAsync(); // Back to the empty schedule; the picture's file goes with the save.
+        Assert.Equal("Your changes were undone.", editor.Status);
+        Assert.False(editor.IsEditing);
+        var undone = await portal.Schedules.GetAsync(owner.Id, id, Ct);
+        Assert.Equal((0, 0), (undone.Items.Count, undone.Files.Count));
+
+        Assert.True(await editor.BeginEditAsync());
+        (path, name) = ScheduleService.FileOf(await portal.Schedules.AddFileAsync(owner.Id, id, new MemoryStream([1, 2, 3]), "star.png", "image/png", Ct));
+        editor.AddUploaded($"{{\"path\":\"{path}\",\"name\":\"{name}\"}}");
+        Assert.True(await editor.AutosaveAsync());
+        editor.Remove(0);
+        Assert.True(await editor.AutosaveAsync());
+        Assert.Single((await portal.Schedules.GetAsync(owner.Id, id, Ct)).Files);
+        await editor.SaveAsync();
+        Assert.Equal("The schedule was saved.", editor.Status);
+        Assert.Empty((await portal.Schedules.GetAsync(owner.Id, id, Ct)).Files);
+
+        // Undo before anything was saved only gives the lock back.
+        Assert.True(await editor.BeginEditAsync());
+        editor.AddText("Never saved", string.Empty);
+        await editor.UndoChangesAsync();
+        Assert.False(editor.IsEditing);
+        Assert.Empty((await portal.Schedules.GetAsync(owner.Id, id, Ct)).Items);
+
+        // A refused save is shown and the changes stay unsaved; a lost lock stops editing and keeps them.
+        Assert.True(await editor.BeginEditAsync());
+        editor.Title = " ";
+        editor.MarkChanged();
+        Assert.False(await editor.AutosaveAsync());
+        Assert.Equal("Enter a title for the schedule.", editor.Error);
+        Assert.True(editor.HasChanges && editor.IsEditing);
+        editor.Title = "Advent 2";
+        editor.MarkChanged();
+        portal.Clock.Advance(TimeSpan.FromMinutes(3));
+        var member = await portal.AddMemberAsync(owner);
+        Assert.True((await portal.Schedules.AcquireLockAsync(member.Id, id, Ct)).Acquired);
+        Assert.False(await editor.AutosaveAsync());
+        Assert.False(editor.IsEditing);
+        Assert.Equal("Advent 2", editor.Unsaved?.Title);
+        Assert.Equal("Advent", (await portal.Schedules.GetAsync(owner.Id, id, Ct)).Title);
+    }
+
+    [Fact]
+    public async Task Leaving_saves_the_last_changes()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        var id = await portal.Schedules.CreateAsync(owner.Id, new DateOnly(2026, 12, 13), "Advent", cancellationToken: Ct);
+        var editor = Editor(portal, owner);
+        await editor.LoadAsync(id);
+        Assert.True(await editor.BeginEditAsync());
+        editor.AddText("Welcome", string.Empty);
+        await editor.LeaveAsync();
+        Assert.False(editor.IsEditing);
+        var saved = await portal.Schedules.GetAsync(owner.Id, id, Ct);
+        Assert.Equal(("Welcome", null), (Assert.Single(saved.Items).Title, saved.LockedBy));
+
+        // When the lock was lost meanwhile, leaving gives nothing back and saves nothing.
+        var other = Editor(portal, owner);
+        await other.LoadAsync(id);
+        Assert.True(await other.BeginEditAsync());
+        other.AddText("Lost", string.Empty);
+        portal.Clock.Advance(TimeSpan.FromMinutes(3));
+        var member = await portal.AddMemberAsync(owner);
+        Assert.True((await portal.Schedules.AcquireLockAsync(member.Id, id, Ct)).Acquired);
+        await other.LeaveAsync();
+        Assert.False(other.IsEditing);
+        Assert.NotNull((await portal.Schedules.GetAsync(owner.Id, id, Ct)).LockedBy);
+        Assert.Single((await portal.Schedules.GetAsync(owner.Id, id, Ct)).Items);
+    }
+
+    [Fact]
     public async Task Items_are_changed_in_place_and_added_where_chosen()
     {
         await using var portal = await PortalFixture.CreateAsync();

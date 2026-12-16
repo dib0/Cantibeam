@@ -8,7 +8,8 @@
 @inject IJSRuntime JS
 
 <PageName Text="@(Vm.Schedule?.Title ?? T("Schedule"))" />
-<UnsavedGuard HasChanges="@(() => Vm.IsEditing && Vm.HasChanges)" />
+@* Changes are saved as you go, and on leaving; only changes that could not be saved hold the user back. *@
+<UnsavedGuard HasChanges="@(() => Vm.IsEditing && Vm.HasChanges && Vm.Error is not null)" />
 @if (Vm.Schedule is { } schedule)
 {
     <div class="page-head">
@@ -27,8 +28,9 @@
         <div class="actions">
             @if (Vm.IsEditing)
             {
-                <button type="button" class="btn btn-primary" @onclick="Vm.SaveAsync" disabled="@Vm.IsBusy">@T("Save")</button>
-                <button type="button" class="btn" @onclick="Vm.CancelAsync" disabled="@Vm.IsBusy">@T("Cancel")</button>
+                <span class="muted small save-state" role="status">@SaveState()</span>
+                <button type="button" class="btn btn-primary" @onclick="DoneAsync" disabled="@Vm.IsBusy">@T("Done")</button>
+                <button type="button" class="btn" @onclick="Vm.UndoChangesAsync" disabled="@Vm.IsBusy">@T("Undo my changes")</button>
             }
             else
             {
@@ -174,7 +176,7 @@
                                         </div>
                                     }
                                     <div class="actions">
-                                        <button type="button" class="btn btn-small btn-primary" @onclick="FinishEditingAsync" disabled="@Vm.IsBusy">@T("Done")</button>
+                                        <button type="button" class="btn btn-small btn-primary" @onclick="FinishEditingAsync" disabled="@Vm.IsBusy">@T("Apply")</button>
                                         <button type="button" class="btn btn-small" @onclick="StopEditing">@T("Cancel")</button>
                                     </div>
                                 </div>
@@ -182,10 +184,6 @@
                         </li>
                     }
                 </ol>
-            }
-            @if (Vm.IsEditing && Vm.HasChanges)
-            {
-                <p class="alert alert-info">@T("You have changes that are not saved yet.")</p>
             }
         </section>
 
@@ -428,7 +426,67 @@
         _ => null,
     };
 
-    private void Touch() => Vm.HasChanges = true;
+    private void Touch() => Vm.MarkChanged();
+
+    /// <summary>How long the editing must pause before the changes are saved.</summary>
+    internal static readonly TimeSpan AutosavePause = TimeSpan.FromSeconds(2);
+
+    private CancellationTokenSource? autosaving;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Vm.PropertyChanged += SaveSoon;
+    }
+
+    // Each change (re)starts a short wait; when the editing pauses, the changes are saved.
+    private void SaveSoon(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(Vm.Items) || !Vm.IsEditing)
+        {
+            return;
+        }
+
+        StopAutosave();
+        autosaving = new CancellationTokenSource();
+        var token = autosaving.Token;
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await Task.Delay(AutosavePause, token);
+                await InvokeAsync(async () =>
+                {
+                    if (!token.IsCancellationRequested)
+                    {
+                        await Vm.AutosaveAsync();
+                    }
+                });
+            }
+            catch (OperationCanceledException)
+            {
+            }
+        }, token);
+    }
+
+    private void StopAutosave()
+    {
+        autosaving?.Cancel();
+        autosaving?.Dispose();
+        autosaving = null;
+    }
+
+    private Task DoneAsync()
+    {
+        StopAutosave(); // Done saves the last changes itself.
+        return Vm.SaveAsync();
+    }
+
+    private string SaveState() =>
+        Vm.IsSaving ? T("Saving...")
+        : Vm.HasChanges ? T("Not saved yet")
+        : Vm.SavedAt is { } at ? F("All changes saved at {0}", at.ToString("t", System.Globalization.CultureInfo.CurrentCulture))
+        : string.Empty;
 
     private void SetDate(ChangeEventArgs e)
     {
@@ -658,6 +716,8 @@
         renewing?.Cancel();
         renewing?.Dispose();
         StopWaiting();
+        StopAutosave();
+        Vm.PropertyChanged -= SaveSoon;
         // Give up the lock when the page closes (fire and forget: the lock also runs out by itself).
         _ = Vm.LeaveAsync();
     }

@@ -139,7 +139,7 @@ public sealed class ComponentTests
         Labelled(page, "Change Welcome").Click();
         page.WaitForAssertion(() => Assert.Equal("Merry Christmas", page.Find("#edit-text").GetAttribute("value")));
         page.Find("#edit-text").Change("Merry Christmas and welcome");
-        Button(page, "Done").Click();
+        Button(page, "Apply").Click();
         page.WaitForAssertion(() => Assert.Contains("Welcome was changed.", page.Markup, StringComparison.Ordinal));
         Assert.Empty(page.FindAll("#edit-text"));
         Assert.Contains("Merry Christmas and welcome", page.Markup, StringComparison.Ordinal);
@@ -193,32 +193,35 @@ public sealed class ComponentTests
         Labelled(page, "Remove star.png").Click();
         page.WaitForAssertion(() => Assert.Contains("star.png was removed.", page.Markup, StringComparison.Ordinal));
         page.WaitForAssertion(() => Assert.StartsWith("remove-", Focused(), StringComparison.Ordinal));
-        Assert.Contains("You have changes that are not saved yet.", page.Markup, StringComparison.Ordinal);
+        Assert.Contains("Not saved yet", page.Markup, StringComparison.Ordinal);
 
-        Button(page, "Save").Click();
-        page.WaitForAssertion(() => Assert.Contains("The schedule was saved.", page.Markup, StringComparison.Ordinal));
+        // The changes are saved a moment after the editing pauses, while the page keeps editing.
+        page.WaitForAssertion(() => Assert.Contains("All changes saved at", page.Markup, StringComparison.Ordinal), TimeSpan.FromSeconds(10));
         var saved = await portal.Schedules.GetAsync(owner.Id, id, Ct);
         Assert.Equal(("Christmas Eve", new DateOnly(2026, 12, 24), 5), (saved.Title, saved.Date, saved.Items.Count));
+        Assert.NotNull(page.Find("#text-title"));
+
+        Button(page, "Done").Click();
+        page.WaitForAssertion(() => Assert.Contains("The schedule was saved.", page.Markup, StringComparison.Ordinal));
+        Assert.Equal(5, (await portal.Schedules.GetAsync(owner.Id, id, Ct)).Items.Count);
 
         Button(page, "Make final").Click();
         page.WaitForAssertion(() => Assert.NotNull(page.FindAll("button").FirstOrDefault(b => b.TextContent.Trim() == "Back to draft")));
         Button(page, "Back to draft").Click();
         page.WaitForAssertion(() => Assert.NotNull(page.FindAll("button").FirstOrDefault(b => b.TextContent.Trim() == "Make final")));
 
-        // Leaving with unsaved changes asks first.
+        // Undo puts back the schedule as it was when editing started, also after the changes were saved.
         Button(page, "Edit").Click();
         page.WaitForAssertion(() => page.Find("#title").Change("Christmas Night"));
-        var navigation = context.Services.GetRequiredService<NavigationManager>();
-        var schedulePage = navigation.Uri;
-        navigation.NavigateTo("/songs");
-        Assert.Equal(schedulePage, navigation.Uri);
-        Assert.Contains(context.JSInterop.Invocations, i => i.Identifier == "confirm");
-        page.WaitForAssertion(() => Button(page, "Cancel").Click());
-        page.WaitForAssertion(() => Assert.NotNull(page.FindAll("button").FirstOrDefault(b => b.TextContent.Trim() == "Edit")));
+        page.WaitForAssertion(() => Assert.Contains("All changes saved at", page.Markup, StringComparison.Ordinal), TimeSpan.FromSeconds(10));
+        Assert.Equal("Christmas Night", (await portal.Schedules.GetAsync(owner.Id, id, Ct)).Title);
+        Button(page, "Undo my changes").Click();
+        page.WaitForAssertion(() => Assert.Contains("Your changes were undone.", page.Markup, StringComparison.Ordinal));
+        Assert.Equal("Christmas Eve", (await portal.Schedules.GetAsync(owner.Id, id, Ct)).Title);
 
-        // Closing the page while editing gives the lock back.
+        // Closing the page while editing saves the last change and gives the lock back.
         Button(page, "Edit").Click();
-        page.WaitForAssertion(() => Assert.NotNull(page.Find("#text-title")));
+        page.WaitForAssertion(() => page.Find("#title").Change("Holy Night"));
         context.Dispose();
         var member = await portal.AddMemberAsync(owner);
         // The page lets go of the lock in the background as it closes.
@@ -233,6 +236,7 @@ public sealed class ComponentTests
         }
 
         Assert.True(acquired);
+        Assert.Equal("Holy Night", (await portal.Schedules.GetAsync(owner.Id, id, Ct)).Title);
     }
 
     [Fact]
