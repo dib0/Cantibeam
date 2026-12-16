@@ -105,6 +105,10 @@ Stond je pagina een tijdje stil (een telefoon in je zak, een dichtgeklapte lapto
 in de tussentijd opgeslagen, dan slaat het portaal niet over hun werk heen op. Het bewerken stopt en de pagina toont
 hun versie, met de melding *Iemand anders heeft deze liturgie gewijzigd terwijl je weg was.*
 
+In beide gevallen, en ook als iemand anders het bewerken heeft overgenomen, raak je je eigen wijzigingen niet kwijt.
+Ze staan onder *Je niet-opgeslagen wijzigingen*. Kies *Opnieuw bewerken met mijn wijzigingen* om ze terug te zetten en
+over de getoonde versie op te slaan (zodra niemand anders aan het bewerken is), of *Mijn wijzigingen vergeten*.
+
 ### Onderdelen toevoegen
 
 Gebruik tijdens het bewerken *Aan de liturgie toevoegen*. Elk soort onderdeel heeft een eigen deel: kies de kop om het te openen of te sluiten.

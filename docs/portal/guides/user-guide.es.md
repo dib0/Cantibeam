@@ -107,6 +107,10 @@ Si su página estuvo inactiva un tiempo (un teléfono en el bolsillo, un portát
 programa mientras tanto, el portal no guarda encima de su trabajo. La edición se detiene y la página muestra su
 versión, con el mensaje *Otra persona cambió este programa mientras usted no estaba.*
 
+En ambos casos, y también cuando otra persona tomó el control de la edición, sus propios cambios no se pierden.
+Aparecen en *Sus cambios sin guardar*. Elija *Editar de nuevo con mis cambios* para recuperarlos y guardarlos sobre la
+versión mostrada (cuando nadie más esté editando), u *Olvidar mis cambios*.
+
 ### Añadir elementos
 
 Mientras edita, use *Añadir al programa*. Cada tipo de elemento tiene su propia sección: elija su título para abrirla o cerrarla.

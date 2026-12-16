@@ -102,6 +102,10 @@ When your page was asleep for a while (a phone in your pocket, a laptop that was
 schedule in the meantime, the portal does not save over their work. Editing stops and the page shows their version,
 with the message *Someone else changed this schedule while you were away.*
 
+In both cases, and when someone else took over editing, your own changes are not lost. They appear under *Your unsaved
+changes*. Choose *Edit again with my changes* to put them back and save them over the version on screen (once nobody
+else is editing), or *Forget my changes*.
+
 ### Adding items
 
 While editing, use *Add to the schedule*. Each kind of item has its own section: choose its heading to open or close it.

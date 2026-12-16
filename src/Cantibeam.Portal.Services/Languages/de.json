@@ -355,7 +355,6 @@
   "{0} moved up to place {1}.": "{0} wurde nach oben auf Platz {1} verschoben.",
   "{0} songs found.": "{0} Lieder gefunden.",
   "{0} songs used": "{0} Lieder verwendet",
-  "{0} took over editing; your unsaved changes could not be kept.": "{0} hat das Bearbeiten übernommen; deine nicht gespeicherten Änderungen konnten nicht behalten werden.",
   "{0} was added to the library and the schedule.": "{0} wurde der Bibliothek und dem Ablauf hinzugefügt.",
   "{0} was added.": "{0} wurde hinzugefügt.",
   "{0} was not found in this Bible.": "{0} steht nicht in dieser Bibel.",
@@ -453,5 +452,11 @@
   "Preview {0}": "Vorschau von {0}",
   "Lyrics of {0}": "Liedtext von {0}",
   "This song has no lyrics yet.": "Dieses Lied hat noch keinen Text.",
-  "Someone else changed this schedule while you were away. The schedule now shows their version.": "Jemand anderes hat diesen Ablauf geändert, während Sie weg waren. Jetzt wird diese Version gezeigt."
+  "Someone else changed this schedule while you were away. The schedule now shows their version.": "Jemand anderes hat diesen Ablauf geändert, während Sie weg waren. Jetzt wird diese Version gezeigt.",
+  "{0} took over editing. The schedule now shows the saved version.": "{0} hat das Bearbeiten übernommen. Jetzt wird die gespeicherte Version gezeigt.",
+  "{0} items were left out because their file was removed in the meantime.": "{0} Elemente wurden ausgelassen, weil ihre Datei inzwischen entfernt wurde.",
+  "Your unsaved changes": "Ihre nicht gespeicherten Änderungen",
+  "These changes were not saved. Edit the schedule again with them to save them over the version above, or forget them.": "Diese Änderungen wurden nicht gespeichert. Bearbeiten Sie den Ablauf erneut mit ihnen, um sie über die Version oben zu speichern, oder verwerfen Sie sie.",
+  "Edit again with my changes": "Erneut mit meinen Änderungen bearbeiten",
+  "Forget my changes": "Meine Änderungen verwerfen"
 }

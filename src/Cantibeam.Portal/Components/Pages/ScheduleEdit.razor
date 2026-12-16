@@ -46,6 +46,25 @@
 }
 <Messages Error="@Vm.Error" Status="@(Vm.Status ?? announcement)" />
 
+@if (Vm.Unsaved is { } unsaved)
+{
+    <section class="card unsaved" aria-labelledby="unsaved-heading">
+        <h2 id="unsaved-heading">@T("Your unsaved changes")</h2>
+        <p>@T("These changes were not saved. Edit the schedule again with them to save them over the version above, or forget them.")</p>
+        <p class="muted small">@unsaved.Title · @unsaved.Date.ToString("d", System.Globalization.CultureInfo.CurrentCulture)</p>
+        <ol class="unsaved-items">
+            @foreach (var kept in unsaved.Items)
+            {
+                <li>@kept.Title <span class="item-kind">(@ScheduleEditorViewModel.KindName(kept))</span></li>
+            }
+        </ol>
+        <div class="actions">
+            <button type="button" class="btn btn-primary" @onclick="Vm.RestoreUnsavedAsync" disabled="@Vm.IsBusy">@T("Edit again with my changes")</button>
+            <button type="button" class="btn" @onclick="Vm.DiscardUnsaved">@T("Forget my changes")</button>
+        </div>
+    </section>
+}
+
 @if (Vm.Schedule is not null)
 {
     <div class="@(Vm.IsEditing ? "split" : null)">

@@ -99,7 +99,10 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
         return IsEditing;
     }
 
-    /// <summary>Renews the lock (called by a timer while editing). Leaves edit mode when the lock was lost.</summary>
+    /// <summary>
+    /// Renews the lock (called by a timer while editing). When the lock was lost, leaves edit mode, shows the saved
+    /// schedule and keeps the user's unsaved changes in <see cref="Unsaved"/>.
+    /// </summary>
     public async Task RenewAsync()
     {
         if (!IsEditing)
@@ -123,19 +126,76 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
                 // by someone whose turn came while this page slept, or by this user on another page. Saving now
                 // would overwrite that work, so this page stops editing.
                 await schedules.ReleaseLockAsync(userId, _id).ConfigureAwait(false);
-                IsEditing = false;
-                Error = PortalText.T("Someone else changed this schedule while you were away. The schedule now shows their version.");
-                Show(await schedules.GetAsync(userId, _id).ConfigureAwait(false));
-                HasChanges = false;
+                await StopEditingAsync(userId, PortalText.T("Someone else changed this schedule while you were away. The schedule now shows their version.")).ConfigureAwait(false);
                 return;
             }
 
-            IsEditing = false;
-            Error = PortalText.F("{0} took over editing; your unsaved changes could not be kept.", result.HolderName ?? "?");
+            await StopEditingAsync(userId, PortalText.F("{0} took over editing. The schedule now shows the saved version.", result.HolderName ?? "?")).ConfigureAwait(false);
         }
         catch (PortalException ex)
         {
+            KeepUnsaved();
             IsEditing = false;
+            HasChanges = false;
+            Error = PortalText.Message(ex);
+        }
+    }
+
+    /// <summary>The changes the user had not saved when the lock was lost; null when there were none.</summary>
+    [ObservableProperty]
+    public partial UnsavedVersion? Unsaved { get; set; }
+
+    /// <summary>
+    /// Takes the lock again and puts the kept unsaved changes back, so the user can save them over the version on
+    /// screen. Items whose uploaded file is gone (removed by the other person's save) are left out, and said so.
+    /// </summary>
+    public async Task RestoreUnsavedAsync()
+    {
+        if (Unsaved is not { } kept || !await BeginEditAsync().ConfigureAwait(false))
+        {
+            return;
+        }
+
+        var files = (Schedule?.Files ?? []).Select(f => f.Path).ToHashSet(StringComparer.Ordinal);
+        var usable = kept.Items.Where(i => i.Files.All(files.Contains)).ToList();
+        Items.Clear();
+        foreach (var item in usable)
+        {
+            Items.Add(item);
+        }
+
+        (Date, Title) = (kept.Date, kept.Title);
+        Unsaved = null;
+        Changed();
+        if (usable.Count < kept.Items.Count)
+        {
+            Error = PortalText.F("{0} items were left out because their file was removed in the meantime.", kept.Items.Count - usable.Count);
+        }
+    }
+
+    /// <summary>Forgets the kept unsaved changes.</summary>
+    public void DiscardUnsaved() => Unsaved = null;
+
+    private void KeepUnsaved()
+    {
+        if (HasChanges)
+        {
+            Unsaved = new UnsavedVersion(Date, Title, [.. Items]);
+        }
+    }
+
+    private async Task StopEditingAsync(Guid userId, string message)
+    {
+        KeepUnsaved();
+        IsEditing = false;
+        HasChanges = false;
+        Error = message;
+        try
+        {
+            Show(await schedules.GetAsync(userId, _id).ConfigureAwait(false));
+        }
+        catch (PortalException ex)
+        {
             Error = PortalText.Message(ex);
         }
     }
@@ -450,3 +510,6 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
         }
     }
 }
+
+/// <summary>Changes the user made but could not save, kept when the edit lock was lost.</summary>
+public sealed record UnsavedVersion(DateOnly Date, string Title, IReadOnlyList<ScheduleItem> Items);

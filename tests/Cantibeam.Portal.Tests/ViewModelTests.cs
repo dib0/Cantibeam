@@ -174,13 +174,49 @@ public sealed class ViewModelTests
         var editor = Editor(portal, owner);
         await editor.LoadAsync(id);
         Assert.True(await editor.BeginEditAsync());
+        editor.AddText("Welcome", "Good morning");
+        editor.Title = "Advent 1";
 
-        // The page was asleep: the lock ran out and someone else took over.
+        // The page was asleep: the lock ran out and someone else took over. The page shows the saved schedule,
+        // and keeps the unsaved changes apart.
         portal.Clock.Advance(TimeSpan.FromMinutes(3));
         Assert.True((await portal.Schedules.AcquireLockAsync(member.Id, id, Ct)).Acquired);
         await editor.RenewAsync();
         Assert.False(editor.IsEditing);
-        Assert.Contains("Mark Member took over", editor.Error, StringComparison.Ordinal);
+        Assert.False(editor.HasChanges);
+        Assert.Equal("Mark Member took over editing. The schedule now shows the saved version.", editor.Error);
+        Assert.Empty(editor.Items);
+        Assert.Equal("Advent 1", editor.Unsaved!.Title);
+        Assert.Equal(["Welcome"], editor.Unsaved.Items.Select(i => i.Title));
+
+        // While Mark edits, the changes cannot come back; once he is done they can, and be saved.
+        await editor.RestoreUnsavedAsync();
+        Assert.False(editor.IsEditing);
+        Assert.NotNull(editor.Unsaved);
+        await portal.Schedules.ReleaseLockAsync(member.Id, id, Ct);
+        await editor.RestoreUnsavedAsync();
+        Assert.True(editor.IsEditing);
+        Assert.True(editor.HasChanges);
+        Assert.Null(editor.Unsaved);
+        Assert.Equal(("Advent 1", "Welcome"), (editor.Title, Assert.Single(editor.Items).Title));
+        await editor.SaveAsync();
+        Assert.Equal("Advent 1", (await portal.Schedules.GetAsync(owner.Id, id, Ct)).Title);
+
+        // Nothing is kept when nothing was changed, and kept changes can be forgotten.
+        Assert.True(await editor.BeginEditAsync());
+        portal.Clock.Advance(TimeSpan.FromMinutes(3));
+        Assert.True((await portal.Schedules.AcquireLockAsync(member.Id, id, Ct)).Acquired);
+        await editor.RenewAsync();
+        Assert.Null(editor.Unsaved);
+        await portal.Schedules.ReleaseLockAsync(member.Id, id, Ct);
+        Assert.True(await editor.BeginEditAsync());
+        editor.Remove(0);
+        portal.Clock.Advance(TimeSpan.FromMinutes(3));
+        Assert.True((await portal.Schedules.AcquireLockAsync(member.Id, id, Ct)).Acquired);
+        await editor.RenewAsync();
+        Assert.NotNull(editor.Unsaved);
+        editor.DiscardUnsaved();
+        Assert.Null(editor.Unsaved);
 
         // The page slept, someone else edited and saved, and the lock was free again when the page woke up:
         // renewing must not let this page save over their work.

@@ -109,6 +109,11 @@ Ablauf in der Zwischenzeit gespeichert, dann speichert das Portal nicht über di
 endet, und die Seite zeigt deren Version mit der Meldung *Jemand anderes hat diesen Ablauf geändert, während Sie weg
 waren.*
 
+In beiden Fällen, und auch wenn jemand anderes das Bearbeiten übernommen hat, gehen Ihre eigenen Änderungen nicht
+verloren. Sie erscheinen unter *Ihre nicht gespeicherten Änderungen*. Wählen Sie *Erneut mit meinen Änderungen
+bearbeiten*, um sie zurückzuholen und über die angezeigte Version zu speichern (sobald niemand anderes bearbeitet),
+oder *Meine Änderungen verwerfen*.
+
 ### Elemente hinzufügen
 
 Während des Bearbeitens verwenden Sie *Zum Ablauf hinzufügen*. Jede Art von Element hat einen eigenen Abschnitt: Wählen Sie seine Überschrift, um ihn zu öffnen oder zu schließen.

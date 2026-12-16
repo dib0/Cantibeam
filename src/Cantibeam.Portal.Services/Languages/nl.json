@@ -355,7 +355,6 @@
   "{0} moved up to place {1}.": "{0} is omhoog verplaatst naar plaats {1}.",
   "{0} songs found.": "{0} liederen gevonden.",
   "{0} songs used": "{0} liederen gebruikt",
-  "{0} took over editing; your unsaved changes could not be kept.": "{0} heeft het bewerken overgenomen; je niet-opgeslagen wijzigingen konden niet bewaard worden.",
   "{0} was added to the library and the schedule.": "{0} is toegevoegd aan de bibliotheek en de liturgie.",
   "{0} was added.": "{0} is toegevoegd.",
   "{0} was not found in this Bible.": "{0} staat niet in deze bijbel.",
@@ -453,5 +452,11 @@
   "Preview {0}": "Voorbeeld van {0}",
   "Lyrics of {0}": "Tekst van {0}",
   "This song has no lyrics yet.": "Dit lied heeft nog geen tekst.",
-  "Someone else changed this schedule while you were away. The schedule now shows their version.": "Iemand anders heeft deze liturgie gewijzigd terwijl je weg was. Je ziet nu hun versie."
+  "Someone else changed this schedule while you were away. The schedule now shows their version.": "Iemand anders heeft deze liturgie gewijzigd terwijl je weg was. Je ziet nu hun versie.",
+  "{0} took over editing. The schedule now shows the saved version.": "{0} heeft het bewerken overgenomen. Je ziet nu de opgeslagen versie.",
+  "{0} items were left out because their file was removed in the meantime.": "{0} onderdelen zijn weggelaten omdat hun bestand intussen is verwijderd.",
+  "Your unsaved changes": "Je niet-opgeslagen wijzigingen",
+  "These changes were not saved. Edit the schedule again with them to save them over the version above, or forget them.": "Deze wijzigingen zijn niet opgeslagen. Bewerk de liturgie opnieuw met deze wijzigingen om ze over de versie hierboven op te slaan, of vergeet ze.",
+  "Edit again with my changes": "Opnieuw bewerken met mijn wijzigingen",
+  "Forget my changes": "Mijn wijzigingen vergeten"
 }

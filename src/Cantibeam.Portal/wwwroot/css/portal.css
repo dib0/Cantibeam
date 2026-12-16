@@ -186,6 +186,8 @@ legend { padding: 0 6px; font-weight: 600; color: var(--lamp); }
 .alert-error { border-color: rgba(255, 155, 138, .6); background: rgba(255, 155, 138, .1); color: #ffd3cb; }
 .alert-ok { border-color: rgba(159, 220, 159, .5); background: rgba(159, 220, 159, .08); color: #d6f2d6; }
 .alert-info { border-color: rgba(243, 181, 86, .45); background: rgba(243, 181, 86, .08); color: var(--lamp); }
+.card.unsaved { border-color: rgba(243, 181, 86, .45); }
+.unsaved-items { margin: 0; padding-left: 1.4em; }
 
 /* ---------- Tables and lists ---------- */
 .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }

@@ -355,7 +355,6 @@
   "{0} moved up to place {1}.": "{0} est monté à la position {1}.",
   "{0} songs found.": "{0} chants trouvés.",
   "{0} songs used": "{0} chants utilisés",
-  "{0} took over editing; your unsaved changes could not be kept.": "{0} a pris la main sur la modification ; vos modifications non enregistrées n'ont pas pu être conservées.",
   "{0} was added to the library and the schedule.": "{0} a été ajouté à la bibliothèque et au déroulement.",
   "{0} was added.": "{0} a été ajouté.",
   "{0} was not found in this Bible.": "{0} ne figure pas dans cette Bible.",
@@ -453,5 +452,11 @@
   "Preview {0}": "Aperçu de {0}",
   "Lyrics of {0}": "Paroles de {0}",
   "This song has no lyrics yet.": "Ce chant n'a pas encore de paroles.",
-  "Someone else changed this schedule while you were away. The schedule now shows their version.": "Quelqu'un d'autre a modifié ce déroulement pendant votre absence. Le déroulement montre maintenant sa version."
+  "Someone else changed this schedule while you were away. The schedule now shows their version.": "Quelqu'un d'autre a modifié ce déroulement pendant votre absence. Le déroulement montre maintenant sa version.",
+  "{0} took over editing. The schedule now shows the saved version.": "{0} a pris la main sur la modification. Le déroulement montre maintenant la version enregistrée.",
+  "{0} items were left out because their file was removed in the meantime.": "{0} éléments ont été laissés de côté parce que leur fichier a été supprimé entre-temps.",
+  "Your unsaved changes": "Vos modifications non enregistrées",
+  "These changes were not saved. Edit the schedule again with them to save them over the version above, or forget them.": "Ces modifications n'ont pas été enregistrées. Modifiez à nouveau le déroulement avec elles pour les enregistrer à la place de la version ci-dessus, ou oubliez-les.",
+  "Edit again with my changes": "Modifier à nouveau avec mes modifications",
+  "Forget my changes": "Oublier mes modifications"
 }
