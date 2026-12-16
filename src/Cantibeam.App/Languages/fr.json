@@ -915,5 +915,11 @@
   "Song book / number": "Recueil / numéro",
   "e.g. Opwekking": "p. ex. Arc-en-Ciel",
   "Number": "Numéro",
-  "Song book": "Recueil"
+  "Song book": "Recueil",
+  "Verses": "Couplets",
+  "All": "Tous",
+  "Leave empty for the whole song. This song has verses {0}.": "Laissez vide pour le chant entier. Ce chant a les couplets {0}.",
+  "Write the verses as numbers, such as 1, 3, 5 or 1-3.": "Écrivez les couplets en chiffres, par exemple 1, 3, 5 ou 1-3.",
+  "All verses of “{0}” are sung.": "Tous les couplets de « {0} » sont chantés.",
+  "Verses {1} of “{0}” are sung.": "Les couplets {1} de « {0} » sont chantés."
 }

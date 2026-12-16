@@ -43,6 +43,10 @@ public abstract class ScheduleItem : System.ComponentModel.INotifyPropertyChange
 
     public Guid Id { get; init; } = Guid.NewGuid();
 
+    /// <summary>Tells the views that <paramref name="property"/> changed.</summary>
+    protected void OnPropertyChanged(string property) =>
+        PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(property));
+
     /// <summary>
     /// What is wrong with this item, in words for the user (a missing file, a presentation that could not
     /// be opened), or null. Shown as a badge on the item; not saved.

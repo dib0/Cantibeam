@@ -340,6 +340,10 @@ public partial class MainWindow : Window
 
     private void OnPreviewDoubleTapped(object? sender, TappedEventArgs e) => ViewModel?.GoLiveCommand.Execute(null);
 
+    // The verses are taken when the box is left, as well as with Enter.
+    private void OnVersesLostFocus(object? sender, Avalonia.Interactivity.RoutedEventArgs e) =>
+        ViewModel?.ChooseVersesCommand.Execute((sender as TextBox)?.Text);
+
     private MainWindowViewModel? _translationSource;
 
     /// <summary>Keeps the schedule menu's Translation entries in step with the selected song.</summary>

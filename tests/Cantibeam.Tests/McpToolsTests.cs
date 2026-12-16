@@ -403,6 +403,7 @@ public sealed class McpToolsTests : IDisposable
             new() { Type = "images", Paths = [] },
             new() { Type = "images" },
             new() { Type = "bible", Reference = "John 3:16" },
+            new() { Type = "song", SongId = plainId, Verses = "all of them" },
         ];
         var (schedule, errors) = await ScheduleBuilder.BuildAsync(specs, _songs, () => Task.FromResult(_bibles), [], _settings, Ct);
 
@@ -418,8 +419,13 @@ public sealed class McpToolsTests : IDisposable
                 "Item 7 (images): paths is required.",
                 "Item 8 (images): paths is required.",
                 "Item 9 (bible): no Bibles are installed in Cantibeam.",
+                "Item 10 (song): verses 'all of them' are not numbers such as '1, 3, 5' or '1-3'.",
             ],
             errors);
+
+        var (verses, none) = await ScheduleBuilder.BuildAsync([new() { Type = "song", SongId = plainId, Verses = "1 en 2" }], _songs, () => Task.FromResult(_bibles), [], _settings, Ct);
+        Assert.Empty(none);
+        Assert.Equal("1, 2", ((SongItem)Assert.Single(verses.Items)).Verses);
     }
 
     [Fact]

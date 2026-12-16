@@ -256,18 +256,18 @@ public sealed class AssistantTests
         [
             new AssistantItemSpec { Type = "countdown", Minutes = 5 },
             new AssistantItemSpec { Type = "text", Text = "Welcome\n\nPlease stand" },
-            new AssistantItemSpec { Type = "song", SongId = songId, Translation = "nederlands" },
+            new AssistantItemSpec { Type = "song", SongId = songId, Translation = "nederlands", Verses = "1" },
             new AssistantItemSpec { Type = "bible", Reference = "John 3:16-17" },
             new AssistantItemSpec { Type = "countdown", Title = "Start", Until = "10:00", Text = "Starting in {time}" },
             new AssistantItemSpec { Type = "announcement", Title = "News", Text = "Coffee after the service" },
             new AssistantItemSpec { Type = "passage", Reference = "John 3:16", Bible = "TEST" },
         ], Ct);
         Assert.Equal(("2027-01-03", "Morning service", "draft"), (schedule.Date, schedule.Title, schedule.Status));
-        Assert.Equal(["Countdown", "Welcome", "Amazing Grace", "Start", "News"], schedule.Items.Where(i => i.Kind != "biblepassage").Select(i => i.Title));
+        Assert.Equal(["Countdown", "Welcome", "Amazing Grace: 1", "Start", "News"], schedule.Items.Where(i => i.Kind != "biblepassage").Select(i => i.Title));
         Assert.Equal(7, schedule.Items.Count);
         Assert.Equal([1, 2, 3, 4, 5, 6, 7], schedule.Items.Select(i => i.Position));
         var stored = await portal.Schedules.GetAsync(owner.Id, schedule.Id, Ct);
-        Assert.Equal("Nederlands", ((SongItem)stored.Items[2]).Translation);
+        Assert.Equal(("Nederlands", "1"), (((SongItem)stored.Items[2]).Translation, ((SongItem)stored.Items[2]).Verses));
         Assert.Null(stored.LockedBy);
 
         var empty = await planner.CreateScheduleAsync(owner.Id, date, "Evening", null, Ct);
@@ -298,6 +298,7 @@ public sealed class AssistantTests
             new AssistantItemSpec { Type = "countdown", Until = "noon" },
             new AssistantItemSpec { Type = "image" },
             null!,
+            new AssistantItemSpec { Type = "song", SongId = songId, Verses = "the first" },
         ], Ct));
         Assert.StartsWith("Nothing was changed. Item 1: songId is required.", error.Message, StringComparison.Ordinal);
         Assert.Contains($"Item 2: there is no song with id {Guid.Empty}.", error.Message, StringComparison.Ordinal);
@@ -309,6 +310,7 @@ public sealed class AssistantTests
         Assert.Contains("Item 8: until 'noon' is not a time", error.Message, StringComparison.Ordinal);
         Assert.Contains("Item 9: type must be song, bible, text or countdown.", error.Message, StringComparison.Ordinal);
         Assert.Contains("Item 10: type must be", error.Message, StringComparison.Ordinal);
+        Assert.Contains("Item 11: verses 'the first' are not numbers", error.Message, StringComparison.Ordinal);
         Assert.Empty(await planner.ListSchedulesAsync(owner.Id, null, null, Ct));
 
         await Assert.ThrowsAsync<AssistantException>(() => planner.CreateScheduleAsync(owner.Id, new DateOnly(2027, 1, 3), "Service",

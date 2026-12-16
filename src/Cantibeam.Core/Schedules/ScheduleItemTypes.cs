@@ -53,9 +53,10 @@ public static class ScheduleItemTypes
                 var song = (SongItem)item;
                 o["song"] = JsonSerializer.SerializeToNode(SongDto.From(song.Song), ScheduleJsonContext.Default.SongDto);
                 Put(o, "translation", song.Translation);
+                Put(o, "verses", song.Verses);
             },
             Read = static (o, _) => o["song"]?.Deserialize(ScheduleJsonContext.Default.SongDto) is { } song
-                ? new SongItem(song.ToSong()) { Translation = Text(o, "translation") }
+                ? new SongItem(song.ToSong()) { Translation = Text(o, "translation"), Verses = Text(o, "verses") }
                 : null,
         },
         new()

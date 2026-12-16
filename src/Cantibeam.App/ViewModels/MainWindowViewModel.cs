@@ -370,6 +370,61 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         var item = SelectedScheduleItem;
         Preview.Load(item, item?.BuildSlides(_services.Settings.ToSlideOptions()) ?? [], ThemeFor(item), index);
         RefreshTranslationOptions(item as SongItem);
+        RefreshVerses(item as SongItem);
+    }
+
+    // ---- Verses to sing ----
+
+    /// <summary>Whether the selected item is a song, whose verses can be chosen.</summary>
+    [ObservableProperty]
+    public partial bool CanChooseVerses { get; private set; }
+
+    /// <summary>The verses of the selected song to sing in this service, such as "1, 3, 5"; empty for the whole song.</summary>
+    [ObservableProperty]
+    public partial string SongVerses { get; set; } = string.Empty;
+
+    /// <summary>The verse numbers the selected song has.</summary>
+    [ObservableProperty]
+    public partial string VersesHint { get; private set; } = string.Empty;
+
+    private void RefreshVerses(SongItem? song)
+    {
+        CanChooseVerses = song is not null;
+        SongVerses = song?.Verses ?? string.Empty;
+        VersesHint = song is null ? string.Empty
+            : Loc.F("Leave empty for the whole song. This song has verses {0}.", VerseSelection.Format(VerseSelection.Available(song.Song.GetSectionsInSequence())));
+    }
+
+    /// <summary>
+    /// Sings only <paramref name="verses"/> ("1, 3, 5") of the selected song in this service, as a change Undo can take
+    /// back; empty sings the whole song. The song in the library is not changed.
+    /// </summary>
+    [RelayCommand]
+    private void ChooseVerses(string? verses)
+    {
+        if (SelectedScheduleItem is not SongItem song)
+        {
+            return;
+        }
+
+        if (!string.IsNullOrWhiteSpace(verses) && VerseSelection.Parse(verses) is null)
+        {
+            StatusText = Loc.T("Write the verses as numbers, such as 1, 3, 5 or 1-3.");
+            SongVerses = song.Verses ?? string.Empty;
+            return;
+        }
+
+        var wanted = string.IsNullOrWhiteSpace(verses) ? null : VerseSelection.Format(VerseSelection.Parse(verses)!);
+        if (string.Equals(song.Verses, wanted, StringComparison.Ordinal))
+        {
+            SongVerses = wanted ?? string.Empty;
+            return;
+        }
+
+        var old = song.Verses;
+        Document.Edit(song, () => song.Verses = old, () => song.Verses = wanted);
+        RefreshPreview();
+        StatusText = wanted is null ? Loc.F("All verses of “{0}” are sung.", song.Song.Title) : Loc.F("Verses {1} of “{0}” are sung.", song.Song.Title, wanted);
     }
 
     // ---- Song translations ----

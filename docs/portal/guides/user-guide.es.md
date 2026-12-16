@@ -169,6 +169,11 @@ Para mover un elemento más lejos, arrástrelo con el ratón por su icono, o eli
 Un aviso, una cuenta atrás o un pasaje bíblico se cambia donde está: elija el lápiz (*Cambiar ...*) junto a él, cambie
 el texto, los minutos o la referencia y elija *Aplicar*. *Cancelar* cierra el formulario sin cambiar nada.
 
+El lápiz de una canción elige las *Estrofas para cantar* en este culto, por ejemplo `1, 3, 5` o `1-3`; la ayuda indica
+las estrofas que tiene la canción. Las estrofas que no se cantan se quitan junto con el estribillo que las sigue, el
+elemento se llama entonces *Salmo 42: 1, 3, 5*, y la canción de la biblioteca conserva todas sus estrofas. Deje el
+cuadro vacío para la canción entera.
+
 Los elementos nuevos van al final. Para añadirlos en otro lugar, elija un sitio en *Añadir elementos nuevos* encima de
 los paneles para añadir, como *Después de 3. Salmo 23* o *Al principio*. Cada elemento que añada después va tras el
 anterior, de modo que varios elementos añadidos seguidos mantienen ese orden. Elija *Al final* para volver.

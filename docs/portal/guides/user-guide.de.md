@@ -176,6 +176,11 @@ Eine Ankündigung, einen Countdown oder einen Bibeltext können Sie dort ändern
 ändern*) daneben, ändern Sie Text, Minuten oder Bibelstelle und wählen Sie *Übernehmen*. *Abbrechen* schließt das
 Formular, ohne etwas zu ändern.
 
+Mit dem Stift eines Liedes wählen Sie die *Zu singenden Strophen* in diesem Gottesdienst, etwa `1, 3, 5` oder `1-3`;
+der Hinweis nennt die Strophen, die das Lied hat. Strophen, die nicht gesungen werden, fallen weg, zusammen mit dem
+Refrain danach, das Element heißt dann *Psalm 42: 1, 3, 5*, und das Lied in der Bibliothek behält alle Strophen.
+Lassen Sie das Feld leer für das ganze Lied.
+
 Neue Elemente kommen ans Ende. Um sie woanders einzufügen, wählen Sie über den Hinzufügen-Feldern unter *Neue Elemente
 hinzufügen* eine Stelle, etwa *Nach 3. Psalm 23* oder *Am Anfang*. Jedes Element, das Sie danach hinzufügen, kommt
 nach dem vorigen, sodass mehrere Elemente nacheinander in dieser Reihenfolge bleiben. Mit *Am Ende* geht es zurück.

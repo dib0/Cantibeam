@@ -175,6 +175,11 @@ Une annonce, un compte à rebours ou un passage biblique se modifie là où il e
 ...*) à côté, changez le texte, les minutes ou la référence, puis choisissez *Appliquer*. *Annuler* ferme le
 formulaire sans rien changer.
 
+Le crayon d'un chant choisit les *Couplets à chanter* dans ce culte, par exemple `1, 3, 5` ou `1-3` ; l'aide indique
+les couplets du chant. Les couplets non chantés sont retirés avec le refrain qui les suit, l'élément s'appelle alors
+*Psaume 42: 1, 3, 5*, et le chant de la bibliothèque garde tous ses couplets. Laissez la zone vide pour le chant
+entier.
+
 Les nouveaux éléments vont à la fin. Pour les ajouter ailleurs, choisissez une place sous *Ajouter les nouveaux
 éléments* au-dessus des panneaux d'ajout, par exemple *Après 3. Psaume 23* ou *Au début*. Chaque élément ajouté
 ensuite vient après le précédent, si bien que plusieurs éléments ajoutés à la suite gardent cet ordre. Choisissez *À

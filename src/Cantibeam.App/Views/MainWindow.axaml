@@ -530,6 +530,15 @@
               <ComboBox x:Name="TranslationBox" HorizontalAlignment="Stretch" ItemsSource="{Binding TranslationOptions}" SelectedItem="{Binding SelectedTranslationOption}"
                         AutomationProperties.Name="Translation" ToolTip.Tip="The translation shown under the lyrics of this song" />
             </DockPanel>
+            <DockPanel DockPanel.Dock="Top" Margin="0,8,0,0" IsVisible="{Binding CanChooseVerses}">
+              <TextBlock DockPanel.Dock="Left" Text="Verses" VerticalAlignment="Center" Margin="0,0,8,0" Classes="subtle" />
+              <TextBox x:Name="VersesBox" Text="{Binding SongVerses}" PlaceholderText="All" AutomationProperties.Name="Verses"
+                       ToolTip.Tip="{Binding VersesHint}" LostFocus="OnVersesLostFocus">
+                <TextBox.KeyBindings>
+                  <KeyBinding Gesture="Enter" Command="{Binding ChooseVersesCommand}" CommandParameter="{Binding #VersesBox.Text}" />
+                </TextBox.KeyBindings>
+              </TextBox>
+            </DockPanel>
             <ListBox x:Name="PreviewList" Classes="slides" AutomationProperties.Name="Preview slides" ItemsSource="{Binding Preview.Slides}" SelectedIndex="{Binding Preview.SelectedIndex}" DoubleTapped="OnPreviewDoubleTapped">
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="core:Slide">

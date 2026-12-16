@@ -170,6 +170,11 @@ Een mededeling, aftelling of bijbelgedeelte kun je wijzigen waar het staat: kies
 pas de tekst, de minuten of de verwijzing aan en kies *Toepassen*. *Annuleren* sluit het formulier zonder iets te
 wijzigen.
 
+Met het potlood van een lied kies je de *Te zingen verzen* in deze dienst, zoals `1, 3, 5` of `1-3`; de hint noemt de
+verzen die het lied heeft. Verzen die niet gezongen worden vallen weg, samen met het refrein erna, het onderdeel heet
+dan *Psalm 42: 1, 3, 5*, en het lied in de liederenbibliotheek houdt al zijn verzen. Laat het vak leeg voor het hele
+lied.
+
 Nieuwe onderdelen komen aan het eind. Wil je ze ergens anders hebben, kies dan een plek onder *Nieuwe onderdelen
 toevoegen* boven de toevoegpanelen, zoals *Na 3. Psalm 23* of *Aan het begin*. Elk onderdeel dat je daarna toevoegt
 komt na het vorige, zodat meerdere onderdelen achter elkaar in die volgorde blijven. Kies *Aan het eind* om terug te

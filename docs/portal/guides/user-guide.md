@@ -161,6 +161,10 @@ To move an item further, drag it with the mouse by its icon, or choose ⇅ (*Mov
 An announcement, countdown or Bible passage can be changed where it is: choose the pencil (*Change ...*) next to it,
 change the text, minutes or reference, and choose *Apply*. *Cancel* closes the form without changing anything.
 
+A song's pencil chooses the *Verses to sing* in this service, such as `1, 3, 5` or `1-3`; the hint lists the verses
+the song has. Verses that are not sung are left out together with the chorus after them, the item is called *Psalm 42:
+1, 3, 5*, and the song in the library keeps all its verses. Leave the box empty for the whole song.
+
 New items go at the end. To add them somewhere else, choose a place under *Add new items* above the add panels, such
 as *After 3. Psalm 23* or *At the start*. Each item you then add goes after the one before, so several items added one
 after the other stay in that order. Choose *At the end* to go back.

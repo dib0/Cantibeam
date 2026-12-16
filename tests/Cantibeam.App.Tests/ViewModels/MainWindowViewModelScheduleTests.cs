@@ -101,6 +101,50 @@ public sealed class MainWindowViewModelScheduleTests
     });
 
     [Fact]
+    public Task Verses_are_chosen_for_a_song_in_this_service_only() => UI.Run(async () =>
+    {
+        using var h = await WithItemsAsync("Notice");
+        var vm = h.Vm;
+        var song = new Song { Title = "Psalm 42", Lyrics = "Verse 1\nFirst line\n\nVerse 2\nSecond line\n\nVerse 3\nThird line" };
+        var item = new SongItem(song);
+        vm.InsertItem(item, 1);
+
+        vm.SelectedScheduleItem = vm.ScheduleItems[0];
+        Assert.False(vm.CanChooseVerses);
+        vm.ChooseVersesCommand.Execute("1");
+
+        vm.SelectedScheduleItem = item;
+        Assert.True(vm.CanChooseVerses);
+        Assert.Equal(string.Empty, vm.SongVerses);
+        Assert.Equal("Leave empty for the whole song. This song has verses 1, 2, 3.", vm.VersesHint);
+        Assert.Equal(3, vm.Preview.Slides.Count);
+
+        vm.ChooseVersesCommand.Execute("1 en 3");
+        Assert.Equal("1, 3", item.Verses);
+        Assert.Equal("1, 3", vm.SongVerses);
+        Assert.Equal("Psalm 42: 1, 3", item.Title);
+        Assert.Equal(["First line", "Third line"], vm.Preview.Slides.Select(s => s.Lines[0]));
+        Assert.Equal("Verses 1, 3 of “Psalm 42” are sung.", vm.StatusText);
+        Assert.True(vm.Document.IsModified);
+        Assert.Equal(string.Empty, song.Sequence);
+
+        // Not numbers: nothing changes and the box shows the choice again.
+        vm.SongVerses = "some";
+        vm.ChooseVersesCommand.Execute("some");
+        Assert.Equal("1, 3", item.Verses);
+        Assert.Equal("1, 3", vm.SongVerses);
+        Assert.Equal("Write the verses as numbers, such as 1, 3, 5 or 1-3.", vm.StatusText);
+        vm.ChooseVersesCommand.Execute("1,3"); // The same choice is no new change.
+
+        vm.UndoCommand.Execute(null);
+        Assert.Null(item.Verses);
+        vm.ChooseVersesCommand.Execute("2");
+        vm.ChooseVersesCommand.Execute(" ");
+        Assert.Null(item.Verses);
+        Assert.Equal("All verses of “Psalm 42” are sung.", vm.StatusText);
+    });
+
+    [Fact]
     public Task An_announcement_shows_its_own_background_and_the_change_can_be_undone() => UI.Run(async () =>
     {
         using var h = await WithItemsAsync("Welcome");

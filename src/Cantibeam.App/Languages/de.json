@@ -915,5 +915,11 @@
   "Song book / number": "Liederbuch / Nummer",
   "e.g. Opwekking": "z. B. Feiern & Loben",
   "Number": "Nummer",
-  "Song book": "Liederbuch"
+  "Song book": "Liederbuch",
+  "Verses": "Strophen",
+  "All": "Alle",
+  "Leave empty for the whole song. This song has verses {0}.": "Leer lassen für das ganze Lied. Dieses Lied hat die Strophen {0}.",
+  "Write the verses as numbers, such as 1, 3, 5 or 1-3.": "Schreiben Sie die Strophen als Nummern, etwa 1, 3, 5 oder 1-3.",
+  "All verses of “{0}” are sung.": "Alle Strophen von „{0}“ werden gesungen.",
+  "Verses {1} of “{0}” are sung.": "Die Strophen {1} von „{0}“ werden gesungen."
 }

@@ -594,5 +594,9 @@
   "Who does what": "Qui fait quoi",
   "Worship leader": "Responsable de louange",
   "Enter the task, such as worship leader.": "Saisissez la tâche, par exemple responsable de louange.",
-  "Choose a member, or enter the name of who does it.": "Choisissez un membre, ou saisissez le nom de la personne qui s'en charge."
+  "Choose a member, or enter the name of who does it.": "Choisissez un membre, ou saisissez le nom de la personne qui s'en charge.",
+  "Verses to sing": "Couplets à chanter",
+  "Leave empty for the whole song.": "Laissez vide pour le chant entier.",
+  "This song has verses {0}.": "Ce chant a les couplets {0}.",
+  "Write the verses as numbers, such as 1, 3, 5 or 1-3.": "Écrivez les couplets en chiffres, par exemple 1, 3, 5 ou 1-3."
 }

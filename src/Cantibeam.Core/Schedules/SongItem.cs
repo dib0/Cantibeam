@@ -13,18 +13,41 @@ public sealed class SongItem(Song song) : ScheduleItem
 
     public override ScheduleItemKind Kind => ScheduleItemKind.Song;
 
-    public override string Title => Song.Title;
+    /// <summary>
+    /// The verses to sing in this service, such as "1, 3, 5"; null sings the whole song in its own order. The song in
+    /// the library keeps all its verses.
+    /// </summary>
+    public string? Verses
+    {
+        get;
+        set
+        {
+            var verses = VerseSelection.Parse(value) is { } numbers ? VerseSelection.Format(numbers) : null;
+            if (!string.Equals(field, verses, StringComparison.Ordinal))
+            {
+                field = verses;
+                OnPropertyChanged(nameof(Verses));
+                OnPropertyChanged(nameof(Title));
+            }
+        }
+    }
+
+    /// <summary>The song's title, with the chosen verses: "Psalm 42: 1, 3, 5".</summary>
+    public override string Title => Verses is null ? Song.Title : $"{Song.Title}: {Verses}";
+
+    /// <summary>The sections shown, in order: the song's sequence, then the chosen verses.</summary>
+    public IReadOnlyList<SongSection> SectionsShown() => VerseSelection.Apply(Song.GetSectionsInSequence(), VerseSelection.Parse(Verses));
 
     public void Update(Song song) => Song = song ?? throw new ArgumentNullException(nameof(song));
 
     public override IReadOnlyList<Slide> BuildSlides(SlideOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
-        var sections = Song.GetSectionsInSequence();
+        var sections = SectionsShown();
         IReadOnlyList<SongSection>? translated = null;
         if (!string.IsNullOrEmpty(Translation) && Song.Translations.TryGetValue(Translation, out var tlyrics))
         {
-            translated = LyricsParser.ApplySequence(LyricsParser.Parse(tlyrics), Song.Sequence);
+            translated = VerseSelection.Apply(LyricsParser.ApplySequence(LyricsParser.Parse(tlyrics), Song.Sequence), VerseSelection.Parse(Verses));
         }
 
         var footer = options.ShowSongFooter ? BuildFooter(options) : [];

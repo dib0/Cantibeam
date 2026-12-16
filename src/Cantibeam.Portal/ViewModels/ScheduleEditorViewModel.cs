@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using Cantibeam.Core.Bible;
+using Cantibeam.Core.Lyrics;
 using Cantibeam.Core.Schedules;
 using Cantibeam.Core.Songs;
 using Cantibeam.Portal.Infrastructure;
@@ -124,7 +125,7 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
             return false;
         }
 
-        Replace(index, new SongItem(library) { Translation = ((SongItem)item).Translation });
+        Replace(index, new SongItem(library) { Translation = ((SongItem)item).Translation, Verses = ((SongItem)item).Verses });
         return true;
     }
 
@@ -551,6 +552,27 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
         }
 
         Replace(index, new TextItem(title.Trim(), text ?? string.Empty) { BackgroundPath = old.BackgroundPath, BackgroundName = old.BackgroundName });
+        return true;
+    }
+
+    /// <summary>
+    /// Chooses the verses of a song to sing in this service ("1, 3, 5"); empty sings the whole song. The song in the
+    /// library keeps all its verses.
+    /// </summary>
+    public bool UpdateVerses(ScheduleItem item, string? verses)
+    {
+        if (!IsEditing || item is not SongItem old || Items.IndexOf(item) is var index && index < 0)
+        {
+            return false;
+        }
+
+        if (!string.IsNullOrWhiteSpace(verses) && VerseSelection.Parse(verses) is null)
+        {
+            Error = PortalText.T("Write the verses as numbers, such as 1, 3, 5 or 1-3.");
+            return false;
+        }
+
+        Replace(index, new SongItem(old.Song) { Translation = old.Translation, Verses = verses });
         return true;
     }
 

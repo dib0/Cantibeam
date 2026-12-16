@@ -1,5 +1,6 @@
 using AngleSharp.Dom;
 using Bunit;
+using Cantibeam.Core.Schedules;
 using Cantibeam.Core.Songs;
 using Cantibeam.Portal.Api;
 using Cantibeam.Portal.Components.Pages;
@@ -428,6 +429,41 @@ public sealed class ComponentTests
         Labelled(page, "Delete this note?").Click();
         Button(page, "Yes").Click();
         page.WaitForAssertion(() => Assert.Contains("No notes on this schedule yet.", page.Markup, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Verses_to_sing_are_chosen_on_the_schedule_and_shown_on_the_shared_page()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        var psalm = new Song { Title = "Psalm 42", Lyrics = "Verse 1\nFirst stanza\n\nVerse 2\nSecond stanza\n\nVerse 3\nThird stanza" };
+        var id = await portal.Schedules.CreateAsync(owner.Id, new DateOnly(2026, 12, 20), "Advent", cancellationToken: Ct);
+        await portal.Schedules.AcquireLockAsync(owner.Id, id, Ct);
+        await portal.Schedules.SaveAsync(owner.Id, id, (await portal.Schedules.GetAsync(owner.Id, id, Ct)).Version, new DateOnly(2026, 12, 20), "Advent",
+            ScheduleStatus.Draft, [new SongItem(psalm) { Verses = "1, 3" }], Ct);
+        await portal.Schedules.ReleaseLockAsync(owner.Id, id, Ct);
+        using var context = Context(portal, owner);
+
+        var link = await portal.Sharing.ShareAsync(owner.Id, id, Ct);
+        IRenderedComponent<IComponent> shared = context.Render<Share>(p => p.Add(x => x.Id, id).Add(x => x.Token, link.Split('/')[2]));
+        shared.WaitForAssertion(() => Assert.Contains("Psalm 42: 1, 3", shared.Markup, StringComparison.Ordinal));
+        Assert.Contains("Third stanza", shared.Markup, StringComparison.Ordinal);
+        Assert.DoesNotContain("Second stanza", shared.Markup, StringComparison.Ordinal);
+
+        IRenderedComponent<IComponent> page = context.Render<ScheduleEdit>(p => p.Add(x => x.Id, id));
+        void Act(Action action) => Retry(page, action);
+        page.WaitForAssertion(() => Assert.Contains("Psalm 42: 1, 3", page.Markup, StringComparison.Ordinal));
+        Act(() => Button(page, "Edit").Click());
+        Act(() => page.FindAll("[id^='edit-']").First(e => e.TagName == "BUTTON").Click());
+        page.WaitForAssertion(() => Assert.Equal("1, 3", page.Find("#edit-title").GetAttribute("value")));
+        Assert.Contains("This song has verses 1, 2, 3.", page.Find("#verses-hint").TextContent, StringComparison.Ordinal);
+
+        Act(() => page.Find("#edit-title").Change("the first"));
+        Act(() => Button(page, "Apply").Click());
+        page.WaitForAssertion(() => Assert.Contains("Write the verses as numbers, such as 1, 3, 5 or 1-3.", page.Markup, StringComparison.Ordinal));
+        Act(() => page.Find("#edit-title").Change("2"));
+        Act(() => Button(page, "Apply").Click());
+        page.WaitForAssertion(() => Assert.Contains("Psalm 42: 2", page.Markup, StringComparison.Ordinal));
     }
 
     [Fact]

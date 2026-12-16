@@ -50,7 +50,7 @@ else
                             {
                                 <p class="muted small">@song.Song.Author@(string.IsNullOrWhiteSpace(song.Song.Ccli) ? null : $" · CCLI {song.Song.Ccli}")</p>
                             }
-                            @foreach (var section in song.Song.GetSectionsInSequence())
+                            @foreach (var section in song.SectionsShown())
                             {
                                 <div class="song-section">
                                     @if (!string.IsNullOrWhiteSpace(section.Title))

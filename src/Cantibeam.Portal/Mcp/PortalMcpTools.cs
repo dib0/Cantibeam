@@ -21,7 +21,8 @@ public sealed class PortalMcpTools(IHttpContextAccessor http, AssistantPlanner p
         Typical flow for an order of service:
         1. list_schedules to see what is planned; get_schedule to read one.
         2. For each song: search_songs by song book and number when given ('opwekking 733', 'psalm 42'), else by title
-           (or a line of the lyrics), check a likely match with get_song.
+           (or a line of the lyrics), check a likely match with get_song. Verses named in the order of service
+           ('Psalm 42: 1 en 3') go in the item's verses ('1, 3').
         3. For Bible readings: list_bibles shows the Bibles; give the reference as 'John 3:16-18'.
         4. create_schedule with the date, the title and all items in order, or add_schedule_items to an existing one.
            Use text items for announcements, prayers or the welcome when they should be on screen.

@@ -50,6 +50,9 @@ public sealed record AssistantItemSpec
     [Description("For song: optional name of a translation to show under the lyrics (get_song lists them).")]
     public string? Translation { get; init; }
 
+    [Description("For song: optional verses to sing, such as '1, 3, 5' or '1-3', when the order of service names them ('Psalm 42: 1 en 3'). Leave empty for the whole song.")]
+    public string? Verses { get; init; }
+
     [Description("For bible: the reference, such as 'John 3:16-18', 'Psalm 23' or 'Romans 8:28-9:5'.")]
     public string? Reference { get; init; }
 
@@ -320,6 +323,12 @@ public sealed class AssistantPlanner(SongLibraryService songs, LibraryService li
                     item.Translation = song.Translations.Keys.FirstOrDefault(k => string.Equals(k, spec.Translation.Trim(), StringComparison.OrdinalIgnoreCase))
                         ?? throw new AssistantException($"'{song.Title}' has no translation '{spec.Translation}'." +
                                                         (song.Translations.Count > 0 ? $" Translations: {string.Join(", ", song.Translations.Keys)}." : " It has no translations."));
+                }
+
+                if (!string.IsNullOrWhiteSpace(spec.Verses))
+                {
+                    item.Verses = Cantibeam.Core.Lyrics.VerseSelection.Parse(spec.Verses) is not null ? spec.Verses
+                        : throw new AssistantException($"verses '{spec.Verses}' are not numbers such as '1, 3, 5' or '1-3'.");
                 }
 
                 return item;
