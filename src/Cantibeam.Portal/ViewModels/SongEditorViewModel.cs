@@ -125,7 +125,7 @@ public sealed partial class SongEditorViewModel(CurrentUser user, SongLibrarySer
 
     // A language the library or the list already has, in that spelling ("dutch" becomes "Dutch"), so one language keeps one name.
     private string Known(string language) =>
-        Languages.FirstOrDefault(l => string.Equals(l, language, StringComparison.CurrentCultureIgnoreCase)) ?? language;
+        Languages.FirstOrDefault(l => string.Equals(l, language, StringComparison.OrdinalIgnoreCase)) ?? language;
 
     /// <summary>Adds an empty translation for <see cref="NewLanguage"/>, to type in.</summary>
     public void AddTranslation()

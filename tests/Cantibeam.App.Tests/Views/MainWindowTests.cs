@@ -625,7 +625,7 @@ public sealed class MainWindowTests
         UI.Pump();
         Assert.True(box.IsEffectivelyVisible);
         Assert.Contains(box.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "Be Thou My Vision");
-        Assert.True(box.GetVisualDescendants().OfType<SelectableTextBlock>().Any(t => !string.IsNullOrEmpty(t.Text)));
+        Assert.Contains(box.GetVisualDescendants().OfType<SelectableTextBlock>(), t => !string.IsNullOrEmpty(t.Text));
     });
 
     [Fact]

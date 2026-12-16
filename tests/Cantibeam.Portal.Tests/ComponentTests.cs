@@ -662,7 +662,7 @@ public sealed class ComponentTests
         page.Find("#language").Input("Dutch");
         Button(page, "Add a translation").Click();
         page.WaitForAssertion(() => Assert.Contains("Translation: Dutch", page.Markup, StringComparison.Ordinal));
-        page.FindAll("textarea.lyrics").Last().Change("Stille nacht");
+        page.FindAll("textarea.lyrics")[^1].Change("Stille nacht");
         Labelled(page, "Remove the Dutch translation?").Click();
         Button(page, "Yes").Click();
         page.WaitForAssertion(() => Assert.DoesNotContain("Translation: Dutch", page.Markup, StringComparison.Ordinal));
@@ -687,7 +687,7 @@ public sealed class ComponentTests
         var owner = await portal.RegisterAsync();
         var member = await portal.AddMemberAsync(owner);
         var schedule = await portal.Schedules.CreateAsync(owner.Id, new DateOnly(2026, 12, 13), "Advent", cancellationToken: Ct);
-        await portal.Notes.SendAsync(member.Id, owner.Id, "Lights are fixed", schedule, Ct);
+        await portal.Notes.SendAsync(member.Id, owner.Id, "Lights are fixed", schedule, cancellationToken: Ct);
         using var context = Context(portal, owner);
 
         IRenderedComponent<IComponent> notes = context.Render<Notes>();
@@ -767,7 +767,7 @@ public sealed class ComponentTests
 
         // The main menu: a row of links, and the same links folded into Menu for narrow screens (the unread count shows
         // on the Notes links and on Menu itself); no Statistics.
-        await portal.Notes.SendAsync(member.Id, owner.Id, "Hello", null, Ct);
+        await portal.Notes.SendAsync(member.Id, owner.Id, "Hello", null, cancellationToken: Ct);
         IRenderedComponent<IComponent> menu = context.Render<Components.Layout.NavMenu>();
         menu.WaitForAssertion(() => Assert.Equal(3, menu.FindAll(".badge").Count(b => b.TextContent.StartsWith('1'))));
         var row = menu.Find("nav.nav").QuerySelectorAll("a").Select(a => a.TextContent.Trim()).ToList();

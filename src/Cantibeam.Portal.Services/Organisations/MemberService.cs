@@ -247,7 +247,7 @@ public sealed class MemberService(PortalDb portal, UserManager<PortalUser> users
     /// Changes the user's name and language (null follows the organisation's language), and whether new notes are
     /// e-mailed to them (null keeps it).
     /// </summary>
-    public async Task UpdateProfileAsync(Guid userId, string displayName, string? language, CancellationToken cancellationToken = default, bool? noteMails = null)
+    public async Task UpdateProfileAsync(Guid userId, string displayName, string? language, bool? noteMails = null, CancellationToken cancellationToken = default)
     {
         var name = OrganisationService.RequireText(displayName, 200, "Enter your name.");
         if (language is not null && !PortalText.IsSupported(language))

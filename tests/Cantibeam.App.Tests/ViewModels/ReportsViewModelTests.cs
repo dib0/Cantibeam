@@ -109,7 +109,7 @@ public class ReportsViewModelTests
         ReportPdf.Write(table, stream, "CCLI licence 1");
         var text = Encoding.Latin1.GetString(stream.ToArray());
         Assert.StartsWith("%PDF-", text, StringComparison.Ordinal);
-        Assert.True(System.Text.RegularExpressions.Regex.Matches(text, @"/Type /Page\b").Count >= 3);
+        Assert.True(System.Text.RegularExpressions.Regex.Count(text, @"/Type /Page\b") >= 3);
     }
 
     [Fact]

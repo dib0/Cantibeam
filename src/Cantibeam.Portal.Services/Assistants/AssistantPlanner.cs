@@ -436,7 +436,7 @@ public sealed class AssistantPlanner(SongLibraryService songs, LibraryService li
         }
     }
 
-    private static Task Guard(Func<Task> call) => Guard(async () =>
+    private static Task<bool> Guard(Func<Task> call) => Guard(async () =>
     {
         await call().ConfigureAwait(false);
         return true;

@@ -68,7 +68,7 @@ public sealed class NoteService(PortalDb portal, IMailSender mail, MailThrottle 
     /// Writes a note to a member of the organisation (or to oneself) and e-mails it to them, with
     /// <paramref name="link"/> to the notes page when given. Returns its id.
     /// </summary>
-    public async Task<Guid> SendAsync(Guid userId, Guid recipientId, string text, Guid? scheduleId, CancellationToken cancellationToken = default, Uri? link = null)
+    public async Task<Guid> SendAsync(Guid userId, Guid recipientId, string text, Guid? scheduleId, Uri? link = null, CancellationToken cancellationToken = default)
     {
         var body = NoteText(text);
 
@@ -131,7 +131,7 @@ public sealed class NoteService(PortalDb portal, IMailSender mail, MailThrottle 
     /// Writes a note on a schedule and e-mails it to the people who work on it: whoever created it, last changed it
     /// or wrote a note on it before, except the writer. <paramref name="link"/> opens the schedule. Returns its id.
     /// </summary>
-    public async Task<Guid> CommentAsync(Guid userId, Guid scheduleId, string text, CancellationToken cancellationToken = default, Uri? link = null)
+    public async Task<Guid> CommentAsync(Guid userId, Guid scheduleId, string text, Uri? link = null, CancellationToken cancellationToken = default)
     {
         var body = NoteText(text);
         var (db, user) = await portal.OpenForMemberAsync(userId, ownerOnly: false, cancellationToken).ConfigureAwait(false);

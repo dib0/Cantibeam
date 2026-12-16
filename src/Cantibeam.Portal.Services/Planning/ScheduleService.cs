@@ -154,7 +154,7 @@ public sealed class ScheduleService(PortalDb portal, OrganisationFiles files, Au
         var schedule = await FindAsync(db, scheduleId, cancellationToken).ConfigureAwait(false);
         var items = WithoutMedia(ScheduleFile.ItemsFromJson(schedule.ItemsJson, p => p));
         var existing = await db.ScheduleTemplates.ToListAsync(cancellationToken).ConfigureAwait(false);
-        var template = existing.FirstOrDefault(t => string.Equals(t.Name, templateName, StringComparison.CurrentCultureIgnoreCase));
+        var template = existing.FirstOrDefault(t => string.Equals(t.Name, templateName, StringComparison.OrdinalIgnoreCase));
         if (template is null)
         {
             if (existing.Count >= MaxTemplates)

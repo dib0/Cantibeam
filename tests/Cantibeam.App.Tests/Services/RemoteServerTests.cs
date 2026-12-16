@@ -73,7 +73,7 @@ public sealed class RemoteServerTests : IAsyncDisposable
         // Without a token, or with a wrong one: refused; five wrong tries lock the address out for a while.
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("api/v1/state", Ct)).StatusCode);
         client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", "0123456789abcdef0123456789abcdef");
-        var state = JsonDocument.Parse(await client.GetStringAsync("api/v1/state", Ct)).RootElement;
+        var state = JsonElement.Parse(await client.GetStringAsync("api/v1/state", Ct));
         Assert.Equal("Psalm 42", state.GetProperty("state").GetProperty("title").GetString());
         var version = state.GetProperty("version").GetInt64();
 

@@ -117,7 +117,7 @@ public sealed class SharingService(PortalDb portal, KeyRing keys)
         var schedules = await db.Schedules.AsNoTracking().Where(s => s.Date >= from).OrderBy(s => s.Date).Take(1000)
             .ToListAsync(cancellationToken).ConfigureAwait(false);
         var language = organisation.Language;
-        var events = schedules.Select(s => new IcsCalendar.Event(
+        var events = schedules.Select(s => new IcsCalendar.CalendarEvent(
             s.Id, s.Date, s.Title,
             string.Join('\n', ScheduleFile.ItemsFromJson(s.ItemsJson, p => p).Select((item, i) => $"{i + 1}. {item.Title}")),
             new Uri(portalBase, $"schedules/{s.Id}"), s.Modified, s.Status == ScheduleStatus.Final));
@@ -143,9 +143,9 @@ public sealed class SharingService(PortalDb portal, KeyRing keys)
 public static class IcsCalendar
 {
     /// <summary>One all-day event.</summary>
-    public sealed record Event(Guid Id, DateOnly Date, string Title, string Description, Uri Link, DateTimeOffset Modified, bool Confirmed);
+    public sealed record CalendarEvent(Guid Id, DateOnly Date, string Title, string Description, Uri Link, DateTimeOffset Modified, bool Confirmed);
 
-    public static string Write(string name, DateTimeOffset now, IEnumerable<Event> events)
+    public static string Write(string name, DateTimeOffset now, IEnumerable<CalendarEvent> events)
     {
         ArgumentNullException.ThrowIfNull(events);
         var text = new StringBuilder();

@@ -235,8 +235,8 @@ public sealed class ScheduleTests
 
         // Deleting moves the schedule to the trash, with its files and notes, out of sight.
         var member = await portal.AddMemberAsync(owner);
-        await portal.Notes.SendAsync(member.Id, owner.Id, "Check the video", id, Ct);
-        await portal.Notes.SendAsync(owner.Id, owner.Id, "Not about a schedule", null, Ct);
+        await portal.Notes.SendAsync(member.Id, owner.Id, "Check the video", id, cancellationToken: Ct);
+        await portal.Notes.SendAsync(owner.Id, owner.Id, "Not about a schedule", null, cancellationToken: Ct);
         Assert.Equal(1, await portal.Notes.UnreadCountAsync(owner.Id, Ct));
         await portal.Schedules.DeleteAsync(owner.Id, id, Ct);
         Assert.Empty(await portal.Schedules.ListAsync(owner.Id, null, null, Ct));

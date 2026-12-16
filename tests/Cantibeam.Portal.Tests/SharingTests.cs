@@ -128,7 +128,7 @@ public sealed class SharingTests
     public void Calendar_lines_are_folded_at_75_bytes_without_splitting_characters()
     {
         var ics = IcsCalendar.Write("Test", DateTimeOffset.UnixEpoch,
-            [new IcsCalendar.Event(Guid.Empty, Sunday, new string('é', 60), "x", new Uri("https://portal.test/"), DateTimeOffset.UnixEpoch, false)]);
+            [new IcsCalendar.CalendarEvent(Guid.Empty, Sunday, new string('é', 60), "x", new Uri("https://portal.test/"), DateTimeOffset.UnixEpoch, false)]);
         var lines = ics.Split("\r\n");
         Assert.All(lines, l => Assert.True(System.Text.Encoding.UTF8.GetByteCount(l) <= 75, l));
         var summary = string.Concat(lines.SkipWhile(l => !l.StartsWith("SUMMARY:", StringComparison.Ordinal)).TakeWhile(l => l.StartsWith("SUMMARY:", StringComparison.Ordinal) || l.StartsWith(' '))

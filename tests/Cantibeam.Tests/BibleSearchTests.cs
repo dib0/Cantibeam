@@ -25,15 +25,15 @@ public class BibleSearchTests
     [Fact]
     public void Every_word_must_be_at_the_start_of_a_word_in_the_verse_ignoring_case_and_accents()
     {
-        Assert.Equal(["John 3:16", "John 3:17"], BibleSearch.Find(English, "WORLD god").Select(h => h.Reference));
-        Assert.Equal(["John 3:16"], BibleSearch.Find(English, "lov world").Select(h => h.Reference)); // "lov" finds "loved"
-        Assert.Empty(BibleSearch.Find(English, "oved")); // not in the middle of a word
-        Assert.Equal(["Johannes 3:16"], BibleSearch.Find(Dutch, "zo lief").Select(h => h.Reference)); // "zó"
-        Assert.Equal("John 3:18  Whoever believes in him is not condemned.", BibleSearch.Find(English, "believes").Single().ToString());
+        Assert.Equal(["John 3:16", "John 3:17"], BibleSearch.Find(English, "WORLD god", cancellationToken: TestContext.Current.CancellationToken).Select(h => h.Reference));
+        Assert.Equal(["John 3:16"], BibleSearch.Find(English, "lov world", cancellationToken: TestContext.Current.CancellationToken).Select(h => h.Reference)); // "lov" finds "loved"
+        Assert.Empty(BibleSearch.Find(English, "oved", cancellationToken: TestContext.Current.CancellationToken)); // not in the middle of a word
+        Assert.Equal(["Johannes 3:16"], BibleSearch.Find(Dutch, "zo lief", cancellationToken: TestContext.Current.CancellationToken).Select(h => h.Reference)); // "zó"
+        Assert.Equal("John 3:18  Whoever believes in him is not condemned.", BibleSearch.Find(English, "believes", cancellationToken: TestContext.Current.CancellationToken).Single().ToString());
 
-        Assert.Empty(BibleSearch.Find(English, "  "));
-        Assert.Empty(BibleSearch.Find(English, "a")); // too short to search
-        Assert.Single(BibleSearch.Find(English, "the", limit: 1));
+        Assert.Empty(BibleSearch.Find(English, "  ", cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Empty(BibleSearch.Find(English, "a", cancellationToken: TestContext.Current.CancellationToken)); // too short to search
+        Assert.Single(BibleSearch.Find(English, "the", limit: 1, cancellationToken: TestContext.Current.CancellationToken));
         Assert.Throws<OperationCanceledException>(() => BibleSearch.Find(English, "world", cancellationToken: new CancellationToken(true)));
     }
 
@@ -41,8 +41,8 @@ public class BibleSearchTests
     public void Words_of_scripts_without_spaces_match_anywhere()
     {
         var chinese = Make("和合本", "约翰福音", (3, 16, "神爱世人，甚至将他的独生子赐给他们。"));
-        Assert.Single(BibleSearch.Find(chinese, "世人"));
-        Assert.Empty(BibleSearch.Find(chinese, "天国"));
+        Assert.Single(BibleSearch.Find(chinese, "世人", cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Empty(BibleSearch.Find(chinese, "天国", cancellationToken: TestContext.Current.CancellationToken));
     }
 
     [Fact]

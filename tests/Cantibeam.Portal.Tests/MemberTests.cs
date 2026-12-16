@@ -147,7 +147,7 @@ public sealed class MemberTests
         var member = await portal.AddMemberAsync(owner);
         await portal.Members.SetCanLinkAppsAsync(owner.Id, member.Id, true, Ct);
         await portal.LinkAppAsync(member);
-        await portal.Notes.SendAsync(owner.Id, member.Id, "Hello", null, Ct);
+        await portal.Notes.SendAsync(owner.Id, member.Id, "Hello", null, cancellationToken: Ct);
         var schedule = await portal.Schedules.CreateAsync(member.Id, new DateOnly(2026, 12, 13), "Advent", cancellationToken: Ct);
         await portal.Schedules.AcquireLockAsync(member.Id, schedule, Ct);
 
@@ -181,15 +181,15 @@ public sealed class MemberTests
         var owner = await portal.RegisterAsync(language: "fr");
         var member = await portal.AddMemberAsync(owner);
         Assert.Equal("fr", await portal.Members.LanguageOfAsync(member.Id, Ct));
-        await portal.Members.UpdateProfileAsync(member.Id, "Mark", "es", Ct);
+        await portal.Members.UpdateProfileAsync(member.Id, "Mark", "es", cancellationToken: Ct);
         var profile = await portal.Members.GetProfileAsync(member.Id, Ct);
         Assert.Equal(("Mark", "es", "es", "St. Example"), (profile.DisplayName, profile.Language, profile.EffectiveLanguage, profile.OrganisationName));
         Assert.False(profile.MayLinkApps);
         Assert.Equal("es", await portal.Members.LanguageOfAsync(member.Id, Ct));
-        await portal.Members.UpdateProfileAsync(member.Id, "Mark", null, Ct);
+        await portal.Members.UpdateProfileAsync(member.Id, "Mark", null, cancellationToken: Ct);
         Assert.Equal("fr", await portal.Members.LanguageOfAsync(member.Id, Ct));
         Assert.Null(await portal.Members.LanguageOfAsync(Guid.NewGuid(), Ct));
-        await Assert.ThrowsAsync<PortalException>(() => portal.Members.UpdateProfileAsync(member.Id, "Mark", "xx", Ct));
-        await Assert.ThrowsAsync<PortalException>(() => portal.Members.UpdateProfileAsync(member.Id, " ", null, Ct));
+        await Assert.ThrowsAsync<PortalException>(() => portal.Members.UpdateProfileAsync(member.Id, "Mark", "xx", cancellationToken: Ct));
+        await Assert.ThrowsAsync<PortalException>(() => portal.Members.UpdateProfileAsync(member.Id, " ", null, cancellationToken: Ct));
     }
 }

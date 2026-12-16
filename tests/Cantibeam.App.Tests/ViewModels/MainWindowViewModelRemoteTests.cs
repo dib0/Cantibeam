@@ -141,7 +141,7 @@ public sealed class MainWindowViewModelRemoteTests
         await Send("clear-message");
         Assert.Equal(string.Empty, vm.Stage.Message);
 
-        var state = JsonDocument.Parse(await client.GetStringAsync("api/v1/state", TestContext.Current.CancellationToken)).RootElement.GetProperty("state");
+        var state = JsonElement.Parse(await client.GetStringAsync("api/v1/state", TestContext.Current.CancellationToken)).GetProperty("state");
         Assert.Equal("Psalm 42", state.GetProperty("title").GetString());
         Assert.Equal("lyrics", state.GetProperty("stage").GetProperty("layout").GetString());
         Assert.Equal(100, state.GetProperty("stage").GetProperty("textPercent").GetInt32());

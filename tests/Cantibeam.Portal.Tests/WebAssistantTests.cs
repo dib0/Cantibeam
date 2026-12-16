@@ -22,6 +22,8 @@ public sealed class WebAssistantTests
     private const string Redirect = "https://claude.example/api/callback";
     private static readonly string Verifier = new('m', 60);
 
+    private static readonly string[] EvilRedirect = ["http://evil.example/cb"];
+
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     [Theory]
@@ -197,7 +199,7 @@ public sealed class WebAssistantTests
         Assert.Equal("invalid_client_metadata", await RefusedAsync(JsonContent.Create(new { redirect_uris = new[] { Redirect }, token_endpoint_auth_method = "client_secret_basic" })));
         Assert.Equal("invalid_redirect_uri", await RefusedAsync(JsonContent.Create(new { client_name = "x" })));
         Assert.Equal("invalid_redirect_uri", await RefusedAsync(JsonContent.Create(new { redirect_uris = new object[] { 5 } })));
-        Assert.Equal("invalid_redirect_uri", await RefusedAsync(JsonContent.Create(new { redirect_uris = new[] { "http://evil.example/cb" } })));
+        Assert.Equal("invalid_redirect_uri", await RefusedAsync(JsonContent.Create(new { redirect_uris = EvilRedirect })));
         Assert.StartsWith("mcp-", await RegisterClientAsync(web), StringComparison.Ordinal);
     }
 

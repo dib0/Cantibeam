@@ -46,12 +46,14 @@ public sealed partial class PortalTranslationTests
         }
     }
 
+    private static readonly string[] PortalProjects = ["Cantibeam.Portal", "Cantibeam.Portal.Services"];
+
     /// <summary>The English texts in the portal's sources: the first text argument of each translating call.</summary>
     internal static HashSet<string> UsedTexts()
     {
         var root = RepoRoot();
         var texts = new HashSet<string>(StringComparer.Ordinal);
-        var sources = new[] { "Cantibeam.Portal", "Cantibeam.Portal.Services" }
+        var sources = PortalProjects
             .SelectMany(p => Directory.EnumerateFiles(Path.Combine(root, "src", p), "*.*", SearchOption.AllDirectories))
             .Where(f => (f.EndsWith(".cs", StringComparison.Ordinal) || f.EndsWith(".razor", StringComparison.Ordinal))
                         && !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
