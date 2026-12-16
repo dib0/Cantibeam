@@ -43,6 +43,9 @@ public sealed class SlideView : Control
     /// <summary>When the live item went live; countdowns count from here. Null shows a countdown's full duration.</summary>
     public static readonly StyledProperty<DateTime?> TimerStartProperty = AvaloniaProperty.Register<SlideView, DateTime?>(nameof(TimerStart));
 
+    /// <summary>Gives the times for {clock}, {item}, {service} and {stopwatch} in the slide text; without it they show 0:00 and the clock.</summary>
+    public static readonly StyledProperty<SlideFields.ISource?> FieldSourceProperty = AvaloniaProperty.Register<SlideView, SlideFields.ISource?>(nameof(FieldSource));
+
     /// <summary>The live player; when its file is this slide's video, its frames are drawn.</summary>
     public static readonly StyledProperty<MediaPlayback?> PlaybackProperty = AvaloniaProperty.Register<SlideView, MediaPlayback?>(nameof(Playback));
 
@@ -95,6 +98,8 @@ public sealed class SlideView : Control
     public bool WholeNextSlide { get => GetValue(WholeNextSlideProperty); set => SetValue(WholeNextSlideProperty, value); }
     public double StageTextScale { get => GetValue(StageTextScaleProperty); set => SetValue(StageTextScaleProperty, value); }
     public DateTime? TimerStart { get => GetValue(TimerStartProperty); set => SetValue(TimerStartProperty, value); }
+
+    public SlideFields.ISource? FieldSource { get => GetValue(FieldSourceProperty); set => SetValue(FieldSourceProperty, value); }
     public MediaPlayback? Playback { get => GetValue(PlaybackProperty); set => SetValue(PlaybackProperty, value); }
     public MediaPlayback? BackgroundPlayback { get => GetValue(BackgroundPlaybackProperty); set => SetValue(BackgroundPlaybackProperty, value); }
     public bool ShowMediaLabels { get => GetValue(ShowMediaLabelsProperty); set => SetValue(ShowMediaLabelsProperty, value); }
@@ -183,7 +188,7 @@ public sealed class SlideView : Control
                 background.FrameReady += OnBackgroundFrameReady;
             }
         }
-        else if (change.Property == TimerStartProperty)
+        else if (change.Property == TimerStartProperty || change.Property == FieldSourceProperty)
         {
             _layoutCache = null;
             InvalidateVisual();
@@ -426,18 +431,41 @@ public sealed class SlideView : Control
     {
         if (slide.Countdown is not { } spec)
         {
-            return (slide, null);
+            if (!SlideFields.HasFields(slide))
+            {
+                return (slide, null);
+            }
+
+            var expanded = SlideFields.Expand(slide, FieldValue);
+            _countdownText = TickText(slide);
+            return (expanded, [.. expanded.Lines.Select(ZeroDigits)]);
         }
 
         var lines = spec.Lines(spec.Remaining(TimerStart, DateTime.Now));
         _countdownText = string.Join('|', lines);
-        var fit = lines.Select(l => new string([.. l.Select(c => char.IsAsciiDigit(c) ? '0' : c)])).ToArray();
-        return (slide with { Lines = lines }, fit);
+        return (slide with { Lines = lines }, [.. lines.Select(ZeroDigits)]);
     }
+
+    // Every digit as 0, so text with a running time keeps its size while the digits change.
+    private static string ZeroDigits(string line) => new([.. line.Select(c => char.IsAsciiDigit(c) ? '0' : c)]);
+
+    /// <summary>The value of a placeholder in the slide text, from <see cref="FieldSource"/> or this view's own clock.</summary>
+    public string? FieldValue(string field) => FieldSource?.FieldValue(field) ?? field switch
+    {
+        SlideFields.Clock => DateTime.Now.ToString("HH:mm", System.Globalization.CultureInfo.CurrentCulture),
+        SlideFields.Item => ViewModels.StageDisplay.Duration(TimerStart is { } start ? DateTime.Now - start : TimeSpan.Zero),
+        SlideFields.Service or SlideFields.Stopwatch => "0:00",
+        _ => null,
+    };
+
+    // What the running text shows now; the view lays out again only when it changes.
+    private string TickText(Slide slide) => slide.Countdown is { } spec
+        ? string.Join('|', spec.Lines(spec.Remaining(TimerStart, DateTime.Now)))
+        : string.Join('|', SlideFields.All.Where(f => slide.Lines.Concat(slide.TranslationLines).Concat(slide.FooterLines).Any(l => l.Contains(f, StringComparison.OrdinalIgnoreCase))).Select(FieldValue));
 
     private void UpdateCountdownTimer()
     {
-        var needed = Slide?.Countdown is not null && VisualRoot is not null;
+        var needed = (Slide?.Countdown is not null || SlideFields.HasFields(Slide)) && VisualRoot is not null;
         if (needed && _countdownTimer is null)
         {
             _countdownTimer = new DispatcherTimer(TimeSpan.FromMilliseconds(250), DispatcherPriority.Render, (_, _) => OnCountdownTick());
@@ -452,13 +480,13 @@ public sealed class SlideView : Control
 
     private void OnCountdownTick()
     {
-        if (Slide?.Countdown is not { } spec)
+        if (Slide is not { } slide || (slide.Countdown is null && !SlideFields.HasFields(slide)))
         {
             return;
         }
 
         // Only lay out again when the shown text changes, about once a second.
-        if (string.Join('|', spec.Lines(spec.Remaining(TimerStart, DateTime.Now))) != _countdownText)
+        if (TickText(slide) != _countdownText)
         {
             _layoutCache = null;
             InvalidateVisual();

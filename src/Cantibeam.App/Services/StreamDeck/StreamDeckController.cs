@@ -211,6 +211,8 @@ public sealed class StreamDeckController : IDisposable
             "message" => new(StreamDeckIcon.Message, key.Argument ?? string.Empty, null,
                 _vm.Stage.Message == key.Argument ? StreamDeckTone.Warning : StreamDeckTone.Normal),
             "clear-message" => new(StreamDeckIcon.ClearMessage, Loc.T("Clear message"), null, _vm.Stage.HasMessage ? StreamDeckTone.Warning : StreamDeckTone.Dim),
+            "stopwatch" => new(StreamDeckIcon.None, Loc.T("Stopwatch"), _vm.Stage.Stopwatch, _vm.Stage.IsStopwatchRunning ? StreamDeckTone.Warning : StreamDeckTone.Normal),
+            "stopwatch-reset" => new(StreamDeckIcon.Clear, Loc.T("Reset watch"), null, _vm.Stage.HasStopwatch ? StreamDeckTone.Normal : StreamDeckTone.Dim),
             _ => StreamDeckFace.Blank,
         };
     }

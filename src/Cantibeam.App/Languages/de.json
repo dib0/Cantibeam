@@ -1022,5 +1022,12 @@
   "Fade of {0} ms": "Überblendung von {0} ms",
   "Fade out video and audio (ms)": "Video und Ton ausblenden (ms)",
   "Fade out video and audio": "Video und Ton ausblenden",
-  "When video or audio stops because another item goes live or the screen is cleared, the sound fades out over this time. 0 stops at once.": "Wenn Video oder Ton endet, weil ein anderes Element live geht oder der Bildschirm geleert wird, wird der Ton in dieser Zeit leiser. 0 stoppt sofort."
+  "When video or audio stops because another item goes live or the screen is cleared, the sound fades out over this time. 0 stops at once.": "Wenn Video oder Ton endet, weil ein anderes Element live geht oder der Bildschirm geleert wird, wird der Ton in dieser Zeit leiser. 0 stoppt sofort.",
+  "Stopwatch: {0}": "Stoppuhr: {0}",
+  "Put {0}, {1}, {2} or {3} in the text of a slide to show that time on the projector: the clock, how long the item has been live, the service timer or the stopwatch.": "Schreiben Sie {0}, {1}, {2} oder {3} in den Text einer Folie, um diese Zeit auf dem Beamer zu zeigen: die Uhrzeit, wie lange das Element live ist, den Gottesdienst-Timer oder die Stoppuhr.",
+  "Start or pause the stopwatch": "Stoppuhr starten oder anhalten",
+  "Start / pause": "Start / Pause",
+  "Reset the stopwatch": "Stoppuhr zurücksetzen",
+  "Stopwatch": "Stoppuhr",
+  "Reset watch": "Zurücksetzen"
 }

@@ -61,6 +61,27 @@ public sealed class SlideViewTests : IDisposable
     });
 
     [Fact]
+    public Task Times_in_the_slide_text_are_drawn_and_kept_up_to_date() => UI.Run(async () =>
+    {
+        var source = new FixedFields { Value = "1:00" };
+        var view = new SlideView { SlideTheme = BlueTheme, FieldSource = source, Slide = new Slide { Lines = ["Watch {stopwatch}"] } };
+        using var render = new Render(view);
+        var before = Render.CountNot(render.Capture(), Blue);
+        Assert.True(before > 0);
+        source.Value = "1:01:01";
+        await UI.WaitFor(() => Render.CountNot(render.Capture(), Blue) != before, what: "the new time drawn");
+        view.Slide = new Slide { Lines = ["No time"] };
+        Assert.True(Render.CountNot(render.Capture(), Blue) > 0);
+    });
+
+    private sealed class FixedFields : SlideFields.ISource
+    {
+        public string Value { get; set; } = string.Empty;
+
+        public string? FieldValue(string field) => field == SlideFields.Stopwatch ? Value : null;
+    }
+
+    [Fact]
     public void The_theme_transition_overrides_the_fade_from_options_but_not_on_stage()
     {
         var view = new SlideView { FadeMilliseconds = 250 };

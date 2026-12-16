@@ -28,6 +28,8 @@ public sealed record StreamDeckActionChoice(string Action, string Label)
         "item" => Loc.T("Go to item"),
         "message" => Loc.T("Stage message"),
         "clear-message" => Loc.T("Clear stage message"),
+        "stopwatch" => Loc.T("Start or pause the stopwatch"),
+        "stopwatch-reset" => Loc.T("Reset the stopwatch"),
         _ => Loc.T("None"),
     };
 }

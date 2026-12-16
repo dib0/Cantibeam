@@ -271,9 +271,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         slides = Live.Slides.Select(s => new
         {
             label = s.Label,
-            lines = s.Lines,
+            lines = s.Lines.Select(l => Core.Schedules.SlideFields.Expand(l, Stage.FieldValue)),
             chords = s.ChordLines,
-            translation = s.TranslationLines,
+            translation = s.TranslationLines.Select(l => Core.Schedules.SlideFields.Expand(l, Stage.FieldValue)),
         }),
         schedule = ScheduleItems.Select(i => new { title = i.Title, kind = KindName(i.Kind) }),
 
@@ -287,6 +287,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             textPercent = Core.Settings.StageText.Clamp(_services.Settings.StageTextPercent),
             itemStartedAt = Stage.ItemStartedAt?.ToUniversalTime(),
             serviceStartedAt = Stage.ServiceStartedAt?.ToUniversalTime(),
+            stopwatch = Stage.Stopwatch,
+            isStopwatchRunning = Stage.IsStopwatchRunning,
         },
     };
 
@@ -346,6 +348,12 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             case "message" when !string.IsNullOrWhiteSpace(command.Text):
                 Stage.MessageDraft = command.Text;
                 Stage.SendMessageCommand.Execute(null);
+                break;
+            case "stopwatch":
+                Stage.ToggleStopwatchCommand.Execute(null);
+                break;
+            case "stopwatch-reset":
+                Stage.ResetStopwatchCommand.Execute(null);
                 break;
             case "clear-message":
                 Stage.ClearMessageCommand.Execute(null);

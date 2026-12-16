@@ -134,6 +134,7 @@ public sealed unsafe class NdiOutput : IDisposable
         Bind(slide, SlideView.LogoPathProperty, nameof(MainWindowViewModel.LogoPath));
         Bind(slide, SlideView.LogoSizePercentProperty, nameof(MainWindowViewModel.LogoSizePercent));
         Bind(slide, SlideView.TimerStartProperty, "LiveControl." + nameof(LiveController.LiveStartedAt));
+        Bind(slide, SlideView.FieldSourceProperty, nameof(MainWindowViewModel.Stage));
         Bind(slide, SlideView.PlaybackProperty, "LiveControl." + nameof(LiveController.Playback));
         Bind(slide, SlideView.BackgroundPlaybackProperty, "LiveControl." + nameof(LiveController.BackgroundPlayback));
         Bind(slide, SlideView.FadeMillisecondsProperty, nameof(MainWindowViewModel.FadeMilliseconds));

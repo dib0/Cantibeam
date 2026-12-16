@@ -13,6 +13,7 @@
       <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="32" IsVisible="{Binding StageShowTimers}">
         <TextBlock x:Name="StageItemTime" Text="{Binding Stage.ItemTime}" Foreground="LightSkyBlue" IsVisible="{Binding Stage.ItemTime, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
         <TextBlock x:Name="StageServiceTime" Text="{Binding Stage.ServiceTime}" Foreground="#FFB0B0B0" IsVisible="{Binding Stage.ServiceTime, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        <TextBlock x:Name="StageStopwatch" Text="{Binding Stage.Stopwatch}" Foreground="Orange" IsVisible="{Binding Stage.HasStopwatch}" />
       </StackPanel>
     </Grid>
     <Border x:Name="StageMessage" DockPanel.Dock="Bottom" IsVisible="False" Background="#FFB00020" Padding="24,10">
@@ -20,7 +21,7 @@
     </Border>
     <Panel>
       <c:SlideView x:Name="View" Slide="{Binding Live.CurrentSlide}" SlideTheme="{Binding Live.Theme}"
-                   IsBlack="{Binding LiveControl.IsBlack}" HideText="{Binding LiveControl.IsTextHidden}" HideBackground="{Binding LiveControl.IsBackgroundHidden}" ShowLogo="{Binding LiveControl.IsLogoShown}" LogoPath="{Binding LogoPath}" LogoSizePercent="{Binding LogoSizePercent}" TimerStart="{Binding LiveControl.LiveStartedAt}" Playback="{Binding LiveControl.Playback}" BackgroundPlayback="{Binding LiveControl.BackgroundPlayback}" ShowMediaLabels="False"
+                   IsBlack="{Binding LiveControl.IsBlack}" HideText="{Binding LiveControl.IsTextHidden}" HideBackground="{Binding LiveControl.IsBackgroundHidden}" ShowLogo="{Binding LiveControl.IsLogoShown}" LogoPath="{Binding LogoPath}" LogoSizePercent="{Binding LogoSizePercent}" TimerStart="{Binding LiveControl.LiveStartedAt}" FieldSource="{Binding Stage}" Playback="{Binding LiveControl.Playback}" BackgroundPlayback="{Binding LiveControl.BackgroundPlayback}" ShowMediaLabels="False"
                    FadeMilliseconds="{Binding FadeMilliseconds}"
                    MinFontSize="{Binding MinFontSize}" MaxFontSize="{Binding MaxFontSize}" />
       <c:NoticeOverlay x:Name="Notices" Board="{Binding Notices}" />
@@ -29,7 +30,7 @@
               BorderBrush="#FF606060" BorderThickness="2" Background="Black">
         <c:SlideView x:Name="StageProjectorView" Slide="{Binding Live.CurrentSlide}" SlideTheme="{Binding Live.Theme}"
                      IsBlack="{Binding LiveControl.IsBlack}" HideText="{Binding LiveControl.IsTextHidden}" HideBackground="{Binding LiveControl.IsBackgroundHidden}" ShowLogo="{Binding LiveControl.IsLogoShown}"
-                     LogoPath="{Binding LogoPath}" LogoSizePercent="{Binding LogoSizePercent}" TimerStart="{Binding LiveControl.LiveStartedAt}" ShowMediaLabels="False"
+                     LogoPath="{Binding LogoPath}" LogoSizePercent="{Binding LogoSizePercent}" TimerStart="{Binding LiveControl.LiveStartedAt}" FieldSource="{Binding Stage}" ShowMediaLabels="False"
                      FadeMilliseconds="0" MinFontSize="{Binding MinFontSize}" MaxFontSize="{Binding MaxFontSize}" />
       </Border>
       <!-- Stage view for a speaker: no lyrics, the time and timers large in the middle. -->
@@ -38,6 +39,7 @@
         <StackPanel Orientation="Horizontal" Spacing="48" HorizontalAlignment="Center" IsVisible="{Binding StageShowTimers}">
           <TextBlock x:Name="StageBigItemTime" Text="{Binding Stage.ItemTime}" Foreground="LightSkyBlue" />
           <TextBlock x:Name="StageBigServiceTime" Text="{Binding Stage.ServiceTime}" Foreground="#FFB0B0B0" />
+          <TextBlock x:Name="StageBigStopwatch" Text="{Binding Stage.Stopwatch}" Foreground="Orange" IsVisible="{Binding Stage.HasStopwatch}" />
         </StackPanel>
       </StackPanel>
     </Panel>

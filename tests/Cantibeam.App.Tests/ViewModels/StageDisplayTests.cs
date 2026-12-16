@@ -122,6 +122,88 @@ public class StageDisplayTests
     });
 
     [Fact]
+    public Task The_stopwatch_counts_up_pauses_and_resets() => UI.Run(() =>
+    {
+        var now = DateTimeOffset.Now;
+        using var live = new LiveController();
+        using var stage = new StageDisplay(live, () => now);
+        Assert.Equal("0:00", stage.Stopwatch);
+        Assert.False(stage.HasStopwatch);
+        Assert.False(stage.ResetStopwatchCommand.CanExecute(null));
+        Assert.Equal("Stopwatch: 0:00", stage.StopwatchText);
+        Assert.Contains("{stopwatch}", StageDisplay.FieldsHint, StringComparison.Ordinal);
+
+        stage.ToggleStopwatchCommand.Execute(null);
+        Assert.True(stage.IsStopwatchRunning);
+        now = now.AddSeconds(75);
+        stage.Tick();
+        Assert.Equal("1:15", stage.Stopwatch);
+        Assert.Equal("1:15", stage.FieldValue(SlideFields.Stopwatch));
+
+        // Paused, the time stands still; started again it goes on from there.
+        stage.ToggleStopwatchCommand.Execute(null);
+        now = now.AddSeconds(30);
+        stage.Tick();
+        Assert.Equal("1:15", stage.Stopwatch);
+        Assert.True(stage.HasStopwatch);
+        stage.ToggleStopwatchCommand.Execute(null);
+        now = now.AddSeconds(5);
+        stage.Tick();
+        Assert.Equal("1:20", stage.Stopwatch);
+
+        // Reset while running: counts on from zero.
+        stage.ResetStopwatchCommand.Execute(null);
+        Assert.Equal("0:00", stage.Stopwatch);
+        now = now.AddSeconds(3);
+        Assert.Equal("0:03", stage.FieldValue(SlideFields.Stopwatch));
+        stage.ToggleStopwatchCommand.Execute(null);
+        stage.ResetStopwatchCommand.Execute(null);
+        Assert.False(stage.HasStopwatch);
+
+        Assert.Equal(now.ToString("HH:mm", System.Globalization.CultureInfo.CurrentCulture), stage.FieldValue(SlideFields.Clock));
+        Assert.Equal("0:00", stage.FieldValue(SlideFields.Item));
+        Assert.Equal("0:00", stage.FieldValue(SlideFields.Service));
+        Assert.Null(stage.FieldValue("{other}"));
+    });
+
+    [Fact]
+    public Task Slide_text_shows_live_times_and_the_stopwatch_is_on_the_remote_and_the_deck() => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        var vm = h.Vm;
+        vm.InsertItem(new TextItem("Timer", "Sermon {item}" + Environment.NewLine + "Now {clock}"), 0);
+        var projector = new ProjectorWindow(stage: true) { DataContext = vm, Width = 640, Height = 360 };
+        projector.Show();
+        try
+        {
+            vm.RunCommand(new Cantibeam.App.Services.RemoteCommand("item", 0));
+            UI.Pump();
+            var view = Find.Named<Cantibeam.App.Controls.SlideView>(projector, "View");
+            Assert.Same(vm.Stage, view.FieldSource);
+            Assert.Equal("0:00", view.FieldValue(SlideFields.Item));
+            Assert.Equal("0:00", new Cantibeam.App.Controls.SlideView().FieldValue(SlideFields.Stopwatch));
+            Assert.Equal("0:00", new Cantibeam.App.Controls.SlideView { TimerStart = DateTime.Now }.FieldValue(SlideFields.Item));
+            Assert.NotNull(new Cantibeam.App.Controls.SlideView().FieldValue(SlideFields.Clock));
+            Assert.Null(new Cantibeam.App.Controls.SlideView().FieldValue("{x}"));
+            var frame = Avalonia.Headless.HeadlessWindowExtensions.CaptureRenderedFrame(projector)!;
+            Assert.True(Cantibeam.App.Tests.Controls.Render.CountNot(frame, Avalonia.Media.Colors.Black) > 50);
+
+            vm.RunCommand(new Cantibeam.App.Services.RemoteCommand("stopwatch"));
+            Assert.True(vm.Stage.IsStopwatchRunning);
+            UI.Pump();
+            Assert.True(Find.Named<TextBlock>(projector, "StageStopwatch").IsVisible);
+            vm.RunCommand(new Cantibeam.App.Services.RemoteCommand("stopwatch"));
+            vm.RunCommand(new Cantibeam.App.Services.RemoteCommand("stopwatch-reset"));
+            Assert.False(vm.Stage.HasStopwatch);
+            Assert.Contains("stopwatch-reset", StreamDeckLayout.Actions);
+        }
+        finally
+        {
+            projector.Close();
+        }
+    });
+
+    [Fact]
     public Task Background_and_notices_can_be_hidden_one_by_one() => UI.Run(async () =>
     {
         using var h = await MainHarness.CreateAsync();

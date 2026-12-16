@@ -1022,5 +1022,12 @@
   "Fade of {0} ms": "Fondu de {0} ms",
   "Fade out video and audio (ms)": "Fondu de sortie vidéo et son (ms)",
   "Fade out video and audio": "Fondu de sortie vidéo et son",
-  "When video or audio stops because another item goes live or the screen is cleared, the sound fades out over this time. 0 stops at once.": "Quand la vidéo ou le son s'arrête parce qu'un autre élément passe en direct ou que l'écran est effacé, le son diminue pendant ce temps. 0 arrête aussitôt."
+  "When video or audio stops because another item goes live or the screen is cleared, the sound fades out over this time. 0 stops at once.": "Quand la vidéo ou le son s'arrête parce qu'un autre élément passe en direct ou que l'écran est effacé, le son diminue pendant ce temps. 0 arrête aussitôt.",
+  "Stopwatch: {0}": "Chronomètre : {0}",
+  "Put {0}, {1}, {2} or {3} in the text of a slide to show that time on the projector: the clock, how long the item has been live, the service timer or the stopwatch.": "Mettez {0}, {1}, {2} ou {3} dans le texte d'une diapositive pour afficher ce temps au projecteur : l'heure, depuis combien de temps l'élément est en direct, le minuteur du culte ou le chronomètre.",
+  "Start or pause the stopwatch": "Démarrer ou mettre en pause le chronomètre",
+  "Start / pause": "Démarrer / pause",
+  "Reset the stopwatch": "Remettre le chronomètre à zéro",
+  "Stopwatch": "Chrono",
+  "Reset watch": "Remise à zéro"
 }

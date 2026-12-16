@@ -595,6 +595,13 @@
                         <Separator />
                         <TextBlock Classes="subtle" TextWrapping="Wrap" Text="{Binding Stage.ServiceTimerText}" />
                         <Button Command="{Binding Stage.ResetServiceTimerCommand}"><TextBlock Text="Reset the service timer" /></Button>
+                        <Separator />
+                        <TextBlock Classes="subtle" TextWrapping="Wrap" Text="{Binding Stage.StopwatchText}" x:Name="StopwatchText" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <ToggleButton x:Name="StopwatchButton" IsChecked="{Binding Stage.IsStopwatchRunning, Mode=OneWay}" Command="{Binding Stage.ToggleStopwatchCommand}" AutomationProperties.Name="Start or pause the stopwatch"><TextBlock Text="Start / pause" /></ToggleButton>
+                          <Button Command="{Binding Stage.ResetStopwatchCommand}"><TextBlock Text="Reset the stopwatch" /></Button>
+                        </StackPanel>
+                        <TextBlock Classes="subtle" TextWrapping="Wrap" FontSize="11" Text="{Binding Stage.FieldsHint}" />
                       </StackPanel>
                     </Flyout>
                   </Button.Flyout>
@@ -610,7 +617,7 @@
               <Viewbox Stretch="Uniform">
                 <Panel Width="1920" Height="1080">
                   <c:SlideView Width="1920" Height="1080" Slide="{Binding Live.CurrentSlide}" SlideTheme="{Binding Live.Theme}"
-                               IsBlack="{Binding LiveControl.IsBlack}" HideText="{Binding LiveControl.IsTextHidden}" HideBackground="{Binding LiveControl.IsBackgroundHidden}" ShowLogo="{Binding LiveControl.IsLogoShown}" LogoPath="{Binding LogoPath}" LogoSizePercent="{Binding LogoSizePercent}" TimerStart="{Binding LiveControl.LiveStartedAt}" Playback="{Binding LiveControl.Playback}" BackgroundPlayback="{Binding LiveControl.BackgroundPlayback}"
+                               IsBlack="{Binding LiveControl.IsBlack}" HideText="{Binding LiveControl.IsTextHidden}" HideBackground="{Binding LiveControl.IsBackgroundHidden}" ShowLogo="{Binding LiveControl.IsLogoShown}" LogoPath="{Binding LogoPath}" LogoSizePercent="{Binding LogoSizePercent}" TimerStart="{Binding LiveControl.LiveStartedAt}" FieldSource="{Binding Stage}" Playback="{Binding LiveControl.Playback}" BackgroundPlayback="{Binding LiveControl.BackgroundPlayback}"
                                MinFontSize="{Binding MinFontSize}" MaxFontSize="{Binding MaxFontSize}" />
                   <!-- Only on this monitor, not on the projector: makes a black screen impossible to miss. -->
                   <Border x:Name="BlackSign" IsVisible="{Binding LiveControl.IsBlack}" IsHitTestVisible="False"

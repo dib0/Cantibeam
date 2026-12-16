@@ -61,10 +61,12 @@ public partial class ProjectorWindow : Window
         StageClock.FontSize = barSize;
         StageItemTime.FontSize = barSize;
         StageServiceTime.FontSize = barSize;
+        StageStopwatch.FontSize = barSize;
         StageMessageText.FontSize = Math.Max(16, height / 16);
         StageBigClock.FontSize = Math.Max(32, height / 4);
         StageBigItemTime.FontSize = Math.Max(20, height / 10);
         StageBigServiceTime.FontSize = Math.Max(20, height / 10);
+        StageBigStopwatch.FontSize = Math.Max(20, height / 10);
         StageProjector.Width = size.Width / 4;
         StageProjector.Height = size.Width / 4 * 9 / 16;
     }

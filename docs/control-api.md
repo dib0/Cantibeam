@@ -37,7 +37,7 @@ tries from one address, requests from it answer `429` for five minutes. With the
     "liveItem": 2,
     "slides": [ { "label": "Verse 1", "lines": ["..."], "chords": [], "translation": [] } ],
     "schedule": [ { "title": "Welcome", "kind": "Announcement" } ],
-    "stage": { "message": "", "showClock": true, "showTimers": true, "itemStartedAt": null, "serviceStartedAt": null }
+    "stage": { "message": "", "showClock": true, "showTimers": true, "itemStartedAt": null, "serviceStartedAt": null, "stopwatch": "0:00", "isStopwatchRunning": false }
   }
 }
 ```
@@ -61,6 +61,7 @@ the state differs, or after 20 seconds with the same state.
 | `background`, `notices` | Switch Hide background (the text on black) and Hide notices on or off. |
 | `clear` | Clears the live screen. |
 | `message`, `clear-message` | Shows `text` (at most 200 characters) on the stage view, or removes it. |
+| `stopwatch`, `stopwatch-reset` | Starts or pauses the count-up stopwatch, or sets it back to 0:00. |
 
 An unknown action, or a text longer than 200 characters, answers `400`. Commands that need something live are
 ignored when nothing is.

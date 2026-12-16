@@ -9,7 +9,7 @@ namespace Cantibeam.App.ViewModels;
 /// What the stage view shows besides the lyrics: the time, how long the live item and the service have been
 /// going, and a message from the operator to the musicians. The projector never shows any of it.
 /// </summary>
-public sealed partial class StageDisplay : ViewModelBase, IDisposable
+public sealed partial class StageDisplay : ViewModelBase, IDisposable, Core.Schedules.SlideFields.ISource
 {
     private readonly LiveController _live;
     private readonly Func<DateTimeOffset> _now;
@@ -54,6 +54,75 @@ public sealed partial class StageDisplay : ViewModelBase, IDisposable
     [ObservableProperty]
     public partial string ServiceTime { get; private set; } = string.Empty;
 
+    /// <summary>The operator's count-up stopwatch, m:ss; "0:00" until it is started.</summary>
+    [ObservableProperty]
+    public partial string Stopwatch { get; private set; } = "0:00";
+
+    /// <summary>The stopwatch in words, for the stage menu.</summary>
+    public string StopwatchText => Loc.F("Stopwatch: {0}", Stopwatch);
+
+    /// <summary>How to show the times on the projector.</summary>
+    public static string FieldsHint => Loc.F("Put {0}, {1}, {2} or {3} in the text of a slide to show that time on the projector: the clock, how long the item has been live, the service timer or the stopwatch.", Core.Schedules.SlideFields.Clock, Core.Schedules.SlideFields.Item, Core.Schedules.SlideFields.Service, Core.Schedules.SlideFields.Stopwatch);
+
+    partial void OnStopwatchChanged(string value) => OnPropertyChanged(nameof(StopwatchText));
+
+    /// <summary>Whether the stopwatch is counting.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasStopwatch))]
+    [NotifyCanExecuteChangedFor(nameof(ResetStopwatchCommand))]
+    public partial bool IsStopwatchRunning { get; private set; }
+
+    // The time on the stopwatch before it was last started, and when it was started.
+    private TimeSpan _stopwatchBefore;
+    private DateTimeOffset? _stopwatchSince;
+
+    /// <summary>Whether the stopwatch is running or holds a time; the stage view only shows it then.</summary>
+    public bool HasStopwatch => IsStopwatchRunning || _stopwatchBefore > TimeSpan.Zero;
+
+    /// <summary>The time on the stopwatch now.</summary>
+    public TimeSpan StopwatchElapsed => _stopwatchBefore + (_stopwatchSince is { } since ? _now() - since : TimeSpan.Zero);
+
+    /// <summary>Starts the stopwatch, or pauses it when it runs.</summary>
+    [RelayCommand]
+    private void ToggleStopwatch()
+    {
+        if (_stopwatchSince is { } since)
+        {
+            _stopwatchBefore += _now() - since;
+            _stopwatchSince = null;
+        }
+        else
+        {
+            _stopwatchSince = _now();
+        }
+
+        IsStopwatchRunning = _stopwatchSince is not null;
+        Tick();
+    }
+
+    private bool CanResetStopwatch() => HasStopwatch;
+
+    /// <summary>Sets the stopwatch back to 0:00; a running stopwatch keeps running from zero.</summary>
+    [RelayCommand(CanExecute = nameof(CanResetStopwatch))]
+    private void ResetStopwatch()
+    {
+        _stopwatchBefore = TimeSpan.Zero;
+        _stopwatchSince = IsStopwatchRunning ? _now() : null;
+        OnPropertyChanged(nameof(HasStopwatch));
+        ResetStopwatchCommand.NotifyCanExecuteChanged();
+        Tick();
+    }
+
+    /// <summary>The value of a slide placeholder (<see cref="Core.Schedules.SlideFields"/>), or null for an unknown one.</summary>
+    public string? FieldValue(string field) => field switch
+    {
+        Core.Schedules.SlideFields.Clock => _now().ToString("HH:mm", CultureInfo.CurrentCulture),
+        Core.Schedules.SlideFields.Item => Duration(_itemStartedAt is { } started ? _now() - started : TimeSpan.Zero),
+        Core.Schedules.SlideFields.Service => Duration(ServiceStartedAt is { } service ? _now() - service : TimeSpan.Zero),
+        Core.Schedules.SlideFields.Stopwatch => Duration(StopwatchElapsed),
+        _ => null,
+    };
+
     /// <summary>When the service timer started.</summary>
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ResetServiceTimerCommand))]
@@ -94,6 +163,7 @@ public sealed partial class StageDisplay : ViewModelBase, IDisposable
         Clock = now.ToString("HH:mm", CultureInfo.CurrentCulture);
         ItemTime = _itemStartedAt is { } started ? Duration(now - started) : string.Empty;
         ServiceTime = ServiceStartedAt is { } service ? Duration(now - service) : string.Empty;
+        Stopwatch = Duration(StopwatchElapsed);
     }
 
     /// <summary>A time span as m:ss, or h:mm:ss from an hour on; never negative.</summary>
