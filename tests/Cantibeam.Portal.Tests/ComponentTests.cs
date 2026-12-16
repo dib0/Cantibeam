@@ -39,6 +39,7 @@ public sealed class ComponentTests
         services.AddSingleton(portal.Songs);
         services.AddSingleton(portal.Notes);
         services.AddSingleton(portal.Sharing);
+        services.AddSingleton(portal.Roles);
         services.AddSingleton(portal.Members);
         services.AddSingleton(portal.Organisations);
         services.AddSingleton(portal.Links);
@@ -427,6 +428,45 @@ public sealed class ComponentTests
         Labelled(page, "Delete this note?").Click();
         Button(page, "Yes").Click();
         page.WaitForAssertion(() => Assert.Contains("No notes on this schedule yet.", page.Markup, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Tasks_are_given_on_the_schedule_and_shown_on_the_overview()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        var today = DateOnly.FromDateTime(portal.Clock.GetUtcNow().UtcDateTime);
+        var id = await portal.Schedules.CreateAsync(owner.Id, today.AddDays(4), "Advent", cancellationToken: Ct);
+        using var context = Context(portal, owner);
+
+        IRenderedComponent<IComponent> page = context.Render<ScheduleEdit>(p => p.Add(x => x.Id, id));
+        page.WaitForAssertion(() => Assert.Contains("No tasks given yet.", page.Markup, StringComparison.Ordinal));
+        Assert.Contains(page.FindAll("#role-suggestions option"), o => o.GetAttribute("value") == "Worship leader");
+
+        // A member.
+        page.Find("#role-task").Change("Worship leader");
+        page.Find("#role-person").Change(owner.Id.ToString());
+        Button(page, "Add task").Click();
+        page.WaitForAssertion(() => Assert.Single(page.FindAll(".role-list li")));
+        Assert.Contains("Olivia Owner (you)", page.Find(".role-list").TextContent, StringComparison.Ordinal);
+
+        // Someone without an account; without a name it says what is missing.
+        page.Find("#role-task").Change("Reader");
+        page.Find("#role-person").Change("other");
+        Button(page, "Add task").Click();
+        page.WaitForAssertion(() => Assert.Contains("Choose a member, or enter the name of who does it.", page.Markup, StringComparison.Ordinal));
+        page.Find("#role-name").Change("Grandma Jo");
+        Button(page, "Add task").Click();
+        page.WaitForAssertion(() => Assert.Equal(2, page.FindAll(".role-list li").Count));
+        Assert.Empty(page.FindAll("#role-name"));
+
+        page.Find("[aria-label='Remove Reader: Grandma Jo']").Click();
+        page.WaitForAssertion(() => Assert.Single(page.FindAll(".role-list li")));
+
+        IRenderedComponent<IComponent> home = context.Render<Home>();
+        home.WaitForAssertion(() => Assert.Contains("My next tasks", home.Markup, StringComparison.Ordinal));
+        Assert.Contains("Worship leader", home.Find("#tasks-heading").ParentElement!.TextContent, StringComparison.Ordinal);
+        Assert.Equal($"/schedules/{id}", home.Find("#tasks-heading").ParentElement!.QuerySelector("a")!.GetAttribute("href"));
     }
 
     [Fact]

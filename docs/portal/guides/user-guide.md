@@ -184,6 +184,13 @@ starts. To keep the computers from picking it up while you rework it, choose *Ba
 
 Schedules are removed automatically some time after their date: 14 days, unless an owner set another period.
 
+### Who does what
+
+Under *Who does what* on a schedule's page, note who leads, preaches, reads or does the sound: type or choose a
+*Task*, choose the member under *Who* (or *Someone without an account* and a name) and choose *Add task*. Any member
+can do this, also while someone else edits the schedule. Each member sees their own tasks in coming services under *My
+next tasks* on the *Overview*.
+
 ### Sharing the order of service
 
 Musicians and readers often have no account. On a schedule's page, choose *Share* and *Make a share link*. Anyone with

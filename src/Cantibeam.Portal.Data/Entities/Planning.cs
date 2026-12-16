@@ -126,3 +126,28 @@ public sealed class ScheduleComment : IOrganisationOwned
 
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
 }
+
+/// <summary>A task in one service, such as worship leader or sound, and who does it.</summary>
+public sealed class ScheduleRole : IOrganisationOwned
+{
+    public const int MaxLength = 100;
+
+    public Guid Id { get; set; } = Guid.NewGuid();
+
+    public Guid OrganisationId { get; set; }
+
+    public Guid ScheduleId { get; set; }
+
+    /// <summary>The task, as the organisation names it ("Worship leader").</summary>
+    [MaxLength(MaxLength)]
+    public string Role { get; set; } = string.Empty;
+
+    /// <summary>The member doing it; null for someone without an account.</summary>
+    public Guid? UserId { get; set; }
+
+    /// <summary>The name of who does it: the member's name when assigned, or someone without an account.</summary>
+    [MaxLength(MaxLength)]
+    public string PersonName { get; set; } = string.Empty;
+
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+}

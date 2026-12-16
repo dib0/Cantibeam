@@ -729,6 +729,43 @@ namespace Cantibeam.Portal.Data.Sqlite.Migrations
                     b.ToTable("ScheduleComments");
                 });
 
+            modelBuilder.Entity("Cantibeam.Portal.Data.Entities.ScheduleRole", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("CreatedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("OrganisationId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PersonName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("ScheduleId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganisationId", "ScheduleId");
+
+                    b.HasIndex("OrganisationId", "UserId");
+
+                    b.ToTable("ScheduleRoles");
+                });
+
             modelBuilder.Entity("Cantibeam.Portal.Data.Entities.ScheduleTemplate", b =>
                 {
                     b.Property<Guid>("Id")

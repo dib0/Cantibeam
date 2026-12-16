@@ -194,6 +194,13 @@ abrirlo al iniciarse. Para evitar que los ordenadores lo recojan mientras lo mod
 Los programas se eliminan automáticamente algún tiempo después de su fecha: a los 14 días, salvo que un propietario
 haya fijado otro plazo.
 
+### Quién hace qué
+
+En *Quién hace qué*, en la página de un programa, anote quién dirige, predica, lee o lleva el sonido: escriba o elija
+una *Tarea*, elija el miembro en *Quién* (o *Alguien sin cuenta* y un nombre) y elija *Añadir tarea*. Cualquier
+miembro puede hacerlo, también mientras otra persona edita el programa. Cada miembro ve sus propias tareas en los
+próximos cultos en *Mis próximas tareas* en *Resumen*.
+
 ### Compartir el orden del culto
 
 Los músicos y lectores a menudo no tienen cuenta. En la página de un programa, elija *Compartir* y *Crear un enlace

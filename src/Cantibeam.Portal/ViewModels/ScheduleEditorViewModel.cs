@@ -16,7 +16,7 @@ namespace Cantibeam.Portal.ViewModels;
 /// page renews it every <see cref="RenewInterval"/> while open, saves each change a moment after it is made
 /// (<see cref="AutosaveAsync"/>), and gives the lock up when the user is done, undoes the changes or leaves.
 /// </summary>
-public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleService schedules, SongLibraryService songs, LibraryService library, NoteService notes, SharingService sharing) : ViewModelBase(user)
+public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleService schedules, SongLibraryService songs, LibraryService library, NoteService notes, SharingService sharing, RoleService roles) : ViewModelBase(user)
 {
     /// <summary>How often an open editor renews its lock (the lock itself lasts two minutes).</summary>
     public static readonly TimeSpan RenewInterval = TimeSpan.FromSeconds(30);
@@ -93,6 +93,8 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
             await LoadLibrarySongsAsync(id).ConfigureAwait(false);
             Comments = await notes.ListCommentsAsync(id, scheduleId).ConfigureAwait(false);
             ShareLink = await sharing.ShareLinkAsync(id, scheduleId).ConfigureAwait(false);
+            Roles = await roles.ListAsync(id, scheduleId).ConfigureAwait(false);
+            People = await roles.PeopleAsync(id).ConfigureAwait(false);
         });
     }
 
@@ -403,6 +405,28 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
     }
 
     /// <summary>Marks the schedule final (apps may then download it) or back to draft, without edit mode.</summary>
+    /// <summary>Who does what in this service.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<RoleView> Roles { get; set; } = [];
+
+    /// <summary>The members a task can be given to.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<(Guid Id, string Name)> People { get; set; } = [];
+
+    /// <summary>Adds a task, done by a member or by someone without an account. True when added.</summary>
+    public Task<bool> AddRoleAsync(string? role, Guid? memberId, string? personName) => RunAsync(async id =>
+    {
+        await roles.AddAsync(id, _id, role ?? string.Empty, memberId, personName).ConfigureAwait(false);
+        Roles = await roles.ListAsync(id, _id).ConfigureAwait(false);
+    });
+
+    /// <summary>Removes a task.</summary>
+    public Task<bool> RemoveRoleAsync(Guid roleId) => RunAsync(async id =>
+    {
+        await roles.RemoveAsync(id, roleId).ConfigureAwait(false);
+        Roles = await roles.ListAsync(id, _id).ConfigureAwait(false);
+    });
+
     /// <summary>The path of the schedule's read-only share link (after the portal address), or null when not shared.</summary>
     [ObservableProperty]
     public partial string? ShareLink { get; set; }

@@ -197,6 +197,13 @@ concept*.
 Liturgieën worden enige tijd na hun datum automatisch verwijderd: na 14 dagen, tenzij een eigenaar een andere
 termijn heeft ingesteld.
 
+### Wie doet wat
+
+Leg onder *Wie doet wat* op de pagina van een liturgie vast wie leidt, preekt, leest of het geluid doet: typ of kies
+een *Taak*, kies onder *Wie* het lid (of *Iemand zonder account* en een naam) en kies *Taak toevoegen*. Elk lid kan
+dit, ook terwijl iemand anders de liturgie bewerkt. Elk lid ziet zijn eigen taken in komende diensten onder *Mijn
+volgende taken* op het *Overzicht*.
+
 ### De orde van dienst delen
 
 Muzikanten en lezers hebben vaak geen account. Kies op de pagina van een liturgie *Delen* en *Deellink maken*.

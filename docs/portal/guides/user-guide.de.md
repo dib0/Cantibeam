@@ -202,6 +202,14 @@ Entwurf*.
 Abläufe werden einige Zeit nach ihrem Datum automatisch entfernt: nach 14 Tagen, es sei denn, ein Inhaber hat einen
 anderen Zeitraum eingestellt.
 
+### Wer macht was
+
+Halten Sie unter *Wer macht was* auf der Seite eines Ablaufs fest, wer leitet, predigt, liest oder den Ton macht:
+Geben Sie eine *Aufgabe* ein oder wählen Sie eine, wählen Sie unter *Wer* das Mitglied (oder *Jemand ohne Konto* und
+einen Namen) und wählen Sie *Aufgabe hinzufügen*. Jedes Mitglied kann das, auch während jemand anderes den Ablauf
+bearbeitet. Jedes Mitglied sieht seine eigenen Aufgaben in kommenden Gottesdiensten unter *Meine nächsten Aufgaben* in
+der *Übersicht*.
+
 ### Den Ablauf teilen
 
 Musiker und Lesende haben oft kein Konto. Wählen Sie auf der Seite eines Ablaufs *Teilen* und *Link zum Teilen

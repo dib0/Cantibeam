@@ -13,9 +13,13 @@ namespace Cantibeam.Portal.ViewModels;
 
 /// <summary>The overview: who you are, the next service, drafts due soon, the coming schedules and unread notes.</summary>
 public sealed partial class DashboardViewModel(
-    CurrentUser user, MemberService members, ScheduleService schedules, NoteService notes, PortalDb portal, LibraryService library, AppLinkService links)
+    CurrentUser user, MemberService members, ScheduleService schedules, NoteService notes, PortalDb portal, LibraryService library, AppLinkService links, RoleService roles)
     : ViewModelBase(user)
 {
+    /// <summary>The user's tasks in coming services.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<TaskView> MyTasks { get; set; } = [];
+
     /// <summary>One step of getting an organisation started, for its owners.</summary>
     public sealed record SetupStep(string Text, string Href, bool Done);
 
@@ -56,6 +60,7 @@ public sealed partial class DashboardViewModel(
         Upcoming = [.. coming.Skip(1).Take(5)];
         UnreadNotes = [.. (await notes.ListAsync(id).ConfigureAwait(false)).Where(n => n.ToMe && !n.IsRead).Take(5)];
         Setup = Profile.IsOwner ? await SetupAsync(id).ConfigureAwait(false) : [];
+        MyTasks = await roles.MyTasksAsync(id, 5).ConfigureAwait(false);
     });
 
     private async Task<IReadOnlyList<SetupStep>> SetupAsync(Guid id)

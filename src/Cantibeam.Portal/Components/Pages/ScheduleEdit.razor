@@ -463,6 +463,61 @@
 
 @if (Vm.Schedule is not null)
 {
+    <section class="card roles" aria-labelledby="roles-heading" style="margin-top:28px">
+        <h2 id="roles-heading">@T("Who does what")</h2>
+        @if (Vm.Roles.Count == 0)
+        {
+            <p class="empty">@T("No tasks given yet.")</p>
+        }
+        else
+        {
+            <ul class="item-list role-list">
+                @foreach (var role in Vm.Roles)
+                {
+                    <li class="item" @key="role.Id">
+                        <span class="item-glyph" aria-hidden="true">✓</span>
+                        <span><span class="item-title">@role.Role</span><br /><span class="item-kind">@role.PersonName@(role.Mine ? " " + T("(you)") : null)</span></span>
+                        <span class="item-actions">
+                            <button type="button" class="icon-btn" @onclick="() => Vm.RemoveRoleAsync(role.Id)" aria-label="@F("Remove {0}: {1}", role.Role, role.PersonName)"><Icon Name="remove" /></button>
+                        </span>
+                    </li>
+                }
+            </ul>
+        }
+        <div class="grid-2">
+            <div class="field">
+                <label for="role-task">@T("Task")</label>
+                <input id="role-task" type="text" list="role-suggestions" @bind="roleTask" maxlength="100" autocomplete="off" />
+                <datalist id="role-suggestions">
+                    @foreach (var suggestion in RoleSuggestions)
+                    {
+                        <option value="@suggestion"></option>
+                    }
+                </datalist>
+            </div>
+            <div class="field">
+                <label for="role-person">@T("Who")</label>
+                <select id="role-person" @bind="rolePerson">
+                    <option value="">@T("Choose a member")</option>
+                    @foreach (var person in Vm.People)
+                    {
+                        <option value="@person.Id">@person.Name</option>
+                    }
+                    <option value="other">@T("Someone without an account")</option>
+                </select>
+            </div>
+        </div>
+        @if (rolePerson == "other")
+        {
+            <div class="field">
+                <label for="role-name">@T("Name")</label>
+                <input id="role-name" type="text" @bind="roleName" maxlength="100" />
+            </div>
+        }
+        <PanelAlert Text="@ErrorIn("role")" />
+        <button type="button" class="btn" @onclick="AddRoleAsync" disabled="@Vm.IsBusy">@T("Add task")</button>
+    </section>
+
     <section class="card comments" aria-labelledby="comments-heading" style="margin-top:28px">
         <h2 id="comments-heading">@T("Notes on this schedule")</h2>
         <p class="hint">@T("For everyone who plans this service. Whoever made it, changed it last or wrote a note on it gets an e-mail.")</p>
@@ -520,6 +575,16 @@
     private bool newSongOpen;
     private string? templateName;
     private string commentText = string.Empty;
+    private string roleTask = string.Empty;
+    private string rolePerson = string.Empty;
+    private string roleName = string.Empty;
+
+    // Usual tasks to choose from; any other task can be typed.
+    private string[] RoleSuggestions =>
+    [
+        T("Worship leader"), T("Preacher"), T("Reader"), T("Music"), T("Singer"), T("Sound"), T("Projection"), T("Livestream"),
+        T("Children's church"), T("Welcome"),
+    ];
     private string? passageBible;
     private string passageReference = string.Empty;
     private CancellationTokenSource? renewing;
@@ -861,6 +926,17 @@
         {
             ClearNewSong();
         }
+    }
+
+    private async Task AddRoleAsync()
+    {
+        Guid? member = Guid.TryParse(rolePerson, out var id) ? id : null;
+        if (await Vm.AddRoleAsync(roleTask, member, member is null ? roleName : null))
+        {
+            roleTask = roleName = rolePerson = string.Empty;
+        }
+
+        NoteError("role");
     }
 
     private async Task CommentAsync()

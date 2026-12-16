@@ -202,6 +202,13 @@ choisissez *Repasser en brouillon*.
 Les déroulements sont supprimés automatiquement quelque temps après leur date : au bout de 14 jours, sauf si un
 propriétaire a choisi une autre durée.
 
+### Qui fait quoi
+
+Sous *Qui fait quoi* sur la page d'un déroulement, notez qui dirige, prêche, lit ou s'occupe du son : saisissez ou
+choisissez une *Tâche*, choisissez le membre sous *Qui* (ou *Quelqu'un sans compte* et un nom) puis choisissez
+*Ajouter une tâche*. Tout membre peut le faire, même pendant que quelqu'un d'autre modifie le déroulement. Chaque
+membre voit ses propres tâches dans les cultes à venir sous *Mes prochaines tâches* dans la *Vue d'ensemble*.
+
 ### Partager l'ordre du culte
 
 Les musiciens et les lecteurs n'ont souvent pas de compte. Sur la page d'un déroulement, choisissez *Partager* puis

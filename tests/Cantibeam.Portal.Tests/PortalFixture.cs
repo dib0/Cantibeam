@@ -76,6 +76,8 @@ public sealed class PortalFixture : IAsyncDisposable
 
     public SharingService Sharing => Get<SharingService>();
 
+    public RoleService Roles => Get<RoleService>();
+
     public SongLibraryService Songs => Get<SongLibraryService>();
 
     public LibraryService Library => Get<LibraryService>();

@@ -68,6 +68,25 @@
     </section>
 }
 
+@if (Vm.MyTasks.Count > 0)
+{
+    <section class="card" aria-labelledby="tasks-heading" style="margin-top:20px">
+        <h2 id="tasks-heading">@T("My next tasks")</h2>
+        <ul class="item-list">
+            @foreach (var task in Vm.MyTasks)
+            {
+                <li class="item">
+                    <span class="item-glyph" aria-hidden="true">✓</span>
+                    <span>
+                        <a class="item-title" href="/schedules/@task.ScheduleId">@task.Role</a><br />
+                        <span class="item-kind">@task.Title · @When(task.Date)</span>
+                    </span>
+                </li>
+            }
+        </ul>
+    </section>
+}
+
 @if (Vm.DraftsDue.Count > 0)
 {
     <section class="card" aria-labelledby="due-heading" style="margin-top:20px">
