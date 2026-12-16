@@ -10,6 +10,7 @@ Cantibeam is a .NET 10 port of [Quelea](https://github.com/quelea-projection/Que
 
 - **Windows x64:** `cantibeam-<version>-win-x64-setup.exe` (installer) from the releases page
 - **Linux x64:** `cantibeam-<version>-linux-x64.tar.gz` (a single binary, plus `install.sh` for a per-user install)
+- **Arch Linux and Flatpak:** the package files are in `packaging/` (see `packaging/README.md`)
 
 No Java or .NET runtime is needed. The Windows installer includes everything; on Linux, install VLC for video and audio, and LibreOffice to show PowerPoint files.
 

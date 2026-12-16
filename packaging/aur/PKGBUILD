@@ -1,0 +1,28 @@
+# Maintainer: Bas van den Berg
+# Cantibeam for Arch Linux, from the Linux build on the GitHub release page.
+# Before publishing a new version, run packaging/update-packages.sh <version> <tarball> to set pkgver and the checksum,
+# then: makepkg --printsrcinfo > .SRCINFO
+pkgname=cantibeam-bin
+pkgver=2027.2
+pkgrel=1
+pkgdesc="Church projection for lyrics, Bible passages and media"
+arch=('x86_64')
+url="https://github.com/dib0/Cantibeam"
+license=('GPL-3.0-or-later')
+depends=('vlc' 'icu' 'fontconfig' 'libx11' 'libice' 'libsm' 'openssl' 'zlib' 'hicolor-icon-theme' 'shared-mime-info')
+optdepends=('pipewire-pulse: microphone for live captions and Bible references')
+provides=('cantibeam')
+conflicts=('cantibeam')
+# A single-file .NET program: stripping would break it.
+options=('!strip' '!debug')
+source=("$url/releases/download/v$pkgver/cantibeam-$pkgver-linux-x64.tar.gz")
+sha256sums=('SKIP')
+
+package() {
+  cd "cantibeam-$pkgver-linux-x64"
+  install -Dm755 cantibeam "$pkgdir/usr/bin/cantibeam"
+  install -Dm644 cantibeam.desktop "$pkgdir/usr/share/applications/cantibeam.desktop"
+  install -Dm644 cantibeam.png "$pkgdir/usr/share/icons/hicolor/256x256/apps/cantibeam.png"
+  install -Dm644 cantibeam-mime.xml "$pkgdir/usr/share/mime/packages/cantibeam.xml"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

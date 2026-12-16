@@ -1,0 +1,117 @@
+name: Linux packages
+
+# Builds the Arch Linux (AUR) and Flatpak packages from a fresh Linux build, to check them before a release.
+# Runs for release tags, or by hand from the Actions tab.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tarball:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.build.outputs.version }}
+    steps:
+      # actions/checkout cannot fetch from SHA-256 repositories (this one is), so fetch with git directly.
+      - name: Check out
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          auth="$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '[:space:]')"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 origin "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build the Linux tarball
+        id: build
+        run: |
+          version="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props | head -1)"
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then version="${GITHUB_REF_NAME#v}"; fi
+          build/publish-linux.sh "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: linux-tarball
+          path: artifacts/cantibeam-*.tar.gz
+
+  arch:
+    needs: tarball
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    steps:
+      - run: pacman -Syu --noconfirm git namcap
+      - name: Check out
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          auth="$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '[:space:]')"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 origin "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+      - uses: actions/download-artifact@v5
+        with:
+          name: linux-tarball
+          path: artifacts
+      - name: Build the package
+        shell: bash
+        run: |
+          v="${{ needs.tarball.outputs.version }}"
+          cp "artifacts/cantibeam-$v-linux-x64.tar.gz" packaging/aur/
+          bash packaging/update-packages.sh "$v" "packaging/aur/cantibeam-$v-linux-x64.tar.gz"
+          useradd -m builder
+          chown -R builder packaging/aur
+          cd packaging/aur
+          # The package is only checked here: its dependencies are not installed.
+          sudo -u builder makepkg -f --nodeps --noconfirm
+          sudo -u builder makepkg --printsrcinfo > .SRCINFO
+          namcap PKGBUILD *.pkg.tar.zst || true
+      - uses: actions/upload-artifact@v5
+        with:
+          name: aur
+          path: |
+            packaging/aur/PKGBUILD
+            packaging/aur/.SRCINFO
+            packaging/aur/*.pkg.tar.zst
+
+  flatpak:
+    needs: tarball
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-24.08
+      options: --privileged
+    steps:
+      - name: Check out
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          auth="$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '[:space:]')"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 origin "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+      - uses: actions/download-artifact@v5
+        with:
+          name: linux-tarball
+          path: artifacts
+      - name: Use the fresh build instead of the release download
+        shell: bash
+        run: |
+          v="${{ needs.tarball.outputs.version }}"
+          bash packaging/update-packages.sh "$v" "artifacts/cantibeam-$v-linux-x64.tar.gz"
+          sed -i "s|url: https://github.com/dib0/Cantibeam/releases/download/.*|path: ../../artifacts/cantibeam-$v-linux-x64.tar.gz|" packaging/flatpak/io.github.dib0.Cantibeam.yml
+      - uses: flatpak/flatpak-github-actions/flatpak-builder@v6
+        with:
+          bundle: cantibeam.flatpak
+          manifest-path: packaging/flatpak/io.github.dib0.Cantibeam.yml
+          cache-key: flatpak-builder-${{ github.sha }}

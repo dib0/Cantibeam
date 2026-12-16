@@ -15,6 +15,7 @@ install -m 755 "$out/Cantibeam" "$pkg/cantibeam"
 install -m 644 "$root/src/Cantibeam.App/Assets/cantibeam.png" "$pkg/cantibeam.png"
 install -m 644 "$root/LICENSE" "$pkg/LICENSE"
 install -m 644 "$root/README.md" "$pkg/README.md"
+install -m 644 "$root/packaging/linux/cantibeam-mime.xml" "$pkg/cantibeam-mime.xml"
 cat > "$pkg/cantibeam.desktop" <<DESKTOP
 [Desktop Entry]
 Type=Application
@@ -34,6 +35,8 @@ here="$(cd "$(dirname "$0")" && pwd)"
 install -Dm755 "$here/cantibeam" "$HOME/.local/bin/cantibeam"
 install -Dm644 "$here/cantibeam.png" "$HOME/.local/share/icons/hicolor/256x256/apps/cantibeam.png"
 install -Dm644 "$here/cantibeam.desktop" "$HOME/.local/share/applications/cantibeam.desktop"
+install -Dm644 "$here/cantibeam-mime.xml" "$HOME/.local/share/mime/packages/cantibeam.xml"
+command -v update-mime-database >/dev/null && update-mime-database "$HOME/.local/share/mime" || true
 command -v update-desktop-database >/dev/null && update-desktop-database "$HOME/.local/share/applications" || true
 echo "Installed to ~/.local/bin/cantibeam"
 command -v vlc >/dev/null || echo "For video and audio, install VLC as well (for example: sudo apt install vlc)."

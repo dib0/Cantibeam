@@ -7,3 +7,4 @@
 *.ico binary
 *.lobs binary
 *.script text eol=lf
+packaging/** text eol=lf

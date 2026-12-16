@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.dib0.Cantibeam</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Cantibeam</name>
+  <summary>Church projection for lyrics, Bible passages and media</summary>
+  <developer id="io.github.dib0">
+    <name>Bas van den Berg</name>
+  </developer>
+  <description>
+    <p>Cantibeam puts song lyrics, Bible passages, announcements, pictures, videos and presentations on the projector during a church service, with a separate stage view for the musicians.</p>
+    <ul>
+      <li>A song library with chords, translations and song sheets, and importers for many other programs</li>
+      <li>Bible passages in one or two translations</li>
+      <li>A schedule for the service, with countdowns, notices and live captions</li>
+      <li>Remote control from a phone, a Stream Deck or Bitfocus Companion</li>
+    </ul>
+    <p>Cantibeam is based on Quelea.</p>
+  </description>
+  <launchable type="desktop-id">io.github.dib0.Cantibeam.desktop</launchable>
+  <url type="homepage">https://github.com/dib0/Cantibeam</url>
+  <url type="bugtracker">https://github.com/dib0/Cantibeam/issues</url>
+  <content_rating type="oars-1.1" />
+  <provides>
+    <mediatype>application/x-cantibeam-schedule</mediatype>
+  </provides>
+  <releases>
+    <release version="2027.2" date="2026-12-16" />
+  </releases>
+</component>

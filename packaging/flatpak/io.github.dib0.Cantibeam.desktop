@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Cantibeam
+Comment=Church projection for lyrics, Bible passages and media
+Exec=cantibeam %f
+Icon=io.github.dib0.Cantibeam
+Categories=AudioVideo;Presentation;Office;
+MimeType=application/x-cantibeam-schedule;
+Terminal=false
+StartupWMClass=Cantibeam
