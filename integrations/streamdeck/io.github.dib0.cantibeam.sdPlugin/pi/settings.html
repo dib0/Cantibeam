@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cantibeam</title>
+<style>
+  body { font: 13px system-ui, sans-serif; color: #d8d8d8; background: #2d2d2d; margin: 0; padding: 8px 12px; }
+  label { display: block; margin: 10px 0 3px; color: #9a9a9a; }
+  input[type=text], input[type=password] { box-sizing: border-box; width: 100%; padding: 5px 6px; background: #3d3d3d; color: #d8d8d8; border: 1px solid #555; border-radius: 3px; }
+  .row { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+  button { background: #3d3d3d; color: #d8d8d8; border: 1px solid #555; border-radius: 3px; padding: 4px 10px; cursor: pointer; }
+  #status { margin-top: 12px; line-height: 1.4; }
+  #status.ok { color: #6fcf86; }
+  #status.problem { color: #f0a35e; }
+  .hint, #fingerprint { color: #8a8a8a; font-size: 11px; word-break: break-all; margin-top: 4px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+  <div id="argumentBox" hidden>
+    <label for="argument" id="argumentLabel"></label>
+    <input type="text" id="argument" maxlength="200">
+  </div>
+  <label for="address">Address of the Cantibeam computer</label>
+  <input type="text" id="address" placeholder="192.168.1.20:1113">
+  <div class="row"><input type="checkbox" id="https" checked><span>Encrypted (HTTPS), as in Cantibeam</span></div>
+  <label for="token">Control token</label>
+  <input type="password" id="token" autocomplete="off">
+  <div class="hint">In Cantibeam: Options &gt; Network, turn on the control API and press Copy.</div>
+  <div id="status"></div>
+  <div id="certificate" hidden>
+    <div id="fingerprint"></div>
+    <div class="row"><button id="forget" type="button">Forget certificate</button></div>
+  </div>
+<script>
+  'use strict';
+  const LABELS = {
+    section: ['Section', 'Such as C, V2 or B: the key jumps there in the live song.'],
+    item: ['Item number', 'The place in the schedule, from 1.'],
+    message: ['Message', 'Shown on the stage view while the key is lit; press Clear message to remove it.'],
+  };
+  let socket, uuid, action, context, global = {};
+  const $ = id => document.getElementById(id);
+
+  function send(message) {
+    if (socket && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(message));
+  }
+
+  function saveGlobal() {
+    global = { ...global, address: $('address').value.trim(), https: $('https').checked, token: $('token').value.trim() };
+    send({ event: 'setGlobalSettings', context: uuid, payload: global });
+  }
+
+  function saveArgument() {
+    send({ event: 'setSettings', action, context, payload: { argument: $('argument').value.trim() } });
+  }
+
+  function showStatus(payload) {
+    global.fingerprint = payload.fingerprint;
+    const box = $('status');
+    box.textContent = payload.message;
+    box.className = payload.status === 'ok' ? 'ok' : 'problem';
+    $('certificate').hidden = !payload.fingerprint;
+    $('fingerprint').textContent = payload.fingerprint ? 'Certificate (SHA-256): ' + payload.fingerprint + '. It should match the fingerprint in Cantibeam: Options > Network.' : '';
+  }
+
+  window.connectElgatoStreamDeckSocket = (port, pluginUuid, registerEvent, info, actionInfo) => {
+    uuid = pluginUuid;
+    const about = JSON.parse(actionInfo);
+    action = about.action;
+    context = about.context;
+    const name = action.slice(action.lastIndexOf('.') + 1);
+    if (LABELS[name]) {
+      $('argumentBox').hidden = false;
+      $('argumentLabel').textContent = LABELS[name][0];
+      $('argument').placeholder = LABELS[name][1];
+      $('argument').value = about.payload?.settings?.argument ?? '';
+    }
+    socket = new WebSocket('ws://127.0.0.1:' + port);
+    socket.addEventListener('open', () => {
+      send({ event: registerEvent, uuid: pluginUuid });
+      send({ event: 'getGlobalSettings', context: pluginUuid });
+    });
+    socket.addEventListener('message', event => {
+      const message = JSON.parse(event.data);
+      if (message.event === 'didReceiveGlobalSettings') {
+        global = message.payload.settings || {};
+        $('address').value = global.address || '';
+        $('https').checked = global.https !== false;
+        $('token').value = global.token || '';
+      } else if (message.event === 'sendToPropertyInspector') {
+        showStatus(message.payload);
+      }
+    });
+  };
+
+  $('address').addEventListener('change', saveGlobal);
+  $('https').addEventListener('change', saveGlobal);
+  $('token').addEventListener('change', saveGlobal);
+  $('argument').addEventListener('change', saveArgument);
+  $('forget').addEventListener('click', () => send({ event: 'sendToPlugin', action, context, payload: { forgetCertificate: true } }));
+</script>
+</body>
+</html>

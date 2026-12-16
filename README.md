@@ -114,6 +114,10 @@ For a slideshow before the service, add an image group, then **Edit item** on it
 - **Video backgrounds:** in Tools > Themes a theme's background can be a colour, a picture or a video. A video plays silently in a loop behind the text while the item is live.
 - **Logo screen:** **Ctrl+L**, the star button on the live panel or the remote shows your logo on black instead of the live content. Choose the picture and its size in Options.
 
+### Stream Deck and Companion
+
+Plug a Stream Deck (the second version, MK.2 or XL) into the Cantibeam computer and turn it on under **Options > Stream Deck**: Cantibeam draws the keys itself, without the Elgato software, and lights them up for black screen, hidden text, the logo and the live item. With the Elgato software, or from another computer, use the plugin in [integrations/streamdeck](integrations/streamdeck), which talks to Cantibeam's [control API](docs/control-api.md) with a token from **Options > Network**.
+
 ### NDI output
 
 Turn on NDI output under **Options > Network** to send the projector picture (notices and logo included) over the network as an NDI source, for OBS, vMix, a streaming computer or an NDI monitor. It works without a projector window too. Cantibeam uses the NDI runtime that comes with [NDI Tools](https://ndi.video/tools/) or the free NDI Runtime; install one of them first.

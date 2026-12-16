@@ -1,0 +1,283 @@
+{
+  "Name": "Cantibeam",
+  "Version": "1.0.0.0",
+  "Author": "Cantibeam",
+  "Description": "Control Cantibeam, the free church presentation program: slides, items, black screen, logo, song sections and stage messages, with keys that show the live state.",
+  "URL": "https://github.com/dib0/Cantibeam",
+  "Icon": "imgs/plugin",
+  "Category": "Cantibeam",
+  "CategoryIcon": "imgs/category",
+  "CodePath": "bin/plugin.js",
+  "Nodejs": {
+    "Version": "24"
+  },
+  "SDKVersion": 2,
+  "Software": {
+    "MinimumVersion": "7.1"
+  },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    },
+    {
+      "Platform": "mac",
+      "MinimumVersion": "12"
+    }
+  ],
+  "UUID": "io.github.dib0.cantibeam",
+  "Actions": [
+    {
+      "UUID": "io.github.dib0.cantibeam.previous",
+      "Name": "Previous slide",
+      "Tooltip": "Shows the previous slide of the live item.",
+      "Icon": "imgs/actions/previous",
+      "States": [
+        {
+          "Image": "imgs/actions/previous-key",
+          "TitleAlignment": "bottom",
+          "FontSize": 10
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "pi/settings.html",
+      "SupportedInMultiActions": true
+    },
+    {
+      "UUID": "io.github.dib0.cantibeam.next",
+      "Name": "Next slide",
+      "Tooltip": "Shows the next slide of the live item.",
+      "Icon": "imgs/actions/next",
+      "States": [
+        {
+          "Image": "imgs/actions/next-key",
+          "TitleAlignment": "bottom",
+          "FontSize": 10
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "pi/settings.html",
+      "SupportedInMultiActions": true
+    },
+    {
+      "UUID": "io.github.dib0.cantibeam.previous-item",
+      "Name": "Previous item",
+      "Tooltip": "Puts the item before the live one live.",
+      "Icon": "imgs/actions/previous-item",
+      "States": [
+        {
+          "Image": "imgs/actions/previous-item-key",
+          "TitleAlignment": "bottom",
+          "FontSize": 10
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "pi/settings.html",
+      "SupportedInMultiActions": true
+    },
+    {
+      "UUID": "io.github.dib0.cantibeam.next-item",
+      "Name": "Next item",
+      "Tooltip": "Puts the item after the live one live.",
+      "Icon": "imgs/actions/next-item",
+      "States": [
+        {
+          "Image": "imgs/actions/next-item-key",
+          "TitleAlignment": "bottom",
+          "FontSize": 10
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "pi/settings.html",
+      "SupportedInMultiActions": true
+    },
+    {
+      "UUID": "io.github.dib0.cantibeam.black",
+      "Name": "Black screen",
+      "Tooltip": "Turns Black screen on or off. Lit red while the screen is black.",
+      "Icon": "imgs/actions/black",
+      "States": [
+        {
+          "Image": "imgs/actions/black-key",
+          "TitleAlignment": "bottom",
+          "FontSize": 10
+        },
+        {
+          "Image": "imgs/actions/black-on",
+          "TitleAlignment": "bottom",
+          "FontSize": 10
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "pi/settings.html",
+      "SupportedInMultiActions": true,
+      "DisableAutomaticStates": true
+    },
+    {
+      "UUID": "io.github.dib0.cantibeam.hide",
+      "Name": "Hide text",
+      "Tooltip": "Hides or shows the text. Lit orange while the text is hidden.",
+      "Icon": "imgs/actions/hide",
+      "States": [
+        {
+          "Image": "imgs/actions/hide-key",
+          "TitleAlignment": "bottom",
+          "FontSize": 10
+        },
+        {
+          "Image": "imgs/actions/hide-on",
+          "TitleAlignment": "bottom",
+          "FontSize": 10
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "pi/settings.html",
+      "SupportedInMultiActions": true,
+      "DisableAutomaticStates": true
+    },
+    {
+      "UUID": "io.github.dib0.cantibeam.logo",
+      "Name": "Logo",
+      "Tooltip": "Shows or hides the logo. Lit blue while the logo shows.",
+      "Icon": "imgs/actions/logo",
+      "States": [
+        {
+          "Image": "imgs/actions/logo-key",
+          "TitleAlignment": "bottom",
+          "FontSize": 10
+        },
+        {
+          "Image": "imgs/actions/logo-on",
+          "TitleAlignment": "bottom",
+          "FontSize": 10
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "pi/settings.html",
+      "SupportedInMultiActions": true,
+      "DisableAutomaticStates": true
+    },
+    {
+      "UUID": "io.github.dib0.cantibeam.clear",
+      "Name": "Clear",
+      "Tooltip": "Clears the live screen.",
+      "Icon": "imgs/actions/clear",
+      "States": [
+        {
+          "Image": "imgs/actions/clear-key",
+          "TitleAlignment": "bottom",
+          "FontSize": 10
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "pi/settings.html",
+      "SupportedInMultiActions": true
+    },
+    {
+      "UUID": "io.github.dib0.cantibeam.section",
+      "Name": "Go to section",
+      "Tooltip": "Jumps to a section of the live song, such as C, V2 or B.",
+      "Icon": "imgs/actions/section",
+      "States": [
+        {
+          "Image": "imgs/actions/section-key",
+          "TitleAlignment": "middle",
+          "FontSize": 16
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "pi/settings.html",
+      "SupportedInMultiActions": true
+    },
+    {
+      "UUID": "io.github.dib0.cantibeam.item",
+      "Name": "Go to item",
+      "Tooltip": "Puts an item of the schedule live. Lit green while it is live.",
+      "Icon": "imgs/actions/item",
+      "States": [
+        {
+          "Image": "imgs/actions/item-key",
+          "TitleAlignment": "middle",
+          "FontSize": 11
+        },
+        {
+          "Image": "imgs/actions/item-on",
+          "TitleAlignment": "middle",
+          "FontSize": 11
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "pi/settings.html",
+      "SupportedInMultiActions": true,
+      "DisableAutomaticStates": true
+    },
+    {
+      "UUID": "io.github.dib0.cantibeam.message",
+      "Name": "Stage message",
+      "Tooltip": "Shows a message on the stage view.",
+      "Icon": "imgs/actions/message",
+      "States": [
+        {
+          "Image": "imgs/actions/message-key",
+          "TitleAlignment": "bottom",
+          "FontSize": 10
+        },
+        {
+          "Image": "imgs/actions/message-on",
+          "TitleAlignment": "bottom",
+          "FontSize": 10
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "pi/settings.html",
+      "SupportedInMultiActions": true,
+      "DisableAutomaticStates": true
+    },
+    {
+      "UUID": "io.github.dib0.cantibeam.clear-message",
+      "Name": "Clear stage message",
+      "Tooltip": "Removes the stage message. Lit while one shows.",
+      "Icon": "imgs/actions/clear-message",
+      "States": [
+        {
+          "Image": "imgs/actions/clear-message-key",
+          "TitleAlignment": "bottom",
+          "FontSize": 10
+        },
+        {
+          "Image": "imgs/actions/clear-message-on",
+          "TitleAlignment": "bottom",
+          "FontSize": 10
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "pi/settings.html",
+      "SupportedInMultiActions": true,
+      "DisableAutomaticStates": true
+    }
+  ]
+}

@@ -34,6 +34,11 @@ jobs:
       - run: dotnet test --project tests/Cantibeam.Tests -c Release --no-build
       - run: dotnet test --project tests/Cantibeam.App.Tests -c Release --no-build
       - run: dotnet test --project tests/Cantibeam.Portal.Tests -c Release --no-build
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Test the Stream Deck plugin
+        run: node --test "integrations/streamdeck/test/*.test.js"
 
   package-windows:
     needs: test
@@ -60,10 +65,17 @@ jobs:
         run: |
           $version = if ($env:GITHUB_REF -like 'refs/tags/v*') { $env:GITHUB_REF_NAME.TrimStart('v') } else { $null }
           if ($version) { ./build/build-installer.ps1 -Version $version } else { ./build/build-installer.ps1 }
+      - name: Pack the Stream Deck plugin
+        shell: pwsh
+        run: ./build/pack-integrations.ps1
       - uses: actions/upload-artifact@v5
         with:
           name: cantibeam-windows
           path: artifacts/installer/*
+      - uses: actions/upload-artifact@v5
+        with:
+          name: cantibeam-integrations
+          path: artifacts/integrations/*
 
   package-linux:
     needs: test

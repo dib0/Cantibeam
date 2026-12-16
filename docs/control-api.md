@@ -1,7 +1,8 @@
 # Cantibeam control API
 
 The control API lets other tools drive the live screen: the Cantibeam Stream Deck plugin, the Bitfocus Companion
-module, or a script of your own. It uses the same commands and state as the phone remote control, with a token
+module, or a script of your own. (A Stream Deck plugged into the Cantibeam computer needs none of this: turn it on
+in Options > Stream Deck.) It uses the same commands and state as the phone remote control, with a token
 instead of a password sign-in.
 
 ## Turning it on
@@ -67,3 +68,7 @@ ignored when nothing is.
 curl -k -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{"action":"section","text":"C"}' https://192.168.1.20:1113/api/v1/command
 ```
+
+## Ready-made clients
+
+- `integrations/streamdeck`: a plugin for the Elgato Stream Deck program.
