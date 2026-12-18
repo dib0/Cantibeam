@@ -43,6 +43,16 @@ public sealed partial class TranslationTests
         }
     }
 
+    [Theory]
+    [MemberData(nameof(Languages))]
+    public void Translations_are_not_garbled_by_a_wrong_encoding(string language)
+    {
+        // UTF-8 read as Windows-1252 turns "é" into "Ã©" and "’" into "â€™".
+        var garbled = Load(language).Where(t => t.Value.Contains('\u00c3', StringComparison.Ordinal) || t.Value.Contains("\u00e2\u20ac", StringComparison.Ordinal)
+            || t.Value.Contains('\u00c2', StringComparison.Ordinal) || t.Value.Contains('\ufffd', StringComparison.Ordinal)).Select(t => t.Key).ToList();
+        Assert.True(garbled.Count == 0, $"{language}.json has garbled texts:{Environment.NewLine}{string.Join(Environment.NewLine, garbled)}");
+    }
+
     private static List<string> Placeholders(string text) => [.. PlaceholderRegex().Matches(text).Select(m => m.Value).Order(StringComparer.Ordinal)];
 
     private static Dictionary<string, string> Load(string language)
