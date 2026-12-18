@@ -383,7 +383,8 @@ public sealed class PortalClient : IDisposable
                              ?? throw new PortalClientException(PortalFailure.Unreachable, "The portal sent an answer that could not be read.");
                 _accessToken = tokens.AccessToken;
                 _accessExpires = _clock.GetUtcNow().AddSeconds(Math.Max(0, tokens.ExpiresIn - 60));
-                await _tokens.SaveAsync(tokens.RefreshToken, cancellationToken).ConfigureAwait(false);
+                // The portal has used the old token: keep the new one even when the sync is being stopped right now.
+                await _tokens.SaveAsync(tokens.RefreshToken, CancellationToken.None).ConfigureAwait(false);
                 return _accessToken;
             }
         }

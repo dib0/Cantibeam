@@ -309,6 +309,12 @@ public sealed class AppLinkService(PortalDb portal, AuditLog audit, ILogger<AppL
         var claimed = token.UsedAt is null
             && await db.AppTokens.IgnoreQueryFilters().Where(t => t.Id == token.Id && t.UsedAt == null)
                 .ExecuteUpdateAsync(u => u.SetProperty(t => t.UsedAt, now), cancellationToken).ConfigureAwait(false) == 1;
+        if (!claimed && await ReplacesLostAnswerAsync(db, token, now, cancellationToken).ConfigureAwait(false))
+        {
+            logger.LogInformation("App link {Link} refreshed again with its previous token; the answer to the first refresh was lost", token.AppLinkId);
+            claimed = true;
+        }
+
         if (!claimed)
         {
             var revoked = await db.AppLinks.IgnoreQueryFilters().Where(l => l.Id == token.AppLinkId).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
@@ -348,6 +354,47 @@ public sealed class AppLinkService(PortalDb portal, AuditLog audit, ILogger<AppL
         }
 
         return response;
+    }
+
+    /// <summary>How long after a refresh its token may be sent again because the answer never arrived.</summary>
+    public static readonly TimeSpan LostAnswerWindow = TimeSpan.FromHours(1);
+
+    /// <summary>A token sent again sooner than this after its refresh is racing, not retrying: that counts as reuse.</summary>
+    public static readonly TimeSpan LostAnswerMinDelay = TimeSpan.FromSeconds(10);
+
+    // The answer to a refresh can be lost after the portal used the token (the connection dropped, the app closed),
+    // and the app then still holds that token. When it comes again a little later, and the refresh token issued for
+    // it was never used, that one is withdrawn and new tokens are issued instead of revoking the link. A token used
+    // after it, or requests racing within seconds, still count as reuse.
+    private static async Task<bool> ReplacesLostAnswerAsync(Data.PortalDbContext db, AppToken token, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        if (token.UsedAt is not { } used || now - used > LostAnswerWindow || now - used < LostAnswerMinDelay)
+        {
+            return false;
+        }
+
+        var unused = await db.AppTokens.IgnoreQueryFilters()
+            .Where(t => t.AppLinkId == token.AppLinkId && t.Kind == AppTokenKind.Refresh && t.UsedAt == null)
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+
+        // Exactly one unused refresh token, issued by the refresh that used this one, and no other token used since.
+        if (unused is not [var issued] || (issued.ExpiresAt - AppToken.RefreshLifetime - used).Duration() > TimeSpan.FromMinutes(1)
+            || await db.AppTokens.IgnoreQueryFilters()
+                .AnyAsync(t => t.AppLinkId == token.AppLinkId && t.Kind == AppTokenKind.Refresh && t.Id != token.Id && t.UsedAt != null && t.UsedAt >= used, cancellationToken).ConfigureAwait(false))
+        {
+            return false;
+        }
+
+        if (await db.AppTokens.IgnoreQueryFilters().Where(t => t.Id == issued.Id && t.UsedAt == null)
+                .ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false) != 1)
+        {
+            return false;
+        }
+
+        // Used again now: should this answer get lost too, the next try is measured from here.
+        await db.AppTokens.IgnoreQueryFilters().Where(t => t.Id == token.Id)
+            .ExecuteUpdateAsync(u => u.SetProperty(t => t.UsedAt, now), cancellationToken).ConfigureAwait(false);
+        return true;
     }
 
     // Asked in a fresh context: the one that failed to save still holds the rejected changes.

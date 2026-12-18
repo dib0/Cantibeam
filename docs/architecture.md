@@ -565,7 +565,7 @@ The portal is **one operating system process** (Kestrel), with:
 | Two people edit one portal schedule | Lock in the database (holder and expiry), checked on every save and status change. An AI assistant takes the same lock for each change and is refused while anyone, its own member included, edits the schedule. |
 | A stale editor saves | The schedule's `Version` is a concurrency token: the save is refused. |
 | Two apps sync at once | Each organisation has a `ChangeCounter` concurrency token; `PortalDb.RetryOnConflictAsync` retries up to five times, so change versions stay unique and ordered. |
-| A refresh token is replayed | The token is marked used at the first exchange; a second use revokes the whole link. |
+| A refresh token is replayed | The token is marked used at the first exchange; a second use revokes the whole link. One exception keeps a lost answer from unlinking a device: the token used last, sent again between 10 seconds and 1 hour later while the refresh token issued for it was never used, withdraws that unused token and gets a new pair. |
 | Several portal instances start at once | The master key file is created with `FileMode.CreateNew`; migrations run before requests are served. |
 | Several instances run the clean-up | A lease row (`JobLease`) is taken with one conditional update; only its holder runs the job, about once an hour for all instances. |
 | Several instances send account mail | Each attempt is stored before the window is counted (`MailCount`), so instances acting at the same moment never pass a limit together. |

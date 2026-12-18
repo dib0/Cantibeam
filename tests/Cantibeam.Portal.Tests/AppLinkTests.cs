@@ -63,6 +63,48 @@ public sealed class AppLinkTests
     }
 
     [Fact]
+    public async Task A_refresh_whose_answer_was_lost_can_be_tried_again()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        var (_, tokens) = await portal.LinkAppAsync(owner, "Beamer PC");
+
+        // The answer never arrived (twice in a row): a minute later the app sends the same token again.
+        var lost = await portal.Links.RefreshAsync(tokens.RefreshToken, SyncApi.DesktopClientId, Ct);
+        portal.Clock.Advance(TimeSpan.FromMinutes(1));
+        var lostAgain = await portal.Links.RefreshAsync(tokens.RefreshToken, SyncApi.DesktopClientId, Ct);
+        portal.Clock.Advance(TimeSpan.FromMinutes(10));
+        var retried = await portal.Links.RefreshAsync(tokens.RefreshToken, SyncApi.DesktopClientId, Ct);
+        Assert.NotNull(await portal.Links.AuthenticateAsync(retried.AccessToken, Ct));
+        Assert.Null(await portal.Links.AuthenticateAsync(lost.AccessToken, Ct));
+        Assert.Single(await portal.Links.ListAsync(owner.Id, Ct));
+
+        // The withdrawn tokens no longer work; the new ones do.
+        await Assert.ThrowsAsync<OAuthException>(() => portal.Links.RefreshAsync(lost.RefreshToken, SyncApi.DesktopClientId, Ct));
+        await Assert.ThrowsAsync<OAuthException>(() => portal.Links.RefreshAsync(lostAgain.RefreshToken, SyncApi.DesktopClientId, Ct));
+        var next = await portal.Links.RefreshAsync(retried.RefreshToken, SyncApi.DesktopClientId, Ct);
+        Assert.Single(await portal.Links.ListAsync(owner.Id, Ct));
+
+        // Once the new token was used, the old one coming back is reuse: the link goes.
+        portal.Clock.Advance(TimeSpan.FromMinutes(1));
+        await Assert.ThrowsAsync<OAuthException>(() => portal.Links.RefreshAsync(tokens.RefreshToken, SyncApi.DesktopClientId, Ct));
+        Assert.Null(await portal.Links.AuthenticateAsync(next.AccessToken, Ct));
+        Assert.Empty(await portal.Links.ListAsync(owner.Id, Ct));
+    }
+
+    [Fact]
+    public async Task A_refresh_token_sent_again_after_an_hour_revokes_the_link()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        var (_, tokens) = await portal.LinkAppAsync(owner);
+        await portal.Links.RefreshAsync(tokens.RefreshToken, SyncApi.DesktopClientId, Ct);
+        portal.Clock.Advance(AppLinkService.LostAnswerWindow + TimeSpan.FromMinutes(1));
+        await Assert.ThrowsAsync<OAuthException>(() => portal.Links.RefreshAsync(tokens.RefreshToken, SyncApi.DesktopClientId, Ct));
+        Assert.Empty(await portal.Links.ListAsync(owner.Id, Ct));
+    }
+
+    [Fact]
     public async Task Access_tokens_expire_after_an_hour()
     {
         await using var portal = await PortalFixture.CreateAsync();
