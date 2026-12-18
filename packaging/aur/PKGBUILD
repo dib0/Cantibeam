@@ -15,7 +15,7 @@ provides=('cantibeam')
 conflicts=('cantibeam')
 # A single-file .NET program: stripping would break it.
 options=('!strip' '!debug')
-source=("$url/releases/download/v$pkgver/cantibeam-$pkgver-linux-x64.tar.gz")
+source=("$url/releases/download/V$pkgver/cantibeam-$pkgver-linux-x64.tar.gz")
 sha256sums=('SKIP')
 
 package() {

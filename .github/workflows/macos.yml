@@ -4,7 +4,7 @@ name: macOS
 # Runs for release tags, or by hand from the Actions tab.
 on:
   push:
-    tags: ['v*']
+    tags: ['v*', 'V*']
   workflow_dispatch:
 
 permissions:
@@ -58,7 +58,7 @@ jobs:
       - name: Build Cantibeam.app
         run: |
           version=""
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then version="${GITHUB_REF_NAME#v}"; fi
+          if [[ "$GITHUB_REF" == refs/tags/[vV]* ]]; then version="${GITHUB_REF_NAME#[vV]}"; fi
           build/publish-macos.sh $version ${{ matrix.rid }}
       - name: Check the signature
         run: codesign --verify --deep --strict "artifacts/macos-${{ matrix.rid }}/Cantibeam.app"

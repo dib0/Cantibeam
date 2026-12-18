@@ -74,7 +74,7 @@ modules:
       - install -Dm644 cantibeam-mime.xml /app/share/mime/packages/io.github.dib0.Cantibeam.xml
     sources:
       - type: archive
-        url: https://github.com/dib0/Cantibeam/releases/download/v2027.2/cantibeam-2027.2-linux-x64.tar.gz
+        url: https://github.com/dib0/Cantibeam/releases/download/V2027.2/cantibeam-2027.2-linux-x64.tar.gz
         sha256: 0000000000000000000000000000000000000000000000000000000000000000
         only-arches: [x86_64]
       - type: file

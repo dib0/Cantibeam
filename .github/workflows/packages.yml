@@ -4,7 +4,7 @@ name: Linux packages
 # Runs for release tags, or by hand from the Actions tab.
 on:
   push:
-    tags: ['v*']
+    tags: ['v*', 'V*']
   workflow_dispatch:
 
 permissions:
@@ -34,7 +34,7 @@ jobs:
         id: build
         run: |
           version="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props | head -1)"
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then version="${GITHUB_REF_NAME#v}"; fi
+          if [[ "$GITHUB_REF" == refs/tags/[vV]* ]]; then version="${GITHUB_REF_NAME#[vV]}"; fi
           build/publish-linux.sh "$version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v5

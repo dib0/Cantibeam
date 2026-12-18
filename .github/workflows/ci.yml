@@ -3,7 +3,7 @@ name: CI
 on:
   push:
     branches: [main]
-    tags: ['v*']
+    tags: ['v*', 'V*']
   pull_request:
 
 permissions:
@@ -70,7 +70,7 @@ jobs:
       - name: Build installer
         shell: pwsh
         run: |
-          $version = if ($env:GITHUB_REF -like 'refs/tags/v*') { $env:GITHUB_REF_NAME.TrimStart('v') } else { $null }
+          $version = if ($env:GITHUB_REF -like 'refs/tags/v*') { $env:GITHUB_REF_NAME.TrimStart('v', 'V') } else { $null }
           if ($version) { ./build/build-installer.ps1 -Version $version } else { ./build/build-installer.ps1 }
       - uses: actions/setup-node@v5
         with:
@@ -108,7 +108,7 @@ jobs:
       - name: Build package
         run: |
           version=""
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then version="${GITHUB_REF_NAME#v}"; fi
+          if [[ "$GITHUB_REF" == refs/tags/[vV]* ]]; then version="${GITHUB_REF_NAME#[vV]}"; fi
           build/publish-linux.sh $version
       - uses: actions/upload-artifact@v5
         with:
