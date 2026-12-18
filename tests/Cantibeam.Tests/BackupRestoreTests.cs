@@ -86,6 +86,39 @@ public sealed class BackupRestoreTests : IDisposable
     }
 
     [Fact]
+    public void Older_automatic_backups_are_kept_spread_over_days_and_weeks()
+    {
+        var folder = Path.Combine(_dir, "spread");
+        Directory.CreateDirectory(folder);
+
+        // Ten starts on Sunday 13 December, three on Thursday 10th, two a day on 1st-6th, and one in November.
+        var made = new List<DateTime>();
+        made.AddRange(Enumerable.Range(0, 10).Select(i => new DateTime(2026, 12, 13, 9, i, 0)));
+        made.AddRange(Enumerable.Range(0, 3).Select(i => new DateTime(2026, 12, 10, 19, i, 0)));
+        made.AddRange(Enumerable.Range(1, 6).SelectMany(d => new[] { new DateTime(2026, 12, d, 8, 0, 0), new DateTime(2026, 12, d, 20, 0, 0) }));
+        made.Add(new DateTime(2026, 11, 1, 9, 0, 0));
+        foreach (var time in made)
+        {
+            File.WriteAllText(Path.Combine(folder, AutomaticBackup.FileName(time)), "x");
+        }
+
+        AutomaticBackup.Prune(folder, keep: 3);
+
+        var left = Directory.EnumerateFiles(folder).Select(Path.GetFileName).Order(StringComparer.Ordinal).Reverse().ToList();
+        DateTime[] expected =
+        [
+            // The newest three, all from Sunday.
+            new(2026, 12, 13, 9, 9, 0), new(2026, 12, 13, 9, 8, 0), new(2026, 12, 13, 9, 7, 0),
+            // The newest of each of the last seven days with backups.
+            new(2026, 12, 10, 19, 2, 0), new(2026, 12, 6, 20, 0, 0), new(2026, 12, 5, 20, 0, 0), new(2026, 12, 4, 20, 0, 0),
+            new(2026, 12, 3, 20, 0, 0), new(2026, 12, 2, 20, 0, 0),
+            // The newest of each of the last four weeks with backups (Sunday to Saturday): 13th, 6th-10th, 1st-5th, and November.
+            new(2026, 11, 1, 9, 0, 0),
+        ];
+        Assert.Equal(expected.Select(AutomaticBackup.FileName), left);
+    }
+
+    [Fact]
     public async Task Whether_there_is_anything_to_back_up()
     {
         var paths = new AppPaths(Path.Combine(_dir, "fresh"));

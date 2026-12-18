@@ -45,8 +45,8 @@
           <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="188" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
             <CheckBox Grid.ColumnSpan="2" Content="Make a backup of the library each time Cantibeam starts" IsChecked="{Binding AutoBackup}" />
-            <TextBlock Grid.Row="1" Text="Backups to keep" VerticalAlignment="Center" />
-            <NumericUpDown Grid.Row="1" Grid.Column="1" Minimum="1" Maximum="365" Value="{Binding AutoBackupKeep}" FormatString="0" IsEnabled="{Binding AutoBackup}" AutomationProperties.Name="Backups to keep" />
+            <TextBlock Grid.Row="1" Text="Backups to keep" VerticalAlignment="Center" ToolTip.Tip="Besides these, the newest backup of each of the last 7 days and 4 weeks with backups is kept, so an older good copy is always there." />
+            <NumericUpDown Grid.Row="1" Grid.Column="1" Minimum="1" Maximum="365" Value="{Binding AutoBackupKeep}" FormatString="0" IsEnabled="{Binding AutoBackup}" AutomationProperties.Name="Backups to keep" ToolTip.Tip="Besides these, the newest backup of each of the last 7 days and 4 weeks with backups is kept, so an older good copy is always there." />
             <TextBlock Grid.Row="2" Text="Backup folder" VerticalAlignment="Center" />
             <DockPanel Grid.Row="2" Grid.Column="1" IsEnabled="{Binding AutoBackup}">
               <Button DockPanel.Dock="Right" Margin="6,0,0,0" Classes="square" AutomationProperties.Name="Use the default backup folder" ToolTip.Tip="Use the default backup folder" Command="{Binding UseDefaultBackupFolderCommand}"><PathIcon Data="{StaticResource Icon.Close}" /></Button>

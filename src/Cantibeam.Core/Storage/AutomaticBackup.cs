@@ -72,8 +72,8 @@ public static class AutomaticBackup
     }
 
     /// <summary>
-    /// Makes an automatic backup in <paramref name="folder"/> and deletes the oldest automatic backups there so that
-    /// <paramref name="keep"/> remain. Returns the new backup's path.
+    /// Makes an automatic backup in <paramref name="folder"/> and deletes the older automatic backups there that
+    /// <see cref="Prune"/> does not keep. Returns the new backup's path.
     /// </summary>
     public static async Task<string> RunAsync(AppPaths paths, string folder, int keep, DateTime now, CancellationToken cancellationToken = default)
     {
@@ -86,7 +86,18 @@ public static class AutomaticBackup
         return file;
     }
 
-    /// <summary>Deletes all but the newest <paramref name="keep"/> automatic backups in <paramref name="folder"/>; returns those deleted.</summary>
+    /// <summary>Besides the newest backups, the newest of each of this many days on which backups were made is kept.</summary>
+    public const int SpreadDays = 7;
+
+    /// <summary>And the newest of each of this many weeks (Sunday to Saturday) in which backups were made.</summary>
+    public const int SpreadWeeks = 4;
+
+    /// <summary>
+    /// Deletes the automatic backups in <paramref name="folder"/> except the newest <paramref name="keep"/> and, spread
+    /// over time, the newest of each of the last <see cref="SpreadDays"/> days and <see cref="SpreadWeeks"/> weeks with
+    /// backups: a mistake noticed only after many starts (a Sunday can easily have ten) still has a good copy from
+    /// before it. Returns those deleted.
+    /// </summary>
     public static IReadOnlyList<string> Prune(string folder, int keep)
     {
         if (!Directory.Exists(folder))
@@ -95,12 +106,18 @@ public static class AutomaticBackup
         }
 
         keep = Math.Clamp(keep, 1, MaxKeep);
+        var backups = Directory.EnumerateFiles(folder, AutomaticPrefix + "*.zip")
+            .Select(f => (File: f, Made: Stamp(Path.GetFileName(f), AutomaticPrefix)))
+            .Where(b => b.Made is not null)
+            .Select(b => (b.File, Made: b.Made!.Value))
+            .OrderByDescending(b => b.Made)
+            .ToList();
+        var kept = new HashSet<string>(backups.Take(keep).Select(b => b.File), StringComparer.Ordinal);
+        kept.UnionWith(backups.GroupBy(b => b.Made.Date).Take(SpreadDays).Select(day => day.First().File));
+        kept.UnionWith(backups.GroupBy(b => b.Made.Date.AddDays(-(int)b.Made.DayOfWeek)).Take(SpreadWeeks).Select(week => week.First().File));
+
         var deleted = new List<string>();
-        // The date and time in the name sort in the order they were made.
-        foreach (var old in Directory.EnumerateFiles(folder, AutomaticPrefix + "*.zip")
-                     .Where(f => Stamp(Path.GetFileName(f), AutomaticPrefix) is not null)
-                     .OrderByDescending(f => Path.GetFileName(f), StringComparer.Ordinal)
-                     .Skip(keep))
+        foreach (var old in backups.Select(b => b.File).Where(f => !kept.Contains(f)))
         {
             try
             {
