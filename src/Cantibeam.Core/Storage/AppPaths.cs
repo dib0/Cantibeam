@@ -15,6 +15,9 @@ public sealed class AppPaths
     public string Root { get; }
     public string DatabaseFile => Path.Combine(Root, "cantibeam.db");
     public string SettingsFile => Path.Combine(Root, "settings.json");
+
+    /// <summary>What the last portal sync saw; without it the next sync compares everything and deletes nothing.</summary>
+    public string PortalSyncStateFile => Path.Combine(Root, "portal-sync.json");
     public string BiblesDirectory => Path.Combine(Root, "bibles");
     public string MediaDirectory => Path.Combine(Root, "media");
     public string ImagesDirectory => Path.Combine(MediaDirectory, "images");

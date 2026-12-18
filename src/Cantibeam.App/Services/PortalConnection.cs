@@ -179,7 +179,7 @@ public sealed class PortalConnection : IPortalTokenStore, IDisposable
         _http.Dispose();
     }
 
-    private string StatePath => Path.Combine(_services.Paths.Root, "portal-sync.json");
+    private string StatePath => _services.Paths.PortalSyncStateFile;
 
     private SyncEngine Engine(PortalClient client) =>
         new(client, _services.Songs, _services.Paths.BiblesDirectory, _services.Paths.MediaDirectory, StatePath);

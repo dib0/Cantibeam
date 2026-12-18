@@ -142,6 +142,11 @@ public static class LibraryRestore
                 replaced.Add(Path.GetFileName(paths.SettingsFile));
             }
 
+            // What the portal sync saw belongs to the library being replaced. Kept, it would make the next sync take
+            // everything added since the backup for deleted here and delete it on the portal and every other device.
+            // It is moved aside (never in), so the next sync compares everything afresh.
+            replaced.Add(Path.GetFileName(paths.PortalSyncStateFile));
+
             Directory.CreateDirectory(previous);
             var movedAside = new List<string>();
             var movedIn = new List<string>();

@@ -142,6 +142,23 @@ public sealed class BackupRestoreTests : IDisposable
     }
 
     [Fact]
+    public async Task A_restore_forgets_what_the_portal_sync_saw_so_nothing_newer_is_deleted()
+    {
+        var paths = await DataFolderWith("Amazing Grace");
+        var backup = Path.Combine(_dir, "backup.zip");
+        await LibraryBackup.CreateAsync(paths, backup, cancellationToken: Ct);
+
+        // Synced after the backup: the sync state lists a picture the restored library does not have.
+        await File.WriteAllTextAsync(paths.PortalSyncStateFile, """{ "cursor": 42, "files": { "media/new.png": "abc" } }""", Ct);
+        Assert.Equal(Path.Combine(paths.Root, "portal-sync.json"), paths.PortalSyncStateFile);
+
+        await LibraryRestore.RestoreAsync(paths, backup, new DateTime(2026, 12, 18, 10, 0, 0), Ct);
+
+        Assert.False(File.Exists(paths.PortalSyncStateFile));
+        Assert.False(Directory.Exists(Path.Combine(paths.Root, "restore-previous")));
+    }
+
+    [Fact]
     public async Task A_restore_is_planned_for_the_next_start_and_done_once()
     {
         var paths = await DataFolderWith("Amazing Grace");
