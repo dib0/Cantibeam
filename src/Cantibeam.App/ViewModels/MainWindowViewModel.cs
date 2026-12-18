@@ -125,6 +125,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         {
             if (e.PropertyName == nameof(SlideDeckViewModel.Item))
             {
+                RememberLivePlace();
                 NextSlideCommand.NotifyCanExecuteChanged();
                 PreviousSlideCommand.NotifyCanExecuteChanged();
                 ClearLiveCommand.NotifyCanExecuteChanged();
@@ -514,10 +515,32 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         }
     }
 
-    /// <summary>Puts the item after (or before) the live one live; with nothing live, the first item.</summary>
+    // Where the live item is in the schedule, kept while it is there: when it is removed while live, the next item is
+    // the one that took its place (not the first of the schedule).
+    private int _livePlace = -1;
+
+    private void RememberLivePlace()
+    {
+        if (Live.Item is { } live && ScheduleItems.IndexOf(live) is var place and >= 0)
+        {
+            _livePlace = place;
+        }
+        else if (Live.Item is null)
+        {
+            _livePlace = -1;
+        }
+    }
+
+    /// <summary>
+    /// Puts the item after (or before) the live one live; with nothing live, the first item. When the live item is no
+    /// longer in the schedule, the next item is the one that took its place.
+    /// </summary>
     private void GoToNeighbourItem(int step)
     {
-        var index = Live.Item is { } live ? ScheduleItems.IndexOf(live) + step : 0;
+        var index = Live.Item is not { } live ? 0
+            : ScheduleItems.IndexOf(live) is var at and >= 0 ? at + step
+            : _livePlace >= 0 ? _livePlace + Math.Min(step, 0)
+            : 0;
         if (index >= 0 && index < ScheduleItems.Count)
         {
             SelectedScheduleItem = ScheduleItems[index];
@@ -1087,6 +1110,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         PrintScheduleSongsCommand.NotifyCanExecuteChanged();
         SendScheduleToPlanningCenterCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(IsScheduleEmpty));
+        RememberLivePlace();
         CheckFiles(ScheduleItems.Where(i => _checked.Add(i)));
         PreparePresentations();
 
@@ -1593,6 +1617,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     private void OnScheduleReplaced()
     {
         ScheduleReport = null; // About the schedule that was there; a new one gets its report after this.
+        _livePlace = -1; // A place in the old schedule means nothing in the new one.
         if (Live.Item is { } live && !ScheduleItems.Contains(live) && _services.Settings.ClearLiveOnRemove)
         {
             LiveControl.Clear(remember: false);

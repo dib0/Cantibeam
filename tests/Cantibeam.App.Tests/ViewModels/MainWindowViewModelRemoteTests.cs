@@ -103,6 +103,36 @@ public sealed class MainWindowViewModelRemoteTests
     });
 
     [Fact]
+    public Task After_the_live_item_is_removed_the_next_item_is_the_one_that_took_its_place() => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        var vm = h.Vm;
+        h.Settings.ClearLiveOnRemove = false;
+        foreach (var (title, at) in new[] { ("One", 0), ("Two", 1), ("Three", 2), ("Four", 3) })
+        {
+            vm.InsertItem(new TextItem(title, title), at);
+        }
+
+        vm.RunCommand(new RemoteCommand("next-item"));
+        vm.RunCommand(new RemoteCommand("next-item"));
+        vm.RunCommand(new RemoteCommand("next-item"));
+        Assert.Equal("Three", vm.Live.Item?.Title);
+
+        // "Three" stays on screen after it is removed; next is "Four", not "One".
+        vm.SelectedScheduleItem = vm.ScheduleItems[2];
+        vm.RemoveFromScheduleCommand.Execute(null);
+        Assert.Equal("Three", vm.Live.Item?.Title);
+        vm.RunCommand(new RemoteCommand("next-item"));
+        Assert.Equal("Four", vm.Live.Item?.Title);
+
+        // And previous from a removed item is the one before it.
+        vm.SelectedScheduleItem = vm.ScheduleItems[2];
+        vm.RemoveFromScheduleCommand.Execute(null);
+        vm.RunCommand(new RemoteCommand("previous-item"));
+        Assert.Equal("Two", vm.Live.Item?.Title);
+    });
+
+    [Fact]
     public Task The_control_api_drives_items_sections_and_the_stage_message() => UI.Run(async () =>
     {
         using var h = await MainHarness.CreateAsync();
