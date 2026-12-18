@@ -301,6 +301,12 @@ public sealed class SlideView : Control
         var theme = frame.Theme ?? Core.Themes.Theme.Default;
         var scale = bounds.Height / DesignHeight;
 
+        // Laid out for another size (the projector was unplugged and back, a stage message took room): again.
+        if (cache is not null && cache.Size != bounds.Size)
+        {
+            cache = null;
+        }
+
         if (StageMode)
         {
             context.FillRectangle(Brushes.Black, bounds);
@@ -308,7 +314,7 @@ public sealed class SlideView : Control
             {
                 var (stageSlide, stageFit) = WithCountdownText(s);
                 s = stageSlide;
-                cache ??= Layout(bounds, s, stageFit, Core.Themes.Theme.Default with { FontFamily = "Inter", Alignment = TextAlign.Left, Position = TextPosition.TopLeft, Shadow = new TextShadow { Enabled = false } }, scale, stage: true);
+                cache ??= Layout(bounds, s, stageFit, Core.Themes.Theme.Default with { FontFamily = "Inter", Alignment = TextAlign.Left, Position = TextPosition.TopLeft, Shadow = new TextShadow { Enabled = false } }, scale, stage: true) with { Size = bounds.Size };
                 DrawText(context, cache, Core.Themes.Theme.Default with { Shadow = new TextShadow { Enabled = false } }, scale);
             }
 
@@ -364,7 +370,7 @@ public sealed class SlideView : Control
         }
 
         var (shown, fit) = WithCountdownText(slide);
-        cache ??= Layout(bounds, shown, fit, theme, scale, stage: false);
+        cache ??= Layout(bounds, shown, fit, theme, scale, stage: false) with { Size = bounds.Size };
         DrawText(context, cache, theme, scale);
     }
 
@@ -997,6 +1003,9 @@ public sealed class SlideView : Control
     {
         /// <summary>An announcement's QR code and where it goes.</summary>
         public (Bitmap Image, Rect Box)? Qr { get; init; }
+
+        /// <summary>The size it was laid out for.</summary>
+        public Size Size { get; init; }
     }
 
     // The last QR code drawn, so a link is turned into a picture once.

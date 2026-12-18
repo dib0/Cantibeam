@@ -61,6 +61,19 @@ public sealed class SlideViewTests : IDisposable
     });
 
     [Fact]
+    public Task Text_is_laid_out_again_when_the_view_changes_size() => UI.Run(() =>
+    {
+        // The projector was unplugged (a small window) and plugged in again: the text grows with the screen.
+        var view = new SlideView { Slide = Words("Amazing grace", "how sweet the sound"), SlideTheme = BlueTheme };
+        using var render = new Render(view);
+        var small = Render.CountNot(render.Capture(), Blue);
+        render.Window.Width = 640;
+        render.Window.Height = 360;
+        var large = Render.CountNot(render.Capture(), Blue);
+        Assert.True(large > small * 3, $"{small} text pixels small, {large} large.");
+    });
+
+    [Fact]
     public Task Bold_and_coloured_parts_of_a_line_are_drawn_so() => UI.Run(() =>
     {
         static int Red(Avalonia.Media.Imaging.WriteableBitmap frame)
