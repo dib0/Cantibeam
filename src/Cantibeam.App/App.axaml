@@ -17,6 +17,9 @@
           <SolidColorBrush x:Key="StatusBarBrush" Color="#E3E7EE" />
           <SolidColorBrush x:Key="LiveBrush" Color="#D92D20" />
           <SolidColorBrush x:Key="WarningBrush" Color="#B54708" />
+          <SolidColorBrush x:Key="GoodBrush" Color="#079455" />
+          <SolidColorBrush x:Key="CautionBrush" Color="#F79009" />
+          <SolidColorBrush x:Key="ProblemBrush" Color="#D92D20" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
           <SolidColorBrush x:Key="AppBackgroundBrush" Color="#1B1F27" />
@@ -26,6 +29,9 @@
           <SolidColorBrush x:Key="StatusBarBrush" Color="#161A21" />
           <SolidColorBrush x:Key="LiveBrush" Color="#F04438" />
           <SolidColorBrush x:Key="WarningBrush" Color="#FDB022" />
+          <SolidColorBrush x:Key="GoodBrush" Color="#47CD89" />
+          <SolidColorBrush x:Key="CautionBrush" Color="#FDB022" />
+          <SolidColorBrush x:Key="ProblemBrush" Color="#F04438" />
         </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>
     </ResourceDictionary>

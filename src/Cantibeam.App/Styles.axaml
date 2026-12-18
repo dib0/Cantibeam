@@ -24,6 +24,15 @@
     <Setter Property="Foreground" Value="{DynamicResource SubtleTextBrush}" />
     <Setter Property="FontSize" Value="12" />
   </Style>
+  <Style Selector="Ellipse.health">
+    <Setter Property="Fill" Value="{DynamicResource GoodBrush}" />
+  </Style>
+  <Style Selector="Ellipse.health.warning">
+    <Setter Property="Fill" Value="{DynamicResource CautionBrush}" />
+  </Style>
+  <Style Selector="Ellipse.health.problem">
+    <Setter Property="Fill" Value="{DynamicResource ProblemBrush}" />
+  </Style>
   <Style Selector="TextBlock.subtle.takenOver">
     <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
     <Setter Property="FontWeight" Value="SemiBold" />

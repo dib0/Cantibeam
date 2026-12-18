@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:Cantibeam.App.ViewModels"
+        xmlns:svc="using:Cantibeam.App.Services"
         xmlns:views="using:Cantibeam.App.Views"
         xmlns:c="using:Cantibeam.App.Controls"
         xmlns:core="using:Cantibeam.Core.Schedules"
@@ -194,6 +195,34 @@
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+          <Button x:Name="HealthButton" DockPanel.Dock="Left" Classes="healthLight" Padding="5,3" Margin="0,0,8,0" VerticalAlignment="Center"
+                  Background="Transparent" BorderThickness="0"
+                  AutomationProperties.Name="Service health" AutomationProperties.HelpText="{Binding HealthSummary}" ToolTip.Tip="{Binding HealthSummary}">
+            <Ellipse x:Name="HealthLight" Width="12" Height="12" Classes="health" Classes.warning="{Binding IsHealthWarning}" Classes.problem="{Binding IsHealthProblem}" />
+            <Button.Flyout>
+              <Flyout Placement="TopEdgeAlignedLeft">
+                <StackPanel Width="420" Spacing="8">
+                  <TextBlock Classes="h2" Text="SERVICE HEALTH" />
+                  <ItemsControl ItemsSource="{Binding HealthChecks}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="svc:HealthCheck">
+                        <DockPanel Margin="0,0,0,8">
+                          <Ellipse DockPanel.Dock="Left" Width="10" Height="10" Margin="0,4,10,0" VerticalAlignment="Top"
+                                   Classes="health" Classes.warning="{Binding IsWarning}" Classes.problem="{Binding IsProblem}" />
+                          <StackPanel>
+                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13" />
+                            <TextBlock Text="{Binding Message}" FontSize="13" TextWrapping="Wrap" />
+                          </StackPanel>
+                        </DockPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock Classes="subtle" FontSize="12" TextWrapping="Wrap"
+                             Text="Looked at every 5 seconds. Green is fine, orange is worth a look, red needs attention now." />
                 </StackPanel>
               </Flyout>
             </Button.Flyout>

@@ -32,6 +32,12 @@ public sealed class NetworkServers : IDisposable
         _scheduleWriter = scheduleWriter;
     }
 
+    /// <summary>Whether the lyrics page and remote are running.</summary>
+    public bool IsRemoteRunning => _remote?.IsRunning == true;
+
+    /// <summary>Whether the connection for AI assistants is running.</summary>
+    public bool IsMcpRunning => _mcp?.IsRunning == true;
+
     /// <summary>The addresses phones can open now, for QR codes; empty while the lyrics page is off.</summary>
     public IReadOnlyList<PhoneLink> PhoneLinks { get; private set; } = [];
 

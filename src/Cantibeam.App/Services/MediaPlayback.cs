@@ -46,6 +46,14 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
     /// <summary>Raised on the UI thread when a hung player was replaced by a new one.</summary>
     public event EventHandler? Restarted;
 
+    /// <summary>How long the player has been busy with one call now; zero when it is idle.</summary>
+    public TimeSpan BusyFor => Interlocked.Read(ref _busySince) is var since and not 0
+        ? TimeSpan.FromMilliseconds(Math.Max(0, Environment.TickCount64 - since))
+        : TimeSpan.Zero;
+
+    /// <summary>When a hung player was last replaced (UTC), or null.</summary>
+    public DateTime? LastRestart { get; private set; }
+
     /// <summary>Raised on the UI thread when a new video frame is in <see cref="Frame"/>.</summary>
     public event EventHandler? FrameReady;
 
@@ -227,6 +235,7 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
 
         Interlocked.Exchange(ref _busySince, 0);
         IsPlaying = false;
+        LastRestart = DateTime.UtcNow;
         Restarted?.Invoke(this, EventArgs.Empty);
         if (CurrentPath is { } path)
         {

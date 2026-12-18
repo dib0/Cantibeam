@@ -103,6 +103,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             ReportProblem(message, Live.Item);
         };
         _network.Attach(RemoteState, ExecuteRemote, WriteScheduleForStandbyAsync);
+        StartHealthLight();
         Library.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(SongLibraryViewModel.SelectedSong))
@@ -2470,6 +2471,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         _portal.Sync.StatusChanged -= OnPortalStatusChanged;
         _portal.Sync.LibraryChanged -= OnPortalLibraryChanged;
         _goLiveTimer?.Stop();
+        _healthTimer?.Stop();
         _standby?.Dispose();
         Captions.Dispose();
         Scripture.Dispose();
