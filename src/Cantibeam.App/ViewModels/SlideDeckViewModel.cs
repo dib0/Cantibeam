@@ -45,18 +45,34 @@ public sealed partial class SlideDeckViewModel : ViewModelBase
         return true;
     }
 
+    /// <summary>
+    /// True while <see cref="Load"/> swaps the slides: the slide and theme pass through in-between states then (a
+    /// slide list bound to the deck sets the selection to none while it is emptied), which must not stop and restart
+    /// the playing background. <see cref="CurrentSlide"/> is announced once when it is done.
+    /// </summary>
+    public bool IsLoading { get; private set; }
+
     public void Load(ScheduleItem? item, IReadOnlyList<Slide> slides, Theme? theme, int selectedIndex = 0)
     {
-        Item = item;
-        Theme = theme;
-        Slides.Clear();
-        foreach (var slide in slides)
+        IsLoading = true;
+        try
         {
-            Slides.Add(slide);
+            Item = item;
+            Theme = theme;
+            Slides.Clear();
+            foreach (var slide in slides)
+            {
+                Slides.Add(slide);
+            }
+
+            SelectedIndex = Slides.Count == 0 ? -1 : Math.Clamp(selectedIndex, 0, Slides.Count - 1);
+            SectionKeys = item is SongItem ? SectionJump.Keys(Slides) : [];
+        }
+        finally
+        {
+            IsLoading = false;
         }
 
-        SelectedIndex = Slides.Count == 0 ? -1 : Math.Clamp(selectedIndex, 0, Slides.Count - 1);
-        SectionKeys = item is SongItem ? SectionJump.Keys(Slides) : [];
         OnPropertyChanged(nameof(Title));
         OnPropertyChanged(nameof(CurrentSlide));
         OnPropertyChanged(nameof(NextSlide));

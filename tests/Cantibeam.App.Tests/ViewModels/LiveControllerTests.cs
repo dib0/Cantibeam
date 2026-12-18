@@ -30,6 +30,35 @@ public sealed class LiveControllerTests
     });
 
     [Fact]
+    public Task The_background_video_keeps_playing_from_one_item_to_the_next() => UI.Run(() =>
+    {
+        using var live = new LiveController();
+        var theme = Core.Themes.Theme.Default with { BackgroundKind = Core.Themes.BackgroundKind.Video, BackgroundPath = Path.Combine(Path.GetTempPath(), "missing-motion.mp4") };
+
+        // As the live slide list does: emptied, it sets the selection to none.
+        live.Deck.Slides.CollectionChanged += (_, e) =>
+        {
+            if (e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Reset)
+            {
+                live.Deck.SelectedIndex = -1;
+            }
+        };
+        var seen = new List<string?>();
+        live.Deck.PropertyChanged += (_, _) => seen.Add(live.BackgroundPlayback.CurrentPath);
+
+        live.Show(new TextItem("First", "a"), Slides("one", "two"), theme, 0);
+        seen.Clear();
+        live.Show(new TextItem("Second", "b"), Slides("three"), theme, 0);
+
+        Assert.Equal(theme.BackgroundPath, live.BackgroundPlayback.CurrentPath);
+        Assert.All(seen, path => Assert.Equal(theme.BackgroundPath, path));
+
+        // Taken off: the background stops.
+        live.Clear(remember: false);
+        Assert.Null(live.BackgroundPlayback.CurrentPath);
+    });
+
+    [Fact]
     public Task A_cleared_item_comes_back_while_it_is_still_in_the_schedule() => UI.Run(() =>
     {
         using var live = new LiveController();

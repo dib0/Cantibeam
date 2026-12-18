@@ -24,7 +24,7 @@ public sealed partial class LiveController : ViewModelBase, IDisposable
                 OnPropertyChanged(nameof(LiveStatus));
                 RestartSlideshow();
             }
-            else if (e.PropertyName is nameof(SlideDeckViewModel.CurrentSlide) or nameof(SlideDeckViewModel.Theme))
+            else if (e.PropertyName is nameof(SlideDeckViewModel.CurrentSlide) or nameof(SlideDeckViewModel.Theme) && !Deck.IsLoading)
             {
                 SyncPlayback();
             }
