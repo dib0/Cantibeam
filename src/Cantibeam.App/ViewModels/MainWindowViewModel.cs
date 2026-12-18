@@ -1605,21 +1605,61 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             return;
         }
 
-        var latest = leftovers[0];
-        try
+        // Newest first. Every session is offered: one schedule can be restored (an older one waits for the next
+        // start rather than replace it), and every song draft. What was offered is not offered again.
+        var scheduleRestored = false;
+        foreach (var session in leftovers)
         {
-            if (latest.HasSchedule)
+            if (session.HasSchedule && scheduleRestored)
             {
-                var name = latest.ScheduleName ?? Loc.T("Untitled schedule");
-                var message = Loc.F("Cantibeam did not close properly. The schedule “{0}” had changes that were not saved (last change {1:t} on {1:d}, items: {2}). Restore it?", name, latest.SavedAt.LocalDateTime, latest.ItemCount);
-                if (await _dialogs.ConfirmAsync(Loc.T("Restore unsaved work"), message, Loc.T("Restore"))
-                    && await Document.RestoreAsync(latest))
-                {
-                    StatusText = Loc.T("The unsaved schedule was restored. Save it to keep it.");
-                }
+                continue;
             }
 
-            if (latest.HasSongDraft && _services.Recovery.LoadSongDraft(latest) is { } draft)
+            try
+            {
+                if (session.HasSchedule)
+                {
+                    scheduleRestored = await OfferRecoveredScheduleAsync(session);
+                }
+
+                if (session.HasSongDraft)
+                {
+                    await OfferRecoveredSongAsync(session);
+                }
+            }
+            finally
+            {
+                _services.Recovery.Discard(session.Id);
+            }
+        }
+    }
+
+    private async Task<bool> OfferRecoveredScheduleAsync(Core.Recovery.RecoveredSession session)
+    {
+        try
+        {
+            var name = session.ScheduleName ?? Loc.T("Untitled schedule");
+            var message = Loc.F("Cantibeam did not close properly. The schedule “{0}” had changes that were not saved (last change {1:t} on {1:d}, items: {2}). Restore it?", name, session.SavedAt.LocalDateTime, session.ItemCount);
+            if (await _dialogs.ConfirmAsync(Loc.T("Restore unsaved work"), message, Loc.T("Restore"))
+                && await Document.RestoreAsync(session))
+            {
+                StatusText = Loc.T("The unsaved schedule was restored. Save it to keep it.");
+                return true;
+            }
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or System.Text.Json.JsonException)
+        {
+            await _dialogs.ShowMessageAsync(Loc.T("Restore unsaved work"), Loc.F("The unsaved work could not be restored: {0}", ex.Message));
+        }
+
+        return false;
+    }
+
+    private async Task OfferRecoveredSongAsync(Core.Recovery.RecoveredSession session)
+    {
+        try
+        {
+            if (_services.Recovery.LoadSongDraft(session) is { } draft)
             {
                 var title = draft.Title.Length > 0 ? draft.Title : Loc.T("Untitled");
                 if (await _dialogs.ConfirmAsync(Loc.T("Restore unsaved work"), Loc.F("The song “{0}” was being edited when Cantibeam stopped. Open it in the song editor with those changes?", title), Loc.T("Restore")))
@@ -1631,14 +1671,6 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or System.Text.Json.JsonException)
         {
             await _dialogs.ShowMessageAsync(Loc.T("Restore unsaved work"), Loc.F("The unsaved work could not be restored: {0}", ex.Message));
-        }
-        finally
-        {
-            // Offered once: whatever was not restored now, is not offered again.
-            foreach (var session in leftovers)
-            {
-                _services.Recovery.Discard(session.Id);
-            }
         }
     }
 

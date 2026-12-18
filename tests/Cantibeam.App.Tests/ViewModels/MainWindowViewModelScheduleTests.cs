@@ -515,19 +515,48 @@ public sealed class MainWindowViewModelScheduleTests
     public Task A_damaged_recovery_copy_is_reported() => UI.Run(async () =>
     {
         using var h = await MainHarness.CreateAsync();
-        await LeaveCrashedSessionAsync(h, withSchedule: true, songTitle: null);
+        await LeaveCrashedSessionAsync(h, withSchedule: true, songTitle: "Still wanted");
         var copy = Directory.EnumerateFiles(h.Data.Paths.RecoveryDirectory, "*.schedule").Single();
         await File.WriteAllTextAsync(copy, "damaged", TestContext.Current.CancellationToken);
         h.Dialogs.ConfirmResults.Enqueue(true);
+        h.Dialogs.ConfirmResults.Enqueue(true);
+        h.Dialogs.EditSong = song => song;
         await h.Vm.InitialiseAsync();
         Assert.Equal("Restore unsaved work", h.Dialogs.Messages.Single().Title);
         Assert.StartsWith("The unsaved work could not be restored", h.Dialogs.Messages.Single().Message, StringComparison.Ordinal);
+
+        // The song draft of the same session is still offered.
+        Assert.Equal("Still wanted", h.Dialogs.EditedSongs.Single().Title);
+    });
+
+    [Fact]
+    public Task Every_crashed_session_is_offered_and_a_second_schedule_waits_for_the_next_start() => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        await LeaveCrashedSessionAsync(h, withSchedule: false, songTitle: "First draft", id: "999997-20000101000000");
+        await LeaveCrashedSessionAsync(h, withSchedule: false, songTitle: "Second draft", id: "999998-20000101000000");
+        await LeaveCrashedSessionAsync(h, withSchedule: true, songTitle: null, id: "999996-20000101000000");
+        await LeaveCrashedSessionAsync(h, withSchedule: true, songTitle: null, id: "999995-20000101000000");
+        for (var i = 0; i < 3; i++)
+        {
+            h.Dialogs.ConfirmResults.Enqueue(true);
+        }
+
+        h.Dialogs.EditSong = song => song;
+        await h.Vm.InitialiseAsync();
+
+        // Both drafts and one schedule were offered; the other schedule was not put over the restored one.
+        Assert.Equal(3, h.Dialogs.Confirms.Count);
+        Assert.Equal(["First draft", "Second draft"], h.Dialogs.EditedSongs.Select(s => s.Title).Order(StringComparer.Ordinal));
+        Assert.Equal(["Lost item"], h.Vm.ScheduleItems.Select(i => i.Title));
+        var waiting = Assert.Single(h.Data.Services.Recovery.FindLeftovers());
+        Assert.True(waiting.HasSchedule);
     });
 
     /// <summary>Leaves copies behind as a Cantibeam that stopped without closing would.</summary>
-    private static async Task LeaveCrashedSessionAsync(MainHarness h, bool withSchedule, string? songTitle)
+    private static async Task LeaveCrashedSessionAsync(MainHarness h, bool withSchedule, string? songTitle, string id = "999999-20000101000000")
     {
-        using var crashed = new RecoveryStore(h.Data.Paths.RecoveryDirectory, "999999-20000101000000", _ => false);
+        using var crashed = new RecoveryStore(h.Data.Paths.RecoveryDirectory, id, _ => false);
         if (withSchedule)
         {
             var schedule = new Schedule { FilePath = Path.Combine(h.Data.Root, "Crashed.cbschedule"), IsModified = true };
