@@ -1142,5 +1142,7 @@
   "Save schedule to the portal": "Guardar programa en el portal",
   "Saved “{0}” on the portal.": "«{0}» se ha guardado en el portal.",
   "“{0}” was changed on the portal after you opened it, or someone is editing it there now ({1}). Your changes are not saved over theirs. Send your version as a new draft instead?": "«{0}» se cambió en el portal después de que usted lo abriera, o alguien lo está editando ahora ({1}). Sus cambios no se guardan encima de los suyos. ¿Enviar su versión como un nuevo borrador?",
-  "Someone changed this on the portal: {0}": "Alguien cambió esto en el portal: {0}"
+  "Someone changed this on the portal: {0}": "Alguien cambió esto en el portal: {0}",
+  "The settings file could not be read, so all settings are back to their defaults. The old file is kept as settings.json.broken.": "No se pudo leer el archivo de configuraciÃ³n, asÃ­ que todos los ajustes han vuelto a sus valores predeterminados. El archivo antiguo se conserva como settings.json.broken.",
+  "Some settings could not be read and are back to their defaults: {0}. The old file is kept as settings.json.broken.": "Algunos ajustes no se pudieron leer y han vuelto a sus valores predeterminados: {0}. El archivo antiguo se conserva como settings.json.broken."
 }

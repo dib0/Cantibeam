@@ -554,6 +554,13 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         var errors = await _services.LoadBiblesAsync();
         Bible.SetBibles(_services.Bibles.Bibles, _services.Settings.DefaultBible, _services.Settings.SecondBible);
         StatusText = Loc.F("Songs: {0}, Bibles: {1}", count, _services.Bibles.Bibles.Count) + (errors.Count > 0 ? " " + Loc.F("(Bible files that could not be read: {0})", errors.Count) : string.Empty);
+        if (_services.SettingsStore.UnreadSettings is { Count: > 0 } unread)
+        {
+            Problems.Report(unread[0] == "*"
+                ? Loc.T("The settings file could not be read, so all settings are back to their defaults. The old file is kept as settings.json.broken.")
+                : Loc.F("Some settings could not be read and are back to their defaults: {0}. The old file is kept as settings.json.broken.", string.Join(", ", unread)));
+        }
+
         await ApplyRemoteSettingsAsync();
         await ApplyMcpSettingsAsync();
         await ApplyUsageRetentionAsync();

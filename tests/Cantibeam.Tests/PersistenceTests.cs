@@ -48,7 +48,42 @@ public sealed class PersistenceTests : IDisposable
 
         Assert.Equal(new AppSettings().ChurchCcliNumber, settings.ChurchCcliNumber);
         Assert.Equal("{ \"ChurchCcliNumber\": ", await File.ReadAllTextAsync(file + ".broken", Ct));
+        Assert.Equal(["*"], store.UnreadSettings);
     }
+
+    [Fact]
+    public async Task A_value_this_version_does_not_know_resets_only_that_setting()
+    {
+        // Written by a newer Cantibeam: an unknown theme and a shortcut table of the wrong shape.
+        var file = Path.Combine(_dir, "settings.json");
+        var text = """{ "ChurchCcliNumber": "4242", "uitheme": "Neon", "Shortcuts": [1, 2], "StageShowChords": true }""";
+        await File.WriteAllTextAsync(file, text, Ct);
+        using var store = new SettingsStore(file);
+
+        var settings = await store.LoadAsync(Ct);
+
+        Assert.Equal("4242", settings.ChurchCcliNumber);
+        Assert.True(settings.StageShowChords);
+        Assert.Equal(new AppSettings().UiTheme, settings.UiTheme);
+        Assert.Equal(["uitheme", "Shortcuts"], store.UnreadSettings);
+        Assert.Equal(text, await File.ReadAllTextAsync(file + ".broken", Ct));
+
+        // A file that reads well clears the report.
+        await store.SaveAsync(settings, Ct);
+        await store.LoadAsync(Ct);
+        Assert.Empty(store.UnreadSettings);
+    }
+
+    [Theory]
+    [InlineData("$.UiTheme", "UiTheme")]
+    [InlineData("$.Shortcuts.next", "Shortcuts")]
+    [InlineData("$.AiApiKeys['Open AI']", "AiApiKeys")]
+    [InlineData("$['Odd name'].x", "Odd name")]
+    [InlineData("$['unterminated", null)]
+    [InlineData("$", null)]
+    [InlineData(null, null)]
+    public void The_setting_a_read_error_is_in_comes_from_its_path(string? path, string? name) =>
+        Assert.Equal(name, SettingsStore.TopLevelName(path));
 
     // ---- Data folders ----
 
