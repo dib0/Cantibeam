@@ -117,6 +117,16 @@ public sealed class MainWindowViewModelLiveTests
         Assert.Equal(0, vm.Live.SelectedIndex);
         Assert.Same(vm.ScheduleItems[1], vm.SelectedScheduleItem);
 
+        // Stepping into the next item (or back) keeps a black screen black.
+        vm.LiveControl.IsBlack = true;
+        vm.PreviousSlideCommand.Execute(null);
+        Assert.Equal("Item 1", vm.Live.Item?.Title);
+        Assert.True(vm.LiveControl.IsBlack);
+        vm.NextSlideCommand.Execute(null);
+        Assert.Equal("Item 2", vm.Live.Item?.Title);
+        Assert.True(vm.LiveControl.IsBlack);
+        vm.LiveControl.IsBlack = false;
+
         // At the very end nothing happens.
         vm.NextSlideCommand.Execute(null);
         vm.NextSlideCommand.Execute(null);

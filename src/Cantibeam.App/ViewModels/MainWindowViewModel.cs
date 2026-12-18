@@ -1709,7 +1709,10 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     // ---- Live ----
 
     [RelayCommand(CanExecute = nameof(HasSelection))]
-    private void GoLive()
+    private void GoLive() => GoLive(keepScreen: false);
+
+    /// <summary>Puts the selected item live; with <paramref name="keepScreen"/> a black screen or the logo stays.</summary>
+    private void GoLive(bool keepScreen)
     {
         if (SelectedScheduleItem is not { } item)
         {
@@ -1717,7 +1720,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         }
 
         CheckFiles([item]);
-        LiveControl.Show(item, Preview.Slides, Preview.Theme, Math.Max(0, Preview.SelectedIndex));
+        LiveControl.Show(item, Preview.Slides, Preview.Theme, Math.Max(0, Preview.SelectedIndex), keepScreen);
         if (item is SongItem song && _services.Settings.LogSongUsage)
         {
             _songUse = RecordSongUseAsync(song.Song);
@@ -1910,8 +1913,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             var index = ScheduleItems.IndexOf(item);
             if (index >= 0 && index + 1 < ScheduleItems.Count)
             {
+                // Stepping on keeps black or the logo, as stepping back and stepping within an item do.
                 SelectedScheduleItem = ScheduleItems[index + 1];
-                GoLive();
+                GoLive(keepScreen: true);
             }
         }
     }

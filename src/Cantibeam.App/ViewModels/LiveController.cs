@@ -174,12 +174,16 @@ public sealed partial class LiveController : ViewModelBase, IDisposable
     /// <summary>Tells the logo button again whether the logo shows, after it flipped itself while nothing changed.</summary>
     public void RefreshLogo() => OnPropertyChanged(nameof(IsLogoShown));
 
-    /// <summary>Puts slides live, out of black and logo.</summary>
-    public void Show(ScheduleItem item, IReadOnlyList<Slide> slides, Theme? theme, int index)
+    /// <summary>Puts slides live, out of black and logo unless <paramref name="keepScreen"/>.</summary>
+    public void Show(ScheduleItem item, IReadOnlyList<Slide> slides, Theme? theme, int index, bool keepScreen = false)
     {
         Deck.Load(item, [.. slides], theme, index);
-        IsBlack = false;
-        IsLogoShown = false;
+        if (!keepScreen)
+        {
+            IsBlack = false;
+            IsLogoShown = false;
+        }
+
         OnPropertyChanged(nameof(LiveStatus));
         RestartSlideshow();
     }
