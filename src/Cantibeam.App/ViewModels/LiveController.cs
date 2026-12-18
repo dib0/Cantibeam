@@ -17,6 +17,8 @@ public sealed partial class LiveController : ViewModelBase, IDisposable
 
     public LiveController()
     {
+        Playback.Restarted += (_, _) => Problem?.Invoke(Loc.T("The video player stopped responding and was started again."));
+        BackgroundPlayback.Restarted += (_, _) => Problem?.Invoke(Loc.T("The video player stopped responding and was started again."));
         Deck.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(SlideDeckViewModel.SelectedIndex))

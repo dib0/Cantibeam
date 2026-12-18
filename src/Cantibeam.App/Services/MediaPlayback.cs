@@ -20,9 +20,7 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
     private LibVLC? _libVlc;
     private MediaPlayer? _player;
     private bool _initialised;
-    private IntPtr _buffer;
-    private int _width;
-    private int _height;
+    private VideoTarget? _target;
     private int _framePending;
     private double _position;
     private bool _disposed;
@@ -32,19 +30,21 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
     private readonly Lock _queueGate = new();
     private Task _queue = Task.CompletedTask;
 
-    // Delegates kept in fields so the garbage collector never frees them while libvlc holds them.
-    private readonly MediaPlayer.LibVLCVideoFormatCb _formatCb;
-    private readonly MediaPlayer.LibVLCVideoCleanupCb _cleanupCb;
-    private readonly MediaPlayer.LibVLCVideoLockCb _lockCb;
-    private readonly MediaPlayer.LibVLCVideoDisplayCb _displayCb;
+    // If a call hangs anyway, the player is replaced (see RecoverFromHang). Calls queued for a replaced player are
+    // dropped: each carries the generation of the player it was meant for. _busySince is when the running call began.
+    private int _generation;
+    private long _busySince;
+    private bool _hangCheckPending;
 
-    public MediaPlayback()
-    {
-        _formatCb = OnVideoFormat;
-        _cleanupCb = OnVideoCleanup;
-        _lockCb = OnLock;
-        _displayCb = OnDisplay;
-    }
+    // Replaced players and their frame targets are never disposed (a thread is stuck in them) and stay referenced, so
+    // the garbage collector frees neither them nor the callbacks libvlc may still call.
+    private readonly List<object> _abandoned = [];
+
+    /// <summary>How long one start, stop or seek may take before the player is taken for hung and replaced.</summary>
+    public TimeSpan HangLimit { get; init; } = TimeSpan.FromSeconds(15);
+
+    /// <summary>Raised on the UI thread when a hung player was replaced by a new one.</summary>
+    public event EventHandler? Restarted;
 
     /// <summary>Raised on the UI thread when a new video frame is in <see cref="Frame"/>.</summary>
     public event EventHandler? FrameReady;
@@ -123,18 +123,25 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
         }
     }
 
-    private void Enqueue(Action<MediaPlayer> action)
+    internal void Enqueue(Action<MediaPlayer> action)
     {
         if (_player is not { } player)
         {
             return;
         }
 
+        var generation = Volatile.Read(ref _generation);
         lock (_queueGate)
         {
             _queue = _queue.ContinueWith(
                 _ =>
                 {
+                    if (generation != Volatile.Read(ref _generation))
+                    {
+                        return; // Meant for a player that hung and was replaced.
+                    }
+
+                    Interlocked.Exchange(ref _busySince, Environment.TickCount64);
                     try
                     {
                         action(player);
@@ -143,10 +150,88 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
                     {
                         Dispatcher.UIThread.Post(() => UnavailableReason = Loc.T("Video and audio playback is not available:") + " " + ex.Message);
                     }
+                    finally
+                    {
+                        if (generation == Volatile.Read(ref _generation))
+                        {
+                            Interlocked.Exchange(ref _busySince, 0);
+                        }
+                    }
                 },
                 CancellationToken.None,
                 TaskContinuationOptions.None,
                 TaskScheduler.Default);
+        }
+
+        Dispatcher.UIThread.Post(ScheduleHangCheck);
+    }
+
+    // ---- Hung player ----
+
+    private void ScheduleHangCheck()
+    {
+        if (_hangCheckPending || _disposed)
+        {
+            return;
+        }
+
+        _hangCheckPending = true;
+        DispatcherTimer.RunOnce(CheckHung, HangLimit / 3);
+    }
+
+    private void CheckHung()
+    {
+        _hangCheckPending = false;
+        if (_disposed)
+        {
+            return;
+        }
+
+        var since = Interlocked.Read(ref _busySince);
+        if (since != 0 && Environment.TickCount64 - since >= HangLimit.TotalMilliseconds)
+        {
+            RecoverFromHang();
+        }
+        else if (!WhenIdle().IsCompleted)
+        {
+            ScheduleHangCheck();
+        }
+    }
+
+    // libvlc's Stop can hang on some files and devices, and every later call would wait behind it: no video or sound
+    // for the rest of the service. The hung player is left to itself and a new one takes over, playing what should
+    // be playing now.
+    private void RecoverFromHang()
+    {
+        if (_libVlc is not { } libVlc || _player is not { } hung)
+        {
+            return;
+        }
+
+        lock (_frameGate)
+        {
+            if (_target is not null)
+            {
+                _abandoned.Add(_target);
+            }
+
+            ReplaceFrame(null);
+        }
+
+        _abandoned.Add(hung);
+        lock (_queueGate)
+        {
+            _player = CreatePlayer(libVlc);
+            _queue = Task.CompletedTask;
+        }
+
+        Interlocked.Exchange(ref _busySince, 0);
+        IsPlaying = false;
+        Restarted?.Invoke(this, EventArgs.Empty);
+        if (CurrentPath is { } path)
+        {
+            CurrentPath = null;
+            Play(path);
         }
     }
 
@@ -279,15 +364,7 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
             VlcLibrary.Initialize();
             string[] options = ["--no-video-title-show", "--no-osd", "--quiet"];
             _libVlc = new LibVLC(AudioOutput is null ? options : [.. options, "--aout=" + AudioOutput]);
-            _player = new MediaPlayer(_libVlc);
-            _player.SetVideoFormatCallbacks(_formatCb, _cleanupCb);
-            _player.SetVideoCallbacks(_lockCb, null, _displayCb);
-            // Events can arrive after Stop() has already cleared the state: then they no longer count.
-            _player.Playing += (_, _) => Dispatcher.UIThread.Post(() => IsPlaying = CurrentPath is not null);
-            _player.Paused += (_, _) => Dispatcher.UIThread.Post(() => IsPlaying = false);
-            _player.Stopped += (_, _) => Dispatcher.UIThread.Post(() => IsPlaying = false);
-            _player.EndReached += OnEndReached;
-            _player.TimeChanged += OnTimeChanged;
+            _player = CreatePlayer(_libVlc);
             UnavailableReason = null;
             return true;
         }
@@ -300,6 +377,42 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
                     : Loc.T("Video and audio playback is not available:") + " " + ex.Message;
             return false;
         }
+    }
+
+    // A player whose video goes into a frame target of its own; its events count only while it is the current one.
+    private MediaPlayer CreatePlayer(LibVLC libVlc)
+    {
+        var generation = Interlocked.Increment(ref _generation);
+        bool Current() => generation == Volatile.Read(ref _generation);
+        var target = new VideoTarget(this);
+        var player = new MediaPlayer(libVlc);
+        player.SetVideoFormatCallbacks(target.FormatCallback, target.CleanupCallback);
+        player.SetVideoCallbacks(target.LockCallback, null, target.DisplayCallback);
+
+        // Events can arrive after Stop() has already cleared the state: then they no longer count.
+        player.Playing += (_, _) => Dispatcher.UIThread.Post(() => IsPlaying = Current() && CurrentPath is not null);
+        player.Paused += (_, _) => Dispatcher.UIThread.Post(() => IsPlaying = IsPlaying && !Current());
+        player.Stopped += (_, _) => Dispatcher.UIThread.Post(() => IsPlaying = IsPlaying && !Current());
+        player.EndReached += (sender, e) =>
+        {
+            if (Current())
+            {
+                OnEndReached(sender, e);
+            }
+        };
+        player.TimeChanged += (sender, e) =>
+        {
+            if (Current())
+            {
+                OnTimeChanged(sender, e);
+            }
+        };
+        lock (_frameGate)
+        {
+            _target = target;
+        }
+
+        return player;
     }
 
     private void OnEndReached(object? sender, EventArgs e)
@@ -351,80 +464,126 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
 
     // ---- Video callbacks (libvlc's decoding thread) ----
 
-    private uint OnVideoFormat(ref IntPtr opaque, IntPtr chroma, ref uint width, ref uint height, ref uint pitches, ref uint lines)
+    // Where one player's video frames go: a buffer of its own, copied into Frame only while it is the current player.
+    // A replaced (hung) player may still call these later, so it must never write into another player's buffer.
+    private sealed class VideoTarget
     {
-        // 32-bit BGRX, scaled down to at most 1920 wide: projector resolution, and a bound on memory.
-        var w = (int)width;
-        var h = (int)height;
-        if (w > MaxVideoWidth)
+        private readonly MediaPlayback _owner;
+        private IntPtr _buffer;
+        private int _width;
+        private int _height;
+
+        public VideoTarget(MediaPlayback owner)
         {
-            h = (int)Math.Round(h * (double)MaxVideoWidth / w);
-            w = MaxVideoWidth;
+            _owner = owner;
+            FormatCallback = OnVideoFormat;
+            CleanupCallback = OnVideoCleanup;
+            LockCallback = OnLock;
+            DisplayCallback = OnDisplay;
         }
 
-        w = Math.Max(2, w & ~1);
-        h = Math.Max(2, h & ~1);
-        Marshal.Copy("RV32"u8.ToArray(), 0, chroma, 4);
-        width = (uint)w;
-        height = (uint)h;
-        pitches = (uint)(w * 4);
-        lines = (uint)h;
+        // Delegates kept in fields so the garbage collector never frees them while libvlc holds them.
+        public MediaPlayer.LibVLCVideoFormatCb FormatCallback { get; }
 
-        lock (_frameGate)
+        public MediaPlayer.LibVLCVideoCleanupCb CleanupCallback { get; }
+
+        public MediaPlayer.LibVLCVideoLockCb LockCallback { get; }
+
+        public MediaPlayer.LibVLCVideoDisplayCb DisplayCallback { get; }
+
+        private bool IsCurrent => ReferenceEquals(_owner._target, this);
+
+        private uint OnVideoFormat(ref IntPtr opaque, IntPtr chroma, ref uint width, ref uint height, ref uint pitches, ref uint lines)
         {
-            FreeBuffer();
-            _buffer = Marshal.AllocHGlobal(w * 4 * h);
-            _width = w;
-            _height = h;
-            // A looping video comes here again at every loop: the same size keeps the same picture.
-            if (Frame is not { } same || same.PixelSize != new PixelSize(w, h))
+            // 32-bit BGRX, scaled down to at most 1920 wide: projector resolution, and a bound on memory.
+            var w = (int)width;
+            var h = (int)height;
+            if (w > MaxVideoWidth)
             {
-                ReplaceFrame(new WriteableBitmap(new PixelSize(w, h), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Opaque));
+                h = (int)Math.Round(h * (double)MaxVideoWidth / w);
+                w = MaxVideoWidth;
+            }
+
+            w = Math.Max(2, w & ~1);
+            h = Math.Max(2, h & ~1);
+            Marshal.Copy("RV32"u8.ToArray(), 0, chroma, 4);
+            width = (uint)w;
+            height = (uint)h;
+            pitches = (uint)(w * 4);
+            lines = (uint)h;
+
+            lock (_owner._frameGate)
+            {
+                if (!IsCurrent)
+                {
+                    return 0; // A replaced player gets no video.
+                }
+
+                Free();
+                _buffer = Marshal.AllocHGlobal(w * 4 * h);
+                _width = w;
+                _height = h;
+
+                // A looping video comes here again at every loop: the same size keeps the same picture.
+                if (_owner.Frame is not { } same || same.PixelSize != new PixelSize(w, h))
+                {
+                    _owner.ReplaceFrame(new WriteableBitmap(new PixelSize(w, h), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Opaque));
+                }
+            }
+
+            return 1;
+        }
+
+        private void OnVideoCleanup(ref IntPtr opaque)
+        {
+            lock (_owner._frameGate)
+            {
+                Free();
             }
         }
 
-        return 1;
-    }
-
-    private void OnVideoCleanup(ref IntPtr opaque)
-    {
-        lock (_frameGate)
+        private IntPtr OnLock(IntPtr opaque, IntPtr planes)
         {
-            FreeBuffer();
-        }
-    }
-
-    private IntPtr OnLock(IntPtr opaque, IntPtr planes)
-    {
-        Marshal.WriteIntPtr(planes, _buffer);
-        return IntPtr.Zero;
-    }
-
-    private unsafe void OnDisplay(IntPtr opaque, IntPtr picture)
-    {
-        lock (_frameGate)
-        {
-            if (Frame is not { } frame || _buffer == IntPtr.Zero)
-            {
-                return;
-            }
-
-            using var target = frame.Lock();
-            var rowBytes = _width * 4;
-            for (var y = 0; y < _height; y++)
-            {
-                Buffer.MemoryCopy((byte*)_buffer + y * rowBytes, (byte*)target.Address + y * target.RowBytes, target.RowBytes, rowBytes);
-            }
+            Marshal.WriteIntPtr(planes, _buffer);
+            return IntPtr.Zero;
         }
 
-        // At most one repaint request in flight: frames that arrive faster than the UI draws are skipped.
-        if (Interlocked.Exchange(ref _framePending, 1) == 0)
+        private unsafe void OnDisplay(IntPtr opaque, IntPtr picture)
         {
-            Dispatcher.UIThread.Post(() =>
+            lock (_owner._frameGate)
             {
-                Interlocked.Exchange(ref _framePending, 0);
-                FrameReady?.Invoke(this, EventArgs.Empty);
-            }, DispatcherPriority.Render);
+                if (!IsCurrent || _owner.Frame is not { } frame || _buffer == IntPtr.Zero)
+                {
+                    return;
+                }
+
+                using var target = frame.Lock();
+                var rowBytes = _width * 4;
+                for (var y = 0; y < _height; y++)
+                {
+                    Buffer.MemoryCopy((byte*)_buffer + y * rowBytes, (byte*)target.Address + y * target.RowBytes, target.RowBytes, rowBytes);
+                }
+            }
+
+            // At most one repaint request in flight: frames that arrive faster than the UI draws are skipped.
+            if (Interlocked.Exchange(ref _owner._framePending, 1) == 0)
+            {
+                Dispatcher.UIThread.Post(() =>
+                {
+                    Interlocked.Exchange(ref _owner._framePending, 0);
+                    _owner.FrameReady?.Invoke(_owner, EventArgs.Empty);
+                }, DispatcherPriority.Render);
+            }
+        }
+
+        // Under the owner's _frameGate.
+        public void Free()
+        {
+            if (_buffer != IntPtr.Zero)
+            {
+                Marshal.FreeHGlobal(_buffer);
+                _buffer = IntPtr.Zero;
+            }
         }
     }
 
@@ -437,15 +596,6 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
         if (old is not null && !ReferenceEquals(old, frame))
         {
             Dispatcher.UIThread.Post(old.Dispose, DispatcherPriority.Background);
-        }
-    }
-
-    private void FreeBuffer()
-    {
-        if (_buffer != IntPtr.Zero)
-        {
-            Marshal.FreeHGlobal(_buffer);
-            _buffer = IntPtr.Zero;
         }
     }
 
@@ -484,7 +634,7 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
 
         lock (_frameGate)
         {
-            FreeBuffer();
+            _target?.Free();
             ReplaceFrame(null);
         }
     }

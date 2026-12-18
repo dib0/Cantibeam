@@ -1148,5 +1148,6 @@
   "Song library": "Liederbibliothek",
   "The song library could not be opened ({0}) and no backup could replace it, so Cantibeam started with an empty library. The damaged file is kept as {1}.": "Die Liederbibliothek konnte nicht geÃ¶ffnet werden ({0}), und keine Sicherung konnte sie ersetzen. Cantibeam wurde daher mit einer leeren Bibliothek gestartet. Die beschÃ¤digte Datei wurde als {1} aufbewahrt.",
   "The song library could not be opened ({0}). The songs from the backup {1} were put back; changes made since then are not in it. The damaged file is kept as {2}.": "Die Liederbibliothek konnte nicht geÃ¶ffnet werden ({0}). Die Lieder aus der Sicherung {1} wurden wiederhergestellt; spÃ¤tere Ã„nderungen sind nicht enthalten. Die beschÃ¤digte Datei wurde als {2} aufbewahrt.",
-  "Besides these, the newest backup of each of the last 7 days and 4 weeks with backups is kept, so an older good copy is always there.": "ZusÃ¤tzlich wird die neueste Sicherung jedes der letzten 7 Tage und 4 Wochen mit Sicherungen aufbewahrt, damit immer eine Ã¤ltere gute Kopie vorhanden ist."
+  "Besides these, the newest backup of each of the last 7 days and 4 weeks with backups is kept, so an older good copy is always there.": "ZusÃ¤tzlich wird die neueste Sicherung jedes der letzten 7 Tage und 4 Wochen mit Sicherungen aufbewahrt, damit immer eine Ã¤ltere gute Kopie vorhanden ist.",
+  "The video player stopped responding and was started again.": "Der Videoplayer reagierte nicht mehr und wurde neu gestartet."
 }

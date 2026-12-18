@@ -76,6 +76,36 @@ public sealed class MediaPlaybackTests : IDisposable
     });
 
     [Fact]
+    public Task A_hung_player_is_replaced_and_plays_on() => UI.Run(async () =>
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "VLC ships with Cantibeam only on Windows; elsewhere it comes from the system.");
+        var picture = TestFiles.Png(Path.Combine(_dir, "hang.png"), 320, 180);
+        using var playback = new MediaPlayback { NoAudio = true, HangLimit = TimeSpan.FromSeconds(1) };
+        var restarted = 0;
+        playback.Restarted += (_, _) => restarted++;
+        playback.Play(picture);
+        await UI.WaitFor(() => playback.Frame is not null, 20000, "the first video frame");
+
+        // A call that never comes back, as libvlc's Stop does on some files; what is queued after it waits.
+        using var release = new ManualResetEventSlim();
+        playback.Enqueue(_ => release.Wait(TestContext.Current.CancellationToken));
+        var droppedRan = false;
+        playback.Enqueue(_ => droppedRan = true);
+
+        await UI.WaitFor(() => restarted == 1, 20000, "the hung player to be replaced");
+        Assert.Equal(picture, playback.CurrentPath);
+        await UI.WaitFor(() => playback.Frame is not null, 20000, "video from the new player");
+
+        // The hung call ending later changes nothing; what was queued for the old player is dropped.
+        release.Set();
+        await Task.Delay(300, TestContext.Current.CancellationToken);
+        Assert.False(droppedRan);
+        Assert.Equal(1, restarted);
+        playback.Stop();
+        await playback.WhenIdle();
+    });
+
+    [Fact]
     public Task Sound_reports_its_time_reaches_the_end_and_can_loop() => UI.Run(async () =>
     {
         Assert.SkipUnless(OperatingSystem.IsWindows(), "VLC ships with Cantibeam only on Windows; elsewhere it comes from the system.");
