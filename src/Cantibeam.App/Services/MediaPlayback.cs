@@ -253,7 +253,7 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
 
         lock (_frameGate)
         {
-            Frame = null;
+            ReplaceFrame(null);
         }
 
         IsPlaying = false;
@@ -376,7 +376,11 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
             _buffer = Marshal.AllocHGlobal(w * 4 * h);
             _width = w;
             _height = h;
-            Frame = new WriteableBitmap(new PixelSize(w, h), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Opaque);
+            // A looping video comes here again at every loop: the same size keeps the same picture.
+            if (Frame is not { } same || same.PixelSize != new PixelSize(w, h))
+            {
+                ReplaceFrame(new WriteableBitmap(new PixelSize(w, h), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Opaque));
+            }
         }
 
         return 1;
@@ -421,6 +425,18 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
                 Interlocked.Exchange(ref _framePending, 0);
                 FrameReady?.Invoke(this, EventArgs.Empty);
             }, DispatcherPriority.Render);
+        }
+    }
+
+    // Under _frameGate. The old picture is disposed on the UI thread, once drawing that may hold it is done: without
+    // this, every loop of a background video left a full-HD picture for the finalizer.
+    private void ReplaceFrame(WriteableBitmap? frame)
+    {
+        var old = Frame;
+        Frame = frame;
+        if (old is not null && !ReferenceEquals(old, frame))
+        {
+            Dispatcher.UIThread.Post(old.Dispose, DispatcherPriority.Background);
         }
     }
 
@@ -469,7 +485,7 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
         lock (_frameGate)
         {
             FreeBuffer();
-            Frame = null;
+            ReplaceFrame(null);
         }
     }
 }
