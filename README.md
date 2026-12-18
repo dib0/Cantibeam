@@ -15,6 +15,8 @@ Cantibeam is a .NET 10 port of [Quelea](https://github.com/quelea-projection/Que
 
 No Java or .NET runtime is needed. The Windows installer includes everything; on Linux, install VLC for video and audio, and LibreOffice to show PowerPoint files.
 
+If Cantibeam does not show a window on Linux, start it from a terminal: it says where the start waits, and `logs/startup.log` in `~/.config/Cantibeam` has the same lines. Waiting at "Setting up the window system" is usually a damaged font cache: `mv ~/.cache/fontconfig ~/fontconfig-cache-old && fc-cache -f` fixes it (`install.sh` rebuilds the cache as well).
+
 **Problems or suggestions?** Please open an issue. We don't bite!
 
 ![Cantibeam main window](docs/screenshot.png)

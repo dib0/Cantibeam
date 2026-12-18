@@ -22,7 +22,7 @@ internal static class Program
         }
 
         Services.SingleInstance.Current = instance;
-        Services.StartupTrace.Step("Setting up the window system");
+        Services.StartupTrace.Step(Services.StartupTrace.WindowSystemStep);
         var builder = BuildAvaloniaApp();
         Avalonia.Logging.Logger.Sink = Services.StartupTrace.Sink(Avalonia.Logging.Logger.Sink);
         var exitCode = builder.StartWithClassicDesktopLifetime(args);

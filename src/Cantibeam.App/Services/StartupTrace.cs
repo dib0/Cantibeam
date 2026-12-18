@@ -21,6 +21,13 @@ public static class StartupTrace
     private static string _last = string.Empty;
     private static bool _active;
     private static Timer? _watchdog;
+    private static bool _hinted;
+
+    /// <summary>The step before Avalonia sets up the window system, where a damaged font cache makes Linux wait.</summary>
+    public const string WindowSystemStep = "Setting up the window system";
+
+    /// <summary>Whether this runs on Linux; tests swap it.</summary>
+    internal static Func<bool> IsLinux { get; set; } = OperatingSystem.IsLinux;
 
     /// <summary>The file written to, when the trace runs.</summary>
     public static string? File => _file;
@@ -44,6 +51,7 @@ public static class StartupTrace
             }
 
             _active = true;
+            _hinted = false;
             Clock.Restart();
             var every = reportEvery ?? TimeSpan.FromSeconds(15);
             _watchdog = new Timer(_ => StillWaiting(), null, every, every);
@@ -91,6 +99,15 @@ public static class StartupTrace
             if (_active)
             {
                 Write(Stamp() + "  ... still waiting after: " + _last);
+                if (!_hinted && _last == WindowSystemStep && IsLinux())
+                {
+                    // Seen on elementary OS: invalid files in the personal fontconfig cache made fontconfig, asked by
+                    // Skia for the fonts, work for over twenty minutes, while fc-list still answered at once.
+                    _hinted = true;
+                    Write("          This is usually a damaged font cache. Close Cantibeam (Ctrl+C) and run:");
+                    Write("            mv ~/.cache/fontconfig ~/fontconfig-cache-old && fc-cache -f");
+                    Write("          then start Cantibeam again.");
+                }
             }
         }
     }

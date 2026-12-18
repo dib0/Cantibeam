@@ -38,6 +38,8 @@ install -Dm644 "$here/cantibeam.desktop" "$HOME/.local/share/applications/cantib
 install -Dm644 "$here/cantibeam-mime.xml" "$HOME/.local/share/mime/packages/cantibeam.xml"
 command -v update-mime-database >/dev/null && update-mime-database "$HOME/.local/share/mime" || true
 command -v update-desktop-database >/dev/null && update-desktop-database "$HOME/.local/share/applications" || true
+# A damaged personal font cache can keep Cantibeam from starting at all; rebuild it.
+command -v fc-cache >/dev/null && { echo "Rebuilding the font cache..."; fc-cache -f >/dev/null 2>&1; } || true
 echo "Installed to ~/.local/bin/cantibeam"
 command -v vlc >/dev/null || echo "For video and audio, install VLC as well (for example: sudo apt install vlc)."
 INSTALL

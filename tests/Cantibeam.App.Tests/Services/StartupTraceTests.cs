@@ -12,6 +12,7 @@ public sealed class StartupTraceTests : IDisposable
     public void Dispose()
     {
         StartupTrace.Done("test over");
+        StartupTrace.IsLinux = OperatingSystem.IsLinux;
         Directory.Delete(_dir, recursive: true);
     }
 
@@ -40,6 +41,31 @@ public sealed class StartupTraceTests : IDisposable
         var count = lines.Length;
         await Task.Delay(200, TestContext.Current.CancellationToken);
         Assert.Equal(count, (await File.ReadAllLinesAsync(StartupTrace.File!, TestContext.Current.CancellationToken)).Length);
+    }
+
+    [Fact]
+    public async Task On_Linux_a_wait_for_the_window_system_points_once_at_the_font_cache()
+    {
+        var echo = new StringWriter();
+        StartupTrace.IsLinux = () => true;
+        StartupTrace.Begin(Path.Combine(_dir, "logs"), echo, TimeSpan.FromMilliseconds(50));
+        StartupTrace.Step(StartupTrace.WindowSystemStep);
+        await UI.WaitFor(() => File.ReadAllText(StartupTrace.File!).Split("still waiting").Length > 3);
+        StartupTrace.Done("Started");
+        var text = File.ReadAllText(StartupTrace.File!);
+        Assert.Single(text.Split('\n'), l => l.Contains("fc-cache -f", StringComparison.Ordinal));
+        Assert.Contains("damaged font cache", echo.ToString(), StringComparison.Ordinal);
+
+        // Elsewhere, or at another step, no hint.
+        StartupTrace.IsLinux = () => false;
+        StartupTrace.Begin(Path.Combine(_dir, "logs"), null, TimeSpan.FromMilliseconds(50));
+        StartupTrace.Step(StartupTrace.WindowSystemStep);
+        await UI.WaitFor(() => File.ReadAllText(StartupTrace.File!).Contains("still waiting", StringComparison.Ordinal));
+        StartupTrace.IsLinux = () => true;
+        StartupTrace.Step("Loading the translations");
+        await UI.WaitFor(() => File.ReadAllText(StartupTrace.File!).Contains("still waiting after: Loading", StringComparison.Ordinal));
+        StartupTrace.Done("Started");
+        Assert.DoesNotContain("fc-cache", File.ReadAllText(StartupTrace.File!), StringComparison.Ordinal);
     }
 
     [Fact]
