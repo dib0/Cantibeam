@@ -30,6 +30,9 @@ public sealed class AppServices : IDisposable
     /// <summary>What the restore planned for this start did; null when there was none.</summary>
     public RestoreResult? Restored { get; private init; }
 
+    /// <summary>What was done because the song database could not be opened; null when it opened.</summary>
+    public DatabaseRepairResult? DatabaseRepaired { get; private init; }
+
     /// <summary>Renders PDF and PowerPoint pages to pictures.</summary>
     public PresentationRenderer Presentations => _presentations ??= new PresentationRenderer(Paths.CacheDirectory);
 
@@ -55,11 +58,27 @@ public sealed class AppServices : IDisposable
         var store = new SettingsStore(paths.SettingsFile);
         var settingsTask = store.LoadAsync(cancellationToken);
         var songs = new SongRepository(paths.DatabaseFile);
-        await songs.InitialiseAsync(cancellationToken).ConfigureAwait(false);
+        DatabaseRepairResult? repaired = null;
+        try
+        {
+            await songs.InitialiseAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (Microsoft.Data.Sqlite.SqliteException ex)
+        {
+            // A damaged song database must not keep Cantibeam from starting (and from its backups): put the newest
+            // backup's songs back, or start empty. The damaged file is kept.
+            songs.Dispose();
+            var settings = await settingsTask.ConfigureAwait(false);
+            repaired = await DatabaseRepair.RepairAsync(paths, [AutomaticBackup.FolderFor(paths, settings), paths.BackupsDirectory], ex.Message, DateTime.Now, cancellationToken).ConfigureAwait(false);
+            songs = new SongRepository(paths.DatabaseFile);
+            await songs.InitialiseAsync(cancellationToken).ConfigureAwait(false);
+        }
+
         var services = new AppServices(paths, store, await settingsTask.ConfigureAwait(false), songs)
         {
             Recovery = new Core.Recovery.RecoveryStore(paths.RecoveryDirectory),
             Restored = restored,
+            DatabaseRepaired = repaired,
         };
         await services.ReloadThemesAsync(cancellationToken).ConfigureAwait(false);
         return services;

@@ -575,6 +575,12 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             await _dialogs.ShowMessageAsync(Loc.T("Restore backup"), restored.Message);
         }
 
+        if (_services.DatabaseRepaired is { } repaired)
+        {
+            ReportProblem(repaired.Message);
+            await _dialogs.ShowMessageAsync(Loc.T("Song library"), repaired.Message);
+        }
+
         // After loading, so the status line it leaves is not overwritten and restored Bible items find their Bible.
         await OfferRecoveryAsync();
 
@@ -592,7 +598,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
 
         // In the background, once the start is over: the service can begin while the backup is written. Not
         // straight after a restore, which would only push an older backup out.
-        StartupBackup = _services.Restored is { Succeeded: true } ? Task.CompletedTask : MakeStartupBackupAsync(count);
+        // Nor after the song database was replaced: an empty or older library must not push out the good backups.
+        StartupBackup = _services.Restored is { Succeeded: true } || _services.DatabaseRepaired is not null ? Task.CompletedTask : MakeStartupBackupAsync(count);
     }
 
     partial void OnSelectedScheduleItemChanged(ScheduleItem? value) => RefreshPreview();

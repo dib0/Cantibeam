@@ -621,9 +621,18 @@ public sealed partial class SongRepository : IDisposable
     private SqliteConnection Open()
     {
         var connection = new SqliteConnection(_connectionString);
-        connection.Open();
-        Execute(connection, "PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA busy_timeout = 5000;");
-        return connection;
+        try
+        {
+            connection.Open();
+            Execute(connection, "PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA busy_timeout = 5000;");
+            return connection;
+        }
+        catch
+        {
+            // A file that is no database fails here: without this the connection keeps the file locked.
+            connection.Dispose();
+            throw;
+        }
     }
 
     private static long? FindBySource(SqliteConnection connection, SqliteTransaction tx, string source, string sourceId)

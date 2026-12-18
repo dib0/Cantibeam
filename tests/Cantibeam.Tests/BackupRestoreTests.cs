@@ -159,6 +159,54 @@ public sealed class BackupRestoreTests : IDisposable
     }
 
     [Fact]
+    public async Task A_damaged_song_database_is_kept_aside_and_the_newest_backup_that_opens_put_back()
+    {
+        var paths = await DataFolderWith("Amazing Grace");
+        Directory.CreateDirectory(paths.BackupsDirectory);
+        var good = await AutomaticBackup.RunAsync(paths, paths.BackupsDirectory, keep: 10, new DateTime(2026, 12, 1, 9, 0, 0), Ct);
+
+        // A newer backup whose song database is itself damaged is passed over.
+        var bad = Path.Combine(paths.BackupsDirectory, AutomaticBackup.FileName(new DateTime(2026, 12, 2, 9, 0, 0)));
+        File.Copy(good, bad);
+        using (var zip = ZipFile.Open(bad, ZipArchiveMode.Update))
+        {
+            zip.GetEntry("cantibeam.db")!.Delete();
+            await using var writer = new StreamWriter(await zip.CreateEntry("cantibeam.db").OpenAsync(Ct));
+            await writer.WriteAsync("not a database at all, just text that is long enough to be read");
+        }
+
+        SqliteConnection.ClearAllPools();
+        await File.WriteAllTextAsync(paths.DatabaseFile, "garbage garbage garbage garbage garbage garbage garbage garbage garbage garbage", Ct);
+        var now = new DateTime(2026, 12, 18, 10, 0, 0);
+
+        var result = await DatabaseRepair.RepairAsync(paths, [paths.BackupsDirectory, Path.Combine(_dir, "missing")], "file is not a database", now, Ct);
+
+        Assert.Equal(good, result.RestoredFrom);
+        Assert.Equal(paths.DatabaseFile + ".damaged-20261218-100000", result.DamagedCopy);
+        Assert.StartsWith("garbage", await File.ReadAllTextAsync(result.DamagedCopy, Ct), StringComparison.Ordinal);
+        Assert.Equal(["Amazing Grace"], await Titles(paths));
+        Assert.Contains(Path.GetFileName(good), result.Message, StringComparison.Ordinal);
+        Assert.False(File.Exists(paths.DatabaseFile + ".repair"));
+    }
+
+    [Fact]
+    public async Task Without_a_usable_backup_a_damaged_song_database_makes_way_for_an_empty_one()
+    {
+        var paths = await DataFolderWith("Amazing Grace");
+        SqliteConnection.ClearAllPools();
+        await File.WriteAllTextAsync(paths.DatabaseFile, "garbage garbage garbage garbage garbage garbage garbage garbage garbage garbage", Ct);
+        await File.WriteAllTextAsync(paths.DatabaseFile + "-wal", "stale", Ct);
+
+        var result = await DatabaseRepair.RepairAsync(paths, [paths.BackupsDirectory], "file is not a database", new DateTime(2026, 12, 18, 10, 0, 0), Ct);
+
+        Assert.Null(result.RestoredFrom);
+        Assert.False(File.Exists(paths.DatabaseFile));
+        Assert.True(File.Exists(result.DamagedCopy + "-wal"));
+        Assert.Contains("empty library", result.Message, StringComparison.Ordinal);
+        Assert.Empty(await Titles(paths));
+    }
+
+    [Fact]
     public async Task A_restore_is_planned_for_the_next_start_and_done_once()
     {
         var paths = await DataFolderWith("Amazing Grace");

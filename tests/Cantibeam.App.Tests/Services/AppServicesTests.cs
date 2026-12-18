@@ -51,6 +51,22 @@ public sealed class AppServicesTests
     });
 
     [Fact]
+    public Task A_damaged_song_database_does_not_stop_the_start() => UI.Run(async () =>
+    {
+        using var data = await TestData.CreateAsync();
+        var paths = data.Paths;
+        data.Services.Dispose();
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+        await File.WriteAllTextAsync(paths.DatabaseFile, new string('x', 4096), TestContext.Current.CancellationToken);
+
+        using var again = await AppServices.StartAsync(paths, TestContext.Current.CancellationToken);
+
+        var repaired = Assert.IsType<Cantibeam.Core.Storage.DatabaseRepairResult>(again.DatabaseRepaired);
+        Assert.True(File.Exists(repaired.DamagedCopy));
+        Assert.Equal(0, await again.Songs.CountAsync(TestContext.Current.CancellationToken));
+    });
+
+    [Fact]
     public async Task A_data_folder_is_required() =>
         await Assert.ThrowsAsync<ArgumentNullException>(() => AppServices.StartAsync(null!, TestContext.Current.CancellationToken));
 }
