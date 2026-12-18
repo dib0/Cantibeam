@@ -118,6 +118,7 @@ public partial class MainWindow : Window
 
     private async Task StartAsync()
     {
+        StartupTrace.Step("Main window open; starting the library");
         try
         {
             _services = await Task.Run(() => DataPaths is { } paths ? AppServices.StartAsync(paths) : AppServices.StartAsync());
@@ -125,9 +126,11 @@ public partial class MainWindow : Window
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Microsoft.Data.Sqlite.SqliteException)
         {
             LoadingText.Text = "Cantibeam could not start: " + ex.Message;
+            StartupTrace.Done("Could not start: " + ex.Message);
             return;
         }
 
+        StartupTrace.Step("Library started; building the screen");
         ApplyUiTheme(_services.Settings.UiTheme);
         _composition = AppComposition.Create(_services, new DialogService(this, _services));
         var vm = _composition.ViewModel;
@@ -141,6 +144,7 @@ public partial class MainWindow : Window
         // Once the library has been laid out: a box that is not shown yet cannot take focus.
         Avalonia.Threading.Dispatcher.UIThread.Post(() => SearchBox.Focus(), Avalonia.Threading.DispatcherPriority.Loaded);
         await vm.InitialiseAsync();
+        StartupTrace.Done("Started");
         _projector.ApplyNdiSettings();
         _composition.Get<Services.StreamDeck.StreamDeckController>().Apply();
         _composition.Get<Services.Midi.MidiController>().Apply();

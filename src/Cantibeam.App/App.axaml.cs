@@ -8,16 +8,23 @@ namespace Cantibeam.App;
 
 public partial class App : Application
 {
-    public override void Initialize() => AvaloniaXamlLoader.Load(this);
+    public override void Initialize()
+    {
+        StartupTrace.Step("Loading the application styles");
+        AvaloniaXamlLoader.Load(this);
+    }
 
     public override void OnFrameworkInitializationCompleted()
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
+            StartupTrace.Step("Loading the translations");
             Loc.Initialise(Loc.ReadLanguageSetting());
             ErrorHandling.Install(new Core.Diagnostics.ErrorLog(Core.Storage.AppPaths.Resolve().LogsDirectory), Avalonia.Threading.Dispatcher.UIThread);
             Core.CoreText.Translate = Loc.T;
+            StartupTrace.Step("Creating the main window");
             desktop.MainWindow = new MainWindow(desktop.Args ?? []);
+            StartupTrace.Step("Opening the main window");
         }
 
         base.OnFrameworkInitializationCompleted();
