@@ -47,6 +47,44 @@ public sealed class ImageCacheTests : IDisposable
     });
 
     [Fact]
+    public Task A_picture_missing_at_first_is_loaded_once_it_is_there() => UI.Run(async () =>
+    {
+        var path = PathFor("later.png");
+        Assert.Null(await ImageCache.GetAsync(path));
+
+        // The file arrives (a USB stick put in): told so, the cache loads it and views are asked to draw again.
+        TestFiles.Png(path, 40, 20);
+        var told = new List<string>();
+        void OnLoaded(object? sender, string p) => told.Add(p);
+        ImageCache.ImageLoaded += OnLoaded;
+        try
+        {
+            ImageCache.Forget(path);
+            Assert.Contains(path, told);
+            Assert.Equal(40, (await ImageCache.GetAsync(path))!.PixelSize.Width);
+
+            // A loaded picture is not forgotten.
+            told.Clear();
+            ImageCache.Forget(path);
+            Assert.Empty(told);
+            Assert.True(ImageCache.IsCached(path));
+        }
+        finally
+        {
+            ImageCache.ImageLoaded -= OnLoaded;
+        }
+    });
+
+    [Fact]
+    public void A_file_is_looked_for_without_waiting_long()
+    {
+        var path = TestFiles.Png(PathFor("here.png"));
+        Assert.True(FileProbe.Exists(path));
+        Assert.False(FileProbe.Exists(PathFor("gone.png")));
+        Assert.Equal(TimeSpan.FromMilliseconds(250), FileProbe.Wait);
+    }
+
+    [Fact]
     public Task Large_images_are_scaled_to_projector_width() => UI.Run(async () =>
     {
         var bitmap = await ImageCache.GetAsync(TestFiles.Png(PathFor("wide.png"), 2400, 300));

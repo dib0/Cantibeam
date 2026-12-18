@@ -21,9 +21,16 @@ public static class ImageCache
     private static readonly Lock TrimGate = new();
     private static long _clock;
 
+    /// <summary>A picture that could not be loaded is tried again on a use this long after (a USB stick put in later).</summary>
+    public static readonly TimeSpan RetryAfter = TimeSpan.FromSeconds(10);
+
     private sealed class Entry(Lazy<Task<Bitmap?>> load)
     {
         public Lazy<Task<Bitmap?>> Load { get; } = load;
+
+        public long Created { get; } = Environment.TickCount64;
+
+        public bool Failed => Load.IsValueCreated && Load.Value.IsCompletedSuccessfully && Load.Value.Result is null;
 
         public long LastUsed;
 
@@ -57,9 +64,29 @@ public static class ImageCache
 
     public static Task<Bitmap?> GetAsync(string path) => Use(path);
 
+    /// <summary>
+    /// Forgets that the picture could not be loaded (its file is back), so the next use loads it; views showing it
+    /// are told to draw again. A loaded picture is kept.
+    /// </summary>
+    public static void Forget(string path)
+    {
+        if (Cache.TryGetValue(path, out var entry) && entry.Failed && Cache.TryRemove(new KeyValuePair<string, Entry>(path, entry)))
+        {
+            ImageLoaded?.Invoke(null, path);
+        }
+    }
+
+    private static Entry NewEntry(string path) => new(new Lazy<Task<Bitmap?>>(() => LoadAsync(path)));
+
     private static Task<Bitmap?> Use(string path)
     {
-        var entry = Cache.GetOrAdd(path, p => new Entry(new Lazy<Task<Bitmap?>>(() => LoadAsync(p))));
+        var entry = Cache.GetOrAdd(path, NewEntry);
+        if (entry.Failed && Environment.TickCount64 - entry.Created > RetryAfter.TotalMilliseconds)
+        {
+            var fresh = NewEntry(path);
+            entry = Cache.TryUpdate(path, fresh, entry) ? fresh : Cache.GetOrAdd(path, NewEntry);
+        }
+
         Interlocked.Exchange(ref entry.LastUsed, Interlocked.Increment(ref _clock));
         return entry.Load.Value;
     }

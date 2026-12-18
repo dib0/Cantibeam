@@ -1133,11 +1133,35 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     private readonly HashSet<ScheduleItem> _missingFiles = [];
 
     /// <summary>Marks items whose pictures, videos or presentations are not there (any more).</summary>
-    private void CheckFiles(IEnumerable<ScheduleItem> items)
+    private void CheckFiles(IEnumerable<ScheduleItem> items) => _ = CheckFilesAsync(items, FileProbe.Wait);
+
+    // Looks for the items' files off the UI thread: a network share that is gone can take half a minute to answer,
+    // which must not freeze the screen while going live. What is known within the wait is applied at once (local
+    // files always are), the rest when it is known. Without a wait, the task ends when all is applied.
+    private Task CheckFilesAsync(IEnumerable<ScheduleItem> items, TimeSpan? wait)
     {
-        foreach (var item in items)
+        var work = items.Select(i => (Item: i, Files: i.Files.ToArray())).ToArray();
+        if (work.Length == 0)
         {
-            var missing = item.Files.FirstOrDefault(f => !File.Exists(f));
+            return Task.CompletedTask;
+        }
+
+        var check = Task.Run(() => work.Select(w => (w.Item, Missing: w.Files.FirstOrDefault(f => !File.Exists(f)))).ToArray());
+        if (wait is { } limit && check.Wait(limit))
+        {
+            ApplyFileCheck(check.Result);
+            return Task.CompletedTask;
+        }
+
+        return ApplyFileCheckAsync(check);
+    }
+
+    private async Task ApplyFileCheckAsync(Task<(ScheduleItem Item, string? Missing)[]> check) => ApplyFileCheck(await check);
+
+    private void ApplyFileCheck(IEnumerable<(ScheduleItem Item, string? Missing)> results)
+    {
+        foreach (var (item, missing) in results)
+        {
             if (missing is not null)
             {
                 var message = Loc.F("The file {0} was not found.", MediaName(item, missing));
@@ -1151,6 +1175,12 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             else if (_missingFiles.Remove(item))
             {
                 item.Problem = null;
+
+                // Pictures that could not be loaded while missing are loaded now, on screen too.
+                foreach (var file in item.Files)
+                {
+                    ImageCache.Forget(file);
+                }
             }
         }
     }
@@ -1171,7 +1201,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     /// </summary>
     public async Task<IReadOnlyList<CheckFinding>> RunServiceCheckAsync()
     {
-        CheckFiles(ScheduleItems);
+        await CheckFilesAsync(ScheduleItems, wait: null);
         PreparePresentations();
         await Task.WhenAll(ScheduleItems.OfType<PresentationItem>().Select(i => _prepareTasks.TryGetValue(i, out var task) ? task : Task.CompletedTask));
         var findings = ServiceCheck.Run(new ServiceCheckInput
@@ -2028,7 +2058,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         return Ai.AiClient.TranscribeAsync(config, wav, language, _services.Settings.CaptionModel, cancellationToken);
     }
 
-    private bool HasLogo() => !string.IsNullOrEmpty(LogoPath) && File.Exists(LogoPath);
+    private bool HasLogo() => !string.IsNullOrEmpty(LogoPath) && FileProbe.Exists(LogoPath) != false;
 
     /// <summary>Whether a logo picture is chosen, so the logo can be shown from a remote or a Stream Deck.</summary>
     public bool CanShowLogo => HasLogo();

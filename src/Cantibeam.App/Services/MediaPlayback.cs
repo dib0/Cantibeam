@@ -161,7 +161,8 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
         Stop();
         CurrentPath = path;
         var device = Core.Themes.CaptureDevice.FromSource(path);
-        if (device is null && !File.Exists(path))
+        // Not known in time (a network share that is gone): libvlc finds out off the UI thread.
+        if (device is null && FileProbe.Exists(path) == false)
         {
             UnavailableReason = Loc.F("The file {0} was not found.", Path.GetFileName(path));
             return;
