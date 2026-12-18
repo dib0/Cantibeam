@@ -1215,6 +1215,44 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         }
     }
 
+    /// <summary>Tools > Rehearse the service: the whole service on this screen with timing, and a report at the end.</summary>
+    [RelayCommand]
+    private async Task RehearseAsync()
+    {
+        var settings = _services.Settings;
+        var screens = _projector?.Screens ?? [];
+        var projector = Core.Settings.ScreenMatcher.ForProjector(screens, settings, _projector?.MainWindowScreen) is { } index && index < screens.Count ? screens[index] : null;
+        var aspect = projector is { Width: > 0, Height: > 0 } ? projector.Width / (double)projector.Height : 16.0 / 9;
+        var measure = new Controls.SlideView { MinFontSize = settings.MinFontSize, MaxFontSize = settings.MaxFontSize };
+        var options = SlideOptions();
+        var rehearsal = new RehearsalViewModel(new RehearsalSetup
+        {
+            Items = [.. ScheduleItems],
+            SlidesOf = item =>
+            {
+                try
+                {
+                    return item.BuildSlides(options);
+                }
+                catch (Exception ex) when (ex is IOException or InvalidOperationException or ArgumentException or FormatException)
+                {
+                    return [];
+                }
+            },
+            ThemeOf = ThemeFor,
+            ServiceCheck = RunServiceCheckAsync,
+            Overflows = (slide, theme) => measure.Overflows(slide, theme, new Avalonia.Size(1080 * aspect, 1080)),
+            Title = Document.Title,
+            AspectRatio = aspect,
+            MinFontSize = settings.MinFontSize,
+            MaxFontSize = settings.MaxFontSize,
+        });
+        if (await _dialogs.ShowRehearsalAsync(rehearsal) is { } item && ScheduleItems.Contains(item))
+        {
+            SelectedScheduleItem = item;
+        }
+    }
+
     /// <summary>
     /// Runs the pre-service check now: files are looked at again and presentations still being prepared are
     /// waited for, so a failed presentation is found. Items with an error get a warning badge.

@@ -61,6 +61,30 @@ public sealed class SlideViewTests : IDisposable
     });
 
     [Fact]
+    public Task Text_that_does_not_fit_even_at_the_smallest_size_is_found() => UI.Run(() =>
+    {
+        var view = new SlideView { MinFontSize = 24, MaxFontSize = 90 };
+        var size = new Avalonia.Size(1920, 1080);
+        Assert.False(view.Overflows(Words("Amazing grace", "how sweet the sound"), BlueTheme, size));
+        var tall = Words([.. Enumerable.Range(1, 60).Select(i => $"Line {i}")]);
+        Assert.True(view.Overflows(tall, BlueTheme, size));
+        Assert.True(view.Overflows(tall with { IsProse = true }, null, size));
+        var wide = Words(string.Join(' ', Enumerable.Repeat("unbreakable", 40)));
+        Assert.True(view.Overflows(wide, BlueTheme, size));
+
+        // A smaller minimum lets more fit; pictures and empty slides have nothing to fit.
+        Assert.False(new SlideView { MinFontSize = 4, MaxFontSize = 90 }.Overflows(Words([.. Enumerable.Range(1, 20).Select(i => $"Line {i}")]), BlueTheme, size));
+        Assert.False(view.Overflows(new Slide { ImagePath = "x.png", Lines = ["x"] }, BlueTheme, size));
+        Assert.False(view.Overflows(Words(), BlueTheme, size));
+        Assert.False(view.Overflows(tall, BlueTheme, default));
+
+        // Two translations side by side.
+        var columns = tall with { SideBySide = true, TranslationLines = tall.Lines };
+        Assert.True(view.Overflows(columns, BlueTheme, size));
+        Assert.False(view.Overflows(Words("One") with { SideBySide = true, TranslationLines = ["Een"] }, BlueTheme, size));
+    });
+
+    [Fact]
     public Task Text_is_laid_out_again_when_the_view_changes_size() => UI.Run(() =>
     {
         // The projector was unplugged (a small window) and plugged in again: the text grows with the screen.

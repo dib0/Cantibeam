@@ -69,6 +69,9 @@ public interface IDialogService
     /// </summary>
     Task<Core.Schedules.ScheduleItem?> ShowServiceCheckAsync(Func<Task<IReadOnlyList<Core.Schedules.CheckFinding>>> check);
 
+    /// <summary>Shows the rehearsal on this computer's screen; returns the schedule item the user chose to go to, or null.</summary>
+    Task<Core.Schedules.ScheduleItem?> ShowRehearsalAsync(ViewModels.RehearsalViewModel rehearsal);
+
     /// <summary>Opens a web page in the user's browser.</summary>
     Task OpenWebPageAsync(Uri address);
 

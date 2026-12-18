@@ -165,6 +165,17 @@ internal sealed class FakeDialogs : IDialogService
         return ServiceCheckChoice(ServiceCheckFindings);
     }
 
+    /// <summary>The rehearsal last shown; <see cref="Rehearse"/> goes through it as a test wishes.</summary>
+    public RehearsalViewModel? Rehearsal { get; private set; }
+
+    public Func<RehearsalViewModel, Task<ScheduleItem?>> Rehearse { get; set; } = _ => Task.FromResult<ScheduleItem?>(null);
+
+    public Task<ScheduleItem?> ShowRehearsalAsync(RehearsalViewModel rehearsal)
+    {
+        Rehearsal = rehearsal;
+        return Rehearse(rehearsal);
+    }
+
     public Task ShowThemesAsync()
     {
         ThemesShown++;

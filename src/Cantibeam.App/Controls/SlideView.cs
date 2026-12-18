@@ -739,12 +739,15 @@ public sealed class SlideView : Control
         }
 
         double mainSize;
+        var overflows = false;
         if (Fits(hi))
         {
             mainSize = hi;
         }
         else
         {
+            // Even at the smallest size the text is too long: lines wrap, or it runs off the screen.
+            overflows = !Fits(lo);
             for (var i = 0; i < 10 && hi - lo > 0.5; i++)
             {
                 var mid = (lo + hi) / 2;
@@ -823,7 +826,24 @@ public sealed class SlideView : Control
             }
         }
 
-        return new LayoutCache(items, shadow) { Qr = qr };
+        return new LayoutCache(items, shadow) { Qr = qr, Overflows = overflows };
+    }
+
+    /// <summary>
+    /// Whether <paramref name="slide"/>, laid out as the projector would at <paramref name="size"/> with this view's
+    /// smallest and largest font size, does not fit even at the smallest size: its lines wrap or run off the screen.
+    /// Pictures, videos and music have no text to fit.
+    /// </summary>
+    public bool Overflows(Slide slide, Theme? theme, Size size)
+    {
+        ArgumentNullException.ThrowIfNull(slide);
+        if (slide.ImagePath is not null || slide.VideoPath is not null || slide.AudioPath is not null || slide.Lines.Count == 0 || size.Width <= 0 || size.Height <= 0)
+        {
+            return false;
+        }
+
+        var (shown, fit) = WithCountdownText(slide);
+        return Layout(new Rect(size), shown, fit, theme ?? Core.Themes.Theme.Default, size.Height / DesignHeight, stage: false).Overflows;
     }
 
     /// <summary>
@@ -840,12 +860,14 @@ public sealed class SlideView : Control
         bool Fits(double size) => Left(size, brush).Height <= area.Height && Right(size, secondBrush).Height <= area.Height;
 
         double lo = _minSize * scale, hi = _maxSize * scale;
+        var overflows = false;
         if (Fits(hi))
         {
             lo = hi;
         }
         else
         {
+            overflows = !Fits(lo);
             for (var i = 0; i < 10 && hi - lo > 0.5; i++)
             {
                 var mid = (lo + hi) / 2;
@@ -887,7 +909,7 @@ public sealed class SlideView : Control
             items.Add((footer, new Point(margin, bounds.Height - margin * 0.6 - footer.Height)));
         }
 
-        return new LayoutCache(items, shadow);
+        return new LayoutCache(items, shadow) { Overflows = overflows };
     }
 
     /// <summary>
@@ -1006,6 +1028,9 @@ public sealed class SlideView : Control
 
         /// <summary>The size it was laid out for.</summary>
         public Size Size { get; init; }
+
+        /// <summary>The text did not fit even at the smallest font size.</summary>
+        public bool Overflows { get; init; }
     }
 
     // The last QR code drawn, so a link is turned into a picture once.

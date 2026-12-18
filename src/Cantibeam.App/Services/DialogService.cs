@@ -189,6 +189,12 @@ public sealed class DialogService(Window owner, AppServices services) : IDialogS
         return vm.Chosen;
     }
 
+    public async Task<Core.Schedules.ScheduleItem?> ShowRehearsalAsync(RehearsalViewModel rehearsal)
+    {
+        await new RehearsalWindow { DataContext = rehearsal }.ShowDialog<bool>(owner);
+        return rehearsal.Chosen;
+    }
+
     public async Task<string?> ShowRestoreBackupAsync(IReadOnlyList<Core.Storage.BackupFile> backups, string folder)
     {
         var vm = new RestoreBackupViewModel(backups, folder, this);

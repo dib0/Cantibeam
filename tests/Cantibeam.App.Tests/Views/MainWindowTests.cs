@@ -390,7 +390,7 @@ public sealed class MainWindowTests
         try
         {
             Stress(h.Window);
-            string[] menus = ["_New song...", "_Edit song...", "N_otices...", "_Check before the service...", "_Themes...", "_Portal...", "_Options...",
+            string[] menus = ["_New song...", "_Edit song...", "N_otices...", "_Check before the service...", "_Rehearse the service...", "_Themes...", "_Portal...", "_Options...",
                 "_Statistics...", "Song usage and _CCLI report...", "Import songs from _other programs...",
                 "_Restore backup...", "_Print song sheet...", "New schedule from _template...", "_Keyboard shortcuts",
                 "Add announcement...", "Add countdown...", "Edit item"];
@@ -458,6 +458,51 @@ public sealed class MainWindowTests
         }
 
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems.Distinct()));
+    });
+
+    [Fact]
+    public Task A_rehearsal_goes_through_the_service_on_this_screen_and_reports() => UI.Run(async () =>
+    {
+        await using var h = await Harness.OpenAsync();
+        h.Vm.InsertItem(new TextItem("Welcome", "Good morning\n\nPlease sit down"), 0);
+        h.Vm.InsertItem(new TextItem("Long", string.Join("\n", Enumerable.Range(1, 80).Select(i => $"Line {i} of a very long notice"))), 1);
+        h.Vm.InsertItem(new SongItem(new Core.Songs.Song { Title = "New song", Lyrics = "Verse 1\nOne" }), 2);
+        UI.Pump();
+        Find.ClickMenu(h.Window, "_Rehearse the service...");
+        var window = await Find.Dialog<RehearsalWindow>(h.Window);
+        var vm = (RehearsalViewModel)window.DataContext!;
+        Assert.Equal("Welcome", vm.Current?.Title);
+
+        // The keys go through the slides as a clicker does.
+        void Press(Key key) => window.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = key });
+        Press(Key.Right);
+        Assert.Equal(1, vm.SlideIndex);
+        Press(Key.Left);
+        Assert.Equal(0, vm.SlideIndex);
+        Press(Key.Space);
+        Press(Key.PageDown);
+        Assert.Equal("Long", vm.Current?.Title);
+        Press(Key.A);
+        Find.Named<ListBox>(window, "RehearsalItems").SelectedItem = vm.Items[2];
+        UI.Pump();
+        Assert.Equal("New song", vm.Current?.Title);
+
+        // The projector was never used.
+        Assert.Null(h.Vm.Live.Item);
+
+        Find.Button(window, "Finish and report").Command!.Execute(null);
+        await UI.WaitFor(() => vm.ReportText.Length > 0, what: "the report");
+        Assert.Contains(vm.Findings, f => f.Message.StartsWith("Long: the text of 1 does not fit", StringComparison.Ordinal));
+        Assert.Contains(vm.Findings, f => f.Message == "New song: has no CCLI song number, so it is not counted in the CCLI report.");
+        Press(Key.Right);
+        Assert.Equal("New song", vm.Current?.Title);
+        Find.Click(window, "Copy the report");
+
+        // Going to an item selects it in the schedule.
+        vm.SelectedFinding = vm.Findings.First(f => f.Item?.Title == "Long");
+        Find.Button(window, "Go to the item").Command!.Execute(null);
+        await UI.WaitFor(() => !window.IsVisible, what: "the rehearsal to close");
+        await UI.WaitFor(() => h.Vm.SelectedScheduleItem?.Title == "Long", what: "the item to be selected");
     });
 
     [Fact]

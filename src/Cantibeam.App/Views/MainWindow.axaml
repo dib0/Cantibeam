@@ -127,6 +127,9 @@
           <MenuItem Header="_Check before the service..." Command="{Binding CheckServiceCommand}" InputGesture="{Binding Shortcuts[check]}">
             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Check}" /></MenuItem.Icon>
           </MenuItem>
+          <MenuItem Header="_Rehearse the service..." Command="{Binding RehearseCommand}">
+            <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Timer}" /></MenuItem.Icon>
+          </MenuItem>
           <MenuItem Header="_Themes..." Command="{Binding ShowThemesCommand}" >
             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Palette}" /></MenuItem.Icon>
           </MenuItem>
