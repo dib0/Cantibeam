@@ -121,6 +121,42 @@ public sealed class MainWindowViewModelScheduleTests
     });
 
     [Fact]
+    public Task The_hymn_board_follows_the_order_and_the_verses_live() => UI.Run(async () =>
+    {
+        using var h = await WithItemsAsync("Welcome");
+        var vm = h.Vm;
+        var psalm = new SongItem(new Core.Songs.Song { Title = "Zoals het hert", SongBook = "Psalm", SongNumber = "42", Lyrics = "1\nOne\n\n2\nTwo\n\n3\nThree" });
+        var opwekking = new SongItem(new Core.Songs.Song { Title = "Tienduizend redenen", SongBook = "Opwekking", SongNumber = "733", Lyrics = "Verse 1\nBless" });
+        vm.InsertItem(psalm, 1);
+        vm.InsertItem(opwekking, 2);
+        vm.SelectedScheduleItem = vm.ScheduleItems[0];
+        vm.AddHymnBoardCommand.Execute(null);
+        var board = Assert.IsType<OverviewItem>(vm.ScheduleItems[1]);
+        Assert.True(board.IsHymnBoard);
+        Assert.Equal("Hymn board", board.Title);
+        Assert.Equal(["Psalm 42", "Opwekking 733"], vm.Preview.Slides[0].Lines);
+        vm.GoLiveCommand.Execute(null);
+
+        // Verses chosen for a song appear on the live hymn board at once.
+        vm.SelectedScheduleItem = psalm;
+        vm.ChooseVersesCommand.Execute("1, 3");
+        Assert.Equal(["Psalm 42: 1, 3", "Opwekking 733"], vm.Live.Slides[0].Lines);
+
+        // Another order too, and an Undo puts it back.
+        vm.ScheduleItems.Move(vm.ScheduleItems.IndexOf(opwekking), vm.ScheduleItems.IndexOf(psalm));
+        Assert.Equal(["Opwekking 733", "Psalm 42: 1, 3"], vm.Live.Slides[0].Lines);
+        vm.UndoCommand.Execute(null);
+        Assert.Same(board, vm.Live.Item);
+        Assert.Equal(["Psalm 42", "Opwekking 733"], vm.Live.Slides[0].Lines);
+
+        // An Undo that restores the board keeps it a hymn board.
+        vm.SelectedScheduleItem = board;
+        vm.RemoveFromScheduleCommand.Execute(null);
+        vm.UndoCommand.Execute(null);
+        Assert.Contains(vm.ScheduleItems, i => i is OverviewItem { IsHymnBoard: true });
+    });
+
+    [Fact]
     public Task A_schedule_starts_from_the_standard_liturgy_or_a_saved_template() => UI.Run(async () =>
     {
         using var h = await WithItemsAsync("Welcome", "Coffee");

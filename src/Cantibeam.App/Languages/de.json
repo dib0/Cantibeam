@@ -1254,5 +1254,8 @@
   "{0} of {1} slides": "{0} von {1} Folien",
   "Nothing was found that needs attention.": "Es wurde nichts gefunden, das Aufmerksamkeit braucht.",
   "Problem:": "Problem:",
-  "Warning:": "Warnung:"
+  "Warning:": "Warnung:",
+  "Hymn board": "Liedtafel",
+  "Add hymn board": "Liedtafel hinzufügen",
+  "The songs of this schedule by song book, number and verses, as on a hymn board; kept up to date when the order or the verses change": "Die Lieder dieses Ablaufs mit Liederbuch, Nummer und Strophen, wie auf einer Liedtafel; bleibt aktuell, wenn sich Reihenfolge oder Strophen ändern"
 }

@@ -62,8 +62,10 @@ public sealed class ScheduleItemTypesTests : IDisposable
             new TextItem("Welcome", "Good morning") { Heading = "Youth weekend", Link = "https://example.org" },
             new CountdownItem("Start", new CountdownSpec { Duration = TimeSpan.FromMinutes(5), Text = "In {time}" }),
             new OverviewItem("Today"),
+            new OverviewItem("Liedbord") { IsHymnBoard = true },
         ];
         Assert.Equal(Enum.GetValues<ScheduleItemKind>().Length, items.Select(i => i.Kind).Distinct().Count());
+        Assert.False(((OverviewItem)items[^2]).IsHymnBoard);
         var schedule = new Schedule();
         foreach (var item in items)
         {
@@ -81,6 +83,7 @@ public sealed class ScheduleItemTypesTests : IDisposable
             var json = await reader.ReadToEndAsync(TestContext.Current.CancellationToken);
             Assert.StartsWith("{\"version\":1,\"items\":[{\"type\":\"song\",\"theme\":\"Dark Song\",\"song\":{", json, StringComparison.Ordinal);
             Assert.Contains("{\"type\":\"overview\",\"theme\":\"Dark Overview\",\"title\":\"Today\"}", json, StringComparison.Ordinal);
+            Assert.Contains("{\"type\":\"overview\",\"theme\":\"Dark Overview\",\"title\":\"Liedbord\",\"hymnBoard\":true}", json, StringComparison.Ordinal);
             Assert.Contains("{\"type\":\"countdown\",\"theme\":\"Dark Countdown\",\"title\":\"Start\",\"seconds\":300,\"text\":\"In {time}\",\"finishedText\":\"\"}", json, StringComparison.Ordinal);
         }
 
@@ -90,6 +93,7 @@ public sealed class ScheduleItemTypesTests : IDisposable
         Assert.Equal("For God so loved the world", Assert.Single(((BiblePassageItem)loaded.Items[1]).Verses).Text);
         Assert.Equal(["p.png", "p.png"], ((ImageGroupItem)loaded.Items[3]).FileNames);
         Assert.Equal(TimeSpan.FromMinutes(5), ((CountdownItem)loaded.Items[8]).Spec.Duration);
+        Assert.Equal([false, true], loaded.Items.OfType<OverviewItem>().Select(o => o.IsHymnBoard));
         Assert.Null(((TextItem)loaded.Items[7]).BackgroundPath);
         Assert.Equal(("Youth weekend", "https://example.org"), (((TextItem)loaded.Items[7]).Heading, ((TextItem)loaded.Items[7]).Link));
         Assert.Empty(loaded.Items[7].Files);

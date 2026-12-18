@@ -1254,5 +1254,8 @@
   "{0} of {1} slides": "{0} de {1} diapositivas",
   "Nothing was found that needs attention.": "No se encontró nada que requiera atención.",
   "Problem:": "Problema:",
-  "Warning:": "Advertencia:"
+  "Warning:": "Advertencia:",
+  "Hymn board": "Tablero de himnos",
+  "Add hymn board": "Añadir tablero de himnos",
+  "The songs of this schedule by song book, number and verses, as on a hymn board; kept up to date when the order or the verses change": "Las canciones de este programa con himnario, número y estrofas, como en un tablero de himnos; se mantiene al día cuando cambian el orden o las estrofas"
 }

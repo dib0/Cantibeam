@@ -208,8 +208,15 @@ public static class ScheduleItemTypes
         new()
         {
             Kind = ScheduleItemKind.Overview, Id = "overview", ItemClass = typeof(OverviewItem), DisplayName = () => CoreText.T("Order of service"), Icon = "Icon.Schedule", Glyph = "☰",
-            Write = static (item, o, _) => o["title"] = item.Title,
-            Read = static (o, _) => new OverviewItem(Text(o, "title") ?? string.Empty),
+            Write = static (item, o, _) =>
+            {
+                o["title"] = item.Title;
+                if (item is OverviewItem { IsHymnBoard: true })
+                {
+                    o["hymnBoard"] = true;
+                }
+            },
+            Read = static (o, _) => new OverviewItem(Text(o, "title") ?? string.Empty) { IsHymnBoard = Flag(o, "hymnBoard") },
         },
     ];
 

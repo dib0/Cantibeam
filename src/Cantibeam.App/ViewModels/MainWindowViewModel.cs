@@ -878,6 +878,11 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         {
             LiveControl.Reload(item, item.BuildSlides(SlideOptions()), ThemeFor(item), Live.SelectedIndex);
         }
+        else if (Live.Item is OverviewItem)
+        {
+            // A song's title or verses on the hymn board.
+            RefreshOverviews();
+        }
     }
 
     private async Task EditScheduleSongAsync(SongItem item)
@@ -1086,6 +1091,10 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private void AddOverview() => AddItem(new OverviewItem(Loc.T("Order of service")));
 
+    /// <summary>Adds a hymn board (liedbord): the songs by song book, number and verses, kept up to date.</summary>
+    [RelayCommand]
+    private void AddHymnBoard() => AddItem(new OverviewItem(Loc.T("Hymn board")) { IsHymnBoard = true });
+
     [RelayCommand]
     private async Task AddCountdownAsync()
     {
@@ -1134,7 +1143,12 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         CheckFiles(ScheduleItems.Where(i => _checked.Add(i)));
         PreparePresentations();
 
-        // The order of service follows the schedule.
+        RefreshOverviews();
+    }
+
+    // The order of service and the hymn board follow the schedule: its order, titles and the verses chosen.
+    private void RefreshOverviews()
+    {
         if (SelectedScheduleItem is OverviewItem)
         {
             RefreshPreview(Preview.SelectedIndex);
