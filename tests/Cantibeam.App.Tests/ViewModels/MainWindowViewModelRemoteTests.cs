@@ -31,6 +31,56 @@ public sealed class MainWindowViewModelRemoteTests
         client.PostAsJsonAsync("api/command", new { action, index }, TestContext.Current.CancellationToken);
 
     [Fact]
+    public Task Phones_get_every_translation_of_the_live_song() => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        var vm = h.Vm;
+        var song = new Core.Songs.Song { Title = "Psalm 42", Lyrics = "Verse 1\nZoals het hert\n\nVerse 2\nMijn ziel" };
+        song.Translations["English"] = "Verse 1\nAs the deer\n\nVerse 2\nMy soul";
+        song.Translations["Deutsch"] = "Verse 1\nWie der Hirsch\n\nVerse 2\nMeine Seele";
+        vm.InsertItem(new SongItem(song) { Translation = "English" }, 0);
+        vm.InsertItem(new TextItem("Notices", "Coffee"), 1);
+        h.Settings.RemoteEnabled = true;
+        h.Settings.RemoteHttps = false;
+        h.Settings.RemotePort = FakeAiServer.FreePort();
+        h.Settings.RemoteControlPort = FakeAiServer.FreePort();
+        await vm.ApplyRemoteSettingsAsync();
+        vm.SelectedScheduleItem = vm.ScheduleItems[0];
+        vm.GoLiveCommand.Execute(null);
+
+        // The lyrics page needs no password.
+        using var client = new HttpClient { BaseAddress = new Uri($"http://127.0.0.1:{h.Settings.RemotePort}/") };
+        async Task<JsonElement> LiveStateAsync(string title)
+        {
+            // Published to the phones a few times a second.
+            for (var i = 0; ; i++)
+            {
+                var state = await StateAsync(client);
+                if (state.GetProperty("title").GetString() == title || i == 100)
+                {
+                    return state;
+                }
+
+                await Task.Delay(50, TestContext.Current.CancellationToken);
+            }
+        }
+
+        var state = await LiveStateAsync("Psalm 42");
+        Assert.Equal(["Deutsch", "English"], state.GetProperty("translations").EnumerateArray().Select(t => t.GetString()));
+        var second = state.GetProperty("slides")[1];
+        Assert.Equal(["My soul"], second.GetProperty("translation").EnumerateArray().Select(t => t.GetString()));
+        Assert.Equal(["Meine Seele"], second.GetProperty("translations").GetProperty("Deutsch").EnumerateArray().Select(t => t.GetString()));
+
+        // Built once per live song; a song without translations, or another item, has none.
+        Assert.Equal(state.GetProperty("translations").GetRawText(), (await StateAsync(client)).GetProperty("translations").GetRawText());
+        vm.SelectedScheduleItem = vm.ScheduleItems[1];
+        vm.GoLiveCommand.Execute(null);
+        state = await LiveStateAsync("Notices");
+        Assert.Empty(state.GetProperty("translations").EnumerateArray());
+        Assert.Equal(JsonValueKind.Null, state.GetProperty("slides")[0].GetProperty("translations").ValueKind);
+    });
+
+    [Fact]
     public Task The_remote_control_drives_the_live_screen() => UI.Run(async () =>
     {
         using var h = await MainHarness.CreateAsync();

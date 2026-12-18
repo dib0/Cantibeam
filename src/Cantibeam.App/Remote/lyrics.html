@@ -12,8 +12,30 @@
 <div class="lyrics">
   <header>
     <span id="title"></span>
-    <label><input type="checkbox" id="showChords" style="width:auto"> [[Chords]]</label>
+    <span class="tools">
+      <label><input type="checkbox" id="showChords" style="width:auto"> [[Chords]]</label>
+      <button type="button" id="readingButton" class="reading-button" aria-expanded="false" aria-controls="reading" title="[[Language and reading style]]" aria-label="[[Language and reading style]]">Aa</button>
+    </span>
   </header>
+  <section id="reading" class="reading hidden" aria-label="[[Language and reading style]]">
+    <label id="translationRow">[[Translation]]
+      <select id="translationChoice">
+        <option value="">[[As on the screen]]</option>
+        <option value="-">[[None]]</option>
+      </select>
+    </label>
+    <label id="translationOnlyRow"><input type="checkbox" id="translationOnly" style="width:auto"> [[Only the translation]]</label>
+    <label>[[Text size]]
+      <select id="textSize">
+        <option value="1">[[Normal]]</option>
+        <option value="1.35">[[Large]]</option>
+        <option value="1.75">[[Extra large]]</option>
+      </select>
+    </label>
+    <label><input type="checkbox" id="highContrast" style="width:auto"> [[High contrast]]</label>
+    <label><input type="checkbox" id="easyFont" style="width:auto"> [[Easy-to-read font (dyslexia)]]</label>
+    <p class="muted">[[Kept on this phone only.]]</p>
+  </section>
   <main id="slide"></main>
 </div>
 </body>

@@ -1214,5 +1214,15 @@
   "Synced.": "Gesynchroniseerd.",
   "Service health": "Gezondheid van de dienst",
   "SERVICE HEALTH": "GEZONDHEID VAN DE DIENST",
-  "Looked at every 5 seconds. Green is fine, orange is worth a look, red needs attention now.": "Elke 5 seconden bekeken. Groen is in orde, oranje is het bekijken waard, rood vraagt nu aandacht."
+  "Looked at every 5 seconds. Green is fine, orange is worth a look, red needs attention now.": "Elke 5 seconden bekeken. Groen is in orde, oranje is het bekijken waard, rood vraagt nu aandacht.",
+  "Language and reading style": "Taal en leesstijl",
+  "As on the screen": "Zoals op het scherm",
+  "Only the translation": "Alleen de vertaling",
+  "Text size": "Tekstgrootte",
+  "Normal": "Normaal",
+  "Large": "Groot",
+  "Extra large": "Extra groot",
+  "High contrast": "Hoog contrast",
+  "Easy-to-read font (dyslexia)": "Makkelijk leesbaar lettertype (dyslexie)",
+  "Kept on this phone only.": "Alleen op deze telefoon bewaard."
 }

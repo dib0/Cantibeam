@@ -403,7 +403,13 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     }
 
     /// <summary>What the phones show: the live slides and the schedule.</summary>
-    private object RemoteState() => new
+    private object RemoteState()
+    {
+        var (translationNames, translationsPerSlide) = PhoneTranslations();
+        return RemoteState(translationNames, translationsPerSlide);
+    }
+
+    private object RemoteState(IReadOnlyList<string> translationNames, IReadOnlyList<Dictionary<string, IEnumerable<string>>> translationsPerSlide) => new
     {
         title = Live.Item?.Title,
         index = Live.SelectedIndex,
@@ -415,12 +421,15 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         areCaptionsOn = Captions.IsOn,
         liveItem = Live.Item is { } live ? ScheduleItems.IndexOf(live) : -1,
         scheduleRevision = _scheduleRevision,
-        slides = Live.Slides.Select(s => new
+        // The song's translations, for a phone that reads another one than the projector shows.
+        translations = translationNames,
+        slides = Live.Slides.Select((s, i) => new
         {
             label = s.Label,
             lines = s.Lines.Select(l => Core.Lyrics.InlineFormat.Strip(Core.Schedules.SlideFields.Expand(l, Stage.FieldValue))),
             chords = s.ChordLines.Select(Stage.TransposeChords),
             translation = s.TranslationLines.Select(l => Core.Lyrics.InlineFormat.Strip(Core.Schedules.SlideFields.Expand(l, Stage.FieldValue))),
+            translations = i < translationsPerSlide.Count ? translationsPerSlide[i] : null,
         }),
         schedule = ScheduleItems.Select(i => new { title = i.Title, kind = KindName(i.Kind) }),
 

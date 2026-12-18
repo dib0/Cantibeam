@@ -1214,5 +1214,15 @@
   "Synced.": "Synchronisiert.",
   "Service health": "Zustand des Dienstes",
   "SERVICE HEALTH": "ZUSTAND DES DIENSTES",
-  "Looked at every 5 seconds. Green is fine, orange is worth a look, red needs attention now.": "Alle 5 Sekunden geprüft. Grün ist in Ordnung, Orange ist einen Blick wert, Rot braucht jetzt Aufmerksamkeit."
+  "Looked at every 5 seconds. Green is fine, orange is worth a look, red needs attention now.": "Alle 5 Sekunden geprüft. Grün ist in Ordnung, Orange ist einen Blick wert, Rot braucht jetzt Aufmerksamkeit.",
+  "Language and reading style": "Sprache und Lesestil",
+  "As on the screen": "Wie auf der Leinwand",
+  "Only the translation": "Nur die Übersetzung",
+  "Text size": "Textgröße",
+  "Normal": "Normal",
+  "Large": "Groß",
+  "Extra large": "Sehr groß",
+  "High contrast": "Hoher Kontrast",
+  "Easy-to-read font (dyslexia)": "Leicht lesbare Schrift (Legasthenie)",
+  "Kept on this phone only.": "Nur auf diesem Telefon gespeichert."
 }

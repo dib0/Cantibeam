@@ -39,6 +39,8 @@ jobs:
           node-version: '24'
       - name: Test the Stream Deck plugin
         run: node --test "integrations/streamdeck/test/*.test.js"
+      - name: Test the phone pages
+        run: node --test "tests/remote-pages/*.test.js"
       - name: Test the Companion module
         working-directory: integrations/companion
         run: |

@@ -11,18 +11,33 @@ input { font: inherit; color: var(--text); background: var(--panel); border: 1px
 
 /* Lyrics page: colours, font and size come from /lyrics-look.css (Options > Network) */
 body.lyrics-page { background: var(--lyrics-bg, var(--bg)); color: var(--lyrics-text, var(--text)); --muted: color-mix(in srgb, var(--lyrics-text, var(--text)) 62%, var(--lyrics-bg, var(--bg))); }
-body.lyrics-page .lyrics main { font-family: var(--lyrics-font, inherit); font-size: calc(16px * var(--lyrics-size, 1)); }
+body.lyrics-page { --reader-size: 1; }
+body.lyrics-page .lyrics main { font-family: var(--lyrics-font, inherit); font-size: calc(16px * var(--lyrics-size, 1) * var(--reader-size)); }
 .lyrics { display: flex; flex-direction: column; min-height: 100%; }
 .lyrics header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; color: var(--muted); font-size: .9rem; }
 .lyrics label { display: flex; gap: 6px; align-items: center; white-space: nowrap; }
 .lyrics main { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 16px 18px 40px; text-align: center; }
-.lyrics .line { font-size: calc(clamp(1.3rem, 5.5vw, 2.6rem) * var(--lyrics-size, 1)); font-weight: 500; margin: .15em 0; }
-.lyrics .chords { font-family: ui-monospace, Consolas, "DejaVu Sans Mono", monospace; color: #f0a030; white-space: pre; text-align: left; font-size: calc(clamp(.9rem, 3.4vw, 1.4rem) * var(--lyrics-size, 1)); }
-.lyrics .mono { font-family: ui-monospace, Consolas, "DejaVu Sans Mono", monospace; white-space: pre; text-align: left; font-size: calc(clamp(.9rem, 3.4vw, 1.4rem) * var(--lyrics-size, 1)); }
+.lyrics .line { font-size: calc(clamp(1.3rem, 5.5vw, 2.6rem) * var(--lyrics-size, 1) * var(--reader-size, 1)); font-weight: 500; margin: .15em 0; }
+.lyrics .chords { font-family: ui-monospace, Consolas, "DejaVu Sans Mono", monospace; color: #f0a030; white-space: pre; text-align: left; font-size: calc(clamp(.9rem, 3.4vw, 1.4rem) * var(--lyrics-size, 1) * var(--reader-size, 1)); }
+.lyrics .mono { font-family: ui-monospace, Consolas, "DejaVu Sans Mono", monospace; white-space: pre; text-align: left; font-size: calc(clamp(.9rem, 3.4vw, 1.4rem) * var(--lyrics-size, 1) * var(--reader-size, 1)); }
 .lyrics .block { display: inline-block; text-align: left; margin: 0 auto; }
-.lyrics .translation { color: var(--muted); font-style: italic; font-size: calc(clamp(1rem, 4vw, 1.8rem) * var(--lyrics-size, 1)); margin: 0 0 .45em; }
+.lyrics .translation { color: var(--muted); font-style: italic; font-size: calc(clamp(1rem, 4vw, 1.8rem) * var(--lyrics-size, 1) * var(--reader-size, 1)); margin: 0 0 .45em; }
 .lyrics .block ~ .translation { margin-top: .6em; }
 .lyrics main.idle .line { white-space: pre-wrap; min-height: 1.2em; }
+.lyrics header .tools { display: flex; gap: 12px; align-items: center; margin-left: auto; }
+.lyrics header.bare #title, .lyrics header.bare label { display: none; }
+.lyrics .reading-button { padding: 4px 12px; border-radius: 8px; font-weight: 700; font-size: 1rem; line-height: 1.4; }
+.lyrics .reading { display: grid; gap: 12px; padding: 12px 14px 14px; background: var(--panel); border-bottom: 1px solid var(--line); color: var(--text); font-size: 1rem; }
+.lyrics .reading label { justify-content: space-between; white-space: normal; }
+.lyrics .reading select { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; max-width: 60%; }
+.lyrics .reading p { margin: 0; font-size: .85rem; }
+/* Chosen on the phone itself: high contrast (white on black, yellow translation) and an easy-to-read font. */
+body.lyrics-page.contrast { --lyrics-bg: #000; --lyrics-text: #fff; --muted: #ffd84d; color-scheme: dark; }
+body.lyrics-page.contrast .lyrics .line { font-weight: 700; }
+body.lyrics-page.contrast .lyrics .translation { font-style: normal; font-weight: 600; }
+body.lyrics-page.contrast .lyrics .chords { color: #7fdcff; }
+body.lyrics-page.easy-read .lyrics main { font-family: "OpenDyslexic", "Atkinson Hyperlegible", "Lexend", Verdana, "Comic Sans MS", Arial, sans-serif; letter-spacing: .05em; word-spacing: .16em; text-align: left; }
+body.lyrics-page.easy-read .lyrics .line, body.lyrics-page.easy-read .lyrics .translation { line-height: 1.6; font-style: normal; }
 
 /* Remote page */
 .remote { max-width: 900px; margin: 0 auto; padding: 12px; display: grid; gap: 12px; }
