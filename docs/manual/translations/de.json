@@ -22,576 +22,572 @@
   "style": "b"
  },
  {
-  "id": 71,
+  "id": 73,
   "text": "1. Erste Schritte"
  },
  {
-  "id": 72,
+  "id": 74,
   "text": "Installation"
  },
  {
-  "id": 73,
+  "id": 75,
   "text": "<b>Windows (64 Bit):</b> Führen Sie cantibeam-<version>-win-x64-setup.exe aus und folgen Sie den Schritten. Alles, was Cantibeam braucht, einschließlich des Videoplayers, ist enthalten. Java oder .NET werden nicht benötigt."
  },
  {
-  "id": 74,
+  "id": 76,
   "text": "<b>Linux (64 Bit):</b> Entpacken Sie cantibeam-<version>-linux-x64.tar.gz und führen Sie install.sh aus, um Cantibeam für Ihren Benutzer zu installieren, oder starten Sie die Datei Cantibeam direkt. Installieren Sie VLC (Paket vlc) für Video und Audio und LibreOffice, um PowerPoint-Dateien zu zeigen."
  },
  {
-  "id": 75,
+  "id": 77,
   "text": "<b>macOS (Apple Silicon oder Intel):</b> Entpacken Sie cantibeam-<version>-osx-arm64.zip (oder osx-x64 für einen Intel-Mac) und ziehen Sie Cantibeam in Programme. Die App ist nicht von Apple beglaubigt (notarisiert): Klicken Sie beim ersten Mal mit der rechten Maustaste darauf und wählen Sie Öffnen. Installieren Sie VLC von videolan.org in Programme für Video und Audio. MIDI und PowerPoint über Microsoft PowerPoint sind unter macOS nicht verfügbar; LibreOffice kann PowerPoint-Dateien zeigen. Die macOS-Version ist neu und weniger getestet als die anderen."
  },
  {
-  "id": 76,
+  "id": 78,
   "text": "Beim Deinstallieren von Cantibeam werden Ihre Lieder, Abläufe und Einstellungen nie entfernt. In Kapitel 15 steht, wo sie gespeichert sind."
  },
  {
-  "id": 77,
+  "id": 79,
   "text": "Umstieg von Quelea"
  },
  {
-  "id": 78,
+  "id": 80,
   "text": "Cantibeam kann alles aus einer vorhandenen Quelea-Installation übernehmen. Es liest die Dateien von Quelea direkt, sodass weder Java noch Quelea nötig sind, und die Dateien von Quelea werden nie geändert."
  },
  {
-  "id": 79,
+  "id": 81,
   "text": "Schließen Sie Quelea, damit seine Liederdatenbank vollständig auf der Festplatte steht."
  },
  {
-  "id": 80,
+  "id": 82,
   "text": "Starten Sie Cantibeam. Wenn es Quelea auf dem Computer findet, bietet es den Import sofort an. Andernfalls wählen Sie <b>Datei > Aus Quelea importieren...</b>."
  },
  {
-  "id": 81,
+  "id": 83,
   "text": "Wählen Sie bei Bedarf mit <b>Durchsuchen...</b> den Datenordner von Quelea (.quelea in Ihrem Benutzerordner)."
  },
  {
-  "id": 82,
+  "id": 84,
   "text": "Haken Sie an, was übernommen werden soll: <b>Lieder</b> (mit Übersetzungen, Reihenfolgen und eigenen Designs pro Lied), <b>Designs</b>, <b>Bibeln</b>, <b>Bilder und Videos</b> und <b>Einstellungen</b> (etwa die CCLI-Lizenznummer und die Standarddesigns für Lieder und Bibel)."
  },
  {
-  "id": 83,
+  "id": 85,
   "text": "Drücken Sie <b>Importieren</b>. Mit <b>Import abbrechen</b> können Sie abbrechen."
  },
  {
-  "id": 84,
+  "id": 86,
   "text": "Sie können später erneut importieren: Früher importierte Lieder werden aktualisiert, nicht verdoppelt. Quelea-Abläufe (.qsch) öffnen Sie direkt mit <b>Datei > Ablauf öffnen...</b> oder indem Sie sie auf den Ablauf ziehen."
  },
  {
-  "id": 85,
+  "id": 87,
   "text": "Ein erster Gottesdienst in fünf Schritten"
  },
  {
-  "id": 86,
+  "id": 88,
   "text": "Geben Sie auf der Registerkarte <b>Lieder</b> einen Teil eines Titels, Autors oder Liedtexts in das Suchfeld ein (Ctrl+F)."
  },
  {
-  "id": 87,
+  "id": 89,
   "text": "Drücken Sie <b>Enter</b>, um das ausgewählte Lied zum Ablauf hinzuzufügen, oder ziehen Sie es dorthin. Genauso gehen Sie bei Bibelstellen und Medien vor; die Schaltfläche <b>Hinzufügen</b> über dem Ablauf listet jede Art von Element auf."
  },
  {
-  "id": 88,
+  "id": 90,
   "text": "Klicken Sie auf ein Element im Ablauf: Seine Folien erscheinen im Bereich <b>Vorschau</b>."
  },
  {
-  "id": 89,
+  "id": 91,
   "text": "Drücken Sie <b>F5</b> (oder <b>Live schalten</b>). Das Element wechselt in den Bereich <b>Live</b> und erscheint auf dem Projektor."
  },
  {
-  "id": 90,
+  "id": 92,
   "text": "Blättern Sie mit <b>Page Down</b> und <b>Page Up</b> oder mit einem Presenter durch die Folien."
  },
  {
-  "id": 91,
+  "id": 93,
   "text": "2. Das Hauptfenster"
  },
  {
-  "id": 93,
+  "id": 95,
   "text": "Das Hauptfenster: Bibliothek, Ablauf, Vorschau und Live, von links nach rechts.",
   "style": "i"
  },
  {
-  "id": 94,
+  "id": 96,
   "text": "Das Hauptfenster hat vier Bereiche:"
  },
  {
-  "id": 95,
+  "id": 97,
   "text": "<b>Bibliothek</b> (links) mit drei Registerkarten: <b>Lieder</b>, <b>Bibel</b> und <b>Medien</b>."
  },
  {
-  "id": 96,
+  "id": 98,
   "text": "<b>Ablauf</b>: die Elemente dieses Gottesdienstes, in der richtigen Reihenfolge."
  },
  {
-  "id": 97,
+  "id": 99,
   "text": "<b>Vorschau</b>: die Folien des im Ablauf ausgewählten Elements, damit Sie sie prüfen können, bevor jemand sie sieht."
  },
  {
-  "id": 98,
+  "id": 100,
   "text": "<b>Live</b>: was gerade auf dem Projektor zu sehen ist. Ein roter Rahmen kennzeichnet das Live-Bild."
  },
  {
-  "id": 99,
+  "id": 101,
   "text": "Die Statusleiste unten zeigt Meldungen, die Adressen für Telefone und Tablets (wenn diese Funktion eingeschaltet ist; klicken Sie darauf für QR-Codes, Kapitel 10), den Namen der NDI-Quelle (wenn NDI eingeschaltet ist) und was live ist, zum Beispiel „Live: Amazing Grace (1/3)“. Das Fenster öffnet sich in einer Größe, die zum Bildschirm passt; auf einem kleinen Laptopbildschirm öffnet es sich maximiert."
  },
  {
-  "id": 100,
+  "id": 102,
   "text": "Klicken Sie mit der rechten Maustaste auf ein Lied oder ein Element im Ablauf, um ein Menü mit den passenden Befehlen zu öffnen, etwa <b>Zum Ablauf hinzufügen</b>, <b>Lied bearbeiten...</b>, <b>Live schalten</b>, <b>Nach oben</b>, <b>Aus dem Ablauf entfernen</b> oder, bei einem Lied mit Übersetzungen, <b>Übersetzung</b>. Shift+F10 öffnet dasselbe Menü über die Tastatur."
  },
  {
-  "id": 101,
+  "id": 103,
   "text": "<b>Probleme.</b> Wenn etwas schiefgeht, etwa wenn ein Bild oder Video nicht gefunden wird, eine Präsentation sich nicht öffnen lässt oder die Fernbedienung für Telefone nicht starten kann, erscheint links in der Statusleiste ein Warnzeichen mit einer Anzahl, und das betroffene Element im Ablauf erhält ein Warnzeichen mit dem Grund. Klicken Sie auf die Anzahl, um die Liste der Probleme zu sehen, die neuesten zuerst; klicken Sie auf ein Problem, um das zugehörige Element im Ablauf auszuwählen. <b>Leeren</b> leert die Liste. Details stehen im Protokoll (<b>Hilfe > Protokollordner öffnen</b>)."
  },
  {
-  "id": 102,
+  "id": 104,
+  "text": "<b>Zustandsanzeige.</b> Das runde Licht links in der Statusleiste zeigt auf einen Blick, ob alles für den Gottesdienst bereit ist: grün, wenn alles in Ordnung ist, orange, wenn etwas einen Blick wert ist, rot, wenn etwas jetzt Aufmerksamkeit braucht. Alle fünf Sekunden prüft es den Beamer, den Videoplayer, die Liedtextseite, die Fernbedienung und die Verbindung für KI-Assistenten, den freien Speicherplatz, den Arbeitsspeicher des Computers, die Portal-Synchronisierung und auf einem Reservecomputer (Kapitel 8) den Hauptcomputer. Halten Sie die Maus über das Licht, um eine kurze Beschreibung zu sehen, das Wichtigste zuerst; klicken Sie darauf, um jeden Teil mit dem Problem und dem, was zu tun ist, zu sehen."
+ },
+ {
+  "id": 105,
   "text": "Cantibeam läuft einmal pro Datenordner. Wenn Sie es erneut starten, etwa durch einen Doppelklick auf eine Ablaufdatei während eines Gottesdienstes, wird das laufende Cantibeam in den Vordergrund geholt und öffnet dort diesen Ablauf, nachdem es nach ungespeicherten Änderungen gefragt hat."
  },
  {
-  "id": 103,
+  "id": 106,
   "text": "Menüs"
  },
  {
-  "id": 104,
+  "id": 107,
   "text": "Menü",
   "style": "b"
  },
  {
-  "id": 105,
+  "id": 108,
   "text": "Befehle",
   "style": "b"
  },
  {
-  "id": 106,
+  "id": 109,
   "text": "Datei"
  },
  {
-  "id": 107,
+  "id": 110,
   "text": "Neuer Ablauf; Neuer Ablauf aus Vorlage...; Neuer Ablauf aus Gottesdienstordnung (KI)...; Neuer Ablauf aus Planning Center...; Ablauf an Planning Center senden...; Ablauf öffnen... (Ctrl+O); Ablauf speichern (Ctrl+S); Ablauf speichern unter... (Ctrl+Shift+S); Liedblätter für den Ablauf drucken...; Aus Quelea importieren...; Quelea-Ablauf importieren...; Lieder aus anderen Programmen importieren...; Auf SongSelect suchen...; Bibliothek sichern...; Sicherung wiederherstellen...; Beenden"
  },
  {
-  "id": 108,
+  "id": 111,
   "text": "Bearbeiten"
  },
  {
-  "id": 109,
+  "id": 112,
   "text": "Rückgängig (Ctrl+Z); Wiederholen (Ctrl+Y). Beide nennen die Änderung, zum Beispiel Rückgängig: „Amazing Grace“ hinzufügen."
  },
  {
-  "id": 110,
+  "id": 113,
   "text": "Bibliothek"
  },
  {
-  "id": 111,
+  "id": 114,
   "text": "Neues Lied... (Ctrl+N); Neues Lied aus Bild oder PDF (KI)...; Lied bearbeiten...; Lied löschen; Lieder exportieren (als OpenLyrics oder ChordPro); Liedblatt drucken..."
  },
  {
-  "id": 112,
+  "id": 115,
   "text": "Projektion"
  },
  {
-  "id": 113,
+  "id": 116,
   "text": "Live schalten (F5); Nächste Folie (Page Down); Vorherige Folie (Page Up); Schwarzbild (Ctrl+B); Text ausblenden (Ctrl+T); Logo (Ctrl+L); Live leeren; Nachricht an die Bühne...; Laufschriften...; Projektor ein/aus (Ctrl+Shift+P)"
  },
  {
-  "id": 114,
+  "id": 117,
   "text": "Extras"
  },
  {
-  "id": 115,
-  "text": "Vor dem Gottesdienst prüfen... (F7); Designs...; Optionen..."
- },
- {
-  "id": 116,
-  "text": "Berichte"
- },
- {
-  "id": 117,
-  "text": "Statistik...; Verwendete Lieder...; Künstler...; Lieder pro Monat...; Nicht verwendete Lieder...; Liednutzung und CCLI-Bericht..."
- },
- {
   "id": 118,
-  "text": "Hilfe"
+  "text": "Vor dem Gottesdienst prüfen... (F7); Gottesdienst proben...; Designs...; Optionen..."
  },
  {
   "id": 119,
-  "text": "Tastenkürzel; Protokollordner öffnen; Über Cantibeam"
+  "text": "Berichte"
+ },
+ {
+  "id": 120,
+  "text": "Statistik...; Verwendete Lieder...; Künstler...; Lieder pro Monat...; Nicht verwendete Lieder...; Liednutzung und CCLI-Bericht..."
  },
  {
   "id": 121,
-  "text": "3. Lieder"
+  "text": "Hilfe"
  },
  {
   "id": 122,
-  "text": "Lieder finden"
- },
- {
-  "id": 123,
-  "text": "Tippen Sie in das Suchfeld oben auf der Registerkarte <b>Lieder</b>. Die Suche berücksichtigt Titel, Autoren und jedes Wort der Liedtexte, ignoriert Akzente und findet Wortanfänge, sodass „amaz gra“ das Lied „Amazing Grace“ findet. Ein Liederbuch mit Nummer, etwa „eg 316“, „fl 123“ oder nur „316“, stellt die Lieder mit dieser Nummer an den Anfang. Die Anzahl der gefundenen Lieder steht unter dem Suchfeld."
+  "text": "Tastenkürzel; Protokollordner öffnen; Über Cantibeam"
  },
  {
   "id": 124,
-  "text": "Unter der Liste befinden sich die Schaltflächen <b>Zum Ablauf hinzufügen</b>, <b>Neues Lied</b>, <b>Lied bearbeiten</b> und <b>Lied löschen</b>. Ein Doppelklick auf ein Lied oder <b>Enter</b> fügt es ebenfalls zum Ablauf hinzu. Ein Rechtsklick auf ein Lied bietet dieselben Befehle und <b>Liedblatt drucken...</b>. Das ausgewählte Lied wird unter der Liste angezeigt, mit Autor, CCLI-Nummer, Tonart, Übersetzungen und dem Liedtext Abschnitt für Abschnitt, damit Sie prüfen können, ob es das richtige Lied ist, bevor Sie es hinzufügen."
+  "text": "3. Lieder"
  },
  {
   "id": 125,
-  "text": "Lieder schreiben und bearbeiten"
+  "text": "Lieder finden"
+ },
+ {
+  "id": 126,
+  "text": "Tippen Sie in das Suchfeld oben auf der Registerkarte <b>Lieder</b>. Die Suche berücksichtigt Titel, Autoren und jedes Wort der Liedtexte, ignoriert Akzente und findet Wortanfänge, sodass „amaz gra“ das Lied „Amazing Grace“ findet. Ein Liederbuch mit Nummer, etwa „eg 316“, „fl 123“ oder nur „316“, stellt die Lieder mit dieser Nummer an den Anfang. Die Anzahl der gefundenen Lieder steht unter dem Suchfeld."
  },
  {
   "id": 127,
+  "text": "Unter der Liste befinden sich die Schaltflächen <b>Zum Ablauf hinzufügen</b>, <b>Neues Lied</b>, <b>Lied bearbeiten</b> und <b>Lied löschen</b>. Ein Doppelklick auf ein Lied oder <b>Enter</b> fügt es ebenfalls zum Ablauf hinzu. Ein Rechtsklick auf ein Lied bietet dieselben Befehle und <b>Liedblatt drucken...</b>. Das ausgewählte Lied wird unter der Liste angezeigt, mit Autor, CCLI-Nummer, Tonart, Übersetzungen und dem Liedtext Abschnitt für Abschnitt, damit Sie prüfen können, ob es das richtige Lied ist, bevor Sie es hinzufügen."
+ },
+ {
+  "id": 128,
+  "text": "Lieder schreiben und bearbeiten"
+ },
+ {
+  "id": 130,
   "text": "Der Lied-Editor mit einer Live-Vorschau der Folien rechts.",
   "style": "i"
  },
  {
-  "id": 128,
+  "id": 131,
   "text": "Öffnen Sie den Editor mit <b>Bibliothek > Neues Lied...</b> (Ctrl+N) oder <b>Lied bearbeiten...</b>. Die rechte Seite zeigt die Folien schon beim Tippen so, wie sie erscheinen werden, zusammen mit den Abschnittskürzeln, die Sie in einer Reihenfolge verwenden können."
  },
  {
-  "id": 129,
+  "id": 132,
   "text": "Registerkarte Liedtext"
  },
  {
-  "id": 130,
+  "id": 133,
   "text": "<b>Titel</b> und <b>Autor</b>."
  },
  {
-  "id": 131,
+  "id": 134,
   "text": "<b>Liedtext:</b> Trennen Sie Abschnitte durch eine Leerzeile. Ein Abschnitt kann mit einem Titel wie Verse 1, Chorus, Bridge oder Pre-Chorus beginnen. Eine Zeile gilt nur dann als Titel, wenn das Abschnittswort allein steht oder ihm eine Zahl, ein Satzzeichen oder eine kurze Anmerkung folgt, wie in Verse 2, Bridge: softly oder Intro instrumental; eine Liedzeile wie „Verses of praise we bring“ bleibt eine Liedzeile."
  },
  {
-  "id": 132,
+  "id": 135,
   "text": "<b>Akkordzeilen</b> über dem Liedtext werden erkannt und mit dem Lied gespeichert, aber nie projiziert. Sie werden in der Bühnenansicht, auf der Liedtextseite für Telefone und auf Liedblättern verwendet. Sie können Akkorde auch in den Text schreiben, wie in [G]Amazing [C]grace: Beim Speichern macht Cantibeam daraus eine Akkordzeile über dem Text. Klammern ohne Akkord, wie [Chorus] oder [2x], bleiben Text."
  },
  {
-  "id": 133,
+  "id": 136,
   "text": "<b>Fett, kursiv und Farbe.</b> Markieren Sie Wörter und drücken Sie <b>B</b>, <b>I</b>, <b>U</b> oder die Farbtaste über dem Liedtext, oder Strg+B, Strg+I und Strg+U. Die Wörter erhalten Codes wie {b}...{/b}, {i}...{/i}, {u}...{/u} oder {color:red}...{/color} (ein Farbname oder #RRGGBB), und die Folien zeigen sie fett, kursiv, unterstrichen oder farbig. Ein Code gilt auch für die folgenden Zeilen, bis er geschlossen wird. Die Liedtextseite, Liedblätter und die Folienlisten zeigen die Wörter ohne Codes. Ankündigungen haben dieselben Tasten."
  },
  {
-  "id": 134,
+  "id": 137,
   "text": "<b>Abschnitte erkennen.</b> Wenn unter <b>Extras > Optionen > KI</b> ein KI-Dienst eingerichtet ist (Kapitel 13), hat die Registerkarte Liedtext eine Schaltfläche <b>Abschnitte erkennen</b>. Sie fragt die KI, wo jede Strophe, jeder Refrain und jede Bridge beginnt, gibt den Abschnitten Titel wie Verse 1 und Chorus und trägt auf der Registerkarte Details eine vorgeschlagene Reihenfolge ein. Das hilft bei Liedtexten, die ohne Abschnittstitel eingefügt oder importiert wurden. Die KI entscheidet nur, wo Abschnitte beginnen: Cantibeam baut den Liedtext aus Ihren eigenen Zeilen neu auf, sodass kein Wort geändert, verloren oder hinzugefügt wird, und Akkordzeilen bleiben bei ihrer Liedzeile. Prüfen Sie das Ergebnis in der Folienvorschau; <b>Rückgängig</b> stellt Liedtext und Reihenfolge wieder her, wie sie waren."
  },
  {
-  "id": 135,
+  "id": 138,
   "text": "Registerkarte Details"
  },
  {
-  "id": 136,
+  "id": 139,
   "text": "Option",
   "style": "b"
  },
  {
-  "id": 137,
+  "id": 140,
   "text": "Funktion",
   "style": "b"
  },
  {
-  "id": 138,
+  "id": 141,
   "text": "Reihenfolge"
  },
  {
-  "id": 139,
+  "id": 142,
   "text": "Die Reihenfolge, in der die Abschnitte gezeigt werden, mit ihren Kürzeln, zum Beispiel V1 C V2 C B C. Leer lassen, um die Abschnitte in der Reihenfolge zu zeigen, in der sie geschrieben sind."
  },
  {
-  "id": 140,
+  "id": 143,
   "text": "Design"
  },
  {
-  "id": 141,
+  "id": 144,
   "text": "Ein Design nur für dieses Lied. Ob es Vorrang vor dem Standarddesign für Lieder hat, wird in den Optionen festgelegt (siehe Kapitel 13)."
  },
  {
-  "id": 142,
+  "id": 145,
   "text": "CCLI-Nummer"
  },
  {
-  "id": 143,
+  "id": 146,
   "text": "Die CCLI-Nummer des Liedes, die in der Fußzeile zusammen mit der Lizenz Ihrer Gemeinde gezeigt wird."
  },
  {
-  "id": 144,
+  "id": 147,
   "text": "Liederbuch / Nummer"
  },
  {
-  "id": 145,
+  "id": 148,
   "text": "Das Liederbuch und die Nummer des Liedes darin, zum Beispiel Feiern & Loben 123 oder Evangelisches Gesangbuch 316. Wird in der Fußzeile vor dem Titel gezeigt (außer wenn der Titel die Nummer schon enthält) und in der Liederliste, und mit einer Suche nach „fl 123“ oder „eg 316“ gefunden."
  },
  {
-  "id": 146,
+  "id": 149,
   "text": "Copyright, Jahr, Verlag"
  },
  {
-  "id": 147,
+  "id": 150,
   "text": "Werden in der Fußzeile und auf Liedblättern gezeigt."
  },
  {
-  "id": 148,
+  "id": 151,
   "text": "Tonart / Kapo"
  },
  {
-  "id": 149,
+  "id": 152,
   "text": "Die Tonart, in der die Akkorde notiert sind, und die Kapo-Position. Wird für Liedblätter und zum Transponieren verwendet."
  },
  {
-  "id": 150,
+  "id": 153,
   "text": "Notizen"
  },
  {
-  "id": 151,
+  "id": 154,
   "text": "Freie Notizen für das Lobpreisteam; werden nie projiziert."
  },
  {
-  "id": 153,
+  "id": 156,
   "text": "Registerkarte Übersetzungen"
  },
  {
-  "id": 154,
+  "id": 157,
   "text": "Ein Lied kann denselben Text in anderen Sprachen enthalten. Drücken Sie <b>Übersetzung hinzufügen</b>, geben Sie die Sprache ein (zum Beispiel „Nederlands“) und den übersetzten Text mit denselben Abschnitten wie das Original. Auf der Folie folgt auf jede Zeile ihre übersetzte Zeile, in der Übersetzungsschrift und -farbe des Designs. Welche Übersetzung gezeigt wird, wählen Sie für jedes Lied im Ablauf (siehe Elemente im Ablauf bearbeiten)."
  },
  {
-  "id": 155,
+  "id": 158,
   "text": "<b>Automatisch übersetzen.</b> Wenn unter <b>Extras > Optionen > KI</b> ein KI-Dienst eingerichtet ist (Kapitel 13), hat die Registerkarte Übersetzungen zusätzlich <b>Automatisch übersetzen</b>, womit ein KI-Dienst den Liedtext für Sie übersetzt:"
  },
  {
-  "id": 156,
+  "id": 159,
   "text": "<b>Wählen Sie die Sprache</b> im Feld neben der Schaltfläche: eine der Oberflächensprachen von Cantibeam (English, Nederlands, Deutsch, Français, Español), oder tippen Sie eine beliebige andere Sprache ein."
  },
  {
-  "id": 157,
+  "id": 160,
   "text": "<b>Drücken Sie Automatisch übersetzen.</b> Der Liedtext wird ohne Akkordzeilen zusammen mit Titel und Autor des Liedes an den Dienst gesendet. Das dauert einige Sekunden bis eine Minute; drücken Sie <b>Stopp</b>, um abzubrechen."
  },
  {
-  "id": 158,
+  "id": 161,
   "text": "<b>Prüfen Sie das Ergebnis.</b> Die Übersetzung wird als neue Übersetzung hinzugefügt oder ersetzt den Text der Übersetzung mit demselben Sprachnamen. Drücken Sie <b>Speichern</b>, um sie zu behalten."
  },
  {
-  "id": 159,
+  "id": 162,
   "text": "Abschnittstitel wie Verse 1 und Chorus bleiben unverändert, damit die Übersetzung der Reihenfolge des Liedes folgt. Eine KI-Übersetzung kann falsch oder schwer zu singen sein: Prüfen Sie sie immer, am besten mit einem Muttersprachler, bevor Sie sie projizieren. Der Dienst kann jede Übersetzung Ihrem Konto berechnen. Wenn etwas schiefgeht, steht der Grund in der Meldung unter der Schaltfläche, zum Beispiel wenn der API-Schlüssel nicht angenommen wurde."
  },
  {
-  "id": 160,
+  "id": 163,
   "text": "Lieder aus einem Bild oder PDF"
  },
  {
-  "id": 161,
+  "id": 164,
   "text": "Wenn unter <b>Extras > Optionen > KI</b> ein KI-Dienst eingerichtet ist, kann Cantibeam ein Lied von einer Liederbuchseite, einem Liedtextblatt oder Notenblatt für Sie abschreiben:"
  },
  {
-  "id": 162,
+  "id": 165,
   "text": "Wählen Sie <b>Bibliothek > Neues Lied aus Bild oder PDF (KI)...</b>."
  },
  {
-  "id": 163,
+  "id": 166,
   "text": "<b>Wählen Sie die Dateien</b>: ein oder mehrere Fotos oder Scans des Liedes (PNG, JPEG, WebP, BMP oder GIF) oder ein PDF. Bis zu sechs Bilder oder Seiten werden verwendet, in der Reihenfolge, in der Sie sie gewählt haben. Große Fotos werden vor dem Senden verkleinert."
  },
  {
-  "id": 164,
+  "id": 167,
   "text": "<b>Warten Sie auf die Antwort.</b> Ein Fenster zeigt, was gerade geschieht; drücken Sie <b>Stopp</b>, um abzubrechen."
  },
  {
-  "id": 165,
+  "id": 168,
   "text": "<b>Prüfen Sie das Lied</b> im Lied-Editor, der sich mit ausgefülltem Titel, Liedtext und Abschnitten öffnet, und drücken Sie dann <b>Speichern</b>, um es zur Bibliothek hinzuzufügen."
  },
  {
-  "id": 166,
+  "id": 169,
   "text": "Die KI schreibt die Wörter so ab, wie sie gedruckt sind, in Abschnitten und ohne Akkorde. Autor, Copyright und CCLI-Nummer trägt sie nur ein, wenn sie auf der Seite gedruckt sind; prüfen Sie diese also anhand der Vorlage, bevor Sie das Lied an CCLI melden. Handschrift, schlechte Fotos und ungewöhnliche Layouts können zu Fehlern führen. Wenn die Bilder kein Lied zeigen, meldet Cantibeam das, und es wird nichts hinzugefügt."
  },
  {
-  "id": 167,
+  "id": 170,
   "text": "Liedblätter und Akkorde"
  },
  {
-  "id": 168,
+  "id": 171,
   "text": "<b>Bibliothek > Liedblatt drucken...</b> druckt ein Lied; <b>Datei > Liedblätter für den Ablauf drucken...</b> druckt jedes Lied im Ablauf. Optionen im Dialog:"
  },
  {
-  "id": 169,
+  "id": 172,
   "text": "<b>Mit Akkorden:</b> druckt die Akkordzeilen über dem Liedtext (nur wenn das Lied Akkorde hat)."
  },
  {
-  "id": 170,
+  "id": 173,
   "text": "<b>Transponieren (Halbtöne):</b> von -11 bis +11."
  },
  {
-  "id": 171,
+  "id": 174,
   "text": "<b>Speichern und drucken...</b> speichert das Liedblatt als Webseite und öffnet es in Ihrem Browser, wo Sie es drucken oder als PDF speichern können."
  },
  {
-  "id": 172,
+  "id": 175,
   "text": "Liednutzung und CCLI-Meldung"
  },
  {
-  "id": 173,
+  "id": 176,
   "text": "Cantibeam notiert jedes Lied, wenn es live geht, mit Titel, Autor, CCLI-Nummer und Copyright. Wird dasselbe Lied innerhalb von sechs Stunden erneut verwendet, zählt das einmal; wenn Sie also zu einem Refrain zurückgehen oder das Lied in einem Gottesdienst zweimal live schalten, ist das eine Verwendung, so wie CCLI zählt."
  },
  {
-  "id": 174,
+  "id": 177,
   "text": "Wählen Sie Berichte > Liednutzung und CCLI-Bericht..., um die in einem Zeitraum verwendeten Lieder zu sehen: Wählen Sie den ersten und letzten Tag mit Von und Bis (anfangs die letzten sechs Monate). Die Liste zeigt jedes Lied mit seiner CCLI-Nummer, wie oft und wann es zuletzt verwendet wurde, die meistverwendeten zuerst. Für CCLI exportieren (CSV)... speichert die Liste als Datei, die Excel und andere Tabellenkalkulationen öffnen, um die Zahlen mit der Lizenznummer Ihrer Gemeinde (eingestellt unter Optionen > Text) in die Online-Meldung von CCLI einzutragen."
  },
  {
-  "id": 175,
+  "id": 178,
   "text": "Das Protokoll behält auch Lieder, die später aus der Bibliothek gelöscht wurden. Protokoll löschen... löscht nach einer Rückfrage das ganze Protokoll; exportieren Sie es vorher, wenn Sie es noch brauchen. Lieder, die vor mehr als fünf Jahren verwendet wurden, werden beim Start von Cantibeam aus dem Protokoll entfernt; ändern Sie das mit Liednutzung aufbewahren (Jahre) unter Optionen > Allgemein. Um kein Protokoll mehr zu führen, schalten Sie Protokoll der gezeigten Lieder führen, für CCLI-Meldungen und das Menü Berichte unter Optionen > Text aus."
  },
  {
-  "id": 176,
+  "id": 179,
   "text": "Berichte und Statistik"
  },
  {
-  "id": 177,
+  "id": 180,
   "text": "Das Menü Berichte macht aus dem Liednutzungsprotokoll Übersichten, jede in einem eigenen Fenster:"
  },
  {
-  "id": 178,
+  "id": 181,
   "text": "Statistik: die Anzahl der Gottesdienste (Tage mit Liedern), wie oft Lieder verwendet wurden, wie viele verschiedene Lieder und Künstler, die durchschnittliche Anzahl Lieder pro Gottesdienst, wie viele Lieder der Bibliothek nicht verwendet wurden, sowie das am häufigsten verwendete Lied und der am häufigsten verwendete Künstler."
  },
  {
-  "id": 179,
+  "id": 182,
   "text": "Verwendete Lieder: jedes Lied mit Künstler, CCLI-Nummer, wie oft es verwendet wurde und wann zuerst und zuletzt, die meistverwendeten zuerst."
  },
  {
-  "id": 180,
+  "id": 183,
   "text": "Künstler: jeder Künstler mit der Anzahl verschiedener Lieder und wie oft sie verwendet wurden. Lieder ohne Autor werden zusammen als Unbekannt gezählt."
  },
  {
-  "id": 181,
+  "id": 184,
   "text": "Lieder pro Monat: für jeden Monat die Anzahl der Gottesdienste, wie oft Lieder verwendet wurden und wie viele verschiedene Lieder."
  },
  {
-  "id": 182,
+  "id": 185,
   "text": "Nicht verwendete Lieder: die Lieder der Bibliothek, die im Zeitraum nicht verwendet wurden, mit dem Datum ihrer letzten Verwendung, etwa um Lieder zu finden, die lange nicht gesungen wurden."
  },
  {
-  "id": 183,
+  "id": 186,
   "text": "Wählen Sie oben den Zeitraum: Letzter Monat, Letzte 3 Monate, Letzte 6 Monate, Letzte 12 Monate, Dieses Jahr, Letztes Jahr oder Alles. Wenn Sie die Daten Von und Bis von Hand ändern, entsteht ein eigener Zeitraum. Berichte öffnen mit dem unter Optionen > Allgemein eingestellten Zeitraum (anfangs Letzte 12 Monate). Im Fenster kann ein anderer Bericht gewählt werden, ohne es zu schließen."
  },
  {
-  "id": 184,
+  "id": 187,
   "text": "Als PDF exportieren... speichert den Bericht als PDF zum Drucken oder Versenden, mit dem Zeitraum und, wenn sie eingetragen ist, der CCLI-Lizenznummer Ihrer Gemeinde. Als CSV exportieren... speichert ihn als Datei, die Excel und andere Tabellenkalkulationen öffnen."
  },
  {
-  "id": 185,
+  "id": 188,
   "text": "Berichte zählen nur Lieder, die live gingen, während das Protokoll geführt wurde."
  },
  {
-  "id": 186,
+  "id": 189,
   "text": "4. Lieder importieren"
  },
  {
-  "id": 187,
+  "id": 190,
   "text": "<b>Datei > Lieder aus anderen Programmen importieren...</b> liest Lieder aus anderen Programmen für Gottesdienste. Wählen Sie das Format unter <b>Importieren aus</b>, wählen Sie dann die Dateien oder den Ordner mit <b>Dateien wählen...</b> und drücken Sie <b>Importieren</b>. Die Originaldateien werden nur gelesen, nie geändert. Ein erneuter Import derselben Dateien aktualisiert die Lieder, statt Kopien anzulegen."
  },
  {
-  "id": 188,
+  "id": 191,
   "text": "Format",
   "style": "b"
  },
  {
-  "id": 189,
+  "id": 192,
   "text": "Was Sie wählen",
   "style": "b"
  },
  {
-  "id": 190,
+  "id": 193,
   "text": "OpenLyrics"
  },
  {
-  "id": 191,
+  "id": 194,
   "text": "Eine oder mehrere OpenLyrics-.xml-Dateien, etwa ein Liedexport aus OpenLP (auch OpenSong und andere Programme können OpenLyrics exportieren)."
  },
  {
-  "id": 192,
+  "id": 195,
   "text": "Liederdatenbank von OpenLP"
  },
  {
-  "id": 193,
+  "id": 196,
   "text": "Die Liederdatenbank von OpenLP (songs.sqlite)."
  },
  {
-  "id": 194,
+  "id": 197,
   "text": "EasyWorship 2007 bis 7"
  },
  {
-  "id": 195,
+  "id": 198,
   "text": "Den Datenordner von EasyWorship. Für EasyWorship 2007 und 2009 den Ordner mit Songs.DB und Songs.MB (meist Databases\\Data in diesem Ordner)."
  },
  {
-  "id": 196,
+  "id": 199,
   "text": "ProPresenter 4 bis 6"
  },
  {
-  "id": 197,
+  "id": 200,
   "text": "ProPresenter-Dateien (.pro4, .pro5 oder .pro6)."
  },
  {
-  "id": 198,
+  "id": 201,
   "text": "ChordPro"
  },
  {
-  "id": 199,
+  "id": 202,
   "text": "ChordPro-Dateien (.cho, .chopro, .chordpro, .crd oder .txt); Akkorde bleiben erhalten."
  },
  {
-  "id": 200,
+  "id": 203,
   "text": "CCLI SongSelect"
  },
  {
-  "id": 201,
+  "id": 204,
   "text": "Von SongSelect heruntergeladene Lieder: die Liedtextdatei (.usr) oder den Liedtext als Text (.txt). Titel, Autoren, Copyright und CCLI-Liednummer bleiben erhalten, sodass der Liednutzungsbericht die CCLI-Nummer nennen kann. Datei > Auf SongSelect suchen... öffnet SongSelect im Browser und sucht nach dem, was in der Liedsuche steht. CCLI lässt andere Programme nicht in SongSelect suchen; laden Sie das Lied dort herunter und importieren Sie die Datei."
  },
  {
-  "id": 202,
+  "id": 205,
   "text": "SongBeamer"
  },
  {
-  "id": 203,
+  "id": 206,
   "text": "SongBeamer-.sng-Dateien."
  },
  {
-  "id": 204,
+  "id": 207,
   "text": "Liederpaket von Quelea"
  },
  {
-  "id": 205,
+  "id": 208,
   "text": "Ein Liederpaket von Quelea (.qsp)."
  },
  {
-  "id": 206,
+  "id": 209,
   "text": "OpenSong"
  },
  {
-  "id": 207,
+  "id": 210,
   "text": "OpenSong-Lieddateien aus dem Ordner Songs im Datenordner von OpenSong. Akkorde, nummerierte Strophen und die Präsentationsreihenfolge bleiben erhalten."
  },
  {
-  "id": 208,
+  "id": 211,
   "text": "Reine Textdateien"
  },
  {
-  "id": 209,
+  "id": 212,
   "text": "Textdateien mit je einem Lied, im Liedtextformat aus Kapitel 3."
  },
  {
-  "id": 210,
+  "id": 213,
   "text": "VideoPsalm"
  },
  {
-  "id": 211,
+  "id": 214,
   "text": "Aus VideoPsalm als .json-Dateien exportierte Liederbücher. Jedes Lied des Buchs wird mit seinen Akkorden importiert; die Strophen werden der Reihe nach nummeriert."
  },
  {
-  "id": 212,
+  "id": 215,
   "text": "ZionWorx"
  },
  {
-  "id": 213,
+  "id": 216,
   "text": "Eine CSV-Datei, die mit einem TurboDB-Datenaustauschwerkzeug aus MainTable.dat von ZionWorx erstellt wurde (wie für OpenLP). Die Strophen werden der Reihe nach nummeriert."
- },
- {
-  "id": 214,
-  "text": "Planning Center"
- },
- {
-  "id": 215,
-  "text": "Das Konto Ihrer Gemeinde bei Planning Center Services (siehe unten)."
  },
  {
   "id": 217,
@@ -599,2072 +595,2194 @@
  },
  {
   "id": 218,
-  "text": "Cantibeam kann die ganze Liedbibliothek Ihrer Gemeinde über die offizielle Schnittstelle von Planning Center aus Planning Center Services übernehmen. Für jedes Lied werden Titel, Autor, Copyright, CCLI-Nummer, der Liedtext mit Akkorden, die Tonart und die Abschnittsreihenfolge des ersten Arrangements des Liedes importiert."
- },
- {
-  "id": 219,
-  "text": "Melden Sie sich unter https://api.planningcenteronline.com/oauth/applications an und erstellen Sie ein <b>persönliches Zugriffstoken</b> (Personal Access Token). Planning Center zeigt eine <b>Anwendungs-ID</b> und ein <b>Geheimnis</b> (Secret)."
+  "text": "Das Konto Ihrer Gemeinde bei Planning Center Services (siehe unten)."
  },
  {
   "id": 220,
-  "text": "Wählen Sie in Cantibeam <b>Datei > Lieder aus anderen Programmen importieren...</b> und unter Importieren aus <b>Planning Center</b>."
+  "text": "Planning Center"
  },
  {
   "id": 221,
-  "text": "Geben Sie die <b>Anwendungs-ID</b> und das <b>Geheimnis</b> ein und drücken Sie <b>Importieren</b>."
+  "text": "Cantibeam kann die ganze Liedbibliothek Ihrer Gemeinde über die offizielle Schnittstelle von Planning Center aus Planning Center Services übernehmen. Für jedes Lied werden Titel, Autor, Copyright, CCLI-Nummer, der Liedtext mit Akkorden, die Tonart und die Abschnittsreihenfolge des ersten Arrangements des Liedes importiert."
  },
  {
   "id": 222,
-  "text": "Das Geheimnis wird nur für diesen Import verwendet und nie gespeichert. Cantibeam merkt sich nur die Anwendungs-ID. Sie können das Token nach dem Import in Planning Center löschen."
+  "text": "Melden Sie sich unter https://api.planningcenteronline.com/oauth/applications an und erstellen Sie ein <b>persönliches Zugriffstoken</b> (Personal Access Token). Planning Center zeigt eine <b>Anwendungs-ID</b> und ein <b>Geheimnis</b> (Secret)."
  },
  {
   "id": 223,
-  "text": "Lieder ohne Text in Planning Center werden übersprungen und im Ergebnis aufgeführt. Große Bibliotheken dauern eine Weile, weil Planning Center begrenzt, wie viele Anfragen pro Minute gestellt werden dürfen; Cantibeam wartet automatisch, wenn es dazu aufgefordert wird."
+  "text": "Wählen Sie in Cantibeam <b>Datei > Lieder aus anderen Programmen importieren...</b> und unter Importieren aus <b>Planning Center</b>."
  },
  {
   "id": 224,
-  "text": "5. Bibelstellen"
+  "text": "Geben Sie die <b>Anwendungs-ID</b> und das <b>Geheimnis</b> ein und drücken Sie <b>Importieren</b>."
  },
  {
   "id": 225,
-  "text": "Die Registerkarte <b>Bibel</b> zeigt Abschnitte aus den Bibeln, die Sie installiert haben."
+  "text": "Das Geheimnis wird nur für diesen Import verwendet und nie gespeichert. Cantibeam merkt sich nur die Anwendungs-ID. Sie können das Token nach dem Import in Planning Center löschen."
  },
  {
   "id": 226,
-  "text": "Wählen Sie oben die Bibel."
+  "text": "Lieder ohne Text in Planning Center werden übersprungen und im Ergebnis aufgeführt. Große Bibliotheken dauern eine Weile, weil Planning Center begrenzt, wie viele Anfragen pro Minute gestellt werden dürfen; Cantibeam wartet automatisch, wenn es dazu aufgefordert wird."
  },
  {
   "id": 227,
-  "text": "Geben Sie eine Stelle so ein, wie Sie sie schreiben würden, zum Beispiel <b>Johannes 3:16</b>, <b>joh 3:16-18</b>, <b>1 Kor 13</b> oder <b>Ps 23:1-4</b>, oder wählen Sie <b>Buch</b> und Kapitel (<b>Kap.</b>) aus den Listen. Hängen Sie <b>a</b> oder <b>b</b> an einen Vers für seine erste oder zweite Hälfte, geteilt am Satzzeichen, das der Mitte am nächsten ist: <b>Johannes 3:16a</b>, <b>Johannes 3:16b-18</b>."
+  "text": "5. Bibelstellen"
  },
  {
   "id": 228,
-  "text": "<b>Auf Bibelstellen hören.</b> Mit einem KI-Dienst, der Sprache erkennt (OpenAI, Mistral oder ein OpenAI-kompatibler Server, Kapitel 13), drücken Sie <b>Zuhören</b> über dem Stellenfeld. Cantibeam hört die Predigt über das Mikrofon und listet die Stellen auf, die der Sprecher nennt, die neueste zuerst, auch wenn sie in Worten gesagt werden (\"Johannes Kapitel drei, Vers sechzehn\"). Klicken Sie auf eine, um ihre Stelle im Bibelbereich zu zeigen; auf die Leinwand kommt sie erst, wenn Sie sie hinzufügen oder live zeigen. Nur Stellen, die es in der gewählten Bibel gibt, werden aufgelistet. Während des Zuhörens erscheint nichts auf dem Projektor. Drücken Sie erneut Zuhören, um aufzuhören."
+  "text": "Die Registerkarte <b>Bibel</b> zeigt Abschnitte aus den Bibeln, die Sie installiert haben."
  },
  {
   "id": 229,
-  "text": "Drücken Sie <b>Abschnitt zum Ablauf hinzufügen</b> oder <b>Enter</b>."
+  "text": "Wählen Sie oben die Bibel."
  },
  {
   "id": 230,
-  "text": "Im Text suchen"
+  "text": "Geben Sie eine Stelle so ein, wie Sie sie schreiben würden, zum Beispiel <b>Johannes 3:16</b>, <b>joh 3:16-18</b>, <b>1 Kor 13</b> oder <b>Ps 23:1-4</b>, oder wählen Sie <b>Buch</b> und Kapitel (<b>Kap.</b>) aus den Listen. Hängen Sie <b>a</b> oder <b>b</b> an einen Vers für seine erste oder zweite Hälfte, geteilt am Satzzeichen, das der Mitte am nächsten ist: <b>Johannes 3:16a</b>, <b>Johannes 3:16b-18</b>."
  },
  {
   "id": 231,
-  "text": "Wenn Sie nicht wissen, wo ein Vers steht, tippen Sie stattdessen einige seiner Wörter in das Stellenfeld, zum Beispiel <b>liebe nächsten</b>. Nach einem Moment listet die Registerkarte die Verse auf, die jedes Wort enthalten, in biblischer Reihenfolge. Groß- und Kleinschreibung und Akzente spielen keine Rolle, und ein Wort findet auch längere Wörter, die damit beginnen: <b>lieb</b> findet „Liebe“, „lieben“ und „lieblich“. Klicken Sie auf einen Vers, um ihn als Abschnitt zu zeigen, und fügen Sie ihn dann wie gewohnt hinzu. Höchstens 200 Verse werden aufgelistet: Tippen Sie mehr Wörter ein, um weniger zu finden. Im Chinesischen und ähnlichen Sprachen, die keine Leerzeichen zwischen Wörtern setzen, werden die Zeichen an jeder Stelle im Vers gefunden."
+  "text": "<b>Auf Bibelstellen hören.</b> Mit einem KI-Dienst, der Sprache erkennt (OpenAI, Mistral oder ein OpenAI-kompatibler Server, Kapitel 13), drücken Sie <b>Zuhören</b> über dem Stellenfeld. Cantibeam hört die Predigt über das Mikrofon und listet die Stellen auf, die der Sprecher nennt, die neueste zuerst, auch wenn sie in Worten gesagt werden (\"Johannes Kapitel drei, Vers sechzehn\"). Klicken Sie auf eine, um ihre Stelle im Bibelbereich zu zeigen; auf die Leinwand kommt sie erst, wenn Sie sie hinzufügen oder live zeigen. Nur Stellen, die es in der gewählten Bibel gibt, werden aufgelistet. Während des Zuhörens erscheint nichts auf dem Projektor. Drücken Sie erneut Zuhören, um aufzuhören."
  },
  {
   "id": 232,
-  "text": "Zwei Übersetzungen nebeneinander"
+  "text": "Drücken Sie <b>Abschnitt zum Ablauf hinzufügen</b> oder <b>Enter</b>."
  },
  {
   "id": 233,
-  "text": "Für einen zweisprachigen Gottesdienst wählen Sie eine Bibel unter <b>Zweite Übersetzung</b>. Die Vorschau zeigt dann jeden Vers in beiden Übersetzungen, und die Folien zeigen beide in gleich breiten Spalten, die erste Bibel links (bei Hebräisch und Arabisch rechts). Die Fußzeile nennt beide Bibeln. Die Verse werden über Buch, Kapitel und Versnummer zugeordnet, sodass die beiden Bibeln die Bücher unterschiedlich benennen dürfen; ein Vers, der in der zweiten Bibel fehlt, wird nur in der ersten gezeigt. Cantibeam merkt sich die Wahl, und ein Abschnitt in einem gespeicherten Ablauf behält beide Übersetzungen. Wählen Sie <b>Keine zweite Übersetzung</b>, um zu einer zurückzukehren."
+  "text": "Im Text suchen"
  },
  {
   "id": 234,
-  "text": "Cantibeam liest Zefania-XML-Bibeln (das Format, das Quelea verwendet) und einfache OSIS-Dateien. Legen Sie sie in den Ordner bibles im Datenordner (Kapitel 15) oder importieren Sie sie aus Quelea. Wie viele Verse auf eine Folie kommen, die Standardbibel und das Bibeldesign stellen Sie in den Optionen ein."
+  "text": "Wenn Sie nicht wissen, wo ein Vers steht, tippen Sie stattdessen einige seiner Wörter in das Stellenfeld, zum Beispiel <b>liebe nächsten</b>. Nach einem Moment listet die Registerkarte die Verse auf, die jedes Wort enthalten, in biblischer Reihenfolge. Groß- und Kleinschreibung und Akzente spielen keine Rolle, und ein Wort findet auch längere Wörter, die damit beginnen: <b>lieb</b> findet „Liebe“, „lieben“ und „lieblich“. Klicken Sie auf einen Vers, um ihn als Abschnitt zu zeigen, und fügen Sie ihn dann wie gewohnt hinzu. Höchstens 200 Verse werden aufgelistet: Tippen Sie mehr Wörter ein, um weniger zu finden. Im Chinesischen und ähnlichen Sprachen, die keine Leerzeichen zwischen Wörtern setzen, werden die Zeichen an jeder Stelle im Vers gefunden."
  },
  {
   "id": 235,
-  "text": "6. Medien, Ankündigungen und Countdowns"
+  "text": "Zwei Übersetzungen nebeneinander"
  },
  {
   "id": 236,
-  "text": "Die Schaltfläche <b>Hinzufügen</b> über dem Ablauf fügt jede Art von Element hinzu. <b>Lied hinzufügen...</b> und <b>Bibelstelle hinzufügen...</b> öffnen die Registerkarte Lieder oder Bibel mit dem Cursor im Suchfeld, sodass Sie dort etwas auswählen können. Die übrigen Einträge gibt es auch als Schaltflächen auf der Registerkarte Medien:"
+  "text": "Für einen zweisprachigen Gottesdienst wählen Sie eine Bibel unter <b>Zweite Übersetzung</b>. Die Vorschau zeigt dann jeden Vers in beiden Übersetzungen, und die Folien zeigen beide in gleich breiten Spalten, die erste Bibel links (bei Hebräisch und Arabisch rechts). Die Fußzeile nennt beide Bibeln. Die Verse werden über Buch, Kapitel und Versnummer zugeordnet, sodass die beiden Bibeln die Bücher unterschiedlich benennen dürfen; ein Vers, der in der zweiten Bibel fehlt, wird nur in der ersten gezeigt. Cantibeam merkt sich die Wahl, und ein Abschnitt in einem gespeicherten Ablauf behält beide Übersetzungen. Wählen Sie <b>Keine zweite Übersetzung</b>, um zu einer zurückzukehren."
  },
  {
   "id": 237,
-  "text": "Option",
-  "style": "b"
+  "text": "Cantibeam liest Zefania-XML-Bibeln (das Format, das Quelea verwendet) und einfache OSIS-Dateien. Legen Sie sie in den Ordner bibles im Datenordner (Kapitel 15) oder importieren Sie sie aus Quelea. Wie viele Verse auf eine Folie kommen, die Standardbibel und das Bibeldesign stellen Sie in den Optionen ein."
  },
  {
   "id": 238,
-  "text": "Funktion",
-  "style": "b"
+  "text": "6. Medien, Ankündigungen und Countdowns"
  },
  {
   "id": 239,
-  "text": "Bilder hinzufügen..."
+  "text": "Die Schaltfläche <b>Hinzufügen</b> über dem Ablauf fügt jede Art von Element hinzu. <b>Lied hinzufügen...</b> und <b>Bibelstelle hinzufügen...</b> öffnen die Registerkarte Lieder oder Bibel mit dem Cursor im Suchfeld, sodass Sie dort etwas auswählen können. Die übrigen Einträge gibt es auch als Schaltflächen auf der Registerkarte Medien:"
  },
  {
   "id": 240,
-  "text": "Ein oder mehrere Bilder; jedes wird ein eigenes Element im Ablauf."
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 241,
-  "text": "Bildergruppe hinzufügen..."
+  "text": "Funktion",
+  "style": "b"
  },
  {
   "id": 242,
-  "text": "Mehrere Bilder als ein Element im Ablauf, eine Folie pro Bild, zum Beispiel die Fotos eines Gemeindeausflugs. Das Element wird nach dem Ordner benannt. Es kann auch eine zeitgesteuerte Diashow sein (siehe unten)."
+  "text": "Bilder hinzufügen..."
  },
  {
   "id": 243,
-  "text": "Video hinzufügen..."
+  "text": "Ein oder mehrere Bilder; jedes wird ein eigenes Element im Ablauf."
  },
  {
   "id": 244,
-  "text": "Eine Videodatei. Sie wird abgespielt, wenn sie live geht."
+  "text": "Bildergruppe hinzufügen..."
  },
  {
   "id": 245,
-  "text": "Präsentation hinzufügen..."
+  "text": "Mehrere Bilder als ein Element im Ablauf, eine Folie pro Bild, zum Beispiel die Fotos eines Gemeindeausflugs. Das Element wird nach dem Ordner benannt. Es kann auch eine zeitgesteuerte Diashow sein (siehe unten)."
  },
  {
   "id": 246,
-  "text": "Eine PDF- oder PowerPoint-Datei. Jede Seite wird eine Folie. PowerPoint-Dateien werden von Microsoft PowerPoint umgewandelt, wenn es installiert ist, sonst von LibreOffice; das Ergebnis wird aufbewahrt, sodass dies nur einmal geschieht."
+  "text": "Video hinzufügen..."
  },
  {
   "id": 247,
-  "text": "Audio hinzufügen..."
+  "text": "Eine Videodatei. Sie wird abgespielt, wenn sie live geht."
  },
  {
   "id": 248,
-  "text": "Eine Musikdatei, zum Beispiel für die Zeit vor dem Gottesdienst. Sie wird abgespielt, wenn sie live geht."
+  "text": "Präsentation hinzufügen..."
  },
  {
   "id": 249,
-  "text": "Ankündigung hinzufügen..."
+  "text": "Eine PDF- oder PowerPoint-Datei. Jede Seite wird eine Folie. PowerPoint-Dateien werden von Microsoft PowerPoint umgewandelt, wenn es installiert ist, sonst von LibreOffice; das Ergebnis wird aufbewahrt, sodass dies nur einmal geschieht."
  },
  {
   "id": 250,
-  "text": "Ein Name für den Ablauf und ein Text. Eine Leerzeile im Text beginnt eine neue Folie. Hinter dem Text kann ein Bild oder Video stehen (siehe unten). Mit einem fertigen Text beginnen füllt Votum und Gruß, die Kollekte oder den Segen ein (Bibelworte nach Luther 1912); Sie können sie beliebig ändern. Der Standardablauf (Kapitel 7) verwendet dieselben Texte."
+  "text": "Audio hinzufügen..."
  },
  {
   "id": 251,
-  "text": "Countdown hinzufügen..."
+  "text": "Eine Musikdatei, zum Beispiel für die Zeit vor dem Gottesdienst. Sie wird abgespielt, wenn sie live geht."
  },
  {
   "id": 252,
-  "text": "Ein Countdown-Timer (siehe unten)."
+  "text": "Ankündigung hinzufügen..."
  },
  {
   "id": 253,
-  "text": "Gottesdienstordnung hinzufügen"
+  "text": "Ein Name für den Ablauf und ein Text. Eine Leerzeile im Text beginnt eine neue Folie. Hinter dem Text kann ein Bild oder Video stehen (siehe unten). Mit einem fertigen Text beginnen füllt Votum und Gruß, die Kollekte oder den Segen ein (Bibelworte nach Luther 1912); Sie können sie beliebig ändern. Der Standardablauf (Kapitel 7) verwendet dieselben Texte."
  },
  {
   "id": 254,
-  "text": "Eine Folie mit den Titeln der anderen Elemente des Ablaufs, für die Gemeinde. Sie folgt dem Ablauf: Wenn Sie ein Element hinzufügen, verschieben oder entfernen, ändert sich die Folie mit, auch wenn sie live ist. Ein langer Ablauf wird auf mehrere Folien verteilt."
+  "text": "Countdown hinzufügen..."
  },
  {
   "id": 255,
-  "text": "Diashows vor dem Gottesdienst"
+  "text": "Ein Countdown-Timer (siehe unten)."
  },
  {
   "id": 256,
-  "text": "Um vor dem Gottesdienst nur Bilder zu zeigen, zum Beispiel Willkommensfolien und Hinweise, während die Leute hereinkommen, fügen Sie sie als Bildergruppe hinzu. Wählen Sie dann die Gruppe im Ablauf aus und wählen Sie <b>Element bearbeiten</b> (in ihrem Kontextmenü). Im Fenster:"
+  "text": "Gottesdienstordnung hinzufügen"
  },
  {
   "id": 257,
-  "text": "<b>Name im Ablauf</b> benennt die Gruppe um."
+  "text": "Eine Folie mit den Titeln der anderen Elemente des Ablaufs, für die Gemeinde. Sie folgt dem Ablauf: Wenn Sie ein Element hinzufügen, verschieben oder entfernen, ändert sich die Folie mit, auch wenn sie live ist. Ein langer Ablauf wird auf mehrere Folien verteilt."
  },
  {
   "id": 258,
-  "text": "<b>Nächstes Bild nach</b> mit einer Anzahl Sekunden lässt die Bilder von selbst weiterlaufen."
+  "text": "Liedtafel hinzufügen"
  },
  {
   "id": 259,
-  "text": "<b>Nach dem letzten Bild von vorn beginnen</b> zeigt nach dem letzten Bild wieder das erste, immer im Kreis, bis etwas anderes live geht. Ohne diese Option bleibt das letzte Bild stehen."
+  "text": "Eine Folie mit den Liedern des Ablaufs nach Liederbuch, Nummer und gewählten Strophen, wie auf der Liedtafel in der Kirche, zum Beispiel Psalm 42: 1, 3 und Opwekking 733. Ein Lied ohne Nummer zeigt seinen Titel. Wie die Gottesdienstordnung folgt sie dem Ablauf: Wenn Sie ein Lied verschieben oder hinzufügen oder andere Strophen wählen, ändert sich die Folie mit, auch wenn sie live ist."
  },
  {
   "id": 260,
-  "text": "Schalten Sie die Gruppe wie gewohnt live. Während sie läuft, funktionieren Weiter und Zurück weiterhin, und die Wartezeit beginnt ab dem gewählten Bild neu. Schwarzbild und das Logo halten die Diashow an ihrer Stelle an; sie läuft weiter, wenn Sie das Bild zurückholen. Die Zeitsteuerung wird mit dem Ablauf gespeichert. Damit die Bilder nicht mehr weiterlaufen, bearbeiten Sie das Element erneut und schalten Nächstes Bild nach aus."
+  "text": "Diashows vor dem Gottesdienst"
  },
  {
   "id": 261,
-  "text": "Ankündigungen mit eigenem Hintergrund"
+  "text": "Um vor dem Gottesdienst nur Bilder zu zeigen, zum Beispiel Willkommensfolien und Hinweise, während die Leute hereinkommen, fügen Sie sie als Bildergruppe hinzu. Wählen Sie dann die Gruppe im Ablauf aus und wählen Sie <b>Element bearbeiten</b> (in ihrem Kontextmenü). Im Fenster:"
  },
  {
   "id": 262,
-  "text": "Eine Ankündigung zeigt normalerweise den Hintergrund ihres Designs. Um sie auf einem eigenen Bild oder Video zu zeigen, zum Beispiel einem Foto der Kirche zur Begrüßung, klicken Sie im Ankündigungsfenster unter <b>Hintergrund</b> auf <b>Bild...</b> oder <b>Video...</b> (öffnen Sie es erneut mit <b>Element bearbeiten</b>). Nur der Hintergrund ändert sich: Schrift, Farben und Position kommen weiterhin aus dem Design. Ein Video läuft ohne Ton in Schleife, solange die Ankündigung live ist. <b>Entfernen</b> kehrt zum Hintergrund des Designs zurück. Die Datei wird wie andere Medien mit dem Ablauf gespeichert; fehlt sie, erhält die Ankündigung ein Warnzeichen und die Hintergrundfarbe des Designs wird gezeigt."
+  "text": "<b>Name im Ablauf</b> benennt die Gruppe um."
+ },
+ {
+  "id": 263,
+  "text": "<b>Nächstes Bild nach</b> mit einer Anzahl Sekunden lässt die Bilder von selbst weiterlaufen."
  },
  {
   "id": 264,
-  "text": "Eine Titelzeile und ein QR-Code"
+  "text": "<b>Nach dem letzten Bild von vorn beginnen</b> zeigt nach dem letzten Bild wieder das erste, immer im Kreis, bis etwas anderes live geht. Ohne diese Option bleibt das letzte Bild stehen."
  },
  {
   "id": 265,
-  "text": "Eine Ankündigung kann eine <b>Titelzeile auf den Folien</b> haben, zum Beispiel Jugendwochenende: Sie steht fett über dem Text auf jeder Folie der Ankündigung, in Schriftart und Farbe des Designs. Unter <b>Link als QR-Code</b> können Sie eine Webadresse eingeben, etwa das Anmeldeformular; unten rechts auf jeder Folie erscheint dafür ein QR-Code, und der Text rückt nach links, um Platz zu machen. Man scannt ihn mit der Kamera des Telefons. Eine Titelzeile oder ein QR-Code allein genügt: Der Text darf leer bleiben."
+  "text": "Schalten Sie die Gruppe wie gewohnt live. Während sie läuft, funktionieren Weiter und Zurück weiterhin, und die Wartezeit beginnt ab dem gewählten Bild neu. Schwarzbild und das Logo halten die Diashow an ihrer Stelle an; sie läuft weiter, wenn Sie das Bild zurückholen. Die Zeitsteuerung wird mit dem Ablauf gespeichert. Damit die Bilder nicht mehr weiterlaufen, bearbeiten Sie das Element erneut und schalten Nächstes Bild nach aus."
  },
  {
   "id": 266,
-  "text": "Der Medienordner"
+  "text": "Ankündigungen mit eigenem Hintergrund"
  },
  {
   "id": 267,
-  "text": "Unter den Schaltflächen listet die Registerkarte Medien die Bilder, Videos, Musik und Präsentationen im Medienordner von Cantibeam auf. Aus Quelea importierte Bilder und Videos liegen dort, und Sie können eigene Dateien hineinkopieren. Doppelklicken Sie auf eine Datei oder drücken Sie Enter, um sie zum Ablauf hinzuzufügen. Bilder zeigen eine kleine Vorschau. Über der Liste können Sie nach Namen suchen und einen Ordner wählen, zum Beispiel die Fotos einer Reihe. Umschalt+Enter oder Jetzt live schalten nach einem Rechtsklick auf eine Datei setzt sie hinter das gewählte Element in den Ablauf und zeigt sie sofort auf dem Beamer. Die Schaltfläche Aktualisieren liest den Ordner neu ein; die Ordner-Schaltfläche öffnet ihn im Explorer oder in Ihrem Dateimanager. Medien, die zu einer geöffneten Ablaufdatei gehören, werden in einem eigenen Ordner aufbewahrt und hier nicht aufgeführt."
- },
- {
-  "id": 268,
-  "text": "Ziehen und Ablegen"
+  "text": "Eine Ankündigung zeigt normalerweise den Hintergrund ihres Designs. Um sie auf einem eigenen Bild oder Video zu zeigen, zum Beispiel einem Foto der Kirche zur Begrüßung, klicken Sie im Ankündigungsfenster unter <b>Hintergrund</b> auf <b>Bild...</b> oder <b>Video...</b> (öffnen Sie es erneut mit <b>Element bearbeiten</b>). Nur der Hintergrund ändert sich: Schrift, Farben und Position kommen weiterhin aus dem Design. Ein Video läuft ohne Ton in Schleife, solange die Ankündigung live ist. <b>Entfernen</b> kehrt zum Hintergrund des Designs zurück. Die Datei wird wie andere Medien mit dem Ablauf gespeichert; fehlt sie, erhält die Ankündigung ein Warnzeichen und die Hintergrundfarbe des Designs wird gezeigt."
  },
  {
   "id": 269,
-  "text": "Folgendes können Sie in den Ablauf ziehen; eine Linie zeigt, wo es landet:"
+  "text": "Eine Titelzeile und ein QR-Code"
  },
  {
   "id": 270,
-  "text": "ein Lied aus der Liste <b>Lieder</b>;"
+  "text": "Eine Ankündigung kann eine <b>Titelzeile auf den Folien</b> haben, zum Beispiel Jugendwochenende: Sie steht fett über dem Text auf jeder Folie der Ankündigung, in Schriftart und Farbe des Designs. Unter <b>Link als QR-Code</b> können Sie eine Webadresse eingeben, etwa das Anmeldeformular; unten rechts auf jeder Folie erscheint dafür ein QR-Code, und der Text rückt nach links, um Platz zu machen. Man scannt ihn mit der Kamera des Telefons. Eine Titelzeile oder ein QR-Code allein genügt: Der Text darf leer bleiben."
  },
  {
   "id": 271,
-  "text": "den auf der Registerkarte <b>Bibel</b> gezeigten Abschnitt (ziehen Sie den Text des Abschnitts);"
+  "text": "Der Medienordner"
  },
  {
   "id": 272,
-  "text": "eine Datei aus der Liste des Medienordners;"
+  "text": "Unter den Schaltflächen listet die Registerkarte Medien die Bilder, Videos, Musik und Präsentationen im Medienordner von Cantibeam auf. Aus Quelea importierte Bilder und Videos liegen dort, und Sie können eigene Dateien hineinkopieren. Doppelklicken Sie auf eine Datei oder drücken Sie Enter, um sie zum Ablauf hinzuzufügen. Bilder zeigen eine kleine Vorschau. Über der Liste können Sie nach Namen suchen und einen Ordner wählen, zum Beispiel die Fotos einer Reihe. Umschalt+Enter oder Jetzt live schalten nach einem Rechtsklick auf eine Datei setzt sie hinter das gewählte Element in den Ablauf und zeigt sie sofort auf dem Beamer. Die Schaltfläche Aktualisieren liest den Ordner neu ein; die Ordner-Schaltfläche öffnet ihn im Explorer oder in Ihrem Dateimanager. Medien, die zu einer geöffneten Ablaufdatei gehören, werden in einem eigenen Ordner aufbewahrt und hier nicht aufgeführt."
  },
  {
   "id": 273,
-  "text": "Bilder, Videos, Musik, Präsentationen und Ablaufdateien aus dem Explorer oder Ihrem Dateimanager;"
+  "text": "Ziehen und Ablegen"
  },
  {
   "id": 274,
-  "text": "ein Element im Ablauf selbst, um es an eine andere Stelle zu verschieben."
+  "text": "Folgendes können Sie in den Ablauf ziehen; eine Linie zeigt, wo es landet:"
  },
  {
   "id": 275,
-  "text": "Steuerung für Video und Audio"
+  "text": "ein Lied aus der Liste <b>Lieder</b>;"
  },
  {
   "id": 276,
-  "text": "Wenn ein Video- oder Musikelement live ist, erscheinen unter dem Live-Bereich Bedienelemente: <b>Abspielen / Pause</b>, <b>Stopp</b>, ein Schieberegler für die <b>Position</b> zum Springen, <b>Wiederholen</b> und <b>Lautstärke</b>. Die Wiedergabe verwendet VLC; es ist im Windows-Installationsprogramm enthalten."
+  "text": "den auf der Registerkarte <b>Bibel</b> gezeigten Abschnitt (ziehen Sie den Text des Abschnitts);"
  },
  {
   "id": 277,
-  "text": "Countdowns"
+  "text": "eine Datei aus der Liste des Medienordners;"
  },
  {
   "id": 278,
-  "text": "Option",
-  "style": "b"
+  "text": "Bilder, Videos, Musik, Präsentationen und Ablaufdateien aus dem Explorer oder Ihrem Dateimanager;"
  },
  {
   "id": 279,
-  "text": "Funktion",
-  "style": "b"
+  "text": "ein Element im Ablauf selbst, um es an eine andere Stelle zu verschieben."
  },
  {
   "id": 280,
-  "text": "Name im Ablauf"
+  "text": "Steuerung für Video und Audio"
  },
  {
   "id": 281,
-  "text": "Wie das Element im Ablauf heißt."
+  "text": "Wenn ein Video- oder Musikelement live ist, erscheinen unter dem Live-Bereich Bedienelemente: <b>Abspielen / Pause</b>, <b>Stopp</b>, ein Schieberegler für die <b>Position</b> zum Springen, <b>Wiederholen</b> und <b>Lautstärke</b>. Die Wiedergabe verwendet VLC; es ist im Windows-Installationsprogramm enthalten."
  },
  {
   "id": 282,
-  "text": "Herunterzählen für ... Minuten"
+  "text": "Countdowns"
  },
  {
   "id": 283,
-  "text": "Zählt ab dem Moment, in dem es live geht, herunter, von 0,25 bis 600 Minuten."
- },
- {
-  "id": 284,
-  "text": "Herunterzählen bis"
- },
- {
-  "id": 285,
-  "text": "Zählt bis zu einer Uhrzeit herunter, zum Beispiel 10:00."
- },
- {
-  "id": 286,
-  "text": "Text"
- },
- {
-  "id": 287,
-  "text": "Der Text auf dem Bildschirm. {time} wird durch die verbleibende Zeit ersetzt, zum Beispiel „Der Gottesdienst beginnt in {time}“."
- },
- {
-  "id": 288,
-  "text": "Bei null"
- },
- {
-  "id": 289,
-  "text": "Der bei null gezeigte Text. Leer lassen, um 0:00 anzuzeigen."
- },
- {
-  "id": 291,
-  "text": "Zu einer festen Zeit live gehen"
- },
- {
-  "id": 292,
-  "text": "Ein Element kann von selbst live gehen, zum Beispiel eine Begrüßungsschleife mit Bildern eine Viertelstunde vor dem Gottesdienst. Wählen Sie es im Ablauf, drücken Sie die Uhr-Schaltfläche neben Live schalten über der Vorschau, geben Sie die Zeit ein (zum Beispiel 9:45) und drücken Sie Festlegen. Die Kopfzeile der Vorschau zeigt, welches Element wann live geht; Abbrechen an derselben Stelle hebt es auf. Setzen Sie einen Countdown bis zur Anfangszeit hinter die Schleife, um bis zum Gottesdienst herunterzuzählen."
- },
- {
-  "id": 293,
-  "text": "Elemente im Ablauf bearbeiten"
- },
- {
-  "id": 294,
-  "text": "Wählen Sie ein Element aus und drücken Sie die Stift-Schaltfläche unter dem Ablauf, um ein Lied, eine Ankündigung, einen Countdown oder eine Bildergruppe zu ändern. Ziehen Sie ein Element oder verwenden Sie die Pfeil-Schaltflächen (Alt+Up, Alt+Down), um die Reihenfolge zu ändern, und die Papierkorb-Schaltfläche (Delete), um ein Element zu entfernen. Ein Rechtsklick auf ein Element bietet dieselben Befehle und Live schalten."
- },
- {
-  "id": 295,
-  "text": "<b>Übersetzung.</b> Wenn ein Lied im Ablauf Übersetzungen hat, erscheint unter dem Vorschaubildschirm eine Liste <b>Übersetzung</b>, und das Kontextmenü des Liedes hat ein Untermenü <b>Übersetzung</b>. Wählen Sie eine Übersetzung, um sie auf den Folien zu zeigen, wobei auf jede Zeile ihre übersetzte Zeile folgt, oder <b>Keine Übersetzung</b>. Die Wahl wird mit dem Ablauf gespeichert, und <b>Bearbeiten > Rückgängig</b> nimmt sie zurück."
- },
- {
-  "id": 296,
-  "text": "<b>Strophen.</b> Wenn ein Lied im Ablauf ausgewählt ist, erscheint unter dem Vorschaubildschirm ein Feld <b>Strophen</b>. Geben Sie die Strophen ein, die in diesem Gottesdienst gesungen werden, etwa <b>1, 3, 5</b>, <b>1-3</b> oder <b>1 und 3</b>, und drücken Sie <b>Enter</b>; der Tooltip nennt die Strophen des Liedes. Strophen, die nicht gesungen werden, fallen weg, zusammen mit dem Refrain danach, das Lied heißt im Ablauf <b>Psalm 42: 1, 3, 5</b>, und das Lied in der Bibliothek behält alle Strophen. Ein Lied ohne Strophentitel zählt jeden Block als Strophe. Leeren Sie das Feld für das ganze Lied. Die Auswahl wird mit dem Ablauf gespeichert, und <b>Bearbeiten > Rückgängig</b> nimmt sie zurück."
- },
- {
-  "id": 297,
-  "text": "<b>Rückgängig.</b> <b>Bearbeiten > Rückgängig</b> (Ctrl+Z) nimmt die letzte Änderung am Ablauf zurück: das Hinzufügen, Entfernen, Verschieben oder Ablegen eines Elements oder das Bearbeiten einer Ankündigung oder eines Countdowns. <b>Bearbeiten > Wiederholen</b> (Ctrl+Y) führt sie erneut aus. Das Menü nennt die Änderung, zum Beispiel <b>Rückgängig: „Abkündigungen“ entfernen</b>, und die letzten 100 Änderungen werden aufbewahrt. Wenn das Live-Element auf diese Weise den Ablauf verlässt, wird der Bildschirm geleert wie beim Entfernen (wenn diese Option eingeschaltet ist). Änderungen am Text eines Liedes werden in der Liedbibliothek gespeichert und hier nicht rückgängig gemacht. Wenn Sie einen anderen Ablauf öffnen oder beginnen, beginnt ein neuer Verlauf."
- },
- {
-  "id": 298,
-  "text": "7. Abläufe"
- },
- {
-  "id": 299,
-  "text": "<b>Datei > Neuer Ablauf</b> beginnt einen leeren Ablauf."
- },
- {
-  "id": 300,
-  "text": "<b>Datei > Neuer Ablauf aus Vorlage...</b> beginnt mit einer Vorlage. <b>Standardablauf</b> ist eingebaut: eine Textfolie für jeden Teil eines üblichen Gottesdienstes (Begrüßung, Votum und Gruß, Lieder, Gebet, Gesetz, Schriftlesung, Predigt, Fürbitten, Kollekte, Schlusslied und Segen), die Sie mit den Liedern und Lesungen ergänzen. Um einen Ablauf als Vorlage zu behalten, etwa einen Jugendgottesdienst oder einen Weihnachtsgottesdienst, öffnen Sie dasselbe Fenster, geben unter <b>Den Ablauf auf dem Bildschirm als Vorlage speichern</b> einen Namen ein und klicken auf <b>Als Vorlage speichern</b>; Bilder und Videos werden mitgespeichert. <b>Ablauf erstellen</b> öffnet die gewählte Vorlage als neuen, ungespeicherten Ablauf, sodass die Vorlage selbst sich nie ändert, und <b>Vorlage löschen</b> entfernt eine gespeicherte Vorlage. Vorlagen liegen im Ordner der Abläufe, sodass Sicherungen sie mitnehmen."
- },
- {
-  "id": 301,
-  "text": "<b>Datei > Ablauf speichern</b> (Ctrl+S) und <b>Ablauf speichern unter...</b> speichern den Ablauf. Eine Ablaufdatei enthält die Lieder, Bibelstellen und Medien, sodass sie auf einem anderen Computer geöffnet werden kann."
- },
- {
-  "id": 302,
-  "text": "<b>Datei > Ablauf öffnen...</b> (Ctrl+O) öffnet einen Cantibeam-Ablauf oder einen Quelea-Ablauf (.qsch). Sie können eine Ablaufdatei auch auf den Ablaufbereich ziehen. Die Bilder, Videos und anderen Dateien in einem Ablauf dürfen höchstens 8 GB belegen, und mindestens 1 GB Speicherplatz muss frei bleiben; andernfalls meldet Cantibeam das, statt den Ablauf zu öffnen."
- },
- {
-  "id": 303,
-  "text": "<b>Datei > Quelea-Ablauf importieren...</b> öffnet ausdrücklich einen Quelea-Ablauf."
- },
- {
-  "id": 304,
-  "text": "Der Fenstertitel zeigt den Namen des Ablaufs, mit einem Sternchen, wenn es ungespeicherte Änderungen gibt."
- },
- {
-  "id": 305,
-  "text": "Wenn Cantibeam unerwartet beendet wird"
- },
- {
-  "id": 306,
-  "text": "Solange der Ablauf ungespeicherte Änderungen hat, bewahrt Cantibeam etwa eine Sekunde nach jeder Änderung eine Kopie davon auf. Ein im Lied-Editor geöffnetes Lied wird alle paar Sekunden kopiert, während Sie es ändern. Wenn Cantibeam normal beendet wird, werden diese Kopien entfernt."
- },
- {
-  "id": 307,
-  "text": "Nach einem Absturz oder Stromausfall fragt Cantibeam beim nächsten Start <b>Nicht gespeicherte Arbeit wiederherstellen</b>: Drücken Sie <b>Wiederherstellen</b>, um den Ablauf so zurückzubekommen, wie er war, weiterhin als geändert markiert und mit der Datei verknüpft, aus der er stammt, und speichern Sie ihn dann. Wenn gerade ein Lied bearbeitet wurde, bietet Cantibeam anschließend an, es mit diesen Änderungen im Lied-Editor zu öffnen; drücken Sie dort <b>Speichern</b>, um sie zu behalten. Arbeit, die Sie nicht wiederherstellen, wird nicht erneut angeboten. Wenn Sie Cantibeam zweimal auf demselben Computer ausführen, behält jede Instanz ihre eigenen Kopien, sodass keine die Arbeit der anderen für einen Absturz hält."
- },
- {
-  "id": 308,
-  "text": "Ein Ablauf aus einer Gottesdienstordnung"
- },
- {
-  "id": 309,
-  "text": "Wenn unter <b>Extras > Optionen > KI</b> ein KI-Dienst eingerichtet ist, kann Cantibeam einen Ablauf aus einer Gottesdienstordnung erstellen, etwa der, die der Gottesdienstleiter herumschickt:"
- },
- {
-  "id": 310,
-  "text": "Wählen Sie <b>Datei > Neuer Ablauf aus Gottesdienstordnung (KI)...</b>. Wenn der aktuelle Ablauf ungespeicherte Änderungen hat, fragt Cantibeam zuerst nach."
- },
- {
-  "id": 311,
-  "text": "<b>Wählen Sie die Gottesdienstordnung</b>: ein Word-Dokument (.docx) oder eine Textdatei (.txt)."
- },
- {
-  "id": 312,
-  "text": "<b>Warten Sie, während die KI arbeitet.</b> Das Fenster listet jeden Schritt auf, etwa das Durchsuchen der Lieder nach einem Titel oder das Nachschlagen einer Bibellesung. Drücken Sie <b>Stopp</b>, um abzubrechen."
- },
- {
-  "id": 313,
-  "text": "<b>Lesen Sie den Bericht.</b> Wenn die KI fertig ist, öffnet sich der neue Ablauf mit einem Bericht darüber, der auflistet, was hinzugefügt wurde und welche Teile der Gottesdienstordnung weggelassen wurden oder nicht gefunden werden konnten, und warum. Der Bericht bleibt stehen, während Sie den Ablauf prüfen; schließen Sie ihn mit seinem Kreuz. Wenn kein Ablauf erstellt werden konnte, wird der Bericht stattdessen in einer Meldung gezeigt."
- },
- {
-  "id": 314,
-  "text": "<b>Prüfen Sie den Ablauf</b>, ergänzen Sie, was fehlt, und speichern Sie ihn dann mit <b>Datei > Ablauf speichern unter...</b>."
- },
- {
-  "id": 315,
-  "text": "Die KI sucht Lieder in Ihrer eigenen Bibliothek und Bibellesungen in Ihren installierten Bibeln und kann Textfolien für Teile hinzufügen, deren Text in der Gottesdienstordnung steht, etwa eine Begrüßung oder ein Gebet. Sie fügt nie Lieder zur Bibliothek hinzu und speichert oder ändert nie Dateien: Der Ablauf öffnet sich ungespeichert. Der Text der Gottesdienstordnung und die Titel der gefundenen Lieder werden an den KI-Dienst gesendet. Wie ein Assistent wie Claude Code dasselbe von außerhalb von Cantibeam tun kann, steht in Kapitel 10, KI-Assistenten."
- },
- {
-  "id": 316,
-  "text": "Ein Ablauf aus Planning Center"
- },
- {
-  "id": 317,
-  "text": "Wenn Ihre Gemeinde ihre Gottesdienste in Planning Center Services plant, wählen Sie <b>Datei > Neuer Ablauf aus Planning Center...</b>, um einen Ablauf aus einem kommenden Plan zu erstellen. Wenn der aktuelle Ablauf ungespeicherte Änderungen hat, fragt Cantibeam zuerst nach."
- },
- {
-  "id": 318,
-  "text": "Geben Sie die <b>Anwendungs-ID</b> und das <b>Geheimnis</b> eines persönlichen Zugriffstokens ein (wie Sie eines erstellen, steht unter Planning Center in Kapitel 4). Cantibeam merkt sich die Anwendungs-ID; das Geheimnis wird nur hierfür verwendet und nie gespeichert."
- },
- {
-  "id": 319,
-  "text": "Drücken Sie <b>Pläne suchen</b>. Die Liste zeigt die nächsten Pläne jedes Gottesdiensttyps, die frühesten zuerst, mit Gottesdiensttyp, Datum und Titel des Plans."
- },
- {
-  "id": 320,
-  "text": "Wählen Sie einen Plan und drücken Sie <b>Ablauf erstellen</b> (oder doppelklicken Sie auf den Plan)."
- },
- {
-  "id": 321,
-  "text": "Cantibeam geht die Punkte des Plans der Reihe nach durch. Ein Lied wird aus Ihrer eigenen Bibliothek genommen, wenn ein Lied dort dieselbe CCLI-Nummer oder sonst denselben Titel hat, sodass es Ihren Liedtext und Ihr Design behält. Ein Lied, das nicht in Ihrer Bibliothek ist, verwendet Liedtext und Akkorde des im Plan gewählten Arrangements, nur für diesen Ablauf: Es wird nicht zur Bibliothek hinzugefügt. Ein Lied, für das es nirgends einen Text gibt, wird eine Textfolie mit seinem Titel. Andere Punkte, etwa die Begrüßung oder die Predigt, werden Textfolien mit ihrer Beschreibung (oder ihrem Titel), und Abschnittsüberschriften werden weggelassen. Ein Bericht über dem Ablauf listet die Lieder auf, die nicht in der Bibliothek gefunden wurden. Prüfen Sie den Ablauf und speichern Sie ihn dann. In Planning Center wird nichts geändert."
- },
- {
-  "id": 322,
-  "text": "Um Änderungen zurückzusenden, wählen Sie <b>Datei > Ablauf an Planning Center senden...</b>, melden sich auf dieselbe Weise an, wählen den Plan und drücken <b>An diesen Plan senden</b>. Elemente des Ablaufs, die der Plan noch nicht hat (nach Titel), werden am Ende des Plans hinzugefügt, Ankündigungen mit dem Anfang ihres Textes. Im Plan wird nichts verschoben, geändert oder gelöscht, sodass die Planer ihre Reihenfolge und Zeiten behalten. Das Konto braucht Editor-Rechte für den Gottesdiensttyp."
- },
- {
-  "id": 323,
-  "text": "8. Live schalten"
- },
- {
-  "id": 324,
-  "text": "Wählen Sie ein Element im Ablauf aus, um es in der Vorschau zu sehen, und drücken Sie dann <b>F5</b>, <b>Ctrl+Enter</b> oder <b>Live schalten</b>. Klicken Sie auf eine beliebige Folie im Live-Bereich, um sie zu zeigen, oder verwenden Sie <b>Weiter</b> und <b>Zurück</b> (Page Down, Page Up oder Space im Live-Bereich). Presenter funktionieren ohne Einrichtung: Sie senden diese Tasten und <b>B</b> für ein Schwarzbild."
- },
- {
-  "id": 325,
-  "text": "Wenn <b>Nach der letzten Folie mit dem nächsten Element des Ablaufs weitermachen</b> in den Optionen eingeschaltet ist, schaltet Weiter auf der letzten Folie das nächste Element des Ablaufs live."
- },
- {
-  "id": 326,
-  "text": "Zu einem Abschnitt eines Liedes springen"
- },
- {
-  "id": 327,
-  "text": "Wenn ein Lied live ist, folgt die Band nicht immer der Reihenfolge der Folien. Springen Sie direkt zu einem Abschnitt, indem Sie <b>Shift</b> gedrückt halten und seinen Buchstaben tippen: <b>Shift+C</b> geht zum Refrain (Chorus), <b>Shift+B</b> zur Bridge und <b>Shift+V</b> zur nächsten Strophe (Verse). Tippen Sie bei einem nummerierten Abschnitt die Zahl direkt nach dem Buchstaben: <b>Shift+V</b>, dann <b>2</b>, geht zu Strophe 2. Es sind dieselben Kürzel wie in der Reihenfolge eines Liedes (V1, C, B, PC für einen Pre-Chorus und so weiter)."
- },
- {
-  "id": 328,
-  "text": "Wenn Sie denselben Buchstaben erneut drücken, geht es zum nächsten Abschnitt mit diesem Buchstaben, etwa zum zweiten Refrain; nach dem letzten beginnt es wieder beim ersten. Ein Abschnitt, der sich über mehrere Folien erstreckt, beginnt bei seiner ersten Folie. Die Abschnittskürzel des Live-Liedes werden auch als Schaltflächen über den Live-Folien gezeigt: Klicken Sie auf eine, um zu springen. Wenn das Lied keinen solchen Abschnitt hat, meldet die Statusleiste das, und die Folie bleibt stehen. B und Punkt ohne Shift machen den Bildschirm weiterhin schwarz, da Presenter sie senden."
- },
- {
-  "id": 329,
-  "text": "Vor dem Gottesdienst prüfen"
- },
- {
-  "id": 330,
-  "text": "Bevor der Gottesdienst beginnt, wählen Sie <b>Extras > Vor dem Gottesdienst prüfen...</b> (F7) oder drücken Sie die Prüf-Schaltfläche neben <b>Hinzufügen</b> über dem Ablauf. Cantibeam sieht sich den Ablauf und die Bildschirme an und listet auf, was es findet, Probleme zuerst:"
- },
- {
-  "id": 331,
-  "text": "Bilder, Videos, Musik, Präsentationen und Hintergründe von Ankündigungen, deren Datei fehlt;"
- },
- {
-  "id": 332,
-  "text": "Präsentationen, die sich nicht öffnen ließen, und Video oder Musik, die nicht abgespielt werden können, weil der Videoplayer fehlt;"
- },
- {
-  "id": 333,
-  "text": "Elemente ohne Inhalt, etwa ein Lied ohne Text, und verschwundene Design-Hintergründe;"
- },
- {
-  "id": 334,
-  "text": "kein angeschlossener Projektor, ein gewählter Projektions- oder Bühnenbildschirm, der nicht angeschlossen ist, oder ein Projektionsbildschirm, der auf Keiner gestellt ist;"
- },
- {
-  "id": 335,
-  "text": "ein Ablauf mit Änderungen, die nicht gespeichert sind."
- },
- {
-  "id": 336,
-  "text": "Wählen Sie ein Ergebnis aus und drücken Sie <b>Zum Punkt gehen</b> (oder doppelklicken Sie darauf), um das betreffende Element im Ablauf auszuwählen. Elemente mit einem Problem erhalten auch im Ablauf ein Warnzeichen. Beheben Sie, was Sie können, und drücken Sie dann <b>Erneut prüfen</b>. Wenn nichts gefunden wird, meldet das Fenster, dass der Ablauf für den Gottesdienst bereit ist."
- },
- {
-  "id": 337,
-  "text": "Live-Schaltflächen"
- },
- {
-  "id": 338,
-  "text": "Die Schaltflächen oben im Live-Bereich, von links nach rechts:"
- },
- {
-  "id": 339,
   "text": "Option",
   "style": "b"
  },
  {
-  "id": 340,
+  "id": 284,
   "text": "Funktion",
   "style": "b"
  },
  {
+  "id": 285,
+  "text": "Name im Ablauf"
+ },
+ {
+  "id": 286,
+  "text": "Wie das Element im Ablauf heißt."
+ },
+ {
+  "id": 287,
+  "text": "Herunterzählen für ... Minuten"
+ },
+ {
+  "id": 288,
+  "text": "Zählt ab dem Moment, in dem es live geht, herunter, von 0,25 bis 600 Minuten."
+ },
+ {
+  "id": 289,
+  "text": "Herunterzählen bis"
+ },
+ {
+  "id": 290,
+  "text": "Zählt bis zu einer Uhrzeit herunter, zum Beispiel 10:00."
+ },
+ {
+  "id": 291,
+  "text": "Text"
+ },
+ {
+  "id": 292,
+  "text": "Der Text auf dem Bildschirm. {time} wird durch die verbleibende Zeit ersetzt, zum Beispiel „Der Gottesdienst beginnt in {time}“."
+ },
+ {
+  "id": 293,
+  "text": "Bei null"
+ },
+ {
+  "id": 294,
+  "text": "Der bei null gezeigte Text. Leer lassen, um 0:00 anzuzeigen."
+ },
+ {
+  "id": 296,
+  "text": "Zu einer festen Zeit live gehen"
+ },
+ {
+  "id": 297,
+  "text": "Ein Element kann von selbst live gehen, zum Beispiel eine Begrüßungsschleife mit Bildern eine Viertelstunde vor dem Gottesdienst. Wählen Sie es im Ablauf, drücken Sie die Uhr-Schaltfläche neben Live schalten über der Vorschau, geben Sie die Zeit ein (zum Beispiel 9:45) und drücken Sie Festlegen. Die Kopfzeile der Vorschau zeigt, welches Element wann live geht; Abbrechen an derselben Stelle hebt es auf. Setzen Sie einen Countdown bis zur Anfangszeit hinter die Schleife, um bis zum Gottesdienst herunterzuzählen."
+ },
+ {
+  "id": 298,
+  "text": "Elemente im Ablauf bearbeiten"
+ },
+ {
+  "id": 299,
+  "text": "Wählen Sie ein Element aus und drücken Sie die Stift-Schaltfläche unter dem Ablauf, um ein Lied, eine Ankündigung, einen Countdown oder eine Bildergruppe zu ändern. Ziehen Sie ein Element oder verwenden Sie die Pfeil-Schaltflächen (Alt+Up, Alt+Down), um die Reihenfolge zu ändern, und die Papierkorb-Schaltfläche (Delete), um ein Element zu entfernen. Ein Rechtsklick auf ein Element bietet dieselben Befehle und Live schalten."
+ },
+ {
+  "id": 300,
+  "text": "<b>Übersetzung.</b> Wenn ein Lied im Ablauf Übersetzungen hat, erscheint unter dem Vorschaubildschirm eine Liste <b>Übersetzung</b>, und das Kontextmenü des Liedes hat ein Untermenü <b>Übersetzung</b>. Wählen Sie eine Übersetzung, um sie auf den Folien zu zeigen, wobei auf jede Zeile ihre übersetzte Zeile folgt, oder <b>Keine Übersetzung</b>. Die Wahl wird mit dem Ablauf gespeichert, und <b>Bearbeiten > Rückgängig</b> nimmt sie zurück."
+ },
+ {
+  "id": 301,
+  "text": "<b>Strophen.</b> Wenn ein Lied im Ablauf ausgewählt ist, erscheint unter dem Vorschaubildschirm ein Feld <b>Strophen</b>. Geben Sie die Strophen ein, die in diesem Gottesdienst gesungen werden, etwa <b>1, 3, 5</b>, <b>1-3</b> oder <b>1 und 3</b>, und drücken Sie <b>Enter</b>; der Tooltip nennt die Strophen des Liedes. Strophen, die nicht gesungen werden, fallen weg, zusammen mit dem Refrain danach, das Lied heißt im Ablauf <b>Psalm 42: 1, 3, 5</b>, und das Lied in der Bibliothek behält alle Strophen. Ein Lied ohne Strophentitel zählt jeden Block als Strophe. Leeren Sie das Feld für das ganze Lied. Die Auswahl wird mit dem Ablauf gespeichert, und <b>Bearbeiten > Rückgängig</b> nimmt sie zurück."
+ },
+ {
+  "id": 302,
+  "text": "<b>Rückgängig.</b> <b>Bearbeiten > Rückgängig</b> (Ctrl+Z) nimmt die letzte Änderung am Ablauf zurück: das Hinzufügen, Entfernen, Verschieben oder Ablegen eines Elements oder das Bearbeiten einer Ankündigung oder eines Countdowns. <b>Bearbeiten > Wiederholen</b> (Ctrl+Y) führt sie erneut aus. Das Menü nennt die Änderung, zum Beispiel <b>Rückgängig: „Abkündigungen“ entfernen</b>, und die letzten 100 Änderungen werden aufbewahrt. Wenn das Live-Element auf diese Weise den Ablauf verlässt, wird der Bildschirm geleert wie beim Entfernen (wenn diese Option eingeschaltet ist). Änderungen am Text eines Liedes werden in der Liedbibliothek gespeichert und hier nicht rückgängig gemacht. Wenn Sie einen anderen Ablauf öffnen oder beginnen, beginnt ein neuer Verlauf."
+ },
+ {
+  "id": 303,
+  "text": "7. Abläufe"
+ },
+ {
+  "id": 304,
+  "text": "<b>Datei > Neuer Ablauf</b> beginnt einen leeren Ablauf."
+ },
+ {
+  "id": 305,
+  "text": "<b>Datei > Neuer Ablauf aus Vorlage...</b> beginnt mit einer Vorlage. <b>Standardablauf</b> ist eingebaut: eine Textfolie für jeden Teil eines üblichen Gottesdienstes (Begrüßung, Votum und Gruß, Lieder, Gebet, Gesetz, Schriftlesung, Predigt, Fürbitten, Kollekte, Schlusslied und Segen), die Sie mit den Liedern und Lesungen ergänzen. Um einen Ablauf als Vorlage zu behalten, etwa einen Jugendgottesdienst oder einen Weihnachtsgottesdienst, öffnen Sie dasselbe Fenster, geben unter <b>Den Ablauf auf dem Bildschirm als Vorlage speichern</b> einen Namen ein und klicken auf <b>Als Vorlage speichern</b>; Bilder und Videos werden mitgespeichert. <b>Ablauf erstellen</b> öffnet die gewählte Vorlage als neuen, ungespeicherten Ablauf, sodass die Vorlage selbst sich nie ändert, und <b>Vorlage löschen</b> entfernt eine gespeicherte Vorlage. Vorlagen liegen im Ordner der Abläufe, sodass Sicherungen sie mitnehmen."
+ },
+ {
+  "id": 306,
+  "text": "<b>Datei > Ablauf speichern</b> (Ctrl+S) und <b>Ablauf speichern unter...</b> speichern den Ablauf. Eine Ablaufdatei enthält die Lieder, Bibelstellen und Medien, sodass sie auf einem anderen Computer geöffnet werden kann."
+ },
+ {
+  "id": 307,
+  "text": "<b>Datei > Ablauf öffnen...</b> (Ctrl+O) öffnet einen Cantibeam-Ablauf oder einen Quelea-Ablauf (.qsch). Sie können eine Ablaufdatei auch auf den Ablaufbereich ziehen. Die Bilder, Videos und anderen Dateien in einem Ablauf dürfen höchstens 8 GB belegen, und mindestens 1 GB Speicherplatz muss frei bleiben; andernfalls meldet Cantibeam das, statt den Ablauf zu öffnen."
+ },
+ {
+  "id": 308,
+  "text": "<b>Datei > Quelea-Ablauf importieren...</b> öffnet ausdrücklich einen Quelea-Ablauf."
+ },
+ {
+  "id": 309,
+  "text": "Der Fenstertitel zeigt den Namen des Ablaufs, mit einem Sternchen, wenn es ungespeicherte Änderungen gibt."
+ },
+ {
+  "id": 310,
+  "text": "Wenn Cantibeam unerwartet beendet wird"
+ },
+ {
+  "id": 311,
+  "text": "Solange der Ablauf ungespeicherte Änderungen hat, bewahrt Cantibeam etwa eine Sekunde nach jeder Änderung eine Kopie davon auf. Ein im Lied-Editor geöffnetes Lied wird alle paar Sekunden kopiert, während Sie es ändern. Wenn Cantibeam normal beendet wird, werden diese Kopien entfernt."
+ },
+ {
+  "id": 312,
+  "text": "Nach einem Absturz oder Stromausfall fragt Cantibeam beim nächsten Start <b>Nicht gespeicherte Arbeit wiederherstellen</b>: Drücken Sie <b>Wiederherstellen</b>, um den Ablauf so zurückzubekommen, wie er war, weiterhin als geändert markiert und mit der Datei verknüpft, aus der er stammt, und speichern Sie ihn dann. Wenn gerade ein Lied bearbeitet wurde, bietet Cantibeam anschließend an, es mit diesen Änderungen im Lied-Editor zu öffnen; drücken Sie dort <b>Speichern</b>, um sie zu behalten. Arbeit, die Sie nicht wiederherstellen, wird nicht erneut angeboten. Wenn Sie Cantibeam zweimal auf demselben Computer ausführen, behält jede Instanz ihre eigenen Kopien, sodass keine die Arbeit der anderen für einen Absturz hält. Ist Arbeit aus mehr als einer Sitzung übrig, etwa nach zwei Abstürzen, wird jede nacheinander angeboten."
+ },
+ {
+  "id": 313,
+  "text": "Ein Ablauf aus einer Gottesdienstordnung"
+ },
+ {
+  "id": 314,
+  "text": "Wenn unter <b>Extras > Optionen > KI</b> ein KI-Dienst eingerichtet ist, kann Cantibeam einen Ablauf aus einer Gottesdienstordnung erstellen, etwa der, die der Gottesdienstleiter herumschickt:"
+ },
+ {
+  "id": 315,
+  "text": "Wählen Sie <b>Datei > Neuer Ablauf aus Gottesdienstordnung (KI)...</b>. Wenn der aktuelle Ablauf ungespeicherte Änderungen hat, fragt Cantibeam zuerst nach."
+ },
+ {
+  "id": 316,
+  "text": "<b>Wählen Sie die Gottesdienstordnung</b>: ein Word-Dokument (.docx) oder eine Textdatei (.txt)."
+ },
+ {
+  "id": 317,
+  "text": "<b>Warten Sie, während die KI arbeitet.</b> Das Fenster listet jeden Schritt auf, etwa das Durchsuchen der Lieder nach einem Titel oder das Nachschlagen einer Bibellesung. Drücken Sie <b>Stopp</b>, um abzubrechen."
+ },
+ {
+  "id": 318,
+  "text": "<b>Lesen Sie den Bericht.</b> Wenn die KI fertig ist, öffnet sich der neue Ablauf mit einem Bericht darüber, der auflistet, was hinzugefügt wurde und welche Teile der Gottesdienstordnung weggelassen wurden oder nicht gefunden werden konnten, und warum. Der Bericht bleibt stehen, während Sie den Ablauf prüfen; schließen Sie ihn mit seinem Kreuz. Wenn kein Ablauf erstellt werden konnte, wird der Bericht stattdessen in einer Meldung gezeigt."
+ },
+ {
+  "id": 319,
+  "text": "<b>Prüfen Sie den Ablauf</b>, ergänzen Sie, was fehlt, und speichern Sie ihn dann mit <b>Datei > Ablauf speichern unter...</b>."
+ },
+ {
+  "id": 320,
+  "text": "Die KI sucht Lieder in Ihrer eigenen Bibliothek und Bibellesungen in Ihren installierten Bibeln und kann Textfolien für Teile hinzufügen, deren Text in der Gottesdienstordnung steht, etwa eine Begrüßung oder ein Gebet. Sie fügt nie Lieder zur Bibliothek hinzu und speichert oder ändert nie Dateien: Der Ablauf öffnet sich ungespeichert. Der Text der Gottesdienstordnung und die Titel der gefundenen Lieder werden an den KI-Dienst gesendet. Wie ein Assistent wie Claude Code dasselbe von außerhalb von Cantibeam tun kann, steht in Kapitel 10, KI-Assistenten."
+ },
+ {
+  "id": 321,
+  "text": "Ein Ablauf aus Planning Center"
+ },
+ {
+  "id": 322,
+  "text": "Wenn Ihre Gemeinde ihre Gottesdienste in Planning Center Services plant, wählen Sie <b>Datei > Neuer Ablauf aus Planning Center...</b>, um einen Ablauf aus einem kommenden Plan zu erstellen. Wenn der aktuelle Ablauf ungespeicherte Änderungen hat, fragt Cantibeam zuerst nach."
+ },
+ {
+  "id": 323,
+  "text": "Geben Sie die <b>Anwendungs-ID</b> und das <b>Geheimnis</b> eines persönlichen Zugriffstokens ein (wie Sie eines erstellen, steht unter Planning Center in Kapitel 4). Cantibeam merkt sich die Anwendungs-ID; das Geheimnis wird nur hierfür verwendet und nie gespeichert."
+ },
+ {
+  "id": 324,
+  "text": "Drücken Sie <b>Pläne suchen</b>. Die Liste zeigt die nächsten Pläne jedes Gottesdiensttyps, die frühesten zuerst, mit Gottesdiensttyp, Datum und Titel des Plans."
+ },
+ {
+  "id": 325,
+  "text": "Wählen Sie einen Plan und drücken Sie <b>Ablauf erstellen</b> (oder doppelklicken Sie auf den Plan)."
+ },
+ {
+  "id": 326,
+  "text": "Cantibeam geht die Punkte des Plans der Reihe nach durch. Ein Lied wird aus Ihrer eigenen Bibliothek genommen, wenn ein Lied dort dieselbe CCLI-Nummer oder sonst denselben Titel hat, sodass es Ihren Liedtext und Ihr Design behält. Ein Lied, das nicht in Ihrer Bibliothek ist, verwendet Liedtext und Akkorde des im Plan gewählten Arrangements, nur für diesen Ablauf: Es wird nicht zur Bibliothek hinzugefügt. Ein Lied, für das es nirgends einen Text gibt, wird eine Textfolie mit seinem Titel. Andere Punkte, etwa die Begrüßung oder die Predigt, werden Textfolien mit ihrer Beschreibung (oder ihrem Titel), und Abschnittsüberschriften werden weggelassen. Ein Bericht über dem Ablauf listet die Lieder auf, die nicht in der Bibliothek gefunden wurden. Prüfen Sie den Ablauf und speichern Sie ihn dann. In Planning Center wird nichts geändert."
+ },
+ {
+  "id": 327,
+  "text": "Um Änderungen zurückzusenden, wählen Sie <b>Datei > Ablauf an Planning Center senden...</b>, melden sich auf dieselbe Weise an, wählen den Plan und drücken <b>An diesen Plan senden</b>. Elemente des Ablaufs, die der Plan noch nicht hat (nach Titel), werden am Ende des Plans hinzugefügt, Ankündigungen mit dem Anfang ihres Textes. Im Plan wird nichts verschoben, geändert oder gelöscht, sodass die Planer ihre Reihenfolge und Zeiten behalten. Das Konto braucht Editor-Rechte für den Gottesdiensttyp."
+ },
+ {
+  "id": 328,
+  "text": "8. Live schalten"
+ },
+ {
+  "id": 329,
+  "text": "Wählen Sie ein Element im Ablauf aus, um es in der Vorschau zu sehen, und drücken Sie dann <b>F5</b>, <b>Ctrl+Enter</b> oder <b>Live schalten</b>. Klicken Sie auf eine beliebige Folie im Live-Bereich, um sie zu zeigen, oder verwenden Sie <b>Weiter</b> und <b>Zurück</b> (Page Down, Page Up oder Space im Live-Bereich). Presenter funktionieren ohne Einrichtung: Sie senden diese Tasten und <b>B</b> für ein Schwarzbild."
+ },
+ {
+  "id": 330,
+  "text": "Wenn <b>Nach der letzten Folie mit dem nächsten Element des Ablaufs weitermachen</b> in den Optionen eingeschaltet ist, schaltet Weiter auf der letzten Folie das nächste Element des Ablaufs live."
+ },
+ {
+  "id": 331,
+  "text": "Zu einem Abschnitt eines Liedes springen"
+ },
+ {
+  "id": 332,
+  "text": "Wenn ein Lied live ist, folgt die Band nicht immer der Reihenfolge der Folien. Springen Sie direkt zu einem Abschnitt, indem Sie <b>Shift</b> gedrückt halten und seinen Buchstaben tippen: <b>Shift+C</b> geht zum Refrain (Chorus), <b>Shift+B</b> zur Bridge und <b>Shift+V</b> zur nächsten Strophe (Verse). Tippen Sie bei einem nummerierten Abschnitt die Zahl direkt nach dem Buchstaben: <b>Shift+V</b>, dann <b>2</b>, geht zu Strophe 2. Es sind dieselben Kürzel wie in der Reihenfolge eines Liedes (V1, C, B, PC für einen Pre-Chorus und so weiter)."
+ },
+ {
+  "id": 333,
+  "text": "Wenn Sie denselben Buchstaben erneut drücken, geht es zum nächsten Abschnitt mit diesem Buchstaben, etwa zum zweiten Refrain; nach dem letzten beginnt es wieder beim ersten. Ein Abschnitt, der sich über mehrere Folien erstreckt, beginnt bei seiner ersten Folie. Die Abschnittskürzel des Live-Liedes werden auch als Schaltflächen über den Live-Folien gezeigt: Klicken Sie auf eine, um zu springen. Wenn das Lied keinen solchen Abschnitt hat, meldet die Statusleiste das, und die Folie bleibt stehen. B und Punkt ohne Shift machen den Bildschirm weiterhin schwarz, da Presenter sie senden."
+ },
+ {
+  "id": 334,
+  "text": "Vor dem Gottesdienst prüfen"
+ },
+ {
+  "id": 335,
+  "text": "Bevor der Gottesdienst beginnt, wählen Sie <b>Extras > Vor dem Gottesdienst prüfen...</b> (F7) oder drücken Sie die Prüf-Schaltfläche neben <b>Hinzufügen</b> über dem Ablauf. Cantibeam sieht sich den Ablauf und die Bildschirme an und listet auf, was es findet, Probleme zuerst:"
+ },
+ {
+  "id": 336,
+  "text": "Bilder, Videos, Musik, Präsentationen und Hintergründe von Ankündigungen, deren Datei fehlt;"
+ },
+ {
+  "id": 337,
+  "text": "Präsentationen, die sich nicht öffnen ließen, und Video oder Musik, die nicht abgespielt werden können, weil der Videoplayer fehlt;"
+ },
+ {
+  "id": 338,
+  "text": "Elemente ohne Inhalt, etwa ein Lied ohne Text, und verschwundene Design-Hintergründe;"
+ },
+ {
+  "id": 339,
+  "text": "kein angeschlossener Projektor, ein gewählter Projektions- oder Bühnenbildschirm, der nicht angeschlossen ist, oder ein Projektionsbildschirm, der auf Keiner gestellt ist;"
+ },
+ {
+  "id": 340,
+  "text": "ein Ablauf mit Änderungen, die nicht gespeichert sind."
+ },
+ {
   "id": 341,
-  "text": "Schwarzbild (Ctrl+B, B, Punkt)"
+  "text": "Wählen Sie ein Ergebnis aus und drücken Sie <b>Zum Punkt gehen</b> (oder doppelklicken Sie darauf), um das betreffende Element im Ablauf auszuwählen. Elemente mit einem Problem erhalten auch im Ablauf ein Warnzeichen. Beheben Sie, was Sie können, und drücken Sie dann <b>Erneut prüfen</b>. Wenn nichts gefunden wird, meldet das Fenster, dass der Ablauf für den Gottesdienst bereit ist."
  },
  {
   "id": 342,
-  "text": "Macht den Projektor schwarz. Drücken Sie erneut, um das Bild zurückzuholen. Solange der Bildschirm schwarz ist, zeigt der Live-Bereich in Cantibeam ein großes rotes Zeichen SCHWARZBILD, damit ein Schwarzbild nicht mit einer leeren Folie verwechselt werden kann; Projektor, Bühnenansicht und NDI zeigen nur Schwarz."
+  "text": "Den Gottesdienst proben"
  },
  {
   "id": 343,
-  "text": "Text ausblenden (Ctrl+T)"
+  "text": "Wählen Sie <b>Extras > Gottesdienst proben...</b>, um den ganzen Gottesdienst auf dem eigenen Bildschirm dieses Computers durchzugehen, zum Beispiel am Vorabend auf einem Laptop. Der Beamer wird nicht verwendet. Jede Folie wird im Format des Beamers gezeigt, mit der nächsten darunter. Weiter geht es mit <b>Weiter</b>, den Pfeiltasten, der Leertaste oder Page Down, zurück mit <b>Zurück</b> oder Page Up; Sie können auch links in der Liste auf ein Element klicken. Ein Presenter funktioniert ebenfalls. Eine Uhr misst die Zeit jedes Elements; <b>Pause</b> hält sie für eine Pause an."
  },
  {
   "id": 344,
-  "text": "Zeigt nur den Hintergrund, ohne die Wörter."
+  "text": "<b>Beenden und Bericht</b> hält die Uhr an und erstellt einen Bericht. Er enthält, was <b>Vor dem Gottesdienst prüfen</b> findet, und außerdem:"
  },
  {
   "id": 345,
-  "text": "Hintergrund ausblenden (Ctrl+Shift+T)"
+  "text": "Folien, deren Text nicht auf den Beamer passt, auch nicht in der kleinsten Schriftgröße;"
  },
  {
   "id": 346,
-  "text": "Zeigt die Wörter auf Schwarz, ohne das Hintergrundbild oder -video des Designs, etwa wenn ein Videohintergrund ablenkt. Der Live-Status meldet, dass der Hintergrund ausgeblendet ist. Drücken Sie erneut, um ihn zurückzuholen."
+  "text": "Lieder ohne CCLI-Nummer (gemeinfreie Lieder ausgenommen);"
  },
  {
   "id": 347,
-  "text": "Laufschriften ausblenden (Ctrl+Shift+N)"
+  "text": "gewählte Strophen, die ein Lied nicht hat;"
  },
  {
   "id": 348,
-  "text": "Nimmt die Laufschriften vom Beamer, von Ausgabe 2 und von NDI; sie bleiben in der Liste der Laufschriften und kommen zurück, wenn Sie erneut drücken."
+  "text": "wie lange jedes Element dauerte, die Gesamtzeit und die Elemente, die nicht erreicht wurden."
  },
  {
   "id": 349,
-  "text": "Live-Untertitel (Ctrl+Shift+C)"
+  "text": "Wählen Sie ein Ergebnis aus und drücken Sie <b>Zum Punkt gehen</b>, um dieses Element im Ablauf auszuwählen. <b>Bericht kopieren</b> legt den Bericht in die Zwischenablage, etwa um ihn an die Gottesdienstleitung zu schicken, und <b>Zurück zur Probe</b> macht dort weiter, wo Sie aufgehört haben."
  },
  {
   "id": 350,
-  "text": "Die Schaltfläche UT: zeigt, was ins Mikrofon gesprochen wird, als zwei Textzeilen unten auf dem Beamer (siehe Live-Untertitel). Erneut drücken zum Beenden."
+  "text": "Live-Schaltflächen"
  },
  {
   "id": 351,
-  "text": "Logo (Ctrl+L)"
+  "text": "Die Schaltflächen oben im Live-Bereich, von links nach rechts:"
  },
  {
   "id": 352,
-  "text": "Zeigt das Logo Ihrer Gemeinde auf Schwarz. Beim ersten Mal fragt Cantibeam nach dem Bild; Bild oder Größe ändern Sie in den Optionen."
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 353,
-  "text": "Live leeren (Esc im Live-Bereich; Ctrl+Z stellt es wieder her)"
+  "text": "Funktion",
+  "style": "b"
  },
  {
   "id": 354,
-  "text": "Entfernt das Element aus dem Live-Bereich und vom Projektor."
+  "text": "Schwarzbild (Ctrl+B, B, Punkt)"
  },
  {
   "id": 355,
-  "text": "Laufschriften"
+  "text": "Macht den Projektor schwarz. Drücken Sie erneut, um das Bild zurückzuholen. Solange der Bildschirm schwarz ist, zeigt der Live-Bereich in Cantibeam ein großes rotes Zeichen SCHWARZBILD, damit ein Schwarzbild nicht mit einer leeren Folie verwechselt werden kann; Projektor, Bühnenansicht und NDI zeigen nur Schwarz."
  },
  {
   "id": 356,
-  "text": "Öffnet das Fenster für Laufschriften (siehe unten)."
+  "text": "Text ausblenden (Ctrl+T)"
  },
  {
   "id": 357,
-  "text": "Bühne"
+  "text": "Zeigt nur den Hintergrund, ohne die Wörter."
  },
  {
   "id": 358,
-  "text": "Nachricht an die Musiker auf der Bühnenansicht und der Gottesdienst-Timer (siehe Uhr, Timer und Nachrichten auf der Bühnenansicht)."
+  "text": "Hintergrund ausblenden (Ctrl+Shift+T)"
  },
  {
   "id": 359,
-  "text": "Projektor (Ctrl+Shift+P)"
+  "text": "Zeigt die Wörter auf Schwarz, ohne das Hintergrundbild oder -video des Designs, etwa wenn ein Videohintergrund ablenkt. Der Live-Status meldet, dass der Hintergrund ausgeblendet ist. Drücken Sie erneut, um ihn zurückzuholen."
  },
  {
   "id": 360,
-  "text": "Blendet das Projektorfenster ein oder aus."
+  "text": "Laufschriften ausblenden (Ctrl+Shift+N)"
+ },
+ {
+  "id": 361,
+  "text": "Nimmt die Laufschriften vom Beamer, von Ausgabe 2 und von NDI; sie bleiben in der Liste der Laufschriften und kommen zurück, wenn Sie erneut drücken."
  },
  {
   "id": 362,
-  "text": "Laufschriften"
+  "text": "Live-Untertitel (Ctrl+Shift+C)"
  },
  {
   "id": 363,
-  "text": "Laufschriften laufen unten über die Projektion, über alles, was gerade live ist, zum Beispiel „Die Eltern von Emma werden gebeten, zum Eingang zu kommen“ oder eine Nachricht wegen eines Autos. Geben Sie unter <b>Projektion > Laufschriften...</b> den Text ein, wählen Sie, wie oft er durchlaufen soll (bei 0 bleibt er, bis Sie ihn entfernen), und drücken Sie <b>Zeigen</b>. Laufende Laufschriften können einzeln oder alle auf einmal entfernt werden."
+  "text": "Die Schaltfläche UT: zeigt, was ins Mikrofon gesprochen wird, als zwei Textzeilen unten auf dem Beamer (siehe Live-Untertitel). Erneut drücken zum Beenden."
  },
  {
   "id": 364,
-  "text": "Projektions- und Bühnenbildschirme"
+  "text": "Logo (Ctrl+L)"
  },
  {
   "id": 365,
-  "text": "Das Projektorfenster öffnet sich im Vollbild auf dem in den Optionen gewählten Bildschirm. Mit nur einem Bildschirm öffnet es sich als normales Fenster, sodass Sie auf einem Laptop proben können. Eine optionale Bühnenansicht für die Musiker kann sich auf einem weiteren Bildschirm öffnen; sie zeigt die aktuelle Folie in großer Schrift mit der ersten Zeile der nächsten Folie darunter und, wenn diese Option eingeschaltet ist, Akkorde. Cantibeam merkt sich die gewählten Bildschirme anhand ihres Namens und ihrer Auflösung, sodass sie wiedergefunden werden, wenn der Projektor später angeschlossen wird oder die Bildschirme anders nummeriert sind; wird der Projektor während eines Gottesdienstes angeschlossen, wechselt das Projektorfenster auf ihn."
+  "text": "Zeigt das Logo Ihrer Gemeinde auf Schwarz. Beim ersten Mal fragt Cantibeam nach dem Bild; Bild oder Größe ändern Sie in den Optionen."
  },
  {
   "id": 366,
-  "text": "Uhr, Timer und Nachrichten auf der Bühnenansicht"
+  "text": "Live leeren (Esc im Live-Bereich; Ctrl+Z stellt es wieder her)"
  },
  {
   "id": 367,
-  "text": "Über dem Liedtext zeigt die Bühnenansicht links die Uhrzeit und rechts, wie lange das Live-Element schon zu sehen ist, und danach, wie lange der Gottesdienst schon läuft. Der Gottesdienst-Timer beginnt, wenn das erste Element live geht."
+  "text": "Entfernt das Element aus dem Live-Bereich und vom Projektor."
  },
  {
   "id": 368,
-  "text": "Um den Musikern während des Gottesdienstes etwas mitzuteilen, drücken Sie die Bühnen-Schaltfläche (den Timer) oben im Live-Bereich oder wählen Sie <b>Projektion > Nachricht an die Bühne...</b>. Tippen Sie die Nachricht ein, zum Beispiel noch einmal den Refrain oder auf das Gebet warten, und drücken Sie Enter oder <b>Auf der Bühne zeigen</b>. Sie erscheint in großen weißen Buchstaben auf einem roten Band unten in der Bühnenansicht und nirgends sonst: Die Gemeinde sieht sie nicht. <b>Entfernen</b> nimmt sie weg. Dasselbe Fenster zeigt den Gottesdienst-Timer; <b>Den Gottesdienst-Timer zurücksetzen</b> startet ihn ab jetzt neu (oder ab dem nächsten Element, das live geht, wenn nichts live ist)."
+  "text": "Laufschriften"
  },
  {
   "id": 369,
-  "text": "Die Uhr und die Timer können unter Optionen > Anzeige ausgeschaltet werden."
+  "text": "Öffnet das Fenster für Laufschriften (siehe unten)."
  },
  {
   "id": 370,
-  "text": "Im selben Fenster gibt es eine Stoppuhr, die hochzählt, etwa für die Länge einer Predigt oder eines Vortrags. Start / Pause startet und hält sie an, Stoppuhr zurücksetzen stellt sie wieder auf 0:00. Solange sie eine Zeit hat, steht sie orange auf der Bühnenansicht. Auch die Steuer-API, die Fernbedienung auf dem Telefon und die Stream-Deck-Tasten können sie starten und zurücksetzen."
+  "text": "Bühne"
  },
  {
   "id": 371,
-  "text": "Spielt die Band ein Lied in einer anderen Tonart als notiert, verschiebt dasselbe Fenster die Akkorde: ♯ +1 und ♭ −1 verschieben sie einen Halbton nach oben oder unten, Wie notiert setzt sie zurück. Die Bühnenansicht und die Seiten auf dem Telefon zeigen die verschobenen Akkorde; das Lied selbst wird nicht geändert. Auch die Steuer-API, die Fernbedienung und Stream-Deck-Tasten können das (Akkorde einen Halbton höher, Akkorde einen Halbton tiefer, Akkorde wie notiert)."
+  "text": "Nachricht an die Musiker auf der Bühnenansicht und der Gottesdienst-Timer (siehe Uhr, Timer und Nachrichten auf der Bühnenansicht)."
  },
  {
   "id": 372,
-  "text": "Zeiten auf dem Beamer: Schreiben Sie {clock}, {item}, {service} oder {stopwatch} in den Text einer Folie, zum Beispiel Willkommen! Es ist jetzt {clock} in einem Textelement oder einer Bekanntmachung. Der Beamer zeigt dort die Uhrzeit, wie lange das Element live ist, den Gottesdienst-Timer oder die Stoppuhr und aktualisiert sie jede Sekunde."
+  "text": "Projektor (Ctrl+Shift+P)"
  },
  {
   "id": 373,
-  "text": "Unter Aufbau der Bühnenansicht in Optionen > Anzeige wählen Sie, was die Bühnenansicht zeigt: den Text mit der ersten Zeile der nächsten Folie, den Text mit der ganzen nächsten Folie für Musiker, die vorauslesen, den Text mit einem kleinen Bild des Beamers in der Ecke oder nur eine große Uhr und die Timer für einen Redner. Textgröße der Bühnenansicht macht den Text bis zu doppelt so groß. Die Bühnenansicht auf Telefonen und Tablets folgt beidem, außer dem Bild des Beamers."
- },
- {
-  "id": 374,
-  "text": "Live-Untertitel"
+  "text": "Blendet das Projektorfenster ein oder aus."
  },
  {
   "id": 375,
-  "text": "Live-Untertitel helfen Schwerhörigen: Was ins Mikrofon gesprochen wird, erscheint einige Sekunden später als zwei Zeilen weißer Text auf einem dunklen Band unten auf dem Beamer. Wählen Sie unter Optionen > KI OpenAI, Mistral oder einen OpenAI-kompatiblen Server mit Spracherkennung (etwa einen lokalen Whisper-Server) und drücken Sie dann die Schaltfläche UT über dem Live-Bild, wählen Sie Projektion > Live-Untertitel oder drücken Sie Ctrl+Shift+C. Cantibeam hört auf das Standardmikrofon des Computers; schließen Sie das Mischpult daran an und wählen Sie es in den Toneinstellungen des Systems. Je vier Sekunden Sprache gehen an den Dienst; stille Momente nicht. Die Bühnenansicht und Ausgabe 2 zeigen keine Untertitel. Antwortet der Dienst nicht mehr, enden die Untertitel und die Statusleiste nennt den Grund. Spracherkennung macht Fehler, besonders bei Namen und biblischen Büchern."
+  "text": "Laufschriften"
  },
  {
   "id": 376,
-  "text": "9. Designs"
+  "text": "Laufschriften laufen unten über die Projektion, über alles, was gerade live ist, zum Beispiel „Die Eltern von Emma werden gebeten, zum Eingang zu kommen“ oder eine Nachricht wegen eines Autos. Geben Sie unter <b>Projektion > Laufschriften...</b> den Text ein, wählen Sie, wie oft er durchlaufen soll (bei 0 bleibt er, bis Sie ihn entfernen), und drücken Sie <b>Zeigen</b>. Laufende Laufschriften können einzeln oder alle auf einmal entfernt werden."
+ },
+ {
+  "id": 377,
+  "text": "Projektions- und Bühnenbildschirme"
  },
  {
   "id": 378,
+  "text": "Das Projektorfenster öffnet sich im Vollbild auf dem in den Optionen gewählten Bildschirm. Mit nur einem Bildschirm öffnet es sich als normales Fenster, sodass Sie auf einem Laptop proben können. Eine optionale Bühnenansicht für die Musiker kann sich auf einem weiteren Bildschirm öffnen; sie zeigt die aktuelle Folie in großer Schrift mit der ersten Zeile der nächsten Folie darunter und, wenn diese Option eingeschaltet ist, Akkorde. Cantibeam merkt sich die gewählten Bildschirme anhand ihres Namens und ihrer Auflösung, sodass sie wiedergefunden werden, wenn der Projektor später angeschlossen wird oder die Bildschirme anders nummeriert sind; wird der Projektor während eines Gottesdienstes angeschlossen, wechselt das Projektorfenster auf ihn."
+ },
+ {
+  "id": 379,
+  "text": "Uhr, Timer und Nachrichten auf der Bühnenansicht"
+ },
+ {
+  "id": 380,
+  "text": "Über dem Liedtext zeigt die Bühnenansicht links die Uhrzeit und rechts, wie lange das Live-Element schon zu sehen ist, und danach, wie lange der Gottesdienst schon läuft. Der Gottesdienst-Timer beginnt, wenn das erste Element live geht."
+ },
+ {
+  "id": 381,
+  "text": "Um den Musikern während des Gottesdienstes etwas mitzuteilen, drücken Sie die Bühnen-Schaltfläche (den Timer) oben im Live-Bereich oder wählen Sie <b>Projektion > Nachricht an die Bühne...</b>. Tippen Sie die Nachricht ein, zum Beispiel noch einmal den Refrain oder auf das Gebet warten, und drücken Sie Enter oder <b>Auf der Bühne zeigen</b>. Sie erscheint in großen weißen Buchstaben auf einem roten Band unten in der Bühnenansicht und nirgends sonst: Die Gemeinde sieht sie nicht. <b>Entfernen</b> nimmt sie weg. Dasselbe Fenster zeigt den Gottesdienst-Timer; <b>Den Gottesdienst-Timer zurücksetzen</b> startet ihn ab jetzt neu (oder ab dem nächsten Element, das live geht, wenn nichts live ist)."
+ },
+ {
+  "id": 382,
+  "text": "Die Uhr und die Timer können unter Optionen > Anzeige ausgeschaltet werden."
+ },
+ {
+  "id": 383,
+  "text": "Im selben Fenster gibt es eine Stoppuhr, die hochzählt, etwa für die Länge einer Predigt oder eines Vortrags. Start / Pause startet und hält sie an, Stoppuhr zurücksetzen stellt sie wieder auf 0:00. Solange sie eine Zeit hat, steht sie orange auf der Bühnenansicht. Auch die Steuer-API, die Fernbedienung auf dem Telefon und die Stream-Deck-Tasten können sie starten und zurücksetzen."
+ },
+ {
+  "id": 384,
+  "text": "Spielt die Band ein Lied in einer anderen Tonart als notiert, verschiebt dasselbe Fenster die Akkorde: ♯ +1 und ♭ −1 verschieben sie einen Halbton nach oben oder unten, Wie notiert setzt sie zurück. Die Bühnenansicht und die Seiten auf dem Telefon zeigen die verschobenen Akkorde; das Lied selbst wird nicht geändert. Auch die Steuer-API, die Fernbedienung und Stream-Deck-Tasten können das (Akkorde einen Halbton höher, Akkorde einen Halbton tiefer, Akkorde wie notiert)."
+ },
+ {
+  "id": 385,
+  "text": "Zeiten auf dem Beamer: Schreiben Sie {clock}, {item}, {service} oder {stopwatch} in den Text einer Folie, zum Beispiel Willkommen! Es ist jetzt {clock} in einem Textelement oder einer Bekanntmachung. Der Beamer zeigt dort die Uhrzeit, wie lange das Element live ist, den Gottesdienst-Timer oder die Stoppuhr und aktualisiert sie jede Sekunde."
+ },
+ {
+  "id": 386,
+  "text": "Unter Aufbau der Bühnenansicht in Optionen > Anzeige wählen Sie, was die Bühnenansicht zeigt: den Text mit der ersten Zeile der nächsten Folie, den Text mit der ganzen nächsten Folie für Musiker, die vorauslesen, den Text mit einem kleinen Bild des Beamers in der Ecke oder nur eine große Uhr und die Timer für einen Redner. Textgröße der Bühnenansicht macht den Text bis zu doppelt so groß. Die Bühnenansicht auf Telefonen und Tablets folgt beidem, außer dem Bild des Beamers."
+ },
+ {
+  "id": 387,
+  "text": "Live-Untertitel"
+ },
+ {
+  "id": 388,
+  "text": "Live-Untertitel helfen Schwerhörigen: Was ins Mikrofon gesprochen wird, erscheint einige Sekunden später als zwei Zeilen weißer Text auf einem dunklen Band unten auf dem Beamer. Wählen Sie unter Optionen > KI OpenAI, Mistral oder einen OpenAI-kompatiblen Server mit Spracherkennung (etwa einen lokalen Whisper-Server) und drücken Sie dann die Schaltfläche UT über dem Live-Bild, wählen Sie Projektion > Live-Untertitel oder drücken Sie Ctrl+Shift+C. Cantibeam hört auf das Standardmikrofon des Computers; schließen Sie das Mischpult daran an und wählen Sie es in den Toneinstellungen des Systems. Je vier Sekunden Sprache gehen an den Dienst; stille Momente nicht. Die Bühnenansicht und Ausgabe 2 zeigen keine Untertitel. Antwortet der Dienst nicht mehr, enden die Untertitel und die Statusleiste nennt den Grund. Spracherkennung macht Fehler, besonders bei Namen und biblischen Büchern."
+ },
+ {
+  "id": 389,
+  "text": "Ein Reservecomputer"
+ },
+ {
+  "id": 390,
+  "text": "Ein zweiter Computer mit Cantibeam kann während des Gottesdienstes bereitstehen, angeschlossen an einen zweiten Eingang des Beamers oder des Videomischers. Er folgt dem Hauptcomputer, und wenn dieser nicht mehr antwortet, zeigt er dasselbe Element und dieselbe Folie auf seinem eigenen Beamer."
+ },
+ {
+  "id": 391,
+  "text": "Schalten Sie dazu auf dem Hauptcomputer die Option <b>Das Stream-Deck-Plugin, Bitfocus Companion und andere Programme das Livebild mit einem Token steuern lassen</b> unter <b>Optionen > Netzwerk</b> ein und kopieren Sie das <b>Steuerungs-Token</b>. Aktivieren Sie auf dem Reservecomputer im Bereich <b>Reservecomputer</b> unter <b>Optionen > Netzwerk</b> die Option <b>Dieser Computer ist eine Reserve</b> und geben Sie die <b>Adresse des Hauptcomputers</b> (die Adresse seiner Fernbedienung, etwa https://192.168.1.20:1113) und das <b>Steuerungstoken des Hauptcomputers</b> ein. Der Reservecomputer vertraut dem Zertifikat des Hauptcomputers bei der ersten Verbindung und danach nur diesem."
+ },
+ {
+  "id": 392,
+  "text": "Der Reservecomputer lädt den Ablauf des Hauptcomputers mit seinen Bildern und Videos bei jeder Änderung und fragt alle zwei Sekunden, was live ist; die Statusleiste zeigt, dass er dem Hauptcomputer folgt. Antwortet der Hauptcomputer länger als <b>Übernehmen nach</b> (standardmäßig 5 Sekunden) nicht oder meldet sein Bildschirm nicht mehr, dass er arbeitet, übernimmt der Reservecomputer: Die Statusleiste wird orange, und Sie machen auf dem Reservecomputer wie gewohnt weiter. Wird Cantibeam auf dem Hauptcomputer absichtlich geschlossen, gilt das nicht als Ausfall. Wenn der Hauptcomputer wieder funktioniert, drücken Sie in der Statusleiste des Reservecomputers <b>Zurückgeben</b>, um seinen Bildschirm zu leeren."
+ },
+ {
+  "id": 393,
+  "text": "Mit <b>Den Live-Bildschirm des Hauptcomputers hier ständig zeigen</b> zeigt der Beamer des Reservecomputers das Livebild die ganze Zeit, sodass ein Videomischer jederzeit darauf umschalten kann."
+ },
+ {
+  "id": 394,
+  "text": "9. Designs"
+ },
+ {
+  "id": 396,
   "text": "Extras > Designs, mit einer Live-Vorschau rechts.",
   "style": "i"
  },
  {
-  "id": 379,
+  "id": 397,
   "text": "Ein Design legt fest, wie Text auf dem Projektor aussieht. Öffnen Sie <b>Extras > Designs...</b>. Wählen Sie links ein Design, ändern Sie es und drücken Sie <b>Design speichern</b>. <b>Neu</b> erstellt ein neues Design; <b>Löschen</b> entfernt das ausgewählte."
  },
  {
-  "id": 380,
+  "id": 398,
   "text": "Option",
   "style": "b"
  },
  {
-  "id": 381,
+  "id": 399,
   "text": "Funktion",
   "style": "b"
  },
  {
-  "id": 382,
+  "id": 400,
   "text": "Name"
  },
  {
-  "id": 383,
+  "id": 401,
   "text": "Der Name, der in Designlisten gezeigt wird."
  },
  {
-  "id": 384,
+  "id": 402,
   "text": "Schriftart"
  },
  {
-  "id": 385,
+  "id": 403,
   "text": "Die Schrift für den Text."
  },
  {
-  "id": 386,
+  "id": 404,
   "text": "Fett, Kursiv, Schatten"
  },
  {
-  "id": 387,
+  "id": 405,
   "text": "Schriftstil und ein Schatten hinter den Buchstaben für bessere Lesbarkeit auf Bildern."
  },
  {
-  "id": 388,
+  "id": 406,
   "text": "GROSSBUCHSTABEN"
  },
  {
-  "id": 389,
+  "id": 407,
   "text": "Zeigt den Text in Großbuchstaben; das Lied selbst bleibt unverändert."
  },
  {
-  "id": 390,
+  "id": 408,
   "text": "Textfarbe, Farbe der Übersetzung, Schattenfarbe"
  },
  {
-  "id": 391,
+  "id": 409,
   "text": "Farben des Haupttexts, der übersetzten Zeilen und des Schattens."
  },
  {
-  "id": 392,
+  "id": 410,
   "text": "Position"
  },
  {
-  "id": 393,
+  "id": 411,
   "text": "Wo der Textblock steht: oben, in der Mitte oder unten, und links, zentriert oder rechts."
  },
  {
-  "id": 394,
+  "id": 412,
   "text": "Ausrichtung"
  },
  {
-  "id": 395,
+  "id": 413,
   "text": "Wie die Zeilen innerhalb des Textblocks ausgerichtet sind: links, zentriert oder rechts. Arabische, hebräische und andere Zeilen, die von rechts nach links geschrieben werden, lesen sich von rechts, und links und rechts sind für sie vertauscht: Links setzt sie an den Zeilenanfang."
  },
  {
-  "id": 396,
+  "id": 414,
   "text": "Zusätzlicher Rand um den Text"
  },
  {
-  "id": 397,
+  "id": 415,
   "text": "Hält den Text von den Rändern fern, von 0 bis 30 % des Bildschirms. Nützlich, wenn ein Projektor die Ränder abschneidet."
  },
  {
-  "id": 398,
+  "id": 416,
   "text": "Übergang zwischen Folien"
  },
  {
-  "id": 399,
+  "id": 417,
   "text": "Wie Folien von Elementen mit diesem Design wechseln: Wie in den Optionen eingestellt (die Überblendzeit auf der Registerkarte Anzeige), Harter Schnitt, Schnelle Überblendung (0,3 s), Überblendung (0,8 s) oder Langsame Überblendung (2 s). Zum Beispiel eine langsame Überblendung für ein ruhiges Lied und ein harter Schnitt für Bekanntmachungen."
  },
  {
-  "id": 400,
+  "id": 418,
   "text": "Hintergrund"
  },
  {
-  "id": 401,
+  "id": 419,
   "text": "Eine <b>Farbe</b>, ein <b>Bild</b>, ein <b>Video</b> oder eine <b>Kamera oder Capture-Karte</b>. Wählen Sie die Datei mit Bild... oder Video...."
  },
  {
-  "id": 402,
+  "id": 420,
   "text": "Bildschirm mit dem Video füllen"
  },
  {
-  "id": 403,
+  "id": 421,
   "text": "Für einen Videohintergrund: füllt den ganzen Bildschirm und schneidet bei Bedarf die Ränder ab, statt schwarze Balken zu zeigen."
  },
  {
-  "id": 404,
+  "id": 422,
   "text": "Kamera oder Capture-Karte"
  },
  {
-  "id": 405,
+  "id": 423,
   "text": "Ein Live-Bild hinter dem Text, ohne Ton: eine Kamera auf der Bühne oder der Ausgang eines Videomischers über eine Capture-Karte. Wählen Sie Standardkamera oder eine der Kameras, die auf diesem Computer gefunden wurden; Erneut suchen findet eine Kamera, die Sie später angeschlossen haben. Die Kamera startet, wenn ein Element mit diesem Design live geht, und stoppt danach. Unter macOS wird die Standardkamera verwendet. Unter Windows nutzen Kameras das DirectShow-Plug-in von VLC (libdshow_plugin.dll), das Cantibeam mitbringt; fehlt es trotzdem, meldet das Fenster Designs das, und das Design zeigt seine Hintergrundfarbe."
  },
  {
-  "id": 407,
+  "id": 425,
   "text": "Ein Videohintergrund läuft ohne Ton in Schleife hinter dem Text, solange das Element live ist. Die Vorschau im Fenster Designs zeigt stattdessen die Hintergrundfarbe."
  },
  {
-  "id": 408,
+  "id": 426,
   "text": "Welches Design verwendet wird: Ein Lied mit eigenem Design verwendet dieses Design (wenn die Einstellung in den Optionen das zulässt); sonst verwenden Lieder das <b>Standarddesign für Lieder</b> und Bibelstellen das <b>Standarddesign für die Bibel</b>."
  },
  {
-  "id": 409,
+  "id": 427,
   "text": "10. Telefone und Tablets"
  },
  {
-  "id": 410,
+  "id": 428,
   "text": "Cantibeam kann Telefonen und Tablets im selben Netzwerk Webseiten bereitstellen. Schalten Sie das unter <b>Optionen > Netzwerk</b> ein. Die Adressen erscheinen in der Statusleiste. Klicken Sie darauf, um für jede Adresse einen QR-Code zu zeigen: Richten Sie die Kamera eines Telefons auf den Code, um die Seite ohne Tippen zu öffnen."
  },
  {
-  "id": 411,
+  "id": 429,
   "text": "<b>Liedtextseite</b> (Port 1111, zum Beispiel http://192.168.0.120:1111/): zeigt den Live-Liedtext, mit oder ohne Akkorde, für Musiker, Sänger oder Menschen, die die Leinwand nicht lesen können. Es ist kein Passwort nötig."
  },
  {
-  "id": 412,
+  "id": 430,
   "text": "<b>Bühnenansicht</b> (derselbe Port, zum Beispiel http://192.168.0.120:1111/stage): der Bühnenbildschirm auf einem Telefon oder Tablet, für Musiker und Redner. Sie zeigt die Live-Folie groß, die nächste Folie darunter (auf der letzten Folie das nächste Element im Ablauf), die Uhr, wie lange das Live-Element und der Gottesdienst schon laufen, und die über <b>Projektion > Nachricht an die Bühne...</b> gesendete Nachricht in einem gelben Balken. Uhr und Timer folgen den Bühneneinstellungen in den Optionen und rechnen mit der Uhrzeit des Computers, sodass ein Telefon mit falsch gehender Uhr sie trotzdem richtig zeigt. Haken Sie <b>Akkorde</b> an, um Akkorde über dem Liedtext zu sehen. Wo der Browser es erlaubt, bleibt der Bildschirm des Telefons an, solange die Seite geöffnet ist. Es ist kein Passwort nötig, sodass jeder im Netzwerk die Bühnennachricht lesen kann: Verwenden Sie sie nicht für Privates."
  },
  {
-  "id": 413,
+  "id": 431,
   "text": "<b>Fernbedienung</b> (Port 1113, zum Beispiel https://192.168.0.120:1113/remote): nächste und vorherige Folie, Schwarzbild, Text ausblenden, Logo und ein Tippen auf eine beliebige Folie oder ein Element im Ablauf, um es zu zeigen. Sie braucht das in den Optionen festgelegte Passwort. Sie hat einen eigenen Port, sodass nichts auf der Liedtextseite sie erreichen kann; die alte Adresse auf Port 1111 leitet zu ihr weiter."
  },
  {
-  "id": 414,
+  "id": 432,
   "text": "Die Fernbedienung ist verschlüsselt (HTTPS), mit einem Zertifikat, das Cantibeam selbst erstellt und im Datenordner aufbewahrt. Weil keine öffentliche Stelle es signiert hat, warnt ein Telefon beim ersten Öffnen der Fernbedienung; akzeptieren Sie die Warnung einmal. Um sicher zu sein, dass es Ihr Cantibeam ist, vergleichen Sie den unter <b>Optionen > Netzwerk</b> gezeigten Fingerabdruck des Zertifikats mit dem, den das Telefon zeigt. Die Verschlüsselung kann mit <b>Die Fernbedienung verschlüsseln (HTTPS)</b> ausgeschaltet werden; das Passwort kann dann von anderen im Netzwerk mitgelesen werden. Die Liedtextseite ist einfaches HTTP. Verwenden Sie ein Passwort, das Sie sonst nirgends benutzen. Windows fragt beim ersten Mal möglicherweise, ob Cantibeam die Firewall passieren darf; erlauben Sie es für private Netzwerke."
  },
  {
-  "id": 415,
+  "id": 433,
   "text": "Beide Seiten verwenden die in Cantibeam gewählte Sprache."
  },
  {
-  "id": 416,
-  "text": "Das Aussehen der Liedtextseite stellen Sie unter Optionen > Netzwerk bei Aussehen der Liedtextseite ein: die Schriftart, die Textgröße und die Farben von Text und Hintergrund. Geöffnete Seiten ändern sich sofort, ohne Neuladen. Eine Schriftart wird nur verwendet, wenn das Telefon oder Tablet sie hat; sonst wird die eigene Schrift des Geräts gezeigt. Bei einem hellen Hintergrund werden auch die Schaltflächen der Seite hell. Auf Standard zurücksetzen kehrt zu hellem Text auf dunklem Hintergrund zurück."
- },
- {
-  "id": 417,
-  "text": "Unter Inhalt der Liedtextseite in Optionen > Netzwerk wählen Sie, was die Liedtextseite neben dem Text zeigt. Titel über dem Text anzeigen zeigt oben den Titel des live gezeigten Liedes oder Elements. Kontrollkästchen Akkorde anbieten lässt Besucher Akkorde einschalten; ohne das Kontrollkästchen werden nie Akkorde gezeigt, ein Lied erscheint also immer mit seiner Übersetzung unter jeder Zeile. Text, wenn nichts angezeigt wird, etwa ein Willkommensgruß, erscheint vor Beginn des Gottesdienstes, nach Leeren und solange der Bildschirm schwarz oder der Text ausgeblendet ist."
- },
- {
-  "id": 418,
-  "text": "Um der Liedtextseite eigene Inhalte hinzuzufügen, etwa ein Statistikskript, das Besucher zählt (Plausible, Matomo, Google Analytics), oder einen Hinweis, füllen Sie Zusätzliches HTML für die Liedtextseite unter Optionen > Netzwerk aus. Es wird unverändert am Ende der Seite eingefügt. Ein Statistikskript zählt einen Besuch pro Person und Gottesdienst, weil die Seite den Live-Folien ohne Neuladen folgt."
- },
- {
-  "id": 419,
-  "text": "Solange das Feld ausgefüllt ist, darf die Liedtextseite Skripte ausführen und Skripte, Stile und Bilder von anderen Websites laden; die Fernbedienung behält ihre strengen Einstellungen. Fügen Sie nur Code ein, dem Sie vertrauen. Weil die Fernbedienung auf einem anderen Port liegt, kann sich ein Skript auf der Liedtextseite nicht bei ihr anmelden oder ihr Befehle geben."
- },
- {
-  "id": 420,
-  "text": "Stream Deck und Companion"
- },
- {
-  "id": 421,
-  "text": "Sie können das Livebild auf vier Arten mit Tasten steuern:"
- },
- {
-  "id": 422,
-  "text": "<b>Ein Stream Deck am Cantibeam-Computer</b>: Schließen Sie es an und schalten Sie es unter <b>Optionen > Stream Deck</b> ein. Cantibeam zeichnet die Tasten selbst und braucht keine andere Software (Kapitel 13)."
- },
- {
-  "id": 423,
-  "text": "<b>Das Programm Elgato Stream Deck</b>: Installieren Sie Cantibeam.streamDeckPlugin von der Release-Seite von Cantibeam mit einem Doppelklick und ziehen Sie die Cantibeam-Aktionen auf Tasten. Das funktioniert auch mit einem Stream Deck an einem anderen Computer und mit Stream Deck Mobile auf einem Telefon."
- },
- {
-  "id": 424,
-  "text": "<b>Bitfocus Companion</b>: Importieren Sie auf der Seite Modules von Companion cantibeam-1.1.0.tgz von der Release-Seite von Cantibeam, fügen Sie eine Cantibeam-Verbindung hinzu und tragen Sie die Adresse, den Port und das Token ein. Companion bietet fertige Tasten, Rückmeldungen für Schwarzbild, Text ausblenden, Logo, das Live-Element und die Bühnennachricht sowie Variablen wie $(cantibeam:title)."
- },
- {
-  "id": 425,
-  "text": "<b>Ein MIDI-Pad, Keyboard oder Fußcontroller</b> (Windows): Schalten Sie es unter <b>Optionen > MIDI</b> ein und wählen Sie, welche Note oder welches Pedal welche Aktion ausführt."
- },
- {
-  "id": 426,
-  "text": "Schalten Sie für das Plugin und Companion unter Optionen > Netzwerk die Liedtextseite und die Fernbedienung ein, haken Sie Das Stream-Deck-Plugin, Bitfocus Companion und andere Programme das Livebild mit einem Token steuern lassen an und drücken Sie Kopieren neben dem Steuerungs-Token. Tragen Sie in den Einstellungen einer beliebigen Cantibeam-Taste die Adresse des Cantibeam-Computers mit dem Port der Fernbedienung ein, etwa 192.168.0.120:1113, und fügen Sie das Token ein. Beim ersten Mal merken sich das Plugin und Companion das Zertifikat von Cantibeam; der angezeigte Fingerabdruck sollte mit dem unter Optionen > Netzwerk übereinstimmen. Schwarzbild, Text ausblenden, Logo, Tasten für Elemente und die Bühnennachricht leuchten, solange sie eingeschaltet sind."
- },
- {
-  "id": 427,
-  "text": "KI-Assistenten"
- },
- {
-  "id": 428,
-  "text": "Cantibeam kann einen KI-Assistenten auf demselben Computer, etwa Claude Code, Codex oder OpenCode, einen Ablauf für Sie erstellen lassen, zum Beispiel aus einer Gottesdienstordnung in einem Word-Dokument. Der Assistent spricht über das Model Context Protocol (MCP) mit Cantibeam. So richten Sie es ein:"
- },
- {
-  "id": 429,
-  "text": "Schalten Sie es unter <b>Extras > Optionen > Erweitert</b> ein: Haken Sie <b>KI-Assistenten auf diesem Computer, etwa Claude Code oder Codex, Abläufe erstellen lassen</b> an und drücken Sie <b>OK</b>. Cantibeam erstellt ein Token für Sie und startet die Verbindung, wann immer es läuft."
- },
- {
-  "id": 430,
-  "text": "<b>Claude Code</b>: Drücken Sie Für Claude Code kopieren und fügen Sie den Befehl in ein Terminal ein (Eingabeaufforderung oder PowerShell unter Windows). Das müssen Sie nur einmal tun."
- },
- {
-  "id": 431,
-  "text": "<b>Codex</b>: Drücken Sie Für Codex kopieren und fügen Sie die kopierten Zeilen in die Datei config.toml im Ordner .codex in Ihrem Benutzerordner ein."
- },
- {
-  "id": 432,
-  "text": "<b>OpenCode</b>: Drücken Sie Für OpenCode kopieren und speichern Sie den kopierten Text als opencode.json im Ordner .config/opencode in Ihrem Benutzerordner. Wenn diese Datei schon existiert, fügen Sie den cantibeam-Teil in sie ein."
- },
- {
-  "id": 433,
-  "text": "Bitten Sie den Assistenten dann zum Beispiel: „Erstelle einen Cantibeam-Ablauf aus der Gottesdienstordnung in Sunday.docx in meinem Ordner Dokumente.“ Er liest das Dokument, sucht die Lieder und Bibelstellen heraus, fügt wo sinnvoll Textfolien hinzu und speichert den Ablauf im Ablaufordner von Cantibeam. Öffnen Sie ihn mit Datei > Ablauf öffnen und prüfen Sie ihn vor dem Gottesdienst."
- },
- {
   "id": 434,
-  "text": "Der Assistent kann Word-Dokumente lesen, die Liedbibliothek und die Bibeln durchsuchen, fehlende Lieder hinzufügen, Designs auflisten und Abläufe speichern. Was auf dem Live-Bildschirm ist, kann er nicht ändern. Nur Programme auf diesem Computer können sich verbinden, und nur mit dem Token, das unter Windows für Ihr Windows-Konto verschlüsselt gespeichert wird. Wenn andere das Token gesehen haben könnten, drücken Sie Neues Token und richten Sie die Assistenten neu ein. Cantibeam muss laufen, während der Assistent arbeitet. Ohne einen solchen Assistenten erledigt Datei > Neuer Ablauf aus Gottesdienstordnung (KI)... dasselbe innerhalb von Cantibeam mit dem in den Optionen gewählten KI-Dienst (Kapitel 7)."
+  "text": "Jedes Telefon und Tablet kann auf der Liedtextseite mit der Schaltfläche Aa oben seinen eigenen Lesestil wählen: Übersetzung, um eine der Übersetzungen des Live-Liedes unter jeder Zeile zu zeigen (Keiner blendet sie aus, Wie auf der Leinwand folgt dem Beamer); Nur die Übersetzung, um die Übersetzung als Haupttext zu zeigen; Textgröße Groß oder Sehr groß; Hoher Kontrast, weißer Text auf Schwarz; und Leicht lesbare Schrift (Legasthenie) mit weiterem Abstand. Die Auswahl bleibt auf diesem Telefon und ändert nichts am Beamer oder an anderen Telefonen."
  },
  {
   "id": 435,
-  "text": "11. NDI-Ausgabe"
+  "text": "Das Aussehen der Liedtextseite stellen Sie unter Optionen > Netzwerk bei Aussehen der Liedtextseite ein: die Schriftart, die Textgröße und die Farben von Text und Hintergrund. Geöffnete Seiten ändern sich sofort, ohne Neuladen. Eine Schriftart wird nur verwendet, wenn das Telefon oder Tablet sie hat; sonst wird die eigene Schrift des Geräts gezeigt. Bei einem hellen Hintergrund werden auch die Schaltflächen der Seite hell. Auf Standard zurücksetzen kehrt zu hellem Text auf dunklem Hintergrund zurück."
  },
  {
   "id": 436,
-  "text": "NDI sendet Video über das lokale Netzwerk. Wenn die NDI-Ausgabe unter <b>Optionen > Netzwerk</b> eingeschaltet ist, sendet Cantibeam das Projektorbild, einschließlich Laufschriften und Logo, als NDI-Quelle, die OBS, vMix, ein Streaming-Computer oder ein NDI-Monitor empfangen kann. Das funktioniert mit oder ohne Projektorfenster."
+  "text": "Unter Inhalt der Liedtextseite in Optionen > Netzwerk wählen Sie, was die Liedtextseite neben dem Text zeigt. Titel über dem Text anzeigen zeigt oben den Titel des live gezeigten Liedes oder Elements. Kontrollkästchen Akkorde anbieten lässt Besucher Akkorde einschalten; ohne das Kontrollkästchen werden nie Akkorde gezeigt, ein Lied erscheint also immer mit seiner Übersetzung unter jeder Zeile. Text, wenn nichts angezeigt wird, etwa ein Willkommensgruß, erscheint vor Beginn des Gottesdienstes, nach Leeren und solange der Bildschirm schwarz oder der Text ausgeblendet ist."
  },
  {
   "id": 437,
-  "text": "Installieren Sie <b>NDI Tools</b> oder die kostenlose <b>NDI Runtime</b> von ndi.video auf dem Cantibeam-Computer."
+  "text": "Um der Liedtextseite eigene Inhalte hinzuzufügen, etwa ein Statistikskript, das Besucher zählt (Plausible, Matomo, Google Analytics), oder einen Hinweis, füllen Sie Zusätzliches HTML für die Liedtextseite unter Optionen > Netzwerk aus. Es wird unverändert am Ende der Seite eingefügt. Ein Statistikskript zählt einen Besuch pro Person und Gottesdienst, weil die Seite den Live-Folien ohne Neuladen folgt."
  },
  {
   "id": 438,
-  "text": "Haken Sie in den Optionen <b>Das Projektorbild als NDI-Quelle über das Netzwerk senden</b> an und ändern Sie, wenn Sie möchten, den <b>Name der Quelle</b> (Standard „Cantibeam“)."
+  "text": "Solange das Feld ausgefüllt ist, darf die Liedtextseite Skripte ausführen und Skripte, Stile und Bilder von anderen Websites laden; die Fernbedienung behält ihre strengen Einstellungen. Fügen Sie nur Code ein, dem Sie vertrauen. Weil die Fernbedienung auf einem anderen Port liegt, kann sich ein Skript auf der Liedtextseite nicht bei ihr anmelden oder ihr Befehle geben."
  },
  {
   "id": 439,
-  "text": "Fügen Sie in OBS, vMix oder einem anderen NDI-Empfänger eine NDI-Quelle hinzu und wählen Sie die Cantibeam-Quelle."
+  "text": "Stream Deck und Companion"
  },
  {
   "id": 440,
-  "text": "Das Bild hat 1920 x 1080 Pixel bei 30 Bildern pro Sekunde. Die Statusleiste zeigt „NDI: <name>“, während gesendet wird, oder eine Meldung, wenn die NDI Runtime fehlt."
+  "text": "Sie können das Livebild auf vier Arten mit Tasten steuern:"
  },
  {
   "id": 441,
-  "text": "NDI® ist eine eingetragene Marke der Vizrt NDI AB. Cantibeam enthält kein NDI; es verwendet die NDI Runtime, die Sie installiert haben."
+  "text": "<b>Ein Stream Deck am Cantibeam-Computer</b>: Schließen Sie es an und schalten Sie es unter <b>Optionen > Stream Deck</b> ein. Cantibeam zeichnet die Tasten selbst und braucht keine andere Software (Kapitel 13)."
  },
  {
   "id": 442,
-  "text": "12. Sprachen"
+  "text": "<b>Das Programm Elgato Stream Deck</b>: Installieren Sie Cantibeam.streamDeckPlugin von der Release-Seite von Cantibeam mit einem Doppelklick und ziehen Sie die Cantibeam-Aktionen auf Tasten. Das funktioniert auch mit einem Stream Deck an einem anderen Computer und mit Stream Deck Mobile auf einem Telefon."
  },
  {
   "id": 443,
-  "text": "Das Programm, die Liedtextseite und die Fernbedienung gibt es auf Englisch, Niederländisch, Deutsch, Französisch und Spanisch. Cantibeam folgt der Systemsprache; wählen Sie eine andere unter <b>Optionen > Allgemein > Sprache</b>. Die neue Sprache wird nach einem Neustart von Cantibeam verwendet."
+  "text": "<b>Bitfocus Companion</b>: Importieren Sie auf der Seite Modules von Companion cantibeam-1.1.0.tgz von der Release-Seite von Cantibeam, fügen Sie eine Cantibeam-Verbindung hinzu und tragen Sie die Adresse, den Port und das Token ein. Companion bietet fertige Tasten, Rückmeldungen für Schwarzbild, Text ausblenden, Logo, das Live-Element und die Bühnennachricht sowie Variablen wie $(cantibeam:title)."
  },
  {
   "id": 444,
-  "text": "13. Optionen"
+  "text": "<b>Ein MIDI-Pad, Keyboard oder Fußcontroller</b> (Windows): Schalten Sie es unter <b>Optionen > MIDI</b> ein und wählen Sie, welche Note oder welches Pedal welche Aktion ausführt."
+ },
+ {
+  "id": 445,
+  "text": "Schalten Sie für das Plugin und Companion unter Optionen > Netzwerk die Liedtextseite und die Fernbedienung ein, haken Sie Das Stream-Deck-Plugin, Bitfocus Companion und andere Programme das Livebild mit einem Token steuern lassen an und drücken Sie Kopieren neben dem Steuerungs-Token. Tragen Sie in den Einstellungen einer beliebigen Cantibeam-Taste die Adresse des Cantibeam-Computers mit dem Port der Fernbedienung ein, etwa 192.168.0.120:1113, und fügen Sie das Token ein. Beim ersten Mal merken sich das Plugin und Companion das Zertifikat von Cantibeam; der angezeigte Fingerabdruck sollte mit dem unter Optionen > Netzwerk übereinstimmen. Schwarzbild, Text ausblenden, Logo, Tasten für Elemente und die Bühnennachricht leuchten, solange sie eingeschaltet sind."
  },
  {
   "id": 446,
+  "text": "KI-Assistenten"
+ },
+ {
+  "id": 447,
+  "text": "Cantibeam kann einen KI-Assistenten auf demselben Computer, etwa Claude Code, Codex oder OpenCode, einen Ablauf für Sie erstellen lassen, zum Beispiel aus einer Gottesdienstordnung in einem Word-Dokument. Der Assistent spricht über das Model Context Protocol (MCP) mit Cantibeam. So richten Sie es ein:"
+ },
+ {
+  "id": 448,
+  "text": "Schalten Sie es unter <b>Extras > Optionen > Erweitert</b> ein: Haken Sie <b>KI-Assistenten auf diesem Computer, etwa Claude Code oder Codex, Abläufe erstellen lassen</b> an und drücken Sie <b>OK</b>. Cantibeam erstellt ein Token für Sie und startet die Verbindung, wann immer es läuft."
+ },
+ {
+  "id": 449,
+  "text": "<b>Claude Code</b>: Drücken Sie Für Claude Code kopieren und fügen Sie den Befehl in ein Terminal ein (Eingabeaufforderung oder PowerShell unter Windows). Das müssen Sie nur einmal tun."
+ },
+ {
+  "id": 450,
+  "text": "<b>Codex</b>: Drücken Sie Für Codex kopieren und fügen Sie die kopierten Zeilen in die Datei config.toml im Ordner .codex in Ihrem Benutzerordner ein."
+ },
+ {
+  "id": 451,
+  "text": "<b>OpenCode</b>: Drücken Sie Für OpenCode kopieren und speichern Sie den kopierten Text als opencode.json im Ordner .config/opencode in Ihrem Benutzerordner. Wenn diese Datei schon existiert, fügen Sie den cantibeam-Teil in sie ein."
+ },
+ {
+  "id": 452,
+  "text": "Bitten Sie den Assistenten dann zum Beispiel: „Erstelle einen Cantibeam-Ablauf aus der Gottesdienstordnung in Sunday.docx in meinem Ordner Dokumente.“ Er liest das Dokument, sucht die Lieder und Bibelstellen heraus, fügt wo sinnvoll Textfolien hinzu und speichert den Ablauf im Ablaufordner von Cantibeam. Öffnen Sie ihn mit Datei > Ablauf öffnen und prüfen Sie ihn vor dem Gottesdienst."
+ },
+ {
+  "id": 453,
+  "text": "Der Assistent kann Word-Dokumente lesen, die Liedbibliothek und die Bibeln durchsuchen, fehlende Lieder hinzufügen, Designs auflisten und Abläufe speichern. Was auf dem Live-Bildschirm ist, kann er nicht ändern. Nur Programme auf diesem Computer können sich verbinden, und nur mit dem Token, das unter Windows für Ihr Windows-Konto verschlüsselt gespeichert wird. Wenn andere das Token gesehen haben könnten, drücken Sie Neues Token und richten Sie die Assistenten neu ein. Cantibeam muss laufen, während der Assistent arbeitet. Ohne einen solchen Assistenten erledigt Datei > Neuer Ablauf aus Gottesdienstordnung (KI)... dasselbe innerhalb von Cantibeam mit dem in den Optionen gewählten KI-Dienst (Kapitel 7)."
+ },
+ {
+  "id": 454,
+  "text": "11. NDI-Ausgabe"
+ },
+ {
+  "id": 455,
+  "text": "NDI sendet Video über das lokale Netzwerk. Wenn die NDI-Ausgabe unter <b>Optionen > Netzwerk</b> eingeschaltet ist, sendet Cantibeam das Projektorbild, einschließlich Laufschriften und Logo, als NDI-Quelle, die OBS, vMix, ein Streaming-Computer oder ein NDI-Monitor empfangen kann. Das funktioniert mit oder ohne Projektorfenster."
+ },
+ {
+  "id": 456,
+  "text": "Installieren Sie <b>NDI Tools</b> oder die kostenlose <b>NDI Runtime</b> von ndi.video auf dem Cantibeam-Computer."
+ },
+ {
+  "id": 457,
+  "text": "Haken Sie in den Optionen <b>Das Projektorbild als NDI-Quelle über das Netzwerk senden</b> an und ändern Sie, wenn Sie möchten, den <b>Name der Quelle</b> (Standard „Cantibeam“)."
+ },
+ {
+  "id": 458,
+  "text": "Fügen Sie in OBS, vMix oder einem anderen NDI-Empfänger eine NDI-Quelle hinzu und wählen Sie die Cantibeam-Quelle."
+ },
+ {
+  "id": 459,
+  "text": "Das Bild hat 1920 x 1080 Pixel bei 30 Bildern pro Sekunde. Die Statusleiste zeigt „NDI: <name>“, während gesendet wird, oder eine Meldung, wenn die NDI Runtime fehlt."
+ },
+ {
+  "id": 460,
+  "text": "NDI® ist eine eingetragene Marke der Vizrt NDI AB. Cantibeam enthält kein NDI; es verwendet die NDI Runtime, die Sie installiert haben."
+ },
+ {
+  "id": 461,
+  "text": "12. Sprachen"
+ },
+ {
+  "id": 462,
+  "text": "Das Programm, die Liedtextseite und die Fernbedienung gibt es auf Englisch, Niederländisch, Deutsch, Französisch und Spanisch. Cantibeam folgt der Systemsprache; wählen Sie eine andere unter <b>Optionen > Allgemein > Sprache</b>. Die neue Sprache wird nach einem Neustart von Cantibeam verwendet."
+ },
+ {
+  "id": 463,
+  "text": "13. Optionen"
+ },
+ {
+  "id": 465,
   "text": "Extras > Optionen, Registerkarte Allgemein.",
   "style": "i"
  },
  {
-  "id": 447,
+  "id": 466,
   "text": "Öffnen Sie <b>Extras > Optionen...</b>. Die Optionen sind auf elf Registerkarten verteilt: Allgemein, Anzeige, Text, Bibel, KI, Netzwerk, Stream Deck, Tastenkürzel, MIDI, Updates und Erweitert. Drücken Sie <b>OK</b>, um die Änderungen auf allen Registerkarten zu speichern, oder <b>Abbrechen</b>, um sie zu verwerfen."
  },
  {
-  "id": 448,
+  "id": 467,
   "text": "Registerkarte Allgemein"
  },
  {
-  "id": 449,
+  "id": 468,
   "text": "Erscheinungsbild"
  },
  {
-  "id": 450,
-  "text": "Option",
-  "style": "b"
- },
- {
-  "id": 451,
-  "text": "Funktion",
-  "style": "b"
- },
- {
-  "id": 452,
-  "text": "Farbschema des Programms"
- },
- {
-  "id": 453,
-  "text": "Wie Cantibeam selbst aussieht: <b>Wie das System</b>, <b>Hell</b> oder <b>Dunkel</b>."
- },
- {
-  "id": 454,
-  "text": "Sprache"
- },
- {
-  "id": 455,
-  "text": "<b>Automatisch (Systemsprache)</b> oder Englisch, Niederländisch, Deutsch, Französisch oder Spanisch. Wird nach einem Neustart übernommen."
- },
- {
-  "id": 457,
-  "text": "Verhalten"
- },
- {
-  "id": 458,
-  "text": "Option",
-  "style": "b"
- },
- {
-  "id": 459,
-  "text": "Funktion",
-  "style": "b"
- },
- {
-  "id": 460,
-  "text": "Nach der letzten Folie mit dem nächsten Element des Ablaufs weitermachen"
- },
- {
-  "id": 461,
-  "text": "Weiter auf der letzten Folie schaltet das nächste Element des Ablaufs live."
- },
- {
-  "id": 462,
-  "text": "Live-Bildschirm leeren, wenn sein Element entfernt oder ein anderer Ablauf geöffnet wird"
- },
- {
-  "id": 463,
-  "text": "Wenn das Live-Element aus dem Ablauf entfernt wird, wird auch der Projektor geleert."
- },
- {
-  "id": 465,
-  "text": "Berichte"
- },
- {
-  "id": 466,
-  "text": "Option",
-  "style": "b"
- },
- {
-  "id": 467,
-  "text": "Funktion",
-  "style": "b"
- },
- {
-  "id": 468,
-  "text": "Standardzeitraum für Berichte"
- },
- {
   "id": 469,
-  "text": "Der Zeitraum, mit dem ein Bericht öffnet: Letzter Monat, Letzte 3 Monate, Letzte 6 Monate, Letzte 12 Monate, Dieses Jahr, Letztes Jahr oder Alles. Standard: Letzte 12 Monate. Im Bericht selbst kann ein anderer Zeitraum gewählt werden."
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 470,
-  "text": "Liednutzung aufbewahren (Jahre)"
+  "text": "Funktion",
+  "style": "b"
  },
  {
   "id": 471,
-  "text": "Lieder, deren Verwendung länger zurückliegt, werden beim Start von Cantibeam aus dem Liednutzungsprotokoll entfernt, von 1 bis 100 Jahre. Standard: 5."
+  "text": "Farbschema des Programms"
+ },
+ {
+  "id": 472,
+  "text": "Wie Cantibeam selbst aussieht: <b>Wie das System</b>, <b>Hell</b> oder <b>Dunkel</b>."
  },
  {
   "id": 473,
-  "text": "Sicherungen"
+  "text": "Sprache"
  },
  {
   "id": 474,
-  "text": "Option",
-  "style": "b"
- },
- {
-  "id": 475,
-  "text": "Funktion",
-  "style": "b"
+  "text": "<b>Automatisch (Systemsprache)</b> oder Englisch, Niederländisch, Deutsch, Französisch oder Spanisch. Wird nach einem Neustart übernommen."
  },
  {
   "id": 476,
-  "text": "Bei jedem Start von Cantibeam eine Sicherung der Bibliothek erstellen"
+  "text": "Verhalten"
  },
  {
   "id": 477,
-  "text": "Standardmäßig eingeschaltet. Einige Sekunden nach dem Start speichert Cantibeam eine Sicherung der Bibliothek (Kapitel 15)."
- },
- {
-  "id": 478,
-  "text": "Aufzubewahrende Sicherungen"
- },
- {
-  "id": 479,
-  "text": "Wie viele automatische Sicherungen aufbewahrt werden, von 1 bis 365. Standard: 10. Gibt es mehr, werden die ältesten gelöscht; von Hand erstellte Sicherungen und solche vor einer Wiederherstellung bleiben erhalten."
- },
- {
-  "id": 480,
-  "text": "Sicherungsordner"
- },
- {
-  "id": 481,
-  "text": "Wo automatische Sicherungen gespeichert werden: anfangs im Ordner backups im Datenordner. Wählen... wählt einen anderen, etwa einen Ordner auf einem anderen Laufwerk oder in der Cloud; das Kreuz kehrt zum Standard zurück."
- },
- {
-  "id": 483,
-  "text": "Registerkarte Anzeige"
- },
- {
-  "id": 484,
   "text": "Option",
   "style": "b"
  },
  {
-  "id": 485,
+  "id": 478,
   "text": "Funktion",
+  "style": "b"
+ },
+ {
+  "id": 479,
+  "text": "Nach der letzten Folie mit dem nächsten Element des Ablaufs weitermachen"
+ },
+ {
+  "id": 480,
+  "text": "Weiter auf der letzten Folie schaltet das nächste Element des Ablaufs live."
+ },
+ {
+  "id": 481,
+  "text": "Live-Bildschirm leeren, wenn sein Element entfernt oder ein anderer Ablauf geöffnet wird"
+ },
+ {
+  "id": 482,
+  "text": "Wenn das Live-Element aus dem Ablauf entfernt wird, wird auch der Projektor geleert."
+ },
+ {
+  "id": 484,
+  "text": "Berichte"
+ },
+ {
+  "id": 485,
+  "text": "Option",
   "style": "b"
  },
  {
   "id": 486,
-  "text": "Projektionsbildschirm"
+  "text": "Funktion",
+  "style": "b"
  },
  {
   "id": 487,
-  "text": "Automatisch (erster Bildschirm, der nicht der Hauptbildschirm ist), Keiner (kein Projektorfenster, zum Beispiel wenn nur NDI verwendet wird) oder ein bestimmter Bildschirm. Ein gewählter Bildschirm wird anhand seines Namens und seiner Auflösung gemerkt, und die Wahl bleibt erhalten, solange dieser Bildschirm nicht angeschlossen ist."
+  "text": "Standardzeitraum für Berichte"
  },
  {
   "id": 488,
-  "text": "Bildschirm für die Bühnenansicht"
+  "text": "Der Zeitraum, mit dem ein Bericht öffnet: Letzter Monat, Letzte 3 Monate, Letzte 6 Monate, Letzte 12 Monate, Dieses Jahr, Letztes Jahr oder Alles. Standard: Letzte 12 Monate. Im Bericht selbst kann ein anderer Zeitraum gewählt werden."
  },
  {
   "id": 489,
-  "text": "<b>Keiner</b> oder der Bildschirm für die Bühnenansicht für Musiker."
+  "text": "Liednutzung aufbewahren (Jahre)"
  },
  {
   "id": 490,
-  "text": "Überblendung (ms)"
- },
- {
-  "id": 491,
-  "text": "Die Überblendung zwischen Folien, von 0 (sofort) bis 3000 Millisekunden. Standard: 250."
+  "text": "Lieder, deren Verwendung länger zurückliegt, werden beim Start von Cantibeam aus dem Liednutzungsprotokoll entfernt, von 1 bis 100 Jahre. Standard: 5."
  },
  {
   "id": 492,
-  "text": "Akkorde in der Bühnenansicht zeigen"
+  "text": "Sicherungen"
  },
  {
   "id": 493,
-  "text": "Zeigt Akkordzeilen über dem Liedtext in der Bühnenansicht."
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 494,
-  "text": "Die Uhr auf der Bühnenansicht zeigen"
+  "text": "Funktion",
+  "style": "b"
  },
  {
   "id": 495,
-  "text": "Zeigt die Uhrzeit über dem Liedtext in der Bühnenansicht. Standardmäßig eingeschaltet."
+  "text": "Bei jedem Start von Cantibeam eine Sicherung der Bibliothek erstellen"
  },
  {
   "id": 496,
-  "text": "Auf der Bühnenansicht zeigen, wie lange der Punkt und der Gottesdienst schon laufen"
+  "text": "Standardmäßig eingeschaltet. Einige Sekunden nach dem Start speichert Cantibeam eine Sicherung der Bibliothek (Kapitel 15)."
  },
  {
   "id": 497,
-  "text": "Zeigt in der Bühnenansicht, wie lange das Live-Element schon zu sehen ist, und den Gottesdienst-Timer. Standardmäßig eingeschaltet."
+  "text": "Aufzubewahrende Sicherungen"
  },
  {
   "id": 498,
-  "text": "Aufbau der Bühnenansicht"
+  "text": "Wie viele der neuesten automatischen Sicherungen aufbewahrt werden, von 1 bis 365. Standard: 10. Die neueste Sicherung jedes der letzten sieben Tage und der letzten vier Wochen bleibt ebenfalls erhalten, sodass sich ein später bemerkter Fehler noch rückgängig machen lässt. Ältere werden gelöscht; von Hand erstellte Sicherungen und solche vor einer Wiederherstellung bleiben erhalten."
  },
  {
   "id": 499,
-  "text": "Was die Bühnenansicht zeigt: den Text mit der ersten Zeile der nächsten Folie (Standard), mit der ganzen nächsten Folie oder mit einem Bild des Beamers, oder eine große Uhr und die Timer ohne Text."
+  "text": "Sicherungsordner"
  },
  {
   "id": 500,
-  "text": "Textgröße der Bühnenansicht (%)"
- },
- {
-  "id": 501,
-  "text": "Von 100 bis 200 %. Größerer Text hilft Musikern, die weiter vom Bildschirm entfernt sind; lange Zeilen werden dann umbrochen. Gilt auch für die Bühnenansicht auf Telefonen und Tablets."
+  "text": "Wo automatische Sicherungen gespeichert werden: anfangs im Ordner backups im Datenordner. Wählen... wählt einen anderen, etwa einen Ordner auf einem anderen Laufwerk oder in der Cloud; das Kreuz kehrt zum Standard zurück."
  },
  {
   "id": 502,
-  "text": "Bildschirm für Ausgabe 2"
+  "text": "Registerkarte Anzeige"
  },
  {
   "id": 503,
-  "text": "Keiner oder der Bildschirm für Ausgabe 2: ein zweiter Bildschirm für die Gemeinde mit eigenem Aussehen, für einen Bildschirm im Saal, im Kinderraum oder einen Livestream. Er zeigt dieselben Folien wie die Projektion."
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 504,
-  "text": "Aussehen von Ausgabe 2"
+  "text": "Funktion",
+  "style": "b"
  },
  {
   "id": 505,
-  "text": "(wie bei der Projektion) oder ein Design für alle Elemente. Das eingebaute Design Lower Third setzt den Text unten auf einen grünen Hintergrund, um ihn in OBS oder vMix über das Kamerabild zu keyen."
+  "text": "Projektionsbildschirm"
  },
  {
   "id": 506,
-  "text": "Schwarzbild und Logo gelten auch für Ausgabe 2"
+  "text": "Automatisch (erster Bildschirm, der nicht der Hauptbildschirm ist), Keiner (kein Projektorfenster, zum Beispiel wenn nur NDI verwendet wird) oder ein bestimmter Bildschirm. Ein gewählter Bildschirm wird anhand seines Namens und seiner Auflösung gemerkt, und die Wahl bleibt erhalten, solange dieser Bildschirm nicht angeschlossen ist."
  },
  {
   "id": 507,
-  "text": "Standardmäßig an. Ohne diese Option blenden Schwarzbild und Logo auf Ausgabe 2 nur den Text aus, sodass ein Livestream das Kamerabild behält, wenn der Saal schwarz wird."
+  "text": "Bildschirm für die Bühnenansicht"
  },
  {
   "id": 508,
-  "text": "Logo"
+  "text": "<b>Keiner</b> oder der Bildschirm für die Bühnenansicht für Musiker."
  },
  {
   "id": 509,
-  "text": "Das Bild für die Logoanzeige. <b>Wählen...</b> wählt es aus, das Kreuz entfernt es."
+  "text": "Überblendung (ms)"
  },
  {
   "id": 510,
-  "text": "Logogröße (% des Bildschirms)"
+  "text": "Die Überblendung zwischen Folien, von 0 (sofort) bis 3000 Millisekunden. Standard: 250."
  },
  {
   "id": 511,
-  "text": "Wie groß das Logo ist, von 5 bis 100 % des Bildschirms. Standard: 50."
+  "text": "Akkorde in der Bühnenansicht zeigen"
  },
  {
   "id": 512,
-  "text": "Video und Ton ausblenden (ms)"
+  "text": "Zeigt Akkordzeilen über dem Liedtext in der Bühnenansicht."
  },
  {
   "id": 513,
-  "text": "Wenn Video oder Ton endet, weil ein anderes Element live geht oder der Bildschirm geleert wird, wird der Ton in dieser Zeit leiser, von 0 (stoppt sofort) bis 5000 Millisekunden. Standard 1000."
+  "text": "Die Uhr auf der Bühnenansicht zeigen"
+ },
+ {
+  "id": 514,
+  "text": "Zeigt die Uhrzeit über dem Liedtext in der Bühnenansicht. Standardmäßig eingeschaltet."
  },
  {
   "id": 515,
-  "text": "Registerkarte Text"
+  "text": "Auf der Bühnenansicht zeigen, wie lange der Punkt und der Gottesdienst schon laufen"
  },
  {
   "id": 516,
-  "text": "Option",
-  "style": "b"
+  "text": "Zeigt in der Bühnenansicht, wie lange das Live-Element schon zu sehen ist, und den Gottesdienst-Timer. Standardmäßig eingeschaltet."
  },
  {
   "id": 517,
-  "text": "Funktion",
-  "style": "b"
+  "text": "Aufbau der Bühnenansicht"
  },
  {
   "id": 518,
-  "text": "Standarddesign für Lieder"
+  "text": "Was die Bühnenansicht zeigt: den Text mit der ersten Zeile der nächsten Folie (Standard), mit der ganzen nächsten Folie oder mit einem Bild des Beamers, oder eine große Uhr und die Timer ohne Text."
  },
  {
   "id": 519,
-  "text": "Das Design für Lieder ohne eigenes Design."
+  "text": "Textgröße der Bühnenansicht (%)"
  },
  {
   "id": 520,
-  "text": "Ein für ein Lied gewähltes Design hat Vorrang vor dem Standard"
+  "text": "Von 100 bis 200 %. Größerer Text hilft Musikern, die weiter vom Bildschirm entfernt sind; lange Zeilen werden dann umbrochen. Gilt auch für die Bühnenansicht auf Telefonen und Tablets."
  },
  {
   "id": 521,
-  "text": "Wenn eingeschaltet, hat das eigene Design eines Liedes Vorrang; wenn ausgeschaltet, verwendet jedes Lied das Standarddesign für Lieder."
+  "text": "Bildschirm für Ausgabe 2"
  },
  {
   "id": 522,
-  "text": "Standarddesign für die Bibel"
+  "text": "Keiner oder der Bildschirm für Ausgabe 2: ein zweiter Bildschirm für die Gemeinde mit eigenem Aussehen, für einen Bildschirm im Saal, im Kinderraum oder einen Livestream. Er zeigt dieselben Folien wie die Projektion."
  },
  {
   "id": 523,
-  "text": "Das Design für Bibelstellen oder <b>(wie bei Liedern)</b>."
+  "text": "Aussehen von Ausgabe 2"
  },
  {
   "id": 524,
-  "text": "Schriftgröße (pt bei 1080p)"
+  "text": "(wie bei der Projektion) oder ein Design für alle Elemente. Das eingebaute Design Lower Third setzt den Text unten auf einen grünen Hintergrund, um ihn in OBS oder vMix über das Kamerabild zu keyen."
  },
  {
   "id": 525,
-  "text": "Die kleinste und größte Textgröße. Der Text wird innerhalb dieses Bereichs so groß gemacht, wie er auf die Folie passt. Standard: 24 bis 96. Die zweite Zeile legt einen eigenen Bereich für Bibelstellen fest, etwa kleiner, damit lange Verse passen; leer bleibt derselbe Bereich."
+  "text": "Schwarzbild und Logo gelten auch für Ausgabe 2"
  },
  {
   "id": 526,
-  "text": "Max. Zeilen pro Folie"
+  "text": "Standardmäßig an. Ohne diese Option blenden Schwarzbild und Logo auf Ausgabe 2 nur den Text aus, sodass ein Livestream das Kamerabild behält, wenn der Saal schwarz wird."
  },
  {
   "id": 527,
-  "text": "Lange Abschnitte werden auf mehrere Folien mit höchstens so vielen Zeilen verteilt. 0 bedeutet keine Begrenzung. Standard: 8."
+  "text": "Logo"
  },
  {
   "id": 528,
-  "text": "CCLI-Lizenz der Gemeinde"
+  "text": "Das Bild für die Logoanzeige. <b>Wählen...</b> wählt es aus, das Kreuz entfernt es."
  },
  {
   "id": 529,
-  "text": "Die CCLI-Lizenznummer Ihrer Gemeinde, die in der Fußzeile des Liedes gezeigt wird."
+  "text": "Logogröße (% des Bildschirms)"
  },
  {
   "id": 530,
-  "text": "Liedtitel, Autor und Copyright auf den Folien zeigen"
+  "text": "Wie groß das Logo ist, von 5 bis 100 % des Bildschirms. Standard: 50."
  },
  {
   "id": 531,
-  "text": "Zeigt eine kleine Fußzeile mit Liederbuch und Nummer, Titel, Autor, Copyright und CCLI-Angaben."
+  "text": "Video und Ton ausblenden (ms)"
  },
  {
   "id": 532,
-  "text": "Nur auf der ersten Folie eines Liedes"
- },
- {
-  "id": 533,
-  "text": "Zeigt zusammen mit der Option darüber die Fußzeile nur auf der ersten Folie eines Liedes; die übrigen Folien zeigen nur den Liedtext."
+  "text": "Wenn Video oder Ton endet, weil ein anderes Element live geht oder der Bildschirm geleert wird, wird der Ton in dieser Zeit leiser, von 0 (stoppt sofort) bis 5000 Millisekunden. Standard 1000."
  },
  {
   "id": 534,
-  "text": "Jede Zeile mit einem Großbuchstaben beginnen"
+  "text": "Registerkarte Text"
  },
  {
   "id": 535,
-  "text": "Beginnt jede projizierte Zeile mit einem Großbuchstaben."
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 536,
-  "text": "Protokoll der gezeigten Lieder führen, für CCLI-Meldungen und das Menü Berichte"
+  "text": "Funktion",
+  "style": "b"
  },
  {
   "id": 537,
-  "text": "Standardmäßig eingeschaltet. Notiert jedes Lied, wenn es live geht, für das Menü Berichte (Kapitel 3)."
+  "text": "Standarddesign für Lieder"
+ },
+ {
+  "id": 538,
+  "text": "Das Design für Lieder ohne eigenes Design."
  },
  {
   "id": 539,
-  "text": "Registerkarte Bibel"
+  "text": "Ein für ein Lied gewähltes Design hat Vorrang vor dem Standard"
  },
  {
   "id": 540,
-  "text": "Option",
-  "style": "b"
+  "text": "Wenn eingeschaltet, hat das eigene Design eines Liedes Vorrang; wenn ausgeschaltet, verwendet jedes Lied das Standarddesign für Lieder."
  },
  {
   "id": 541,
-  "text": "Funktion",
-  "style": "b"
+  "text": "Standarddesign für die Bibel"
  },
  {
   "id": 542,
-  "text": "Standardbibel"
+  "text": "Das Design für Bibelstellen oder <b>(wie bei Liedern)</b>."
  },
  {
   "id": 543,
-  "text": "Die Bibel, die beim Start von Cantibeam ausgewählt ist."
+  "text": "Schriftgröße (pt bei 1080p)"
  },
  {
   "id": 544,
-  "text": "Max. Verse pro Folie"
+  "text": "Die kleinste und größte Textgröße. Der Text wird innerhalb dieses Bereichs so groß gemacht, wie er auf die Folie passt. Standard: 24 bis 96. Die zweite Zeile legt einen eigenen Bereich für Bibelstellen fest, etwa kleiner, damit lange Verse passen; leer bleibt derselbe Bereich."
  },
  {
   "id": 545,
-  "text": "Wie viele Verse auf eine Folie kommen, von 1 bis 20. Standard: 2."
+  "text": "Max. Zeilen pro Folie"
+ },
+ {
+  "id": 546,
+  "text": "Lange Abschnitte werden auf mehrere Folien mit höchstens so vielen Zeilen verteilt. 0 bedeutet keine Begrenzung. Standard: 8."
  },
  {
   "id": 547,
-  "text": "Registerkarte KI"
+  "text": "CCLI-Lizenz der Gemeinde"
  },
  {
   "id": 548,
-  "text": "Wählt den KI-Dienst für Automatisch übersetzen und Abschnitte erkennen (Kapitel 3, Lied-Editor), Neues Lied aus Bild oder PDF (Kapitel 3) und Neuer Ablauf aus Gottesdienstordnung (Kapitel 7). Woran er arbeiten soll (Liedtexte, Bilder, die Gottesdienstordnung und die Titel von Liedern aus Ihrer Bibliothek), wird an den gewählten Dienst gesendet, zu dessen Bedingungen, und er kann jede Anfrage Ihrem Konto berechnen."
+  "text": "Die CCLI-Lizenznummer Ihrer Gemeinde, die in der Fußzeile des Liedes gezeigt wird."
  },
  {
   "id": 549,
-  "text": "Option",
-  "style": "b"
+  "text": "Liedtitel, Autor und Copyright auf den Folien zeigen"
  },
  {
   "id": 550,
-  "text": "Funktion",
-  "style": "b"
+  "text": "Zeigt eine kleine Fußzeile mit Liederbuch und Nummer, Titel, Autor, Copyright und CCLI-Angaben."
  },
  {
   "id": 551,
-  "text": "Dienst"
+  "text": "Nur auf der ersten Folie eines Liedes"
  },
  {
   "id": 552,
-  "text": "Der KI-Dienst: Aus, Claude (Anthropic), ChatGPT (OpenAI), Gemini (Google), DeepSeek, Mistral, OpenRouter oder Anderer Server für jeden Server mit einer OpenAI-kompatiblen API, etwa Ollama oder LM Studio auf Ihrem eigenen Computer. Aus schaltet die KI-Funktionen aus und blendet ihre Schaltflächen aus."
+  "text": "Zeigt zusammen mit der Option darüber die Fußzeile nur auf der ersten Folie eines Liedes; die übrigen Folien zeigen nur den Liedtext."
  },
  {
   "id": 553,
-  "text": "Serveradresse"
+  "text": "Jede Zeile mit einem Großbuchstaben beginnen"
  },
  {
   "id": 554,
-  "text": "Nur für Anderer Server: die Adresse der API des Servers, etwa http://localhost:11434/v1 für Ollama."
+  "text": "Beginnt jede projizierte Zeile mit einem Großbuchstaben."
  },
  {
   "id": 555,
-  "text": "API-Schlüssel"
+  "text": "Protokoll der gezeigten Lieder führen, für CCLI-Meldungen und das Menü Berichte"
  },
  {
   "id": 556,
-  "text": "Der Schlüssel aus Ihrem Konto bei dem Dienst; Einen Schlüssel erhalten Sie unter zeigt, wo Sie einen erstellen. Jeder Dienst behält seinen eigenen Schlüssel. Lassen Sie das Feld leer, um den aktuellen Schlüssel zu behalten; die Kreuz-Schaltfläche entfernt ihn. Ein Server auf Ihrem eigenen Computer braucht meist keinen Schlüssel. Unter Windows wird der Schlüssel für Ihr Windows-Konto verschlüsselt gespeichert; unter Linux wird er nur kodiert, halten Sie Ihren Benutzerordner also privat."
- },
- {
-  "id": 557,
-  "text": "Modell"
+  "text": "Standardmäßig eingeschaltet. Notiert jedes Lied, wenn es live geht, für das Menü Berichte (Kapitel 3)."
  },
  {
   "id": 558,
-  "text": "Das zu verwendende Modell. Lassen Sie das Feld leer für das Standardmodell des Dienstes, das im Feld angezeigt wird. Anderer Server braucht einen Modellnamen, etwa llama3.1."
+  "text": "Registerkarte Bibel"
  },
  {
   "id": 559,
-  "text": "Anweisungen für das Übersetzen"
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 560,
-  "text": "Die Anweisungen, die mit zu übersetzenden Liedtexten gesendet werden. {language}, {title} und {author} werden durch die gewünschte Sprache sowie Titel und Autor des Liedes ersetzt. Behalten Sie die Regel bei, dass Abschnittstitel unverändert bleiben, sonst folgen Übersetzungen nicht der Reihenfolge des Liedes. Auf Standard zurücksetzen stellt die ursprünglichen Anweisungen wieder her."
+  "text": "Funktion",
+  "style": "b"
  },
  {
   "id": 561,
-  "text": "Modell für Spracherkennung"
+  "text": "Standardbibel"
  },
  {
   "id": 562,
-  "text": "Für Live-Untertitel: das Modell, das Sprache in Text umwandelt. Lassen Sie es leer für das des Dienstes: gpt-4o-mini-transcribe bei OpenAI, voxtral-mini-latest bei Mistral, whisper-1 bei einem anderen Server. Live-Untertitel funktionieren mit OpenAI, Mistral und OpenAI-kompatiblen Servern, nicht mit Claude, Gemini, DeepSeek oder OpenRouter."
+  "text": "Die Bibel, die beim Start von Cantibeam ausgewählt ist."
+ },
+ {
+  "id": 563,
+  "text": "Max. Verse pro Folie"
  },
  {
   "id": 564,
-  "text": "Registerkarte Netzwerk"
- },
- {
-  "id": 565,
-  "text": "NDI-Ausgabe"
+  "text": "Wie viele Verse auf eine Folie kommen, von 1 bis 20. Standard: 2."
  },
  {
   "id": 566,
-  "text": "Option",
-  "style": "b"
+  "text": "Registerkarte KI"
  },
  {
   "id": 567,
-  "text": "Funktion",
-  "style": "b"
+  "text": "Wählt den KI-Dienst für Automatisch übersetzen und Abschnitte erkennen (Kapitel 3, Lied-Editor), Neues Lied aus Bild oder PDF (Kapitel 3) und Neuer Ablauf aus Gottesdienstordnung (Kapitel 7). Woran er arbeiten soll (Liedtexte, Bilder, die Gottesdienstordnung und die Titel von Liedern aus Ihrer Bibliothek), wird an den gewählten Dienst gesendet, zu dessen Bedingungen, und er kann jede Anfrage Ihrem Konto berechnen."
  },
  {
   "id": 568,
-  "text": "Das Projektorbild als NDI-Quelle über das Netzwerk senden"
- },
- {
-  "id": 569,
-  "text": "Schaltet die NDI-Ausgabe ein oder aus (Kapitel 11)."
- },
- {
-  "id": 570,
-  "text": "Name der Quelle"
- },
- {
-  "id": 571,
-  "text": "Der Name, den Empfänger sehen. Standard: „Cantibeam“."
- },
- {
-  "id": 572,
-  "text": "Stattdessen das Bild von Ausgabe 2 mit eigenem Aussehen senden"
- },
- {
-  "id": 573,
-  "text": "Sendet Ausgabe 2 statt der Projektion über NDI, zum Beispiel Lower Thirds für den Livestream ohne Capture-Karte. Ausgabe 2 braucht dafür keinen eigenen Bildschirm."
- },
- {
-  "id": 575,
-  "text": "Telefone und Tablets"
- },
- {
-  "id": 576,
   "text": "Option",
   "style": "b"
  },
  {
-  "id": 577,
+  "id": 569,
   "text": "Funktion",
   "style": "b"
  },
  {
+  "id": 570,
+  "text": "Dienst"
+ },
+ {
+  "id": 571,
+  "text": "Der KI-Dienst: Aus, Claude (Anthropic), ChatGPT (OpenAI), Gemini (Google), DeepSeek, Mistral, OpenRouter oder Anderer Server für jeden Server mit einer OpenAI-kompatiblen API, etwa Ollama oder LM Studio auf Ihrem eigenen Computer. Aus schaltet die KI-Funktionen aus und blendet ihre Schaltflächen aus."
+ },
+ {
+  "id": 572,
+  "text": "Serveradresse"
+ },
+ {
+  "id": 573,
+  "text": "Nur für Anderer Server: die Adresse der API des Servers, etwa http://localhost:11434/v1 für Ollama."
+ },
+ {
+  "id": 574,
+  "text": "API-Schlüssel"
+ },
+ {
+  "id": 575,
+  "text": "Der Schlüssel aus Ihrem Konto bei dem Dienst; Einen Schlüssel erhalten Sie unter zeigt, wo Sie einen erstellen. Jeder Dienst behält seinen eigenen Schlüssel. Lassen Sie das Feld leer, um den aktuellen Schlüssel zu behalten; die Kreuz-Schaltfläche entfernt ihn. Ein Server auf Ihrem eigenen Computer braucht meist keinen Schlüssel. Unter Windows wird der Schlüssel für Ihr Windows-Konto verschlüsselt gespeichert; unter Linux wird er nur kodiert, halten Sie Ihren Benutzerordner also privat."
+ },
+ {
+  "id": 576,
+  "text": "Modell"
+ },
+ {
+  "id": 577,
+  "text": "Das zu verwendende Modell. Lassen Sie das Feld leer für das Standardmodell des Dienstes, das im Feld angezeigt wird. Anderer Server braucht einen Modellnamen, etwa llama3.1."
+ },
+ {
   "id": 578,
-  "text": "Liedtexte und eine Fernbedienung auf Telefonen und Tablets in diesem Netzwerk anbieten"
+  "text": "Anweisungen für das Übersetzen"
  },
  {
   "id": 579,
-  "text": "Schaltet die Liedtextseite und die Fernbedienung ein oder aus (Kapitel 10)."
+  "text": "Die Anweisungen, die mit zu übersetzenden Liedtexten gesendet werden. {language}, {title} und {author} werden durch die gewünschte Sprache sowie Titel und Autor des Liedes ersetzt. Behalten Sie die Regel bei, dass Abschnittstitel unverändert bleiben, sonst folgen Übersetzungen nicht der Reihenfolge des Liedes. Auf Standard zurücksetzen stellt die ursprünglichen Anweisungen wieder her."
  },
  {
   "id": 580,
-  "text": "Port der Liedtextseite"
+  "text": "Modell für Spracherkennung"
  },
  {
   "id": 581,
-  "text": "Der Port der Liedtextseite, von 1024 bis 65535. Standard: 1111."
- },
- {
-  "id": 582,
-  "text": "Port der Fernbedienung"
+  "text": "Für Live-Untertitel: das Modell, das Sprache in Text umwandelt. Lassen Sie es leer für das des Dienstes: gpt-4o-mini-transcribe bei OpenAI, voxtral-mini-latest bei Mistral, whisper-1 bei einem anderen Server. Live-Untertitel funktionieren mit OpenAI, Mistral und OpenAI-kompatiblen Servern, nicht mit Claude, Gemini, DeepSeek oder OpenRouter."
  },
  {
   "id": 583,
-  "text": "Der Port der Fernbedienung, von 1024 bis 65535. Standard: 1113. Verwenden Sie einen anderen Port als für die Liedtextseite."
+  "text": "Registerkarte Netzwerk"
  },
  {
   "id": 584,
-  "text": "Passwort für die Fernbedienung"
+  "text": "NDI-Ausgabe"
  },
  {
   "id": 585,
-  "text": "Das Passwort für die Fernbedienung. Lassen Sie das Feld leer, um das aktuelle Passwort zu behalten."
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 586,
-  "text": "Die Fernbedienung verschlüsseln (HTTPS)"
+  "text": "Funktion",
+  "style": "b"
  },
  {
   "id": 587,
-  "text": "Standardmäßig eingeschaltet: Die Fernbedienung verwendet HTTPS mit dem eigenen Zertifikat von Cantibeam, dessen Fingerabdruck unter der Option gezeigt wird (Kapitel 10). Schalten Sie sie nur aus, wenn ein Telefon die Fernbedienung nicht öffnen kann; das Passwort kann dann im Netzwerk mitgelesen werden."
+  "text": "Das Projektorbild als NDI-Quelle über das Netzwerk senden"
  },
  {
   "id": 588,
-  "text": "Zusätzliches HTML für die Liedtextseite"
+  "text": "Schaltet die NDI-Ausgabe ein oder aus (Kapitel 11)."
  },
  {
   "id": 589,
-  "text": "HTML, das unverändert am Ende der Liedtextseite eingefügt wird, etwa ein Statistikskript oder ein Hinweis. Solange es ausgefüllt ist, darf die Liedtextseite Skripte von anderen Websites laden; fügen Sie nur Code ein, dem Sie vertrauen (Kapitel 10)."
+  "text": "Name der Quelle"
  },
  {
   "id": 590,
-  "text": "Das Stream-Deck-Plugin, Bitfocus Companion und andere Programme das Livebild mit einem Token steuern lassen"
+  "text": "Der Name, den Empfänger sehen. Standard: „Cantibeam“."
  },
  {
   "id": 591,
-  "text": "Schaltet die Steuerungs-API am Port der Fernbedienung ein, für das Cantibeam-Plugin für das Stream Deck, das Modul für Bitfocus Companion oder Ihre eigenen Programme (Kapitel 10). Die Liedtextseite und die Fernbedienung müssen ebenfalls eingeschaltet sein."
+  "text": "Stattdessen das Bild von Ausgabe 2 mit eigenem Aussehen senden"
  },
  {
   "id": 592,
-  "text": "Steuerungs-Token"
+  "text": "Sendet Ausgabe 2 statt der Projektion über NDI, zum Beispiel Lower Thirds für den Livestream ohne Capture-Karte. Ausgabe 2 braucht dafür keinen eigenen Bildschirm."
  },
  {
-  "id": 593,
-  "text": "Das Geheimnis, das das Plugin oder Companion mitsendet. Kopieren kopiert es; Neues Token erstellt ein anderes, danach gilt das alte nicht mehr. Unter Windows verschlüsselt gespeichert."
+  "id": 594,
+  "text": "Telefone und Tablets"
  },
  {
   "id": 595,
-  "text": "Aussehen der Liedtextseite"
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 596,
-  "text": "Option",
+  "text": "Funktion",
   "style": "b"
  },
  {
   "id": 597,
-  "text": "Funktion",
-  "style": "b"
+  "text": "Liedtexte und eine Fernbedienung auf Telefonen und Tablets in diesem Netzwerk anbieten"
  },
  {
   "id": 598,
-  "text": "Schriftart"
+  "text": "Schaltet die Liedtextseite und die Fernbedienung ein oder aus (Kapitel 10)."
  },
  {
   "id": 599,
-  "text": "(die eigene Schrift des Geräts), eine verbreitete Schriftart wie Arial, Verdana, Georgia oder Times New Roman oder ein eingetippter Schriftname. Eine Schriftart wird nur verwendet, wenn das Telefon oder Tablet sie hat."
+  "text": "Port der Liedtextseite"
  },
  {
   "id": 600,
-  "text": "Textgröße (%)"
+  "text": "Der Port der Liedtextseite, von 1024 bis 65535. Standard: 1111."
  },
  {
   "id": 601,
-  "text": "Die Größe des Liedtexts, von 50 bis 300 %. Standard: 100."
+  "text": "Port der Fernbedienung"
  },
  {
   "id": 602,
-  "text": "Textfarbe, Hintergrundfarbe"
+  "text": "Der Port der Fernbedienung, von 1024 bis 65535. Standard: 1113. Verwenden Sie einen anderen Port als für die Liedtextseite."
  },
  {
   "id": 603,
-  "text": "Die Farben der Liedtextseite. Standard: heller Text auf dunklem Hintergrund."
+  "text": "Passwort für die Fernbedienung"
  },
  {
   "id": 604,
-  "text": "Auf Standard zurücksetzen"
+  "text": "Das Passwort für die Fernbedienung. Lassen Sie das Feld leer, um das aktuelle Passwort zu behalten."
  },
  {
   "id": 605,
-  "text": "Setzt Schriftart, Größe und Farben auf die Standardwerte zurück."
+  "text": "Die Fernbedienung verschlüsseln (HTTPS)"
+ },
+ {
+  "id": 606,
+  "text": "Standardmäßig eingeschaltet: Die Fernbedienung verwendet HTTPS mit dem eigenen Zertifikat von Cantibeam, dessen Fingerabdruck unter der Option gezeigt wird (Kapitel 10). Schalten Sie sie nur aus, wenn ein Telefon die Fernbedienung nicht öffnen kann; das Passwort kann dann im Netzwerk mitgelesen werden."
  },
  {
   "id": 607,
-  "text": "Inhalt der Liedtextseite"
+  "text": "Zusätzliches HTML für die Liedtextseite"
  },
  {
   "id": 608,
-  "text": "Option",
-  "style": "b"
+  "text": "HTML, das unverändert am Ende der Liedtextseite eingefügt wird, etwa ein Statistikskript oder ein Hinweis. Solange es ausgefüllt ist, darf die Liedtextseite Skripte von anderen Websites laden; fügen Sie nur Code ein, dem Sie vertrauen (Kapitel 10)."
  },
  {
   "id": 609,
-  "text": "Funktion",
-  "style": "b"
+  "text": "Das Stream-Deck-Plugin, Bitfocus Companion und andere Programme das Livebild mit einem Token steuern lassen"
  },
  {
   "id": 610,
-  "text": "Titel über dem Text anzeigen"
+  "text": "Schaltet die Steuerungs-API am Port der Fernbedienung ein, für das Cantibeam-Plugin für das Stream Deck, das Modul für Bitfocus Companion oder Ihre eigenen Programme (Kapitel 10). Die Liedtextseite und die Fernbedienung müssen ebenfalls eingeschaltet sein."
  },
  {
   "id": 611,
-  "text": "Standardmäßig an: Der Titel des live gezeigten Liedes oder Elements steht oben auf der Liedtextseite."
+  "text": "Steuerungs-Token"
  },
  {
   "id": 612,
-  "text": "Kontrollkästchen Akkorde anbieten"
- },
- {
-  "id": 613,
-  "text": "Standardmäßig an. Ohne das Kontrollkästchen zeigt die Liedtextseite nie Akkorde, Lieder erscheinen also immer mit ihrer Übersetzung unter jeder Zeile."
+  "text": "Das Geheimnis, das das Plugin oder Companion mitsendet. Kopieren kopiert es; Neues Token erstellt ein anderes, danach gilt das alte nicht mehr. Unter Windows verschlüsselt gespeichert."
  },
  {
   "id": 614,
-  "text": "Text, wenn nichts angezeigt wird"
+  "text": "Reservecomputer"
  },
  {
   "id": 615,
-  "text": "Wird auf der Liedtextseite vor Beginn des Gottesdienstes, nach Leeren und solange der Bildschirm schwarz oder der Text ausgeblendet ist angezeigt, zum Beispiel ein Willkommensgruß. Bis zu 1000 Zeichen; leer lassen, um nichts anzuzeigen."
+  "text": "Option",
+  "style": "b"
+ },
+ {
+  "id": 616,
+  "text": "Funktion",
+  "style": "b"
  },
  {
   "id": 617,
-  "text": "Registerkarte Stream Deck"
+  "text": "Dieser Computer ist eine Reserve: Er folgt einem anderen Cantibeam und übernimmt den Bildschirm, wenn dieser nicht mehr antwortet"
  },
  {
   "id": 618,
-  "text": "Verwenden Sie ein an diesen Computer angeschlossenes Stream Deck als Bedienfeld von Cantibeam, ohne die Software von Elgato."
+  "text": "Macht diesen Computer zur Reserve für einen anderen Computer mit Cantibeam (Kapitel 8)."
  },
  {
   "id": 619,
-  "text": "Stream Deck an diesem Computer"
+  "text": "Adresse des Hauptcomputers, Steuerungstoken des Hauptcomputers"
  },
  {
   "id": 620,
-  "text": "Option",
-  "style": "b"
+  "text": "Die Adresse der Fernbedienung des Hauptcomputers, etwa https://192.168.1.20:1113, und das dort eingestellte Steuerungstoken. Das Token wird unter Windows verschlüsselt gespeichert."
  },
  {
   "id": 621,
-  "text": "Funktion",
-  "style": "b"
+  "text": "Übernehmen nach (Sekunden)"
  },
  {
   "id": 622,
-  "text": "Ein an diesen Computer angeschlossenes Stream Deck verwenden"
+  "text": "Wie lange der Hauptcomputer nicht antworten darf, bevor der Reservecomputer übernimmt, von 2 bis 60. Standard: 5."
  },
  {
   "id": 623,
-  "text": "Cantibeam findet ein Stream Deck, MK.2 oder XL innerhalb weniger Sekunden, auch wenn Sie es später anschließen, und zeichnet die Tasten selbst. Die Statusleiste zeigt, welches verwendet wird. Schließen Sie zuerst das Programm Elgato Stream Deck: Nur ein Programm kann die Tasten verwenden. Wenn Sie das Programm von Elgato weiter verwenden möchten, nutzen Sie darin stattdessen das Cantibeam-Plugin (Registerkarte Netzwerk)."
+  "text": "Den Live-Bildschirm des Hauptcomputers hier ständig zeigen (für einen Videomischer)"
  },
  {
   "id": 624,
-  "text": "Helligkeit (%)"
+  "text": "Der Beamer des Reservecomputers zeigt den Live-Bildschirm des Hauptcomputers die ganze Zeit, nicht erst nach einer Übernahme."
  },
  {
   "id": 625,
-  "text": "Wie hell die Tasten sind, von 10 bis 100. Standard 70."
+  "text": "Aussehen der Liedtextseite"
  },
  {
   "id": 626,
-  "text": "Tasten"
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 627,
-  "text": "Was jede Taste tut, von links nach rechts ab der obersten Reihe nummeriert. Zu Strophe oder Refrain braucht den Teil, etwa C, V2 oder B; Zu Element die Nummer des Elements im Ablauf; Nachricht auf der Bühnenansicht den Text für die Bühnenansicht. Tasten zurücksetzen stellt die Standardbelegung wieder her: Die oberste Reihe blättert durch Elemente und Folien und leert den Bildschirm, die zweite Reihe hat Schwarzbild, Text ausblenden, Logo, die Strophe und den Refrain, und die unterste Reihe schaltet die Elemente 1 bis 5 live."
+  "text": "Funktion",
+  "style": "b"
  },
  {
   "id": 628,
-  "text": "Was die Tasten zeigen"
+  "text": "Schriftart"
  },
  {
   "id": 629,
-  "text": "Jede Taste zeigt ihr Symbol und ihren Namen. Schwarzbild wird rot, solange der Bildschirm schwarz ist, Text ausblenden orange, solange der Text ausgeblendet ist, und Logo blau, solange das Logo zu sehen ist. Eine Taste für ein Element zeigt dessen Titel und wird grün, solange das Element live ist. Tasten, die gerade nichts tun können, sind abgedunkelt."
+  "text": "(die eigene Schrift des Geräts), eine verbreitete Schriftart wie Arial, Verdana, Georgia oder Times New Roman oder ein eingetippter Schriftname. Eine Schriftart wird nur verwendet, wenn das Telefon oder Tablet sie hat."
  },
  {
   "id": 630,
-  "text": "Registerkarte Tastenkürzel"
+  "text": "Textgröße (%)"
  },
  {
   "id": 631,
-  "text": "Ändern Sie die Tastenkürzel des Hauptfensters, wie in Kapitel 14 beschrieben."
+  "text": "Die Größe des Liedtexts, von 50 bis 300 %. Standard: 100."
  },
  {
   "id": 632,
-  "text": "Registerkarte MIDI"
+  "text": "Textfarbe, Hintergrundfarbe"
  },
  {
   "id": 633,
-  "text": "Führen Sie Aktionen über ein MIDI-Pad, Keyboard oder einen Fußcontroller aus, zum Beispiel ein Pedal für die nächste Folie."
+  "text": "Die Farben der Liedtextseite. Standard: heller Text auf dunklem Hintergrund."
  },
  {
   "id": 634,
-  "text": "MIDI-Pad, Keyboard oder Fußcontroller"
+  "text": "Auf Standard zurücksetzen"
  },
  {
   "id": 635,
-  "text": "Option",
-  "style": "b"
- },
- {
-  "id": 636,
-  "text": "Funktion",
-  "style": "b"
+  "text": "Setzt Schriftart, Größe und Farben auf die Standardwerte zurück."
  },
  {
   "id": 637,
-  "text": "Aktionen über ein MIDI-Gerät ausführen"
+  "text": "Inhalt der Liedtextseite"
  },
  {
   "id": 638,
-  "text": "Schaltet MIDI ein. Eine Note (Pad oder Taste) führt ihre Aktion beim Drücken aus, ein Controller (Knopf oder Pedal), sobald er über die Hälfte geht. Die Statusleiste zeigt das verwendete Gerät. MIDI funktioniert unter Windows."
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 639,
-  "text": "Gerät"
+  "text": "Funktion",
+  "style": "b"
  },
  {
   "id": 640,
-  "text": "Der MIDI-Eingang, den Sie verwenden, oder Das erste gefundene MIDI-Gerät."
+  "text": "Titel über dem Text anzeigen"
  },
  {
   "id": 641,
-  "text": "Noten und Aktionen"
+  "text": "Standardmäßig an: Der Titel des live gezeigten Liedes oder Elements steht oben auf der Liedtextseite."
  },
  {
   "id": 642,
-  "text": "Eine Zeile pro Note oder Controller, geschrieben als note 60 oder cc 64, mit denselben Aktionen wie Stream-Deck-Tasten. Entfernen Sie eine Zeile mit ihrer Papierkorb-Schaltfläche."
+  "text": "Kontrollkästchen Akkorde anbieten"
  },
  {
   "id": 643,
-  "text": "Zuletzt gedrückt"
+  "text": "Standardmäßig an. Ohne das Kontrollkästchen zeigt die Liedtextseite nie Akkorde, Lieder erscheinen also immer mit ihrer Übersetzung unter jeder Zeile."
  },
  {
   "id": 644,
-  "text": "Drücken Sie zuerst OK, öffnen Sie die Optionen erneut und drücken Sie ein Pad: Seine Note erscheint bei Zuletzt gedrückt, und Zuletzt gedrückte hinzufügen fügt eine Zeile dafür hinzu."
+  "text": "Text, wenn nichts angezeigt wird"
  },
  {
   "id": 645,
-  "text": "Registerkarte Updates"
- },
- {
-  "id": 646,
-  "text": "Ob Cantibeam beim Start nach einer neuen Version sucht."
+  "text": "Wird auf der Liedtextseite vor Beginn des Gottesdienstes, nach Leeren und solange der Bildschirm schwarz oder der Text ausgeblendet ist angezeigt, zum Beispiel ein Willkommensgruß. Bis zu 1000 Zeichen; leer lassen, um nichts anzuzeigen."
  },
  {
   "id": 647,
-  "text": "Automatische Updates"
+  "text": "Registerkarte Stream Deck"
  },
  {
   "id": 648,
-  "text": "Option",
-  "style": "b"
+  "text": "Verwenden Sie ein an diesen Computer angeschlossenes Stream Deck als Bedienfeld von Cantibeam, ohne die Software von Elgato."
  },
  {
   "id": 649,
-  "text": "Funktion",
-  "style": "b"
+  "text": "Stream Deck an diesem Computer"
  },
  {
   "id": 650,
-  "text": "Bei jedem Start von Cantibeam nach einer neuen Version suchen"
- },
- {
-  "id": 651,
-  "text": "Standardmäßig eingeschaltet. Bei jedem Start fragt Cantibeam GitHub nach der neuesten Veröffentlichung. Gibt es eine neuere Version, fragt es Das Update jetzt herunterladen?: Ja öffnet die Veröffentlichungsseite in Ihrem Browser, Nein macht einfach weiter. Es wird nichts von selbst installiert, und es wird nichts über Sie oder Ihre Gemeinde gesendet."
- },
- {
-  "id": 652,
-  "text": "Diese Version"
- },
- {
-  "id": 653,
-  "text": "Die Version von Cantibeam, die gerade läuft."
- },
- {
-  "id": 655,
-  "text": "Registerkarte Erweitert"
- },
- {
-  "id": 656,
-  "text": "Einstellungen, die die meisten Gemeinden nie brauchen. Ändern Sie sie nur, wenn Sie wissen, wofür sie sind."
- },
- {
-  "id": 657,
-  "text": "KI-Assistenten"
- },
- {
-  "id": 658,
   "text": "Option",
   "style": "b"
  },
  {
-  "id": 659,
+  "id": 651,
   "text": "Funktion",
   "style": "b"
  },
  {
+  "id": 652,
+  "text": "Ein an diesen Computer angeschlossenes Stream Deck verwenden"
+ },
+ {
+  "id": 653,
+  "text": "Cantibeam findet ein Stream Deck, MK.2 oder XL innerhalb weniger Sekunden, auch wenn Sie es später anschließen, und zeichnet die Tasten selbst. Die Statusleiste zeigt, welches verwendet wird. Schließen Sie zuerst das Programm Elgato Stream Deck: Nur ein Programm kann die Tasten verwenden. Wenn Sie das Programm von Elgato weiter verwenden möchten, nutzen Sie darin stattdessen das Cantibeam-Plugin (Registerkarte Netzwerk)."
+ },
+ {
+  "id": 654,
+  "text": "Helligkeit (%)"
+ },
+ {
+  "id": 655,
+  "text": "Wie hell die Tasten sind, von 10 bis 100. Standard 70."
+ },
+ {
+  "id": 656,
+  "text": "Tasten"
+ },
+ {
+  "id": 657,
+  "text": "Was jede Taste tut, von links nach rechts ab der obersten Reihe nummeriert. Zu Strophe oder Refrain braucht den Teil, etwa C, V2 oder B; Zu Element die Nummer des Elements im Ablauf; Nachricht auf der Bühnenansicht den Text für die Bühnenansicht. Tasten zurücksetzen stellt die Standardbelegung wieder her: Die oberste Reihe blättert durch Elemente und Folien und leert den Bildschirm, die zweite Reihe hat Schwarzbild, Text ausblenden, Logo, die Strophe und den Refrain, und die unterste Reihe schaltet die Elemente 1 bis 5 live."
+ },
+ {
+  "id": 658,
+  "text": "Was die Tasten zeigen"
+ },
+ {
+  "id": 659,
+  "text": "Jede Taste zeigt ihr Symbol und ihren Namen. Schwarzbild wird rot, solange der Bildschirm schwarz ist, Text ausblenden orange, solange der Text ausgeblendet ist, und Logo blau, solange das Logo zu sehen ist. Eine Taste für ein Element zeigt dessen Titel und wird grün, solange das Element live ist. Tasten, die gerade nichts tun können, sind abgedunkelt."
+ },
+ {
   "id": 660,
-  "text": "KI-Assistenten auf diesem Computer, etwa Claude Code oder Codex, Abläufe erstellen lassen"
+  "text": "Registerkarte Tastenkürzel"
  },
  {
   "id": 661,
-  "text": "Schaltet die Verbindung für KI-Assistenten ein oder aus (Kapitel 10). Cantibeam erstellt beim ersten Mal ein Token."
+  "text": "Ändern Sie die Tastenkürzel des Hauptfensters, wie in Kapitel 14 beschrieben."
  },
  {
   "id": 662,
-  "text": "Port"
+  "text": "Registerkarte MIDI"
  },
  {
   "id": 663,
-  "text": "Der Port auf diesem Computer, von 1024 bis 65535. Standard: 1112."
+  "text": "Führen Sie Aktionen über ein MIDI-Pad, Keyboard oder einen Fußcontroller aus, zum Beispiel ein Pedal für die nächste Folie."
  },
  {
   "id": 664,
-  "text": "Adresse"
+  "text": "MIDI-Pad, Keyboard oder Fußcontroller"
  },
  {
   "id": 665,
-  "text": "Die Adresse, mit der sich Assistenten verbinden, etwa http://localhost:1112/mcp."
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 666,
-  "text": "Token"
+  "text": "Funktion",
+  "style": "b"
  },
  {
   "id": 667,
-  "text": "Das Geheimnis, das Assistenten senden müssen. Kopieren legt es in die Zwischenablage; Neues Token erstellt ein neues, wonach Assistenten neu eingerichtet werden müssen."
+  "text": "Aktionen über ein MIDI-Gerät ausführen"
  },
  {
   "id": 668,
-  "text": "Assistent einrichten"
+  "text": "Schaltet MIDI ein. Eine Note (Pad oder Taste) führt ihre Aktion beim Drücken aus, ein Controller (Knopf oder Pedal), sobald er über die Hälfte geht. Die Statusleiste zeigt das verwendete Gerät. MIDI funktioniert unter Windows."
  },
  {
   "id": 669,
-  "text": "Für Claude Code kopieren kopiert einen Befehl zum Einfügen in ein Terminal; Für Codex kopieren kopiert die Zeilen für die config.toml von Codex; Für OpenCode kopieren kopiert eine opencode.json (Kapitel 10)."
+  "text": "Gerät"
+ },
+ {
+  "id": 670,
+  "text": "Der MIDI-Eingang, den Sie verwenden, oder Das erste gefundene MIDI-Gerät."
  },
  {
   "id": 671,
-  "text": "14. Tastenkürzel"
+  "text": "Noten und Aktionen"
  },
  {
   "id": 672,
-  "text": "<b>Hilfe > Tastenkürzel</b> zeigt diese Tabelle auch im Programm, mit den Kürzeln, wie Sie sie eingestellt haben. Die Tabelle unten enthält die Standardkürzel. Ändern Sie sie unter <b>Optionen > Tastenkürzel</b>: Klicken Sie in das Feld einer Aktion und drücken Sie die Tasten. Die Rücktaste entfernt das Kürzel, Standard stellt den Standard wieder her, und ein Kürzel, das zwei Aktionen teilen, wird gemeldet. Aktionen ohne Standardkürzel, etwa Nächstes Element, Livebild leeren, die Stoppuhr und die Akkordtasten, können dort ebenfalls eines bekommen."
+  "text": "Eine Zeile pro Note oder Controller, geschrieben als note 60 oder cc 64, mit denselben Aktionen wie Stream-Deck-Tasten. Entfernen Sie eine Zeile mit ihrer Papierkorb-Schaltfläche."
  },
  {
   "id": 673,
+  "text": "Zuletzt gedrückt"
+ },
+ {
+  "id": 674,
+  "text": "Drücken Sie zuerst OK, öffnen Sie die Optionen erneut und drücken Sie ein Pad: Seine Note erscheint bei Zuletzt gedrückt, und Zuletzt gedrückte hinzufügen fügt eine Zeile dafür hinzu."
+ },
+ {
+  "id": 675,
+  "text": "Registerkarte Updates"
+ },
+ {
+  "id": 676,
+  "text": "Ob Cantibeam beim Start nach einer neuen Version sucht."
+ },
+ {
+  "id": 677,
+  "text": "Automatische Updates"
+ },
+ {
+  "id": 678,
+  "text": "Option",
+  "style": "b"
+ },
+ {
+  "id": 679,
+  "text": "Funktion",
+  "style": "b"
+ },
+ {
+  "id": 680,
+  "text": "Bei jedem Start von Cantibeam nach einer neuen Version suchen"
+ },
+ {
+  "id": 681,
+  "text": "Standardmäßig eingeschaltet. Bei jedem Start fragt Cantibeam GitHub nach der neuesten Veröffentlichung. Gibt es eine neuere Version, fragt es Das Update jetzt herunterladen?: Ja öffnet die Veröffentlichungsseite in Ihrem Browser, Nein macht einfach weiter. Es wird nichts von selbst installiert, und es wird nichts über Sie oder Ihre Gemeinde gesendet."
+ },
+ {
+  "id": 682,
+  "text": "Diese Version"
+ },
+ {
+  "id": 683,
+  "text": "Die Version von Cantibeam, die gerade läuft."
+ },
+ {
+  "id": 685,
+  "text": "Registerkarte Erweitert"
+ },
+ {
+  "id": 686,
+  "text": "Einstellungen, die die meisten Gemeinden nie brauchen. Ändern Sie sie nur, wenn Sie wissen, wofür sie sind."
+ },
+ {
+  "id": 687,
+  "text": "KI-Assistenten"
+ },
+ {
+  "id": 688,
+  "text": "Option",
+  "style": "b"
+ },
+ {
+  "id": 689,
+  "text": "Funktion",
+  "style": "b"
+ },
+ {
+  "id": 690,
+  "text": "KI-Assistenten auf diesem Computer, etwa Claude Code oder Codex, Abläufe erstellen lassen"
+ },
+ {
+  "id": 691,
+  "text": "Schaltet die Verbindung für KI-Assistenten ein oder aus (Kapitel 10). Cantibeam erstellt beim ersten Mal ein Token."
+ },
+ {
+  "id": 692,
+  "text": "Port"
+ },
+ {
+  "id": 693,
+  "text": "Der Port auf diesem Computer, von 1024 bis 65535. Standard: 1112."
+ },
+ {
+  "id": 694,
+  "text": "Adresse"
+ },
+ {
+  "id": 695,
+  "text": "Die Adresse, mit der sich Assistenten verbinden, etwa http://localhost:1112/mcp."
+ },
+ {
+  "id": 696,
+  "text": "Token"
+ },
+ {
+  "id": 697,
+  "text": "Das Geheimnis, das Assistenten senden müssen. Kopieren legt es in die Zwischenablage; Neues Token erstellt ein neues, wonach Assistenten neu eingerichtet werden müssen."
+ },
+ {
+  "id": 698,
+  "text": "Assistent einrichten"
+ },
+ {
+  "id": 699,
+  "text": "Für Claude Code kopieren kopiert einen Befehl zum Einfügen in ein Terminal; Für Codex kopieren kopiert die Zeilen für die config.toml von Codex; Für OpenCode kopieren kopiert eine opencode.json (Kapitel 10)."
+ },
+ {
+  "id": 701,
+  "text": "14. Tastenkürzel"
+ },
+ {
+  "id": 702,
+  "text": "<b>Hilfe > Tastenkürzel</b> zeigt diese Tabelle auch im Programm, mit den Kürzeln, wie Sie sie eingestellt haben. Die Tabelle unten enthält die Standardkürzel. Ändern Sie sie unter <b>Optionen > Tastenkürzel</b>: Klicken Sie in das Feld einer Aktion und drücken Sie die Tasten. Die Rücktaste entfernt das Kürzel, Standard stellt den Standard wieder her, und ein Kürzel, das zwei Aktionen teilen, wird gemeldet. Aktionen ohne Standardkürzel, etwa Nächstes Element, Livebild leeren, die Stoppuhr und die Akkordtasten, können dort ebenfalls eines bekommen."
+ },
+ {
+  "id": 703,
   "text": "Tasten",
   "style": "b"
  },
  {
-  "id": 674,
+  "id": 704,
   "text": "Aktion",
   "style": "b"
  },
  {
-  "id": 675,
+  "id": 705,
   "text": "Ctrl+F"
  },
  {
-  "id": 676,
+  "id": 706,
   "text": "Lieder suchen"
  },
  {
-  "id": 677,
+  "id": 707,
   "text": "Enter"
  },
  {
-  "id": 678,
+  "id": 708,
   "text": "Das ausgewählte Lied oder den ausgewählten Abschnitt zum Ablauf hinzufügen"
  },
  {
-  "id": 679,
+  "id": 709,
   "text": "F5, Ctrl+Enter"
  },
  {
-  "id": 680,
+  "id": 710,
   "text": "Das Element in der Vorschau live schalten"
  },
  {
-  "id": 681,
+  "id": 711,
   "text": "F7"
  },
  {
-  "id": 682,
+  "id": 712,
   "text": "Vor dem Gottesdienst prüfen"
  },
  {
-  "id": 683,
+  "id": 713,
   "text": "Page Down, Ctrl+Right; Space im Live-Bereich"
  },
  {
-  "id": 684,
+  "id": 714,
   "text": "Nächste Folie"
  },
  {
-  "id": 685,
+  "id": 715,
   "text": "Page Up, Ctrl+Left"
  },
  {
-  "id": 686,
+  "id": 716,
   "text": "Vorherige Folie"
  },
  {
-  "id": 687,
+  "id": 717,
   "text": "B, Punkt, Ctrl+B"
  },
  {
-  "id": 688,
+  "id": 718,
   "text": "Schwarzbild"
  },
  {
-  "id": 689,
+  "id": 719,
   "text": "Shift+Buchstabe, dann eine Zahl"
  },
  {
-  "id": 690,
+  "id": 720,
   "text": "Zu einem Abschnitt des Live-Lieds springen: Shift+C Refrain, Shift+V dann 2 Strophe 2"
  },
  {
-  "id": 691,
+  "id": 721,
   "text": "Ctrl+T"
  },
  {
-  "id": 692,
+  "id": 722,
   "text": "Text ausblenden, Hintergrund behalten"
  },
  {
-  "id": 693,
+  "id": 723,
   "text": "Ctrl+L"
  },
  {
-  "id": 694,
+  "id": 724,
   "text": "Logo zeigen"
  },
  {
-  "id": 695,
+  "id": 725,
   "text": "Ctrl+Shift+T"
  },
  {
-  "id": 696,
+  "id": 726,
   "text": "Hintergrund ausblenden, Text behalten"
  },
  {
-  "id": 697,
+  "id": 727,
   "text": "Ctrl+Shift+N"
  },
  {
-  "id": 698,
+  "id": 728,
   "text": "Laufschriften ausblenden"
  },
  {
-  "id": 699,
+  "id": 729,
   "text": "Ctrl+Shift+C"
  },
  {
-  "id": 700,
+  "id": 730,
   "text": "Live-Untertitel ein oder aus"
  },
  {
-  "id": 701,
+  "id": 731,
   "text": "Esc (im Live-Bereich)"
  },
  {
-  "id": 702,
+  "id": 732,
   "text": "Den Live-Bildschirm leeren"
  },
  {
-  "id": 703,
+  "id": 733,
   "text": "Ctrl+Z"
  },
  {
-  "id": 704,
+  "id": 734,
   "text": "Die letzte Änderung am Ablauf oder Live leeren rückgängig machen, je nachdem, was zuletzt kam"
  },
  {
-  "id": 705,
+  "id": 735,
   "text": "Ctrl+Y, Ctrl+Shift+Z"
  },
  {
-  "id": 706,
+  "id": 736,
   "text": "Wiederholen"
  },
  {
-  "id": 707,
+  "id": 737,
   "text": "Shift+F10"
  },
  {
-  "id": 708,
+  "id": 738,
   "text": "Das Menü des ausgewählten Liedes oder Elements im Ablauf öffnen"
  },
  {
-  "id": 709,
+  "id": 739,
   "text": "Ctrl+Shift+P"
  },
  {
-  "id": 710,
+  "id": 740,
   "text": "Das Projektorfenster ein- oder ausblenden"
  },
  {
-  "id": 711,
+  "id": 741,
   "text": "Ctrl+P"
  },
  {
-  "id": 712,
+  "id": 742,
   "text": "Das Liedblatt des ausgewählten Liedes drucken"
  },
  {
-  "id": 713,
+  "id": 743,
   "text": "Alt+Up, Alt+Down"
  },
  {
-  "id": 714,
+  "id": 744,
   "text": "Das ausgewählte Element im Ablauf verschieben (oder ziehen)"
  },
  {
-  "id": 715,
+  "id": 745,
   "text": "Delete"
  },
  {
-  "id": 716,
+  "id": 746,
   "text": "Das ausgewählte Element aus dem Ablauf entfernen"
  },
  {
-  "id": 717,
+  "id": 747,
   "text": "Ctrl+N"
  },
  {
-  "id": 718,
+  "id": 748,
   "text": "Neues Lied"
  },
  {
-  "id": 719,
+  "id": 749,
   "text": "Ctrl+O, Ctrl+S, Ctrl+Shift+S"
  },
  {
-  "id": 720,
+  "id": 750,
   "text": "Ablauf öffnen, speichern, speichern unter"
  },
  {
-  "id": 722,
+  "id": 752,
   "text": "15. Wo Ihre Daten gespeichert sind"
  },
  {
-  "id": 723,
+  "id": 753,
   "text": "Plattform",
   "style": "b"
  },
  {
-  "id": 724,
+  "id": 754,
   "text": "Ordner",
   "style": "b"
  },
  {
-  "id": 725,
+  "id": 755,
   "text": "Windows"
  },
  {
-  "id": 726,
+  "id": 756,
   "text": "%APPDATA%\\Cantibeam (meist C:\\Users\\<name>\\AppData\\Roaming\\Cantibeam)"
  },
  {
-  "id": 727,
+  "id": 757,
   "text": "Linux"
  },
  {
-  "id": 728,
+  "id": 758,
   "text": "~/.config/Cantibeam"
  },
  {
-  "id": 729,
+  "id": 759,
   "text": "macOS"
  },
  {
-  "id": 730,
+  "id": 760,
   "text": "~/Library/Application Support/Cantibeam"
  },
  {
-  "id": 732,
+  "id": 762,
   "text": "Der Ordner enthält die Liederdatenbank (cantibeam.db), settings.json, die Ordner bibles und media, gespeicherte Abläufe, Protokolldateien, das Zertifikat der Fernbedienung und den Ordner recovery mit Kopien ungespeicherter Arbeit (Kapitel 7). Sichern Sie ihn, um Ihre Lieder zu schützen (siehe Sicherungen unten). Ein unerwarteter Fehler schließt weder Cantibeam noch den Projektor: Er wird in der Statusleiste gezeigt, zur Liste der Probleme hinzugefügt (Kapitel 2) und in eine datierte Datei im Ordner logs geschrieben (<b>Hilfe > Protokollordner öffnen</b>). Protokolle, die älter als 30 Tage sind, werden entfernt."
  },
  {
-  "id": 733,
+  "id": 763,
   "text": "Portable Nutzung"
  },
  {
-  "id": 734,
+  "id": 764,
   "text": "Um alles an einem anderen Ort aufzubewahren, zum Beispiel auf einem USB-Stick, legen Sie eine leere Datei namens portable neben die Programmdatei von Cantibeam; die Daten werden dann neben dem Programm gespeichert. Alternativ setzen Sie die Umgebungsvariable CANTIBEAM_HOME auf den gewünschten Ordner."
  },
  {
-  "id": 735,
+  "id": 765,
   "text": "Sicherungen"
  },
  {
-  "id": 736,
-  "text": "Cantibeam erstellt bei jedem Start eine Sicherung der Bibliothek, einige Sekunden nachdem sich das Hauptfenster öffnet. Die zehn neuesten automatischen Sicherungen werden im Ordner backups im Datenordner aufbewahrt; ältere werden gelöscht. Wie viele aufbewahrt werden und der Ordner werden unter Optionen > Allgemein bei Sicherungen eingestellt. Ein Ordner auf einem anderen Laufwerk oder in der Cloud schützt sie auch, wenn dieser Computer ausfällt. Solange die Bibliothek noch leer ist, wird nichts gesichert."
+  "id": 766,
+  "text": "Cantibeam erstellt bei jedem Start eine Sicherung der Bibliothek, einige Sekunden nachdem sich das Hauptfenster öffnet. Die zehn neuesten automatischen Sicherungen werden im Ordner backups im Datenordner aufbewahrt, dazu die neueste jedes der letzten sieben Tage und vier Wochen; ältere werden gelöscht. Wie viele aufbewahrt werden und der Ordner werden unter Optionen > Allgemein bei Sicherungen eingestellt. Ein Ordner auf einem anderen Laufwerk oder in der Cloud schützt sie auch, wenn dieser Computer ausfällt. Solange die Bibliothek noch leer ist, wird nichts gesichert."
  },
  {
-  "id": 737,
+  "id": 767,
   "text": "Um selbst eine Sicherung zu erstellen, wählen Sie Datei > Bibliothek sichern... und wählen Sie, wo die ZIP-Datei gespeichert werden soll, zum Beispiel auf einem USB-Stick oder in einem Cloud-Ordner; sie muss außerhalb des Datenordners liegen, abgesehen von dessen Ordner backups. Die Sicherung enthält die Liederdatenbank, Einstellungen, Bibeln, Medien, Bilder aus geöffneten Abläufen und den Ordner schedules. Die Datenbank wird sicher kopiert, sodass Sie sichern können, während Cantibeam läuft. Protokolldateien, wiederherstellbare Dateien und Kopien ungespeicherter Arbeit werden ausgelassen."
  },
  {
-  "id": 738,
+  "id": 768,
   "text": "KI-Schlüssel und das Token für Assistenten sind nicht in der Sicherung, sodass ein verlorener USB-Stick niemandem Ihre Schlüssel gibt. Eine Wiederherstellung behält die Schlüssel, die dieser Computer bereits hat; auf einem anderen Computer geben Sie sie in den Optionen erneut ein. Das Zertifikat der Fernbedienung wird ebenfalls ausgelassen; Cantibeam erstellt ein neues, und Telefone warnen dann noch einmal davor."
  },
  {
-  "id": 739,
+  "id": 769,
   "text": "Um zu einer Sicherung zurückzukehren, wählen Sie Datei > Sicherung wiederherstellen... Das Fenster listet die Sicherungen im Sicherungsordner auf, die neuesten zuerst; Andere Sicherungsdatei... öffnet eine an einem anderen Ort gespeicherte, etwa auf einem USB-Stick. Wählen Sie eine Sicherung und drücken Sie Wiederherstellen... Nach Ihrer Bestätigung schließt sich Cantibeam, setzt Lieder, Einstellungen, Bibeln, Medien und Abläufe aus der Sicherung ein und startet neu. Der vorherige Stand wird zuerst als Sicherung vor einer Wiederherstellung gespeichert, sodass eine Wiederherstellung auf dieselbe Weise rückgängig gemacht werden kann."
  },
  {
-  "id": 740,
+  "id": 770,
+  "text": "Ist die Liederdatenbank so beschädigt, dass sie sich nicht öffnen lässt, legt Cantibeam sie beim Start beiseite und setzt die Lieder aus der neuesten Sicherung ein, die sich öffnen lässt; Bibeln, Medien und Einstellungen bleiben, wie sie sind. Ohne eine solche Sicherung startet es mit einer leeren Bibliothek. Eine Meldung sagt, was geschehen ist, und bei diesem Start wird keine automatische Sicherung erstellt, sodass die guten Sicherungen erhalten bleiben."
+ },
+ {
+  "id": 771,
   "text": "Lieder exportieren"
  },
  {
-  "id": 741,
+  "id": 772,
   "text": "Um Ihre Lieder in ein anderes Programm mitzunehmen oder sie in lesbarer Form aufzubewahren, wählen Sie <b>Bibliothek > Lieder exportieren</b> und dann <b>Als OpenLyrics (OpenLP und andere)...</b> oder <b>Als ChordPro...</b> und wählen Sie einen Ordner. Jedes Lied der Bibliothek wird eine eigene Datei, benannt nach Titel und Autor. OpenLyrics-Dateien behalten Titel, Autoren, Copyright, CCLI-Nummer, Tonart, Notizen, Reihenfolge und Übersetzungen; ChordPro-Dateien behalten die wichtigsten Angaben und den Liedtext. In beiden werden Akkorde in den Text geschrieben, wie in [G]Amazing [C]grace. Cantibeam liest beide Formate mit Datei > Lieder aus anderen Programmen importieren... wieder ein."
  },
  {
-  "id": 742,
+  "id": 773,
   "text": "16. Hilfe und Rückmeldungen"
  },
  {
-  "id": 743,
+  "id": 774,
   "text": "Haben Sie ein Problem gefunden oder einen Vorschlag? Eröffnen Sie ein Issue auf der Projektseite von Cantibeam auf GitHub, https://github.com/dib0/Cantibeam (<b>Hilfe > Über Cantibeam</b> zeigt die Adresse ebenfalls), und beschreiben Sie Schritt für Schritt, wie das Problem nach dem Start von Cantibeam auftritt. Je mehr Details, desto leichter lässt es sich beheben."
  },
  {
-  "id": 744,
+  "id": 775,
   "text": "Wenn eine neue Version von Cantibeam erscheint, meldet Cantibeam das beim Start und bietet an, die Downloadseite auf GitHub zu öffnen. Soll es nicht mehr suchen, schalten Sie die Option unter <b>Extras > Optionen > Updates</b> aus (Kapitel 13). Neue Versionen stehen immer auf der Releases-Seite des Projekts."
  },
  {
-  "id": 745,
+  "id": 776,
   "text": "Cantibeam ist freie Software unter der GNU General Public License v3.0. Es ist eine Portierung von Quelea und verdankt sein Design, seine Formate und jahrelange Praxiserfahrung Quelea und allen, die dazu beigetragen haben."
  }
 ]

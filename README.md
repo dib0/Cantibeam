@@ -51,6 +51,8 @@ The main window has four panels, left to right: **library** (songs, Bible, media
 - Right-click a song for add, edit, print, new and delete, or a schedule item for go live, edit, move, remove and undo.
 - The **Add** button above the schedule adds any kind of item: songs and Bible passages (it opens their tab to choose from), pictures, a picture group, video, audio, a presentation, an announcement or a countdown.
 - Before the service, press **F7** (Tools > Check before the service, or the check button above the schedule): it lists missing pictures and videos, presentations that could not be opened, video that cannot play, items with nothing to show, theme backgrounds that are gone, an unsaved schedule, and a projector or stage screen that is not connected. Pick a finding to go to its item.
+- **Tools > Rehearse the service...** runs the whole service on this computer's screen, never the projector, with the slides in the projector's shape and a clock per item. **Finish and report** adds to the check: slides whose text does not fit on the projector even at the smallest size, songs without a CCLI number (public domain excepted), chosen verses a song does not have, the time per item and the items not reached. The report can be copied.
+- The light at the left of the status bar shows whether everything is ready: green, orange or red for the projector, the video player, the phone pages and AI connection, disk space, memory, the portal sync and, on a standby, the main computer. Point at it for a short description; click it for every part.
 - Select a schedule item to preview it, then press **F5** to put it live. The projector window opens on your second screen. A screen chosen in **Options > Display** is remembered by its name and resolution, so it is found again when the projector is plugged in later or the screens are listed in another order; the projector window moves to it when it is connected during the service.
 - Step through slides with **Page Down / Page Up**. Presentation clickers work out of the box (they send these keys, plus **B** for a black screen).
 - During a song, jump to a section with **Shift** and its letter: **Shift+C** for the chorus, **Shift+B** for the bridge, **Shift+V** for the next verse, or **Shift+V** then **2** for verse 2 (the same keys as the song's sequence). The section keys are also buttons above the live slides.
@@ -111,6 +113,7 @@ For a slideshow before the service, add an image group, then **Edit item** on it
 
 - **Video and audio** play when they go live, with play/pause, stop, seek, repeat and volume under the live panel. Playback uses VLC: it is included in the Windows installer; on Linux install the `vlc` package.
 - **Presentations** show one slide per page. PDF works everywhere. PowerPoint files are converted by Microsoft PowerPoint when it is installed, otherwise by LibreOffice; the pages are cached, so this happens once.
+- **Hymn board** (Add > Add hymn board): a slide with the songs of the schedule by song book, number and chosen verses, such as *Psalm 42: 1, 3* and *Opwekking 733*, as on the hymn board (liedbord) in church. It follows the schedule while live, like the order of service.
 - **Countdowns** count down a number of minutes from going live, or to a time of day, with your own text such as "The service starts in {time}".
 - **Notices** (Projection > Notices...) scroll along the bottom of the projector over whatever is live, a set number of times or until removed.
 - **Video backgrounds:** in Tools > Themes a theme's background can be a colour, a picture or a video. A video plays silently in a loop behind the text while the item is live.
@@ -135,6 +138,8 @@ Turn on phones and tablets under **Options > Network** to serve pages on the loc
 The remote control is encrypted (HTTPS) with a certificate Cantibeam makes itself and keeps in the data folder (encrypted for your Windows account). Because no public authority signed it, a phone warns the first time it opens the remote control; accept the warning once. Options shows the certificate's fingerprint to compare with what the phone shows. Encryption can be turned off under **Encrypt the remote control (HTTPS)**; the password can then be read on the network. The lyrics page stays plain HTTP on port 1111. Use a password you use nowhere else. Windows may ask to allow Cantibeam through the firewall the first time.
 
 To add your own content to the lyrics page, such as a statistics script (Plausible, Matomo, Google Analytics) or a notice, fill in **Extra HTML for the lyrics page** in the same section. It is added unchanged before the end of the page body. While it is filled in, the lyrics page may run inline scripts and load scripts, styles and images from other sites; the remote control page keeps its strict policy. Only add code you trust. Because the remote control is on another port, a script on the lyrics page cannot sign in to it or send commands.
+
+On the lyrics page each phone picks its own reading style with the **Aa** button: one of the live song's translations (or none), only the translation, large or extra large text, high contrast, and an easy-to-read font for people with dyslexia. The choice is kept on that phone only.
 
 Under **Lyrics page content** you choose whether the page shows the title and offers the Chords check box. Without the check box chords are never shown, so a song is always shown with its translation under each line. **Text when nothing is shown** (for example a welcome) appears on the lyrics page before the service starts, after Clear, and while the screen is black or the text is hidden. Open pages change at once.
 
@@ -169,6 +174,10 @@ The interface, the lyrics page and the remote are available in English, Dutch, G
 
 Set the `CANTIBEAM_HOME` environment variable, or place an empty file named `portable` next to the executable, to keep data elsewhere (for example on a USB stick). Uninstalling never deletes this data.
 
+### Standby computer
+
+A second computer with Cantibeam can stand by during the service. Turn on the control API on the main computer (Options > Network), then on the standby tick **This computer is a standby** under **Standby computer** and enter the main computer's remote address and control token. The standby loads the main computer's schedule with its media whenever it changes and follows what is live. When the main computer stops answering for longer than the takeover time (5 seconds by default), the standby shows the same item and slide on its own projector; **Hand back** in its status bar clears it again. Closing the main Cantibeam on purpose is not taken for a failure. The main computer's certificate is trusted at the first connection and pinned. Optionally the standby shows the live screen all the time, for a video switcher. See [docs/control-api.md](docs/control-api.md).
+
 ### Backups and exporting songs
 
 **File > Back up library...** saves a zip with the song library, settings, Bibles, media and schedules (the database is copied safely while Cantibeam runs). AI keys and the assistant token are left out, so enter them again after restoring. To restore, close Cantibeam and unzip the backup as the data folder above (rename the old folder first).
@@ -177,7 +186,7 @@ Set the `CANTIBEAM_HOME` environment variable, or place an empty file named `por
 
 ### If Cantibeam stops unexpectedly
 
-While a schedule has unsaved changes, Cantibeam keeps a copy of it in the `recovery` folder of the data folder, about a second after each change. A song open in the song editor is copied every few seconds while it changes. When Cantibeam closes normally, the copies are removed. After a crash or power cut, the next start offers to restore the schedule (unsaved, still linked to its file) and to reopen the song in the editor with its changes. Work that is not restored then is not offered again.
+While a schedule has unsaved changes, Cantibeam keeps a copy of it in the `recovery` folder of the data folder, about a second after each change. A song open in the song editor is copied every few seconds while it changes. When Cantibeam closes normally, the copies are removed. After a crash or power cut, the next start offers to restore the schedule (unsaved, still linked to its file) and to reopen the song in the editor with its changes. Work that is not restored then is not offered again. When work of more than one session is left over, each is offered in turn.
 
 Pictures, videos and other media saved inside a schedule file are unpacked to the `embedded` folder of the data folder when the schedule is opened; they do not show in the Media tab. A schedule is not opened when its media together are over 8 GB, or would leave less than 1 GB of free disk space.
 
