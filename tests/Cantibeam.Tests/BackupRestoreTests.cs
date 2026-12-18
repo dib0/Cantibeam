@@ -147,7 +147,7 @@ public sealed class BackupRestoreTests : IDisposable
         SqliteConnection.ClearAllPools();
         File.Delete(Path.Combine(paths.BiblesDirectory, "kjv.xml"));
         await File.WriteAllTextAsync(Path.Combine(paths.MediaDirectory, "new.png"), "x", Ct);
-        await File.WriteAllTextAsync(paths.SettingsFile, """{ "ChurchCcliNumber": "222", "AiApiKeys": { "Claude": "new-secret" }, "McpToken": "token" }""", Ct);
+        await File.WriteAllTextAsync(paths.SettingsFile, """{ "ChurchCcliNumber": "222", "AiApiKeys": { "Claude": "new-secret" }, "McpToken": "token", "StandbyToken": "standby" }""", Ct);
         await File.WriteAllTextAsync(paths.DatabaseFile + "-wal", "stale", Ct);
 
         var now = new DateTime(2026, 12, 10, 10, 0, 0);
@@ -161,6 +161,7 @@ public sealed class BackupRestoreTests : IDisposable
         Assert.Equal("111", (string?)settings["ChurchCcliNumber"]);
         Assert.Equal("new-secret", (string?)settings["AiApiKeys"]!["Claude"]);
         Assert.Equal("token", (string?)settings["McpToken"]);
+        Assert.Equal("standby", (string?)settings["StandbyToken"]);
         Assert.False(Directory.Exists(Path.Combine(paths.Root, "restore-staging")));
         Assert.False(Directory.Exists(Path.Combine(paths.Root, "restore-previous")));
 

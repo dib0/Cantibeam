@@ -234,6 +234,37 @@ public sealed class AppSettings
         set => ControlToken = string.IsNullOrEmpty(value) ? null : Security.ApiKeyProtector.Protect(value);
     }
 
+    /// <summary>
+    /// This computer is a standby: it follows the live screen of the Cantibeam at <see cref="StandbyAddress"/> through
+    /// its control API and takes over the projector when that one stops answering.
+    /// </summary>
+    public bool StandbyEnabled { get; set; }
+
+    /// <summary>The main computer's remote control address, such as https://192.168.1.20:1113.</summary>
+    public string? StandbyAddress { get; set; }
+
+    /// <summary>The main computer's control token as stored, protected; use <see cref="StandbyTokenValue"/>.</summary>
+    public string? StandbyToken { get; set; }
+
+    [JsonIgnore]
+    public string? StandbyTokenValue
+    {
+        get => Security.ApiKeyProtector.Unprotect(StandbyToken);
+        set => StandbyToken = string.IsNullOrEmpty(value) ? null : Security.ApiKeyProtector.Protect(value);
+    }
+
+    /// <summary>
+    /// The main computer's certificate (SHA-256, hex), trusted at the first connection; another certificate is refused.
+    /// Cleared when the address changes.
+    /// </summary>
+    public string? StandbyCertificate { get; set; }
+
+    /// <summary>After how many seconds without an answer from the main computer this one takes over (2 to 60).</summary>
+    public int StandbyTakeoverSeconds { get; set; } = 5;
+
+    /// <summary>Show the main computer's live screen here all the time, not only after taking over (for a video switcher).</summary>
+    public bool StandbyMirror { get; set; }
+
     /// <summary>Use a Stream Deck plugged into this computer directly, without the Elgato software.</summary>
     public bool StreamDeckEnabled { get; set; }
 

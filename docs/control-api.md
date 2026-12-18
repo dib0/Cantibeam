@@ -24,6 +24,8 @@ tries from one address, requests from it answer `429` for five minutes. With the
 ```json
 {
   "version": 42,
+  "quiet": 120,
+  "closing": false,
   "look": 3,
   "page": { },
   "state": {
@@ -36,6 +38,7 @@ tries from one address, requests from it answer `429` for five minutes. With the
     "areNoticesHidden": false,
     "areCaptionsOn": false,
     "liveItem": 2,
+    "scheduleRevision": 7,
     "slides": [ { "label": "Verse 1", "lines": ["..."], "chords": [], "translation": [] } ],
     "schedule": [ { "title": "Welcome", "kind": "Announcement" } ],
     "stage": { "message": "", "showClock": true, "showTimers": true, "itemStartedAt": null, "serviceStartedAt": null, "stopwatch": "0:00", "isStopwatchRunning": false, "transpose": 0 }
@@ -45,7 +48,32 @@ tries from one address, requests from it answer `429` for five minutes. With the
 
 `liveItem` is the position of the live item in `schedule` (from 0), or -1 when nothing is live; `index` is the live
 slide. To wait for a change instead of polling, pass the last version: `GET /api/v1/state?v=42` answers as soon as
-the state differs, or after 20 seconds with the same state.
+the state differs, or after 20 seconds with the same state. `wait` shortens that: `?v=42&wait=2` answers after at
+most 2 seconds (1 to 20).
+
+`quiet` is how many milliseconds ago Cantibeam's screen last said it is alive (it does several times a second); a
+large number means the program hangs, even though its server still answers. `closing` is `true` once Cantibeam is
+being closed on purpose. `scheduleRevision` changes whenever the schedule changes.
+
+## The schedule
+
+`GET /api/v1/schedule` returns the schedule as a Cantibeam schedule file (`application/zip`, the `.cbschedule`
+format), with its pictures, videos and other media. A standby computer uses it; see below.
+
+## Standby computer
+
+A second Cantibeam can follow this one and take over the projector when it stops answering. On the second computer,
+in **Options > Network > Standby computer**, turn on **This computer is a standby**, type this computer's remote
+control address (such as `https://192.168.1.20:1113`) and paste its control token. The standby then:
+
+- loads this computer's schedule, again whenever it changes;
+- asks for the state every 2 seconds (`?v=...&wait=2`), and trusts the certificate it sees the first time only;
+- takes over when there is no answer, or `quiet` stays above the takeover time (default 5 seconds): it shows the
+  same item and slide on its own projector, or the words from `slides` when it lacks the item;
+- does nothing when `closing` was `true`, or when nothing was live.
+
+**Hand back** in its status bar clears its screen again. With **Show the main computer's live screen here all the
+time** it mirrors the live screen continuously, for instance as a second input of a video switcher.
 
 ## Sending commands
 

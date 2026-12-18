@@ -28,7 +28,7 @@ public static class LibraryRestore
     // What a backup may put back; anything else in the zip is left out.
     private static readonly string[] Folders = ["bibles", "media", "embedded", "schedules"];
 
-    private static readonly string[] SecretSettings = ["AiApiKeys", "McpToken"];
+    private static readonly string[] SecretSettings = ["AiApiKeys", "McpToken", "StandbyToken"];
 
     private static string PendingFile(AppPaths paths) => Path.Combine(paths.Root, PendingName);
 

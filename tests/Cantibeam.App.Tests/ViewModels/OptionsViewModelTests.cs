@@ -466,6 +466,51 @@ public sealed class OptionsViewModelTests
         Assert.True(new OptionsViewModel(settings, [], [], []).ControlApiEnabled);
     }
 
+    [Theory]
+    [InlineData("192.168.1.20", "https://192.168.1.20:1113/")]
+    [InlineData("192.168.1.20:2000", "https://192.168.1.20:2000/")]
+    [InlineData("http://kerk-pc:1113/remote", "http://kerk-pc:1113/remote")]
+    [InlineData("https://kerk-pc:443", "https://kerk-pc/")]
+    [InlineData("ftp://kerk-pc", null)]
+    [InlineData("  ", null)]
+    [InlineData("http://", null)]
+    public void The_standby_address_is_completed_as_typed(string typed, string? expected) =>
+        Assert.Equal(expected, OptionsViewModel.StandbyAddressUri(typed)?.ToString());
+
+    [Fact]
+    public void The_standby_settings_are_saved_and_another_address_trusts_its_certificate_anew()
+    {
+        var settings = new AppSettings { StandbyCertificate = "AB" };
+        var vm = new OptionsViewModel(settings, [], [], []);
+        Assert.Equal(string.Empty, vm.StandbyAddressProblem);
+        vm.StandbyEnabled = true;
+        Assert.StartsWith("Type the main computer's", vm.StandbyAddressProblem, StringComparison.Ordinal);
+        vm.StandbyAddress = "192.168.1.20";
+        Assert.Equal(string.Empty, vm.StandbyAddressProblem);
+        vm.StandbyToken = " a-token ";
+        vm.StandbyTakeoverSeconds = 500;
+        vm.StandbyMirror = true;
+        vm.Apply();
+        Assert.Equal(("https://192.168.1.20:1113", "a-token", 60, true, true, null),
+            (settings.StandbyAddress, settings.StandbyTokenValue, settings.StandbyTakeoverSeconds, settings.StandbyEnabled, settings.StandbyMirror, settings.StandbyCertificate));
+
+        // The same address keeps the trusted certificate; another one forgets it.
+        settings.StandbyCertificate = "CD";
+        vm = new OptionsViewModel(settings, [], [], []);
+        Assert.Equal(("https://192.168.1.20:1113", "a-token"), (vm.StandbyAddress, vm.StandbyToken));
+        vm.Apply();
+        Assert.Equal("CD", settings.StandbyCertificate);
+        vm.StandbyAddress = "192.168.1.21";
+        vm.Apply();
+        Assert.Null(settings.StandbyCertificate);
+
+        // Without a token it cannot follow.
+        vm.StandbyToken = string.Empty;
+        vm.Apply();
+        Assert.False(settings.StandbyEnabled);
+        Assert.Null(settings.StandbyTokenValue);
+    }
+
     [Fact]
     public void The_media_fade_out_is_saved_within_limits()
     {

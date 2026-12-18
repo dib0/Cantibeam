@@ -157,6 +157,12 @@
       <Border DockPanel.Dock="Bottom" Classes="statusbar">
         <DockPanel>
           <TextBlock DockPanel.Dock="Right" Text="{Binding LiveControl.LiveStatus}" FontWeight="SemiBold" Foreground="{DynamicResource LiveBrush}" />
+          <Button DockPanel.Dock="Right" x:Name="HandBackButton" Content="Hand back" Padding="6,1" Margin="0,0,8,0" VerticalAlignment="Center"
+                  Command="{Binding HandBackCommand}" IsVisible="{Binding IsStandbyTakenOver}"
+                  ToolTip.Tip="Give the screen back to the main computer: this computer clears its live screen and follows again" />
+          <TextBlock x:Name="StandbyStatusText" DockPanel.Dock="Right" Text="{Binding StandbyStatus}" FontSize="13" Margin="0,0,16,0" VerticalAlignment="Center"
+                     Classes="subtle" Classes.takenOver="{Binding IsStandbyTakenOver}" IsVisible="{Binding IsStandby}"
+                     ToolTip.Tip="This computer is a standby: it follows the main computer and takes over the screen when that one stops answering (Options &gt; Network)" />
           <TextBlock x:Name="MidiStatusText" DockPanel.Dock="Right" Text="{Binding MidiStatus}" Classes="subtle" FontSize="13" Margin="0,0,16,0" VerticalAlignment="Center"
                      ToolTip.Tip="The MIDI device whose notes run actions; set them in Options &gt; MIDI" />
           <TextBlock DockPanel.Dock="Right" Text="{Binding StreamDeckStatus}" Classes="subtle" FontSize="13" Margin="0,0,16,0" VerticalAlignment="Center"

@@ -113,6 +113,11 @@ public sealed partial class OptionsViewModel : ViewModelBase
         McpEnabled = settings.McpEnabled;
         ControlToken = settings.ControlTokenValue ?? string.Empty;
         ControlApiEnabled = settings.ControlApiEnabled;
+        StandbyEnabled = settings.StandbyEnabled;
+        StandbyAddress = settings.StandbyAddress ?? string.Empty;
+        StandbyToken = settings.StandbyTokenValue ?? string.Empty;
+        StandbyTakeoverSeconds = Math.Clamp(settings.StandbyTakeoverSeconds, 2, 60);
+        StandbyMirror = settings.StandbyMirror;
         StreamDeckEnabled = settings.StreamDeckEnabled;
         StreamDeckBrightness = settings.StreamDeckBrightness;
         var keys = Math.Clamp(settings.StreamDeckKeys.Count, StreamDeckKeysShown, 32);
@@ -411,6 +416,51 @@ public sealed partial class OptionsViewModel : ViewModelBase
             await CopyText(ControlToken);
             ControlCopyStatus = Loc.T("Copied.");
         }
+    }
+
+    // ---- Standby computer ----
+
+    [ObservableProperty] public partial bool StandbyEnabled { get; set; }
+
+    [ObservableProperty] public partial string StandbyAddress { get; set; } = string.Empty;
+
+    [ObservableProperty] public partial string StandbyToken { get; set; } = string.Empty;
+
+    [ObservableProperty] public partial decimal? StandbyTakeoverSeconds { get; set; } = 5;
+
+    [ObservableProperty] public partial bool StandbyMirror { get; set; }
+
+    /// <summary>A problem with the standby address as typed, or empty.</summary>
+    public string StandbyAddressProblem =>
+        !StandbyEnabled || StandbyAddressUri(StandbyAddress) is not null ? string.Empty
+        : Loc.T("Type the main computer's remote control address, for example https://192.168.1.20:1113.");
+
+    partial void OnStandbyAddressChanged(string value) => OnPropertyChanged(nameof(StandbyAddressProblem));
+
+    partial void OnStandbyEnabledChanged(bool value) => OnPropertyChanged(nameof(StandbyAddressProblem));
+
+    /// <summary>The address as typed, with https:// and the default port added when left out; null when it is no address.</summary>
+    public static Uri? StandbyAddressUri(string? text)
+    {
+        var typed = text?.Trim() ?? string.Empty;
+        if (typed.Length == 0)
+        {
+            return null;
+        }
+
+        if (!typed.Contains("://", StringComparison.Ordinal))
+        {
+            typed = "https://" + typed;
+        }
+
+        if (!Uri.TryCreate(typed, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https") || string.IsNullOrEmpty(uri.Host))
+        {
+            return null;
+        }
+
+        return uri.IsDefaultPort && !typed.Contains(":" + uri.Port, StringComparison.Ordinal)
+            ? new UriBuilder(uri) { Port = 1113 }.Uri
+            : uri;
     }
 
     // ---- Stream Deck plugged into this computer ----
@@ -778,6 +828,18 @@ public sealed partial class OptionsViewModel : ViewModelBase
         _settings.McpEnabled = McpEnabled;
         _settings.ControlApiEnabled = ControlApiEnabled && !string.IsNullOrEmpty(ControlToken);
         _settings.ControlTokenValue = ControlToken;
+        var standbyAddress = StandbyAddressUri(StandbyAddress)?.GetLeftPart(UriPartial.Authority);
+        if (!string.Equals(standbyAddress, _settings.StandbyAddress, StringComparison.OrdinalIgnoreCase) || !_settings.StandbyEnabled)
+        {
+            // Another computer, or turned on again: its certificate is trusted at the first connection.
+            _settings.StandbyCertificate = null;
+        }
+
+        _settings.StandbyAddress = standbyAddress;
+        _settings.StandbyTokenValue = string.IsNullOrWhiteSpace(StandbyToken) ? null : StandbyToken.Trim();
+        _settings.StandbyEnabled = StandbyEnabled && standbyAddress is not null && _settings.StandbyTokenValue is not null;
+        _settings.StandbyTakeoverSeconds = (int)Math.Clamp(StandbyTakeoverSeconds ?? 5, 2, 60);
+        _settings.StandbyMirror = StandbyMirror;
         _settings.StreamDeckEnabled = StreamDeckEnabled;
         _settings.StreamDeckBrightness = (int)Math.Clamp(StreamDeckBrightness ?? 70, 10, 100);
         _settings.StreamDeckKeys = [.. StreamDeckKeys.Select(k => k.ToKey().ToString())];

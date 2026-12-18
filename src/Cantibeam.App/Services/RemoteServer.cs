@@ -124,7 +124,7 @@ public sealed partial class RemoteServer : IAsyncDisposable
     // What each port serves. The lyrics page may carry the church's own scripts (custom HTML), so the remote
     // control and its sign-in live on another port: another web origin, which those scripts cannot reach.
     private static readonly HashSet<string> LyricsPaths = ["/", "/stage", "/style.css", "/lyrics-look.css", "/lyrics.js", "/stage.js", "/api/state"];
-    private static readonly HashSet<string> RemotePaths = ["/remote", "/style.css", "/remote.js", "/api/state", "/api/session", "/api/login", "/api/command", "/api/v1/state", "/api/v1/command"];
+    private static readonly HashSet<string> RemotePaths = ["/remote", "/style.css", "/remote.js", "/api/state", "/api/session", "/api/login", "/api/command", "/api/v1/state", "/api/v1/command", "/api/v1/schedule"];
 
     /// <summary>
     /// Starts the server, or restarts it when a port or the password changed; throws
@@ -233,6 +233,51 @@ public sealed partial class RemoteServer : IAsyncDisposable
 
     public async ValueTask DisposeAsync() => await StopAsync();
 
+    // When the program last said it is alive (Environment.TickCount64), and whether it is closing.
+    private long _lastBeat = Environment.TickCount64;
+    private bool _closing;
+
+    /// <summary>
+    /// Says the program is alive: called from the UI thread a few times a second. A standby computer reads how long
+    /// ago that was ("quiet" in the control API's state) to tell a frozen program from a quiet service.
+    /// </summary>
+    public void Beat() => Interlocked.Exchange(ref _lastBeat, Environment.TickCount64);
+
+    /// <summary>Milliseconds since the last <see cref="Beat"/>.</summary>
+    public long QuietMilliseconds => Environment.TickCount64 - Interlocked.Read(ref _lastBeat);
+
+    /// <summary>
+    /// Tells waiting clients the program is closing on purpose (the service is over), so a standby computer does not
+    /// take over the screen.
+    /// </summary>
+    public void Closing()
+    {
+        TaskCompletionSource changed;
+        lock (_stateGate)
+        {
+            if (_closing)
+            {
+                return;
+            }
+
+            _closing = true;
+            _version++;
+            changed = _changed;
+            _changed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        }
+
+        changed.TrySetResult();
+    }
+
+    /// <summary>
+    /// Writes the schedule as a schedule file, media included, for a standby computer (<c>/api/v1/schedule</c>); null
+    /// answers 404.
+    /// </summary>
+    public Func<Stream, CancellationToken, Task>? ScheduleWriter { get; set; }
+
+    /// <summary>The longest a control API client may ask the state request to wait (<c>wait</c>, in seconds).</summary>
+    public static int MaxWaitSeconds => (int)PollTimeout.TotalSeconds;
+
     /// <summary>Publishes the live state (JSON); waiting pages get it when it differs from the last one.</summary>
     public void Publish(object state)
     {
@@ -298,28 +343,48 @@ public sealed partial class RemoteServer : IAsyncDisposable
         // The control API: the same state and commands as the remote control, for tools that send a token instead
         // of signing in (a Stream Deck plugin, Bitfocus Companion). A token cannot be sent by another web page, so
         // it needs no extra header.
-        app.MapGet("/api/v1/state", async (HttpContext context, long? v) =>
+        app.MapGet("/api/v1/state", async (HttpContext context, long? v, int? wait) =>
         {
             if (CheckControlToken(context) is { } refused)
             {
                 return refused;
             }
 
-            Task wait;
+            Task changed;
             lock (_stateGate)
             {
-                wait = _changed.Task;
+                changed = _changed.Task;
                 if (v != _version)
                 {
                     return StateJson();
                 }
             }
 
-            await Task.WhenAny(wait, Task.Delay(PollTimeout, context.RequestAborted));
+            // A standby computer asks often (wait=2): it must notice within seconds when this program stops.
+            var timeout = wait is { } seconds ? TimeSpan.FromSeconds(Math.Clamp(seconds, 1, MaxWaitSeconds)) : PollTimeout;
+            await Task.WhenAny(changed, Task.Delay(timeout, context.RequestAborted));
             lock (_stateGate)
             {
                 return StateJson();
             }
+        });
+
+        app.MapGet("/api/v1/schedule", async (HttpContext context) =>
+        {
+            if (CheckControlToken(context) is { } refused)
+            {
+                await refused.ExecuteAsync(context);
+                return;
+            }
+
+            if (ScheduleWriter is not { } writer)
+            {
+                context.Response.StatusCode = StatusCodes.Status404NotFound;
+                return;
+            }
+
+            context.Response.ContentType = "application/zip";
+            await writer(context.Response.Body, context.RequestAborted);
         });
 
         app.MapPost("/api/v1/command", async (HttpContext context) =>
@@ -442,8 +507,9 @@ public sealed partial class RemoteServer : IAsyncDisposable
 
     // Called with _stateGate held. "look" tells the lyrics page to load its font and colours again; "page" says
     // whether it shows the title and the Chords check box, and its text for when nothing is live.
+    // "quiet" is how long ago the program last said it is alive, "closing" whether it is closing on purpose.
     private IResult StateJson() =>
-        Results.Content($"{{\"version\":{_version},\"look\":{_lookVersion},\"page\":{_lyricsPageOptions},\"state\":{_state}}}", "application/json");
+        Results.Content($"{{\"version\":{_version},\"look\":{_lookVersion},\"quiet\":{QuietMilliseconds},\"closing\":{(_closing ? "true" : "false")},\"page\":{_lyricsPageOptions},\"state\":{_state}}}", "application/json");
 
     private static readonly HashSet<string> KnownActions =
         ["next", "previous", "black", "hide", "background", "notices", "captions", "logo", "clear", "slide", "item", "next-item", "previous-item", "section", "message", "clear-message", "stopwatch", "stopwatch-reset", "transpose-up", "transpose-down", "transpose-reset"];

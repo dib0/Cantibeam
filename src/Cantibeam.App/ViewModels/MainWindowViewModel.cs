@@ -65,9 +65,17 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         ErrorHandling.Reported += OnErrorReported;
         _services.Bibles.Changed += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
             Bible.SetBibles(_services.Bibles.Bibles, _services.Settings.DefaultBible, _services.Settings.SecondBible));
-        Document.Changed += (_, _) => OnScheduleChanged();
+        Document.Changed += (_, _) =>
+        {
+            _scheduleRevision++;
+            OnScheduleChanged();
+        };
         Document.Replaced += (_, _) => OnScheduleReplaced();
-        Document.Edited += (_, item) => OnItemEdited(item);
+        Document.Edited += (_, item) =>
+        {
+            _scheduleRevision++;
+            OnItemEdited(item);
+        };
         Document.Recorded += (_, _) => _clearIsLatest = false;
         Document.PropertyChanged += (_, e) =>
         {
@@ -94,7 +102,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             Live.Item?.Problem = message;
             ReportProblem(message, Live.Item);
         };
-        _network.Attach(RemoteState, ExecuteRemote);
+        _network.Attach(RemoteState, ExecuteRemote, WriteScheduleForStandbyAsync);
         Library.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(SongLibraryViewModel.SelectedSong))
@@ -405,6 +413,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         areNoticesHidden = LiveControl.AreNoticesHidden,
         areCaptionsOn = Captions.IsOn,
         liveItem = Live.Item is { } live ? ScheduleItems.IndexOf(live) : -1,
+        scheduleRevision = _scheduleRevision,
         slides = Live.Slides.Select(s => new
         {
             label = s.Label,
@@ -587,6 +596,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         await ApplyRemoteSettingsAsync();
         await ApplyMcpSettingsAsync();
         await ApplyUsageRetentionAsync();
+        await ApplyStandbySettingsAsync();
 
         if (_services.Restored is { } restored)
         {
@@ -2241,6 +2251,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             await ApplyRemoteSettingsAsync();
             await ApplyMcpSettingsAsync();
             await ApplyUsageRetentionAsync();
+            await ApplyStandbySettingsAsync();
             RefreshPreview(Preview.SelectedIndex);
             _projector?.ApplyScreenSettings();
             IsProjectorOpen = _projector?.IsProjectorOpen ?? false;
@@ -2459,6 +2470,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         _portal.Sync.StatusChanged -= OnPortalStatusChanged;
         _portal.Sync.LibraryChanged -= OnPortalLibraryChanged;
         _goLiveTimer?.Stop();
+        _standby?.Dispose();
         Captions.Dispose();
         Scripture.Dispose();
         Stage.Dispose();

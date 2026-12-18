@@ -257,6 +257,21 @@
             <TextBlock Grid.Row="2" Grid.Column="1" Classes="subtle" TextWrapping="Wrap" Text="{Binding ControlAddress}" />
             <TextBlock Grid.Row="3" Grid.Column="1" Classes="subtle" TextWrapping="Wrap" Text="{Binding ControlCopyStatus}" />
           </Grid>
+          <TextBlock Classes="h2" Text="STANDBY COMPUTER" />
+          <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="188" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+            <CheckBox Grid.ColumnSpan="2" Content="This computer is a standby: it follows another Cantibeam and takes over the screen when that one stops answering" IsChecked="{Binding StandbyEnabled}" />
+            <TextBlock Grid.Row="1" Text="Main computer address" VerticalAlignment="Center" />
+            <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding StandbyAddress}" IsEnabled="{Binding StandbyEnabled}" PlaceholderText="https://192.168.1.20:1113" AutomationProperties.Name="Main computer address" />
+            <TextBlock Grid.Row="2" Text="Main computer's control token" VerticalAlignment="Center" />
+            <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding StandbyToken}" IsEnabled="{Binding StandbyEnabled}" PasswordChar="•" AutomationProperties.Name="Main computer's control token" FontFamily="Consolas,Menlo,DejaVu Sans Mono,monospace" />
+            <TextBlock Grid.Row="3" Text="Take over after (seconds)" VerticalAlignment="Center" />
+            <NumericUpDown Grid.Row="3" Grid.Column="1" Minimum="2" Maximum="60" Value="{Binding StandbyTakeoverSeconds}" FormatString="0" IsEnabled="{Binding StandbyEnabled}" AutomationProperties.Name="Take over after (seconds)" />
+            <CheckBox Grid.Row="4" Grid.Column="1" Content="Show the main computer's live screen here all the time (for a video switcher)" IsChecked="{Binding StandbyMirror}" IsEnabled="{Binding StandbyEnabled}" />
+            <TextBlock Grid.Row="5" Grid.Column="1" Classes="subtle" TextWrapping="Wrap" Foreground="{DynamicResource WarningBrush}" Text="{Binding StandbyAddressProblem}" IsVisible="{Binding StandbyAddressProblem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <TextBlock Grid.Row="6" Grid.Column="1" Classes="subtle" TextWrapping="Wrap"
+                       Text="On the main computer, turn on the remote control and the control token above, and copy its token here. This computer takes over the main computer's schedule, and shows the same item and slide on its own projector when the main computer stops answering. Closing Cantibeam on the main computer is not taken for a problem." />
+          </Grid>
           <DockPanel>
             <Button DockPanel.Dock="Right" Content="Reset to default" Command="{Binding ResetLyricsPageLookCommand}" />
             <TextBlock Classes="h2" Text="LYRICS PAGE LOOK" VerticalAlignment="Center" />

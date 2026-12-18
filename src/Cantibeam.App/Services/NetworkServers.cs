@@ -20,14 +20,16 @@ public sealed class NetworkServers : IDisposable
     private McpServerHost? _mcp;
     private Func<object>? _state;
     private Action<RemoteCommand>? _execute;
+    private Func<Stream, CancellationToken, Task>? _scheduleWriter;
 
     public NetworkServers(AppServices services) => _services = services;
 
     /// <summary>Sets what the phones are shown and what their commands do (on the UI thread).</summary>
-    public void Attach(Func<object> state, Action<RemoteCommand> execute)
+    public void Attach(Func<object> state, Action<RemoteCommand> execute, Func<Stream, CancellationToken, Task>? scheduleWriter = null)
     {
         _state = state;
         _execute = execute;
+        _scheduleWriter = scheduleWriter;
     }
 
     /// <summary>The addresses phones can open now, for QR codes; empty while the lyrics page is off.</summary>
@@ -58,6 +60,7 @@ public sealed class NetworkServers : IDisposable
             Publish();
         }).GetTask());
         _remote.LyricsCustomHtml = settings.LyricsPageCustomHtml;
+        _remote.ScheduleWriter = _scheduleWriter;
         _remote.LyricsLookCss = Core.Settings.LyricsPageLook.Css(settings);
         _remote.LyricsPageOptions = Core.Settings.LyricsPageLook.PageJson(settings);
         try
@@ -118,11 +121,15 @@ public sealed class NetworkServers : IDisposable
         }
     }
 
-    /// <summary>Sends the phones what is live now; they are only woken when it changed.</summary>
+    /// <summary>
+    /// Sends the phones what is live now; they are only woken when it changed. Called on the UI thread, it also says
+    /// the program is alive, for a standby computer.
+    /// </summary>
     public void Publish()
     {
         if (_remote is { IsRunning: true } remote && _state is { } state)
         {
+            remote.Beat();
             remote.Publish(state());
         }
     }
@@ -134,6 +141,9 @@ public sealed class NetworkServers : IDisposable
     public void Dispose()
     {
         _remoteTimer?.Stop();
+
+        // Closing on purpose: a standby computer must not take over the screen.
+        _remote?.Closing();
 
         // Stopped on the thread pool: waiting on the UI thread for servers whose shutdown continues on the
         // UI thread would never end.
