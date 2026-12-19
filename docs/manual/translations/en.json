@@ -22,2330 +22,2316 @@
   "style": "b"
  },
  {
-  "id": 82,
+  "id": 86,
   "text": "1. Getting started"
  },
  {
-  "id": 83,
+  "id": 87,
   "text": "Installing"
  },
  {
-  "id": 84,
+  "id": 88,
   "text": "<b>Windows (64-bit):</b> run cantibeam-<version>-win-x64-setup.exe and follow the steps. Everything Cantibeam needs, including the video player, is included. No Java or .NET is required."
  },
  {
-  "id": 85,
+  "id": 89,
   "text": "<b>Linux (64-bit):</b> unpack cantibeam-<version>-linux-x64.tar.gz and run install.sh for an install for your user, or start the Cantibeam file directly. Install VLC (package vlc) for video and audio, and LibreOffice to show PowerPoint files."
  },
  {
-  "id": 86,
+  "id": 90,
   "text": "<b>macOS (Apple silicon or Intel):</b> unzip cantibeam-<version>-osx-arm64.zip (or osx-x64 for an Intel Mac) and drag Cantibeam to Applications. The app is not notarised by Apple: the first time, right-click it and choose Open. Install VLC from videolan.org in Applications for video and audio. MIDI and PowerPoint through Microsoft PowerPoint are not available on macOS; LibreOffice can show PowerPoint files. The macOS version is new and has been tested less than the others."
  },
  {
-  "id": 87,
+  "id": 91,
   "text": "Uninstalling Cantibeam never removes your songs, schedules or settings. See chapter 15 for where they are stored."
  },
  {
-  "id": 88,
+  "id": 92,
   "text": "Moving from Quelea"
  },
  {
-  "id": 89,
+  "id": 93,
   "text": "Cantibeam can copy everything from an existing Quelea installation. It reads Quelea's files directly, so neither Java nor Quelea is needed, and Quelea's own files are never changed."
  },
  {
-  "id": 90,
+  "id": 94,
   "text": "Close Quelea, so its song database is complete on disk."
  },
  {
-  "id": 91,
+  "id": 95,
   "text": "Start Cantibeam. If it finds Quelea on the computer, it offers to import straight away. Otherwise choose <b>File > Import from Quelea...</b>."
  },
  {
-  "id": 92,
+  "id": 96,
   "text": "If needed, use <b>Browse...</b> to point to the Quelea data folder (.quelea in your home folder)."
  },
  {
-  "id": 93,
+  "id": 97,
   "text": "Tick what to bring over: <b>Songs</b> (with translations, sequences and per-song themes), <b>Themes</b>, <b>Bibles</b>, <b>Images and videos</b>, and <b>Settings</b> (such as the CCLI licence number and the default song and Bible themes)."
  },
  {
-  "id": 94,
+  "id": 98,
   "text": "Press <b>Import</b>. You can stop with <b>Cancel import</b>."
  },
  {
-  "id": 95,
+  "id": 99,
   "text": "You can import again later: songs imported before are updated, not duplicated. Quelea schedules (.qsch) open directly with <b>File > Open schedule...</b> or by dropping them on the schedule."
  },
  {
-  "id": 96,
+  "id": 100,
   "text": "A first service in five steps"
  },
  {
-  "id": 97,
+  "id": 101,
   "text": "In the <b>Songs</b> tab, type part of a title, author or lyric in the search box (Ctrl+F)."
  },
  {
-  "id": 98,
+  "id": 102,
   "text": "Press <b>Enter</b> to add the selected song to the schedule, or drag it there. Do the same for Bible passages and media; the <b>Add</b> button above the schedule lists every kind of item."
  },
  {
-  "id": 99,
+  "id": 103,
   "text": "Click a schedule item: its slides appear in the <b>Preview</b> panel."
  },
  {
-  "id": 100,
+  "id": 104,
   "text": "Press <b>F5</b> (or <b>Go live</b>). The item moves to the <b>Live</b> panel and appears on the projector."
  },
  {
-  "id": 101,
+  "id": 105,
   "text": "Step through the slides with <b>Page Down</b> and <b>Page Up</b>, or with a presentation clicker."
  },
  {
-  "id": 102,
+  "id": 106,
   "text": "2. The main window"
  },
  {
-  "id": 104,
+  "id": 108,
   "text": "The main window: library, schedule, preview and live, from left to right.",
   "style": "i"
  },
  {
-  "id": 105,
+  "id": 109,
   "text": "The main window has four panels:"
  },
  {
-  "id": 106,
+  "id": 110,
   "text": "<b>Library</b> (left), with three tabs: <b>Songs</b>, <b>Bible</b> and <b>Media</b>."
  },
  {
-  "id": 107,
+  "id": 111,
   "text": "<b>Schedule</b>: the items for this service, in order."
  },
  {
-  "id": 108,
+  "id": 112,
   "text": "<b>Preview</b>: the slides of the selected schedule item, so you can check them before anyone sees them."
  },
  {
-  "id": 109,
+  "id": 113,
   "text": "<b>Live</b>: what is on the projector now. A red frame marks the live picture."
  },
  {
-  "id": 110,
+  "id": 114,
   "text": "The status bar at the bottom shows messages, the addresses for phones and tablets (when that is turned on; click them for QR codes, chapter 10), the NDI source name (when NDI is on), and what is live, for example “Live: Amazing Grace (1/3)”. The window opens at a size that fits the screen; on a small laptop screen it opens maximised."
  },
  {
-  "id": 111,
+  "id": 115,
   "text": "Right-click a song or a schedule item for a menu with the commands that apply to it, such as <b>Add to schedule</b>, <b>Edit song...</b>, <b>Go live</b>, <b>Move up</b>, <b>Remove from schedule</b> or, for a song with translations, <b>Translation</b>. Shift+F10 opens the same menu from the keyboard."
  },
  {
-  "id": 112,
+  "id": 116,
   "text": "<b>Problems.</b> When something goes wrong, such as a picture or video that cannot be found, a presentation that cannot be opened or a phone remote that cannot start, a warning sign with a count appears at the left of the status bar, and the schedule item it is about gets a warning sign with the reason. Click the count for the list of problems, newest first; click a problem to select its schedule item. <b>Clear</b> empties the list. Details are in the log (<b>Help > Open log folder</b>)."
  },
  {
-  "id": 113,
+  "id": 117,
   "text": "<b>Health light.</b> The round light at the left of the status bar shows at a glance whether everything is ready for the service: green when all is well, orange when something is worth a look, red when something needs attention now. Every five seconds it looks at the projector, the video player, the lyrics page, remote and AI assistant connection, the free disk space, the computer's memory, the portal sync and, on a standby computer (chapter 8), the main computer. Hold the mouse over the light for a short description, the worst part first; click it for every part with what is wrong and what to do."
  },
  {
-  "id": 114,
+  "id": 118,
   "text": "Cantibeam runs once per data folder. Starting it again, for example by double-clicking a schedule file during a service, brings the running Cantibeam to the front and opens that schedule there, after asking about unsaved changes."
  },
  {
-  "id": 115,
+  "id": 119,
   "text": "Menus"
  },
  {
-  "id": 116,
+  "id": 120,
   "text": "Menu",
   "style": "b"
  },
  {
-  "id": 117,
+  "id": 121,
   "text": "Commands",
   "style": "b"
  },
  {
-  "id": 118,
+  "id": 122,
   "text": "File"
  },
  {
-  "id": 119,
+  "id": 123,
   "text": "New schedule; New schedule from template...; New schedule from order of service (AI)...; New schedule from Planning Center...; Send schedule to Planning Center...; Open schedule... (Ctrl+O); Save schedule (Ctrl+S); Save schedule as... (Ctrl+Shift+S); Print song sheets for schedule...; Import from Quelea...; Import Quelea schedule...; Import songs from other programs...; Search on SongSelect...; Back up library...; Restore backup...; Exit"
  },
  {
-  "id": 120,
+  "id": 124,
   "text": "Edit"
  },
  {
-  "id": 121,
+  "id": 125,
   "text": "Undo (Ctrl+Z); Redo (Ctrl+Y). Both name the change, for example Undo: Add “Amazing Grace”."
  },
  {
-  "id": 122,
+  "id": 126,
   "text": "Library"
  },
  {
-  "id": 123,
+  "id": 127,
   "text": "New song... (Ctrl+N); New song from picture or PDF (AI)...; Edit song...; Delete song; Export songs (as OpenLyrics or ChordPro); Print song sheet..."
  },
  {
-  "id": 124,
+  "id": 128,
   "text": "Projection"
  },
  {
-  "id": 125,
+  "id": 129,
   "text": "Go live (F5); Next slide (Page Down); Previous slide (Page Up); Black screen (Ctrl+B); Hide text (Ctrl+T); Logo (Ctrl+L); Clear live; Message to the stage...; Notices...; Show/hide projector (Ctrl+Shift+P)"
  },
  {
-  "id": 126,
+  "id": 130,
   "text": "Tools"
  },
  {
-  "id": 127,
+  "id": 131,
   "text": "Check before the service... (F7); Rehearse the service...; Themes...; Options..."
  },
  {
-  "id": 128,
+  "id": 132,
   "text": "Reports"
  },
  {
-  "id": 129,
+  "id": 133,
   "text": "Statistics...; Songs used...; Artists...; Songs per month...; Songs not used...; Song usage and CCLI report..."
  },
  {
-  "id": 130,
+  "id": 134,
   "text": "Help"
  },
  {
-  "id": 131,
+  "id": 135,
   "text": "Keyboard shortcuts; Open log folder; About Cantibeam"
  },
  {
-  "id": 133,
+  "id": 137,
   "text": "3. Songs"
  },
  {
-  "id": 134,
+  "id": 138,
   "text": "Finding songs"
  },
  {
-  "id": 135,
+  "id": 139,
   "text": "Type in the search box at the top of the <b>Songs</b> tab. Search looks at titles, authors and every word of the lyrics, ignores accents and matches the start of words, so \"amaz gra\" finds \"Amazing Grace\". A song book and number, such as \"opw 733\", \"ps 42\" or just \"733\", puts the songs with that number first. The number of songs found is shown under the search box."
  },
  {
-  "id": 136,
+  "id": 140,
   "text": "Below the list are the buttons <b>Add to schedule</b>, <b>New song</b>, <b>Edit song</b> and <b>Delete song</b>. Double-clicking a song or pressing <b>Enter</b> also adds it to the schedule. Right-click a song for the same commands and <b>Print song sheet...</b>. The selected song is shown below the list, with its author, CCLI number, key and translations and its lyrics section by section, so you can check it is the right song before you add it."
  },
  {
-  "id": 137,
+  "id": 141,
   "text": "Writing and editing songs"
  },
  {
-  "id": 139,
+  "id": 143,
   "text": "The song editor, with a live preview of the slides on the right.",
   "style": "i"
  },
  {
-  "id": 140,
+  "id": 144,
   "text": "Open the editor with <b>Library > New song...</b> (Ctrl+N) or <b>Edit song...</b>. The right side shows the slides as they will appear while you type, with the section keys you can use in a sequence."
  },
  {
-  "id": 141,
+  "id": 145,
   "text": "Lyrics tab"
  },
  {
-  "id": 142,
+  "id": 146,
   "text": "<b>Title</b> and <b>Author</b>."
  },
  {
-  "id": 143,
+  "id": 147,
   "text": "<b>Lyrics:</b> separate sections with a blank line. A section may start with a title such as Verse 1, Chorus, Bridge or Pre-Chorus. A line counts as a title only when the section word stands alone or is followed by a number, punctuation or a short note, as in Verse 2, Bridge: softly or Intro instrumental; a lyric line such as \"Verses of praise we bring\" stays a lyric line."
  },
  {
-  "id": 144,
+  "id": 148,
   "text": "<b>Chord lines</b> above the lyrics are recognised and kept with the song, but never projected. They are used on the stage view, the phone lyrics page and song sheets. You can also type chords inline, as in [G]Amazing [C]grace: when you save, Cantibeam turns them into a chord line above the words. Brackets that do not hold a chord, such as [Chorus] or [2x], stay as text."
  },
  {
-  "id": 145,
+  "id": 149,
   "text": "<b>Bold, italic and colour.</b> Select words and press <b>B</b>, <b>I</b>, <b>U</b> or the colour button above the lyrics, or Ctrl+B, Ctrl+I and Ctrl+U. The words get tags such as {b}...{/b}, {i}...{/i}, {u}...{/u} or {color:red}...{/color} (a colour name or #RRGGBB), and the slides show them bold, italic, underlined or coloured. A tag runs on to the next lines until it is closed. The lyrics page, song sheets and the slide lists show the words without the tags. Announcements have the same buttons."
  },
  {
-  "id": 146,
+  "id": 150,
   "text": "<b>Detect sections.</b> When an AI service is set up in <b>Tools > Options > AI</b> (chapter 13), the Lyrics tab has a <b>Detect sections</b> button. It asks the AI where each verse, chorus and bridge starts, gives the sections titles such as Verse 1 and Chorus, and fills in a suggested sequence on the Details tab. This helps with lyrics that were pasted or imported without section titles. The AI only decides where sections start: Cantibeam rebuilds the lyrics from your own lines, so no word is changed, lost or added, and chord lines stay with their lyric line. Check the result in the slide preview; <b>Undo</b> puts the lyrics and sequence back as they were."
  },
  {
-  "id": 147,
+  "id": 151,
   "text": "Details tab"
  },
  {
-  "id": 148,
+  "id": 152,
   "text": "Option",
   "style": "b"
  },
  {
-  "id": 149,
+  "id": 153,
   "text": "What it does",
   "style": "b"
  },
  {
-  "id": 150,
+  "id": 154,
   "text": "Sequence"
  },
  {
-  "id": 151,
+  "id": 155,
   "text": "The order the sections are shown in, using their keys, for example V1 C V2 C B C. Leave empty to show the sections in the order they are written."
  },
  {
-  "id": 152,
+  "id": 156,
   "text": "Theme"
  },
  {
-  "id": 153,
+  "id": 157,
   "text": "A theme for this song only. Whether it wins over the default song theme is set in Options (see chapter 13)."
  },
  {
-  "id": 154,
+  "id": 158,
   "text": "CCLI number"
  },
  {
-  "id": 155,
+  "id": 159,
   "text": "The song's CCLI number, shown in the footer together with your church licence."
  },
  {
-  "id": 156,
+  "id": 160,
   "text": "Song book / number"
  },
  {
-  "id": 157,
+  "id": 161,
   "text": "The song book and the song's number in it, for example Opwekking 733 or Psalmen 42. Shown before the title in the footer (unless the title already holds the number) and in the song list, and found by searching for \"opw 733\" or \"ps 42\"."
  },
  {
-  "id": 158,
+  "id": 162,
   "text": "Copyright, Year, Publisher"
  },
  {
-  "id": 159,
+  "id": 163,
   "text": "Shown in the footer and on song sheets."
  },
  {
-  "id": 160,
+  "id": 164,
   "text": "Key / capo"
  },
  {
-  "id": 161,
+  "id": 165,
   "text": "The key the chords are written in, and the capo position. Used for song sheets and transposing."
  },
  {
-  "id": 162,
+  "id": 166,
   "text": "Notes"
  },
  {
-  "id": 163,
+  "id": 167,
   "text": "Free notes for the worship team; never projected."
  },
  {
-  "id": 165,
+  "id": 169,
   "text": "Translations tab"
  },
  {
-  "id": 166,
+  "id": 170,
   "text": "A song can carry the same lyrics in other languages. Press <b>Add translation</b>, enter the language (for example \"Nederlands\") and the translated lyrics with the same sections as the original. On the slide each line is followed by its translated line, in the theme's translation font and colour. Which translation is shown is chosen for each song in the schedule (see Editing items in the schedule)."
  },
  {
-  "id": 167,
+  "id": 171,
   "text": "<b>Auto translate.</b> When an AI service is set up in <b>Tools > Options > AI</b> (chapter 13), the Translations tab also has <b>Auto translate</b>, which asks an AI service to translate the lyrics for you:"
  },
  {
-  "id": 168,
+  "id": 172,
   "text": "<b>Choose the language</b> in the box next to the button: pick one of Cantibeam's interface languages (English, Nederlands, Deutsch, Français, Español) or type any other language."
  },
  {
-  "id": 169,
+  "id": 173,
   "text": "<b>Press Auto translate.</b> The lyrics are sent to the service without chord lines, together with the song's title and author. This takes from a few seconds to a minute; press <b>Stop</b> to cancel."
  },
  {
-  "id": 170,
+  "id": 174,
   "text": "<b>Check the result.</b> The translation is added as a new translation, or replaces the lyrics of the translation with the same language name. Press <b>Save</b> to keep it."
  },
  {
-  "id": 171,
+  "id": 175,
   "text": "Section titles such as Verse 1 and Chorus stay as they are, so the translation follows the song's sequence. An AI translation can be wrong or hard to sing: always check it, preferably with a native speaker, before projecting it. The service may charge your account for each translation. If something goes wrong, the message below the button says why, for example when the API key was not accepted."
  },
  {
-  "id": 172,
+  "id": 176,
   "text": "Songs from a picture or PDF"
  },
  {
-  "id": 173,
+  "id": 177,
   "text": "With an AI service set up in <b>Tools > Options > AI</b>, Cantibeam can type out a song from a songbook page, a lyrics sheet or sheet music for you:"
  },
  {
-  "id": 174,
+  "id": 178,
   "text": "Choose <b>Library > New song from picture or PDF (AI)...</b>."
  },
  {
-  "id": 175,
+  "id": 179,
   "text": "<b>Choose the files</b>: one or more photos or scans of the song (PNG, JPEG, WebP, BMP or GIF), or a PDF. Up to six pictures or pages are used, in the order you chose them. Large photos are made smaller before they are sent."
  },
  {
-  "id": 176,
+  "id": 180,
   "text": "<b>Wait for the answer.</b> A window shows what is happening; press <b>Stop</b> to cancel."
  },
  {
-  "id": 177,
+  "id": 181,
   "text": "<b>Check the song</b> in the song editor, which opens with the title, lyrics and sections filled in, then press <b>Save</b> to add it to the library."
  },
  {
-  "id": 178,
+  "id": 182,
   "text": "The AI writes out the words as printed, in sections, without chords. It fills in the author, copyright and CCLI number only when they are printed on the page, so check those against the source before you report the song for CCLI. Handwriting, poor photos and unusual layouts can lead to mistakes. When the pictures show no song, Cantibeam says so and nothing is added."
  },
  {
-  "id": 179,
+  "id": 183,
   "text": "Song sheets and chords"
  },
  {
-  "id": 180,
+  "id": 184,
   "text": "<b>Library > Print song sheet...</b> prints one song; <b>File > Print song sheets for schedule...</b> prints every song in the schedule. Options in the dialog:"
  },
  {
-  "id": 181,
+  "id": 185,
   "text": "<b>Include chords:</b> print the chord lines above the lyrics (only when the song has chords)."
  },
  {
-  "id": 182,
+  "id": 186,
   "text": "<b>Transpose (semitones):</b> from -11 to +11."
  },
  {
-  "id": 183,
+  "id": 187,
   "text": "<b>Save and print...</b> saves the sheet as a web page and opens it in your browser, where you can print it or save it as a PDF."
  },
  {
-  "id": 184,
+  "id": 188,
   "text": "Sheet music on the projector"
  },
  {
-  "id": 185,
+  "id": 189,
   "text": "A song in the schedule can show its sheet music instead of its words. Right-click the song and choose <b>Show the sheet music</b>; the first time, Cantibeam asks for a PDF or a picture. The white border is cut off and the page is cut between the staves, so the music fills the width of the screen; Next goes to the next part. The library keeps a copy of the file for the next time you use the song. <b>Choose sheet music...</b> picks another file. Phones and the stage view cannot show the music. Make sure your licence covers showing the sheet music."
  },
  {
-  "id": 186,
+  "id": 190,
   "text": "Song usage and CCLI reporting"
  },
  {
-  "id": 187,
+  "id": 191,
   "text": "Cantibeam notes each song when it goes live, with its title, author, CCLI number and copyright. Using the same song again within six hours counts once, so going back to a chorus or putting the song live twice in one service is one use, as CCLI counts it."
  },
  {
-  "id": 188,
+  "id": 192,
   "text": "Choose Reports > Song usage and CCLI report... to see the songs used in a period: pick the first and last day with From and to (the last six months at first). The list shows each song with its CCLI number, how many times it was used and when it was last used, most used first. Export for CCLI (CSV)... saves the list as a file that Excel and other spreadsheet programs open, to enter the numbers in CCLI's online reporting with your church's licence number (set in Options > Text)."
  },
  {
-  "id": 189,
+  "id": 193,
   "text": "The log keeps songs that were later deleted from the library. Clear the log... deletes the whole log after asking; export it first if you still need it. Songs used more than five years ago are removed from the log when Cantibeam starts; change this with Keep song usage for (years) in Options > General. To stop keeping the log, turn off Keep a log of the songs shown, for CCLI reporting and the Reports menu in Options > Text."
  },
  {
-  "id": 190,
+  "id": 194,
   "text": "Reports and statistics"
  },
  {
-  "id": 191,
+  "id": 195,
   "text": "The Reports menu turns the song usage log into overviews, each in its own window:"
  },
  {
-  "id": 192,
+  "id": 196,
   "text": "Statistics: the number of services (days with songs), how often songs were used, how many different songs and artists, the average number of songs per service, how many library songs were not used, and the most used song and artist."
  },
  {
-  "id": 193,
+  "id": 197,
   "text": "Songs used: each song with its artist, CCLI number, how often it was used and when it was first and last used, most used first."
  },
  {
-  "id": 194,
+  "id": 198,
   "text": "Artists: each artist with the number of different songs and how often they were used. Songs without an author are counted together as Unknown."
  },
  {
-  "id": 195,
+  "id": 199,
   "text": "Songs per month: for each month the number of services, how often songs were used and how many different songs."
  },
  {
-  "id": 196,
+  "id": 200,
   "text": "Songs not used: the songs in the library that were not used in the period, with when they were last used, for example to find songs that have not been sung for a long time."
  },
  {
-  "id": 197,
+  "id": 201,
   "text": "Choose the period at the top: Last month, Last 3 months, Last 6 months, Last 12 months, This year, Last year or Everything. Changing the From and to dates by hand makes a period of its own. Reports open on the period set in Options > General (Last 12 months at first). Another report can be picked in the window without closing it."
  },
  {
-  "id": 198,
+  "id": 202,
   "text": "Export as PDF... saves the report as a PDF to print or send, with the period and, when it is filled in, your church’s CCLI licence number. Export as CSV... saves it as a file that Excel and other spreadsheet programs open."
  },
  {
-  "id": 199,
+  "id": 203,
   "text": "Reports only count songs that went live while the log was kept."
  },
  {
-  "id": 200,
+  "id": 204,
   "text": "4. Importing songs"
  },
  {
-  "id": 201,
+  "id": 205,
   "text": "<b>File > Import songs from other programs...</b> reads songs from other worship programs. Choose the format under <b>Import from</b>, then pick the files or folder with <b>Choose files...</b>, and press <b>Import</b>. The original files are only read, never changed. Importing the same files again updates the songs instead of adding copies."
  },
  {
-  "id": 202,
+  "id": 206,
   "text": "Format",
   "style": "b"
  },
  {
-  "id": 203,
+  "id": 207,
   "text": "What to pick",
   "style": "b"
  },
  {
-  "id": 204,
+  "id": 208,
   "text": "OpenLyrics"
  },
  {
-  "id": 205,
+  "id": 209,
   "text": "One or more OpenLyrics .xml files, such as an OpenLP song export (OpenSong and other programs can export OpenLyrics too)."
  },
  {
-  "id": 206,
+  "id": 210,
   "text": "OpenLP song database"
  },
  {
-  "id": 207,
+  "id": 211,
   "text": "The OpenLP song database (songs.sqlite)."
  },
  {
-  "id": 208,
+  "id": 212,
   "text": "EasyWorship 2007 to 7"
  },
  {
-  "id": 209,
+  "id": 213,
   "text": "The EasyWorship data folder. For EasyWorship 2007 and 2009, the folder with Songs.DB and Songs.MB (usually Databases\\Data in that folder)."
  },
  {
-  "id": 210,
+  "id": 214,
   "text": "ProPresenter 4 to 6"
  },
  {
-  "id": 211,
+  "id": 215,
   "text": "ProPresenter .pro4, .pro5 or .pro6 files."
  },
  {
-  "id": 212,
+  "id": 216,
   "text": "ChordPro"
  },
  {
-  "id": 213,
+  "id": 217,
   "text": "ChordPro files (.cho, .chopro, .chordpro, .crd or .txt); chords are kept."
  },
  {
-  "id": 214,
+  "id": 218,
   "text": "CCLI SongSelect"
  },
  {
-  "id": 215,
+  "id": 219,
   "text": "Songs downloaded from SongSelect: the lyrics file (.usr) or the lyrics as text (.txt). The title, authors, copyright and CCLI song number are kept, so the song usage report can name the CCLI number. File > Search on SongSelect... opens SongSelect in the browser, searching for what is typed in the song search. CCLI does not let other programs search SongSelect, so download the song there and import the file."
  },
  {
-  "id": 216,
+  "id": 220,
   "text": "SongBeamer"
  },
  {
-  "id": 217,
+  "id": 221,
   "text": "SongBeamer .sng files."
  },
  {
-  "id": 218,
+  "id": 222,
   "text": "Quelea song pack"
  },
  {
-  "id": 219,
+  "id": 223,
   "text": "A Quelea song pack (.qsp)."
  },
  {
-  "id": 220,
+  "id": 224,
   "text": "OpenSong"
  },
  {
-  "id": 221,
+  "id": 225,
   "text": "OpenSong song files, from the Songs folder of OpenSong's data folder. Chords, numbered verses and the presentation order are kept."
  },
  {
-  "id": 222,
+  "id": 226,
   "text": "Plain text"
  },
  {
-  "id": 223,
+  "id": 227,
   "text": "Text files with one song each, in the lyrics format described in chapter 3."
  },
  {
-  "id": 224,
+  "id": 228,
   "text": "VideoPsalm"
  },
  {
-  "id": 225,
+  "id": 229,
   "text": "Song books exported from VideoPsalm as .json files. Every song in the book is imported, with its chords; the verses are numbered in order."
  },
  {
-  "id": 226,
+  "id": 230,
   "text": "ZionWorx"
  },
  {
-  "id": 227,
+  "id": 231,
   "text": "A CSV file made from ZionWorx's MainTable.dat with a TurboDB data exchange tool (as for OpenLP). Verses are numbered in order."
  },
  {
-  "id": 228,
-  "text": "Planning Center"
- },
- {
-  "id": 229,
-  "text": "Your church's Planning Center Services account (see below)."
- },
- {
-  "id": 231,
-  "text": "Planning Center"
- },
- {
   "id": 232,
-  "text": "Cantibeam can bring in your church's whole song library from Planning Center Services through Planning Center's official connection. For each song it imports the title, author, copyright, CCLI number, the lyrics with chords, the key and the section order of the song's first arrangement."
+  "text": "Planning Center"
  },
  {
   "id": 233,
-  "text": "Sign in at https://api.planningcenteronline.com/oauth/applications and create a <b>personal access token</b>. Planning Center shows an <b>application ID</b> and a <b>secret</b>."
- },
- {
-  "id": 234,
-  "text": "In Cantibeam, choose <b>File > Import songs from other programs...</b> and pick <b>Planning Center</b> under Import from."
+  "text": "Your church's Planning Center Services account (see below)."
  },
  {
   "id": 235,
-  "text": "Enter the <b>Application ID</b> and the <b>Secret</b>, and press <b>Import</b>."
+  "text": "Planning Center"
  },
  {
   "id": 236,
-  "text": "The secret is used for this import only and is never saved. Cantibeam remembers only the application ID. You can delete the token in Planning Center after importing."
+  "text": "Cantibeam can bring in your church's whole song library from Planning Center Services through Planning Center's official connection. For each song it imports the title, author, copyright, CCLI number, the lyrics with chords, the key and the section order of the song's first arrangement."
  },
  {
   "id": 237,
-  "text": "Songs without lyrics in Planning Center are skipped and listed in the result. Large libraries take a while, because Planning Center limits how many requests may be made per minute; Cantibeam waits automatically when asked to."
+  "text": "Sign in at https://api.planningcenteronline.com/oauth/applications and create a <b>personal access token</b>. Planning Center shows an <b>application ID</b> and a <b>secret</b>."
  },
  {
   "id": 238,
-  "text": "5. Bible passages"
+  "text": "In Cantibeam, choose <b>File > Import songs from other programs...</b> and pick <b>Planning Center</b> under Import from."
  },
  {
   "id": 239,
-  "text": "The <b>Bible</b> tab shows passages from the Bibles you have installed."
+  "text": "Enter the <b>Application ID</b> and the <b>Secret</b>, and press <b>Import</b>."
  },
  {
   "id": 240,
-  "text": "Choose the Bible at the top."
+  "text": "The secret is used for this import only and is never saved. Cantibeam remembers only the application ID. You can delete the token in Planning Center after importing."
  },
  {
   "id": 241,
-  "text": "Type a reference the way you would write it, for example <b>John 3:16</b>, <b>jn 3:16-18</b>, <b>1 Cor 13</b> or <b>Ps 23:1-4</b>, or pick a <b>Book</b> and chapter (<b>Ch.</b>) from the lists. Add <b>a</b> or <b>b</b> to a verse for its first or second half, cut at the punctuation nearest the middle: <b>John 3:16a</b>, <b>John 3:16b-18</b>."
+  "text": "Songs without lyrics in Planning Center are skipped and listed in the result. Large libraries take a while, because Planning Center limits how many requests may be made per minute; Cantibeam waits automatically when asked to."
  },
  {
   "id": 242,
-  "text": "<b>Listen for Bible references.</b> With an AI service that recognises speech (OpenAI, Mistral or an OpenAI-compatible server, chapter 13), press <b>Listen</b> above the reference box. Cantibeam listens to the sermon through the microphone and lists the passages the speaker names, newest first, also when they are said in words (\"John chapter three, verse sixteen\"). Click one to show its passage in the Bible panel; it only goes on the screen when you add it or show it live. Only passages that exist in the chosen Bible are listed. Nothing is shown on the projector while listening. Press Listen again to stop."
+  "text": "5. Bible passages"
  },
  {
   "id": 243,
-  "text": "Press <b>Add passage to schedule</b> or <b>Enter</b>."
+  "text": "The <b>Bible</b> tab shows passages from the Bibles you have installed."
  },
  {
   "id": 244,
-  "text": "Searching the text"
+  "text": "Choose the Bible at the top."
  },
  {
   "id": 245,
-  "text": "When you do not know where a verse is, type some of its words in the reference box instead, for example <b>love neighbour</b>. After a moment the tab lists the verses that contain every word, in Bible order. Case and accents do not matter, and a word also finds longer words that start with it: <b>lov</b> finds “love”, “loved” and “lovely”. Click a verse to show it as the passage, then add it as usual. At most 200 verses are listed: type more words to find fewer. In Chinese and similar languages, which put no spaces between words, the characters are found anywhere in the verse."
+  "text": "Type a reference the way you would write it, for example <b>John 3:16</b>, <b>jn 3:16-18</b>, <b>1 Cor 13</b> or <b>Ps 23:1-4</b>, or pick a <b>Book</b> and chapter (<b>Ch.</b>) from the lists. Add <b>a</b> or <b>b</b> to a verse for its first or second half, cut at the punctuation nearest the middle: <b>John 3:16a</b>, <b>John 3:16b-18</b>."
  },
  {
   "id": 246,
-  "text": "Two translations side by side"
+  "text": "<b>Listen for Bible references.</b> With an AI service that recognises speech (OpenAI, Mistral or an OpenAI-compatible server, chapter 13), press <b>Listen</b> above the reference box. Cantibeam listens to the sermon through the microphone and lists the passages the speaker names, newest first, also when they are said in words (\"John chapter three, verse sixteen\"). Click one to show its passage in the Bible panel; it only goes on the screen when you add it or show it live. Only passages that exist in the chosen Bible are listed. Nothing is shown on the projector while listening. Press Listen again to stop."
  },
  {
   "id": 247,
-  "text": "For a bilingual service, choose a Bible under <b>Second translation</b>. The preview then shows each verse in both translations, and the slides show the two in columns of the same size, the first Bible on the left (on the right for Hebrew and Arabic). The footer names both Bibles. The verses are matched by book, chapter and verse number, so the two Bibles may name the books differently; a verse the second Bible lacks is shown in the first only. Cantibeam remembers the choice, and a passage in a saved schedule keeps both translations. Choose <b>No second translation</b> to go back to one."
+  "text": "Press <b>Add passage to schedule</b> or <b>Enter</b>."
  },
  {
   "id": 248,
-  "text": "For three or four languages, also choose a <b>Third translation</b> and a <b>Fourth translation</b>. Three stand in columns beside each other, four are shown two by two. The text gets smaller with each one, so use fewer verses per slide."
+  "text": "Searching the text"
  },
  {
   "id": 249,
-  "text": "Online Bibles"
+  "text": "When you do not know where a verse is, type some of its words in the reference box instead, for example <b>love neighbour</b>. After a moment the tab lists the verses that contain every word, in Bible order. Case and accents do not matter, and a word also finds longer words that start with it: <b>lov</b> finds “love”, “loved” and “lovely”. Click a verse to show it as the passage, then add it as usual. At most 200 verses are listed: type more words to find fewer. In Chinese and similar languages, which put no spaces between words, the characters are found anywhere in the verse."
  },
  {
   "id": 250,
-  "text": "Modern translations are often not available as a file. With a key of your own from API.Bible (https://api.bible, free for non-commercial use) you can use the translations that key may read. Enter it under <b>Options > Bible</b>, press <b>Find Bibles</b> and tick the ones you want; they then stand in the list with your other Bibles. Cantibeam fetches a passage when you look it up and keeps it with the schedule, so the service itself needs no internet. Text older than 30 days is fetched again, as API.Bible asks, and the copyright line is shown with the text. Words can be searched only in Bibles on this computer."
+  "text": "Two translations side by side"
  },
  {
   "id": 251,
-  "text": "Cantibeam reads Zefania XML Bibles (the format Quelea uses) and simple OSIS files. Put them in the bibles folder of the data folder (chapter 15), or import them from Quelea. How many verses go on one slide, the default Bible and the Bible theme are set in Options."
+  "text": "For a bilingual service, choose a Bible under <b>Second translation</b>. The preview then shows each verse in both translations, and the slides show the two in columns of the same size, the first Bible on the left (on the right for Hebrew and Arabic). The footer names both Bibles. The verses are matched by book, chapter and verse number, so the two Bibles may name the books differently; a verse the second Bible lacks is shown in the first only. Cantibeam remembers the choice, and a passage in a saved schedule keeps both translations. Choose <b>No second translation</b> to go back to one."
  },
  {
   "id": 252,
-  "text": "6. Media, announcements and countdowns"
+  "text": "For three or four languages, also choose a <b>Third translation</b> and a <b>Fourth translation</b>. Three stand in columns beside each other, four are shown two by two. The text gets smaller with each one, so use fewer verses per slide."
  },
  {
   "id": 253,
-  "text": "The <b>Add</b> button above the schedule adds every kind of item. <b>Add song...</b> and <b>Add Bible passage...</b> open the Songs or Bible tab with the cursor in the search box, so you can pick one there. The other entries are also buttons on the Media tab:"
+  "text": "Online Bibles"
  },
  {
   "id": 254,
-  "text": "Option",
-  "style": "b"
+  "text": "Modern translations are often not available as a file. With a key of your own from API.Bible (https://api.bible, free for non-commercial use) you can use the translations that key may read. Enter it under <b>Options > Bible</b>, press <b>Find Bibles</b> and tick the ones you want; they then stand in the list with your other Bibles. Cantibeam fetches a passage when you look it up and keeps it with the schedule, so the service itself needs no internet. Text older than 30 days is fetched again, as API.Bible asks, and the copyright line is shown with the text. Words can be searched only in Bibles on this computer."
  },
  {
   "id": 255,
-  "text": "What it does",
-  "style": "b"
+  "text": "Cantibeam reads Zefania XML Bibles (the format Quelea uses) and simple OSIS files. Put them in the bibles folder of the data folder (chapter 15), or import them from Quelea. How many verses go on one slide, the default Bible and the Bible theme are set in Options."
  },
  {
   "id": 256,
-  "text": "Add images..."
+  "text": "6. Media, announcements and countdowns"
  },
  {
   "id": 257,
-  "text": "One or more pictures; each becomes its own schedule item."
+  "text": "The <b>Add</b> button above the schedule adds every kind of item. <b>Add song...</b> and <b>Add Bible passage...</b> open the Songs or Bible tab with the cursor in the search box, so you can pick one there. The other entries are also buttons on the Media tab:"
  },
  {
   "id": 258,
-  "text": "Add image group..."
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 259,
-  "text": "Several pictures as one schedule item, one slide per picture, for example the photos of a church outing. The item is named after the folder. It can also be a timed slideshow (see below)."
+  "text": "What it does",
+  "style": "b"
  },
  {
   "id": 260,
-  "text": "Add video..."
+  "text": "Add images..."
  },
  {
   "id": 261,
-  "text": "A video file. It plays when it goes live."
+  "text": "One or more pictures; each becomes its own schedule item."
  },
  {
   "id": 262,
-  "text": "Add presentation..."
+  "text": "Add image group..."
  },
  {
   "id": 263,
-  "text": "A PDF or PowerPoint file. Each page becomes a slide. PowerPoint files are converted by Microsoft PowerPoint when it is installed, otherwise by LibreOffice; the result is kept, so this happens only once."
+  "text": "Several pictures as one schedule item, one slide per picture, for example the photos of a church outing. The item is named after the folder. It can also be a timed slideshow (see below)."
  },
  {
   "id": 264,
-  "text": "Add audio..."
+  "text": "Add video..."
  },
  {
   "id": 265,
-  "text": "A music file, for example for before the service. It plays when it goes live."
+  "text": "A video file. It plays when it goes live."
  },
  {
   "id": 266,
-  "text": "Add announcement..."
+  "text": "Add presentation..."
  },
  {
   "id": 267,
-  "text": "A name for the schedule and a text. A blank line in the text starts a new slide. A picture or video can be shown behind the text (see below). Start from a ready-made text fills in the votum and greeting, the collection or the blessing (Bible words in public-domain wording); change them as you like. The standard liturgy (chapter 7) uses the same texts."
+  "text": "A PDF or PowerPoint file. Each page becomes a slide. PowerPoint files are converted by Microsoft PowerPoint when it is installed, otherwise by LibreOffice; the result is kept, so this happens only once."
  },
  {
   "id": 268,
-  "text": "Add countdown..."
+  "text": "Add audio..."
  },
  {
   "id": 269,
-  "text": "A countdown timer (see below)."
+  "text": "A music file, for example for before the service. It plays when it goes live."
  },
  {
   "id": 270,
-  "text": "Add order of service"
+  "text": "Add announcement..."
  },
  {
   "id": 271,
-  "text": "A slide with the titles of the other items in the schedule, for the congregation. It follows the schedule: add, move or remove an item and the slide changes with it, also while it is live. A long schedule is spread over more slides."
+  "text": "A name for the schedule and a text. A blank line in the text starts a new slide. A picture or video can be shown behind the text (see below). Start from a ready-made text fills in the votum and greeting, the collection or the blessing (Bible words in public-domain wording); change them as you like. The standard liturgy (chapter 7) uses the same texts."
  },
  {
   "id": 272,
-  "text": "Make own slides..."
+  "text": "Add countdown..."
  },
  {
   "id": 273,
-  "text": "Slides with text boxes, pictures and shapes anywhere on the screen (see below)."
+  "text": "A countdown timer (see below)."
  },
  {
   "id": 274,
-  "text": "Add hymn board"
+  "text": "Add order of service"
  },
  {
   "id": 275,
-  "text": "A slide with the songs of the schedule by song book, number and chosen verses, as on the hymn board in church, for example Psalm 42: 1, 3 and Opwekking 733. A song without a number shows its title. Like the order of service, it follows the schedule: move a song, add one or choose other verses and the slide changes with it, also while it is live."
+  "text": "A slide with the titles of the other items in the schedule, for the congregation. It follows the schedule: add, move or remove an item and the slide changes with it, also while it is live. A long schedule is spread over more slides."
  },
  {
   "id": 276,
-  "text": "Add web page or stream..."
+  "text": "Make own slides..."
  },
  {
   "id": 277,
-  "text": "A web page, a YouTube video or a live stream (see below)."
+  "text": "Slides with text boxes, pictures and shapes anywhere on the screen (see below)."
  },
  {
   "id": 278,
-  "text": "Slideshows before the service"
+  "text": "Add hymn board"
  },
  {
   "id": 279,
-  "text": "To show pictures by themselves before the service, for example welcome slides and notices while people come in, add them as an image group. Then select the group in the schedule and choose <b>Edit item</b> (in its right-click menu). In the window:"
+  "text": "A slide with the songs of the schedule by song book, number and chosen verses, as on the hymn board in church, for example Psalm 42: 1, 3 and Opwekking 733. A song without a number shows its title. Like the order of service, it follows the schedule: move a song, add one or choose other verses and the slide changes with it, also while it is live."
  },
  {
   "id": 280,
-  "text": "<b>Name in the schedule</b> renames the group."
+  "text": "Add web page or stream..."
  },
  {
   "id": 281,
-  "text": "<b>Next picture after</b> with a number of seconds makes the pictures move on by themselves."
+  "text": "A web page, a YouTube video or a live stream (see below)."
  },
  {
   "id": 282,
-  "text": "<b>Start again after the last picture</b> shows the first picture again after the last one, round and round, until something else goes live. Without it, the last picture stays."
+  "text": "Slideshows before the service"
  },
  {
   "id": 283,
-  "text": "Put the group live as usual. While it runs, Next and Previous still work and the wait starts again from the picture you chose. Black screen and the logo hold the slideshow where it is; it goes on when you bring the picture back. The timing is saved with the schedule. To stop the pictures moving, edit the item again and turn off Next picture after."
+  "text": "To show pictures by themselves before the service, for example welcome slides and notices while people come in, add them as an image group. Then select the group in the schedule and choose <b>Edit item</b> (in its right-click menu). In the window:"
  },
  {
   "id": 284,
-  "text": "A presentation (PowerPoint or PDF) can do the same: select it in the schedule, choose <b>Edit item</b> and turn on <b>Next slide after</b> and <b>Start again after the last slide</b>. For an announcement with several slides, the same two settings are at the bottom of the announcement window. Animations and timings made in PowerPoint itself are not used."
+  "text": "<b>Name in the schedule</b> renames the group."
  },
  {
   "id": 285,
-  "text": "Own slides"
+  "text": "<b>Next picture after</b> with a number of seconds makes the pictures move on by themselves."
  },
  {
   "id": 286,
-  "text": "With <b>Make own slides...</b> you put text, pictures, rectangles, ellipses and lines anywhere on a slide. Click something to select it, drag it to move it and drag its corners to change its size; the arrow keys move it too, and with Shift they change its size. On the right you choose the font, colours and exact place. The list on the left holds the slides. At the bottom you can let the slides move on by themselves and start again. Choose <b>Edit item</b> to change them later."
+  "text": "<b>Start again after the last picture</b> shows the first picture again after the last one, round and round, until something else goes live. Without it, the last picture stays."
  },
  {
   "id": 287,
-  "text": "Web pages, YouTube and streams"
+  "text": "Put the group live as usual. While it runs, Next and Previous still work and the wait starts again from the picture you chose. Black screen and the logo hold the slideshow where it is; it goes on when you bring the picture back. The timing is saved with the schedule. To stop the pictures moving, edit the item again and turn off Next picture after."
  },
  {
   "id": 288,
-  "text": "Choose <b>Add web page or stream...</b> and type the address. A live stream (rtsp, rtmp, srt or an .m3u8 address) plays like a video on every output. A web page or YouTube video shows in a browser on the projector only, not on output 2, the stage view, phones or NDI, and its sound uses the computer's default sound device. YouTube may show advertisements. It needs internet during the service, so try it beforehand. On Linux, web pages need the WebKitGTK package of your distribution."
+  "text": "A presentation (PowerPoint or PDF) can do the same: select it in the schedule, choose <b>Edit item</b> and turn on <b>Next slide after</b> and <b>Start again after the last slide</b>. For an announcement with several slides, the same two settings are at the bottom of the announcement window. Movement and timings made in PowerPoint itself are not used."
  },
  {
   "id": 289,
-  "text": "Announcements with their own background"
+  "text": "Bullet points that appear one by one"
  },
  {
   "id": 290,
-  "text": "An announcement normally shows the background of its theme. To show it on a picture or video of its own, for example a photo of the church for the welcome, press <b>Image...</b> or <b>Video...</b> under <b>Background</b> in the announcement window (open it again with <b>Edit item</b>). Only the background changes: the font, colours and position still come from the theme. A video plays silently and loops while the announcement is live. <b>Remove</b> goes back to the theme's background. The file is saved with the schedule like other media; when it is missing, the announcement gets a warning sign and the theme's background colour is shown."
+  "text": "When something on a PowerPoint slide appears or disappears on a click, such as bullet points, Cantibeam makes a separate picture for each click. Slide 3 then stands in the list as Slide 3.1, Slide 3.2 and so on, and <b>Next</b> shows the next point. What appears by itself when the slide opens is shown at once. This works for .pptx, .ppsx, .ppt and .pps files. A PDF or an .odp file holds no such steps for Cantibeam to use: each page or slide is one picture."
+ },
+ {
+  "id": 291,
+  "text": "Own slides"
  },
  {
   "id": 292,
-  "text": "A title line and a QR code"
+  "text": "With <b>Make own slides...</b> you put text, pictures, rectangles, ellipses and lines anywhere on a slide. Click something to select it, drag it to move it and drag its corners to change its size; the arrow keys move it too, and with Shift they change its size. On the right you choose the font, colours and exact place. The list on the left holds the slides. At the bottom you can let the slides move on by themselves and start again. Choose <b>Edit item</b> to change them later."
  },
  {
   "id": 293,
-  "text": "An announcement can have a <b>Title line on the slides</b>, for example Youth weekend: it is shown in bold above the text on every slide of the announcement, in the theme's font and colour. Under <b>Link as a QR code</b> you can type a web address, such as the sign-up form; a QR code for it appears in the bottom right corner of every slide, and the text moves to the left to make room. People scan it with their phone camera. A title line or a QR code on its own is enough: the text may stay empty."
+  "text": "Web pages, YouTube and streams"
  },
  {
   "id": 294,
-  "text": "The media folder"
+  "text": "Choose <b>Add web page or stream...</b> and type the address. A live stream (rtsp, rtmp, srt or an .m3u8 address) plays like a video on every output. A web page or YouTube video shows in a browser on the projector only, not on output 2, the stage view, phones or NDI, and its sound uses the computer's default sound device. YouTube may show advertisements. It needs internet during the service, so try it beforehand. On Linux, web pages need the WebKitGTK package of your distribution."
  },
  {
   "id": 295,
-  "text": "Below the buttons, the Media tab lists the pictures, videos, music and presentations in the Cantibeam media folder. Pictures and videos imported from Quelea are kept there, and you can copy your own files into it. Double-click a file or press Enter to add it to the schedule. Pictures show a small preview. Above the list you can search by name and choose one folder, for example the photos of one series. Shift+Enter, or Show live now when you right-click a file, puts it in the schedule after the selected item and shows it on the projector at once. The refresh button reads the folder again; the folder button opens it in Explorer or your file manager. Media that come with an opened schedule file are kept in a separate folder and are not listed here."
+  "text": "Announcements with their own background"
  },
  {
   "id": 296,
-  "text": "Drag and drop"
- },
- {
-  "id": 297,
-  "text": "You can drag these onto the schedule; a line shows where they will land:"
+  "text": "An announcement normally shows the background of its theme. To show it on a picture or video of its own, for example a photo of the church for the welcome, press <b>Image...</b> or <b>Video...</b> under <b>Background</b> in the announcement window (open it again with <b>Edit item</b>). Only the background changes: the font, colours and position still come from the theme. A video plays silently and loops while the announcement is live. <b>Remove</b> goes back to the theme's background. The file is saved with the schedule like other media; when it is missing, the announcement gets a warning sign and the theme's background colour is shown."
  },
  {
   "id": 298,
-  "text": "a song from the <b>Songs</b> list;"
+  "text": "A title line and a QR code"
  },
  {
   "id": 299,
-  "text": "the passage shown in the <b>Bible</b> tab (drag the passage text);"
+  "text": "An announcement can have a <b>Title line on the slides</b>, for example Youth weekend: it is shown in bold above the text on every slide of the announcement, in the theme's font and colour. Under <b>Link as a QR code</b> you can type a web address, such as the sign-up form; a QR code for it appears in the bottom right corner of every slide, and the text moves to the left to make room. People scan it with their phone camera. A title line or a QR code on its own is enough: the text may stay empty."
  },
  {
   "id": 300,
-  "text": "a file from the media folder list;"
+  "text": "The media folder"
  },
  {
   "id": 301,
-  "text": "pictures, videos, music, presentations and schedule files from Explorer or your file manager;"
+  "text": "Below the buttons, the Media tab lists the pictures, videos, music and presentations in the Cantibeam media folder. Pictures and videos imported from Quelea are kept there, and you can copy your own files into it. Double-click a file or press Enter to add it to the schedule. Pictures show a small preview. Above the list you can search by name and choose one folder, for example the photos of one series. Shift+Enter, or Show live now when you right-click a file, puts it in the schedule after the selected item and shows it on the projector at once. The refresh button reads the folder again; the folder button opens it in Explorer or your file manager. Media that come with an opened schedule file are kept in a separate folder and are not listed here."
  },
  {
   "id": 302,
-  "text": "a schedule item itself, to move it to another place."
+  "text": "Drag and drop"
  },
  {
   "id": 303,
-  "text": "Video and audio controls"
+  "text": "You can drag these onto the schedule; a line shows where they will land:"
  },
  {
   "id": 304,
-  "text": "When a video or music item is live, controls appear under the live panel: <b>Play / pause</b>, <b>Stop</b>, a <b>position</b> slider to jump, <b>Repeat</b>, and <b>Volume</b>. Playback uses VLC; it is included in the Windows installer."
+  "text": "a song from the <b>Songs</b> list;"
  },
  {
   "id": 305,
-  "text": "Background music"
+  "text": "the passage shown in the <b>Bible</b> tab (drag the passage text);"
  },
  {
   "id": 306,
-  "text": "Music in the schedule stops when the next item goes live. Music that plays on while the slides change, for example before and after the service, goes in a music list: press the note button above the live panel, make a <b>New list</b> and choose <b>Add music...</b>. The same panel has play, next, <b>Shuffle</b> and the volume. The music waits while a video, sound or web page of the schedule is live and then goes on. A schedule item can also start or stop it (see When an item goes live)."
+  "text": "a file from the media folder list;"
  },
  {
   "id": 307,
-  "text": "Countdowns"
+  "text": "pictures, videos, music, presentations and schedule files from Explorer or your file manager;"
  },
  {
   "id": 308,
-  "text": "Option",
-  "style": "b"
+  "text": "a schedule item itself, to move it to another place."
  },
  {
   "id": 309,
-  "text": "What it does",
-  "style": "b"
+  "text": "Video and audio controls"
  },
  {
   "id": 310,
-  "text": "Name in the schedule"
+  "text": "When a video or music item is live, controls appear under the live panel: <b>Play / pause</b>, <b>Stop</b>, a <b>position</b> slider to jump, <b>Repeat</b>, and <b>Volume</b>. Playback uses VLC; it is included in the Windows installer."
  },
  {
   "id": 311,
-  "text": "How the item is called in the schedule."
+  "text": "Background music"
  },
  {
   "id": 312,
-  "text": "Count down for ... minutes"
+  "text": "Music in the schedule stops when the next item goes live. Music that plays on while the slides change, for example before and after the service, goes in a music list: press the note button above the live panel, make a <b>New list</b> and choose <b>Add music...</b>. The same panel has play, next, <b>Shuffle</b> and the volume. The music waits while a video, sound or web page of the schedule is live and then goes on. A schedule item can also start or stop it (see When an item goes live)."
  },
  {
   "id": 313,
-  "text": "Counts down from the moment it goes live, from 0.25 to 600 minutes."
+  "text": "Countdowns"
  },
  {
   "id": 314,
-  "text": "Count down to"
- },
- {
-  "id": 315,
-  "text": "Counts down to a time of day, for example 10:00."
- },
- {
-  "id": 316,
-  "text": "Text"
- },
- {
-  "id": 317,
-  "text": "The text on screen. {time} is replaced by the remaining time, for example \"The service starts in {time}\"."
- },
- {
-  "id": 318,
-  "text": "When it reaches zero"
- },
- {
-  "id": 319,
-  "text": "The text shown at zero. Leave it empty to show 0:00."
- },
- {
-  "id": 321,
-  "text": "Going live at a set time"
- },
- {
-  "id": 322,
-  "text": "An item can go live by itself, for example a welcome loop of pictures a quarter of an hour before the service. Select it in the schedule, press the clock button next to Go live above the preview, type the time (for example 9:45) and press Set. The preview header shows which item goes live when; Cancel in the same place stops it. Put a countdown to the start time on the slides of the loop, or as the item after it, to count down to the service."
- },
- {
-  "id": 323,
-  "text": "When an item goes live"
- },
- {
-  "id": 324,
-  "text": "Right-click an item and choose <b>When it goes live...</b> to let it do something by itself: start the stopwatch, start or stop the background music, or send a signal to the lights, a camera or OBS. <b>Go to the next item when this one ends</b> puts the next item live after a video, sound, countdown or slides that move on by themselves. The actions are saved with the schedule; signals and music lists are set up on each computer, so a schedule from someone else cannot bring its own."
- },
- {
-  "id": 325,
-  "text": "Editing items in the schedule"
- },
- {
-  "id": 326,
-  "text": "Select an item and press the pencil button under the schedule to change a song, an announcement, a countdown or a group of pictures. Drag an item, or use the arrow buttons (Alt+Up, Alt+Down), to change the order and the bin button (Delete) to remove an item. Right-click an item for the same commands and Go live."
- },
- {
-  "id": 327,
-  "text": "<b>Translation.</b> When a song in the schedule has translations, a <b>Translation</b> list appears under the preview screen, and the song's right-click menu has a <b>Translation</b> submenu. Choose a translation to show it on the slides, each line followed by its translated line, or <b>No translation</b>. The choice is saved with the schedule, and <b>Edit > Undo</b> takes it back."
- },
- {
-  "id": 328,
-  "text": "<b>Verses.</b> When a song in the schedule is selected, a <b>Verses</b> box appears under the preview screen. Type the verses to sing in this service, such as <b>1, 3, 5</b>, <b>1-3</b> or <b>1 en 3</b>, and press <b>Enter</b>; the tooltip lists the verses the song has. Verses that are not sung are left out together with the chorus after them, the song is called <b>Psalm 42: 1, 3, 5</b> in the schedule, and the song in the library keeps all its verses. A song without verse titles counts each block as a verse. Empty the box for the whole song. The choice is saved with the schedule, and <b>Edit > Undo</b> takes it back."
- },
- {
-  "id": 329,
-  "text": "<b>Undo.</b> <b>Edit > Undo</b> (Ctrl+Z) takes back the last change to the schedule: adding, removing, moving or dropping an item, or editing an announcement or countdown. <b>Edit > Redo</b> (Ctrl+Y) makes it again. The menu names the change, for example <b>Undo: Remove “Notices”</b>, and the last 100 changes are kept. When the live item leaves the schedule this way, the screen is cleared as when you remove it (if that option is on). Changes to a song’s words are saved in the song library and are not undone here. Opening or starting another schedule starts a new history."
- },
- {
-  "id": 330,
-  "text": "7. Schedules"
- },
- {
-  "id": 331,
-  "text": "<b>File > New schedule</b> starts an empty schedule."
- },
- {
-  "id": 332,
-  "text": "<b>File > New schedule from template...</b> starts from a template. <b>Standard liturgy</b> is built in: a text slide for each part of a usual service (welcome, votum and greeting, songs, prayer, the law, Bible reading, sermon, prayers, collection, closing song and blessing), to fill in with the songs and readings. To keep a schedule as a template, for example a youth service or a Christmas service, open the same window, type a name under <b>Save the schedule on screen as a template</b> and press <b>Save as template</b>; pictures and videos are kept with it. <b>Make schedule</b> opens the chosen template as a new, unsaved schedule, so the template itself never changes, and <b>Delete template</b> removes a saved one. Templates are kept in the schedules folder, so backups take them along."
- },
- {
-  "id": 333,
-  "text": "<b>File > Save schedule</b> (Ctrl+S) and <b>Save schedule as...</b> save the schedule. A schedule file keeps the songs, passages and media, so it can be opened on another computer."
- },
- {
-  "id": 334,
-  "text": "<b>File > Open schedule...</b> (Ctrl+O) opens a Cantibeam schedule or a Quelea schedule (.qsch). You can also drop a schedule file on the schedule panel. The pictures, videos and other files in a schedule may take up at most 8 GB, and at least 1 GB of disk space must stay free; otherwise Cantibeam says so instead of opening it."
- },
- {
-  "id": 335,
-  "text": "<b>File > Import Quelea schedule...</b> opens a Quelea schedule explicitly."
- },
- {
-  "id": 336,
-  "text": "The window title shows the schedule name, with an asterisk when there are unsaved changes."
- },
- {
-  "id": 337,
-  "text": "If Cantibeam stops unexpectedly"
- },
- {
-  "id": 338,
-  "text": "While the schedule has unsaved changes, Cantibeam keeps a copy of it, about a second after each change. A song open in the song editor is copied every few seconds while you change it. When Cantibeam closes normally, these copies are removed."
- },
- {
-  "id": 339,
-  "text": "After a crash or a power cut, the next start of Cantibeam asks <b>Restore unsaved work</b>: press <b>Restore</b> to get the schedule back as it was, still marked as changed and linked to the file it came from, then save it. If a song was being edited, Cantibeam then offers to open it in the song editor with those changes; press <b>Save</b> there to keep them. Work you do not restore is not offered again. If you run Cantibeam twice on the same computer, each keeps its own copies, so one never takes the other's work for a crash. When work of more than one session is left over, for example after two crashes, each is offered in turn."
- },
- {
-  "id": 340,
-  "text": "A schedule from an order of service"
- },
- {
-  "id": 341,
-  "text": "With an AI service set up in <b>Tools > Options > AI</b>, Cantibeam can make a schedule from an order of service, such as the one the worship leader sends round:"
- },
- {
-  "id": 342,
-  "text": "Choose <b>File > New schedule from order of service (AI)...</b>. If the current schedule has unsaved changes, Cantibeam asks first."
- },
- {
-  "id": 343,
-  "text": "<b>Choose the order of service</b>: a Word document (.docx) or a text file (.txt)."
- },
- {
-  "id": 344,
-  "text": "<b>Wait while the AI works.</b> The window lists each step, such as searching the songs for a title or looking up a Bible reading. Press <b>Stop</b> to cancel."
- },
- {
-  "id": 345,
-  "text": "<b>Read the report.</b> When it is done, the new schedule opens with a report above it that lists what was added and which parts of the order of service were left out or could not be found, and why. The report stays while you check the schedule; close it with its cross. When no schedule could be made, the report is shown in a message instead."
- },
- {
-  "id": 346,
-  "text": "<b>Check the schedule</b>, add anything that is missing, then save it with <b>File > Save schedule as...</b>."
- },
- {
-  "id": 347,
-  "text": "The AI looks up songs in your own library and Bible readings in your installed Bibles, and may add text slides for parts whose text is in the order of service, such as a welcome or a prayer. It never adds songs to the library and never saves or changes files: the schedule opens unsaved. The text of the order of service and the titles of the songs it finds are sent to the AI service. To let an assistant such as Claude Code do the same from outside Cantibeam, see chapter 10, AI assistants."
- },
- {
-  "id": 348,
-  "text": "A schedule from Planning Center"
- },
- {
-  "id": 349,
-  "text": "If your church plans its services in Planning Center Services, choose <b>File > New schedule from Planning Center...</b> to make a schedule from an upcoming plan. If the current schedule has unsaved changes, Cantibeam asks first."
- },
- {
-  "id": 350,
-  "text": "Enter the <b>Application ID</b> and <b>Secret</b> of a personal access token (see Planning Center in chapter 4 for how to make one). Cantibeam remembers the application ID; the secret is used for this only and never saved."
- },
- {
-  "id": 351,
-  "text": "Press <b>Find plans</b>. The list shows the next plans of every service type, soonest first, with the service type, the date and the plan title."
- },
- {
-  "id": 352,
-  "text": "Pick a plan and press <b>Make schedule</b> (or double-click the plan)."
- },
- {
-  "id": 353,
-  "text": "Cantibeam goes through the plan’s items in order. A song is taken from your own library when a song there has the same CCLI number, or else the same title, so it keeps your lyrics and theme. A song that is not in your library uses the lyrics and chords of the arrangement chosen in the plan, for this schedule only: it is not added to the library. A song without lyrics anywhere becomes a text slide with its title. Other items, such as the welcome or the sermon, become text slides with their description (or their title), and section headings are left out. A report above the schedule lists the songs that were not found in the library. Check the schedule, then save it. Nothing is changed in Planning Center."
- },
- {
-  "id": 354,
-  "text": "To send changes back, choose <b>File > Send schedule to Planning Center...</b>, sign in the same way, pick the plan and press <b>Send to this plan</b>. Items of the schedule that the plan does not have yet, by title, are added at the end of the plan, announcements with the start of their text. Nothing in the plan is moved, changed or deleted, so the planners keep their order and times. The account needs Editor rights on the service type."
- },
- {
-  "id": 355,
-  "text": "8. Going live"
- },
- {
-  "id": 356,
-  "text": "Select an item in the schedule to preview it, then press <b>F5</b>, <b>Ctrl+Enter</b> or <b>Go live</b>. Click any slide in the live panel to show it, or use <b>Next</b> and <b>Previous</b> (Page Down, Page Up, or Space in the live panel). Presentation clickers work without set-up: they send these keys, and <b>B</b> for a black screen."
- },
- {
-  "id": 357,
-  "text": "When <b>Continue to the next schedule item after the last slide</b> is on in Options, Next on the last slide puts the next schedule item live."
- },
- {
-  "id": 358,
-  "text": "Jumping to a section of a song"
- },
- {
-  "id": 359,
-  "text": "When a song is live, the band does not always follow the order on the slides. Jump straight to a section by holding <b>Shift</b> and typing its letter: <b>Shift+C</b> goes to the chorus, <b>Shift+B</b> to the bridge and <b>Shift+V</b> to the next verse. Type the number straight after the letter for a numbered section: <b>Shift+V</b>, then <b>2</b>, goes to verse 2. These are the same keys as in a song's sequence (V1, C, B, PC for a pre-chorus, and so on)."
- },
- {
-  "id": 360,
-  "text": "Pressing the same letter again goes to the next section with that letter, such as the second chorus; after the last one it starts again from the first. A section spread over several slides starts at its first slide. The section keys of the live song are also shown as buttons above the live slides: click one to jump. If the song has no such section, the status bar says so and the slide stays. B and period without Shift still make the screen black, as clickers send them."
- },
- {
-  "id": 361,
-  "text": "Checking before the service"
- },
- {
-  "id": 362,
-  "text": "Before the service starts, choose <b>Tools > Check before the service...</b> (F7) or press the check button next to <b>Add</b> above the schedule. Cantibeam looks over the schedule and the screens and lists what it finds, problems first:"
- },
- {
-  "id": 363,
-  "text": "pictures, videos, music, presentations and announcement backgrounds whose file is missing;"
- },
- {
-  "id": 364,
-  "text": "presentations that could not be opened, and video or music that cannot play because the video player is missing;"
- },
- {
-  "id": 365,
-  "text": "items with nothing to show, such as a song without lyrics, and theme backgrounds that are gone;"
- },
- {
-  "id": 366,
-  "text": "no projector connected, a chosen projector or stage screen that is not connected, or the projector screen set to None;"
- },
- {
-  "id": 367,
-  "text": "a schedule with changes that are not saved."
- },
- {
-  "id": 368,
-  "text": "Select a finding and press <b>Go to the item</b> (or double-click it) to select that schedule item. Items with a problem also get a warning sign in the schedule. Fix what you can, then press <b>Check again</b>. When nothing is found, the window says the schedule is ready for the service."
- },
- {
-  "id": 369,
-  "text": "Rehearsing the service"
- },
- {
-  "id": 370,
-  "text": "Choose <b>Tools > Rehearse the service...</b> to go through the whole service on this computer's own screen, for example on a laptop the evening before. The projector is not used. Each slide is shown in the projector's shape, with the next one below it. Go on with <b>Next</b>, the arrow keys, Space or Page Down, back with <b>Previous</b> or Page Up, or click an item in the list on the left; a presentation clicker works too. A clock times each item; <b>Pause</b> stops it for a break."
- },
- {
-  "id": 371,
-  "text": "<b>Finish and report</b> stops the clock and makes a report. It holds what <b>Check before the service</b> finds, and also:"
- },
- {
-  "id": 372,
-  "text": "slides whose text does not fit on the projector, even at the smallest font size;"
- },
- {
-  "id": 373,
-  "text": "songs without a CCLI number (public-domain songs are left out);"
- },
- {
-  "id": 374,
-  "text": "chosen verses that a song does not have;"
- },
- {
-  "id": 375,
-  "text": "how long each item took, the total, and the items that were not reached."
- },
- {
-  "id": 376,
-  "text": "Select a finding and press <b>Go to the item</b> to select that item in the schedule. <b>Copy the report</b> puts the report on the clipboard, for example to send to the worship leader, and <b>Back to the rehearsal</b> goes on where you stopped."
- },
- {
-  "id": 377,
-  "text": "Live buttons"
- },
- {
-  "id": 378,
-  "text": "The buttons at the top of the live panel, from left to right:"
- },
- {
-  "id": 379,
   "text": "Option",
   "style": "b"
  },
  {
-  "id": 380,
+  "id": 315,
   "text": "What it does",
   "style": "b"
  },
  {
+  "id": 316,
+  "text": "Name in the schedule"
+ },
+ {
+  "id": 317,
+  "text": "How the item is called in the schedule."
+ },
+ {
+  "id": 318,
+  "text": "Count down for ... minutes"
+ },
+ {
+  "id": 319,
+  "text": "Counts down from the moment it goes live, from 0.25 to 600 minutes."
+ },
+ {
+  "id": 320,
+  "text": "Count down to"
+ },
+ {
+  "id": 321,
+  "text": "Counts down to a time of day, for example 10:00."
+ },
+ {
+  "id": 322,
+  "text": "Text"
+ },
+ {
+  "id": 323,
+  "text": "The text on screen. {time} is replaced by the remaining time, for example \"The service starts in {time}\"."
+ },
+ {
+  "id": 324,
+  "text": "When it reaches zero"
+ },
+ {
+  "id": 325,
+  "text": "The text shown at zero. Leave it empty to show 0:00."
+ },
+ {
+  "id": 327,
+  "text": "Going live at a set time"
+ },
+ {
+  "id": 328,
+  "text": "An item can go live by itself, for example a welcome loop of pictures a quarter of an hour before the service. Select it in the schedule, press the clock button next to Go live above the preview, type the time (for example 9:45) and press Set. The preview header shows which item goes live when; Cancel in the same place stops it. Put a countdown to the start time on the slides of the loop, or as the item after it, to count down to the service."
+ },
+ {
+  "id": 329,
+  "text": "When an item goes live"
+ },
+ {
+  "id": 330,
+  "text": "Right-click an item and choose <b>When it goes live...</b> to let it do something by itself: start the stopwatch, start or stop the background music, or send a signal to the lights, a camera or OBS. <b>Go to the next item when this one ends</b> puts the next item live after a video, sound, countdown or slides that move on by themselves. The actions are saved with the schedule; signals and music lists are set up on each computer, so a schedule from someone else cannot bring its own."
+ },
+ {
+  "id": 331,
+  "text": "Editing items in the schedule"
+ },
+ {
+  "id": 332,
+  "text": "Select an item and press the pencil button under the schedule to change a song, an announcement, a countdown or a group of pictures. Drag an item, or use the arrow buttons (Alt+Up, Alt+Down), to change the order and the bin button (Delete) to remove an item. Right-click an item for the same commands and Go live."
+ },
+ {
+  "id": 333,
+  "text": "<b>Translation.</b> When a song in the schedule has translations, a <b>Translation</b> list appears under the preview screen, and the song's right-click menu has a <b>Translation</b> submenu. Choose a translation to show it on the slides, each line followed by its translated line, or <b>No translation</b>. The choice is saved with the schedule, and <b>Edit > Undo</b> takes it back."
+ },
+ {
+  "id": 334,
+  "text": "<b>Verses.</b> When a song in the schedule is selected, a <b>Verses</b> box appears under the preview screen. Type the verses to sing in this service, such as <b>1, 3, 5</b>, <b>1-3</b> or <b>1 en 3</b>, and press <b>Enter</b>; the tooltip lists the verses the song has. Verses that are not sung are left out together with the chorus after them, the song is called <b>Psalm 42: 1, 3, 5</b> in the schedule, and the song in the library keeps all its verses. A song without verse titles counts each block as a verse. Empty the box for the whole song. The choice is saved with the schedule, and <b>Edit > Undo</b> takes it back."
+ },
+ {
+  "id": 335,
+  "text": "<b>Undo.</b> <b>Edit > Undo</b> (Ctrl+Z) takes back the last change to the schedule: adding, removing, moving or dropping an item, or editing an announcement or countdown. <b>Edit > Redo</b> (Ctrl+Y) makes it again. The menu names the change, for example <b>Undo: Remove “Notices”</b>, and the last 100 changes are kept. When the live item leaves the schedule this way, the screen is cleared as when you remove it (if that option is on). Changes to a song’s words are saved in the song library and are not undone here. Opening or starting another schedule starts a new history."
+ },
+ {
+  "id": 336,
+  "text": "7. Schedules"
+ },
+ {
+  "id": 337,
+  "text": "<b>File > New schedule</b> starts an empty schedule."
+ },
+ {
+  "id": 338,
+  "text": "<b>File > New schedule from template...</b> starts from a template. <b>Standard liturgy</b> is built in: a text slide for each part of a usual service (welcome, votum and greeting, songs, prayer, the law, Bible reading, sermon, prayers, collection, closing song and blessing), to fill in with the songs and readings. To keep a schedule as a template, for example a youth service or a Christmas service, open the same window, type a name under <b>Save the schedule on screen as a template</b> and press <b>Save as template</b>; pictures and videos are kept with it. <b>Make schedule</b> opens the chosen template as a new, unsaved schedule, so the template itself never changes, and <b>Delete template</b> removes a saved one. Templates are kept in the schedules folder, so backups take them along."
+ },
+ {
+  "id": 339,
+  "text": "<b>File > Save schedule</b> (Ctrl+S) and <b>Save schedule as...</b> save the schedule. A schedule file keeps the songs, passages and media, so it can be opened on another computer."
+ },
+ {
+  "id": 340,
+  "text": "<b>File > Open schedule...</b> (Ctrl+O) opens a Cantibeam schedule or a Quelea schedule (.qsch). You can also drop a schedule file on the schedule panel. The pictures, videos and other files in a schedule may take up at most 8 GB, and at least 1 GB of disk space must stay free; otherwise Cantibeam says so instead of opening it."
+ },
+ {
+  "id": 341,
+  "text": "<b>File > Import Quelea schedule...</b> opens a Quelea schedule explicitly."
+ },
+ {
+  "id": 342,
+  "text": "The window title shows the schedule name, with an asterisk when there are unsaved changes."
+ },
+ {
+  "id": 343,
+  "text": "If Cantibeam stops unexpectedly"
+ },
+ {
+  "id": 344,
+  "text": "While the schedule has unsaved changes, Cantibeam keeps a copy of it, about a second after each change. A song open in the song editor is copied every few seconds while you change it. When Cantibeam closes normally, these copies are removed."
+ },
+ {
+  "id": 345,
+  "text": "After a crash or a power cut, the next start of Cantibeam asks <b>Restore unsaved work</b>: press <b>Restore</b> to get the schedule back as it was, still marked as changed and linked to the file it came from, then save it. If a song was being edited, Cantibeam then offers to open it in the song editor with those changes; press <b>Save</b> there to keep them. Work you do not restore is not offered again. If you run Cantibeam twice on the same computer, each keeps its own copies, so one never takes the other's work for a crash. When work of more than one session is left over, for example after two crashes, each is offered in turn."
+ },
+ {
+  "id": 346,
+  "text": "A schedule from an order of service"
+ },
+ {
+  "id": 347,
+  "text": "With an AI service set up in <b>Tools > Options > AI</b>, Cantibeam can make a schedule from an order of service, such as the one the worship leader sends round:"
+ },
+ {
+  "id": 348,
+  "text": "Choose <b>File > New schedule from order of service (AI)...</b>. If the current schedule has unsaved changes, Cantibeam asks first."
+ },
+ {
+  "id": 349,
+  "text": "<b>Choose the order of service</b>: a Word document (.docx) or a text file (.txt)."
+ },
+ {
+  "id": 350,
+  "text": "<b>Wait while the AI works.</b> The window lists each step, such as searching the songs for a title or looking up a Bible reading. Press <b>Stop</b> to cancel."
+ },
+ {
+  "id": 351,
+  "text": "<b>Read the report.</b> When it is done, the new schedule opens with a report above it that lists what was added and which parts of the order of service were left out or could not be found, and why. The report stays while you check the schedule; close it with its cross. When no schedule could be made, the report is shown in a message instead."
+ },
+ {
+  "id": 352,
+  "text": "<b>Check the schedule</b>, add anything that is missing, then save it with <b>File > Save schedule as...</b>."
+ },
+ {
+  "id": 353,
+  "text": "The AI looks up songs in your own library and Bible readings in your installed Bibles, and may add text slides for parts whose text is in the order of service, such as a welcome or a prayer. It never adds songs to the library and never saves or changes files: the schedule opens unsaved. The text of the order of service and the titles of the songs it finds are sent to the AI service. To let an assistant such as Claude Code do the same from outside Cantibeam, see chapter 10, AI assistants."
+ },
+ {
+  "id": 354,
+  "text": "A schedule from Planning Center"
+ },
+ {
+  "id": 355,
+  "text": "If your church plans its services in Planning Center Services, choose <b>File > New schedule from Planning Center...</b> to make a schedule from an upcoming plan. If the current schedule has unsaved changes, Cantibeam asks first."
+ },
+ {
+  "id": 356,
+  "text": "Enter the <b>Application ID</b> and <b>Secret</b> of a personal access token (see Planning Center in chapter 4 for how to make one). Cantibeam remembers the application ID; the secret is used for this only and never saved."
+ },
+ {
+  "id": 357,
+  "text": "Press <b>Find plans</b>. The list shows the next plans of every service type, soonest first, with the service type, the date and the plan title."
+ },
+ {
+  "id": 358,
+  "text": "Pick a plan and press <b>Make schedule</b> (or double-click the plan)."
+ },
+ {
+  "id": 359,
+  "text": "Cantibeam goes through the plan’s items in order. A song is taken from your own library when a song there has the same CCLI number, or else the same title, so it keeps your lyrics and theme. A song that is not in your library uses the lyrics and chords of the arrangement chosen in the plan, for this schedule only: it is not added to the library. A song without lyrics anywhere becomes a text slide with its title. Other items, such as the welcome or the sermon, become text slides with their description (or their title), and section headings are left out. A report above the schedule lists the songs that were not found in the library. Check the schedule, then save it. Nothing is changed in Planning Center."
+ },
+ {
+  "id": 360,
+  "text": "To send changes back, choose <b>File > Send schedule to Planning Center...</b>, sign in the same way, pick the plan and press <b>Send to this plan</b>. Items of the schedule that the plan does not have yet, by title, are added at the end of the plan, announcements with the start of their text. Nothing in the plan is moved, changed or deleted, so the planners keep their order and times. The account needs Editor rights on the service type."
+ },
+ {
+  "id": 361,
+  "text": "8. Going live"
+ },
+ {
+  "id": 362,
+  "text": "Select an item in the schedule to preview it, then press <b>F5</b>, <b>Ctrl+Enter</b> or <b>Go live</b>. Click any slide in the live panel to show it, or use <b>Next</b> and <b>Previous</b> (Page Down, Page Up, or Space in the live panel). Presentation clickers work without set-up: they send these keys, and <b>B</b> for a black screen."
+ },
+ {
+  "id": 363,
+  "text": "A presenter for the speaker"
+ },
+ {
+  "id": 364,
+  "text": "While a presentation is live, the forward and back buttons of a presenter (clicker), such as the Logitech R400, step through it wherever you are working in Cantibeam, also while you type in a search box or have a window of Cantibeam open. Plug its receiver into the Cantibeam computer. Three things to know: the presenter works like a keyboard, so a window of Cantibeam must be in front, not another program; presenters that send the arrow keys work everywhere except in a text box or an open window; and the start button of some presenters sends F5, which puts the item selected in the schedule live."
+ },
+ {
+  "id": 365,
+  "text": "When <b>Continue to the next schedule item after the last slide</b> is on in Options, Next on the last slide puts the next schedule item live."
+ },
+ {
+  "id": 366,
+  "text": "Jumping to a section of a song"
+ },
+ {
+  "id": 367,
+  "text": "When a song is live, the band does not always follow the order on the slides. Jump straight to a section by holding <b>Shift</b> and typing its letter: <b>Shift+C</b> goes to the chorus, <b>Shift+B</b> to the bridge and <b>Shift+V</b> to the next verse. Type the number straight after the letter for a numbered section: <b>Shift+V</b>, then <b>2</b>, goes to verse 2. These are the same keys as in a song's sequence (V1, C, B, PC for a pre-chorus, and so on)."
+ },
+ {
+  "id": 368,
+  "text": "Pressing the same letter again goes to the next section with that letter, such as the second chorus; after the last one it starts again from the first. A section spread over several slides starts at its first slide. The section keys of the live song are also shown as buttons above the live slides: click one to jump. If the song has no such section, the status bar says so and the slide stays. B and period without Shift still make the screen black, as clickers send them."
+ },
+ {
+  "id": 369,
+  "text": "Checking before the service"
+ },
+ {
+  "id": 370,
+  "text": "Before the service starts, choose <b>Tools > Check before the service...</b> (F7) or press the check button next to <b>Add</b> above the schedule. Cantibeam looks over the schedule and the screens and lists what it finds, problems first:"
+ },
+ {
+  "id": 371,
+  "text": "pictures, videos, music, presentations and announcement backgrounds whose file is missing;"
+ },
+ {
+  "id": 372,
+  "text": "presentations that could not be opened, and video or music that cannot play because the video player is missing;"
+ },
+ {
+  "id": 373,
+  "text": "items with nothing to show, such as a song without lyrics, and theme backgrounds that are gone;"
+ },
+ {
+  "id": 374,
+  "text": "no projector connected, a chosen projector or stage screen that is not connected, or the projector screen set to None;"
+ },
+ {
+  "id": 375,
+  "text": "a schedule with changes that are not saved."
+ },
+ {
+  "id": 376,
+  "text": "Select a finding and press <b>Go to the item</b> (or double-click it) to select that schedule item. Items with a problem also get a warning sign in the schedule. Fix what you can, then press <b>Check again</b>. When nothing is found, the window says the schedule is ready for the service."
+ },
+ {
+  "id": 377,
+  "text": "Rehearsing the service"
+ },
+ {
+  "id": 378,
+  "text": "Choose <b>Tools > Rehearse the service...</b> to go through the whole service on this computer's own screen, for example on a laptop the evening before. The projector is not used. Each slide is shown in the projector's shape, with the next one below it. Go on with <b>Next</b>, the arrow keys, Space or Page Down, back with <b>Previous</b> or Page Up, or click an item in the list on the left; a presentation clicker works too. A clock times each item; <b>Pause</b> stops it for a break."
+ },
+ {
+  "id": 379,
+  "text": "<b>Finish and report</b> stops the clock and makes a report. It holds what <b>Check before the service</b> finds, and also:"
+ },
+ {
+  "id": 380,
+  "text": "slides whose text does not fit on the projector, even at the smallest font size;"
+ },
+ {
   "id": 381,
-  "text": "Black screen (Ctrl+B, B, period)"
+  "text": "songs without a CCLI number (public-domain songs are left out);"
  },
  {
   "id": 382,
-  "text": "Makes the projector black. Press again to bring the picture back. While the screen is black, the live panel in Cantibeam shows a large red SCREEN BLACK sign, so a black screen cannot be mistaken for an empty slide; the projector, stage view and NDI show only black."
+  "text": "chosen verses that a song does not have;"
  },
  {
   "id": 383,
-  "text": "Hide text (Ctrl+T)"
+  "text": "how long each item took, the total, and the items that were not reached."
  },
  {
   "id": 384,
-  "text": "Shows only the background, without the words."
+  "text": "Select a finding and press <b>Go to the item</b> to select that item in the schedule. <b>Copy the report</b> puts the report on the clipboard, for example to send to the worship leader, and <b>Back to the rehearsal</b> goes on where you stopped."
  },
  {
   "id": 385,
-  "text": "Hide background (Ctrl+Shift+T)"
+  "text": "Live buttons"
  },
  {
   "id": 386,
-  "text": "Shows the words on black, without the theme's background picture or video, for example when a video background distracts. The live status says the background is hidden. Press again to bring it back."
+  "text": "The buttons at the top of the live panel, from left to right:"
  },
  {
   "id": 387,
-  "text": "Hide notices (Ctrl+Shift+N)"
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 388,
-  "text": "Takes the scrolling notices off the projector, output 2 and NDI; they stay in the notices list and come back when you press again."
+  "text": "What it does",
+  "style": "b"
  },
  {
   "id": 389,
-  "text": "Live captions (Ctrl+Shift+C)"
+  "text": "Black screen (Ctrl+B, B, period)"
  },
  {
   "id": 390,
-  "text": "The CC button: shows what is said into the microphone as two lines of text at the bottom of the projector (see Live captions). Press again to stop."
+  "text": "Makes the projector black. Press again to bring the picture back. While the screen is black, the live panel in Cantibeam shows a large red SCREEN BLACK sign, so a black screen cannot be mistaken for an empty slide; the projector, stage view and NDI show only black."
  },
  {
   "id": 391,
-  "text": "Logo (Ctrl+L)"
+  "text": "Hide text (Ctrl+T)"
  },
  {
   "id": 392,
-  "text": "Shows your church logo on black. The first time, Cantibeam asks for the picture; change it or its size in Options."
+  "text": "Shows only the background, without the words."
  },
  {
   "id": 393,
-  "text": "Clear live (Esc in the live panel; Ctrl+Z puts it back)"
+  "text": "Hide background (Ctrl+Shift+T)"
  },
  {
   "id": 394,
-  "text": "Removes the item from the live panel and the projector."
+  "text": "Shows the words on black, without the theme's background picture or video, for example when a video background distracts. The live status says the background is hidden. Press again to bring it back."
  },
  {
   "id": 395,
-  "text": "Notices"
+  "text": "Hide notices (Ctrl+Shift+N)"
  },
  {
   "id": 396,
-  "text": "Opens the notices window (see below)."
+  "text": "Takes the scrolling notices off the projector, output 2 and NDI; they stay in the notices list and come back when you press again."
  },
  {
   "id": 397,
-  "text": "Stage"
+  "text": "Live captions (Ctrl+Shift+C)"
  },
  {
   "id": 398,
-  "text": "Message to the musicians on the stage view, and the service timer (see Clock, timers and messages on the stage view)."
+  "text": "The CC button: shows what is said into the microphone as two lines of text at the bottom of the projector (see Live captions). Press again to stop."
  },
  {
   "id": 399,
-  "text": "Projector (Ctrl+Shift+P)"
+  "text": "Logo (Ctrl+L)"
  },
  {
   "id": 400,
-  "text": "Shows or hides the projector window."
+  "text": "Shows your church logo on black. The first time, Cantibeam asks for the picture; change it or its size in Options."
+ },
+ {
+  "id": 401,
+  "text": "Clear live (Esc in the live panel; Ctrl+Z puts it back)"
  },
  {
   "id": 402,
-  "text": "Notices"
+  "text": "Removes the item from the live panel and the projector."
  },
  {
   "id": 403,
-  "text": "Notices scroll along the bottom of the projector over whatever is live, for example \"The parents of Emma are asked to come to the entrance\" or a message about a car. In <b>Projection > Notices...</b> type the text, choose how many times it scrolls past (0 keeps it until you remove it) and press <b>Show</b>. Running notices can be removed one by one or all at once."
+  "text": "Notices"
  },
  {
   "id": 404,
-  "text": "Projector and stage screens"
+  "text": "Opens the notices window (see below)."
  },
  {
   "id": 405,
-  "text": "The projector window opens full-screen on the screen chosen in Options. With only one screen, it opens as a normal window, so you can rehearse on a laptop. An optional stage view for the musicians can open on another screen; it shows the current slide in large text with the first line of the next slide below it, and chords when that option is on. Cantibeam remembers the chosen screens by their name and resolution, so they are found again when the projector is plugged in later or the screens are numbered differently; when the projector is connected during a service, the projector window moves to it."
+  "text": "Stage"
  },
  {
   "id": 406,
-  "text": "Clock, timers and messages on the stage view"
+  "text": "Message to the musicians on the stage view, and the service timer (see Clock, timers and messages on the stage view)."
  },
  {
   "id": 407,
-  "text": "Above the lyrics, the stage view shows the time on the left, and on the right how long the live item has been on screen and, after it, how long the service has been going. The service timer starts when the first item goes live."
+  "text": "Projector (Ctrl+Shift+P)"
  },
  {
   "id": 408,
-  "text": "To tell the musicians something during the service, press the stage button (the timer) at the top of the live panel, or choose <b>Projection > Message to the stage...</b>. Type the message, for example one more chorus or wait for the prayer, and press Enter or <b>Show on stage</b>. It appears in large white letters on a red band at the bottom of the stage view, and nowhere else: the congregation does not see it. <b>Take off</b> removes it. The same window shows the service timer; <b>Reset the service timer</b> starts it again from now (or from the next item that goes live, when nothing is live)."
- },
- {
-  "id": 409,
-  "text": "The clock and the timers can be turned off in Options > Display."
+  "text": "Shows or hides the projector window."
  },
  {
   "id": 410,
-  "text": "The same window has a stopwatch that counts up, for example for the length of a sermon or a talk. Start / pause starts it and stops it, Reset the stopwatch sets it back to 0:00. While it holds a time, it is shown in orange on the stage view. The control API, the phone remote and the Stream Deck keys can start and reset it too."
+  "text": "Notices"
  },
  {
   "id": 411,
-  "text": "When the band plays a song in another key than the one written, the same window moves the chords: ♯ +1 and ♭ −1 move them a semitone up or down, As written puts them back. The stage view and the phone pages show the moved chords; the song itself is not changed. The control API, the remote and Stream Deck keys can do this too (Chords a semitone up, Chords a semitone down, Chords as written)."
+  "text": "Notices scroll along the bottom of the projector over whatever is live, for example \"The parents of Emma are asked to come to the entrance\" or a message about a car. In <b>Projection > Notices...</b> type the text, choose how many times it scrolls past (0 keeps it until you remove it) and press <b>Show</b>. Running notices can be removed one by one or all at once."
  },
  {
   "id": 412,
-  "text": "Times on the projector: put {clock}, {item}, {service} or {stopwatch} in the text of a slide, for example Welcome! It is now {clock} in a text item or an announcement. The projector shows the time of day, how long the item has been live, the service timer or the stopwatch there, and keeps it up to date every second."
+  "text": "Projector and stage screens"
  },
  {
   "id": 413,
-  "text": "Under Stage view layout in Options > Display you choose what the stage view shows: the lyrics with the first line of the next slide, the lyrics with the whole next slide for musicians who read ahead, the lyrics with a small picture of the projector in the corner, or only a large clock and the timers for a speaker. Stage text size makes the text up to twice as large. The stage view on phones and tablets follows both, except for the picture of the projector."
+  "text": "The projector window opens full-screen on the screen chosen in Options. With only one screen, it opens as a normal window, so you can rehearse on a laptop. An optional stage view for the musicians can open on another screen; it shows the current slide in large text with the first line of the next slide below it, and chords when that option is on. Cantibeam remembers the chosen screens by their name and resolution, so they are found again when the projector is plugged in later or the screens are numbered differently; when the projector is connected during a service, the projector window moves to it."
  },
  {
   "id": 414,
-  "text": "Live captions"
+  "text": "Clock, timers and messages on the stage view"
  },
  {
   "id": 415,
-  "text": "Live captions help people who are hard of hearing: what is said into the microphone appears as two lines of white text on a dark band at the bottom of the projector, a few seconds later. Choose OpenAI, Mistral or an OpenAI-compatible server with speech recognition (such as a local Whisper server) in Options > AI, then press the CC button above the live picture, choose Projection > Live captions, or press Ctrl+Shift+C. Cantibeam listens to the computer's default microphone; connect the sound desk to it and choose it in the system's sound settings. Every four seconds of speech is sent to the service; quiet moments are not sent. The stage view and output 2 do not show captions. When the service stops answering, captions stop and the status bar says why. Speech recognition makes mistakes, especially with names and Bible books."
+  "text": "Above the lyrics, the stage view shows the time on the left, and on the right how long the live item has been on screen and, after it, how long the service has been going. The service timer starts when the first item goes live."
  },
  {
   "id": 416,
-  "text": "Recording the service"
+  "text": "To tell the musicians something during the service, press the stage button (the timer) at the top of the live panel, or choose <b>Projection > Message to the stage...</b>. Type the message, for example one more chorus or wait for the prayer, and press Enter or <b>Show on stage</b>. It appears in large white letters on a red band at the bottom of the stage view, and nowhere else: the congregation does not see it. <b>Take off</b> removes it. The same window shows the service timer; <b>Reset the service timer</b> starts it again from now (or from the next item that goes live, when nothing is live)."
  },
  {
   "id": 417,
-  "text": "The round button above the live panel records the sound of the service as an MP3 file, for example for people at home or a podcast of the sermon. Choose the sound input, such as the sound card from the mixer (on Linux and macOS the computer's default input is used), and the folder, then press <b>Start recording</b>. The file is named after the date and time. Cantibeam warns when no sound comes in, and stops the recording when it closes. Make a short test before the service. Video is not recorded; use OBS with the NDI output for that. Tell the people who speak or sing that you record them."
+  "text": "The clock and the timers can be turned off in Options > Display."
  },
  {
   "id": 418,
-  "text": "A standby computer"
+  "text": "The same window has a stopwatch that counts up, for example for the length of a sermon or a talk. Start / pause starts it and stops it, Reset the stopwatch sets it back to 0:00. While it holds a time, it is shown in orange on the stage view. The control API, the phone remote and the Stream Deck keys can start and reset it too."
  },
  {
   "id": 419,
-  "text": "A second computer with Cantibeam can stand by during the service, connected to a second input of the projector or of the video switcher. It follows the main computer, and when the main computer stops answering, it shows the same item and slide on its own projector."
+  "text": "When the band plays a song in another key than the one written, the same window moves the chords: ♯ +1 and ♭ −1 move them a semitone up or down, As written puts them back. The stage view and the phone pages show the moved chords; the song itself is not changed. The control API, the remote and Stream Deck keys can do this too (Chords a semitone up, Chords a semitone down, Chords as written)."
  },
  {
   "id": 420,
-  "text": "To set it up, turn on <b>Let the Stream Deck plugin, Bitfocus Companion and other tools control the live screen with a token</b> on the main computer in <b>Options > Network</b>, and copy its <b>Control token</b>. On the standby, under <b>Standby computer</b> in <b>Options > Network</b>, tick <b>This computer is a standby</b> and fill in the <b>Main computer address</b> (the address of its remote control, such as https://192.168.1.20:1113) and the <b>Main computer's control token</b>. The standby trusts the main computer's certificate at the first connection, and from then on only that one."
+  "text": "Times on the projector: put {clock}, {item}, {service} or {stopwatch} in the text of a slide, for example Welcome! It is now {clock} in a text item or an announcement. The projector shows the time of day, how long the item has been live, the service timer or the stopwatch there, and keeps it up to date every second."
  },
  {
   "id": 421,
-  "text": "The standby loads the main computer's schedule, with its pictures and videos, each time it changes, and asks every two seconds what is live; the status bar shows that it follows the main computer. When the main computer gives no answer for longer than <b>Take over after</b> (5 seconds by default), or its screen stops showing that it is alive, the standby takes over: the status bar turns orange and you go on from the standby as usual. Closing Cantibeam on the main computer on purpose is not taken for a failure. When the main computer works again, press <b>Hand back</b> in the standby's status bar to clear its screen."
+  "text": "Under Stage view layout in Options > Display you choose what the stage view shows: the lyrics with the first line of the next slide, the lyrics with the whole next slide for musicians who read ahead, the lyrics with a small picture of the projector in the corner, or only a large clock and the timers for a speaker. Stage text size makes the text up to twice as large. The stage view on phones and tablets follows both, except for the picture of the projector."
  },
  {
   "id": 422,
-  "text": "With <b>Show the main computer's live screen here all the time</b>, the standby's projector shows the live screen all the time, so a video switcher can cut to it at any moment."
+  "text": "Live captions"
  },
  {
   "id": 423,
-  "text": "9. Themes"
+  "text": "Live captions help people who are hard of hearing: what is said into the microphone appears as two lines of white text on a dark band at the bottom of the projector, a few seconds later. Choose OpenAI, Mistral or an OpenAI-compatible server with speech recognition (such as a local Whisper server) in Options > AI, then press the CC button above the live picture, choose Projection > Live captions, or press Ctrl+Shift+C. Cantibeam listens to the computer's default microphone; connect the sound desk to it and choose it in the system's sound settings. Every four seconds of speech is sent to the service; quiet moments are not sent. The stage view and output 2 do not show captions. When the service stops answering, captions stop and the status bar says why. Speech recognition makes mistakes, especially with names and Bible books."
+ },
+ {
+  "id": 424,
+  "text": "Recording the service"
  },
  {
   "id": 425,
+  "text": "The round button above the live panel records the sound of the service as an MP3 file, for example for people at home or a podcast of the sermon. Choose the sound input, such as the sound card from the mixer (on Linux and macOS the computer's default input is used), and the folder, then press <b>Start recording</b>. The file is named after the date and time. Cantibeam warns when no sound comes in, and stops the recording when it closes. Make a short test before the service. Video is not recorded; use OBS with the NDI output for that. Tell the people who speak or sing that you record them."
+ },
+ {
+  "id": 426,
+  "text": "A standby computer"
+ },
+ {
+  "id": 427,
+  "text": "A second computer with Cantibeam can stand by during the service, connected to a second input of the projector or of the video switcher. It follows the main computer, and when the main computer stops answering, it shows the same item and slide on its own projector."
+ },
+ {
+  "id": 428,
+  "text": "To set it up, turn on <b>Let the Stream Deck plugin, Bitfocus Companion and other tools control the live screen with a token</b> on the main computer in <b>Options > Network</b>, and copy its <b>Control token</b>. On the standby, under <b>Standby computer</b> in <b>Options > Network</b>, tick <b>This computer is a standby</b> and fill in the <b>Main computer address</b> (the address of its remote control, such as https://192.168.1.20:1113) and the <b>Main computer's control token</b>. The standby trusts the main computer's certificate at the first connection, and from then on only that one."
+ },
+ {
+  "id": 429,
+  "text": "The standby loads the main computer's schedule, with its pictures and videos, each time it changes, and asks every two seconds what is live; the status bar shows that it follows the main computer. When the main computer gives no answer for longer than <b>Take over after</b> (5 seconds by default), or its screen stops showing that it is alive, the standby takes over: the status bar turns orange and you go on from the standby as usual. Closing Cantibeam on the main computer on purpose is not taken for a failure. When the main computer works again, press <b>Hand back</b> in the standby's status bar to clear its screen."
+ },
+ {
+  "id": 430,
+  "text": "With <b>Show the main computer's live screen here all the time</b>, the standby's projector shows the live screen all the time, so a video switcher can cut to it at any moment."
+ },
+ {
+  "id": 431,
+  "text": "9. Themes"
+ },
+ {
+  "id": 433,
   "text": "Tools > Themes, with a live preview on the right.",
   "style": "i"
  },
  {
-  "id": 426,
+  "id": 434,
   "text": "A theme sets how text looks on the projector. Open <b>Tools > Themes...</b>. Pick a theme on the left, change it, and press <b>Save theme</b>. <b>New</b> makes a new theme; <b>Delete</b> removes the selected one."
  },
  {
-  "id": 427,
+  "id": 435,
   "text": "Option",
   "style": "b"
  },
  {
-  "id": 428,
+  "id": 436,
   "text": "What it does",
   "style": "b"
  },
  {
-  "id": 429,
+  "id": 437,
   "text": "Name"
  },
  {
-  "id": 430,
+  "id": 438,
   "text": "The name shown in theme lists."
  },
  {
-  "id": 431,
+  "id": 439,
   "text": "Font"
  },
  {
-  "id": 432,
+  "id": 440,
   "text": "The typeface for the text."
  },
  {
-  "id": 433,
+  "id": 441,
   "text": "Bold, Italic, Shadow"
  },
  {
-  "id": 434,
+  "id": 442,
   "text": "Text style, and a shadow behind the letters for readability on pictures."
  },
  {
-  "id": 435,
+  "id": 443,
   "text": "ALL CAPS"
  },
  {
-  "id": 436,
+  "id": 444,
   "text": "Shows the text in capitals; the song itself is not changed."
  },
  {
-  "id": 437,
+  "id": 445,
   "text": "Text colour, Translation colour, Shadow colour"
  },
  {
-  "id": 438,
+  "id": 446,
   "text": "Colours of the main text, of translated lines, and of the shadow."
  },
  {
-  "id": 439,
+  "id": 447,
   "text": "Position"
  },
  {
-  "id": 440,
+  "id": 448,
   "text": "Where the text block sits: top, middle or bottom, and left, centre or right."
  },
  {
-  "id": 441,
+  "id": 449,
   "text": "Alignment"
  },
  {
-  "id": 442,
+  "id": 450,
   "text": "How lines are aligned within the text block: left, centre or right. Arabic, Hebrew and other right-to-left lines read from the right, and left and right swap for them: Left puts them at the start of the line."
  },
  {
-  "id": 443,
+  "id": 451,
   "text": "Extra margin around the text"
  },
  {
-  "id": 444,
+  "id": 452,
   "text": "Keeps the text away from the edges, from 0 to 30% of the screen. Useful when a projector cuts off the edges."
  },
  {
-  "id": 445,
+  "id": 453,
   "text": "Transition between slides"
  },
  {
-  "id": 446,
+  "id": 454,
   "text": "How slides of items with this theme change: As set in Options (the fade time on the Display tab), Cut, Quick fade (0.3 s), Fade (0.8 s) or Slow fade (2 s). For example a slow fade for a quiet song and a cut for announcements."
  },
  {
-  "id": 447,
+  "id": 455,
   "text": "Background"
  },
  {
-  "id": 448,
+  "id": 456,
   "text": "A <b>Colour</b>, a <b>Picture</b>, a <b>Video</b> or a <b>Camera or capture card</b>. Choose the file with Image... or Video...."
  },
  {
-  "id": 449,
+  "id": 457,
   "text": "Fill the screen with the video"
  },
  {
-  "id": 450,
+  "id": 458,
   "text": "For a video background: fills the whole screen, cropping the edges if needed, instead of showing black bars."
  },
  {
-  "id": 451,
+  "id": 459,
   "text": "Camera or capture card"
  },
  {
-  "id": 452,
+  "id": 460,
   "text": "A live picture behind the text, without sound: a camera on the stage, or the output of a video mixer through a capture card. Choose Default camera or one of the cameras found on this computer; Look again finds a camera you plugged in later. The camera starts when an item with this theme goes live and stops after it. On macOS the default camera is used. On Windows, cameras use VLC's DirectShow plugin (libdshow_plugin.dll), which Cantibeam includes; if it is ever missing, the Themes window says so and the theme shows its background colour."
  },
  {
-  "id": 454,
+  "id": 462,
   "text": "A video background plays silently and loops behind the text while the item is live. The preview in the Themes window shows the background colour instead."
  },
  {
-  "id": 455,
+  "id": 463,
   "text": "Which theme is used: a song with its own theme uses that theme (when the Options setting allows it); otherwise songs use the <b>Default song theme</b> and Bible passages the <b>Default Bible theme</b>."
  },
  {
-  "id": 456,
+  "id": 464,
   "text": "10. Phones and tablets"
  },
  {
-  "id": 457,
+  "id": 465,
   "text": "Cantibeam can serve web pages to phones and tablets on the same network. Turn this on in <b>Options > Network</b>. The addresses appear in the status bar. Click them to show a QR code for each address: point a phone’s camera at the code to open the page without typing."
  },
  {
-  "id": 458,
+  "id": 466,
   "text": "<b>Lyrics page</b> (port 1111, for example http://192.168.0.120:1111/): shows the live lyrics, with or without chords, for musicians, singers or people who cannot read the screen. No password is needed."
  },
  {
-  "id": 459,
+  "id": 467,
   "text": "<b>Stage view</b> (the same port, for example http://192.168.0.120:1111/stage): the stage screen on a phone or tablet, for musicians and speakers. It shows the live slide large, the next slide below it (on the last slide, the next item in the schedule), the clock, how long the live item and the service have been going, and the message sent from <b>Projection > Message to the stage...</b> in a yellow bar. The clock and timers follow the stage settings in Options and count on the computer’s time, so a phone with its clock off still shows them right. Tick <b>Chords</b> for chords above the lyrics. Where the browser allows it, the phone’s screen stays on while the page is open. No password is needed, so anyone on the network can read the stage message: do not use it for anything private."
  },
  {
-  "id": 460,
+  "id": 468,
   "text": "<b>Remote control</b> (port 1113, for example https://192.168.0.120:1113/remote): next and previous slide, black screen, hide text, logo, and a tap on any slide or schedule item to show it. It needs the password set in Options. It has a port of its own, so nothing on the lyrics page can reach it; the old address on port 1111 forwards to it."
  },
  {
-  "id": 461,
+  "id": 469,
   "text": "The remote control is encrypted (HTTPS) with a certificate that Cantibeam makes itself and keeps in the data folder. Because no public authority signed it, a phone warns the first time it opens the remote control; accept the warning once. To be sure it is your Cantibeam, compare the certificate fingerprint shown in <b>Options > Network</b> with the one the phone shows. Encryption can be turned off with <b>Encrypt the remote control (HTTPS)</b>; the password can then be read by others on the network. The lyrics page is plain HTTP. Use a password you use nowhere else. Windows may ask whether Cantibeam may pass the firewall the first time; allow it for private networks."
  },
  {
-  "id": 462,
+  "id": 470,
   "text": "Both pages use the language chosen in Cantibeam."
  },
  {
-  "id": 463,
+  "id": 471,
   "text": "Each phone or tablet can choose its own reading style on the lyrics page with the Aa button at the top: Translation, to show one of the live song's translations under each line (None hides them, As on the screen follows the projector); Only the translation, to show the translation as the main text; Text size Large or Extra large; High contrast, white text on black; and Easy-to-read font (dyslexia), with wider spacing. The choices are kept on that phone and change nothing on the projector or on other phones."
  },
  {
-  "id": 464,
+  "id": 472,
   "text": "The look of the lyrics page is set in Options > Network under Lyrics page look: the font, the text size and the colours of the text and the background. Pages that are open change at once, without reloading. A font is only used when the phone or tablet has it; otherwise the device’s own font is shown. With a light background the page’s buttons turn light as well. Reset to default goes back to light text on a dark background."
  },
  {
-  "id": 465,
+  "id": 473,
   "text": "Under Lyrics page content in Options > Network you choose what the lyrics page shows besides the lyrics. Show the title above the lyrics shows the title of the live song or item at the top. Offer a Chords check box lets people turn chords on; without it chords are never shown, so a song is always shown with its translation under each line. Text when nothing is shown, such as a welcome, appears before the service starts, after Clear, and while the screen is black or the text is hidden."
  },
  {
-  "id": 466,
+  "id": 474,
   "text": "To add your own content to the lyrics page, such as a statistics script that counts visitors (Plausible, Matomo, Google Analytics) or a notice, fill in Extra HTML for the lyrics page in Options > Network. It is added unchanged at the end of the page. A statistics script counts one visit per person per service, because the page follows the live slides without reloading."
  },
  {
-  "id": 467,
+  "id": 475,
   "text": "While the field is filled in, the lyrics page may run scripts and load scripts, styles and pictures from other sites; the remote control keeps its strict settings. Only add code you trust. Because the remote control is on another port, a script on the lyrics page cannot sign in to it or give it commands."
  },
  {
-  "id": 468,
+  "id": 476,
   "text": "Questions from the congregation"
  },
  {
-  "id": 469,
+  "id": 477,
   "text": "People can send a question from their phone, for example during a sermon with discussion or a youth evening. Turn on the lyrics page, choose <b>Projection > Questions...</b> and tick <b>Take questions</b>. <b>Add a slide with the QR code</b> adds a slide to the schedule that people scan with their phone, on the church's Wi-Fi. Questions arrive in the list, and the button above the live panel lights up."
  },
  {
-  "id": 470,
+  "id": 478,
   "text": "Nothing appears on the projector by itself: read a question first, then press <b>Show</b>. The arrow keeps a question at the top of the list. A name is not required, and one phone can send a question every ten seconds, at most 20 in an hour. The questions are kept only until Cantibeam closes."
  },
  {
-  "id": 471,
+  "id": 479,
   "text": "Stream Deck and Companion"
  },
  {
-  "id": 472,
+  "id": 480,
   "text": "You can run the live screen from buttons in four ways:"
  },
  {
-  "id": 473,
+  "id": 481,
   "text": "<b>A Stream Deck on the Cantibeam computer</b>: plug it in and turn it on in <b>Options > Stream Deck</b>. Cantibeam draws the keys itself and needs no other software (chapter 13)."
  },
  {
-  "id": 474,
+  "id": 482,
   "text": "<b>The Elgato Stream Deck program</b>: install Cantibeam.streamDeckPlugin from the Cantibeam release page with a double-click and drag the Cantibeam actions onto keys. This also works with a Stream Deck on another computer and with Stream Deck Mobile on a phone."
  },
  {
-  "id": 475,
+  "id": 483,
   "text": "<b>Bitfocus Companion</b>: on the Modules page of Companion, import cantibeam-1.1.0.tgz from the Cantibeam release page, add a Cantibeam connection and fill in the address, the port and the token. Companion offers ready-made buttons, feedbacks for Black screen, Hide text, Logo, the live item and the stage message, and variables such as $(cantibeam:title)."
  },
  {
-  "id": 476,
+  "id": 484,
   "text": "<b>A MIDI pad, keyboard or foot controller</b> (Windows): turn it on in <b>Options > MIDI</b> and choose which note or pedal runs which action."
  },
  {
-  "id": 477,
+  "id": 485,
   "text": "For the plugin and Companion, turn on the lyrics page and remote control in Options > Network, tick Let the Stream Deck plugin, Bitfocus Companion and other tools control the live screen with a token and press Copy next to the Control token. In the settings of any Cantibeam key, fill in the address of the Cantibeam computer with the remote control port, such as 192.168.0.120:1113, and paste the token. The first time, the plugin and Companion remember Cantibeam's certificate; the fingerprint they show should match the one in Options > Network. Black screen, Hide text, Logo, item keys and the stage message light up while they are on."
  },
  {
-  "id": 478,
+  "id": 486,
   "text": "AI assistants"
  },
  {
-  "id": 479,
+  "id": 487,
   "text": "Cantibeam can let an AI assistant on the same computer, such as Claude Code, Codex or OpenCode, build a schedule for you, for example from an order of service in a Word document. The assistant talks to Cantibeam through the Model Context Protocol (MCP). To set it up:"
  },
  {
-  "id": 480,
+  "id": 488,
   "text": "Turn it on in <b>Tools > Options > Advanced</b>: tick <b>Let AI assistants on this computer, such as Claude Code or Codex, build schedules</b> and press <b>OK</b>. Cantibeam makes a token for you and starts the connection whenever it runs."
  },
  {
-  "id": 481,
+  "id": 489,
   "text": "<b>Claude Code</b>: press Copy for Claude Code and paste the command into a terminal (Command Prompt or PowerShell on Windows). You only need to do this once."
  },
  {
-  "id": 482,
+  "id": 490,
   "text": "<b>Codex</b>: press Copy for Codex and add the copied lines to the file config.toml in the .codex folder in your home folder."
  },
  {
-  "id": 483,
+  "id": 491,
   "text": "<b>OpenCode</b>: press Copy for OpenCode and save the copied text as opencode.json in the .config/opencode folder in your home folder. If that file already exists, add the cantibeam part to it."
  },
  {
-  "id": 484,
+  "id": 492,
   "text": "Then ask the assistant, for example: “Make a Cantibeam schedule from the order of service in Sunday.docx in my Documents folder.” It reads the document, looks up the songs and Bible passages, adds text slides where useful, and saves the schedule in Cantibeam's schedules folder. Open it with File > Open schedule and check it before the service."
  },
  {
-  "id": 485,
+  "id": 493,
   "text": "The assistant can read Word documents, search the song library and the Bibles, add songs that are missing, list themes and save schedules. It cannot change what is on the live screen. Only programs on this computer can connect, and only with the token, which on Windows is stored encrypted for your Windows account. If others may have seen the token, press New token and set up the assistants again. Cantibeam must be running while the assistant works. Without such an assistant, File > New schedule from order of service (AI)... does the same inside Cantibeam with the AI service chosen in the options (chapter 7)."
  },
  {
-  "id": 486,
+  "id": 494,
   "text": "11. NDI output"
  },
  {
-  "id": 487,
+  "id": 495,
   "text": "NDI sends video over the local network. With NDI output turned on in <b>Options > Network</b>, Cantibeam sends the projector picture, notices and logo included, as an NDI source that OBS, vMix, a streaming computer or an NDI monitor can pick up. It works with or without a projector window."
  },
  {
-  "id": 488,
+  "id": 496,
   "text": "Install <b>NDI Tools</b> or the free <b>NDI Runtime</b> from ndi.video on the Cantibeam computer."
  },
  {
-  "id": 489,
+  "id": 497,
   "text": "In Options, tick <b>Send the projector picture over the network as an NDI source</b> and, if you like, change the <b>Source name</b> (default \"Cantibeam\")."
  },
  {
-  "id": 490,
+  "id": 498,
   "text": "In OBS, vMix or another NDI receiver, add an NDI source and pick the Cantibeam source."
  },
  {
-  "id": 491,
+  "id": 499,
   "text": "The picture is 1920 x 1080 at 30 frames per second. The status bar shows \"NDI: <name>\" while it is sending, or a message when the NDI runtime is missing."
  },
  {
-  "id": 492,
+  "id": 500,
   "text": "To lay the words over a camera picture without a green key, tick <b>Send only the text, on a transparent background</b> in Options > Network. The background of the theme is then left out; pictures and videos are still sent whole."
  },
  {
-  "id": 493,
+  "id": 501,
+  "text": "NDI instead of an extra screen"
+ },
+ {
+  "id": 502,
+  "text": "A laptop without a second screen can project over NDI alone. In <b>Options > Display</b>, choose <b>NDI over the network (no screen needed)</b> as the projector screen and, if you like, as the stage view screen and the output 2 screen. Each becomes an NDI source of its own: \"Cantibeam\", \"Cantibeam Stage\" and \"Cantibeam Output 2\", or the source name you chose with the same endings. The projector button starts and stops them, as it opens and closes the projector window. Show a source on a computer, television or box by the projector with an NDI receiver, such as NDI Studio Monitor from NDI Tools. Each source takes network capacity: use a wired network where you can. Web pages and YouTube videos cannot be sent over NDI; the check before the service (F7) warns about them."
+ },
+ {
+  "id": 503,
+  "text": "Older NDI versions"
+ },
+ {
+  "id": 504,
+  "text": "Cantibeam uses the newest NDI runtime it finds on the computer, from NDI 2 up to NDI 6. Install the newest one if you can; an older one that is already there is used as well."
+ },
+ {
+  "id": 505,
   "text": "NDI® is a registered trademark of Vizrt NDI AB. Cantibeam does not include NDI; it uses the NDI runtime you have installed."
  },
  {
-  "id": 494,
+  "id": 506,
   "text": "12. Languages"
  },
  {
-  "id": 495,
+  "id": 507,
   "text": "The program, the lyrics page and the remote control are available in English, Dutch, German, French and Spanish. Cantibeam follows the system language; choose another under <b>Options > General > Language</b>. The new language is used after restarting Cantibeam."
  },
  {
-  "id": 496,
+  "id": 508,
   "text": "13. Options"
  },
  {
-  "id": 498,
+  "id": 510,
   "text": "Tools > Options, General tab.",
   "style": "i"
  },
  {
-  "id": 499,
+  "id": 511,
   "text": "Open <b>Tools > Options...</b>. The options are grouped in twelve tabs: General, Display, Text, Bible, AI, Network, Stream Deck, Shortcuts, MIDI, Signals, Updates and Advanced. Press <b>OK</b> to save the changes in all tabs, or <b>Cancel</b> to discard them."
  },
  {
-  "id": 500,
+  "id": 512,
   "text": "General tab"
  },
  {
-  "id": 501,
+  "id": 513,
   "text": "Appearance"
  },
  {
-  "id": 502,
-  "text": "Option",
-  "style": "b"
- },
- {
-  "id": 503,
-  "text": "What it does",
-  "style": "b"
- },
- {
-  "id": 504,
-  "text": "Application theme"
- },
- {
-  "id": 505,
-  "text": "How Cantibeam itself looks: <b>Same as the system</b>, <b>Light</b> or <b>Dark</b>."
- },
- {
-  "id": 506,
-  "text": "Language"
- },
- {
-  "id": 507,
-  "text": "<b>Automatic (system language)</b> or English, Dutch, German, French or Spanish. Applied after a restart."
- },
- {
-  "id": 509,
-  "text": "Behaviour"
- },
- {
-  "id": 510,
-  "text": "Option",
-  "style": "b"
- },
- {
-  "id": 511,
-  "text": "What it does",
-  "style": "b"
- },
- {
-  "id": 512,
-  "text": "Continue to the next schedule item after the last slide"
- },
- {
-  "id": 513,
-  "text": "Next on the last slide puts the next schedule item live."
- },
- {
   "id": 514,
-  "text": "Clear the live screen when its item is removed or another schedule is opened"
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 515,
-  "text": "Removing the live item from the schedule also clears the projector."
+  "text": "What it does",
+  "style": "b"
+ },
+ {
+  "id": 516,
+  "text": "Application theme"
  },
  {
   "id": 517,
-  "text": "Reports"
+  "text": "How Cantibeam itself looks: <b>Same as the system</b>, <b>Light</b> or <b>Dark</b>."
  },
  {
   "id": 518,
-  "text": "Option",
-  "style": "b"
+  "text": "Language"
  },
  {
   "id": 519,
-  "text": "What it does",
-  "style": "b"
- },
- {
-  "id": 520,
-  "text": "Default reporting period"
+  "text": "<b>Automatic (system language)</b> or English, Dutch, German, French or Spanish. Applied after a restart."
  },
  {
   "id": 521,
-  "text": "The period a report opens on: Last month, Last 3 months, Last 6 months, Last 12 months, This year, Last year or Everything. Default Last 12 months. Another period can be chosen in the report itself."
+  "text": "Behaviour"
  },
  {
   "id": 522,
-  "text": "Keep song usage for (years)"
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 523,
-  "text": "Songs used longer ago are removed from the song usage log when Cantibeam starts, from 1 to 100 years. Default 5."
+  "text": "What it does",
+  "style": "b"
+ },
+ {
+  "id": 524,
+  "text": "Continue to the next schedule item after the last slide"
  },
  {
   "id": 525,
-  "text": "Backups"
+  "text": "Next on the last slide puts the next schedule item live."
  },
  {
   "id": 526,
-  "text": "Option",
-  "style": "b"
+  "text": "Clear the live screen when its item is removed or another schedule is opened"
  },
  {
   "id": 527,
-  "text": "What it does",
-  "style": "b"
- },
- {
-  "id": 528,
-  "text": "Make a backup of the library each time Cantibeam starts"
+  "text": "Removing the live item from the schedule also clears the projector."
  },
  {
   "id": 529,
-  "text": "On by default. A few seconds after starting, Cantibeam saves a backup of the library (chapter 15)."
+  "text": "Reports"
  },
  {
   "id": 530,
-  "text": "Backups to keep"
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 531,
-  "text": "How many of the newest automatic backups are kept, from 1 to 365. Default 10. The newest backup of each of the last seven days and of the last four weeks is kept as well, so a mistake noticed later can still be undone. Older ones are deleted; backups made by hand and those made before a restore are kept."
+  "text": "What it does",
+  "style": "b"
  },
  {
   "id": 532,
-  "text": "Backup folder"
+  "text": "Default reporting period"
  },
  {
   "id": 533,
-  "text": "Where automatic backups are saved: at first the backups folder in the data folder. Choose... picks another, such as a folder on another disk or a cloud drive; the cross goes back to the default."
+  "text": "The period a report opens on: Last month, Last 3 months, Last 6 months, Last 12 months, This year, Last year or Everything. Default Last 12 months. Another period can be chosen in the report itself."
+ },
+ {
+  "id": 534,
+  "text": "Keep song usage for (years)"
  },
  {
   "id": 535,
-  "text": "Display tab"
- },
- {
-  "id": 536,
-  "text": "Option",
-  "style": "b"
+  "text": "Songs used longer ago are removed from the song usage log when Cantibeam starts, from 1 to 100 years. Default 5."
  },
  {
   "id": 537,
-  "text": "What it does",
-  "style": "b"
+  "text": "Backups"
  },
  {
   "id": 538,
-  "text": "Projector screen"
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 539,
-  "text": "Automatic (first non-primary screen), None (no projector window, for example when only NDI is used), or a specific screen. A chosen screen is remembered by its name and resolution, and the choice is kept while that screen is not connected."
+  "text": "What it does",
+  "style": "b"
  },
  {
   "id": 540,
-  "text": "Stage view screen"
+  "text": "Make a backup of the library each time Cantibeam starts"
  },
  {
   "id": 541,
-  "text": "<b>None</b> or the screen for the stage view for musicians."
+  "text": "On by default. A few seconds after starting, Cantibeam saves a backup of the library (chapter 15)."
  },
  {
   "id": 542,
-  "text": "Fade (ms)"
+  "text": "Backups to keep"
  },
  {
   "id": 543,
-  "text": "The crossfade between slides, from 0 (instant) to 3000 milliseconds. Default 250."
+  "text": "How many of the newest automatic backups are kept, from 1 to 365. Default 10. The newest backup of each of the last seven days and of the last four weeks is kept as well, so a mistake noticed later can still be undone. Older ones are deleted; backups made by hand and those made before a restore are kept."
  },
  {
   "id": 544,
-  "text": "Show chords on the stage view"
+  "text": "Backup folder"
  },
  {
   "id": 545,
-  "text": "Shows chord lines above the lyrics on the stage view."
- },
- {
-  "id": 546,
-  "text": "Show the clock on the stage view"
+  "text": "Where automatic backups are saved: at first the backups folder in the data folder. Choose... picks another, such as a folder on another disk or a cloud drive; the cross goes back to the default."
  },
  {
   "id": 547,
-  "text": "Shows the time of day above the lyrics on the stage view. On by default."
+  "text": "Display tab"
  },
  {
   "id": 548,
-  "text": "Show how long the item and the service have been going"
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 549,
-  "text": "Shows the time the live item has been on screen and the service timer on the stage view. On by default."
+  "text": "What it does",
+  "style": "b"
  },
  {
   "id": 550,
-  "text": "Stage view layout"
+  "text": "Projector screen"
  },
  {
   "id": 551,
-  "text": "What the stage view shows: the lyrics with the first line of the next slide (the default), with the whole next slide, or with a picture of the projector, or a large clock and the timers without lyrics."
+  "text": "Automatic (first non-primary screen), None (no projector window, for example when only NDI is used for a livestream), a specific screen, or NDI over the network (no screen needed), which sends the projector picture as an NDI source instead (chapter 11). A chosen screen is remembered by its name and resolution, and the choice is kept while that screen is not connected."
  },
  {
   "id": 552,
-  "text": "Stage text size (%)"
+  "text": "Stage view screen"
  },
  {
   "id": 553,
-  "text": "From 100 to 200%. Larger text helps musicians further from the screen; long lines then wrap. Also used by the stage view on phones and tablets."
+  "text": "<b>None</b> or the screen for the stage view for musicians."
  },
  {
   "id": 554,
-  "text": "Output 2 screen"
+  "text": "Fade (ms)"
  },
  {
   "id": 555,
-  "text": "None or the screen for output 2: a second audience screen with its own look, for a screen in the hall, the crèche or a livestream. It shows the same slides as the projector."
+  "text": "The crossfade between slides, from 0 (instant) to 3000 milliseconds. Default 250."
  },
  {
   "id": 556,
-  "text": "Look of output 2"
+  "text": "Show chords on the stage view"
  },
  {
   "id": 557,
-  "text": "(same as the projector), or one theme for every item. The built-in Lower Third theme puts the text at the bottom on a green background, to key over the camera picture in OBS or vMix."
+  "text": "Shows chord lines above the lyrics on the stage view."
  },
  {
   "id": 558,
-  "text": "Black screen and the logo also apply to output 2"
+  "text": "Show the clock on the stage view"
  },
  {
   "id": 559,
-  "text": "On by default. Without it, Black screen and the logo only hide the text on output 2, so a livestream keeps the camera picture when the hall goes black."
+  "text": "Shows the time of day above the lyrics on the stage view. On by default."
  },
  {
   "id": 560,
-  "text": "Logo"
+  "text": "Show how long the item and the service have been going"
  },
  {
   "id": 561,
-  "text": "The picture for the logo screen. <b>Choose...</b> picks it, the cross removes it."
+  "text": "Shows the time the live item has been on screen and the service timer on the stage view. On by default."
  },
  {
   "id": 562,
-  "text": "Logo size (% of screen)"
+  "text": "Stage view layout"
  },
  {
   "id": 563,
-  "text": "How large the logo is, from 5 to 100% of the screen. Default 50."
+  "text": "What the stage view shows: the lyrics with the first line of the next slide (the default), with the whole next slide, or with a picture of the projector, or a large clock and the timers without lyrics."
  },
  {
   "id": 564,
-  "text": "Fade out video and audio (ms)"
+  "text": "Stage text size (%)"
  },
  {
   "id": 565,
-  "text": "When video or audio stops because another item goes live or the screen is cleared, the sound fades out over this time, from 0 (stops at once) to 5000 milliseconds. Default 1000."
+  "text": "From 100 to 200%. Larger text helps musicians further from the screen; long lines then wrap. Also used by the stage view on phones and tablets."
  },
  {
   "id": 566,
-  "text": "Sound device"
+  "text": "Output 2 screen"
  },
  {
   "id": 567,
-  "text": "Where video, audio and background music play, such as a USB sound card to the mixer. Web pages use the computer's default device."
+  "text": "None or the screen for output 2: a second audience screen with its own look, for a screen in the hall, the crèche or a livestream. It shows the same slides as the projector."
+ },
+ {
+  "id": 568,
+  "text": "Look of output 2"
  },
  {
   "id": 569,
-  "text": "Text tab"
+  "text": "(same as the projector), or one theme for every item. The built-in Lower Third theme puts the text at the bottom on a green background, to key over the camera picture in OBS or vMix."
  },
  {
   "id": 570,
-  "text": "Option",
-  "style": "b"
+  "text": "Black screen and the logo also apply to output 2"
  },
  {
   "id": 571,
-  "text": "What it does",
-  "style": "b"
+  "text": "On by default. Without it, Black screen and the logo only hide the text on output 2, so a livestream keeps the camera picture when the hall goes black."
  },
  {
   "id": 572,
-  "text": "Default song theme"
+  "text": "Logo"
  },
  {
   "id": 573,
-  "text": "The theme for songs without a theme of their own."
+  "text": "The picture for the logo screen. <b>Choose...</b> picks it, the cross removes it."
  },
  {
   "id": 574,
-  "text": "A theme chosen for a song overrides the default"
+  "text": "Logo size (% of screen)"
  },
  {
   "id": 575,
-  "text": "When on, a song's own theme wins; when off, every song uses the default song theme."
+  "text": "How large the logo is, from 5 to 100% of the screen. Default 50."
  },
  {
   "id": 576,
-  "text": "Default Bible theme"
+  "text": "Fade out video and audio (ms)"
  },
  {
   "id": 577,
-  "text": "The theme for Bible passages, or <b>(same as songs)</b>."
+  "text": "When video or audio stops because another item goes live or the screen is cleared, the sound fades out over this time, from 0 (stops at once) to 5000 milliseconds. Default 1000."
  },
  {
   "id": 578,
-  "text": "Font size range (pt @1080p)"
+  "text": "Sound device"
  },
  {
   "id": 579,
-  "text": "The smallest and largest text size. Text is made as large as fits on the slide within this range. Default 24 to 96. The second line sets a separate range for Bible passages, for example smaller so that long verses fit; leave it empty to use the same range."
- },
- {
-  "id": 580,
-  "text": "Max lines per slide"
+  "text": "Where video, audio and background music play, such as a USB sound card to the mixer. Web pages use the computer's default device."
  },
  {
   "id": 581,
-  "text": "Long sections are split over several slides with at most this many lines. 0 means no limit. Default 8."
+  "text": "Text tab"
  },
  {
   "id": 582,
-  "text": "Church CCLI licence"
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 583,
-  "text": "Your church's CCLI licence number, shown in the song footer."
+  "text": "What it does",
+  "style": "b"
  },
  {
   "id": 584,
-  "text": "Show song title, author and copyright on slides"
+  "text": "Default song theme"
  },
  {
   "id": 585,
-  "text": "Shows a small footer with song book and number, title, author, copyright and CCLI details."
+  "text": "The theme for songs without a theme of their own."
  },
  {
   "id": 586,
-  "text": "Only on the first slide of a song"
+  "text": "A theme chosen for a song overrides the default"
  },
  {
   "id": 587,
-  "text": "With the option above, shows the footer on a song's first slide only; the other slides show just the lyrics."
+  "text": "When on, a song's own theme wins; when off, every song uses the default song theme."
  },
  {
   "id": 588,
-  "text": "Capitalise the first letter of each line"
+  "text": "Default Bible theme"
  },
  {
   "id": 589,
-  "text": "Starts every projected line with a capital letter."
+  "text": "The theme for Bible passages, or <b>(same as songs)</b>."
  },
  {
   "id": 590,
-  "text": "Keep a log of the songs shown, for CCLI reporting and the Reports menu"
+  "text": "Font size range (pt @1080p)"
  },
  {
   "id": 591,
-  "text": "On by default. Notes each song when it goes live, for the Reports menu (chapter 3)."
+  "text": "The smallest and largest text size. Text is made as large as fits on the slide within this range. Default 24 to 96. The second line sets a separate range for Bible passages, for example smaller so that long verses fit; leave it empty to use the same range."
+ },
+ {
+  "id": 592,
+  "text": "Max lines per slide"
  },
  {
   "id": 593,
-  "text": "Bible tab"
+  "text": "Long sections are split over several slides with at most this many lines. 0 means no limit. Default 8."
  },
  {
   "id": 594,
-  "text": "Option",
-  "style": "b"
+  "text": "Church CCLI licence"
  },
  {
   "id": 595,
-  "text": "What it does",
-  "style": "b"
+  "text": "Your church's CCLI licence number, shown in the song footer."
  },
  {
   "id": 596,
-  "text": "Default Bible"
+  "text": "Show song title, author and copyright on slides"
  },
  {
   "id": 597,
-  "text": "The Bible selected when Cantibeam starts."
+  "text": "Shows a small footer with song book and number, title, author, copyright and CCLI details."
  },
  {
   "id": 598,
-  "text": "Max verses per slide"
+  "text": "Only on the first slide of a song"
  },
  {
   "id": 599,
-  "text": "How many verses go on one slide, from 1 to 20. Default 2."
+  "text": "With the option above, shows the footer on a song's first slide only; the other slides show just the lyrics."
  },
  {
   "id": 600,
-  "text": "Online Bibles"
+  "text": "Capitalise the first letter of each line"
  },
  {
   "id": 601,
-  "text": "Your own API.Bible key, and which of its translations appear in the Bible lists (chapter 5). The key is stored encrypted."
+  "text": "Starts every projected line with a capital letter."
+ },
+ {
+  "id": 602,
+  "text": "Keep a log of the songs shown, for CCLI reporting and the Reports menu"
  },
  {
   "id": 603,
-  "text": "AI tab"
- },
- {
-  "id": 604,
-  "text": "Chooses the AI service for Auto translate and Detect sections (chapter 3, song editor), New song from picture or PDF (chapter 3) and New schedule from order of service (chapter 7). What you ask it to work on (lyrics, pictures, the order of service, and the titles of songs from your library) is sent to the chosen service, under that service's terms, and it may charge your account for each request."
+  "text": "On by default. Notes each song when it goes live, for the Reports menu (chapter 3)."
  },
  {
   "id": 605,
-  "text": "Option",
-  "style": "b"
+  "text": "Bible tab"
  },
  {
   "id": 606,
-  "text": "What it does",
+  "text": "Option",
   "style": "b"
  },
  {
   "id": 607,
-  "text": "Service"
+  "text": "What it does",
+  "style": "b"
  },
  {
   "id": 608,
-  "text": "The AI service: Off, Claude (Anthropic), ChatGPT (OpenAI), Gemini (Google), DeepSeek, Mistral, OpenRouter, or Other server for any server with an OpenAI-compatible API, such as Ollama or LM Studio on your own computer. Off turns the AI features off and hides their buttons."
+  "text": "Default Bible"
  },
  {
   "id": 609,
-  "text": "Server address"
+  "text": "The Bible selected when Cantibeam starts."
  },
  {
   "id": 610,
-  "text": "Only for Other server: the address of the server's API, such as http://localhost:11434/v1 for Ollama."
+  "text": "Max verses per slide"
  },
  {
   "id": 611,
-  "text": "API key"
+  "text": "How many verses go on one slide, from 1 to 20. Default 2."
  },
  {
   "id": 612,
-  "text": "The key from your account with the service; Get a key at shows where to make one. Each service keeps its own key. Leave the field empty to keep the current key; the cross button removes it. A server on your own computer usually needs no key. On Windows the key is stored encrypted for your Windows account; on Linux it is only encoded, so keep your home folder private."
+  "text": "Online Bibles"
  },
  {
   "id": 613,
-  "text": "Model"
- },
- {
-  "id": 614,
-  "text": "The model to use. Leave it empty for the service's default, which the field shows. Other server needs a model name, such as llama3.1."
+  "text": "Your own API.Bible key, and which of its translations appear in the Bible lists (chapter 5). The key is stored encrypted."
  },
  {
   "id": 615,
-  "text": "Instructions for translating"
+  "text": "AI tab"
  },
  {
   "id": 616,
-  "text": "The instructions sent with lyrics to translate. {language}, {title} and {author} are replaced by the language asked for and the song's title and author. Keep the rule that section titles stay unchanged, or translations will not follow the song's sequence. Reset to default brings back the original instructions."
+  "text": "Chooses the AI service for Auto translate and Detect sections (chapter 3, song editor), New song from picture or PDF (chapter 3) and New schedule from order of service (chapter 7). What you ask it to work on (lyrics, pictures, the order of service, and the titles of songs from your library) is sent to the chosen service, under that service's terms, and it may charge your account for each request."
  },
  {
   "id": 617,
-  "text": "Speech recognition model"
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 618,
-  "text": "For live captions: the model that turns speech into text. Leave it empty for the service's own: gpt-4o-mini-transcribe for OpenAI, voxtral-mini-latest for Mistral, whisper-1 for another server. Live captions work with OpenAI, Mistral and OpenAI-compatible servers, not with Claude, Gemini, DeepSeek or OpenRouter."
+  "text": "What it does",
+  "style": "b"
+ },
+ {
+  "id": 619,
+  "text": "Service"
  },
  {
   "id": 620,
-  "text": "Network tab"
+  "text": "The AI service: Off, Claude (Anthropic), ChatGPT (OpenAI), Gemini (Google), DeepSeek, Mistral, OpenRouter, or Other server for any server with an OpenAI-compatible API, such as Ollama or LM Studio on your own computer. Off turns the AI features off and hides their buttons."
  },
  {
   "id": 621,
-  "text": "NDI output"
+  "text": "Server address"
  },
  {
   "id": 622,
-  "text": "Option",
-  "style": "b"
+  "text": "Only for Other server: the address of the server's API, such as http://localhost:11434/v1 for Ollama."
  },
  {
   "id": 623,
-  "text": "What it does",
-  "style": "b"
+  "text": "API key"
  },
  {
   "id": 624,
-  "text": "Send the projector picture over the network as an NDI source"
+  "text": "The key from your account with the service; Get a key at shows where to make one. Each service keeps its own key. Leave the field empty to keep the current key; the cross button removes it. A server on your own computer usually needs no key. On Windows the key is stored encrypted for your Windows account; on Linux it is only encoded, so keep your home folder private."
  },
  {
   "id": 625,
-  "text": "Turns NDI output on or off (chapter 11)."
+  "text": "Model"
  },
  {
   "id": 626,
-  "text": "Source name"
+  "text": "The model to use. Leave it empty for the service's default, which the field shows. Other server needs a model name, such as llama3.1."
  },
  {
   "id": 627,
-  "text": "The name receivers see. Default \"Cantibeam\"."
+  "text": "Instructions for translating"
  },
  {
   "id": 628,
-  "text": "Send the picture of output 2, with its own look, instead"
+  "text": "The instructions sent with lyrics to translate. {language}, {title} and {author} are replaced by the language asked for and the song's title and author. Keep the rule that section titles stay unchanged, or translations will not follow the song's sequence. Reset to default brings back the original instructions."
  },
  {
   "id": 629,
-  "text": "Sends output 2 over NDI instead of the projector, for example lower thirds for the livestream without a capture card. Output 2 needs no screen of its own for this."
+  "text": "Speech recognition model"
  },
  {
-  "id": 631,
-  "text": "Phones and tablets"
+  "id": 630,
+  "text": "For live captions: the model that turns speech into text. Leave it empty for the service's own: gpt-4o-mini-transcribe for OpenAI, voxtral-mini-latest for Mistral, whisper-1 for another server. Live captions work with OpenAI, Mistral and OpenAI-compatible servers, not with Claude, Gemini, DeepSeek or OpenRouter."
  },
  {
   "id": 632,
-  "text": "Option",
-  "style": "b"
+  "text": "Network tab"
  },
  {
   "id": 633,
-  "text": "What it does",
-  "style": "b"
+  "text": "NDI output"
  },
  {
   "id": 634,
-  "text": "Show the lyrics and a remote control on phones and tablets on this network"
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 635,
-  "text": "Turns the lyrics page and the remote control on or off (chapter 10)."
+  "text": "What it does",
+  "style": "b"
  },
  {
   "id": 636,
-  "text": "Lyrics page port"
+  "text": "Send the projector picture over the network as an NDI source"
  },
  {
   "id": 637,
-  "text": "The port of the lyrics page, from 1024 to 65535. Default 1111."
+  "text": "Turns NDI output on or off (chapter 11)."
  },
  {
   "id": 638,
-  "text": "Remote control port"
+  "text": "Source name"
  },
  {
   "id": 639,
-  "text": "The port of the remote control, from 1024 to 65535. Default 1113. Use a different port than the lyrics page."
+  "text": "The name receivers see. Default \"Cantibeam\"."
  },
  {
   "id": 640,
-  "text": "Remote control password"
+  "text": "Send the picture of output 2, with its own look, instead"
  },
  {
   "id": 641,
-  "text": "The password for the remote control. Leave the field empty to keep the current password."
- },
- {
-  "id": 642,
-  "text": "Encrypt the remote control (HTTPS)"
+  "text": "Sends output 2 over NDI instead of the projector, for example lower thirds for the livestream without a capture card. Output 2 needs no screen of its own for this."
  },
  {
   "id": 643,
-  "text": "On by default: the remote control uses HTTPS with Cantibeam’s own certificate, whose fingerprint is shown below the option (chapter 10). Turn it off only when a phone cannot open the remote control; the password can then be read on the network."
+  "text": "Phones and tablets"
  },
  {
   "id": 644,
-  "text": "Extra HTML for the lyrics page"
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 645,
-  "text": "HTML added unchanged at the end of the lyrics page, such as a statistics script or a notice. While it is filled in, the lyrics page may load scripts from other sites; only add code you trust (chapter 10)."
+  "text": "What it does",
+  "style": "b"
  },
  {
   "id": 646,
-  "text": "Let the Stream Deck plugin, Bitfocus Companion and other tools control the live screen with a token"
+  "text": "Show the lyrics and a remote control on phones and tablets on this network"
  },
  {
   "id": 647,
-  "text": "Turns on the control API on the remote control port, for the Cantibeam Stream Deck plugin, the Bitfocus Companion module or your own tools (chapter 10). The lyrics page and remote must be on as well."
+  "text": "Turns the lyrics page and the remote control on or off (chapter 10)."
  },
  {
   "id": 648,
-  "text": "Control token"
+  "text": "Lyrics page port"
  },
  {
   "id": 649,
-  "text": "The secret the plugin or Companion sends. Copy copies it; New token makes another, after which the old one no longer works. Stored encrypted on Windows."
+  "text": "The port of the lyrics page, from 1024 to 65535. Default 1111."
+ },
+ {
+  "id": 650,
+  "text": "Remote control port"
  },
  {
   "id": 651,
-  "text": "Standby computer"
+  "text": "The port of the remote control, from 1024 to 65535. Default 1113. Use a different port than the lyrics page."
  },
  {
   "id": 652,
-  "text": "Option",
-  "style": "b"
+  "text": "Remote control password"
  },
  {
   "id": 653,
-  "text": "What it does",
-  "style": "b"
+  "text": "The password for the remote control. Leave the field empty to keep the current password."
  },
  {
   "id": 654,
-  "text": "This computer is a standby: it follows another Cantibeam and takes over the screen when that one stops answering"
+  "text": "Encrypt the remote control (HTTPS)"
  },
  {
   "id": 655,
-  "text": "Makes this computer a standby for another computer with Cantibeam (chapter 8)."
+  "text": "On by default: the remote control uses HTTPS with Cantibeam’s own certificate, whose fingerprint is shown below the option (chapter 10). Turn it off only when a phone cannot open the remote control; the password can then be read on the network."
  },
  {
   "id": 656,
-  "text": "Main computer address, Main computer's control token"
+  "text": "Extra HTML for the lyrics page"
  },
  {
   "id": 657,
-  "text": "The address of the main computer's remote control, such as https://192.168.1.20:1113, and the control token set there. The token is stored encrypted on Windows."
+  "text": "HTML added unchanged at the end of the lyrics page, such as a statistics script or a notice. While it is filled in, the lyrics page may load scripts from other sites; only add code you trust (chapter 10)."
  },
  {
   "id": 658,
-  "text": "Take over after (seconds)"
+  "text": "Let the Stream Deck plugin, Bitfocus Companion and other tools control the live screen with a token"
  },
  {
   "id": 659,
-  "text": "How long the main computer may give no answer before the standby takes over, from 2 to 60. Default 5."
+  "text": "Turns on the control API on the remote control port, for the Cantibeam Stream Deck plugin, the Bitfocus Companion module or your own tools (chapter 10). The lyrics page and remote must be on as well."
  },
  {
   "id": 660,
-  "text": "Show the main computer's live screen here all the time (for a video switcher)"
+  "text": "Control token"
  },
  {
   "id": 661,
-  "text": "The standby's projector shows the main computer's live screen all the time, not only after it has taken over."
- },
- {
-  "id": 662,
-  "text": "Lyrics page look"
+  "text": "The secret the plugin or Companion sends. Copy copies it; New token makes another, after which the old one no longer works. Stored encrypted on Windows."
  },
  {
   "id": 663,
-  "text": "Option",
-  "style": "b"
+  "text": "Standby computer"
  },
  {
   "id": 664,
-  "text": "What it does",
+  "text": "Option",
   "style": "b"
  },
  {
   "id": 665,
-  "text": "Font"
+  "text": "What it does",
+  "style": "b"
  },
  {
   "id": 666,
-  "text": "(the device’s own font), a common font such as Arial, Verdana, Georgia or Times New Roman, or a font name typed in. A font is only used when the phone or tablet has it."
+  "text": "This computer is a standby: it follows another Cantibeam and takes over the screen when that one stops answering"
  },
  {
   "id": 667,
-  "text": "Text size (%)"
+  "text": "Makes this computer a standby for another computer with Cantibeam (chapter 8)."
  },
  {
   "id": 668,
-  "text": "The size of the lyrics, from 50 to 300%. Default 100."
+  "text": "Main computer address, Main computer's control token"
  },
  {
   "id": 669,
-  "text": "Text colour, Background colour"
+  "text": "The address of the main computer's remote control, such as https://192.168.1.20:1113, and the control token set there. The token is stored encrypted on Windows."
  },
  {
   "id": 670,
-  "text": "The colours of the lyrics page. Default light text on a dark background."
+  "text": "Take over after (seconds)"
  },
  {
   "id": 671,
-  "text": "Reset to default"
+  "text": "How long the main computer may give no answer before the standby takes over, from 2 to 60. Default 5."
  },
  {
   "id": 672,
-  "text": "Puts the font, size and colours back to the defaults."
+  "text": "Show the main computer's live screen here all the time (for a video switcher)"
+ },
+ {
+  "id": 673,
+  "text": "The standby's projector shows the main computer's live screen all the time, not only after it has taken over."
  },
  {
   "id": 674,
-  "text": "Lyrics page content"
+  "text": "Lyrics page look"
  },
  {
   "id": 675,
@@ -2359,39 +2345,39 @@
  },
  {
   "id": 677,
-  "text": "Show the title above the lyrics"
+  "text": "Font"
  },
  {
   "id": 678,
-  "text": "On by default: the title of the live song or item is shown at the top of the lyrics page."
+  "text": "(the device’s own font), a common font such as Arial, Verdana, Georgia or Times New Roman, or a font name typed in. A font is only used when the phone or tablet has it."
  },
  {
   "id": 679,
-  "text": "Offer a Chords check box"
+  "text": "Text size (%)"
  },
  {
   "id": 680,
-  "text": "On by default. Without it the lyrics page never shows chords, so songs are always shown with their translation under each line."
+  "text": "The size of the lyrics, from 50 to 300%. Default 100."
  },
  {
   "id": 681,
-  "text": "Text when nothing is shown"
+  "text": "Text colour, Background colour"
  },
  {
   "id": 682,
-  "text": "Shown on the lyrics page before the service starts, after Clear, and while the screen is black or the text is hidden, for example a welcome. Up to 1000 characters; leave it empty to show nothing."
+  "text": "The colours of the lyrics page. Default light text on a dark background."
+ },
+ {
+  "id": 683,
+  "text": "Reset to default"
  },
  {
   "id": 684,
-  "text": "Stream Deck tab"
- },
- {
-  "id": 685,
-  "text": "Use a Stream Deck plugged into this computer as Cantibeam's own control panel, without the Elgato software."
+  "text": "Puts the font, size and colours back to the defaults."
  },
  {
   "id": 686,
-  "text": "Stream Deck on this computer"
+  "text": "Lyrics page content"
  },
  {
   "id": 687,
@@ -2405,504 +2391,550 @@
  },
  {
   "id": 689,
-  "text": "Use a Stream Deck plugged into this computer"
+  "text": "Show the title above the lyrics"
  },
  {
   "id": 690,
-  "text": "Cantibeam finds a Stream Deck, MK.2 or XL within a few seconds, also one plugged in later, and draws the keys itself. The status bar shows which one is in use. Close the Elgato Stream Deck program first: only one program can use the keys. To keep using the Elgato program, use the Cantibeam plugin in it instead (Network tab)."
+  "text": "On by default: the title of the live song or item is shown at the top of the lyrics page."
  },
  {
   "id": 691,
-  "text": "Brightness (%)"
+  "text": "Offer a Chords check box"
  },
  {
   "id": 692,
-  "text": "How bright the keys are, from 10 to 100. Default 70."
+  "text": "On by default. Without it the lyrics page never shows chords, so songs are always shown with their translation under each line."
  },
  {
   "id": 693,
-  "text": "Keys"
+  "text": "Text when nothing is shown"
  },
  {
   "id": 694,
-  "text": "What each key does, numbered left to right from the top row. Go to section needs the section, such as C, V2 or B; Go to item the item's number in the schedule; Stage message the text for the stage view. Reset keys puts back the standard layout: the top row moves through items and slides and clears the screen, the second row has Black screen, Hide text, Logo, the verse and the chorus, and the bottom row puts items 1 to 5 live."
- },
- {
-  "id": 695,
-  "text": "What the keys show"
+  "text": "Shown on the lyrics page before the service starts, after Clear, and while the screen is black or the text is hidden, for example a welcome. Up to 1000 characters; leave it empty to show nothing."
  },
  {
   "id": 696,
-  "text": "Each key shows its symbol and name. Black screen turns red while the screen is black, Hide text orange while the text is hidden and Logo blue while the logo shows. An item key shows the item's title and turns green while that item is live. Keys that cannot do anything now are dimmed."
+  "text": "Stream Deck tab"
  },
  {
   "id": 697,
-  "text": "Shortcuts tab"
+  "text": "Use a Stream Deck plugged into this computer as Cantibeam's own control panel, without the Elgato software."
  },
  {
   "id": 698,
-  "text": "Change the keyboard shortcuts of the main window, as described in chapter 14."
+  "text": "Stream Deck on this computer"
  },
  {
   "id": 699,
-  "text": "MIDI tab"
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 700,
-  "text": "Run actions from a MIDI pad, keyboard or foot controller, for example a pedal for the next slide."
+  "text": "What it does",
+  "style": "b"
  },
  {
   "id": 701,
-  "text": "MIDI pad, keyboard or foot controller"
+  "text": "Use a Stream Deck plugged into this computer"
  },
  {
   "id": 702,
-  "text": "Option",
-  "style": "b"
+  "text": "Cantibeam finds a Stream Deck, MK.2 or XL within a few seconds, also one plugged in later, and draws the keys itself. The status bar shows which one is in use. Close the Elgato Stream Deck program first: only one program can use the keys. To keep using the Elgato program, use the Cantibeam plugin in it instead (Network tab)."
  },
  {
   "id": 703,
-  "text": "What it does",
-  "style": "b"
+  "text": "Brightness (%)"
  },
  {
   "id": 704,
-  "text": "Run actions from a MIDI device"
+  "text": "How bright the keys are, from 10 to 100. Default 70."
  },
  {
   "id": 705,
-  "text": "Turns MIDI on. A note (pad or key) runs its action when it goes down, a controller (button or pedal) when it goes past half way. The status bar shows the device in use. MIDI works on Windows."
+  "text": "Keys"
  },
  {
   "id": 706,
-  "text": "Device"
+  "text": "What each key does, numbered left to right from the top row. Go to section needs the section, such as C, V2 or B; Go to item the item's number in the schedule; Stage message the text for the stage view. Reset keys puts back the standard layout: the top row moves through items and slides and clears the screen, the second row has Black screen, Hide text, Logo, the verse and the chorus, and the bottom row puts items 1 to 5 live."
  },
  {
   "id": 707,
-  "text": "The MIDI input to use, or The first MIDI device found."
+  "text": "What the keys show"
  },
  {
   "id": 708,
-  "text": "Notes and actions"
+  "text": "Each key shows its symbol and name. Black screen turns red while the screen is black, Hide text orange while the text is hidden and Logo blue while the logo shows. An item key shows the item's title and turns green while that item is live. Keys that cannot do anything now are dimmed."
  },
  {
   "id": 709,
-  "text": "One row per note or controller, written as note 60 or cc 64, with the same actions as Stream Deck keys. Remove a row with its bin button."
+  "text": "Shortcuts tab"
  },
  {
   "id": 710,
-  "text": "Last pressed"
+  "text": "Change the keyboard shortcuts of the main window, as described in chapter 14."
  },
  {
   "id": 711,
-  "text": "Press OK first, then open Options again and press a pad: its note shows as Last pressed, and Add the last pressed adds a row for it."
+  "text": "MIDI tab"
  },
  {
   "id": 712,
-  "text": "Signals tab"
+  "text": "Run actions from a MIDI pad, keyboard or foot controller, for example a pedal for the next slide."
  },
  {
   "id": 713,
-  "text": "A signal is a message with a name to the lights, a camera, OBS or another program. Press Add a signal, give it a name, choose MIDI (Windows), OSC or HTTP and fill in what to send; Test sends it at once. Send it when a schedule item goes live (chapter 6), or from a Stream Deck key or MIDI pad. Signals stay on this computer; a schedule holds only their names."
+  "text": "MIDI pad, keyboard or foot controller"
  },
  {
   "id": 714,
-  "text": "Updates tab"
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 715,
-  "text": "Whether Cantibeam looks for a new version when it starts."
+  "text": "What it does",
+  "style": "b"
  },
  {
   "id": 716,
-  "text": "Automatic updates"
+  "text": "Run actions from a MIDI device"
  },
  {
   "id": 717,
-  "text": "Option",
-  "style": "b"
+  "text": "Turns MIDI on. A note (pad or key) runs its action when it goes down, a controller (button or pedal) when it goes past half way. The status bar shows the device in use. MIDI works on Windows."
  },
  {
   "id": 718,
-  "text": "What it does",
-  "style": "b"
+  "text": "Device"
  },
  {
   "id": 719,
-  "text": "Check for a new version each time Cantibeam starts"
+  "text": "The MIDI input to use, or The first MIDI device found."
  },
  {
   "id": 720,
-  "text": "On by default. At each start Cantibeam asks GitHub for the latest release. When a newer version is out, it asks Download the update now?: Yes opens the release page in your browser, No carries on. Nothing is installed by itself, and nothing about you or your church is sent."
+  "text": "Notes and actions"
  },
  {
   "id": 721,
-  "text": "This version"
+  "text": "One row per note or controller, written as note 60 or cc 64, with the same actions as Stream Deck keys. Remove a row with its bin button."
  },
  {
   "id": 722,
-  "text": "The version of Cantibeam that is running."
+  "text": "Last pressed"
+ },
+ {
+  "id": 723,
+  "text": "Press OK first, then open Options again and press a pad: its note shows as Last pressed, and Add the last pressed adds a row for it."
  },
  {
   "id": 724,
-  "text": "Advanced tab"
+  "text": "Signals tab"
  },
  {
   "id": 725,
-  "text": "Settings most churches never need. Change them only when you know what they are for."
+  "text": "A signal is a message with a name to the lights, a camera, OBS or another program. Press Add a signal, give it a name, choose MIDI (Windows), OSC or HTTP and fill in what to send; Test sends it at once. Send it when a schedule item goes live (chapter 6), or from a Stream Deck key or MIDI pad. Signals stay on this computer; a schedule holds only their names."
  },
  {
   "id": 726,
-  "text": "AI assistants"
+  "text": "Updates tab"
  },
  {
   "id": 727,
+  "text": "Whether Cantibeam looks for a new version when it starts."
+ },
+ {
+  "id": 728,
+  "text": "Automatic updates"
+ },
+ {
+  "id": 729,
   "text": "Option",
   "style": "b"
  },
  {
-  "id": 728,
+  "id": 730,
   "text": "What it does",
   "style": "b"
  },
  {
-  "id": 729,
-  "text": "Let AI assistants on this computer, such as Claude Code or Codex, build schedules"
- },
- {
-  "id": 730,
-  "text": "Turns the connection for AI assistants on or off (chapter 10). Cantibeam makes a token the first time."
- },
- {
   "id": 731,
-  "text": "Port"
+  "text": "Check for a new version each time Cantibeam starts"
  },
  {
   "id": 732,
-  "text": "The port on this computer, from 1024 to 65535. Default 1112."
+  "text": "On by default. At each start Cantibeam asks GitHub for the latest release. When a newer version is out, it asks Download the update now?: Yes opens the release page in your browser, No carries on. Nothing is installed by itself, and nothing about you or your church is sent."
  },
  {
   "id": 733,
-  "text": "Address"
+  "text": "This version"
  },
  {
   "id": 734,
-  "text": "The address assistants connect to, such as http://localhost:1112/mcp."
- },
- {
-  "id": 735,
-  "text": "Token"
+  "text": "The version of Cantibeam that is running."
  },
  {
   "id": 736,
-  "text": "The secret assistants must send. Copy puts it on the clipboard; New token makes a new one, after which assistants need the new setup."
+  "text": "Advanced tab"
  },
  {
   "id": 737,
-  "text": "Set up an assistant"
+  "text": "Settings most churches never need. Change them only when you know what they are for."
  },
  {
   "id": 738,
-  "text": "Copy for Claude Code copies a command to paste in a terminal; Copy for Codex copies the lines for Codex's config.toml; Copy for OpenCode copies an opencode.json (chapter 10)."
+  "text": "AI assistants"
+ },
+ {
+  "id": 739,
+  "text": "Option",
+  "style": "b"
  },
  {
   "id": 740,
-  "text": "14. Keyboard shortcuts"
+  "text": "What it does",
+  "style": "b"
  },
  {
   "id": 741,
-  "text": "<b>Help > Keyboard shortcuts</b> shows this table in the program too, with the shortcuts as you set them. The table below has the default shortcuts. Change them in <b>Options > Shortcuts</b>: click in the box of an action and press the keys. Backspace removes the shortcut, Default puts the default back, and a shortcut that two actions share is reported. Actions without a default shortcut, such as Next item, Clear the live screen, the stopwatch and the chord buttons, can get one there too."
+  "text": "Let AI assistants on this computer, such as Claude Code or Codex, build schedules"
  },
  {
   "id": 742,
+  "text": "Turns the connection for AI assistants on or off (chapter 10). Cantibeam makes a token the first time."
+ },
+ {
+  "id": 743,
+  "text": "Port"
+ },
+ {
+  "id": 744,
+  "text": "The port on this computer, from 1024 to 65535. Default 1112."
+ },
+ {
+  "id": 745,
+  "text": "Address"
+ },
+ {
+  "id": 746,
+  "text": "The address assistants connect to, such as http://localhost:1112/mcp."
+ },
+ {
+  "id": 747,
+  "text": "Token"
+ },
+ {
+  "id": 748,
+  "text": "The secret assistants must send. Copy puts it on the clipboard; New token makes a new one, after which assistants need the new setup."
+ },
+ {
+  "id": 749,
+  "text": "Set up an assistant"
+ },
+ {
+  "id": 750,
+  "text": "Copy for Claude Code copies a command to paste in a terminal; Copy for Codex copies the lines for Codex's config.toml; Copy for OpenCode copies an opencode.json (chapter 10)."
+ },
+ {
+  "id": 752,
+  "text": "14. Keyboard shortcuts"
+ },
+ {
+  "id": 753,
+  "text": "<b>Help > Keyboard shortcuts</b> shows this table in the program too, with the shortcuts as you set them. The table below has the default shortcuts. Change them in <b>Options > Shortcuts</b>: click in the box of an action and press the keys. Backspace removes the shortcut, Default puts the default back, and a shortcut that two actions share is reported. Actions without a default shortcut, such as Next item, Clear the live screen, the stopwatch and the chord buttons, can get one there too."
+ },
+ {
+  "id": 754,
   "text": "Keys",
   "style": "b"
  },
  {
-  "id": 743,
+  "id": 755,
   "text": "Action",
   "style": "b"
  },
  {
-  "id": 744,
+  "id": 756,
   "text": "Ctrl+F"
  },
  {
-  "id": 745,
+  "id": 757,
   "text": "Search songs"
  },
  {
-  "id": 746,
+  "id": 758,
   "text": "Enter"
  },
  {
-  "id": 747,
+  "id": 759,
   "text": "Add the selected song or passage to the schedule"
  },
  {
-  "id": 748,
+  "id": 760,
   "text": "F5, Ctrl+Enter"
  },
  {
-  "id": 749,
+  "id": 761,
   "text": "Go live with the previewed item"
  },
  {
-  "id": 750,
+  "id": 762,
   "text": "F7"
  },
  {
-  "id": 751,
+  "id": 763,
   "text": "Check before the service"
  },
  {
-  "id": 752,
+  "id": 764,
   "text": "Page Down, Ctrl+Right; Space in the live panel"
  },
  {
-  "id": 753,
+  "id": 765,
   "text": "Next slide"
  },
  {
-  "id": 754,
+  "id": 766,
   "text": "Page Up, Ctrl+Left"
  },
  {
-  "id": 755,
+  "id": 767,
   "text": "Previous slide"
  },
  {
-  "id": 756,
+  "id": 768,
   "text": "B, period, Ctrl+B"
  },
  {
-  "id": 757,
+  "id": 769,
   "text": "Black screen"
  },
  {
-  "id": 758,
+  "id": 770,
   "text": "Shift+letter, then a number"
  },
  {
-  "id": 759,
+  "id": 771,
   "text": "Jump to a section of the live song: Shift+C chorus, Shift+V then 2 verse 2"
  },
  {
-  "id": 760,
+  "id": 772,
   "text": "Ctrl+T"
  },
  {
-  "id": 761,
+  "id": 773,
   "text": "Hide text, keep the background"
  },
  {
-  "id": 762,
+  "id": 774,
   "text": "Ctrl+L"
  },
  {
-  "id": 763,
+  "id": 775,
   "text": "Show the logo"
  },
  {
-  "id": 764,
+  "id": 776,
   "text": "Ctrl+Shift+T"
  },
  {
-  "id": 765,
+  "id": 777,
   "text": "Hide the background, keep the text"
  },
  {
-  "id": 766,
+  "id": 778,
   "text": "Ctrl+Shift+N"
  },
  {
-  "id": 767,
+  "id": 779,
   "text": "Hide the notices"
  },
  {
-  "id": 768,
+  "id": 780,
   "text": "Ctrl+Shift+C"
  },
  {
-  "id": 769,
+  "id": 781,
   "text": "Live captions on or off"
  },
  {
-  "id": 770,
+  "id": 782,
   "text": "Esc (in the live panel)"
  },
  {
-  "id": 771,
+  "id": 783,
   "text": "Clear the live screen"
  },
  {
-  "id": 772,
+  "id": 784,
   "text": "Ctrl+Z"
  },
  {
-  "id": 773,
+  "id": 785,
   "text": "Undo the last schedule change, or Clear live, whichever came last"
  },
  {
-  "id": 774,
+  "id": 786,
   "text": "Ctrl+Y, Ctrl+Shift+Z"
  },
  {
-  "id": 775,
+  "id": 787,
   "text": "Redo"
  },
  {
-  "id": 776,
+  "id": 788,
   "text": "Shift+F10"
  },
  {
-  "id": 777,
+  "id": 789,
   "text": "Open the menu of the selected song or schedule item"
  },
  {
-  "id": 778,
+  "id": 790,
   "text": "Ctrl+Shift+P"
  },
  {
-  "id": 779,
+  "id": 791,
   "text": "Show or hide the projector window"
  },
  {
-  "id": 780,
+  "id": 792,
   "text": "Ctrl+P"
  },
  {
-  "id": 781,
+  "id": 793,
   "text": "Print the selected song’s song sheet"
  },
  {
-  "id": 782,
+  "id": 794,
   "text": "Alt+Up, Alt+Down"
  },
  {
-  "id": 783,
+  "id": 795,
   "text": "Move the selected schedule item (or drag it)"
  },
  {
-  "id": 784,
+  "id": 796,
   "text": "Delete"
  },
  {
-  "id": 785,
+  "id": 797,
   "text": "Remove the selected schedule item"
  },
  {
-  "id": 786,
+  "id": 798,
   "text": "Ctrl+N"
  },
  {
-  "id": 787,
+  "id": 799,
   "text": "New song"
  },
  {
-  "id": 788,
+  "id": 800,
   "text": "Ctrl+O, Ctrl+S, Ctrl+Shift+S"
  },
  {
-  "id": 789,
+  "id": 801,
   "text": "Open, save, save schedule as"
  },
  {
-  "id": 791,
+  "id": 803,
   "text": "15. Where your data is stored"
  },
  {
-  "id": 792,
+  "id": 804,
   "text": "Platform",
   "style": "b"
  },
  {
-  "id": 793,
+  "id": 805,
   "text": "Folder",
   "style": "b"
  },
  {
-  "id": 794,
+  "id": 806,
   "text": "Windows"
  },
  {
-  "id": 795,
+  "id": 807,
   "text": "%APPDATA%\\Cantibeam (usually C:\\Users\\<name>\\AppData\\Roaming\\Cantibeam)"
  },
  {
-  "id": 796,
+  "id": 808,
   "text": "Linux"
  },
  {
-  "id": 797,
+  "id": 809,
   "text": "~/.config/Cantibeam"
  },
  {
-  "id": 798,
+  "id": 810,
   "text": "macOS"
  },
  {
-  "id": 799,
+  "id": 811,
   "text": "~/Library/Application Support/Cantibeam"
  },
  {
-  "id": 801,
+  "id": 813,
   "text": "The folder holds the song database (cantibeam.db), settings.json, the bibles and media folders, saved schedules, log files, the remote control’s certificate and the recovery folder with copies of unsaved work (chapter 7). Back it up to keep your songs safe (see Backups below). An unexpected error does not close Cantibeam or the projector: it is shown in the status bar, added to the problems list (chapter 2) and written to a dated file in the logs folder (<b>Help > Open log folder</b>). Logs older than 30 days are removed."
  },
  {
-  "id": 802,
+  "id": 814,
   "text": "Portable use"
  },
  {
-  "id": 803,
+  "id": 815,
   "text": "To keep everything somewhere else, for example on a USB stick, place an empty file named portable next to the Cantibeam program file; the data is then stored next to the program. Alternatively, set the environment variable CANTIBEAM_HOME to the folder you want."
  },
  {
-  "id": 804,
+  "id": 816,
   "text": "Backups"
  },
  {
-  "id": 805,
+  "id": 817,
   "text": "Cantibeam makes a backup of the library each time it starts, a few seconds after the main window opens. The ten newest automatic backups are kept in the backups folder in the data folder, together with the newest of each of the last seven days and four weeks; older ones are deleted. How many are kept, and the folder, are set in Options > General under Backups. A folder on another disk or a cloud drive keeps them safe when this computer fails. Nothing is saved while the library is still empty."
  },
  {
-  "id": 806,
+  "id": 818,
   "text": "To make a backup yourself, choose File > Back up library... and pick where to save the zip file, for example on a USB stick or in a cloud folder; it must be outside the data folder, apart from its backups folder. The backup holds the song database, settings, Bibles, media, pictures from opened schedules and the schedules folder. The database is copied safely, so you can back up while Cantibeam is running. Log files, rebuildable files and copies of unsaved work are left out."
  },
  {
-  "id": 807,
+  "id": 819,
   "text": "AI keys, the API.Bible key and the assistant token are not in the backup, so a lost USB stick gives nobody your keys. A restore keeps the keys this computer already has; on another computer, enter them again in Options. The remote control’s certificate is also left out; Cantibeam makes a new one, and phones then warn about it once more."
  },
  {
-  "id": 808,
+  "id": 820,
   "text": "To go back to a backup, choose File > Restore backup... The window lists the backups in the backup folder, newest first; Other backup file... opens one saved elsewhere, such as on a USB stick. Choose a backup and press Restore... After you confirm, Cantibeam closes, puts the songs, settings, Bibles, media and schedules from the backup in place, and starts again. What was there before is first saved as a backup before restore, so a restore can be undone the same way."
  },
  {
-  "id": 809,
+  "id": 821,
   "text": "If the song database is damaged so badly that it cannot be opened, Cantibeam moves it aside at the start and puts back the songs from the newest backup that opens; Bibles, media and settings stay as they are. Without such a backup it starts with an empty library. A message says which happened, and no automatic backup is made on that start, so the good backups stay."
  },
  {
-  "id": 810,
+  "id": 822,
   "text": "Exporting songs"
  },
  {
-  "id": 811,
+  "id": 823,
   "text": "To take your songs to another program, or to keep them in a readable form, choose <b>Library > Export songs</b> and then <b>As OpenLyrics (OpenLP and others)...</b> or <b>As ChordPro...</b>, and pick a folder. Every song in the library becomes a file of its own, named after its title and author. OpenLyrics files keep the title, authors, copyright, CCLI number, key, notes, sequence and translations; ChordPro files keep the main details and the lyrics. In both, chords are written inline, as in [G]Amazing [C]grace. Cantibeam reads both formats back with File > Import songs from other programs...."
  },
  {
-  "id": 812,
+  "id": 824,
   "text": "16. Help and feedback"
  },
  {
-  "id": 813,
+  "id": 825,
   "text": "Found a problem or have a suggestion? Open an issue on the Cantibeam project page on GitHub, https://github.com/dib0/Cantibeam (<b>Help > About Cantibeam</b> shows the address too), and describe, step by step, how to make the problem happen after starting Cantibeam. The more detail, the easier it is to fix."
  },
  {
-  "id": 814,
+  "id": 826,
   "text": "When a new version of Cantibeam is released, Cantibeam tells you when it starts and offers to open its download page on GitHub. To stop it looking, untick the option in <b>Tools > Options > Updates</b> (chapter 13). New versions are always on the Releases page of the project."
  },
  {
-  "id": 815,
+  "id": 827,
   "text": "Cantibeam is free software under the GNU General Public License v3.0. It is a port of Quelea, and owes its design, formats and years of real-world experience to Quelea and everyone who contributed to it."
  }
 ]
