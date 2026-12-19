@@ -137,7 +137,16 @@ public sealed class PresentationItem(string path) : TimedItem
             return [new Slide { Label = Title, Lines = [Title, Problem ?? CoreText.T("Preparing the slides...")], IsProse = true }];
         }
 
-        return [.. Pages.Select((page, i) => new Slide { Label = CoreText.F("Slide {0}", i + 1), ImagePath = page })];
+        return [.. Pages.Select((page, i) => new Slide { Label = CoreText.F("Slide {0}", NumberOf(page, i)), ImagePath = page })];
+    }
+
+    // A slide that changes on a click has a picture for each step, named 003-1, 003-2 and so on: slide 3.1, 3.2.
+    private static string NumberOf(string page, int index)
+    {
+        var parts = System.IO.Path.GetFileNameWithoutExtension(page).Split('-');
+        return parts.Length == 2 && int.TryParse(parts[0], System.Globalization.CultureInfo.InvariantCulture, out var slide) && int.TryParse(parts[1], System.Globalization.CultureInfo.InvariantCulture, out var step)
+            ? $"{slide}.{step}"
+            : parts.Length == 1 && int.TryParse(parts[0], System.Globalization.CultureInfo.InvariantCulture, out var whole) ? $"{whole}" : $"{index + 1}";
     }
 }
 

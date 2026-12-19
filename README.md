@@ -118,7 +118,7 @@ To go on by itself to the next item when a video, sound, countdown or slideshow 
 **Drag and drop:** drag songs, the Bible passage shown in the Bible tab, media folder files and schedule items onto the schedule; a line shows where they will land. Files from your computer can be dropped there too.
 
 - **Video and audio** play when they go live, with play/pause, stop, seek, repeat and volume under the live panel. Playback uses VLC: it is included in the Windows installer; on Linux install the `vlc` package.
-- **Presentations** show one slide per page. PDF works everywhere. PowerPoint files are converted by Microsoft PowerPoint when it is installed, otherwise by LibreOffice; the pages are cached, so this happens once.
+- **Presentations** show one slide per page. PDF works everywhere. PowerPoint files are converted by Microsoft PowerPoint when it is installed, otherwise by LibreOffice; the pages are cached, so this happens once. A slide where something appears or disappears on a click (bullet points, for example) becomes a picture for each click: slide 3.1, 3.2 and so on.
 - **Own slides** (Add > Make own slides...): text, pictures and shapes anywhere on the slide, with a small editor.
 - **Web pages, YouTube and streams** (Add > Add web page or stream...): live streams (RTSP, RTMP, SRT, HLS) play like a video on every output. Web pages and YouTube show on the projector only, not on output 2, the stage view or NDI. On Linux they need the WebKitGTK package (`webkit2gtk`).
 - **Sheet music:** right-click a song in the schedule and choose **Show the sheet music** to show a PDF or picture instead of the words, cut between the staves to fill the width of the screen.

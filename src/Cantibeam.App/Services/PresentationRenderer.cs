@@ -11,7 +11,8 @@ namespace Cantibeam.App.Services;
 /// <summary>
 /// Turns a PDF or PowerPoint file into one picture per page, cached under the data folder so a
 /// presentation is rendered once. PowerPoint files are first saved as PDF by Microsoft PowerPoint
-/// (Windows, when installed) or LibreOffice.
+/// (Windows, when installed) or LibreOffice; a slide that changes on a click becomes a page for each step
+/// (<see cref="PresentationBuilds"/>).
 /// </summary>
 public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
 {
@@ -94,12 +95,13 @@ public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
             }
 
             var pdf = file.FullName;
+            IReadOnlyList<PresentationBuilds.Page>? steps = null;
             if (!PdfExtensions.Contains(file.Extension.ToLowerInvariant()))
             {
-                pdf = ConvertToPdf(file, folder, cancellationToken);
+                (pdf, steps) = ConvertToPdf(file, folder, cancellationToken);
             }
 
-            var pages = RenderPdf(pdf, folder, cancellationToken);
+            var pages = RenderPdf(pdf, folder, steps, cancellationToken);
             if (!string.Equals(pdf, file.FullName, StringComparison.Ordinal))
             {
                 File.Delete(pdf);
@@ -143,18 +145,21 @@ public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
 
     private static string CacheKey(FileInfo file)
     {
-        var id = $"{file.FullName}|{file.Length}|{file.LastWriteTimeUtc.Ticks}|{MaxWidth}x{MaxHeight}";
+        // PowerPoint files rendered before their slides were split into steps are rendered again.
+        var steps = PdfExtensions.Contains(file.Extension.ToLowerInvariant()) ? string.Empty : "|steps";
+        var id = $"{file.FullName}|{file.Length}|{file.LastWriteTimeUtc.Ticks}|{MaxWidth}x{MaxHeight}{steps}";
         return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(id)))[..20];
     }
 
     // ---- PDF ----
 
-    private static List<string> RenderPdf(string pdfPath, string folder, CancellationToken cancellationToken)
+    /// <param name="steps">What each page is when slides were split into steps; null when a page is a slide.</param>
+    private static List<string> RenderPdf(string pdfPath, string folder, IReadOnlyList<PresentationBuilds.Page>? steps, CancellationToken cancellationToken)
     {
         var pages = new List<string>();
         RenderPdfPages(pdfPath, int.MaxValue, MaxWidth, MaxHeight, (index, render) =>
         {
-            var target = Path.Combine(folder, $"{index + 1:D3}.png");
+            var target = Path.Combine(folder, $"{index + 1:D3}.page");
             using (var stream = File.Create(target))
             {
                 render(stream);
@@ -162,6 +167,15 @@ public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
 
             pages.Add(target);
         }, cancellationToken);
+
+        // LibreOffice leaves hidden slides out, PowerPoint does not.
+        var names = steps?.Count == pages.Count ? steps : steps?.Where(s => !s.IsHidden).ToList();
+        for (var i = 0; i < pages.Count; i++)
+        {
+            var name = names?.Count == pages.Count ? names[i].Name : $"{i + 1:D3}";
+            File.Move(pages[i], pages[i] = Path.Combine(folder, name + ".png"));
+        }
+
         return pages;
     }
 
@@ -283,21 +297,58 @@ public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
 
     // ---- PowerPoint ----
 
+    // As PDF, with a page for each step of the slides that have them.
     // Not covered: drives Microsoft PowerPoint or LibreOffice, which tests must not start.
     [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-    private string ConvertToPdf(FileInfo file, string folder, CancellationToken cancellationToken)
+    private (string Pdf, IReadOnlyList<PresentationBuilds.Page>? Steps) ConvertToPdf(FileInfo file, string folder, CancellationToken cancellationToken)
     {
         var pdf = Path.Combine(folder, "presentation.pdf");
-        string? powerPointProblem = null;
-        if (OperatingSystem.IsWindows() && TryPowerPoint(file.FullName, pdf, out powerPointProblem))
+        var split = Path.Combine(folder, "steps.pptx");
+        var current = Path.Combine(folder, "current.pptx");
+        try
         {
-            return pdf;
+            // The older formats keep their steps in another way: PowerPoint or LibreOffice turns them into the current one.
+            var isCurrent = file.Extension.ToLowerInvariant() is ".pptx" or ".ppsx";
+            if (!isCurrent)
+            {
+                SaveAs(file.FullName, current, folder, cancellationToken);
+            }
+
+            if (PresentationBuilds.Split(isCurrent ? file.FullName : current, split) is { } steps)
+            {
+                SaveAs(split, pdf, folder, cancellationToken);
+                return (pdf, steps);
+            }
+        }
+        catch (PresentationException)
+        {
+            // Not this way; the file itself may still work, or give the message for the user.
+        }
+        finally
+        {
+            File.Delete(split);
+            File.Delete(current);
+        }
+
+        SaveAs(file.FullName, pdf, folder, cancellationToken);
+        return (pdf, null);
+    }
+
+    /// <summary>Saves a presentation as <paramref name="target"/>, a .pdf or .pptx file.</summary>
+    // Not covered: drives Microsoft PowerPoint or LibreOffice, which tests must not start.
+    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+    private void SaveAs(string source, string target, string folder, CancellationToken cancellationToken)
+    {
+        string? powerPointProblem = null;
+        if (OperatingSystem.IsWindows() && TryPowerPoint(source, target, out powerPointProblem))
+        {
+            return;
         }
 
         if (FindLibreOffice() is { } soffice)
         {
-            ConvertWithLibreOffice(soffice, file, folder, pdf, cancellationToken);
-            return pdf;
+            ConvertWithLibreOffice(soffice, source, folder, target, cancellationToken);
+            return;
         }
 
         // PowerPoint is there but failed (a damaged or password-protected file, for example): say so,
@@ -312,11 +363,11 @@ public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
             : Loc.T("To show PowerPoint files, install the free LibreOffice (for example: sudo apt install libreoffice-impress), or save the presentation as PDF."));
     }
 
-    /// <summary>Asks an installed Microsoft PowerPoint to save the presentation as PDF.</summary>
+    /// <summary>Asks an installed Microsoft PowerPoint to save the presentation as PDF or .pptx.</summary>
     /// <param name="problem">Why PowerPoint failed; null when it is not installed or it worked.</param>
     // Not covered: drives Microsoft PowerPoint or LibreOffice, which tests must not start.
     [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-    private static bool TryPowerPoint(string source, string pdf, out string? problem)
+    private static bool TryPowerPoint(string source, string target, out string? problem)
     {
         problem = null;
         if (!OperatingSystem.IsWindows() || Type.GetTypeFromProgID("PowerPoint.Application") is not { } type)
@@ -327,7 +378,8 @@ public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
         // PowerPoint refuses paths with forward slashes ("Cannot save ^0 to ^1"), which can come from
         // CANTIBEAM_HOME, a schedule file or an AI assistant: give it ordinary Windows paths.
         source = Path.GetFullPath(source);
-        pdf = Path.GetFullPath(pdf);
+        target = Path.GetFullPath(target);
+        var format = Path.GetExtension(target) == ".pptx" ? 24 : 32; // ppSaveAsOpenXMLPresentation or ppSaveAsPDF
         Exception? failure = null;
         var thread = new Thread(() =>
         {
@@ -335,11 +387,11 @@ public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
             try
             {
                 app = Activator.CreateInstance(type)!;
-                const int msoTrue = -1, msoFalse = 0, ppSaveAsPdf = 32;
+                const int msoTrue = -1, msoFalse = 0;
                 dynamic presentation = app.Presentations.Open(source, msoTrue, msoFalse, msoFalse);
                 try
                 {
-                    presentation.SaveAs(pdf, ppSaveAsPdf);
+                    presentation.SaveAs(target, format);
                 }
                 finally
                 {
@@ -373,7 +425,7 @@ public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
             return false;
         }
 
-        if (failure is null && File.Exists(pdf))
+        if (failure is null && File.Exists(target))
         {
             return true;
         }
@@ -413,13 +465,13 @@ public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
 
     // Not covered: drives Microsoft PowerPoint or LibreOffice, which tests must not start.
     [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-    private void ConvertWithLibreOffice(string soffice, FileInfo file, string folder, string pdf, CancellationToken cancellationToken)
+    private void ConvertWithLibreOffice(string soffice, string source, string folder, string target, CancellationToken cancellationToken)
     {
         // A copy with a plain name, so the output name is known; and a private profile, so a running LibreOffice does not interfere.
         var work = Path.Combine(folder, "convert");
         Directory.CreateDirectory(work);
-        var input = Path.Combine(work, "presentation" + file.Extension.ToLowerInvariant());
-        File.Copy(file.FullName, input, overwrite: true);
+        var input = Path.Combine(work, "input" + Path.GetExtension(source).ToLowerInvariant());
+        File.Copy(source, input, overwrite: true);
         var profile = new Uri(Path.Combine(_root, "libreoffice-profile")).AbsoluteUri;
 
         var start = new ProcessStartInfo(soffice)
@@ -429,7 +481,7 @@ public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
             RedirectStandardOutput = true,
             RedirectStandardError = true,
         };
-        foreach (var arg in new[] { "--headless", "--norestore", "--nologo", $"-env:UserInstallation={profile}", "--convert-to", "pdf", "--outdir", work, input })
+        foreach (var arg in new[] { "--headless", "--norestore", "--nologo", $"-env:UserInstallation={profile}", "--convert-to", Path.GetExtension(target)[1..], "--outdir", work, input })
         {
             start.ArgumentList.Add(arg);
         }
@@ -443,13 +495,13 @@ public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
             throw new PresentationException(Loc.T("LibreOffice took too long to convert the presentation."));
         }
 
-        var output = Path.Combine(work, "presentation.pdf");
+        var output = Path.Combine(work, "input" + Path.GetExtension(target));
         if (!File.Exists(output))
         {
             throw new PresentationException(Loc.T("LibreOffice could not convert the presentation."));
         }
 
-        File.Move(output, pdf, overwrite: true);
+        File.Move(output, target, overwrite: true);
         TryDelete(work);
     }
 
