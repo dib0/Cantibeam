@@ -4,6 +4,7 @@
 @using System.Text
 @using QRCoder
 @inject UserManager<PortalUser> Users
+@inject IUserStore<PortalUser> Store
 @inject SignInManager<PortalUser> SignIn
 @inject NavigationManager Navigation
 @inject AuditLog Audit
@@ -154,8 +155,11 @@
             key = await Users.GetAuthenticatorKeyAsync(user!);
             if (string.IsNullOrEmpty(key))
             {
-                await Users.ResetAuthenticatorKeyAsync(user!);
-                key = await Users.GetAuthenticatorKeyAsync(user!);
+                // Not ResetAuthenticatorKeyAsync: that changes the security stamp, which signs the user out
+                // everywhere within a minute, only for looking at this page. The key does nothing until it is confirmed.
+                key = Users.GenerateNewAuthenticatorKey();
+                await ((IUserAuthenticatorKeyStore<PortalUser>)Store).SetAuthenticatorKeyAsync(user!, key, HttpContext.RequestAborted);
+                await Users.UpdateAsync(user!);
             }
 
             var uri = string.Create(CultureInfo.InvariantCulture,

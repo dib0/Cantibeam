@@ -1,6 +1,8 @@
 using System.Net;
 using System.Text.RegularExpressions;
 using Cantibeam.Portal.Api;
+using Cantibeam.Portal.Data.Entities;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Cantibeam.Portal.Tests;
@@ -210,6 +212,27 @@ public sealed partial class WebAccountTests
         await using var closed = await WebFixture.CreateAsync(registration: false);
         Assert.Contains("Registration is closed", (await closed.GetAsync("/account/register")).Html, StringComparison.Ordinal);
         Assert.DoesNotContain("/account/register", (await closed.GetAsync("/account/login")).Html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Looking_at_the_security_page_does_not_sign_anyone_out()
+    {
+        await using var web = await WebFixture.CreateAsync();
+        await web.RegisterAsync();
+        async Task<string?> StampAsync()
+        {
+            await using var scope = web.Services.CreateAsyncScope();
+            return (await scope.ServiceProvider.GetRequiredService<UserManager<PortalUser>>().FindByEmailAsync("olivia@example.org"))!.SecurityStamp;
+        }
+
+        // A changed security stamp ends every session within a minute.
+        var before = await StampAsync();
+        var first = KeyPattern().Match((await web.GetAsync("/account/security")).Html).Groups[1].Value;
+        Assert.NotEmpty(first);
+        Assert.Equal(before, await StampAsync());
+
+        // The key is kept, so a code from an app that scanned it still fits.
+        Assert.Equal(first, KeyPattern().Match((await web.GetAsync("/account/security")).Html).Groups[1].Value);
     }
 
     [Fact]
