@@ -87,7 +87,9 @@ public sealed class SyncEngine(PortalClient client, SongRepository songs, string
             var response = await client.SyncSongsAsync(new SongSyncRequest(state.SongCursor,
                 [.. sendSongs.Select(SongDto.From)], [.. sendDeleted.Select(SongDeletionDto.From)]), cancellationToken).ConfigureAwait(false);
             await songs.MarkSongsSyncedAsync(sendSongs, sendDeleted.Select(d => d.SyncId), cancellationToken).ConfigureAwait(false);
-            received += await songs.ApplyRemoteSongChangesAsync(response.Changed.Select(d => d.ToSong()), response.Deleted.Select(d => d.ToTombstone()), cancellationToken).ConfigureAwait(false);
+            // A portal from before song books sends neither field; the songs then keep the ones they have here.
+            var withoutBook = response.Changed.Where(d => d.SongBook is null && d.SongNumber is null).Select(d => d.SyncId).ToHashSet();
+            received += await songs.ApplyRemoteSongChangesAsync(response.Changed.Select(d => d.ToSong()), response.Deleted.Select(d => d.ToTombstone()), withoutBook, cancellationToken).ConfigureAwait(false);
             sent += sendSongs.Count + sendDeleted.Count;
             state.SongCursor = response.Cursor;
             state.Save(statePath);

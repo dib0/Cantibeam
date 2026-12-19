@@ -121,7 +121,7 @@ public sealed class SongSyncTests : IDisposable
         var olderEdit = local.Clone();
         olderEdit.Title = "Older edit elsewhere";
         olderEdit.Modified = local.Modified.AddMinutes(-1);
-        Assert.Equal(1, await repo.ApplyRemoteSongChangesAsync([newRemote, olderEdit, new Song { Title = "No id" }], [], ct));
+        Assert.Equal(1, await repo.ApplyRemoteSongChangesAsync([newRemote, olderEdit, new Song { Title = "No id" }], [], cancellationToken: ct));
 
         var all = await repo.GetAllSummariesAsync(ct);
         Assert.Equal(["From the portal", "Local"], all.Select(s => s.Title));
@@ -137,7 +137,7 @@ public sealed class SongSyncTests : IDisposable
         var newerEdit = local.Clone();
         newerEdit.Title = "Newer edit elsewhere";
         newerEdit.Modified = DateTimeOffset.UtcNow.AddMinutes(1);
-        Assert.Equal(1, await repo.ApplyRemoteSongChangesAsync([newerEdit], [], ct));
+        Assert.Equal(1, await repo.ApplyRemoteSongChangesAsync([newerEdit], [], cancellationToken: ct));
         Assert.Equal("Newer edit elsewhere", (await repo.GetAsync(local.Id, ct))!.Title);
         Assert.Empty((await repo.GetPendingSongChangesAsync(ct)).Changed);
     }
@@ -158,12 +158,12 @@ public sealed class SongSyncTests : IDisposable
             new SongTombstone(synced.SyncId, DateTimeOffset.UtcNow.AddHours(-1)),
             new SongTombstone(edited.SyncId, DateTimeOffset.UtcNow.AddHours(-1)),
             new SongTombstone(Guid.NewGuid(), DateTimeOffset.UtcNow),
-        ], ct);
+        ], cancellationToken: ct);
         Assert.Equal(1, count);
         Assert.Equal("Edited here", Assert.Single(await repo.GetAllSummariesAsync(ct)).Title);
         // A deletion from the portal is not sent back to it.
         Assert.Empty((await repo.GetPendingSongChangesAsync(ct)).Deleted);
-        Assert.Equal(0, await repo.ApplyRemoteSongChangesAsync([], [], ct));
+        Assert.Equal(0, await repo.ApplyRemoteSongChangesAsync([], [], cancellationToken: ct));
     }
 
     [Fact]

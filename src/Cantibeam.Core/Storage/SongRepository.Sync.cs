@@ -104,7 +104,11 @@ public sealed partial class SongRepository
     /// Applies songs changed and deleted on the portal. The later change wins: a song changed here after the
     /// portal's version (and not yet sent) is kept, and will be sent on this sync. Returns how many songs changed.
     /// </summary>
-    public async Task<int> ApplyRemoteSongChangesAsync(IEnumerable<Song> changed, IEnumerable<SongTombstone> deleted, CancellationToken cancellationToken = default)
+    /// <param name="changed">The songs changed on the portal.</param>
+    /// <param name="deleted">The songs deleted on the portal.</param>
+    /// <param name="withoutBook">Sync ids of changed songs that came without song book and number (an older portal does not know them): these keep the ones they have here.</param>
+    /// <param name="cancellationToken">Stops the work.</param>
+    public async Task<int> ApplyRemoteSongChangesAsync(IEnumerable<Song> changed, IEnumerable<SongTombstone> deleted, IReadOnlySet<Guid>? withoutBook = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(changed);
         ArgumentNullException.ThrowIfNull(deleted);
@@ -130,6 +134,11 @@ public sealed partial class SongRepository
 
                 var song = remote.Clone();
                 song.Id = local?.Id ?? 0;
+                if (local is not null && withoutBook?.Contains(remote.SyncId) == true)
+                {
+                    (song.SongBook, song.SongNumber) = ReadBook(connection, tx, local.Value.Id);
+                }
+
                 Upsert(connection, tx, song, null, null, fromSync: true);
                 count++;
             }
@@ -153,6 +162,16 @@ public sealed partial class SongRepository
             tx.Commit();
             return count;
         }, raiseChanged: true, cancellationToken).ConfigureAwait(false);
+    }
+
+    private static (string Book, string Number) ReadBook(SqliteConnection connection, SqliteTransaction tx, long id)
+    {
+        using var cmd = connection.CreateCommand();
+        cmd.Transaction = tx;
+        cmd.CommandText = "SELECT song_book, song_number FROM songs WHERE id = $id;";
+        cmd.Parameters.AddWithValue("$id", id);
+        using var reader = cmd.ExecuteReader();
+        return reader.Read() ? (reader.GetString(0), reader.GetString(1)) : (string.Empty, string.Empty);
     }
 
     /// <summary>The song uses not yet sent to the portal, oldest first.</summary>

@@ -2,6 +2,8 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Net.Sockets;
 using System.Text;
+using Cantibeam.Core.Songs;
+using Cantibeam.Core.Storage;
 using Cantibeam.Sync.Client;
 using Cantibeam.Sync.Contracts;
 
@@ -74,6 +76,50 @@ public sealed class ClientErrorTests
         await client.UnlinkAsync(Ct);
         Assert.Null(tokens.RefreshToken);
         Assert.False(client.IsLinked);
+    }
+
+    [Fact]
+    public async Task Songs_from_an_older_portal_keep_their_book_and_number()
+    {
+        var root = Directory.CreateTempSubdirectory("cantibeam-oldportal-").FullName;
+        try
+        {
+            using var songs = new SongRepository(Path.Combine(root, "cantibeam.db"));
+            await songs.InitialiseAsync(Ct);
+            var id = await songs.SaveAsync(new Song { Title = "Heer, wijs mij Uw weg", Lyrics = "Line", SongBook = "Opwekking", SongNumber = "733" }, Ct);
+            var song = (await songs.GetAsync(id, Ct))!;
+            var newId = Guid.NewGuid();
+            var book = string.Empty;
+            var minutes = 0;
+            // The answers are written out, as an older portal's JSON does not have the two fields at all.
+            var (client, _, _) = Client(r => new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(!r.RequestUri!.AbsolutePath.EndsWith("/songs", StringComparison.Ordinal)
+                    ? r.Method == HttpMethod.Get ? "[]" : "{\"cursor\":0,\"uses\":[],\"more\":false}"
+                    : $$"""
+                      {"cursor":{{++minutes}},"deleted":[],"more":false,"changed":[
+                        {"syncId":"{{song.SyncId}}","title":"Edited {{minutes}}","lyrics":"Line"{{book}},"modified":"{{DateTimeOffset.UtcNow.AddMinutes(minutes):O}}"},
+                        {"syncId":"{{newId}}","title":"New","lyrics":"Line","modified":"{{DateTimeOffset.UtcNow.AddMinutes(minutes):O}}"}]}
+                      """, Encoding.UTF8, "application/json"),
+            });
+            var engine = new SyncEngine(client, songs, Path.Combine(root, "bibles"), Path.Combine(root, "media"), Path.Combine(root, "sync.json"));
+
+            await engine.RunAsync(Ct);
+            var kept = (await songs.GetAsync(id, Ct))!;
+            Assert.Equal(("Edited 1", "Opwekking", "733"), (kept.Title, kept.SongBook, kept.SongNumber));
+            Assert.Contains(await songs.GetAllSummariesAsync(Ct), s => s.Title == "New");
+
+            // A portal that knows the fields can still empty them.
+            book = ",\"songBook\":\"\",\"songNumber\":\"\"";
+            await engine.RunAsync(Ct);
+            var cleared = (await songs.GetAsync(id, Ct))!;
+            Assert.Equal(("Edited 2", "", ""), (cleared.Title, cleared.SongBook, cleared.SongNumber));
+        }
+        finally
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            Directory.Delete(root, recursive: true);
+        }
     }
 
     [Fact]
