@@ -1365,6 +1365,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             Settings = _services.Settings,
             Screens = _projector?.Screens ?? [],
             MainWindowScreen = _projector?.MainWindowScreen,
+            NdiProblem = _projector?.NdiProblem,
             MediaUnavailable = ScheduleItems.Any(i => i is VideoItem or AudioItem or WebItem { IsStreamed: true }) ? LiveControl.Playback.Availability() : null,
             IsModified = Document.IsModified,
             ThemeOf = ThemeFor,
@@ -2359,7 +2360,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         {
             _projector.HideProjector();
         }
-        else if (_services.Settings.ProjectorScreen == -2)
+        else if (_services.Settings.ProjectorScreen == Core.Settings.ScreenMatcher.None)
         {
             // Projector screen "None": showing it would do nothing, so say why.
             StatusText = Loc.T("The projector screen is set to None. Choose a screen in Tools > Options > Display.");

@@ -61,6 +61,15 @@ public class ServiceCheckTests
         Assert.Equal(CheckLevel.Warning, Assert.Single(Check(items, none)).Level);
         Assert.Empty(Check(items, new AppSettings { ProjectorScreen = -2, NdiEnabled = true }));
 
+        // Over NDI no second screen is needed, but NDI must work, and a web page cannot be sent.
+        var ndi = new AppSettings { ProjectorScreen = ScreenMatcher.Ndi };
+        Assert.Null(ScreenMatcher.ForProjector([Laptop, Beamer], ndi, 0));
+        Assert.Empty(Check(items, ndi, [Laptop]));
+        var broken = ServiceCheck.Run(new ServiceCheckInput { Items = items, Settings = ndi, Screens = [Laptop], NdiProblem = "No NDI." });
+        Assert.Equal((CheckLevel.Error, "No NDI."), (Assert.Single(broken).Level, broken[0].Message));
+        Assert.Equal("Site: a web page can only be shown on a projector screen, not over NDI.", Assert.Single(Check([new WebItem("Site", "https://example.org")], ndi)).Message);
+        Assert.Empty(Check([new WebItem("Site", "https://example.org")]));
+
         // A chosen screen that is gone: the projector would open elsewhere.
         var gone = new AppSettings { ProjectorScreen = 1, ProjectorScreenKey = "BenQ|1920x1080" };
         var elsewhere = Assert.Single(Check(items, gone, [Laptop, Beamer, new ScreenInfo(null, 1024, 768, false)]));

@@ -14,6 +14,12 @@ public sealed record ScreenInfo(string? Name, int Width, int Height, bool IsPrim
 /// </summary>
 public static class ScreenMatcher
 {
+    /// <summary>The choice of no screen at all.</summary>
+    public const int None = -2;
+
+    /// <summary>The choice of an NDI source on the network in place of a screen.</summary>
+    public const int Ndi = -3;
+
     /// <summary>The index of the chosen screen now; null when it is not connected (or nothing was chosen).</summary>
     public static int? Find(IReadOnlyList<ScreenInfo> screens, string? key, int index)
     {
@@ -52,7 +58,7 @@ public static class ScreenMatcher
     public static int? ForProjector(IReadOnlyList<ScreenInfo> screens, AppSettings settings, int? mainWindowScreen)
     {
         ArgumentNullException.ThrowIfNull(settings);
-        if (settings.ProjectorScreen == -2)
+        if (settings.ProjectorScreen is None or Ndi)
         {
             return null;
         }

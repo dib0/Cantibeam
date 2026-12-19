@@ -119,4 +119,7 @@ public interface IProjectorHost
 
     /// <summary>The index in <see cref="Screens"/> of the screen the main window is on.</summary>
     int? MainWindowScreen { get; }
+
+    /// <summary>Why an NDI source that is wanted is not sent; null when all is well.</summary>
+    string? NdiProblem { get; }
 }

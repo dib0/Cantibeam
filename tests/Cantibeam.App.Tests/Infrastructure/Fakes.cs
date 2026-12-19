@@ -313,6 +313,8 @@ internal sealed class FakeProjector : IProjectorHost
 
     public int? MainWindowScreen { get; set; } = 0;
 
+    public string? NdiProblem { get; set; }
+
     public void ShowProjector()
     {
         Shown++;

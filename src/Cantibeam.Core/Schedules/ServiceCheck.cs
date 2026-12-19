@@ -32,6 +32,9 @@ public sealed record ServiceCheckInput
     /// <summary>Why video and audio cannot play, or null when they can.</summary>
     public string? MediaUnavailable { get; init; }
 
+    /// <summary>Why an NDI source that is wanted is not sent; null when all is well.</summary>
+    public string? NdiProblem { get; init; }
+
     /// <summary>Whether the schedule has changes that are not saved.</summary>
     public bool IsModified { get; init; }
 
@@ -75,7 +78,16 @@ public static class ServiceCheck
     private static void CheckScreens(ServiceCheckInput input, List<CheckFinding> findings)
     {
         var settings = input.Settings;
-        if (settings.ProjectorScreen == -2)
+        if (input.NdiProblem is { } ndi)
+        {
+            findings.Add(new(settings.ProjectorScreen == ScreenMatcher.Ndi ? CheckLevel.Error : CheckLevel.Warning, ndi));
+        }
+
+        if (settings.ProjectorScreen == ScreenMatcher.Ndi)
+        {
+            // No screen to look for.
+        }
+        else if (settings.ProjectorScreen == ScreenMatcher.None)
         {
             if (!settings.NdiEnabled)
             {
@@ -126,6 +138,11 @@ public static class ServiceCheck
         {
             findings.Add(new(CheckLevel.Error, $"{item.Title}: {reason}", item));
             return;
+        }
+
+        if (item is WebItem { IsStreamed: false } && input.Settings.ProjectorScreen is ScreenMatcher.Ndi or ScreenMatcher.None)
+        {
+            findings.Add(new(CheckLevel.Error, CoreText.F("{0}: a web page can only be shown on a projector screen, not over NDI.", item.Title), item));
         }
 
         IReadOnlyList<Slide> slides;

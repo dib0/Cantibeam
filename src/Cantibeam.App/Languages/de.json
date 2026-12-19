@@ -1432,5 +1432,9 @@
   "The sound input that is recorded, such as the sound card from the mixer": "Der Toneingang, der aufgenommen wird, etwa die Soundkarte vom Mischpult",
   "Start recording": "Aufnahme starten",
   "Stop recording": "Aufnahme beenden",
-  "Only the sound is recorded, as an MP3 file. Tell the people who speak that you record them.": "Nur der Ton wird aufgenommen, als MP3-Datei. Sage den Sprechenden, dass du sie aufnimmst."
+  "Only the sound is recorded, as an MP3 file. Tell the people who speak that you record them.": "Nur der Ton wird aufgenommen, als MP3-Datei. Sage den Sprechenden, dass du sie aufnimmst.",
+  "NDI over the network (no screen needed)": "NDI über das Netzwerk (kein Bildschirm nötig)",
+  "No extra screen on this computer? On the Display tab, choose NDI over the network for the projector, the stage view or output 2. Each is then a source of its own: the projector with the name above, the others with Stage or Output 2 behind it.": "Kein zusätzlicher Bildschirm an diesem Computer? Wählen Sie auf der Registerkarte Anzeige NDI über das Netzwerk für den Projektor, die Bühnenansicht oder Ausgabe 2. Jede ist dann eine eigene Quelle: der Projektor mit dem Namen oben, die anderen mit Stage oder Output 2 dahinter.",
+  "{0}: a web page can only be shown on a projector screen, not over NDI.": "{0}: Eine Webseite kann nur auf einem Projektorbildschirm gezeigt werden, nicht über NDI.",
+  "Sent over NDI.": "Wird über NDI gesendet."
 }

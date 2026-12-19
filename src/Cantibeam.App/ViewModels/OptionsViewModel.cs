@@ -39,9 +39,10 @@ public sealed partial class OptionsViewModel : ViewModelBase
     {
         _settings = settings;
         ScreenChoice[] connected = [.. screens.Select((s, i) => new ScreenChoice(i, ScreenLabel(s, i), s.Key))];
-        ProjectorScreens = [new ScreenChoice(-1, Loc.T("Automatic (first non-primary screen)")), new ScreenChoice(-2, Loc.T("None")), .. connected, .. Missing(screens, settings.ProjectorScreen, settings.ProjectorScreenKey)];
-        StageScreens = [new ScreenChoice(-2, Loc.T("None")), .. connected, .. Missing(screens, settings.StageScreen, settings.StageScreenKey)];
-        Output2Screens = [new ScreenChoice(-2, Loc.T("None")), .. connected, .. Missing(screens, settings.Output2Screen, settings.Output2ScreenKey)];
+        var overNdi = new ScreenChoice(ScreenMatcher.Ndi, Loc.T("NDI over the network (no screen needed)"));
+        ProjectorScreens = [new ScreenChoice(-1, Loc.T("Automatic (first non-primary screen)")), new ScreenChoice(-2, Loc.T("None")), .. connected, .. Missing(screens, settings.ProjectorScreen, settings.ProjectorScreenKey), overNdi];
+        StageScreens = [new ScreenChoice(-2, Loc.T("None")), .. connected, .. Missing(screens, settings.StageScreen, settings.StageScreenKey), overNdi];
+        Output2Screens = [new ScreenChoice(-2, Loc.T("None")), .. connected, .. Missing(screens, settings.Output2Screen, settings.Output2ScreenKey), overNdi];
         ThemeNames = [.. themeNames];
         BibleThemeNames = [SameAsSongs, .. ThemeNames];
         BibleNames = [.. bibleNames];
@@ -205,10 +206,13 @@ public sealed partial class OptionsViewModel : ViewModelBase
     public IReadOnlyList<string> BibleNames { get; }
     public IReadOnlyList<UiThemeOption> UiThemes { get; } = [new(UiTheme.System, Loc.T("Same as the system")), new(UiTheme.Light, Loc.T("Light")), new(UiTheme.Dark, Loc.T("Dark"))];
 
-    [ObservableProperty] public partial ScreenChoice ProjectorScreen { get; set; }
-    [ObservableProperty] public partial ScreenChoice StageScreen { get; set; }
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsNdiUsed))] public partial ScreenChoice ProjectorScreen { get; set; }
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsNdiUsed))] public partial ScreenChoice StageScreen { get; set; }
 
-    [ObservableProperty] public partial ScreenChoice Output2Screen { get; set; }
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsNdiUsed))] public partial ScreenChoice Output2Screen { get; set; }
+
+    /// <summary>Whether anything goes over NDI, so its name and transparency matter.</summary>
+    public bool IsNdiUsed => NdiEnabled || ProjectorScreen?.Index == ScreenMatcher.Ndi || StageScreen?.Index == ScreenMatcher.Ndi || Output2Screen?.Index == ScreenMatcher.Ndi;
 
     [ObservableProperty] public partial string Output2Theme { get; set; }
 
@@ -270,7 +274,7 @@ public sealed partial class OptionsViewModel : ViewModelBase
 
     [ObservableProperty] public partial decimal? StageTextPercent { get; set; }
     [ObservableProperty] public partial string? LogoPath { get; set; }
-    [ObservableProperty] public partial bool NdiEnabled { get; set; }
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsNdiUsed))] public partial bool NdiEnabled { get; set; }
     [ObservableProperty] public partial string NdiName { get; set; } = "Cantibeam";
     [ObservableProperty] public partial decimal? LogoSizePercent { get; set; }
 

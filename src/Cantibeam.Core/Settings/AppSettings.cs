@@ -20,19 +20,19 @@ public sealed class AppSettings
     /// <summary>Interface language code (en, nl, de, fr, es); null follows the system.</summary>
     public string? Language { get; set; }
 
-    /// <summary>Index of the screen used for projection; -1 picks the first non-primary screen, -2 none.</summary>
+    /// <summary>Index of the screen used for projection; -1 picks the first non-primary screen, -2 none, -3 an NDI source instead.</summary>
     public int ProjectorScreen { get; set; } = -1;
 
     /// <summary>The projector screen's name and resolution (<see cref="ScreenInfo.Key"/>), which stay when the screen order changes.</summary>
     public string? ProjectorScreenKey { get; set; }
 
-    /// <summary>Index of the screen used for the stage (confidence) view; -2 disables it.</summary>
+    /// <summary>Index of the screen used for the stage (confidence) view; -2 disables it, -3 makes it an NDI source.</summary>
     public int StageScreen { get; set; } = -2;
 
     /// <summary>The stage screen's name and resolution (<see cref="ScreenInfo.Key"/>).</summary>
     public string? StageScreenKey { get; set; }
 
-    /// <summary>Index of the screen for output 2, a second audience screen with its own look; -2 disables it.</summary>
+    /// <summary>Index of the screen for output 2, a second audience screen with its own look; -2 disables it, -3 makes it an NDI source.</summary>
     public int Output2Screen { get; set; } = -2;
 
     /// <summary>The output 2 screen's name and resolution (<see cref="ScreenInfo.Key"/>).</summary>

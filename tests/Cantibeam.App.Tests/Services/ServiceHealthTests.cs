@@ -35,6 +35,7 @@ public sealed class ServiceHealthTests
         Assert.Equal("All is well: projector, video player, servers, disk space, memory and portal. Click for details.", ServiceHealth.Summary(checks));
         Assert.Equal("Shown; 2 screens connected.", checks[0].Message);
         Assert.Equal("Responds.", checks[1].Message);
+        Assert.Equal((HealthLevel.Good, "Sent over NDI."), (Check(Healthy with { ScreenCount = 1, IsProjectorOverNdi = true }, "Projector").Level, Check(Healthy with { IsProjectorOverNdi = true }, "Projector").Message));
         Assert.Equal("Running.", checks[2].Message);
         Assert.StartsWith("50", checks[3].Message, StringComparison.Ordinal);
         Assert.EndsWith(" GB free.", checks[3].Message, StringComparison.Ordinal);

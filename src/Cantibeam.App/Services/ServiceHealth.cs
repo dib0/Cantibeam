@@ -28,6 +28,9 @@ public sealed record HealthInputs
 
     public bool IsProjectorOpen { get; init; }
 
+    /// <summary>The projector picture goes over the network instead of to a screen.</summary>
+    public bool IsProjectorOverNdi { get; init; }
+
     /// <summary>Whether something is live (or the screen is black or shows the logo on purpose).</summary>
     public bool IsLive { get; init; }
 
@@ -141,6 +144,11 @@ public static class ServiceHealth
             return i.IsLive
                 ? new HealthCheck(name, HealthLevel.Problem, Loc.T("Something is live, but the projector window is closed."))
                 : new HealthCheck(name, HealthLevel.Good, Loc.T("Not shown; nothing is live."));
+        }
+
+        if (i.IsProjectorOverNdi)
+        {
+            return new HealthCheck(name, HealthLevel.Good, Loc.T("Sent over NDI."));
         }
 
         return i.ScreenCount < 2

@@ -9,15 +9,18 @@ namespace Cantibeam.App.Services;
 
 /// <summary>
 /// Places the projector, stage and output 2 windows full-screen on their configured screens. With a single
-/// screen the projector opens as a normal window, so Cantibeam can be tried on a laptop.
+/// screen the projector opens as a normal window, so Cantibeam can be tried on a laptop. Any of them can be an NDI
+/// source on the network instead, so a laptop needs no second screen.
 /// </summary>
 public sealed class ProjectorHost(Window owner, MainWindowViewModel viewModel, AppSettings settings, Panel ndiHost) : IProjectorHost
 {
     private ProjectorWindow? _projector;
     private ProjectorWindow? _stage;
     private ProjectorWindow? _output2;
-    private NdiOutput? _ndi;
-    private (string Name, bool Output2, bool Transparent)? _ndiSource;
+    private readonly Dictionary<NdiSource, IDisposable> _ndi = [];
+
+    // The projector was hidden: the sources that stand in for screens stop too.
+    private bool _ndiHidden;
 
     // The screen choices the windows were last placed for, to tell whether new settings need them moved.
     private (int, string?, int, string?, int, string?)? _placedScreens;
@@ -30,39 +33,51 @@ public sealed class ProjectorHost(Window owner, MainWindowViewModel viewModel, A
     public static IReadOnlyList<ScreenInfo> Describe(IReadOnlyList<Screen> screens) =>
         [.. screens.Select(s => new ScreenInfo(s.DisplayName, s.Bounds.Width, s.Bounds.Height, s.IsPrimary))];
 
-    /// <summary>Starts, renames or stops the NDI source to match the settings.</summary>
+    /// <summary>Starts an NDI source, or says why it cannot; tests put a fake here.</summary>
+    internal Func<NdiSource, (IDisposable? Output, string? Problem)>? StartNdi { get; set; }
+
+    public string? NdiProblem { get; private set; }
+
+    /// <summary>Starts and stops NDI sources to match the settings.</summary>
     public void ApplyNdiSettings()
     {
-        if (!settings.NdiEnabled)
+        var wanted = NdiSource.For(settings).Where(s => !(s.ReplacesScreen && _ndiHidden)).ToList();
+        foreach (var gone in _ndi.Keys.Except(wanted).ToList())
         {
-            StopNdi();
-            viewModel.NdiStatus = string.Empty;
-            return;
+            _ndi.Remove(gone, out var output);
+            output?.Dispose();
         }
 
-        if (_ndi is not null && _ndiSource == (settings.NdiName, settings.NdiSendsOutput2, settings.NdiTransparent))
+        NdiProblem = null;
+        foreach (var source in wanted.Where(s => !_ndi.ContainsKey(s)))
         {
-            return;
+            var (output, problem) = StartNdi?.Invoke(source) ?? NdiOutput.Start(ndiHost, viewModel, source);
+            if (output is null)
+            {
+                NdiProblem = viewModel.StatusText = problem ?? string.Empty;
+                break;
+            }
+
+            _ndi.Add(source, output);
         }
 
-        StopNdi();
-        var (output, problem) = NdiOutput.Start(ndiHost, viewModel, settings.NdiName, settings.NdiSendsOutput2, settings.NdiTransparent);
-        _ndi = output;
-        _ndiSource = (settings.NdiName, settings.NdiSendsOutput2, settings.NdiTransparent);
-        viewModel.NdiStatus = output is null ? string.Empty : Loc.F("NDI: {0}", settings.NdiName);
-        if (problem is not null)
-        {
-            viewModel.StatusText = problem;
-        }
+        viewModel.NdiStatus = _ndi.Count == 0 ? string.Empty : Loc.F("NDI: {0}", string.Join(", ", _ndi.Keys.Select(s => s.Name)));
+        viewModel.IsProjectorOpen = IsProjectorOpen;
     }
 
     private void StopNdi()
     {
-        _ndi?.Dispose();
-        _ndi = null;
+        foreach (var output in _ndi.Values)
+        {
+            output.Dispose();
+        }
+
+        _ndi.Clear();
     }
 
-    public bool IsProjectorOpen => _projector is { IsVisible: true };
+    private bool IsOverNdi => settings.ProjectorScreen == ScreenMatcher.Ndi;
+
+    public bool IsProjectorOpen => _projector is { IsVisible: true } || (IsOverNdi && _ndi.Keys.Any(s => s is { Picture: NdiPicture.Projector, ReplacesScreen: true }));
 
     public IReadOnlyList<ScreenInfo> Screens => Describe(owner.Screens.All);
 
@@ -70,10 +85,13 @@ public sealed class ProjectorHost(Window owner, MainWindowViewModel viewModel, A
 
     public void ShowProjector()
     {
-        if (settings.ProjectorScreen == -2)
+        if (settings.ProjectorScreen == ScreenMatcher.None)
         {
             return;
         }
+
+        _ndiHidden = false;
+        ApplyNdiSettings();
 
         _placedScreens = ScreenChoice;
         if (!_watchingScreens)
@@ -86,8 +104,12 @@ public sealed class ProjectorHost(Window owner, MainWindowViewModel viewModel, A
         var screens = owner.Screens.All;
         var infos = Describe(screens);
         var main = owner.Screens.ScreenFromWindow(owner) is { } own ? IndexOf(screens, own) : (int?)null;
-        _projector ??= Create(new ProjectorWindow(stage: false));
-        Place(_projector, ScreenMatcher.ForProjector(infos, settings, main) is { } projector ? screens[projector] : null);
+        if (!IsOverNdi)
+        {
+            _projector ??= Create(new ProjectorWindow(stage: false));
+            Place(_projector, ScreenMatcher.ForProjector(infos, settings, main) is { } projector ? screens[projector] : null);
+        }
+
         if (ScreenMatcher.ForStage(infos, settings) is { } stage)
         {
             _stage ??= Create(new ProjectorWindow(stage: true));
@@ -139,10 +161,19 @@ public sealed class ProjectorHost(Window owner, MainWindowViewModel viewModel, A
         _projector?.Hide();
         _stage?.Hide();
         _output2?.Hide();
+        _ndiHidden = true;
+        _placedScreens ??= ScreenChoice;
+        ApplyNdiSettings();
     }
 
     public void ApplyScreenSettings()
     {
+        var wasOpen = IsProjectorOpen;
+        if (_placedScreens is { } placed && placed != ScreenChoice)
+        {
+            _ndiHidden = false; // Another choice starts afresh.
+        }
+
         ApplyNdiSettings();
         // Reopening the windows makes the projector flash: only do it when the screens changed.
         if (_placedScreens == ScreenChoice)
@@ -150,7 +181,6 @@ public sealed class ProjectorHost(Window owner, MainWindowViewModel viewModel, A
             return;
         }
 
-        var wasOpen = IsProjectorOpen;
         CloseWindows();
         if (wasOpen)
         {

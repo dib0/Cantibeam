@@ -60,6 +60,48 @@ public partial class ProjectorWindow : Window
         return window;
     }
 
+    /// <summary>
+    /// The picture such a window would show on a screen of this size, for an NDI source: the same controls, taken out
+    /// of a window that is never opened. A web page is a native window of its own and cannot be in it.
+    /// </summary>
+    public static Panel PictureFor(Core.Settings.NdiSource source, ViewModels.MainWindowViewModel viewModel, Avalonia.Size size)
+    {
+        var window = source.Picture switch
+        {
+            Core.Settings.NdiPicture.Stage => new ProjectorWindow(stage: true),
+            Core.Settings.NdiPicture.Output2 => ForOutput2(),
+            _ => new ProjectorWindow(stage: false),
+        };
+        (window.WebPage.Parent as Panel)?.Children.Remove(window.WebPage);
+        var content = (Control)window.Content!;
+        window.Content = null;
+        window.View.IsTransparent = source.Transparent;
+        if (window.IsStage)
+        {
+            window.ScaleStageText(size);
+        }
+        else if (source.ReplacesScreen)
+        {
+            window.CaptionText.FontSize = Math.Max(14, size.Height / 18);
+            window.CaptionBand.MaxWidth = size.Width * 0.9;
+        }
+        else
+        {
+            window.CaptionBand.Bind(IsVisibleProperty, new Avalonia.Data.Binding { Source = false });
+        }
+
+        window.Close();
+        return new Panel
+        {
+            Width = size.Width,
+            Height = size.Height,
+            Background = source.Transparent ? Avalonia.Media.Brushes.Transparent : Avalonia.Media.Brushes.Black,
+            IsHitTestVisible = false,
+            DataContext = viewModel,
+            Children = { content },
+        };
+    }
+
     // The clock and the message grow with the screen, like the lyrics: readable from the back of the stage.
     private void ScaleStageText(Avalonia.Size size)
     {

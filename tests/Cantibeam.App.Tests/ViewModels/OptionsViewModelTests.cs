@@ -68,7 +68,11 @@ public sealed class OptionsViewModelTests
     {
         var vm = Create(new AppSettings());
         Assert.Equal(-1, vm.ProjectorScreen.Index);
-        Assert.Equal(["Automatic (first non-primary screen)", "None", "Screen 1: 1920x1080 (primary)", "Screen 2: 1280x720"], vm.ProjectorScreens.Select(s => s.ToString()));
+        Assert.Equal(["Automatic (first non-primary screen)", "None", "Screen 1: 1920x1080 (primary)", "Screen 2: 1280x720", "NDI over the network (no screen needed)"], vm.ProjectorScreens.Select(s => s.ToString()));
+        Assert.False(vm.IsNdiUsed);
+        vm.StageScreen = vm.StageScreens[^1];
+        Assert.True(vm.IsNdiUsed);
+        vm.StageScreen = vm.StageScreens[0];
         Assert.Equal(-2, vm.StageScreen.Index);
         Assert.Equal(-2, vm.Output2Screen.Index);
         Assert.Equal(OptionsViewModel.SameAsProjector, vm.Output2Theme);
