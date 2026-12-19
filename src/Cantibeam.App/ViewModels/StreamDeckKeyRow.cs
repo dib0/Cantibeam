@@ -31,6 +31,12 @@ public sealed record StreamDeckActionChoice(string Action, string Label)
         "captions" => Loc.T("Live captions"),
         "stopwatch" => Loc.T("Start or pause the stopwatch"),
         "stopwatch-reset" => Loc.T("Reset the stopwatch"),
+        "stopwatch-restart" => Loc.T("Start the stopwatch from 0:00"),
+        "signal" => Loc.T("Send a signal"),
+        "music" => Loc.T("Background music on or off"),
+        "music-play" => Loc.T("Play a music list"),
+        "music-stop" => Loc.T("Stop the music"),
+        "music-next" => Loc.T("Next music file"),
         "transpose-up" => Loc.T("Chords a semitone up"),
         "transpose-down" => Loc.T("Chords a semitone down"),
         "transpose-reset" => Loc.T("Chords as written"),
@@ -76,6 +82,8 @@ public sealed partial class StreamDeckKeyRow : ObservableObject
         "section" => Loc.T("Section, such as C, V2 or B"),
         "item" => Loc.T("Item number in the schedule"),
         "message" => Loc.T("Message for the stage view"),
+        "signal" => Loc.T("Name of the signal"),
+        "music-play" => Loc.T("Name of the music list"),
         _ => string.Empty,
     };
 

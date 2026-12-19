@@ -13,6 +13,12 @@ public static class CaptureDevices
     // DirectShow's video input device category.
     private static readonly Guid VideoInputCategory = new("860BB310-5D01-11d0-BD3B-00A0C911CE86");
 
+    // DirectShow's audio input device category.
+    private static readonly Guid AudioInputCategory = new("33D9A762-90C8-11d0-BD43-00A0C911CE86");
+
+    /// <summary>The sound inputs that can be chosen by name; empty where only the default one can be used.</summary>
+    public static IReadOnlyList<string> Sound() => OperatingSystem.IsWindows() ? DirectShow(AudioInputCategory) : [];
+
     /// <summary>The cameras and capture cards, sorted; the default camera ("") is not in the list.</summary>
     public static IReadOnlyList<string> List()
     {

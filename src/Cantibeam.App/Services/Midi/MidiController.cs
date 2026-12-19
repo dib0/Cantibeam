@@ -70,7 +70,7 @@ public sealed class MidiController : IDisposable
         {
             "none" => null,
             "item" => new RemoteCommand("item", key.ItemIndex ?? -1),
-            "section" or "message" => new RemoteCommand(key.Action, Text: key.Argument),
+            "section" or "message" or "signal" or "music-play" => new RemoteCommand(key.Action, Text: key.Argument),
             _ => new RemoteCommand(key.Action),
         };
         if (command is not null)

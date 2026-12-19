@@ -62,8 +62,11 @@
       <TabItem Header="Display">
         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
           <StackPanel Margin="4,12,12,12" Spacing="14">
-          <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
+          <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="188" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+            <TextBlock Grid.Row="7" Text="Sound device" VerticalAlignment="Center" />
+            <ComboBox x:Name="SoundDeviceBox" Grid.Row="7" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding SoundDevices}" SelectedItem="{Binding SoundDevice}" AutomationProperties.Name="Sound device"
+                      ToolTip.Tip="Where video, audio and background music play, such as a USB sound card to the mixer. Web pages use the computer's default." />
             <TextBlock Grid.Row="4" Text="Logo" VerticalAlignment="Center" />
             <DockPanel Grid.Row="4" Grid.Column="1">
               <Button DockPanel.Dock="Right" Margin="6,0,0,0" Classes="square" AutomationProperties.Name="Remove logo" ToolTip.Tip="Remove logo" Command="{Binding RemoveLogoCommand}"><PathIcon Data="{StaticResource Icon.Close}" /></Button>
@@ -161,6 +164,23 @@
             <TextBlock Grid.Row="1" Text="Max verses per slide" VerticalAlignment="Center" />
             <NumericUpDown Grid.Row="1" Grid.Column="1" Minimum="1" Maximum="20" Value="{Binding MaxVersesPerSlide}" FormatString="0" />
           </Grid>
+          <TextBlock Classes="h2" Text="ONLINE BIBLES" />
+          <TextBlock Classes="subtle" TextWrapping="Wrap"
+                     Text="Bible translations from API.Bible (https://api.bible), with a free key of your own for non-commercial use. Which translations you can read depends on the key. Cantibeam shows the copyright line with the text, and fetches text older than 30 days again, as API.Bible asks." />
+          <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto,Auto" RowSpacing="8" ColumnSpacing="8">
+            <TextBox x:Name="ApiBibleKeyBox" Text="{Binding NewApiBibleKey}" PasswordChar="•" PlaceholderText="{Binding ApiBibleKeyState}" AutomationProperties.Name="API.Bible key" />
+            <Button Grid.Column="1" x:Name="FindOnlineBiblesButton" Content="Find Bibles" Command="{Binding FindOnlineBiblesCommand}" />
+            <Button Grid.Column="2" Content="Remove the key" Command="{Binding RemoveApiBibleKeyCommand}" />
+            <TextBox Grid.Row="1" x:Name="OnlineBibleFilterBox" Text="{Binding OnlineBibleFilter}" PlaceholderText="Language or name" AutomationProperties.Name="Language or name" />
+            <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Classes="subtle" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="260" Text="{Binding OnlineBibleStatus}" />
+          </Grid>
+          <ListBox x:Name="OnlineBibleList" MaxHeight="240" ItemsSource="{Binding OnlineBiblesShown}" AutomationProperties.Name="Online Bibles">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:OnlineBibleRow">
+                <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChosen}" />
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
           </StackPanel>
         </ScrollViewer>
       </TabItem>
@@ -214,12 +234,14 @@
         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
           <StackPanel Margin="4,12,12,12" Spacing="14">
           <TextBlock Classes="h2" Text="NDI OUTPUT" />
-          <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
+          <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="188" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
             <CheckBox Grid.ColumnSpan="2" Content="Send the projector picture over the network as an NDI source" IsChecked="{Binding NdiEnabled}" />
             <TextBlock Grid.Row="1" Text="Source name" VerticalAlignment="Center" />
             <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding NdiName}" IsEnabled="{Binding NdiEnabled}" MaxLength="60" />
             <CheckBox Grid.Row="3" Grid.Column="1" Content="Send the picture of output 2, with its own look, instead" IsChecked="{Binding NdiSendsOutput2}" IsEnabled="{Binding NdiEnabled}" />
+            <CheckBox x:Name="NdiTransparentBox" Grid.Row="4" Grid.Column="1" Content="Send only the text, on a transparent background" IsChecked="{Binding NdiTransparent}" IsEnabled="{Binding NdiEnabled}"
+                      ToolTip.Tip="To lay the text over a camera picture in OBS or vMix without a green key. The background of the theme is left out; pictures and videos are still sent whole." />
             <TextBlock Grid.Row="2" Grid.Column="1" Classes="subtle" TextWrapping="Wrap"
                        Text="For OBS, vMix, streaming computers and NDI monitors on the same network. Needs NDI Tools or the free NDI Runtime from ndi.video." />
           </Grid>
@@ -398,6 +420,40 @@
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="Signals">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Margin="4,12,12,12" Spacing="14">
+          <TextBlock Classes="h2" Text="SIGNALS TO LIGHTS, OBS AND OTHER PROGRAMS" />
+          <TextBlock Classes="subtle" TextWrapping="Wrap"
+                     Text="A signal is a message with a name. Send it when a schedule item goes live (right-click the item and choose When it goes live), or from a Stream Deck key or MIDI pad. Signals stay on this computer: a schedule only holds their names." />
+          <Grid ColumnSpacing="12">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="188" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+            <TextBlock Text="MIDI output" VerticalAlignment="Center" />
+            <ComboBox x:Name="MidiOutputBox" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding MidiOutputs}" SelectedItem="{Binding MidiOutput}" AutomationProperties.Name="MIDI output" />
+          </Grid>
+          <Button x:Name="AddSignalButton" Content="Add a signal" Command="{Binding AddSignalCommand}" />
+          <ItemsControl x:Name="SignalList" ItemsSource="{Binding SignalRows}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:SignalRow">
+                <Grid ColumnDefinitions="150,90,*,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" Margin="0,0,0,6">
+                  <TextBox Text="{Binding Name}" PlaceholderText="Name" MaxLength="60" AutomationProperties.Name="Name of the signal" />
+                  <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:SignalKindChoice.All}" SelectedItem="{Binding Kind}" AutomationProperties.Name="Kind of signal" />
+                  <TextBox Grid.Column="2" Text="{Binding Target}" PlaceholderText="{Binding Kind.Example}" AutomationProperties.Name="What to send" />
+                  <Button Grid.Column="3" Content="Test" Command="{Binding TestCommand}" />
+                  <Button Grid.Column="4" Classes="square" AutomationProperties.Name="Remove the row" ToolTip.Tip="Remove the row"
+                          Command="{Binding $parent[ItemsControl].((vm:OptionsViewModel)DataContext).RemoveSignalCommand}" CommandParameter="{Binding}">
+                    <PathIcon Data="{StaticResource Icon.Delete}" />
+                  </Button>
+                  <TextBlock Grid.Row="1" Grid.ColumnSpan="5" Classes="subtle" TextWrapping="Wrap" Text="{Binding Result}" IsVisible="{Binding Result, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Classes="subtle" TextWrapping="Wrap"
+                     Text="MIDI (Windows): note, cc or program with its number, then if needed the value and the channel. OSC: the address and port of the device, the OSC address and its values. HTTP: GET, POST or PUT with a web address and, for POST and PUT, the text to send. Rows that are not complete are not saved." />
           </StackPanel>
         </ScrollViewer>
       </TabItem>

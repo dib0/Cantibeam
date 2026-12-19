@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="[[lang]]">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[[Ask a question]]</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/ask.js" defer></script>
+</head>
+<body class="ask-page">
+<main class="ask">
+  <h1>[[Ask a question]]</h1>
+  <p id="closed" class="hidden">[[Questions are closed at the moment.]]</p>
+  <form id="form" class="hidden">
+    <label for="text">[[Your question]]</label>
+    <textarea id="text" maxlength="300" rows="5" required></textarea>
+    <label for="name">[[Your name (not required)]]</label>
+    <input id="name" maxlength="40" autocomplete="off">
+    <p class="muted">[[The person at the computer reads your question first. It may be shown on the screen with your name.]]</p>
+    <button type="submit" class="big" id="send">[[Send]]</button>
+  </form>
+  <p id="result" role="status" aria-live="polite"></p>
+  <template id="sent">[[Thank you, your question was sent.]]</template>
+  <template id="offline">[[The question could not be sent. Are you still on the church's Wi-Fi?]]</template>
+</main>
+</body>
+</html>

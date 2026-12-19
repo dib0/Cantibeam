@@ -28,8 +28,6 @@ public static class LibraryRestore
     // What a backup may put back; anything else in the zip is left out.
     private static readonly string[] Folders = ["bibles", "media", "embedded", "schedules"];
 
-    private static readonly string[] SecretSettings = ["AiApiKeys", "McpToken", "StandbyToken"];
-
     private static string PendingFile(AppPaths paths) => Path.Combine(paths.Root, PendingName);
 
     /// <summary>Whether a restore waits for the next start.</summary>
@@ -232,7 +230,7 @@ public static class LibraryRestore
                 return restored;
             }
 
-            foreach (var (key, value) in source.Where(p => SecretSettings.Contains(p.Key, StringComparer.OrdinalIgnoreCase)).ToArray())
+            foreach (var (key, value) in source.Where(p => LibraryBackup.SecretSettings.Contains(p.Key, StringComparer.OrdinalIgnoreCase)).ToArray())
             {
                 target[key] = value?.DeepClone();
             }

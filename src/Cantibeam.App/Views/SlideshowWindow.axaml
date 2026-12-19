@@ -3,20 +3,20 @@
         xmlns:vm="using:Cantibeam.App.ViewModels"
         x:Class="Cantibeam.App.Views.SlideshowWindow"
         x:DataType="vm:SlideshowViewModel"
-        Title="Pictures" Width="500" SizeToContent="Height" CanResize="False"
+        Title="{Binding WindowTitle}" Width="500" SizeToContent="Height" CanResize="False"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
   <StackPanel Margin="16" Spacing="10">
-    <Grid ColumnDefinitions="160,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="10">
-      <TextBlock Text="Name in the schedule" VerticalAlignment="Center" />
-      <TextBox x:Name="NameBox" Grid.Column="1" Text="{Binding Title}" />
+    <Grid ColumnDefinitions="160,*" RowDefinitions="Auto,Auto,Auto">
+      <TextBlock Text="Name in the schedule" VerticalAlignment="Center" Margin="0,0,0,10" IsVisible="{Binding CanRename}" />
+      <TextBox x:Name="NameBox" Grid.Column="1" Margin="0,0,0,10" IsVisible="{Binding CanRename}" Text="{Binding Title}" />
 
-      <CheckBox x:Name="TimedBox" Grid.Row="1" Content="Next picture after" IsChecked="{Binding IsTimed}" VerticalAlignment="Center" />
+      <CheckBox x:Name="TimedBox" Grid.Row="1" Content="{Binding NextLabel}" IsChecked="{Binding IsTimed}" VerticalAlignment="Center" />
       <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="8" IsEnabled="{Binding IsTimed}">
-        <NumericUpDown x:Name="SecondsBox" Width="130" Minimum="1" Maximum="3600" Increment="1" FormatString="0" Value="{Binding SecondsValue}" AutomationProperties.Name="Seconds per picture" />
+        <NumericUpDown x:Name="SecondsBox" Width="130" Minimum="1" Maximum="3600" Increment="1" FormatString="0" Value="{Binding SecondsValue}" AutomationProperties.Name="{Binding SecondsLabel}" />
         <TextBlock Text="seconds" VerticalAlignment="Center" />
       </StackPanel>
 
-      <CheckBox x:Name="LoopBox" Grid.Row="2" Grid.Column="1" Content="Start again after the last picture" IsChecked="{Binding Loop}" IsEnabled="{Binding IsTimed}" />
+      <CheckBox x:Name="LoopBox" Grid.Row="2" Grid.Column="1" Margin="0,10,0,0" Content="{Binding LoopLabel}" IsChecked="{Binding Loop}" IsEnabled="{Binding IsTimed}" />
     </Grid>
     <TextBlock Classes="subtle" TextWrapping="Wrap" Text="{Binding Summary}" />
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">

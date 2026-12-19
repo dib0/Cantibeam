@@ -5,7 +5,7 @@
         xmlns:controls="using:Cantibeam.App.Controls"
         x:Class="Cantibeam.App.Views.AnnouncementWindow"
         x:DataType="vm:AnnouncementViewModel"
-        Title="Announcement" Width="560" Height="600" MinWidth="400" MinHeight="420"
+        Title="Announcement" Width="560" Height="660" MinWidth="400" MinHeight="480"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
   <DockPanel Margin="16">
     <StackPanel DockPanel.Dock="Top" Spacing="4">
@@ -41,6 +41,12 @@
           <Button Command="{Binding RemoveBackgroundCommand}" IsEnabled="{Binding HasBackground}" ToolTip.Tip="Use the theme's background again"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Close}" /><TextBlock Text="Remove" /></StackPanel></Button>
         </StackPanel>
       </Grid>
+      <WrapPanel Margin="0,8,0,0" DataContext="{Binding Timing}">
+        <CheckBox x:Name="TimedBox" Content="{Binding NextLabel}" IsChecked="{Binding IsTimed}" ToolTip.Tip="{Binding Summary}" Margin="0,0,8,0" />
+        <NumericUpDown x:Name="SecondsBox" Width="130" Minimum="1" Maximum="3600" Increment="1" FormatString="0" Value="{Binding SecondsValue}" IsEnabled="{Binding IsTimed}" AutomationProperties.Name="{Binding SecondsLabel}" />
+        <TextBlock Text="seconds" VerticalAlignment="Center" Margin="8,0,16,0" />
+        <CheckBox x:Name="LoopBox" Content="{Binding LoopLabel}" IsChecked="{Binding Loop}" IsEnabled="{Binding IsTimed}" />
+      </WrapPanel>
     </StackPanel>
     <TextBox x:Name="Body" Text="{Binding Text}" AcceptsReturn="True" TextWrapping="Wrap" Margin="0,4,0,0" />
   </DockPanel>

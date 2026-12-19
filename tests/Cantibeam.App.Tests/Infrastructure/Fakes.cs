@@ -94,14 +94,46 @@ internal sealed class FakeDialogs : IDialogService
     /// <summary>The title line and link the last announcement editor was opened with.</summary>
     public (string? Heading, string? Link) AnnouncementExtras { get; private set; }
 
-    public Task<AnnouncementViewModel?> EditAnnouncementAsync(string title, string text, string? backgroundPath = null, string? backgroundName = null, string? heading = null, string? link = null)
+    /// <summary>The seconds per slide and the repeat the last announcement editor was opened with.</summary>
+    public (int Seconds, bool Loop) AnnouncementTiming { get; private set; }
+
+    public Task<AnnouncementViewModel?> EditAnnouncementAsync(string title, string text, string? backgroundPath = null, string? backgroundName = null, string? heading = null, string? link = null, int seconds = 0, bool startAgain = false)
     {
         AnnouncementBackground = (backgroundPath, backgroundName);
         AnnouncementExtras = (heading, link);
+        AnnouncementTiming = (seconds, startAgain);
         return Task.FromResult(EditAnnouncement(title, text));
     }
 
     public Task<CountdownViewModel?> EditCountdownAsync(string title, CountdownSpec spec) => Task.FromResult(EditCountdown(title, spec));
+
+    public QuestionsViewModel? QuestionsShown { get; private set; }
+
+    public Task ShowQuestionsAsync(QuestionsViewModel questions)
+    {
+        QuestionsShown = questions;
+        return Task.CompletedTask;
+    }
+
+    /// <summary>What is done in the slide editor; null is Cancel.</summary>
+    public Action<DesignViewModel>? DesignEdit { get; set; }
+
+    public Task<DesignViewModel?> EditDesignAsync(string title, IReadOnlyList<DesignPage> pages, Core.Themes.Theme theme, int seconds, bool startAgain)
+    {
+        var editor = new DesignViewModel(title, pages, theme, seconds, startAgain);
+        DesignEdit?.Invoke(editor);
+        return Task.FromResult(DesignEdit is null ? null : editor);
+    }
+
+    /// <summary>What is filled in for a web page or stream; null is Cancel.</summary>
+    public Action<WebItemViewModel>? WebEdit { get; set; }
+
+    public Task<WebItemViewModel?> EditWebAsync(string title, string address)
+    {
+        var editor = new WebItemViewModel(title, address);
+        WebEdit?.Invoke(editor);
+        return Task.FromResult(WebEdit is null ? null : editor);
+    }
 
     public Task ShowNoticesAsync(NoticeBoard board)
     {
@@ -133,17 +165,26 @@ internal sealed class FakeDialogs : IDialogService
         return vm;
     }
 
+    /// <summary>What is changed in the item actions editor; null is Cancel.</summary>
+    public Action<ItemActionsViewModel>? ItemActionsEdit { get; set; }
+
+    public Task<ItemActionsViewModel?> EditItemActionsAsync(ItemActionsViewModel editor)
+    {
+        ItemActionsEdit?.Invoke(editor);
+        return Task.FromResult(ItemActionsEdit is null ? null : editor);
+    }
+
     /// <summary>What the slideshow editor returns: null is Cancel; the values are applied to the shown editor.</summary>
     public Action<SlideshowViewModel>? SlideshowEdit { get; set; }
 
-    public Task<SlideshowViewModel?> EditSlideshowAsync(string title, int seconds, bool startAgain)
+    public Task<SlideshowViewModel?> EditSlideshowAsync(string title, int seconds, bool startAgain, bool slides = false)
     {
         if (SlideshowEdit is not { } edit)
         {
             return Task.FromResult<SlideshowViewModel?>(null);
         }
 
-        var vm = new SlideshowViewModel(title, seconds, startAgain);
+        var vm = new SlideshowViewModel(title, seconds, startAgain, slides);
         edit(vm);
         return Task.FromResult<SlideshowViewModel?>(vm);
     }
@@ -333,6 +374,20 @@ internal sealed class FakeStreamDeckFinder : Cantibeam.App.Services.StreamDeck.I
     }
 }
 
+/// <summary>Keeps the signals the app sends; <see cref="Problem"/> makes them fail.</summary>
+internal sealed class FakeSignals : Cantibeam.App.Services.ISignalSender
+{
+    public List<string> Sent { get; } = [];
+
+    public string? Problem { get; set; }
+
+    public Task<string?> SendAsync(Core.Settings.Signal signal)
+    {
+        Sent.Add(signal.Name);
+        return Task.FromResult(Problem);
+    }
+}
+
 /// <summary>MIDI inputs for tests: one device whose messages the test sends.</summary>
 internal sealed class FakeMidiInputs : Cantibeam.App.Services.Midi.IMidiInputs
 {
@@ -366,5 +421,39 @@ internal sealed class FakeMidiInputs : Cantibeam.App.Services.Midi.IMidiInputs
             owner.Send = null;
             owner.Opened = null;
         }
+    }
+}
+
+/// <summary>A recorder that writes nothing until a test does.</summary>
+internal sealed class FakeRecorder : IServiceRecorder
+{
+    public (string Device, string File)? Started { get; private set; }
+
+    public string? Refuses { get; set; }
+
+    public int Stops { get; private set; }
+
+    public event Action? Failed;
+
+    public void Fail() => Failed?.Invoke();
+
+    public void Start(string device, string file)
+    {
+        if (Refuses is { } reason)
+        {
+            throw new InvalidOperationException(reason);
+        }
+
+        Started = (device, file);
+    }
+
+    public Task StopAsync()
+    {
+        Stops++;
+        return Task.CompletedTask;
+    }
+
+    public void Dispose()
+    {
     }
 }

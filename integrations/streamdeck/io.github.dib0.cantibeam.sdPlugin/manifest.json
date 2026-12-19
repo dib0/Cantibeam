@@ -394,6 +394,114 @@
       "SupportedInMultiActions": true
     },
     {
+      "UUID": "io.github.dib0.cantibeam.stopwatch-restart",
+      "Name": "Restart stopwatch",
+      "Tooltip": "Starts the stopwatch from 0:00.",
+      "Icon": "imgs/actions/stopwatch-restart",
+      "States": [
+        {
+          "Image": "imgs/actions/stopwatch-restart-key",
+          "TitleAlignment": "bottom",
+          "FontSize": 10
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "pi/settings.html",
+      "SupportedInMultiActions": true
+    },
+    {
+      "UUID": "io.github.dib0.cantibeam.music",
+      "Name": "Background music",
+      "Tooltip": "Background music on or off.",
+      "Icon": "imgs/actions/music",
+      "States": [
+        {
+          "Image": "imgs/actions/music-key",
+          "TitleAlignment": "bottom",
+          "FontSize": 10
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "pi/settings.html",
+      "SupportedInMultiActions": true
+    },
+    {
+      "UUID": "io.github.dib0.cantibeam.music-play",
+      "Name": "Play music list",
+      "Tooltip": "Plays a list of background music.",
+      "Icon": "imgs/actions/music-play",
+      "States": [
+        {
+          "Image": "imgs/actions/music-play-key",
+          "TitleAlignment": "bottom",
+          "FontSize": 10
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "pi/settings.html",
+      "SupportedInMultiActions": true
+    },
+    {
+      "UUID": "io.github.dib0.cantibeam.music-stop",
+      "Name": "Stop music",
+      "Tooltip": "Stops the background music.",
+      "Icon": "imgs/actions/music-stop",
+      "States": [
+        {
+          "Image": "imgs/actions/music-stop-key",
+          "TitleAlignment": "bottom",
+          "FontSize": 10
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "pi/settings.html",
+      "SupportedInMultiActions": true
+    },
+    {
+      "UUID": "io.github.dib0.cantibeam.music-next",
+      "Name": "Next music",
+      "Tooltip": "Goes to the next file of the background music.",
+      "Icon": "imgs/actions/music-next",
+      "States": [
+        {
+          "Image": "imgs/actions/music-next-key",
+          "TitleAlignment": "bottom",
+          "FontSize": 10
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "pi/settings.html",
+      "SupportedInMultiActions": true
+    },
+    {
+      "UUID": "io.github.dib0.cantibeam.signal",
+      "Name": "Send a signal",
+      "Tooltip": "Sends a signal to lights, OBS or another program, as set up in Cantibeam.",
+      "Icon": "imgs/actions/signal",
+      "States": [
+        {
+          "Image": "imgs/actions/signal-key",
+          "TitleAlignment": "bottom",
+          "FontSize": 10
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "pi/settings.html",
+      "SupportedInMultiActions": true
+    },
+    {
       "UUID": "io.github.dib0.cantibeam.transpose-up",
       "Name": "Chords up",
       "Tooltip": "Moves the chords on the stage view and the phone pages a semitone up. The song is not changed.",

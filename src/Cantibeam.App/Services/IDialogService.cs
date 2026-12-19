@@ -27,9 +27,18 @@ public interface IDialogService
 
     Task ShowQueleaImportAsync();
 
-    Task<ViewModels.AnnouncementViewModel?> EditAnnouncementAsync(string title, string text, string? backgroundPath = null, string? backgroundName = null, string? heading = null, string? link = null);
+    Task<ViewModels.AnnouncementViewModel?> EditAnnouncementAsync(string title, string text, string? backgroundPath = null, string? backgroundName = null, string? heading = null, string? link = null, int seconds = 0, bool startAgain = false);
 
     Task<ViewModels.CountdownViewModel?> EditCountdownAsync(string title, Core.Schedules.CountdownSpec spec);
+
+    /// <summary>Edits a web page or stream; null when cancelled.</summary>
+    /// <summary>The questions from the phones; the window stays open beside the main window.</summary>
+    Task ShowQuestionsAsync(ViewModels.QuestionsViewModel questions);
+
+    /// <summary>Edits slides of your own; null when cancelled.</summary>
+    Task<ViewModels.DesignViewModel?> EditDesignAsync(string title, IReadOnlyList<Core.Schedules.DesignPage> pages, Core.Themes.Theme theme, int seconds, bool startAgain);
+
+    Task<ViewModels.WebItemViewModel?> EditWebAsync(string title, string address);
 
     Task ShowNoticesAsync(Core.Schedules.NoticeBoard board);
 
@@ -48,8 +57,11 @@ public interface IDialogService
     Task<T?> RunWithProgressAsync<T>(string title, string firstStep, Func<Action<string>, CancellationToken, Task<T>> work)
         where T : class;
 
-    /// <summary>Edits a group of pictures: its name, and whether it moves on by itself and starts again.</summary>
-    Task<ViewModels.SlideshowViewModel?> EditSlideshowAsync(string title, int seconds, bool startAgain);
+    /// <summary>Edits what an item does when it goes live and ends; null when cancelled.</summary>
+    Task<ViewModels.ItemActionsViewModel?> EditItemActionsAsync(ViewModels.ItemActionsViewModel editor);
+
+    /// <summary>Edits whether a group of pictures, or with <paramref name="slides"/> a presentation, moves on by itself and starts again; a group also has a name.</summary>
+    Task<ViewModels.SlideshowViewModel?> EditSlideshowAsync(string title, int seconds, bool startAgain, bool slides = false);
 
     /// <summary>Asks for a Planning Center token and an upcoming plan; null when cancelled.</summary>
     /// <summary>Shows the templates; true when the user chose one to start a schedule from.</summary>

@@ -76,6 +76,8 @@ public sealed class CountdownItem(string title, CountdownSpec spec) : ScheduleIt
 
     public override ScheduleItemKind Kind => ScheduleItemKind.Countdown;
 
+    public override bool CanEnd => true;
+
     public override string Title => Name;
 
     public override IReadOnlyList<Slide> BuildSlides(SlideOptions options) =>

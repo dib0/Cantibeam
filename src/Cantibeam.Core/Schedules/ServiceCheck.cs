@@ -122,7 +122,7 @@ public static class ServiceCheck
             return;
         }
 
-        if (item is VideoItem or AudioItem && input.MediaUnavailable is { } reason)
+        if (item is VideoItem or AudioItem or WebItem { IsStreamed: true } && input.MediaUnavailable is { } reason)
         {
             findings.Add(new(CheckLevel.Error, $"{item.Title}: {reason}", item));
             return;
@@ -139,7 +139,7 @@ public static class ServiceCheck
             return;
         }
 
-        if (slides.Count == 0 || (item is SongItem && slides.All(s => s.Lines.Count == 0)))
+        if (slides.Count == 0 || (item is SongItem && slides.All(s => s.Lines.Count == 0 && s.ImagePath is null)))
         {
             findings.Add(new(CheckLevel.Warning, CoreText.F("{0}: has nothing to show.", item.Title), item));
         }

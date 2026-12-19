@@ -84,9 +84,35 @@ public sealed class AppServices : IDisposable
         return services;
     }
 
+    private Core.Bible.ApiBibleClient? _apiBible;
+    private string? _onlineKey;
+
+    /// <summary>Reaches API.Bible; tests put their own here. Null is the real service.</summary>
+    internal Func<System.Net.Http.HttpMessageHandler>? ApiBibleHandler { get; set; }
+
+    /// <summary>Offers the online Bibles chosen in Options; those already in use keep the text they have.</summary>
+    public void ApplyOnlineBibles()
+    {
+        var key = Settings.ApiBibleKeyValue;
+        var wanted = string.IsNullOrEmpty(key) ? [] : Settings.OnlineBibles;
+        var now = key + "|" + string.Join('|', wanted.Select(b => b.Id));
+        if (now == _onlineKey || wanted.Count == 0 && Bibles.Online.Count == 0)
+        {
+            return;
+        }
+
+        _onlineKey = now;
+        _apiBible?.Dispose();
+        _apiBible = wanted.Count == 0 ? null : new Core.Bible.ApiBibleClient(key!, ApiBibleHandler?.Invoke());
+        Bibles.SetOnline(wanted.Select(b => Core.Bible.OnlineBibleText.Create(b, _apiBible!)));
+    }
+
     /// <summary>Loads Bibles in the background; returns load errors.</summary>
-    public Task<IReadOnlyList<string>> LoadBiblesAsync(CancellationToken cancellationToken = default) =>
-        Bibles.LoadDirectoryAsync(Paths.BiblesDirectory, cancellationToken);
+    public Task<IReadOnlyList<string>> LoadBiblesAsync(CancellationToken cancellationToken = default)
+    {
+        ApplyOnlineBibles();
+        return Bibles.LoadDirectoryAsync(Paths.BiblesDirectory, cancellationToken);
+    }
 
     public async Task ReloadThemesAsync(CancellationToken cancellationToken = default)
     {
@@ -129,6 +155,7 @@ public sealed class AppServices : IDisposable
         Songs.Dispose();
         Recovery.Dispose();
         _presentations?.Dispose();
+        _apiBible?.Dispose();
         SettingsStore.Dispose();
     }
 }

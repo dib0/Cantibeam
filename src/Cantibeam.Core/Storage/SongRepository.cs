@@ -14,7 +14,7 @@ namespace Cantibeam.Core.Storage;
 /// </summary>
 public sealed partial class SongRepository : IDisposable
 {
-    private const int SchemaVersion = 4;
+    private const int SchemaVersion = 5;
     private readonly string _connectionString;
     private readonly SemaphoreSlim _writeGate = new(1, 1);
 
@@ -128,8 +128,35 @@ public sealed partial class SongRepository : IDisposable
             Execute(connection, "CREATE INDEX IF NOT EXISTS ix_songs_number ON songs(song_number COLLATE NOCASE) WHERE song_number <> '';");
         }
 
+        if (version < 5)
+        {
+            // Version 5: the file with the sheet music, in the sheet music folder. Kept on this computer only.
+            AddColumnIfMissing(connection, "songs", "sheet_music", "TEXT NOT NULL DEFAULT ''");
+        }
+
         Execute(connection, $"PRAGMA user_version = {SchemaVersion};");
         tx.Commit();
+    }, cancellationToken);
+
+    /// <summary>The name of the file with a song's sheet music; null when it has none or is not in the library.</summary>
+    public Task<string?> SheetMusicAsync(Guid syncId, CancellationToken cancellationToken = default) => Task.Run(() =>
+    {
+        using var connection = Open();
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = "SELECT sheet_music FROM songs WHERE sync_id = $syncId AND sheet_music <> '';";
+        cmd.Parameters.AddWithValue("$syncId", syncId.ToString("N"));
+        return cmd.ExecuteScalar() as string;
+    }, cancellationToken);
+
+    /// <summary>Remembers a song's sheet music; false when the song is not in the library. No change to send to the portal.</summary>
+    public Task<bool> SetSheetMusicAsync(Guid syncId, string file, CancellationToken cancellationToken = default) => Task.Run(() =>
+    {
+        using var connection = Open();
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = "UPDATE songs SET sheet_music = $file WHERE sync_id = $syncId;";
+        cmd.Parameters.AddWithValue("$file", file);
+        cmd.Parameters.AddWithValue("$syncId", syncId.ToString("N"));
+        return cmd.ExecuteNonQuery() > 0;
     }, cancellationToken);
 
     /// <summary>The song books the library uses, most used first.</summary>

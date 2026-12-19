@@ -163,4 +163,26 @@ internal static class TestFiles
             """);
         return path;
     }
+
+    /// <summary>Silence as a wave file: 8 kHz, mono, 16 bits.</summary>
+    public static string Wav(string path, TimeSpan length)
+    {
+        var size = (int)(length.TotalSeconds * 8000) * 2;
+        using var stream = File.Create(path);
+        using var writer = new BinaryWriter(stream);
+        writer.Write("RIFF"u8);
+        writer.Write(36 + size);
+        writer.Write("WAVEfmt "u8);
+        writer.Write(16);
+        writer.Write((short)1);
+        writer.Write((short)1);
+        writer.Write(8000);
+        writer.Write(16000);
+        writer.Write((short)2);
+        writer.Write((short)16);
+        writer.Write("data"u8);
+        writer.Write(size);
+        writer.Write(new byte[size]);
+        return path;
+    }
 }

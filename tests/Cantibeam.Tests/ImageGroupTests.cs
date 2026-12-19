@@ -55,6 +55,21 @@ public sealed class ImageGroupTests : IDisposable
         Assert.False(odd.Loop);
     }
 
+    [Fact]
+    public async Task Presentations_and_announcements_keep_their_timing_in_the_schedule_file()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var schedule = new Schedule();
+        schedule.Items.Add(new PresentationItem(Path.Combine(_dir, "news.pptx")) { AdvanceSeconds = 12, Loop = true });
+        schedule.Items.Add(new TextItem("News", "Coffee") { AdvanceSeconds = 7, Loop = true });
+        schedule.Items.Add(new TextItem("Manual", "Tea"));
+        var path = Path.Combine(_dir, "timed.cbschedule");
+        await ScheduleFile.SaveAsync(schedule, path, embedMedia: false, ct);
+
+        var loaded = await ScheduleFile.LoadAsync(path, Path.Combine(_dir, "media"), ct);
+        Assert.Equal([(12, true), (7, true), (0, false)], loaded.Items.Cast<TimedItem>().Select(i => (i.AdvanceSeconds, i.Loop)));
+    }
+
     // The schedule JSON inside a schedule file (a zip).
     private static string ReadEntry(string zipFile)
     {

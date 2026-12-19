@@ -17,7 +17,7 @@ public static class LibraryBackup
     public const string ManifestName = "cantibeam-backup.json";
 
     // Settings that are secrets: protected for this computer only, and not to be carried around in a zip.
-    private static readonly string[] SecretSettings = ["AiApiKeys", "McpToken", "StandbyToken"];
+    internal static readonly string[] SecretSettings = ["AiApiKeys", "McpToken", "StandbyToken", "ApiBibleKey"];
 
     /// <summary>A file name such as "Cantibeam backup 2026-12-09.zip".</summary>
     public static string SuggestedName(DateTime today) => $"Cantibeam backup {today:yyyy-MM-dd}.zip";

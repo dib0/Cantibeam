@@ -1,0 +1,21 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Cantibeam.App.ViewModels"
+        x:Class="Cantibeam.App.Views.WebItemWindow"
+        x:DataType="vm:WebItemViewModel"
+        Title="Web page or stream" Width="560" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <StackPanel Margin="16" Spacing="10">
+    <Grid ColumnDefinitions="160,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="10">
+      <TextBlock Text="Address" VerticalAlignment="Center" />
+      <TextBox x:Name="AddressBox" Grid.Column="1" Text="{Binding Address}" MaxLength="2000" AutomationProperties.Name="Address" />
+      <TextBlock Grid.Row="1" Grid.Column="1" Classes="subtle" TextWrapping="Wrap" Text="{Binding Hint}" />
+      <TextBlock Grid.Row="2" Text="Name in the schedule" VerticalAlignment="Center" />
+      <TextBox x:Name="NameBox" Grid.Row="2" Grid.Column="1" Text="{Binding Title}" AutomationProperties.Name="Name in the schedule" />
+    </Grid>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Classes="accent" IsDefault="True" IsEnabled="{Binding IsValid}" Click="OnOk"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Check}" /><TextBlock Text="OK" /></StackPanel></Button>
+      <Button IsCancel="True" Click="OnCancel"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Close}" /><TextBlock Text="Cancel" /></StackPanel></Button>
+    </StackPanel>
+  </StackPanel>
+</Window>

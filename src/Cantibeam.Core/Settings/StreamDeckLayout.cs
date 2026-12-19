@@ -58,10 +58,13 @@ public static class StreamDeckLayout
 
     /// <summary>The actions a key can have, in the order Options offers them.</summary>
     public static IReadOnlyList<string> Actions { get; } =
-        ["none", "previous", "next", "previous-item", "next-item", "black", "hide", "background", "notices", "captions", "logo", "clear", "section", "item", "message", "clear-message", "stopwatch", "stopwatch-reset", "transpose-up", "transpose-down", "transpose-reset"];
+        ["none", "previous", "next", "previous-item", "next-item", "black", "hide", "background", "notices", "captions", "logo", "clear", "section", "item", "message", "clear-message", "stopwatch", "stopwatch-reset", "stopwatch-restart", "music", "music-play", "music-stop", "music-next", "signal", "transpose-up", "transpose-down", "transpose-reset"];
 
     /// <summary>Whether an action needs a section key, item number or message.</summary>
-    public static bool NeedsArgument(string action) => action is "section" or "item" or "message";
+    public static bool NeedsArgument(string action) => action is "section" or "item" or "message" or "signal" or "music-play";
+
+    /// <summary>What a schedule item can do when it goes live; nothing that puts something else live.</summary>
+    public static IReadOnlyList<string> ItemActions { get; } = ["signal", "music-play", "music-stop", "message", "clear-message", "stopwatch-restart", "stopwatch-reset"];
 
     /// <summary>The layout a Stream Deck with <paramref name="keys"/> keys starts with.</summary>
     public static IReadOnlyList<StreamDeckKey> Default(int keys)

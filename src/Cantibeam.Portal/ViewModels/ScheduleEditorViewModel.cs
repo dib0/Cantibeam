@@ -125,7 +125,7 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
             return false;
         }
 
-        Replace(index, new SongItem(library) { Translation = ((SongItem)item).Translation, Verses = ((SongItem)item).Verses });
+        Replace(index, new SongItem(library) { Translation = ((SongItem)item).Translation, Verses = ((SongItem)item).Verses, SheetMusic = ((SongItem)item).SheetMusic, ShowSheetMusic = ((SongItem)item).ShowSheetMusic });
         return true;
     }
 
@@ -551,7 +551,7 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
             return false;
         }
 
-        Replace(index, new TextItem(title.Trim(), text ?? string.Empty) { BackgroundPath = old.BackgroundPath, BackgroundName = old.BackgroundName, Heading = old.Heading, Link = old.Link });
+        Replace(index, new TextItem(title.Trim(), text ?? string.Empty) { BackgroundPath = old.BackgroundPath, BackgroundName = old.BackgroundName, AdvanceSeconds = old.AdvanceSeconds, Loop = old.Loop, Heading = old.Heading, Link = old.Link });
         return true;
     }
 
@@ -572,7 +572,7 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
             return false;
         }
 
-        Replace(index, new SongItem(old.Song) { Translation = old.Translation, Verses = verses });
+        Replace(index, new SongItem(old.Song) { Translation = old.Translation, Verses = verses, SheetMusic = old.SheetMusic, ShowSheetMusic = old.ShowSheetMusic });
         return true;
     }
 
@@ -619,6 +619,8 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
     private void Replace(int index, ScheduleItem item)
     {
         item.ThemeName = Items[index].ThemeName;
+        item.Actions = Items[index].Actions;
+        item.ContinueWhenDone = Items[index].ContinueWhenDone;
         if (ReferenceEquals(Items[index], InsertAfter))
         {
             InsertAfter = item;

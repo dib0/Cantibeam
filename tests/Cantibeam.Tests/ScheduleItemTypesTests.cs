@@ -61,6 +61,8 @@ public sealed class ScheduleItemTypesTests : IDisposable
             new PresentationItem(Path.Combine(_dir, "s.pdf")),
             new TextItem("Welcome", "Good morning") { Heading = "Youth weekend", Link = "https://example.org" },
             new CountdownItem("Start", new CountdownSpec { Duration = TimeSpan.FromMinutes(5), Text = "In {time}" }),
+            new WebItem("Stream", "https://example.org/live.m3u8"),
+            new DesignItem("Own", [new DesignPage([new DesignElement(DesignKind.Picture) { Path = picture, FileName = "p.png" }])]),
             new OverviewItem("Today"),
             new OverviewItem("Liedbord") { IsHymnBoard = true },
         ];

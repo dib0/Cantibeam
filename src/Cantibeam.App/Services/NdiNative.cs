@@ -14,6 +14,12 @@ internal static unsafe class NdiNative
     /// <summary>Four-character code for 8-bit red, green, blue and an ignored fourth byte.</summary>
     public const int FourCcRgbx = 'R' | ('G' << 8) | ('B' << 16) | ('X' << 24);
 
+    /// <summary>As <see cref="FourCcBgrx"/>, with the fourth byte the opacity.</summary>
+    public const int FourCcBgra = 'B' | ('G' << 8) | ('R' << 16) | ('A' << 24);
+
+    /// <summary>As <see cref="FourCcRgbx"/>, with the fourth byte the opacity.</summary>
+    public const int FourCcRgba = 'R' | ('G' << 8) | ('B' << 16) | ('A' << 24);
+
     private static readonly Lock Gate = new();
     private static bool _attempted;
     private static string? _loadError;

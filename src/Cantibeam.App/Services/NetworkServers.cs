@@ -38,6 +38,12 @@ public sealed class NetworkServers : IDisposable
     /// <summary>Whether the connection for AI assistants is running.</summary>
     public bool IsMcpRunning => _mcp?.IsRunning == true;
 
+    /// <summary>The questions the phones send.</summary>
+    public QuestionBoard Questions { get; } = new();
+
+    /// <summary>Where phones can send a question; null while the lyrics page is off.</summary>
+    public string? QuestionsAddress => _remote is { IsRunning: true } remote && remote.Addresses is [var first, ..] ? first + "ask" : null;
+
     /// <summary>The addresses phones can open now, for QR codes; empty while the lyrics page is off.</summary>
     public IReadOnlyList<PhoneLink> PhoneLinks { get; private set; } = [];
 
@@ -66,6 +72,7 @@ public sealed class NetworkServers : IDisposable
             Publish();
         }).GetTask());
         _remote.LyricsCustomHtml = settings.LyricsPageCustomHtml;
+        _remote.Questions = Questions;
         _remote.ScheduleWriter = _scheduleWriter;
         _remote.LyricsLookCss = Core.Settings.LyricsPageLook.Css(settings);
         _remote.LyricsPageOptions = Core.Settings.LyricsPageLook.PageJson(settings);

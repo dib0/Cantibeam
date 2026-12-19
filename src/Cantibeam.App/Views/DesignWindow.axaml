@@ -1,0 +1,112 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Cantibeam.App.ViewModels"
+        xmlns:c="using:Cantibeam.App.Controls"
+        xmlns:sch="using:Cantibeam.Core.Schedules"
+        x:Class="Cantibeam.App.Views.DesignWindow"
+        x:DataType="vm:DesignViewModel"
+        Title="Own slides" Width="1280" Height="800" MinWidth="960" MinHeight="600"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <Window.KeyBindings>
+    <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoCommand}" />
+    <KeyBinding Gesture="Ctrl+Y" Command="{Binding RedoCommand}" />
+    <KeyBinding Gesture="Ctrl+D" Command="{Binding DuplicateCommand}" />
+  </Window.KeyBindings>
+  <DockPanel Margin="12">
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+      <TextBlock Text="Name in the schedule" VerticalAlignment="Center" Margin="0,0,8,0" />
+      <TextBox x:Name="NameBox" Text="{Binding Title}" AutomationProperties.Name="Name in the schedule" />
+    </DockPanel>
+    <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8" ItemSpacing="6" LineSpacing="6">
+        <Button x:Name="AddTextButton" Command="{Binding AddTextCommand}" ToolTip.Tip="Add a text box"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Text}" /><TextBlock Text="Text" /></StackPanel></Button>
+        <Button x:Name="AddPictureButton" Command="{Binding AddPictureCommand}" ToolTip.Tip="Add a picture"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Image}" /><TextBlock Text="Picture..." /></StackPanel></Button>
+        <Button x:Name="AddRectangleButton" Command="{Binding AddRectangleCommand}"><TextBlock Text="Rectangle" /></Button>
+        <Button Command="{Binding AddEllipseCommand}"><TextBlock Text="Ellipse" /></Button>
+        <Button Command="{Binding AddLineCommand}"><TextBlock Text="Line" /></Button>
+        <Separator Width="8" Background="Transparent" />
+        <Button Command="{Binding DuplicateCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.AddToList}" /><TextBlock Text="Duplicate" /></StackPanel></Button>
+        <Button x:Name="DeleteButton" Command="{Binding DeleteCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Delete}" /><TextBlock Text="Delete" /></StackPanel></Button>
+        <Button Command="{Binding ToFrontCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Up}" /><TextBlock Text="To the front" /></StackPanel></Button>
+        <Button Command="{Binding ToBackCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Down}" /><TextBlock Text="To the back" /></StackPanel></Button>
+        <Separator Width="8" Background="Transparent" />
+        <Button x:Name="UndoButton" Command="{Binding UndoCommand}"><TextBlock Text="Undo" /></Button>
+        <Button Command="{Binding RedoCommand}"><TextBlock Text="Redo" /></Button>
+    </WrapPanel>
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+        <Button Classes="accent" Click="OnOk"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Check}" /><TextBlock Text="OK" /></StackPanel></Button>
+        <Button IsCancel="True" Click="OnCancel"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Close}" /><TextBlock Text="Cancel" /></StackPanel></Button>
+      </StackPanel>
+      <WrapPanel DataContext="{Binding Timing}">
+        <CheckBox Content="{Binding NextLabel}" IsChecked="{Binding IsTimed}" ToolTip.Tip="{Binding Summary}" Margin="0,0,8,0" />
+        <NumericUpDown Width="130" Minimum="1" Maximum="3600" Increment="1" FormatString="0" Value="{Binding SecondsValue}" IsEnabled="{Binding IsTimed}" AutomationProperties.Name="{Binding SecondsLabel}" />
+        <TextBlock Text="seconds" VerticalAlignment="Center" Margin="8,0,16,0" />
+        <CheckBox Content="{Binding LoopLabel}" IsChecked="{Binding Loop}" IsEnabled="{Binding IsTimed}" />
+      </WrapPanel>
+    </DockPanel>
+    <Grid ColumnDefinitions="190,*,270" ColumnSpacing="12">
+      <DockPanel>
+        <WrapPanel DockPanel.Dock="Bottom" Margin="0,6,0,0" ItemSpacing="4">
+          <Button x:Name="AddPageButton" Classes="square" Command="{Binding AddPageCommand}" ToolTip.Tip="New slide" AutomationProperties.Name="New slide"><PathIcon Data="{StaticResource Icon.Add}" /></Button>
+          <Button Classes="square" Command="{Binding DuplicatePageCommand}" ToolTip.Tip="Duplicate the slide" AutomationProperties.Name="Duplicate the slide"><PathIcon Data="{StaticResource Icon.AddToList}" /></Button>
+          <Button Classes="square" Command="{Binding PageUpCommand}" ToolTip.Tip="Move the slide up" AutomationProperties.Name="Move the slide up"><PathIcon Data="{StaticResource Icon.Up}" /></Button>
+          <Button Classes="square" Command="{Binding PageDownCommand}" ToolTip.Tip="Move the slide down" AutomationProperties.Name="Move the slide down"><PathIcon Data="{StaticResource Icon.Down}" /></Button>
+          <Button Classes="square" Command="{Binding RemovePageCommand}" ToolTip.Tip="Remove the slide" AutomationProperties.Name="Remove the slide"><PathIcon Data="{StaticResource Icon.Delete}" /></Button>
+        </WrapPanel>
+        <ListBox x:Name="PageList" ItemsSource="{Binding Thumbnails}" SelectedIndex="{Binding PageIndex}" AutomationProperties.Name="Slides">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="sch:Slide">
+              <Grid ColumnDefinitions="20,*">
+                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                <Viewbox Grid.Column="1"><c:SlideView Width="320" Height="180" Slide="{Binding}" SlideTheme="{Binding $parent[Window].((vm:DesignViewModel)DataContext).Theme}" /></Viewbox>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+      <Border Grid.Column="1" Background="#202020" Padding="12">
+        <Viewbox>
+          <Panel Width="960" Height="540">
+            <c:SlideView Slide="{Binding CurrentSlide}" SlideTheme="{Binding Theme}" />
+            <c:DesignCanvas x:Name="Canvas" AutomationProperties.Name="The slide: click something to select it, drag it or use the arrow keys to move it" />
+          </Panel>
+        </Viewbox>
+      </Border>
+      <ScrollViewer Grid.Column="2" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="10" Margin="0,0,12,0">
+          <TextBlock IsVisible="{Binding !HasSelection}" Classes="subtle" TextWrapping="Wrap" Text="Add something with the buttons above, or click something on the slide to change it. Drag it to move it and drag its corners to size it; the arrow keys move it too, and with Shift they size it." />
+          <StackPanel IsVisible="{Binding IsText}" Spacing="8">
+            <TextBox x:Name="ElementTextBox" Text="{Binding Text}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="90" AutomationProperties.Name="Text" />
+            <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Fonts}" SelectedItem="{Binding FontFamily}" AutomationProperties.Name="Font" />
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <CheckBox Content="Bold" IsChecked="{Binding Bold}" />
+              <CheckBox Content="Italic" IsChecked="{Binding Italic}" />
+            </StackPanel>
+            <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Alignments}" SelectedItem="{Binding Align}" ItemTemplate="{StaticResource EnumText}" AutomationProperties.Name="Alignment" />
+          </StackPanel>
+          <Grid IsVisible="{Binding HasSelection}" ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="6">
+            <TextBlock Text="Colour" VerticalAlignment="Center" />
+            <ColorPicker Grid.Column="1" HorizontalAlignment="Stretch" Color="{Binding Color}" AutomationProperties.Name="Colour" />
+            <TextBlock Grid.Row="1" Text="Fill" VerticalAlignment="Center" IsVisible="{Binding HasFill}" />
+            <ColorPicker Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" Color="{Binding Fill}" AutomationProperties.Name="Fill" IsVisible="{Binding HasFill}" />
+            <TextBlock Grid.Row="2" Text="Font size" VerticalAlignment="Center" IsVisible="{Binding IsText}" />
+            <NumericUpDown Grid.Row="2" Grid.Column="1" Minimum="8" Maximum="400" Increment="1" FormatString="0.#" Value="{Binding FontSize}" AutomationProperties.Name="Font size" IsVisible="{Binding IsText}" />
+            <TextBlock Grid.Row="3" Text="Line width" VerticalAlignment="Center" IsVisible="{Binding HasLine}" />
+            <NumericUpDown Grid.Row="3" Grid.Column="1" Minimum="0" Maximum="60" Increment="1" FormatString="0.#" Value="{Binding LineWidth}" AutomationProperties.Name="Line width" IsVisible="{Binding HasLine}" />
+            <TextBlock Grid.Row="4" Text="Left (%)" VerticalAlignment="Center" />
+            <NumericUpDown Grid.Row="4" Grid.Column="1" Minimum="0" Maximum="99" Increment="1" FormatString="0.#" Value="{Binding X}" AutomationProperties.Name="Left (%)" />
+            <TextBlock Grid.Row="5" Text="Top (%)" VerticalAlignment="Center" />
+            <NumericUpDown Grid.Row="5" Grid.Column="1" Minimum="0" Maximum="99" Increment="1" FormatString="0.#" Value="{Binding Y}" AutomationProperties.Name="Top (%)" />
+            <TextBlock Grid.Row="6" Text="Width (%)" VerticalAlignment="Center" />
+            <NumericUpDown Grid.Row="6" Grid.Column="1" Minimum="1" Maximum="100" Increment="1" FormatString="0.#" Value="{Binding Width}" AutomationProperties.Name="Width (%)" />
+            <TextBlock Grid.Row="7" Text="Height (%)" VerticalAlignment="Center" />
+            <NumericUpDown Grid.Row="7" Grid.Column="1" Minimum="1" Maximum="100" Increment="1" FormatString="0.#" Value="{Binding Height}" AutomationProperties.Name="Height (%)" />
+          </Grid>
+          <TextBlock Classes="h2" Text="SLIDE" Margin="0,6,0,0" />
+          <CheckBox x:Name="OwnBackgroundBox" Content="Its own background colour" IsChecked="{Binding HasBackground}" />
+          <ColorPicker HorizontalAlignment="Left" Color="{Binding Background}" IsVisible="{Binding HasBackground}" AutomationProperties.Name="Background colour" />
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </DockPanel>
+</Window>

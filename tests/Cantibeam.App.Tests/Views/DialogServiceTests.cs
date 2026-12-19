@@ -62,8 +62,54 @@ public sealed class DialogServiceTests
         var edited = await shown;
         Assert.Equal((6, true), (edited!.Seconds, edited.Loop));
 
+        // A presentation has no name to change.
+        shown = h.Dialogs.EditSlideshowAsync("news.pptx", 6, true, slides: true);
+        window = await Find.Dialog<SlideshowWindow>(h.Owner);
+        Assert.Equal("Presentation", window.Title);
+        Assert.False(Find.Named<TextBox>(window, "NameBox").IsVisible);
+        Find.Click(window, "OK");
+        Assert.Equal(6, (await shown)!.Seconds);
+
         shown = h.Dialogs.EditSlideshowAsync("Photos", 6, true);
         window = await Find.Dialog<SlideshowWindow>(h.Owner);
+        Find.Click(window, "Cancel");
+        Assert.Null(await shown);
+    });
+
+    [Fact]
+    public Task The_item_actions_window_returns_the_actions_on_OK_and_nothing_on_cancel() => UI.Run(async () =>
+    {
+        using var h = await Harness.CreateAsync();
+        var item = new Core.Schedules.VideoItem("film.mp4");
+        var shown = h.Dialogs.EditItemActionsAsync(new Cantibeam.App.ViewModels.ItemActionsViewModel(item, ["midi:Lights=note 1"]));
+        var window = await Find.Dialog<ItemActionsWindow>(h.Owner);
+        Find.Named<Button>(window, "AddActionButton").Command!.Execute(null);
+        Find.Named<CheckBox>(window, "ContinueBox").IsChecked = true;
+        UI.Pump();
+        Assert.Equal(1, Find.Named<ItemsControl>(window, "ActionList").ItemCount);
+        Find.Click(window, "OK");
+        var edited = await shown;
+        Assert.Equal("signal:Lights", Assert.Single(edited!.ToActions()).ToString());
+        Assert.True(edited.ContinueWhenDone);
+
+        shown = h.Dialogs.EditItemActionsAsync(new Cantibeam.App.ViewModels.ItemActionsViewModel(item, []));
+        window = await Find.Dialog<ItemActionsWindow>(h.Owner);
+        Find.Click(window, "Cancel");
+        Assert.Null(await shown);
+    });
+
+    [Fact]
+    public Task The_slide_editor_returns_the_slides() => UI.Run(async () =>
+    {
+        using var h = await Harness.CreateAsync();
+        var shown = h.Dialogs.EditDesignAsync("Own", [], Core.Themes.Theme.Default, 0, false);
+        var window = await Find.Dialog<DesignWindow>(h.Owner);
+        Find.Named<Button>(window, "AddRectangleButton").Command!.Execute(null);
+        Find.Click(window, "OK");
+        Assert.Single((await shown)!.Page.Elements);
+
+        shown = h.Dialogs.EditDesignAsync("Own", [], Core.Themes.Theme.Default, 0, false);
+        window = await Find.Dialog<DesignWindow>(h.Owner);
         Find.Click(window, "Cancel");
         Assert.Null(await shown);
     });
@@ -376,6 +422,16 @@ public sealed class DialogServiceTests
         var result = (await titled)!;
         Assert.True(result.HasLink);
         Assert.Equal("Youth weekend", result.Heading);
+
+        // The slides can move on by themselves.
+        var timed = h.Dialogs.EditAnnouncementAsync("Welcome", "Text", seconds: 9, startAgain: true);
+        var timedWindow = await Find.Dialog<AnnouncementWindow>(h.Owner);
+        Assert.True(Find.Named<CheckBox>(timedWindow, "TimedBox").IsChecked);
+        Assert.True(Find.Named<CheckBox>(timedWindow, "LoopBox").IsChecked);
+        Find.Named<NumericUpDown>(timedWindow, "SecondsBox").Value = 7;
+        Find.Click(timedWindow, "OK");
+        var timing = (await timed)!.Timing;
+        Assert.Equal((7, true), (timing.Seconds, timing.Loop));
 
         var cancelled = h.Dialogs.EditAnnouncementAsync("Welcome", "Text");
         Find.Click(await Find.Dialog<AnnouncementWindow>(h.Owner), "Cancel");

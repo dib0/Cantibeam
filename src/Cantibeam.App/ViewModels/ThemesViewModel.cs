@@ -21,13 +21,16 @@ public sealed partial class ThemesViewModel : ViewModelBase
         _services = services;
         _dialogs = dialogs;
         _findCameras = findCameras ?? CaptureDevices.List;
-        Fonts = [.. FontManager.Current.SystemFonts.Select(f => f.Name).Order(StringComparer.CurrentCultureIgnoreCase)];
+        Fonts = SystemFonts();
         SelectedTheme = Themes.FirstOrDefault();
     }
 
     public ObservableCollection<Theme> Themes => _services.Themes;
 
     public IReadOnlyList<string> Fonts { get; }
+
+    /// <summary>The fonts of this computer, by name.</summary>
+    internal static IReadOnlyList<string> SystemFonts() => [.. FontManager.Current.SystemFonts.Select(f => f.Name).Order(StringComparer.CurrentCultureIgnoreCase)];
 
     public IReadOnlyList<TextPosition> Positions { get; } = Enum.GetValues<TextPosition>();
 

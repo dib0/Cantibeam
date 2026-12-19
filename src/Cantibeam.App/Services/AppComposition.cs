@@ -23,8 +23,10 @@ public sealed class AppComposition : IDisposable
     /// <param name="updateHandler">Sends the update check to GitHub; tests pass a fake. Null for the network.</param>
     /// <param name="streamDecks">Finds a Stream Deck; tests pass a fake. Null looks on USB.</param>
     /// <param name="midi">The MIDI inputs; tests pass a fake. Null uses the system's.</param>
+    /// <param name="signals">Sends signals; tests pass a fake. Null sends them for real.</param>
+    /// <param name="recorder">Records the sound; tests pass a fake. Null records for real.</param>
     public static AppComposition Create(AppServices services, IDialogService dialogs, HttpMessageHandler? portalHandler = null, HttpMessageHandler? updateHandler = null,
-        StreamDeck.IStreamDeckFinder? streamDecks = null, Midi.IMidiInputs? midi = null)
+        StreamDeck.IStreamDeckFinder? streamDecks = null, Midi.IMidiInputs? midi = null, ISignalSender? signals = null, IServiceRecorder? recorder = null)
     {
         var collection = new ServiceCollection();
         collection.AddSingleton(services);
@@ -36,6 +38,8 @@ public sealed class AppComposition : IDisposable
         collection.AddSingleton<AiWorkflows>();
         collection.AddSingleton(_ => new PortalConnection(services, portalHandler));
         collection.AddSingleton(_ => new UpdateChecker(updateHandler));
+        collection.AddSingleton<ISignalSender>(_ => signals ?? new SignalSender(() => services.Settings.MidiOutputDevice));
+        collection.AddSingleton(_ => recorder ?? new VlcServiceRecorder());
         collection.AddSingleton<MainWindowViewModel>();
         collection.AddSingleton(streamDecks ?? new StreamDeck.HidStreamDeckFinder());
         collection.AddSingleton<StreamDeck.StreamDeckController>();

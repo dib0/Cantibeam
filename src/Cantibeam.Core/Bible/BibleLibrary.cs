@@ -9,6 +9,19 @@ public sealed class BibleLibrary
 
     public IReadOnlyList<Bible> Bibles => [.. _bibles.Values.OrderBy(b => b.Name, StringComparer.CurrentCultureIgnoreCase)];
 
+    /// <summary>The Bibles of an online service, chosen in Options; only the Bible panel uses them.</summary>
+    public IReadOnlyList<Bible> Online { get; private set; } = [];
+
+    /// <summary>The Bibles on this computer, then the online ones.</summary>
+    public IReadOnlyList<Bible> All => [.. Bibles, .. Online];
+
+    /// <summary>Takes the online Bibles chosen in Options.</summary>
+    public void SetOnline(IEnumerable<Bible> bibles)
+    {
+        Online = [.. bibles];
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
     public event EventHandler? Changed;
 
     public async Task<IReadOnlyList<string>> LoadDirectoryAsync(string directory, CancellationToken cancellationToken = default)

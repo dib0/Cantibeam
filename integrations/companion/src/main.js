@@ -103,6 +103,10 @@ class CantibeamInstance extends InstanceBase {
       captions: simple('Live captions on or off', 'captions', 'Cantibeam needs a speech recognition service for this (Options, AI).'),
       stopwatch: simple('Start or pause the stopwatch', 'stopwatch', 'The count-up stopwatch on the stage view.'),
       stopwatch_reset: simple('Reset the stopwatch', 'stopwatch-reset', 'Back to 0:00.'),
+      stopwatch_restart: simple('Start the stopwatch from 0:00', 'stopwatch-restart'),
+      music: simple('Background music on or off', 'music'),
+      music_stop: simple('Stop the background music', 'music-stop'),
+      music_next: simple('Next file of the background music', 'music-next'),
       transpose_up: simple('Chords a semitone up', 'transpose-up', 'On the stage view and the phone pages; the song is not changed.'),
       transpose_down: simple('Chords a semitone down', 'transpose-down', 'On the stage view and the phone pages; the song is not changed.'),
       transpose_reset: simple('Chords as written', 'transpose-reset'),
@@ -122,6 +126,22 @@ class CantibeamInstance extends InstanceBase {
         callback: action => {
           const text = String(action.options.section ?? '').trim();
           if (text) return this.run({ action: 'section', text });
+        },
+      },
+      music_play: {
+        name: 'Play a music list',
+        options: [{ type: 'textinput', id: 'list', label: 'Name of the list of background music', default: '' }],
+        callback: action => {
+          const text = String(action.options.list ?? '').trim();
+          if (text) return this.run({ action: 'music-play', text });
+        },
+      },
+      signal: {
+        name: 'Send a signal',
+        options: [{ type: 'textinput', id: 'signal', label: 'Name of the signal, as in Cantibeam under Options, Signals', default: '' }],
+        callback: action => {
+          const text = String(action.options.signal ?? '').trim();
+          if (text) return this.run({ action: 'signal', text });
         },
       },
       message: {

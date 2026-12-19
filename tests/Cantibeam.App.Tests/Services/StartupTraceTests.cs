@@ -16,6 +16,14 @@ public sealed class StartupTraceTests : IDisposable
         Directory.Delete(_dir, recursive: true);
     }
 
+    // The trace may be writing a line at this moment.
+    private static string ReadLog()
+    {
+        using var stream = new FileStream(StartupTrace.File!, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd();
+    }
+
     [Fact]
     public async Task Each_step_is_written_with_its_time_until_the_window_is_shown()
     {
@@ -26,7 +34,7 @@ public sealed class StartupTraceTests : IDisposable
         StartupTrace.Step("Setting up the window system");
 
         // While nothing happens, it says where it waits.
-        await UI.WaitFor(() => File.ReadAllText(StartupTrace.File!).Contains("... still waiting after: Setting up the window system", StringComparison.Ordinal));
+        await UI.WaitFor(() => ReadLog().Contains("... still waiting after: Setting up the window system", StringComparison.Ordinal));
 
         StartupTrace.Done("Started");
         StartupTrace.Step("after the start");
@@ -50,9 +58,9 @@ public sealed class StartupTraceTests : IDisposable
         StartupTrace.IsLinux = () => true;
         StartupTrace.Begin(Path.Combine(_dir, "logs"), echo, TimeSpan.FromMilliseconds(50));
         StartupTrace.Step(StartupTrace.WindowSystemStep);
-        await UI.WaitFor(() => File.ReadAllText(StartupTrace.File!).Split("still waiting").Length > 3);
+        await UI.WaitFor(() => ReadLog().Split("still waiting").Length > 3);
         StartupTrace.Done("Started");
-        var text = File.ReadAllText(StartupTrace.File!);
+        var text = ReadLog();
         Assert.Single(text.Split('\n'), l => l.Contains("fc-cache -f", StringComparison.Ordinal));
         Assert.Contains("damaged font cache", echo.ToString(), StringComparison.Ordinal);
 
@@ -60,12 +68,12 @@ public sealed class StartupTraceTests : IDisposable
         StartupTrace.IsLinux = () => false;
         StartupTrace.Begin(Path.Combine(_dir, "logs"), null, TimeSpan.FromMilliseconds(50));
         StartupTrace.Step(StartupTrace.WindowSystemStep);
-        await UI.WaitFor(() => File.ReadAllText(StartupTrace.File!).Contains("still waiting", StringComparison.Ordinal));
-        StartupTrace.IsLinux = () => true;
+        await UI.WaitFor(() => ReadLog().Contains("still waiting", StringComparison.Ordinal));
         StartupTrace.Step("Loading the translations");
-        await UI.WaitFor(() => File.ReadAllText(StartupTrace.File!).Contains("still waiting after: Loading", StringComparison.Ordinal));
+        StartupTrace.IsLinux = () => true;
+        await UI.WaitFor(() => ReadLog().Contains("still waiting after: Loading", StringComparison.Ordinal));
         StartupTrace.Done("Started");
-        Assert.DoesNotContain("fc-cache", File.ReadAllText(StartupTrace.File!), StringComparison.Ordinal);
+        Assert.DoesNotContain("fc-cache", ReadLog(), StringComparison.Ordinal);
     }
 
     [Fact]

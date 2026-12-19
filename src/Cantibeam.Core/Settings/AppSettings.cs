@@ -64,6 +64,28 @@ public sealed class AppSettings
     /// <summary>The Bible shown beside the chosen one in passages; null for none.</summary>
     public string? SecondBible { get; set; }
 
+    /// <summary>The sound input the service is recorded from; null for the default one.</summary>
+    public string? RecordingDevice { get; set; }
+
+    /// <summary>Where recordings go; null for a folder in the user's music.</summary>
+    public string? RecordingFolder { get; set; }
+
+    /// <summary>The third and fourth Bible shown with a passage, by name.</summary>
+    public List<string> MoreBibles { get; set; } = [];
+
+    /// <summary>The church's key for API.Bible as stored, protected; use <see cref="ApiBibleKeyValue"/>.</summary>
+    public string? ApiBibleKey { get; set; }
+
+    [JsonIgnore]
+    public string? ApiBibleKeyValue
+    {
+        get => Security.ApiKeyProtector.Unprotect(ApiBibleKey);
+        set => ApiBibleKey = string.IsNullOrEmpty(value) ? null : Security.ApiKeyProtector.Protect(value);
+    }
+
+    /// <summary>The Bibles of API.Bible to offer in the Bible panel.</summary>
+    public List<Bible.OnlineBibleInfo> OnlineBibles { get; set; } = [];
+
     public int MaxLinesPerSlide { get; set; } = 8;
 
     public int MaxVersesPerSlide { get; set; } = 2;
@@ -150,6 +172,24 @@ public sealed class AppSettings
 
     /// <summary>Send the picture of output 2, with its own look, over NDI instead of the projector's.</summary>
     public bool NdiSendsOutput2 { get; set; }
+
+    /// <summary>Send the text on a transparent background over NDI, to lay over a camera picture without a green key.</summary>
+    public bool NdiTransparent { get; set; }
+
+    /// <summary>The sound device for video, audio and music, as VLC names it; null for the system's own choice.</summary>
+    public string? SoundDevice { get; set; }
+
+    /// <summary>The lists of background music.</summary>
+    public List<MusicList> MusicLists { get; set; } = [];
+
+    /// <summary>How loud the background music plays, from 0 to 100.</summary>
+    public int MusicVolume { get; set; } = 60;
+
+    /// <summary>Messages to lights, OBS and other programs, as <see cref="Signal"/> strings.</summary>
+    public List<string> Signals { get; set; } = [];
+
+    /// <summary>The MIDI output signals go to, by name; null or empty for the first one found.</summary>
+    public string? MidiOutputDevice { get; set; }
 
     /// <summary>Application ID of the last Planning Center token used for importing (the secret is never stored).</summary>
     public string? PlanningCenterApplicationId { get; set; }

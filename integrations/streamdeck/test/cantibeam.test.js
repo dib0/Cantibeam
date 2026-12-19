@@ -64,7 +64,11 @@ test('keys show the live state', () => {
   assert.deepEqual(lib.viewFor('transpose-reset', {}, { stage: { transpose: 3 } }), { state: 1, title: '+3' });
   assert.deepEqual(lib.viewFor('transpose-reset', {}, { stage: { transpose: 0 } }), { state: 0, title: '' });
   assert.deepEqual(lib.viewFor('transpose-up', {}, stage), { state: null });
-  for (const action of ['captions', 'stopwatch', 'stopwatch-reset', 'transpose-up', 'transpose-down', 'transpose-reset']) {
+  assert.deepEqual(lib.commandFor('signal', { argument: ' Lights dim ' }), { action: 'signal', text: 'Lights dim' });
+  assert.equal(lib.commandFor('signal', {}), null);
+  assert.deepEqual(lib.commandFor('music-play', { argument: 'Before' }), { action: 'music-play', text: 'Before' });
+  assert.deepEqual(lib.viewFor('signal', { argument: 'Lights' }, stage), { state: null, title: 'Lights' });
+  for (const action of ['captions', 'stopwatch', 'stopwatch-reset', 'stopwatch-restart', 'music', 'music-stop', 'music-next', 'transpose-up', 'transpose-down', 'transpose-reset']) {
     assert.deepEqual(lib.commandFor(action, {}), { action });
   }
 });

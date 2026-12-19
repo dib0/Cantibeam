@@ -39,6 +39,9 @@ public sealed partial class AnnouncementViewModel : ViewModelBase
     [NotifyPropertyChangedFor(nameof(IsValid), nameof(HasLink))]
     public partial string Link { get; set; } = string.Empty;
 
+    /// <summary>Whether the slides move on by themselves and start again.</summary>
+    public SlideshowViewModel Timing { get; init; } = new(string.Empty, 0, loop: false, slides: true);
+
     public bool HasLink => !string.IsNullOrWhiteSpace(Link);
 
     /// <summary>Ready-made texts for the votum and greeting, the collection and the blessing.</summary>
@@ -150,6 +153,30 @@ public sealed partial class CountdownViewModel : ViewModelBase
         var minutes = (now.Minute / 15 + 1) * 15;
         return new TimeOnly(now.Hour, 0).AddMinutes(minutes);
     }
+}
+
+/// <summary>Edits the name and address of a web page or stream.</summary>
+public sealed partial class WebItemViewModel(string title, string address) : ViewModelBase
+{
+    [ObservableProperty] public partial string Title { get; set; } = title;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsValid))]
+    [NotifyPropertyChangedFor(nameof(Hint))]
+    public partial string Address { get; set; } = address;
+
+    public string? CleanAddress => WebItem.Clean(Address);
+
+    public bool IsValid => CleanAddress is not null;
+
+    /// <summary>How the address will be shown.</summary>
+    public string Hint => CleanAddress is not { } clean ? Loc.T("Type a web address, such as https://www.youtube.com/watch?v=... or rtsp://192.168.1.30/stream.")
+        : WebItem.IsStream(clean) ? Loc.T("A stream: it plays like a video, on every output.")
+        : Loc.T("A web page: it shows on the projector only, not on output 2, the stage view or NDI.");
+
+    public string ResolvedTitle => !string.IsNullOrWhiteSpace(Title) ? Title.Trim()
+        : CleanAddress is { } clean ? new Uri(clean).Host
+        : string.Empty;
 }
 
 /// <summary>Adds and removes notices scrolling over the projector.</summary>

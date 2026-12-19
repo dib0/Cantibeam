@@ -34,6 +34,8 @@ public partial class ProjectorWindow : Window
         }
         else
         {
+            WebPage.Bind(Controls.WebPageView.AddressProperty, new Avalonia.Data.Binding("Live.CurrentSlide.WebAddress") { FallbackValue = null });
+            WebPage.Bind(Controls.WebPageView.IsCoveredProperty, new Avalonia.Data.Binding("LiveControl.IsPictureCovered"));
             Notices.Bind(IsVisibleProperty, new Avalonia.Data.Binding("!LiveControl.AreNoticesHidden"));
             SizeChanged += (_, e) => CaptionText.FontSize = Math.Max(14, e.NewSize.Height / 18);
             CaptionBand.Bind(MaxWidthProperty, new Avalonia.Data.Binding("Bounds.Width") { Source = this, Converter = new Avalonia.Data.Converters.FuncValueConverter<double, double>(w => w * 0.9) });
@@ -50,6 +52,7 @@ public partial class ProjectorWindow : Window
     public static ProjectorWindow ForOutput2()
     {
         var window = new ProjectorWindow(stage: false) { Title = Services.Loc.T("Cantibeam Output 2"), IsOutput2 = true };
+        ((Panel)window.WebPage.Parent!).Children.Remove(window.WebPage); // Once is enough, or its sound plays twice.
         window.View.Bind(Controls.SlideView.SlideThemeProperty, new Avalonia.Data.Binding("Output2.Theme"));
         window.View.Bind(Controls.SlideView.IsBlackProperty, new Avalonia.Data.Binding("Output2.IsBlack"));
         window.View.Bind(Controls.SlideView.HideTextProperty, new Avalonia.Data.Binding("Output2.HideText"));

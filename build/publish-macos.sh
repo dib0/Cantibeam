@@ -41,9 +41,11 @@ cat > "$app/Contents/Info.plist" <<PLIST
   <key>CFBundleShortVersionString</key><string>$version</string>
   <key>CFBundleVersion</key><string>$version</string>
   <key>NSHighResolutionCapable</key><true/>
-  <key>NSMicrophoneUsageDescription</key><string>Cantibeam listens to the microphone for live captions and to find Bible references in the sermon, only when you turn that on.</string>
+  <key>NSMicrophoneUsageDescription</key><string>Cantibeam listens to the microphone for live captions and to find Bible references in the sermon, and records the service, only when you turn that on.</string>
   <key>NSCameraUsageDescription</key><string>Cantibeam can show a camera as a slide background.</string>
   <key>NSLocalNetworkUsageDescription</key><string>Phones, tablets, the Stream Deck plugin and Companion reach Cantibeam over the local network.</string>
+  <key>NSAppTransportSecurity</key>
+  <dict><key>NSAllowsArbitraryLoadsInWebContent</key><true/><key>NSAllowsLocalNetworking</key><true/></dict>
   <key>CFBundleDocumentTypes</key>
   <array>
     <dict>

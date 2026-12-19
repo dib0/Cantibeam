@@ -85,7 +85,9 @@ Lyrics use the same plain-text format as Quelea: sections are separated by a bla
 
 ### Bibles
 
-Cantibeam reads Zefania XML Bibles (the format Quelea uses) and simple OSIS files. Put them in the `bibles` folder of the data directory, or import them from Quelea. Type references naturally: `John 3:16`, `jn 3:16-18`, `1 Cor 13`, `Ps 23:1-4`. Type words instead to search the text: every word must be in the verse (case and accents do not matter, and `lov` also finds "loved"); pick a verse from the results to show it. Choose a **second translation** under the Bible to show the same verses in two columns side by side on the slides, for bilingual services; the choice is remembered and kept in saved schedules.
+Cantibeam reads Zefania XML Bibles (the format Quelea uses) and simple OSIS files. Put them in the `bibles` folder of the data directory, or import them from Quelea. Type references naturally: `John 3:16`, `jn 3:16-18`, `1 Cor 13`, `Ps 23:1-4`. Type words instead to search the text: every word must be in the verse (case and accents do not matter, and `lov` also finds "loved"); pick a verse from the results to show it. Choose a **second translation** under the Bible to show the same verses in two columns side by side on the slides, for bilingual services; the choice is remembered and kept in saved schedules. A third and fourth translation can be added as well.
+
+**Online Bibles:** with your own key from [API.Bible](https://api.bible) (free for non-commercial use), entered under **Options > Bible**, you can use the modern translations that key may read. A passage is fetched when you look it up and kept with the schedule, so the service needs no internet; text older than 30 days is fetched again, as API.Bible asks.
 
 ### Songs from other programs
 
@@ -109,12 +111,19 @@ Each song is noted when it goes live (using it again within six hours counts onc
 
 The **Media** tab adds pictures, image groups (several pictures as one item, one slide each), videos, music, PDF and PowerPoint presentations, announcements and countdowns. It also lists the files in Cantibeam's media folder, where pictures and videos imported from Quelea are kept.
 
-For a slideshow before the service, add an image group, then **Edit item** on it: turn on **Next picture after** a number of seconds and **Start again after the last picture**. When it goes live the pictures move on by themselves, round and round, until something else goes live; black or the logo holds it, and Next or Previous still work. The timing is saved with the schedule.
+For a slideshow before the service, add an image group, then **Edit item** on it: turn on **Next picture after** a number of seconds and **Start again after the last picture**. When it goes live the pictures move on by themselves, round and round, until something else goes live; black or the logo holds it, and Next or Previous still work. The timing is saved with the schedule. A presentation (PowerPoint or PDF) has the same two settings under **Edit item**, and an announcement has them in its own window.
+
+To go on by itself to the next item when a video, sound, countdown or slideshow ends, right-click the item and choose **When it goes live...**. The same window lets an item start the stopwatch, start or stop the background music, or send a **signal** (MIDI on Windows, OSC or HTTP) to the lights, a camera or OBS; signals are set up under **Options > Signals** and stay on that computer.
 
 **Drag and drop:** drag songs, the Bible passage shown in the Bible tab, media folder files and schedule items onto the schedule; a line shows where they will land. Files from your computer can be dropped there too.
 
 - **Video and audio** play when they go live, with play/pause, stop, seek, repeat and volume under the live panel. Playback uses VLC: it is included in the Windows installer; on Linux install the `vlc` package.
 - **Presentations** show one slide per page. PDF works everywhere. PowerPoint files are converted by Microsoft PowerPoint when it is installed, otherwise by LibreOffice; the pages are cached, so this happens once.
+- **Own slides** (Add > Make own slides...): text, pictures and shapes anywhere on the slide, with a small editor.
+- **Web pages, YouTube and streams** (Add > Add web page or stream...): live streams (RTSP, RTMP, SRT, HLS) play like a video on every output. Web pages and YouTube show on the projector only, not on output 2, the stage view or NDI. On Linux they need the WebKitGTK package (`webkit2gtk`).
+- **Sheet music:** right-click a song in the schedule and choose **Show the sheet music** to show a PDF or picture instead of the words, cut between the staves to fill the width of the screen.
+- **Background music** (the note button above the live panel): music lists that play on while the slides change, and wait during a video. Choose the sound device for all sound under **Options > Display**.
+- **Recording** (the round button above the live panel): records the sound of the service as an MP3 file. Video is not recorded.
 - **Hymn board** (Add > Add hymn board): a slide with the songs of the schedule by song book, number and chosen verses, such as *Psalm 42: 1, 3* and *Opwekking 733*, as on the hymn board (liedbord) in church. It follows the schedule while live, like the order of service.
 - **Countdowns** count down a number of minutes from going live, or to a time of day, with your own text such as "The service starts in {time}".
 - **Notices** (Projection > Notices...) scroll along the bottom of the projector over whatever is live, a set number of times or until removed.
@@ -127,7 +136,7 @@ Plug a Stream Deck (the second version, MK.2 or XL) into the Cantibeam computer 
 
 ### NDI output
 
-Turn on NDI output under **Options > Network** to send the projector picture (notices and logo included) over the network as an NDI source, for OBS, vMix, a streaming computer or an NDI monitor. It works without a projector window too. Cantibeam uses the NDI runtime that comes with [NDI Tools](https://ndi.video/tools/) or the free NDI Runtime; install one of them first.
+Turn on NDI output under **Options > Network** to send the projector picture (notices and logo included) over the network as an NDI source, for OBS, vMix, a streaming computer or an NDI monitor. It works without a projector window too. Cantibeam uses the NDI runtime that comes with [NDI Tools](https://ndi.video/tools/) or the free NDI Runtime; install one of them first. **Send only the text, on a transparent background** lays the words over a camera picture without a green key.
 
 ### Phones and tablets
 
@@ -135,6 +144,7 @@ Turn on phones and tablets under **Options > Network** to serve pages on the loc
 
 - `http://<address>:1111/` shows the live lyrics, optionally with chords. No password is needed.
 - `http://<address>:1111/stage` is the stage view for musicians and speakers: the live slide large, the next slide (or on the last slide the next item), the clock, how long the item and the service have been going, and the message sent from Projection > Message to the stage, as on the stage screen. It keeps the phone's screen on where the browser allows it. Like the lyrics page it needs no password, so anyone on the network can read the stage message.
+- `http://<address>:1111/ask` lets people send a question, once you turn that on in **Projection > Questions...**. Nothing is shown until you choose a question there; a slide with the QR code of the page can be added to the schedule.
 - `https://<address>:1113/remote` is a remote control: next and previous, black screen, hide text, and a tap on any slide or schedule item. It needs the password set in Options. It has a port of its own (a separate web origin), so nothing on the lyrics page can reach it; the old address `:1111/remote` forwards there. Both ports can be changed in Options.
 
 The remote control is encrypted (HTTPS) with a certificate Cantibeam makes itself and keeps in the data folder (encrypted for your Windows account). Because no public authority signed it, a phone warns the first time it opens the remote control; accept the warning once. Options shows the certificate's fingerprint to compare with what the phone shows. Encryption can be turned off under **Encrypt the remote control (HTTPS)**; the password can then be read on the network. The lyrics page stays plain HTTP on port 1111. Use a password you use nowhere else. Windows may ask to allow Cantibeam through the firewall the first time.

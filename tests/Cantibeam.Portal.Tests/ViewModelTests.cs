@@ -914,9 +914,11 @@ public sealed class ViewModelTests
 
         // Changed where they are, keeping their place and theme.
         editor.Items[0].ThemeName = "Blue";
+        (((TextItem)editor.Items[0]).AdvanceSeconds, ((TextItem)editor.Items[0]).Loop) = (9, true);
         Assert.True(editor.UpdateText(editor.Items[0], " Welcome everyone ", "Coffee after the service"));
         var welcome = Assert.IsType<TextItem>(editor.Items[0]);
         Assert.Equal(("Welcome everyone", "Coffee after the service", "Blue"), (welcome.Name, welcome.Text, welcome.ThemeName));
+        Assert.Equal((9, true), (welcome.AdvanceSeconds, welcome.Loop));
         Assert.False(editor.UpdateText(welcome, " ", "x"));
         Assert.Equal("Enter a title.", editor.Error);
         Assert.False(editor.UpdateText(editor.Items[1], "Not text", "x"));

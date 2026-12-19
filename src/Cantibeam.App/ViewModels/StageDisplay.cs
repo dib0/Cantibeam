@@ -143,6 +143,15 @@ public sealed partial class StageDisplay : ViewModelBase, IDisposable, Core.Sche
         Tick();
     }
 
+    /// <summary>Starts the stopwatch from 0:00, also when it was paused or already running.</summary>
+    public void RestartStopwatch()
+    {
+        _stopwatchBefore = TimeSpan.Zero;
+        _stopwatchSince = _now();
+        IsStopwatchRunning = true;
+        Tick();
+    }
+
     /// <summary>The value of a slide placeholder (<see cref="Core.Schedules.SlideFields"/>), or null for an unknown one.</summary>
     public string? FieldValue(string field) => field switch
     {

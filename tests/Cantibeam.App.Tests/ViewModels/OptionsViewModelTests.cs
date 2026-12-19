@@ -11,6 +11,59 @@ public sealed class OptionsViewModelTests
         new(settings, [new ScreenInfo(null, 1920, 1080, true), new ScreenInfo(null, 1280, 720, false)], ["White on Black", "Lower Third"], ["KJV", "NBV"]);
 
     [Fact]
+    public async Task The_sound_device_is_chosen_and_kept_when_it_is_not_connected()
+    {
+        var settings = new AppSettings { SoundDevice = "{usb}" };
+        var vm = Create(settings);
+        Assert.Equal(["The computer's default", "The chosen device (not connected now)"], vm.SoundDevices.Select(d => d.ToString()));
+        await vm.LoadSoundDevicesAsync(Task.FromResult<IReadOnlyList<(string, string)>>([("{usb}", "Mixer"), ("{hdmi}", "Beamer")]));
+        Assert.Equal("Mixer", vm.SoundDevice!.ToString());
+        vm.SoundDevice = vm.SoundDevices[2];
+        vm.Apply();
+        Assert.Equal("{hdmi}", settings.SoundDevice);
+        vm.SoundDevice = vm.SoundDevices[0];
+        vm.Apply();
+        Assert.Null(settings.SoundDevice);
+    }
+
+    [Fact]
+    public async Task Signals_are_listed_tested_and_stored()
+    {
+        var settings = new AppSettings { Signals = ["osc:Dim=10.0.0.5:8000 /dim 1", "junk"], MidiOutputDevice = "Desk" };
+        var vm = Create(settings);
+        vm.MidiOutputNames = ["Synth"];
+        Assert.Equal(["The first MIDI device found", "Synth", "Desk"], vm.MidiOutputs.Select(o => o.ToString()));
+        Assert.Equal("Desk", vm.MidiOutput!.Device);
+
+        var row = Assert.Single(vm.SignalRows);
+        Assert.Equal(("Dim", SignalKind.Osc, true), (row.Name, row.Kind.Kind, row.IsValid));
+        string? answer = null;
+        vm.SendSignal = _ => Task.FromResult(answer);
+        await row.TestCommand.ExecuteAsync(null);
+        Assert.Equal("Sent.", row.Result);
+        answer = "Nobody there.";
+        await row.TestCommand.ExecuteAsync(null);
+        Assert.Equal("Nobody there.", row.Result);
+
+        vm.AddSignalCommand.Execute(null);
+        vm.AddSignalCommand.Execute(null);
+        vm.AddSignalCommand.Execute(null);
+        var added = vm.SignalRows[1];
+        Assert.False(added.TestCommand.CanExecute(null));
+        added.Name = "Scene";
+        added.Kind = SignalKindChoice.All[2];
+        added.Kind = null!;
+        added.Target = "http://obs/scene";
+        Assert.True(added.TestCommand.CanExecute(null));
+        vm.SignalRows[2].Name = "Not complete";
+        vm.RemoveSignalCommand.Execute(vm.SignalRows[3]);
+        vm.MidiOutput = vm.MidiOutputs[0];
+        vm.Apply();
+        Assert.Equal(["osc:Dim=10.0.0.5:8000 /dim 1", "http:Scene=http://obs/scene"], settings.Signals);
+        Assert.Null(settings.MidiOutputDevice);
+    }
+
+    [Fact]
     public void Defaults_show_sensible_choices()
     {
         var vm = Create(new AppSettings());
@@ -160,6 +213,7 @@ public sealed class OptionsViewModelTests
         vm.Output2Theme = "Lower Third";
         vm.Output2FollowsBlack = false;
         vm.NdiSendsOutput2 = true;
+        vm.NdiTransparent = true;
         vm.UiThemeChoice = vm.UiThemes[2];
         vm.Language = vm.Languages.First(l => l.Code == "nl");
         Assert.True(vm.LanguageChanged);
@@ -218,6 +272,7 @@ public sealed class OptionsViewModelTests
         Assert.Equal("logo.png", settings.LogoPath);
         Assert.Equal(5, settings.LogoSizePercent);
         Assert.True(settings.NdiEnabled);
+        Assert.True(settings.NdiTransparent);
         Assert.Equal("Church", settings.NdiName);
         Assert.True(settings.RemoteEnabled);
         Assert.Equal(1024, settings.RemotePort);

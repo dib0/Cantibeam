@@ -17,7 +17,7 @@ public sealed class ProjectorHost(Window owner, MainWindowViewModel viewModel, A
     private ProjectorWindow? _stage;
     private ProjectorWindow? _output2;
     private NdiOutput? _ndi;
-    private (string Name, bool Output2)? _ndiSource;
+    private (string Name, bool Output2, bool Transparent)? _ndiSource;
 
     // The screen choices the windows were last placed for, to tell whether new settings need them moved.
     private (int, string?, int, string?, int, string?)? _placedScreens;
@@ -40,15 +40,15 @@ public sealed class ProjectorHost(Window owner, MainWindowViewModel viewModel, A
             return;
         }
 
-        if (_ndi is not null && _ndiSource == (settings.NdiName, settings.NdiSendsOutput2))
+        if (_ndi is not null && _ndiSource == (settings.NdiName, settings.NdiSendsOutput2, settings.NdiTransparent))
         {
             return;
         }
 
         StopNdi();
-        var (output, problem) = NdiOutput.Start(ndiHost, viewModel, settings.NdiName, settings.NdiSendsOutput2);
+        var (output, problem) = NdiOutput.Start(ndiHost, viewModel, settings.NdiName, settings.NdiSendsOutput2, settings.NdiTransparent);
         _ndi = output;
-        _ndiSource = (settings.NdiName, settings.NdiSendsOutput2);
+        _ndiSource = (settings.NdiName, settings.NdiSendsOutput2, settings.NdiTransparent);
         viewModel.NdiStatus = output is null ? string.Empty : Loc.F("NDI: {0}", settings.NdiName);
         if (problem is not null)
         {

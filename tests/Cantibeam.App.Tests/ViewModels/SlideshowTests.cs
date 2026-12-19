@@ -91,6 +91,81 @@ public class SlideshowTests
     });
 
     [Fact]
+    public Task A_timed_presentation_starts_when_its_pages_are_there_and_loops() => UI.Run(async () =>
+    {
+        using var data = await TestData.CreateAsync();
+        using var live = new LiveController();
+        var deck = new PresentationItem(data.File("news.pptx")) { AdvanceSeconds = 5, Loop = true };
+        live.Show(deck, deck.BuildSlides(new SlideOptions()), null, 0);
+        Assert.False(live.IsSlideshowRunning); // one slide: still preparing
+
+        deck.Pages = [TestFiles.Png(data.File("1.png")), TestFiles.Png(data.File("2.png"))];
+        live.Reload(deck, deck.BuildSlides(new SlideOptions()), null, 0);
+        Assert.True(live.IsSlideshowRunning);
+        Assert.True(live.AdvanceSlideshow());
+        Assert.Equal(1, live.Deck.SelectedIndex);
+        Assert.True(live.AdvanceSlideshow());
+        Assert.Equal(0, live.Deck.SelectedIndex);
+    });
+
+    [Fact]
+    public Task Editing_a_presentation_sets_its_timing_with_undo() => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        var vm = h.Vm;
+        var deck = new PresentationItem(h.Data.File("news.pdf"));
+        vm.InsertItem(deck, 0);
+        vm.SelectedScheduleItem = deck;
+        Assert.True(vm.EditScheduleItemCommand.CanExecute(null));
+
+        h.Dialogs.SlideshowEdit = e =>
+        {
+            Assert.False(e.CanRename);
+            (e.IsTimed, e.SecondsValue, e.Loop) = (true, 10, true);
+        };
+        await vm.EditScheduleItemCommand.ExecuteAsync(null);
+        Assert.Equal((10, true), (deck.AdvanceSeconds, deck.Loop));
+        vm.UndoCommand.Execute(null);
+        Assert.Equal((0, false), (deck.AdvanceSeconds, deck.Loop));
+    });
+
+    [Fact]
+    public Task An_announcement_gets_its_timing_when_added_and_edited() => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        var vm = h.Vm;
+        h.Dialogs.EditAnnouncement = (_, _) => new AnnouncementViewModel("News", "Coffee\n\nTea") { Timing = new SlideshowViewModel("", 12, true, slides: true) };
+        await vm.AddAnnouncementCommand.ExecuteAsync(null);
+        var item = Assert.IsType<TextItem>(Assert.Single(vm.ScheduleItems));
+        Assert.Equal((12, true), (item.AdvanceSeconds, item.Loop));
+
+        vm.SelectedScheduleItem = item;
+        vm.GoLiveCommand.Execute(null);
+        Assert.True(vm.LiveControl.IsSlideshowRunning);
+
+        h.Dialogs.EditAnnouncement = (title, text) => new AnnouncementViewModel(title, text);
+        await vm.EditScheduleItemCommand.ExecuteAsync(null);
+        Assert.Equal((12, true), h.Dialogs.AnnouncementTiming);
+        Assert.False(item.IsSlideshow);
+        Assert.False(vm.LiveControl.IsSlideshowRunning);
+        vm.UndoCommand.Execute(null);
+        Assert.Equal((12, true), (item.AdvanceSeconds, item.Loop));
+        Assert.True(vm.LiveControl.IsSlideshowRunning);
+    });
+
+    [Fact]
+    public void The_editor_speaks_of_slides_for_a_presentation()
+    {
+        var vm = new SlideshowViewModel("News", 0, false, slides: true);
+        Assert.Equal(("Presentation", "Next slide after", "Seconds per slide", "Start again after the last slide"), (vm.WindowTitle, vm.NextLabel, vm.SecondsLabel, vm.LoopLabel));
+        Assert.Equal("The slides wait for Next, as usual.", vm.Summary);
+        vm.IsTimed = true;
+        Assert.Equal("Each slide shows for 8 seconds; the last one stays.", vm.Summary);
+        vm.Loop = true;
+        Assert.StartsWith("Each slide shows for 8 seconds; after the last one", vm.Summary, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void The_editor_says_what_will_happen()
     {
         var vm = new SlideshowViewModel("Photos", 0, false);

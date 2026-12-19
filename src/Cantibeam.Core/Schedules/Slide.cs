@@ -35,6 +35,9 @@ public sealed record Slide
     /// <summary>Shows <see cref="TranslationLines"/> in a column beside the text at the same size, as with two Bible translations.</summary>
     public bool SideBySide { get; init; }
 
+    /// <summary>With <see cref="SideBySide"/>: the texts of a third and fourth column, such as more Bible translations.</summary>
+    public IReadOnlyList<string> MoreColumns { get; init; } = [];
+
     /// <summary>Small print, such as song title, author and CCLI, or a Bible reference.</summary>
     public IReadOnlyList<string> FooterLines { get; init; } = [];
 
@@ -46,6 +49,12 @@ public sealed record Slide
 
     /// <summary>For audio items, the sound to play; the screen shows the theme background.</summary>
     public string? AudioPath { get; init; }
+
+    /// <summary>For web pages, the address a browser on the projector shows.</summary>
+    public string? WebAddress { get; init; }
+
+    /// <summary>For slides made in Cantibeam: what is on it and where. <see cref="Lines"/> then holds its words.</summary>
+    public DesignPage? Design { get; init; }
 
     /// <summary>The video or audio file this slide plays, if any.</summary>
     public string? MediaPath => VideoPath ?? AudioPath;

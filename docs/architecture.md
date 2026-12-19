@@ -481,6 +481,13 @@ erDiagram
 | `MediaPlayback` | Video and audio through LibVLC, frames into memory so they can be drawn under text and fades. |
 | `PresentationRenderer` | PDF pages through PDFium; PowerPoint and Impress files converted to PDF first; pages cached. |
 | `NdiOutput` | Renders the projector picture off screen and sends it through the NDI runtime when one is installed. |
+| `WebPageView`, `LocalPage` | A web page over the projector picture in the system's browser (WebView2, WKWebView, WebKitGTK), without stored cookies; YouTube through a page served on loopback, because the player needs a referrer. |
+| `MusicPlayer` | Background music lists on a `MediaPlayback` of their own; waits while the schedule plays sound. |
+| `SignalSender` | Sends named MIDI, OSC and HTTP messages from this computer's settings; schedules hold names only. |
+| `SheetMusicCutter` | Trims sheet music and cuts it between the staves into wide slides. |
+| `QuestionBoard` | Takes questions from phones with limits per address; the operator decides what is shown. |
+| `VlcServiceRecorder` | Records a sound input as MP3 through a LibVLC output chain. |
+| `ApiBibleClient` | Fetches passages from API.Bible with the church's own key; text is refreshed after 30 days. |
 | `NetworkServers`, `RemoteServer`, `RemoteCertificate` | The lyrics, phone stage and remote pages; starting and stopping them when settings change. |
 | `McpServerHost`, `CantibeamTools`, `ScheduleBuilder` | The local MCP server for AI assistants on the same computer. |
 | `AiWorkflows` | The app's AI features, on `Cantibeam.Ai`, with results shown before they are used. |

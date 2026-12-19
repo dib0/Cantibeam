@@ -23,6 +23,9 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
     private VideoTarget? _target;
     private int _framePending;
     private double _position;
+
+    // In milliseconds, as VLC last reported it; 0 while it is not known.
+    private long _length;
     private bool _disposed;
 
     // libvlc's Stop waits for its decoder and video threads and can take seconds (or hang on some files), so
@@ -57,6 +60,9 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
     /// <summary>Raised on the UI thread when a new video frame is in <see cref="Frame"/>.</summary>
     public event EventHandler? FrameReady;
 
+    /// <summary>Raised on the UI thread with its path when a file played to its end and does not repeat.</summary>
+    public event EventHandler<string>? Ended;
+
     /// <summary>The latest video frame; null for audio or before the first frame.</summary>
     public WriteableBitmap? Frame { get; private set; }
 
@@ -77,6 +83,40 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
 
     /// <summary>Picture only: the sound track is not decoded (theme video backgrounds).</summary>
     public bool NoAudio { get; init; }
+
+    /// <summary>Sound only: a cover picture in a music file is not shown.</summary>
+    public bool AudioOnly { get; init; }
+
+    /// <summary>The sound device to play through, as VLC names it; null for the system's own choice.</summary>
+    public string? SoundDevice
+    {
+        get;
+        set
+        {
+            value = string.IsNullOrWhiteSpace(value) ? null : value;
+            if (field != value)
+            {
+                field = value;
+                Enqueue(player => player.SetOutputDevice(value ?? string.Empty));
+            }
+        }
+    }
+
+    /// <summary>The sound devices of this computer, as VLC names them and as people know them; none without VLC. Loads VLC: not for the UI thread.</summary>
+    public static IReadOnlyList<(string Id, string Name)> SoundDevices()
+    {
+        try
+        {
+            VlcLibrary.Initialize();
+            using var vlc = new LibVLC("--quiet");
+            using var player = new MediaPlayer(vlc);
+            return [.. player.AudioOutputDeviceEnum.Where(d => !string.IsNullOrEmpty(d.DeviceIdentifier)).Select(d => (d.DeviceIdentifier, d.Description))];
+        }
+        catch (Exception ex) when (ex is VLCException or DllNotFoundException or BadImageFormatException or InvalidOperationException or TypeInitializationException)
+        {
+            return [];
+        }
+    }
 
     /// <summary>VLC's audio output module, such as "adummy" on a machine without a sound device; null for VLC's choice.</summary>
     public string? AudioOutput { get; init; }
@@ -256,7 +296,8 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
         CurrentPath = path;
         var device = Core.Themes.CaptureDevice.FromSource(path);
         // Not known in time (a network share that is gone): libvlc finds out off the UI thread.
-        if (device is null && FileProbe.Exists(path) == false)
+        var isStream = Core.Schedules.WebItem.IsStream(path);
+        if (device is null && !isStream && FileProbe.Exists(path) == false)
         {
             UnavailableReason = Loc.F("The file {0} was not found.", Path.GetFileName(path));
             return;
@@ -267,19 +308,33 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
             return;
         }
 
+        UnavailableReason = null; // Of an earlier file.
         var libVlc = _libVlc;
         var noAudio = NoAudio;
+        var audioOnly = AudioOnly;
+        var soundDevice = SoundDevice;
         var volume = (int)Math.Clamp(Volume, 0, 100);
         Enqueue(player =>
         {
-            using var media = device is null ? new Media(libVlc, path, FromType.FromPath) : CaptureMedia(libVlc, device);
+            using var media = device is null ? new Media(libVlc, path, isStream ? FromType.FromLocation : FromType.FromPath) : CaptureMedia(libVlc, device);
             if (noAudio)
             {
                 media.AddOption(":no-audio");
             }
 
+            if (audioOnly)
+            {
+                media.AddOption(":no-video");
+            }
+
+            Interlocked.Exchange(ref _length, 0);
             player.Media = media;
             player.Volume = volume;
+            if (soundDevice is not null && !noAudio)
+            {
+                player.SetOutputDevice(soundDevice);
+            }
+
             player.Play();
         });
     }
@@ -315,6 +370,22 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
         else
         {
             Enqueue(player => player.SetPause(player.IsPlaying));
+        }
+    }
+
+    /// <summary>Pauses, or goes on; unlike <see cref="TogglePause"/> it does nothing when that is already so.</summary>
+    public void SetPaused(bool isPaused)
+    {
+        if (CurrentPath is not null)
+        {
+            Enqueue(player =>
+            {
+                // VLC stops what it cannot pause (a live stream).
+                if (!isPaused || player.CanPause)
+                {
+                    player.SetPause(isPaused);
+                }
+            });
         }
     }
 
@@ -409,6 +480,13 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
                 OnEndReached(sender, e);
             }
         };
+        player.LengthChanged += (_, e) =>
+        {
+            if (Current())
+            {
+                Interlocked.Exchange(ref _length, e.Length);
+            }
+        };
         player.TimeChanged += (sender, e) =>
         {
             if (Current())
@@ -437,19 +515,24 @@ public sealed partial class MediaPlayback : ObservableObject, IDisposable
         }
         else
         {
-            Dispatcher.UIThread.Post(() => IsPlaying = false);
+            var generation = Volatile.Read(ref _generation);
+            var path = CurrentPath;
+            Dispatcher.UIThread.Post(() =>
+            {
+                IsPlaying = false;
+                // Something else may have been started since: then this end no longer counts.
+                if (path is not null && generation == Volatile.Read(ref _generation) && string.Equals(path, CurrentPath, StringComparison.Ordinal))
+                {
+                    Ended?.Invoke(this, path);
+                }
+            });
         }
     }
 
     private void OnTimeChanged(object? sender, MediaPlayerTimeChangedEventArgs e)
     {
-        // The player's length is unknown for the first moments of playback; the media's duration is known earlier.
-        var length = _player?.Length ?? 0;
-        if (length <= 0)
-        {
-            length = _player?.Media?.Duration ?? 0;
-        }
-
+        // Never ask the player itself here: Stop holds its lock while it waits for this thread, and both would hang.
+        var length = Interlocked.Read(ref _length);
         var position = length > 0 ? (double)e.Time / length : 0;
         var text = $"{Format(e.Time)} / {Format(length)}";
         Dispatcher.UIThread.Post(() =>

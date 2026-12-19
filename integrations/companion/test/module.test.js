@@ -153,14 +153,18 @@ test('the module runs actions, sets variables and checks feedbacks', async () =>
     await instance.actionDefs.slide.callback({ options: { slide: 2 } }, context);
     await instance.actionDefs.section.callback({ options: { section: ' C ' } }, context);
     await instance.actionDefs.section.callback({ options: { section: '' } }, context);
+    await instance.actionDefs.music_play.callback({ options: { list: ' Before ' } }, context);
+    await instance.actionDefs.signal.callback({ options: { signal: ' Lights ' } }, context);
+    await instance.actionDefs.signal.callback({ options: { signal: ' ' } }, context);
     await instance.actionDefs.message.callback({ options: { message: 'Wrap up in $(x) minutes' } }, context);
     await instance.actionDefs.message.callback({ options: { message: '  ' } }, context);
-    for (const id of ['captions', 'stopwatch', 'stopwatch_reset', 'transpose_up', 'transpose_down', 'transpose_reset']) {
+    for (const id of ['captions', 'stopwatch', 'stopwatch_reset', 'stopwatch_restart', 'music', 'music_stop', 'music_next', 'transpose_up', 'transpose_down', 'transpose_reset']) {
       await instance.actionDefs[id].callback({ options: {} }, context);
     }
     const commands = seen.filter(s => s.url === '/api/v1/command').map(s => JSON.parse(s.body));
     assert.deepEqual(commands, [{ action: 'next' }, { action: 'item', index: 2 }, { action: 'slide', index: 1 }, { action: 'section', text: 'C' },
-      { action: 'message', text: 'Wrap up in two minutes' }, { action: 'captions' }, { action: 'stopwatch' }, { action: 'stopwatch-reset' },
+      { action: 'music-play', text: 'Before' }, { action: 'signal', text: 'Lights' }, { action: 'message', text: 'Wrap up in two minutes' }, { action: 'captions' }, { action: 'stopwatch' }, { action: 'stopwatch-reset' },
+      { action: 'stopwatch-restart' }, { action: 'music' }, { action: 'music-stop' }, { action: 'music-next' },
       { action: 'transpose-up' }, { action: 'transpose-down' }, { action: 'transpose-reset' }]);
 
     // A wrong token: the connection shows a configuration problem and commands are logged.

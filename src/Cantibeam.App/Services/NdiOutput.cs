@@ -33,6 +33,7 @@ public sealed unsafe class NdiOutput : IDisposable
     private readonly DispatcherTimer _timer;
     private readonly byte*[] _buffers = new byte*[2];
     private readonly int _stride = Width * 4;
+    private readonly bool _transparent;
     private nint _sender;
     private int _next;
     private DateTime _busyUntil;
@@ -40,17 +41,18 @@ public sealed unsafe class NdiOutput : IDisposable
 
     // Not covered: runs only with the NDI runtime installed, which tests and CI do not have.
     [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-    private NdiOutput(Panel host, MainWindowViewModel viewModel, string name, bool output2)
+    private NdiOutput(Panel host, MainWindowViewModel viewModel, string name, bool output2, bool transparent)
     {
         _host = host;
         _viewModel = viewModel;
+        _transparent = transparent;
         _sender = NdiNative.CreateSender(name);
         if (_sender == 0)
         {
             throw new InvalidOperationException(Loc.T("NDI could not create the source."));
         }
 
-        _picture = BuildPicture(viewModel, output2);
+        _picture = BuildPicture(viewModel, output2, transparent);
         host.Children.Add(_picture);
         _bitmap = new RenderTargetBitmap(new PixelSize(Width, Height), new Vector(96, 96));
         for (var i = 0; i < _buffers.Length; i++)
@@ -72,10 +74,11 @@ public sealed unsafe class NdiOutput : IDisposable
     }
 
     /// <summary>
-    /// Starts sending under the given source name, the picture of output 2 when <paramref name="output2"/> is set;
+    /// Starts sending under the given source name, the picture of output 2 when <paramref name="output2"/> is set,
+    /// and without a background when <paramref name="transparent"/> is set;
     /// returns null and a reason when NDI is not available.
     /// </summary>
-    public static (NdiOutput? Output, string? Problem) Start(Panel host, MainWindowViewModel viewModel, string name, bool output2 = false)
+    public static (NdiOutput? Output, string? Problem) Start(Panel host, MainWindowViewModel viewModel, string name, bool output2 = false, bool transparent = false)
     {
         if (NdiNative.Load() is { } problem)
         {
@@ -84,7 +87,7 @@ public sealed unsafe class NdiOutput : IDisposable
 
         try
         {
-            return (new NdiOutput(host, viewModel, string.IsNullOrWhiteSpace(name) ? "Cantibeam" : name.Trim(), output2), null);
+            return (new NdiOutput(host, viewModel, string.IsNullOrWhiteSpace(name) ? "Cantibeam" : name.Trim(), output2, transparent), null);
         }
         catch (InvalidOperationException ex)
         {
@@ -122,9 +125,9 @@ public sealed unsafe class NdiOutput : IDisposable
 
     // Not covered: runs only with the NDI runtime installed, which tests and CI do not have.
     [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-    private static Panel BuildPicture(MainWindowViewModel viewModel, bool output2)
+    private static Panel BuildPicture(MainWindowViewModel viewModel, bool output2, bool transparent)
     {
-        var slide = new SlideView { ShowMediaLabels = false };
+        var slide = new SlideView { ShowMediaLabels = false, IsTransparent = transparent };
         Bind(slide, SlideView.SlideProperty, "Live.CurrentSlide");
         Bind(slide, SlideView.SlideThemeProperty, output2 ? "Output2." + nameof(Output2ViewModel.Theme) : "Live.Theme");
         Bind(slide, SlideView.IsBlackProperty, output2 ? "Output2." + nameof(Output2ViewModel.IsBlack) : "LiveControl." + nameof(LiveController.IsBlack));
@@ -150,7 +153,7 @@ public sealed unsafe class NdiOutput : IDisposable
         {
             Width = Width,
             Height = Height,
-            Background = Brushes.Black,
+            Background = transparent ? Brushes.Transparent : Brushes.Black,
             IsHitTestVisible = false,
             DataContext = viewModel,
             Children = { slide, notices },
@@ -174,6 +177,27 @@ public sealed unsafe class NdiOutput : IDisposable
     // Not covered: runs only with the NDI runtime installed, which tests and CI do not have.
     [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
     private void OnFrame(object? sender, EventArgs e) => _busyUntil = DateTime.UtcNow.AddMilliseconds(200);
+
+    /// <summary>
+    /// Avalonia's pixels have their colour already multiplied by their opacity; NDI wants the full colour with the
+    /// opacity beside it. Without this, soft letter edges get a dark rim over the camera picture.
+    /// </summary>
+    public static void Straighten(Span<byte> pixels)
+    {
+        for (var i = 0; i + 3 < pixels.Length; i += 4)
+        {
+            int opacity = pixels[i + 3];
+            if (opacity is 0 or 255)
+            {
+                continue;
+            }
+
+            for (var k = 0; k < 3; k++)
+            {
+                pixels[i + k] = (byte)Math.Min(255, (pixels[i + k] * 255 + opacity / 2) / opacity);
+            }
+        }
+    }
 
     /// <summary>Something changed: send every frame until any crossfade has finished.</summary>
     // Not covered: runs only with the NDI runtime installed, which tests and CI do not have.
@@ -205,11 +229,23 @@ public sealed unsafe class NdiOutput : IDisposable
         var buffer = _buffers[_next];
         _next = 1 - _next;
         _bitmap.CopyPixels(new PixelRect(0, 0, Width, Height), (nint)buffer, _stride * Height, _stride);
+        if (_transparent)
+        {
+            Straighten(new Span<byte>(buffer, _stride * Height));
+        }
+
+        var isRgba = _bitmap.Format == PixelFormat.Rgba8888;
         var frame = new NdiNative.VideoFrame
         {
             XRes = Width,
             YRes = Height,
-            FourCc = _bitmap.Format == PixelFormat.Rgba8888 ? NdiNative.FourCcRgbx : NdiNative.FourCcBgrx,
+            FourCc = (_transparent, isRgba) switch
+            {
+                (true, true) => NdiNative.FourCcRgba,
+                (true, false) => NdiNative.FourCcBgra,
+                (false, true) => NdiNative.FourCcRgbx,
+                _ => NdiNative.FourCcBgrx,
+            },
             FrameRateN = FramesPerSecond,
             FrameRateD = 1,
             PictureAspectRatio = (float)Width / Height,

@@ -115,6 +115,7 @@
           <MenuItem Header="_Message to the stage..." Click="OnStageMessageMenu">
             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Timer}" /></MenuItem.Icon>
           </MenuItem>
+          <MenuItem Header="_Questions..." Command="{Binding ShowQuestionsCommand}"><MenuItem.Icon><PathIcon Data="{StaticResource Icon.Question}" /></MenuItem.Icon></MenuItem>
           <MenuItem Header="N_otices..." Command="{Binding ShowNoticesCommand}" >
             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Notice}" /></MenuItem.Icon>
           </MenuItem>
@@ -363,6 +364,10 @@
                 <ComboBox DockPanel.Dock="Top" HorizontalAlignment="Stretch" ItemsSource="{Binding Bible.Bibles}" SelectedItem="{Binding Bible.SelectedBible}" AutomationProperties.Name="Bible" />
                 <ComboBox x:Name="SecondBibleBox" DockPanel.Dock="Top" Margin="0,6,0,0" HorizontalAlignment="Stretch" ItemsSource="{Binding Bible.SecondBibles}" SelectedItem="{Binding Bible.SecondBible}"
                           AutomationProperties.Name="Second translation" ToolTip.Tip="A second translation, shown beside the first on the slides" />
+                <ComboBox x:Name="ThirdBibleBox" DockPanel.Dock="Top" Margin="0,6,0,0" HorizontalAlignment="Stretch" ItemsSource="{Binding Bible.SecondBibles}" SelectedItem="{Binding Bible.ThirdBible}" IsVisible="{Binding Bible.HasSecondBible}"
+                          AutomationProperties.Name="Third translation" ToolTip.Tip="A third translation beside the others" />
+                <ComboBox x:Name="FourthBibleBox" DockPanel.Dock="Top" Margin="0,6,0,0" HorizontalAlignment="Stretch" ItemsSource="{Binding Bible.SecondBibles}" SelectedItem="{Binding Bible.FourthBible}" IsVisible="{Binding Bible.HasThirdBible}"
+                          AutomationProperties.Name="Fourth translation" ToolTip.Tip="A fourth translation; four are shown two by two" />
                 <DockPanel DockPanel.Dock="Top" Margin="0,6,0,0">
                   <ToggleButton x:Name="ScriptureButton" DockPanel.Dock="Left" Command="{Binding ToggleScriptureCommand}" IsChecked="{Binding Scripture.IsOn, Mode=OneWay}"
                                 ToolTip.Tip="Listen to the sermon through the microphone and list the Bible passages that are named, to show one with a click. Needs an AI service with speech recognition (Options, AI)."
@@ -419,6 +424,7 @@
                   <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding AddPresentationCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Presentation}" /><TextBlock Text="Add presentation..." /></StackPanel></Button>
                   <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding AddAudioCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Audio}" /><TextBlock Text="Add audio..." /></StackPanel></Button>
                   <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding AddAnnouncementCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Announcement}" /><TextBlock Text="Add announcement..." /></StackPanel></Button>
+                  <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding AddDesignCommand}" ToolTip.Tip="Slides with text boxes, pictures and shapes anywhere on the screen"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Palette}" /><TextBlock Text="Make own slides..." /></StackPanel></Button>
                   <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding AddCountdownCommand}"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Timer}" /><TextBlock Text="Add countdown..." /></StackPanel></Button>
                   <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding AddOverviewCommand}" ToolTip.Tip="The titles of the items in this schedule on one slide, kept up to date"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Schedule}" /><TextBlock Text="Add order of service" /></StackPanel></Button>
                   <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding AddHymnBoardCommand}" ToolTip.Tip="The songs of this schedule by song book, number and verses, as on a hymn board; kept up to date when the order or the verses change"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Music}" /><TextBlock Text="Add hymn board" /></StackPanel></Button>
@@ -489,9 +495,11 @@
                     <MenuItem Header="Add image group..." Command="{Binding AddImageGroupCommand}"><MenuItem.Icon><PathIcon Data="{StaticResource Icon.Image}" /></MenuItem.Icon></MenuItem>
                     <MenuItem Header="Add video..." Command="{Binding AddVideoCommand}"><MenuItem.Icon><PathIcon Data="{StaticResource Icon.Video}" /></MenuItem.Icon></MenuItem>
                     <MenuItem Header="Add audio..." Command="{Binding AddAudioCommand}"><MenuItem.Icon><PathIcon Data="{StaticResource Icon.Audio}" /></MenuItem.Icon></MenuItem>
+                    <MenuItem Header="Add web page or stream..." Command="{Binding AddWebCommand}"><MenuItem.Icon><PathIcon Data="{StaticResource Icon.Web}" /></MenuItem.Icon></MenuItem>
                     <MenuItem Header="Add presentation..." Command="{Binding AddPresentationCommand}"><MenuItem.Icon><PathIcon Data="{StaticResource Icon.Presentation}" /></MenuItem.Icon></MenuItem>
                     <Separator />
                     <MenuItem Header="Add announcement..." Command="{Binding AddAnnouncementCommand}"><MenuItem.Icon><PathIcon Data="{StaticResource Icon.Announcement}" /></MenuItem.Icon></MenuItem>
+                    <MenuItem Header="Make own slides..." Command="{Binding AddDesignCommand}"><MenuItem.Icon><PathIcon Data="{StaticResource Icon.Palette}" /></MenuItem.Icon></MenuItem>
                     <MenuItem Header="Add countdown..." Command="{Binding AddCountdownCommand}"><MenuItem.Icon><PathIcon Data="{StaticResource Icon.Timer}" /></MenuItem.Icon></MenuItem>
                     <MenuItem Header="Add order of service" Command="{Binding AddOverviewCommand}"><MenuItem.Icon><PathIcon Data="{StaticResource Icon.Schedule}" /></MenuItem.Icon></MenuItem>
                     <MenuItem Header="Add hymn board" Command="{Binding AddHymnBoardCommand}"><MenuItem.Icon><PathIcon Data="{StaticResource Icon.Music}" /></MenuItem.Icon></MenuItem>
@@ -540,6 +548,13 @@
                   </MenuItem>
                   <MenuItem Header="Edit item" Command="{Binding EditScheduleItemCommand}">
                     <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Edit}" /></MenuItem.Icon>
+                  </MenuItem>
+                  <MenuItem Header="When it goes live..." Command="{Binding EditItemActionsCommand}">
+                    <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Timer}" /></MenuItem.Icon>
+                  </MenuItem>
+                  <MenuItem x:Name="SheetMusicMenu" Header="Show the sheet music" ToggleType="CheckBox" IsChecked="{Binding IsSheetMusicShown, Mode=OneWay}" IsVisible="{Binding CanChooseVerses}" Command="{Binding ToggleSheetMusicCommand}" />
+                  <MenuItem Header="Choose sheet music..." IsVisible="{Binding CanChooseVerses}" Command="{Binding ChooseSheetMusicCommand}">
+                    <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Music}" /></MenuItem.Icon>
                   </MenuItem>
                   <MenuItem x:Name="TranslationMenu" Header="_Translation" IsVisible="{Binding HasTranslationOptions}">
                     <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Translate}" /></MenuItem.Icon>
@@ -687,6 +702,75 @@
                           <Button x:Name="TransposeUpButton" Command="{Binding Stage.TransposeUpCommand}" AutomationProperties.Name="Chords a semitone up" ToolTip.Tip="Chords a semitone up"><TextBlock Text="♯ +1" /></Button>
                           <Button Command="{Binding Stage.ResetTransposeCommand}"><TextBlock Text="As written" /></Button>
                         </StackPanel>
+                      </StackPanel>
+                    </Flyout>
+                  </Button.Flyout>
+                </Button>
+                <Button x:Name="QuestionsButton" Classes="square" Classes.accent="{Binding Questions.HasNew}" AutomationProperties.Name="Questions" ToolTip.Tip="Questions from the congregation, sent by phone" Command="{Binding ShowQuestionsCommand}"><PathIcon Data="{StaticResource Icon.Question}" /></Button>
+                <Button x:Name="RecordButton" Classes="square" Classes.accent="{Binding Recording.IsRecording}" AutomationProperties.Name="Record the service" ToolTip.Tip="Record the sound of the service">
+                  <PathIcon Data="{StaticResource Icon.Record}" />
+                  <Button.Flyout>
+                    <Flyout Placement="BottomEdgeAlignedRight" Opened="OnRecordingOpened">
+                      <StackPanel Width="340" Spacing="8">
+                        <TextBlock Classes="h3" Text="Record the service" />
+                        <TextBlock x:Name="RecordingStatus" Classes="subtle" TextWrapping="Wrap" Text="{Binding Recording.Status}" />
+                        <ComboBox x:Name="RecordingDeviceBox" HorizontalAlignment="Stretch" ItemsSource="{Binding Recording.Devices}" SelectedItem="{Binding Recording.Device}" IsEnabled="{Binding !Recording.IsRecording}" AutomationProperties.Name="Sound input" ToolTip.Tip="The sound input that is recorded, such as the sound card from the mixer" />
+                        <DockPanel>
+                          <Button DockPanel.Dock="Right" Margin="6,0,0,0" Content="Choose..." Command="{Binding Recording.ChooseFolderCommand}" IsEnabled="{Binding !Recording.IsRecording}" />
+                          <TextBox Text="{Binding Recording.Folder, Mode=OneWay}" IsReadOnly="True" AutomationProperties.Name="Folder for recordings" />
+                        </DockPanel>
+                        <Button x:Name="RecordToggle" Classes="accent" Command="{Binding Recording.ToggleCommand}">
+                          <Panel>
+                            <TextBlock Text="Start recording" IsVisible="{Binding !Recording.IsRecording}" />
+                            <TextBlock Text="Stop recording" IsVisible="{Binding Recording.IsRecording}" />
+                          </Panel>
+                        </Button>
+                        <TextBlock Classes="subtle" TextWrapping="Wrap" FontSize="11" Text="Only the sound is recorded, as an MP3 file. Tell the people who speak that you record them." />
+                      </StackPanel>
+                    </Flyout>
+                  </Button.Flyout>
+                </Button>
+                <Button x:Name="MusicButton" Classes="square" Classes.accent="{Binding Music.IsOn}" AutomationProperties.Name="Background music" ToolTip.Tip="Music that plays on while the slides change">
+                  <PathIcon Data="{StaticResource Icon.Audio}" />
+                  <Button.Flyout>
+                    <Flyout Placement="BottomEdgeAlignedRight">
+                      <StackPanel Width="340" Spacing="8">
+                        <TextBlock Classes="h3" Text="Background music" />
+                        <TextBlock x:Name="MusicStatus" Classes="subtle" TextTrimming="CharacterEllipsis" Text="{Binding Music.Status}" />
+                        <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*" ColumnSpacing="6">
+                          <Button Classes="square" Command="{Binding Music.PreviousCommand}" AutomationProperties.Name="Previous music file" ToolTip.Tip="Previous music file"><PathIcon Data="{StaticResource Icon.Previous}" /></Button>
+                          <Button x:Name="MusicToggle" Grid.Column="1" Classes="square" Command="{Binding Music.ToggleCommand}" AutomationProperties.Name="Background music on or off" ToolTip.Tip="Background music on or off">
+                            <Panel>
+                              <PathIcon Data="{StaticResource Icon.Stop}" IsVisible="{Binding Music.IsOn}" />
+                              <PathIcon Data="{StaticResource Icon.Play}" IsVisible="{Binding !Music.IsOn}" />
+                            </Panel>
+                          </Button>
+                          <Button Grid.Column="2" Classes="square" Command="{Binding Music.NextCommand}" AutomationProperties.Name="Next music file" ToolTip.Tip="Next music file"><PathIcon Data="{StaticResource Icon.Next}" /></Button>
+                          <CheckBox Grid.Column="3" Content="Shuffle" IsChecked="{Binding Music.IsShuffled}" />
+                          <Slider Grid.Column="4" Minimum="0" Maximum="100" Value="{Binding Music.Playback.Volume}" AutomationProperties.Name="Volume" ToolTip.Tip="Volume" VerticalAlignment="Center" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                          <ComboBox x:Name="MusicListBox" HorizontalAlignment="Stretch" ItemsSource="{Binding Music.Lists}" SelectedItem="{Binding Music.SelectedList}" PlaceholderText="No music list yet" AutomationProperties.Name="Music list" />
+                          <Button Grid.Column="1" Classes="square" Command="{Binding Music.DeleteListCommand}" AutomationProperties.Name="Delete the music list" ToolTip.Tip="Delete the music list; the files stay where they are"><PathIcon Data="{StaticResource Icon.Delete}" /></Button>
+                        </Grid>
+                        <ListBox x:Name="MusicTracks" MaxHeight="220" ItemsSource="{Binding Music.Tracks}" DoubleTapped="OnMusicTrackDoubleTapped" AutomationProperties.Name="Music files">
+                          <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:MusicTrack">
+                              <Grid ColumnDefinitions="18,*,Auto">
+                                <PathIcon Data="{StaticResource Icon.Play}" Width="10" Height="10" HorizontalAlignment="Left" IsVisible="{Binding IsCurrent}" />
+                                <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                <Button Grid.Column="2" Background="Transparent" Padding="4" AutomationProperties.Name="Remove from the music list" ToolTip.Tip="Remove from the music list"
+                                        Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Music.RemoveTrackCommand}" CommandParameter="{Binding}"><PathIcon Data="{StaticResource Icon.Close}" Width="10" Height="10" /></Button>
+                              </Grid>
+                            </DataTemplate>
+                          </ListBox.ItemTemplate>
+                        </ListBox>
+                        <Button Command="{Binding AddMusicCommand}"><TextBlock Text="Add music..." /></Button>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                          <TextBox x:Name="NewMusicListBox" Text="{Binding Music.NewListName}" MaxLength="60" PlaceholderText="Name of a new list" AutomationProperties.Name="Name of a new list" />
+                          <Button Grid.Column="1" Command="{Binding Music.AddListCommand}"><TextBlock Text="New list" /></Button>
+                        </Grid>
+                        <TextBlock Classes="subtle" TextWrapping="Wrap" FontSize="11" Text="The music waits while a video, sound or web page of the schedule is live, and starts again after the last file." />
                       </StackPanel>
                     </Flyout>
                   </Button.Flyout>

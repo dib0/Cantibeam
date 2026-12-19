@@ -18,6 +18,13 @@ public sealed partial class LiveController : ViewModelBase, IDisposable
     public LiveController()
     {
         Playback.Restarted += (_, _) => Problem?.Invoke(Loc.T("The video player stopped responding and was started again."));
+        Playback.Ended += (_, path) =>
+        {
+            if (Deck.Item is { } item && string.Equals(Deck.CurrentSlide?.MediaPath, path, StringComparison.Ordinal))
+            {
+                Finished?.Invoke(this, item);
+            }
+        };
         BackgroundPlayback.Restarted += (_, _) => Problem?.Invoke(Loc.T("The video player stopped responding and was started again."));
         Deck.PropertyChanged += (_, e) =>
         {
@@ -48,18 +55,60 @@ public sealed partial class LiveController : ViewModelBase, IDisposable
     // ---- Slideshow ----
 
     private Avalonia.Threading.DispatcherTimer? _slideshowTimer;
+    private Avalonia.Threading.DispatcherTimer? _countdownTimer;
 
-    /// <summary>How long each picture of the live slideshow shows; null when nothing live moves on by itself.</summary>
-    public TimeSpan? SlideshowInterval => Deck.Item is ImageGroupItem { IsSlideshow: true } group && Deck.Slides.Count > 1
-        ? TimeSpan.FromSeconds(group.AdvanceSeconds)
+    /// <summary>The live item has ended by itself: its video or sound, its last timed slide, or its countdown.</summary>
+    public event EventHandler<ScheduleItem>? Finished;
+
+    // Waits for the live countdown to reach zero. One that is at zero when it goes live was put there on purpose.
+    private void RestartCountdown()
+    {
+        _countdownTimer?.Stop();
+        _countdownTimer = null;
+        if (Deck.Item is not CountdownItem { ContinueWhenDone: true } countdown)
+        {
+            return;
+        }
+
+        var left = countdown.Spec.Remaining(LiveStartedAt, DateTime.Now);
+        if (left <= TimeSpan.Zero)
+        {
+            return;
+        }
+
+        var timer = new Avalonia.Threading.DispatcherTimer { Interval = left };
+        timer.Tick += (_, _) =>
+        {
+            // A timer can come a little early. More left than at the start means a time of day has passed midnight.
+            var rest = countdown.Spec.Remaining(LiveStartedAt, DateTime.Now);
+            if (rest > TimeSpan.Zero && rest <= left)
+            {
+                timer.Interval = rest;
+                return;
+            }
+
+            timer.Stop();
+            if (ReferenceEquals(Deck.Item, countdown))
+            {
+                Finished?.Invoke(this, countdown);
+            }
+        };
+        _countdownTimer = timer;
+        timer.Start();
+    }
+
+    /// <summary>How long each slide of the live slideshow shows; null when nothing live moves on by itself.</summary>
+    public TimeSpan? SlideshowInterval => Deck.Item is TimedItem { IsSlideshow: true, IsReady: true } timed && (Deck.Slides.Count > 1 || timed.ContinueWhenDone)
+        ? TimeSpan.FromSeconds(timed.AdvanceSeconds)
         : null;
 
-    /// <summary>Whether the live pictures are moving on by themselves now.</summary>
+    /// <summary>Whether the live slides are moving on by themselves now.</summary>
     public bool IsSlideshowRunning => _slideshowTimer?.IsEnabled == true;
 
-    /// <summary>Starts the wait for the next picture again, as after each slide change; stops it when the live item is no slideshow.</summary>
+    /// <summary>Starts the wait for the next slide again, as after each slide change; stops it when the live item is no slideshow.</summary>
     public void RestartSlideshow()
     {
+        RestartCountdown();
         _slideshowTimer?.Stop();
         if (SlideshowInterval is { } interval)
         {
@@ -77,12 +126,12 @@ public sealed partial class LiveController : ViewModelBase, IDisposable
     }
 
     /// <summary>
-    /// Shows the next picture of the live slideshow, after the last one the first again when it loops. Black and
+    /// Shows the next slide of the live slideshow, after the last one the first again when it loops. Black and
     /// the logo hold it where it is. Returns whether it moved; at the end of a slideshow that does not loop, it stops.
     /// </summary>
     public bool AdvanceSlideshow()
     {
-        if (Deck.Item is not ImageGroupItem { IsSlideshow: true } group || IsBlack || IsLogoShown)
+        if (Deck.Item is not TimedItem { IsSlideshow: true } timed || IsBlack || IsLogoShown)
         {
             return false;
         }
@@ -92,7 +141,7 @@ public sealed partial class LiveController : ViewModelBase, IDisposable
             return true;
         }
 
-        if (group.Loop && Deck.Slides.Count > 1)
+        if (timed.Loop && Deck.Slides.Count > 1)
         {
             Deck.SelectedIndex = 0;
             return true;
@@ -100,6 +149,7 @@ public sealed partial class LiveController : ViewModelBase, IDisposable
 
         _slideshowTimer?.Stop();
         OnPropertyChanged(nameof(IsSlideshowRunning));
+        Finished?.Invoke(this, timed);
         return false;
     }
 
@@ -113,6 +163,7 @@ public sealed partial class LiveController : ViewModelBase, IDisposable
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(LiveStatus))]
+    [NotifyPropertyChangedFor(nameof(IsPictureCovered))]
     public partial bool IsBlack { get; set; }
 
     [ObservableProperty]
@@ -131,6 +182,7 @@ public sealed partial class LiveController : ViewModelBase, IDisposable
     /// <summary>The logo is shown instead of the live content; black and logo exclude each other.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(LiveStatus))]
+    [NotifyPropertyChangedFor(nameof(IsPictureCovered))]
     public partial bool IsLogoShown { get; set; }
 
     /// <summary>When the live item went live; countdowns count from here.</summary>
@@ -142,6 +194,9 @@ public sealed partial class LiveController : ViewModelBase, IDisposable
 
     /// <summary>Plays the live theme's background video, silent and looping.</summary>
     public MediaPlayback BackgroundPlayback { get; } = new() { Loop = true, NoAudio = true };
+
+    /// <summary>Whether a black screen or the logo takes the picture's place.</summary>
+    public bool IsPictureCovered => IsBlack || IsLogoShown;
 
     /// <summary>True while the live slide is a video or audio item: shows the playback controls.</summary>
     public bool IsLiveMedia => Deck.CurrentSlide?.MediaPath is not null;
@@ -260,6 +315,7 @@ public sealed partial class LiveController : ViewModelBase, IDisposable
     public void Dispose()
     {
         _slideshowTimer?.Stop();
+        _countdownTimer?.Stop();
         Playback.Dispose();
         BackgroundPlayback.Dispose();
     }

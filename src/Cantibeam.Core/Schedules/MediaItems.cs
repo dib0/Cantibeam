@@ -17,8 +17,33 @@ public sealed class ImageItem(string path) : ScheduleItem
         [new Slide { Label = Title, ImagePath = Path }];
 }
 
+/// <summary>An item whose slides can move on by themselves: a group of pictures, a presentation or an announcement.</summary>
+public abstract class TimedItem : ScheduleItem
+{
+    /// <summary>The longest wait between slides.</summary>
+    public const int MaxAdvanceSeconds = 3600;
+
+    /// <summary>Seconds each slide shows before the next one comes by itself; 0 waits for Next, as usual.</summary>
+    public int AdvanceSeconds
+    {
+        get;
+        set => field = Math.Clamp(value, 0, MaxAdvanceSeconds);
+    }
+
+    /// <summary>After the last slide, starts again from the first (a slideshow before the service).</summary>
+    public bool Loop { get; set; }
+
+    /// <summary>Whether the slides move on by themselves.</summary>
+    public bool IsSlideshow => AdvanceSeconds > 0;
+
+    /// <summary>Whether there is something to show yet: a presentation first has to be made into pictures.</summary>
+    public virtual bool IsReady => true;
+
+    public override bool CanEnd => IsSlideshow && !Loop;
+}
+
 /// <summary>Several pictures in one schedule item, one slide each (Quelea's image group).</summary>
-public sealed class ImageGroupItem(string title, IReadOnlyList<string> paths) : ScheduleItem
+public sealed class ImageGroupItem(string title, IReadOnlyList<string> paths) : TimedItem
 {
     public IReadOnlyList<string> Paths { get; } = paths;
 
@@ -33,22 +58,6 @@ public sealed class ImageGroupItem(string title, IReadOnlyList<string> paths) : 
     public string Name { get; set; } = title;
 
     public override string Title => Name;
-
-    /// <summary>The longest wait between pictures in a slideshow.</summary>
-    public const int MaxAdvanceSeconds = 3600;
-
-    /// <summary>Seconds each picture shows before the next one comes by itself; 0 waits for Next, as usual.</summary>
-    public int AdvanceSeconds
-    {
-        get;
-        set => field = Math.Clamp(value, 0, MaxAdvanceSeconds);
-    }
-
-    /// <summary>After the last picture, starts again from the first (a slideshow before the service).</summary>
-    public bool Loop { get; set; }
-
-    /// <summary>Whether the pictures move on by themselves.</summary>
-    public bool IsSlideshow => AdvanceSeconds > 0;
 
     /// <summary>A title for pictures picked together: the name of their folder.</summary>
     public static string TitleFor(IReadOnlyList<string> paths) =>
@@ -68,6 +77,8 @@ public sealed class VideoItem(string path) : ScheduleItem
 
     public override ScheduleItemKind Kind => ScheduleItemKind.Video;
 
+    public override bool CanEnd => true;
+
     /// <summary>The name the file had when it was added; a schedule file stores media under made-up names.</summary>
     public string FileName { get; init; } = System.IO.Path.GetFileName(path);
 
@@ -86,6 +97,8 @@ public sealed class AudioItem(string path) : ScheduleItem
 
     public override ScheduleItemKind Kind => ScheduleItemKind.Audio;
 
+    public override bool CanEnd => true;
+
     /// <summary>The name the file had when it was added; a schedule file stores media under made-up names.</summary>
     public string FileName { get; init; } = System.IO.Path.GetFileName(path);
 
@@ -99,7 +112,7 @@ public sealed class AudioItem(string path) : ScheduleItem
 /// A PDF or PowerPoint presentation. The program renders its pages to pictures (<see cref="Pages"/>)
 /// after it is added or opened; until then, or when that fails, one slide says so.
 /// </summary>
-public sealed class PresentationItem(string path) : ScheduleItem
+public sealed class PresentationItem(string path) : TimedItem
 {
     public string Path { get; } = path;
 
@@ -115,6 +128,8 @@ public sealed class PresentationItem(string path) : ScheduleItem
     /// <summary>One picture per page, in order; empty until rendered.</summary>
     public IReadOnlyList<string> Pages { get; set; } = [];
 
+    public override bool IsReady => Pages.Count > 0;
+
     public override IReadOnlyList<Slide> BuildSlides(SlideOptions options)
     {
         if (Pages.Count == 0)
@@ -127,7 +142,7 @@ public sealed class PresentationItem(string path) : ScheduleItem
 }
 
 /// <summary>Free text, for announcements or a custom slide. Blank lines separate slides.</summary>
-public sealed class TextItem(string title, string text) : ScheduleItem
+public sealed class TextItem(string title, string text) : TimedItem
 {
     public string Name { get; set; } = title;
 

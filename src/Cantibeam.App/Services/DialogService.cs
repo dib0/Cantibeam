@@ -90,15 +90,19 @@ public sealed class DialogService(Window owner, AppServices services) : IDialogS
     public async Task<bool> ShowOptionsAsync()
     {
         var screens = ProjectorHost.Describe(owner.Screens.All);
-        var vm = new OptionsViewModel(services.Settings, screens, services.Themes.Select(t => t.Name), services.Bibles.Bibles.Select(b => b.Name))
+        var vm = new OptionsViewModel(services.Settings, screens, services.Themes.Select(t => t.Name), services.Bibles.All.Select(b => b.Name))
         {
             RemoteCertificateFingerprint = RemoteCertificate.TryFingerprint(services.Paths.RemoteCertificateFile) ?? string.Empty,
             DefaultBackupFolder = services.Paths.BackupsDirectory,
             MidiDeviceNames = new Midi.WinMmMidiInputs().Names(),
+            MidiOutputNames = SignalSender.MidiOutputs(),
             PickFolder = () => PickFolderAsync(Loc.T("Folder for automatic backups")),
             PickImage = () => OpenFileAsync(Loc.T("Choose the logo"), new FileFilter(Loc.T("Images"), "*.png", "*.jpg", "*.jpeg", "*.bmp", "*.gif", "*.webp")),
             CopyText = text => owner.Clipboard is { } clipboard ? Avalonia.Input.Platform.ClipboardExtensions.SetTextAsync(clipboard, text) : Task.CompletedTask,
         };
+        using var tester = new SignalSender(() => vm.MidiOutput?.Device);
+        vm.SendSignal = tester.SendAsync;
+        _ = vm.LoadSoundDevicesAsync(Task.Run(MediaPlayback.SoundDevices));
         var ok = await new OptionsWindow { DataContext = vm }.ShowDialog<bool>(owner);
         if (ok)
         {
@@ -115,9 +119,9 @@ public sealed class DialogService(Window owner, AppServices services) : IDialogS
         await new QueleaImportWindow { DataContext = vm }.ShowDialog<bool>(owner);
     }
 
-    public async Task<AnnouncementViewModel?> EditAnnouncementAsync(string title, string text, string? backgroundPath = null, string? backgroundName = null, string? heading = null, string? link = null)
+    public async Task<AnnouncementViewModel?> EditAnnouncementAsync(string title, string text, string? backgroundPath = null, string? backgroundName = null, string? heading = null, string? link = null, int seconds = 0, bool startAgain = false)
     {
-        var vm = new AnnouncementViewModel(title, text, backgroundPath, backgroundName) { OpenFile = (t, filter) => OpenFileAsync(t, filter), Heading = heading ?? string.Empty, Link = link ?? string.Empty };
+        var vm = new AnnouncementViewModel(title, text, backgroundPath, backgroundName) { OpenFile = (t, filter) => OpenFileAsync(t, filter), Heading = heading ?? string.Empty, Link = link ?? string.Empty, Timing = new SlideshowViewModel(title, seconds, startAgain, slides: true) };
         return await new AnnouncementWindow { DataContext = vm }.ShowDialog<bool>(owner) && vm.IsValid ? vm : null;
     }
 
@@ -130,9 +134,12 @@ public sealed class DialogService(Window owner, AppServices services) : IDialogS
         return await new PlanPickerWindow { DataContext = vm }.ShowDialog<PlanChoice?>(owner) is not null ? vm : null;
     }
 
-    public async Task<SlideshowViewModel?> EditSlideshowAsync(string title, int seconds, bool startAgain)
+    public async Task<ItemActionsViewModel?> EditItemActionsAsync(ItemActionsViewModel editor) =>
+        await new ItemActionsWindow { DataContext = editor }.ShowDialog<bool>(owner) ? editor : null;
+
+    public async Task<SlideshowViewModel?> EditSlideshowAsync(string title, int seconds, bool startAgain, bool slides = false)
     {
-        var vm = new SlideshowViewModel(title, seconds, startAgain);
+        var vm = new SlideshowViewModel(title, seconds, startAgain, slides);
         return await new SlideshowWindow { DataContext = vm }.ShowDialog<bool>(owner) ? vm : null;
     }
 
@@ -140,6 +147,37 @@ public sealed class DialogService(Window owner, AppServices services) : IDialogS
     {
         var vm = new CountdownViewModel(title, spec);
         return await new CountdownWindow { DataContext = vm }.ShowDialog<bool>(owner) ? vm : null;
+    }
+
+    private QuestionsWindow? _questions;
+
+    public Task ShowQuestionsAsync(QuestionsViewModel questions)
+    {
+        if (_questions is { } open)
+        {
+            open.Activate();
+            return Task.CompletedTask;
+        }
+
+        _questions = new QuestionsWindow { DataContext = questions };
+        _questions.Closed += (_, _) => _questions = null;
+        _questions.Show(owner);
+        return Task.CompletedTask;
+    }
+
+    public async Task<DesignViewModel?> EditDesignAsync(string title, IReadOnlyList<Core.Schedules.DesignPage> pages, Core.Themes.Theme theme, int seconds, bool startAgain)
+    {
+        var vm = new DesignViewModel(title, pages, theme, seconds, startAgain)
+        {
+            PickPicture = () => OpenFileAsync(Loc.T("Choose a picture"), new FileFilter(Loc.T("Images"), "*.png", "*.jpg", "*.jpeg", "*.bmp", "*.gif", "*.webp")),
+        };
+        return await new DesignWindow { DataContext = vm }.ShowDialog<bool>(owner) ? vm : null;
+    }
+
+    public async Task<WebItemViewModel?> EditWebAsync(string title, string address)
+    {
+        var vm = new WebItemViewModel(title, address);
+        return await new WebItemWindow { DataContext = vm }.ShowDialog<bool>(owner) && vm.IsValid ? vm : null;
     }
 
     public async Task ShowNoticesAsync(Core.Schedules.NoticeBoard board)

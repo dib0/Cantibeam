@@ -39,8 +39,10 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     /// network are in <see cref="NetworkServers"/> and the AI service is used through <see cref="AiWorkflows"/>.
     /// They are made by <see cref="AppComposition"/>.
     /// </summary>
-    public MainWindowViewModel(AppServices services, IDialogService dialogs, ScheduleDocument document, LiveController live, NetworkServers network, AiWorkflows ai, ProblemList problems, PortalConnection portal, UpdateChecker updates)
+    public MainWindowViewModel(AppServices services, IDialogService dialogs, ScheduleDocument document, LiveController live, NetworkServers network, AiWorkflows ai, ProblemList problems, PortalConnection portal, UpdateChecker updates, ISignalSender signals, IServiceRecorder recorder)
     {
+        _signals = signals;
+        live.Finished += OnLiveFinished;
         _updates = updates;
         _portal = portal;
         PortalStatus = PortalViewModel.SyncLine(portal.Sync);
@@ -51,7 +53,19 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         Problems = problems;
         Document = document;
         LiveControl = live;
-        LiveControl.Playback.FadeOutMilliseconds = services.Settings.MediaFadeOutMilliseconds;
+        Music = new MusicPlayer(services.Settings, services.SaveSettingsAsync);
+        Music.Problem += message => ReportProblem(message);
+        live.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(LiveController.IsLiveMedia))
+            {
+                Music.Wait(LiveControl.IsLiveMedia || Live.CurrentSlide?.WebAddress is not null);
+            }
+        };
+        ApplySoundSettings();
+        Recording = new RecordingViewModel(services.Settings, services.SaveSettingsAsync, recorder, dialogs.PickFolderAsync);
+        Recording.Problem += message => ReportProblem(message);
+        Questions = new QuestionsViewModel(network.Questions, ShowQuestion, AddQuestionInvitation);
         Output2 = new Output2ViewModel(services.Settings, () => services.Themes, live);
         Stage = new StageDisplay(live);
         Shortcuts = new ShortcutMap(services.Settings);
@@ -64,7 +78,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         Library = new SongLibraryViewModel(services.Songs);
         ErrorHandling.Reported += OnErrorReported;
         _services.Bibles.Changed += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
-            Bible.SetBibles(_services.Bibles.Bibles, _services.Settings.DefaultBible, _services.Settings.SecondBible));
+            Bible.SetBibles(_services.Bibles.All, _services.Settings.DefaultBible, _services.Settings.SecondBible, _services.Settings.MoreBibles));
         Document.Changed += (_, _) =>
         {
             _scheduleRevision++;
@@ -127,6 +141,11 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             if (e.PropertyName == nameof(BibleViewModel.SecondBible) && Bible.SecondBible is { } option && option.Bible?.Name != _services.Settings.SecondBible)
             {
                 _services.Settings.SecondBible = option.Bible?.Name;
+                SecondBibleSaved = SaveQuietlyAsync();
+            }
+            else if (e.PropertyName is nameof(BibleViewModel.ThirdBible) or nameof(BibleViewModel.FourthBible) && !Bible.MoreBibles.SequenceEqual(_services.Settings.MoreBibles))
+            {
+                _services.Settings.MoreBibles = [.. Bible.MoreBibles];
                 SecondBibleSaved = SaveQuietlyAsync();
             }
         };
@@ -356,7 +375,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     public SlideDeckViewModel Live => LiveControl.Deck;
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(RemoveFromScheduleCommand), nameof(MoveUpCommand), nameof(MoveDownCommand), nameof(GoLiveCommand), nameof(GoLiveAtCommand), nameof(EditScheduleItemCommand))]
+    [NotifyCanExecuteChangedFor(nameof(RemoveFromScheduleCommand), nameof(MoveUpCommand), nameof(MoveDownCommand), nameof(GoLiveCommand), nameof(GoLiveAtCommand), nameof(EditScheduleItemCommand), nameof(EditItemActionsCommand), nameof(ToggleSheetMusicCommand), nameof(ChooseSheetMusicCommand))]
+    [NotifyPropertyChangedFor(nameof(IsSheetMusicShown))]
     public partial ScheduleItem? SelectedScheduleItem { get; set; }
 
     public string? LogoPath => _services.Settings.LogoPath;
@@ -396,6 +416,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         var (addresses, problem) = await _network.ApplyRemoteAsync();
         RemoteStatus = addresses;
         PhoneLinks = _network.PhoneLinks;
+        Questions.Address = _network.QuestionsAddress;
         if (problem is not null)
         {
             ReportProblem(problem);
@@ -428,7 +449,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             label = s.Label,
             lines = s.Lines.Select(l => Core.Lyrics.InlineFormat.Strip(Core.Schedules.SlideFields.Expand(l, Stage.FieldValue))),
             chords = s.ChordLines.Select(Stage.TransposeChords),
-            translation = s.TranslationLines.Select(l => Core.Lyrics.InlineFormat.Strip(Core.Schedules.SlideFields.Expand(l, Stage.FieldValue))),
+            translation = s.TranslationLines.Concat(s.MoreColumns).Select(l => Core.Lyrics.InlineFormat.Strip(Core.Schedules.SlideFields.Expand(l, Stage.FieldValue))),
             translations = i < translationsPerSlide.Count ? translationsPerSlide[i] : null,
         }),
         schedule = ScheduleItems.Select(i => new { title = i.Title, kind = KindName(i.Kind) }),
@@ -519,6 +540,24 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             case "stopwatch-reset":
                 Stage.ResetStopwatchCommand.Execute(null);
                 break;
+            case "stopwatch-restart":
+                Stage.RestartStopwatch();
+                break;
+            case "music":
+                Music.ToggleCommand.Execute(null);
+                break;
+            case "music-play" when !string.IsNullOrWhiteSpace(command.Text):
+                Music.Play(command.Text.Trim());
+                break;
+            case "music-stop":
+                Music.Stop();
+                break;
+            case "music-next":
+                Music.NextCommand.Execute(null);
+                break;
+            case "signal" when !string.IsNullOrWhiteSpace(command.Text):
+                SendSignal(command.Text.Trim());
+                break;
             case "transpose-up":
                 Stage.TransposeUpCommand.Execute(null);
                 break;
@@ -594,7 +633,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         var count = await _services.Songs.CountAsync();
         StatusText = count == 1 ? Loc.T("1 song. Loading Bibles...") : Loc.F("{0} songs. Loading Bibles...", count);
         var errors = await _services.LoadBiblesAsync();
-        Bible.SetBibles(_services.Bibles.Bibles, _services.Settings.DefaultBible, _services.Settings.SecondBible);
+        Bible.SetBibles(_services.Bibles.All, _services.Settings.DefaultBible, _services.Settings.SecondBible, _services.Settings.MoreBibles);
         StatusText = Loc.F("Songs: {0}, Bibles: {1}", count, _services.Bibles.Bibles.Count) + (errors.Count > 0 ? " " + Loc.F("(Bible files that could not be read: {0})", errors.Count) : string.Empty);
         if (_services.SettingsStore.UnreadSettings is { Count: > 0 } unread)
         {
@@ -829,14 +868,14 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             case SongItem song:
                 await EditScheduleSongAsync(song);
                 break;
-            case TextItem text when await _dialogs.EditAnnouncementAsync(text.Title, text.Text, text.BackgroundPath, text.BackgroundName, text.Heading, text.Link) is { } edited:
+            case TextItem text when await _dialogs.EditAnnouncementAsync(text.Title, text.Text, text.BackgroundPath, text.BackgroundName, text.Heading, text.Link, text.AdvanceSeconds, text.Loop) is { } edited:
             {
-                var before = (text.Name, text.Text, text.BackgroundPath, text.BackgroundName, text.Heading, text.Link);
-                var after = (string.IsNullOrWhiteSpace(edited.Title) ? Loc.T("Announcement") : edited.Title.Trim(), edited.Text, edited.BackgroundPath, edited.BackgroundName, NullIfBlank(edited.Heading), NullIfBlank(edited.Link));
+                var before = (text.Name, text.Text, text.BackgroundPath, text.BackgroundName, text.Heading, text.Link, text.AdvanceSeconds, text.Loop);
+                var after = (string.IsNullOrWhiteSpace(edited.Title) ? Loc.T("Announcement") : edited.Title.Trim(), edited.Text, edited.BackgroundPath, edited.BackgroundName, NullIfBlank(edited.Heading), NullIfBlank(edited.Link), edited.Timing.Seconds, edited.Timing.Loop);
                 Document.Edit(
                     text,
-                    () => (text.Name, text.Text, text.BackgroundPath, text.BackgroundName, text.Heading, text.Link) = before,
-                    () => (text.Name, text.Text, text.BackgroundPath, text.BackgroundName, text.Heading, text.Link) = after);
+                    () => (text.Name, text.Text, text.BackgroundPath, text.BackgroundName, text.Heading, text.Link, text.AdvanceSeconds, text.Loop) = before,
+                    () => (text.Name, text.Text, text.BackgroundPath, text.BackgroundName, text.Heading, text.Link, text.AdvanceSeconds, text.Loop) = after);
                 break;
             }
 
@@ -845,6 +884,30 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
                 var before = (group.Name, group.AdvanceSeconds, group.Loop);
                 var after = (string.IsNullOrWhiteSpace(edited.Title) ? group.Name : edited.Title.Trim(), edited.Seconds, edited.Loop);
                 Document.Edit(group, () => (group.Name, group.AdvanceSeconds, group.Loop) = before, () => (group.Name, group.AdvanceSeconds, group.Loop) = after);
+                break;
+            }
+
+            case PresentationItem presentation when await _dialogs.EditSlideshowAsync(presentation.Title, presentation.AdvanceSeconds, presentation.Loop, slides: true) is { } edited:
+            {
+                var before = (presentation.AdvanceSeconds, presentation.Loop);
+                var after = (edited.Seconds, edited.Loop);
+                Document.Edit(presentation, () => (presentation.AdvanceSeconds, presentation.Loop) = before, () => (presentation.AdvanceSeconds, presentation.Loop) = after);
+                break;
+            }
+
+            case WebItem web when await _dialogs.EditWebAsync(web.Name, web.Address) is { } edited:
+            {
+                var before = (web.Name, web.Address);
+                var after = (edited.ResolvedTitle, edited.CleanAddress!);
+                Document.Edit(web, () => (web.Name, web.Address) = before, () => (web.Name, web.Address) = after);
+                break;
+            }
+
+            case DesignItem design when await _dialogs.EditDesignAsync(design.Name, design.Pages, ThemeFor(design), design.AdvanceSeconds, design.Loop) is { } edited:
+            {
+                var before = (design.Name, design.Pages, design.AdvanceSeconds, design.Loop);
+                var after = (edited.ResolvedTitle, edited.Pages, edited.Timing.Seconds, edited.Timing.Loop);
+                Document.Edit(design, () => (design.Name, design.Pages, design.AdvanceSeconds, design.Loop) = before, () => (design.Name, design.Pages, design.AdvanceSeconds, design.Loop) = after);
                 break;
             }
 
@@ -858,7 +921,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         }
     }
 
-    private bool IsEditableSelected() => SelectedScheduleItem is SongItem or TextItem or CountdownItem or ImageGroupItem;
+    private bool IsEditableSelected() => SelectedScheduleItem is SongItem or TextItem or CountdownItem or ImageGroupItem or PresentationItem or WebItem or DesignItem;
 
     /// <summary>Shows an edit in the schedule list, the preview and, when it is live, on screen.</summary>
     private void OnItemEdited(ScheduleItem item)
@@ -1068,6 +1131,24 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     }
 
     [RelayCommand]
+    private async Task AddWebAsync()
+    {
+        if (await _dialogs.EditWebAsync(string.Empty, string.Empty) is { CleanAddress: { } address } added)
+        {
+            AddItem(new WebItem(added.ResolvedTitle, address));
+        }
+    }
+
+    [RelayCommand]
+    private async Task AddDesignAsync()
+    {
+        if (await _dialogs.EditDesignAsync(Loc.T("Own slides"), [], ThemeFor(null), 0, false) is { } edited)
+        {
+            AddItem(new DesignItem(edited.ResolvedTitle, edited.Pages) { AdvanceSeconds = edited.Timing.Seconds, Loop = edited.Timing.Loop });
+        }
+    }
+
+    [RelayCommand]
     private async Task AddAnnouncementAsync()
     {
         if (await _dialogs.EditAnnouncementAsync(Loc.T("Announcement"), string.Empty) is { } edited)
@@ -1078,6 +1159,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
                 BackgroundName = edited.BackgroundName,
                 Heading = NullIfBlank(edited.Heading),
                 Link = NullIfBlank(edited.Link),
+                AdvanceSeconds = edited.Timing.Seconds,
+                Loop = edited.Timing.Loop,
             });
         }
     }
@@ -1275,14 +1358,14 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     {
         await CheckFilesAsync(ScheduleItems, wait: null);
         PreparePresentations();
-        await Task.WhenAll(ScheduleItems.OfType<PresentationItem>().Select(i => _prepareTasks.TryGetValue(i, out var task) ? task : Task.CompletedTask));
+        await Task.WhenAll(ScheduleItems.Select(i => _prepareTasks.TryGetValue(i, out var task) ? task : Task.CompletedTask));
         var findings = ServiceCheck.Run(new ServiceCheckInput
         {
             Items = [.. ScheduleItems],
             Settings = _services.Settings,
             Screens = _projector?.Screens ?? [],
             MainWindowScreen = _projector?.MainWindowScreen,
-            MediaUnavailable = ScheduleItems.Any(i => i is VideoItem or AudioItem) ? LiveControl.Playback.Availability() : null,
+            MediaUnavailable = ScheduleItems.Any(i => i is VideoItem or AudioItem or WebItem { IsStreamed: true }) ? LiveControl.Playback.Availability() : null,
             IsModified = Document.IsModified,
             ThemeOf = ThemeFor,
         });
@@ -1302,31 +1385,41 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         ImageGroupItem => Path.GetFileName(path),
         TextItem { BackgroundName: { Length: > 0 } name } => name,
         TextItem => Path.GetFileName(path),
+        DesignItem design => design.NameOf(path) ?? Path.GetFileName(path),
         _ => item.Files.Count == 1 && item.Title.Length > 0 ? item.Title : Path.GetFileName(path),
     };
 
-    private readonly HashSet<PresentationItem> _preparing = [];
+    private readonly HashSet<ScheduleItem> _preparing = [];
 
     // The preparation of each presentation, so the pre-service check can wait for the ones still running.
-    private readonly Dictionary<PresentationItem, Task> _prepareTasks = [];
+    private readonly Dictionary<ScheduleItem, Task> _prepareTasks = [];
 
     /// <summary>Renders the pages of presentations that were added or opened, in the background.</summary>
     private void PreparePresentations()
     {
+        RefreshOnlinePassages();
         foreach (var item in ScheduleItems.OfType<PresentationItem>())
         {
             if (item.Pages.Count == 0 && item.Problem is null && _preparing.Add(item))
             {
-                _prepareTasks[item] = PreparePresentationAsync(item);
+                _prepareTasks[item] = PreparePagesAsync(item, async () => item.Pages = await _services.Presentations.PrepareAsync(item.Path));
+            }
+        }
+
+        foreach (var song in ScheduleItems.OfType<SongItem>())
+        {
+            if (song is { ShowSheetMusic: true, SheetPages.Count: 0, Problem: null, SheetMusic: { } sheet } && _preparing.Add(song))
+            {
+                _prepareTasks[song] = PreparePagesAsync(song, async () => song.SheetPages = await _services.Presentations.PrepareSheetAsync(sheet));
             }
         }
     }
 
-    private async Task PreparePresentationAsync(PresentationItem item)
+    private async Task PreparePagesAsync(ScheduleItem item, Func<Task> prepare)
     {
         try
         {
-            item.Pages = await _services.Presentations.PrepareAsync(item.Path);
+            await prepare();
         }
         catch (PresentationException ex)
         {
@@ -1823,6 +1916,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
 
         CheckFiles([item]);
         LiveControl.Show(item, Preview.Slides, Preview.Theme, Math.Max(0, Preview.SelectedIndex), keepScreen);
+        RunItemActions(item);
         if (item is SongItem song && _services.Settings.LogSongUsage)
         {
             _songUse = RecordSongUseAsync(song.Song);
@@ -2291,7 +2385,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         {
             await _services.SaveSettingsAsync();
             OnPropertyChanged(nameof(FadeMilliseconds));
-            LiveControl.Playback.FadeOutMilliseconds = _services.Settings.MediaFadeOutMilliseconds;
+            ApplySoundSettings();
+            _services.ApplyOnlineBibles();
             OnPropertyChanged(nameof(MinFontSize));
             OnPropertyChanged(nameof(MaxFontSize));
             OnPropertyChanged(nameof(StageShowChords));
@@ -2336,7 +2431,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         await _dialogs.ShowQueleaImportAsync();
         await Library.RefreshAsync();
         await _services.LoadBiblesAsync();
-        Bible.SetBibles(_services.Bibles.Bibles, _services.Settings.DefaultBible, _services.Settings.SecondBible);
+        Bible.SetBibles(_services.Bibles.All, _services.Settings.DefaultBible, _services.Settings.SecondBible, _services.Settings.MoreBibles);
         RefreshPreview(Preview.SelectedIndex);
         await RefreshMediaAsync();
     }
@@ -2534,6 +2629,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         _goLiveTimer?.Stop();
         _healthTimer?.Stop();
         _standby?.Dispose();
+        Music.Dispose();
+        Recording.Dispose();
         Captions.Dispose();
         Scripture.Dispose();
         Stage.Dispose();

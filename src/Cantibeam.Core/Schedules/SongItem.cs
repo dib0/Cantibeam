@@ -13,6 +13,17 @@ public sealed class SongItem(Song song) : ScheduleItem
 
     public override ScheduleItemKind Kind => ScheduleItemKind.Song;
 
+    /// <summary>A PDF or picture with the sheet music, when one was chosen.</summary>
+    public string? SheetMusic { get; set; }
+
+    /// <summary>Shows the sheet music instead of the words.</summary>
+    public bool ShowSheetMusic { get; set; }
+
+    /// <summary>The sheet music cut into slides, as pictures; empty until the program made them.</summary>
+    public IReadOnlyList<string> SheetPages { get; set; } = [];
+
+    public override IReadOnlyList<string> Files => ShowSheetMusic && SheetMusic is { Length: > 0 } sheet ? [sheet] : [];
+
     /// <summary>
     /// The verses to sing in this service, such as "1, 3, 5"; null sings the whole song in its own order. The song in
     /// the library keeps all its verses.
@@ -43,6 +54,13 @@ public sealed class SongItem(Song song) : ScheduleItem
     public override IReadOnlyList<Slide> BuildSlides(SlideOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
+        if (ShowSheetMusic)
+        {
+            return SheetPages.Count == 0
+                ? [new Slide { Label = Title, Lines = [Title, Problem ?? CoreText.T("Preparing the slides...")], IsProse = true }]
+                : [.. SheetPages.Select((page, i) => new Slide { Label = CoreText.F("Sheet {0}", i + 1), ImagePath = page })];
+        }
+
         var sections = SectionsShown();
         IReadOnlyList<SongSection>? translated = null;
         if (!string.IsNullOrEmpty(Translation) && Song.Translations.TryGetValue(Translation, out var tlyrics))

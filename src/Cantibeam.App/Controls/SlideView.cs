@@ -23,6 +23,9 @@ public sealed class SlideView : Control
 
     /// <summary>Leave out the theme's background picture or video: the text shows on black.</summary>
     public static readonly StyledProperty<bool> HideBackgroundProperty = AvaloniaProperty.Register<SlideView, bool>(nameof(HideBackground));
+
+    /// <summary>Leave the background out altogether, so the text can be laid over another picture (NDI with transparency).</summary>
+    public static readonly StyledProperty<bool> IsTransparentProperty = AvaloniaProperty.Register<SlideView, bool>(nameof(IsTransparent));
     public static readonly StyledProperty<int> FadeMillisecondsProperty = AvaloniaProperty.Register<SlideView, int>(nameof(FadeMilliseconds));
     public static readonly StyledProperty<double> MinFontSizeProperty = AvaloniaProperty.Register<SlideView, double>(nameof(MinFontSize), 24);
     public static readonly StyledProperty<double> MaxFontSizeProperty = AvaloniaProperty.Register<SlideView, double>(nameof(MaxFontSize), 96);
@@ -75,7 +78,7 @@ public sealed class SlideView : Control
 
     static SlideView()
     {
-        AffectsRender<SlideView>(SlideProperty, SlideThemeProperty, IsBlackProperty, HideTextProperty, HideBackgroundProperty, ShowLogoProperty, LogoPathProperty, LogoSizePercentProperty, StageModeProperty, NextSlideProperty, ShowChordsProperty, ChordTransposeProperty, WholeNextSlideProperty, StageTextScaleProperty, MinFontSizeProperty, MaxFontSizeProperty);
+        AffectsRender<SlideView>(SlideProperty, SlideThemeProperty, IsBlackProperty, HideTextProperty, HideBackgroundProperty, IsTransparentProperty, ShowLogoProperty, LogoPathProperty, LogoSizePercentProperty, StageModeProperty, NextSlideProperty, ShowChordsProperty, ChordTransposeProperty, WholeNextSlideProperty, StageTextScaleProperty, MinFontSizeProperty, MaxFontSizeProperty);
         ClipToBoundsProperty.OverrideDefaultValue<SlideView>(true);
     }
 
@@ -89,6 +92,7 @@ public sealed class SlideView : Control
     public bool IsBlack { get => GetValue(IsBlackProperty); set => SetValue(IsBlackProperty, value); }
     public bool HideText { get => GetValue(HideTextProperty); set => SetValue(HideTextProperty, value); }
     public bool HideBackground { get => GetValue(HideBackgroundProperty); set => SetValue(HideBackgroundProperty, value); }
+    public bool IsTransparent { get => GetValue(IsTransparentProperty); set => SetValue(IsTransparentProperty, value); }
     public int FadeMilliseconds { get => GetValue(FadeMillisecondsProperty); set => SetValue(FadeMillisecondsProperty, value); }
 
     /// <summary>The fade in use: the live theme's own transition, or the one from Options. The stage view never fades.</summary>
@@ -260,10 +264,19 @@ public sealed class SlideView : Control
             }
         }
 
-        context.FillRectangle(Brushes.Black, bounds);
+        if (!IsTransparent)
+        {
+            context.FillRectangle(Brushes.Black, bounds);
+        }
+
         if (_previous is { } previous)
         {
-            DrawFrame(context, bounds, previous, ref _previousLayoutCache);
+            // Without a background the new text does not cover the old: the old fades out as the new fades in.
+            using (context.PushOpacity(IsTransparent ? 1 - progress : 1))
+            {
+                DrawFrame(context, bounds, previous, ref _previousLayoutCache);
+            }
+
             using (context.PushOpacity(progress))
             {
                 DrawFrame(context, bounds, current, ref _layoutCache);
@@ -281,13 +294,22 @@ public sealed class SlideView : Control
     {
         if (frame.IsBlack)
         {
+            if (IsTransparent)
+            {
+                return; // Nothing over the camera picture.
+            }
+
             context.FillRectangle(Brushes.Black, bounds);
             return;
         }
 
         if (frame.ShowLogo && !StageMode)
         {
-            context.FillRectangle(Brushes.Black, bounds);
+            if (!IsTransparent)
+            {
+                context.FillRectangle(Brushes.Black, bounds);
+            }
+
             if (Picture(LogoPath) is { } logo)
             {
                 var size = Math.Clamp(LogoSizePercent, 5, 100) / 100;
@@ -327,6 +349,16 @@ public sealed class SlideView : Control
             return;
         }
 
+        if (slide.Design is { } design)
+        {
+            if (!frame.HideText)
+            {
+                DrawDesign(context, bounds, design, theme, scale);
+            }
+
+            return;
+        }
+
         if (slide.ImagePath is { } image)
         {
             context.FillRectangle(Brushes.Black, bounds);
@@ -348,6 +380,18 @@ public sealed class SlideView : Control
             else if (ShowMediaLabels)
             {
                 DrawCaption(context, bounds, scale, "▶  " + Path.GetFileName(video));
+            }
+
+            return;
+        }
+
+        if (slide.WebAddress is { } page)
+        {
+            // On the projector a browser lies over this; see WebPageView.
+            context.FillRectangle(Brushes.Black, bounds);
+            if (ShowMediaLabels)
+            {
+                DrawCaption(context, bounds, scale, "◎  " + page);
             }
 
             return;
@@ -380,6 +424,97 @@ public sealed class SlideView : Control
         context.DrawText(label, new Point(bounds.Width * 0.05, (bounds.Height - label.Height) / 2));
     }
 
+    // The texts of own slides at the size that fits their box: a fade draws them many times.
+    private readonly Dictionary<(DesignElement Element, string Text, string Font, double Scale, bool Shadow), FormattedText> _designTexts = [];
+
+    private void DrawDesign(DrawingContext context, Rect bounds, DesignPage page, Theme theme, double scale)
+    {
+        if (page.Background is { } background && !HideBackground && !IsTransparent)
+        {
+            context.FillRectangle(new SolidColorBrush(ToColor(background)), bounds);
+        }
+
+        foreach (var e in page.Elements)
+        {
+            var box = new Rect(e.X / 100 * bounds.Width, e.Y / 100 * bounds.Height, e.Width / 100 * bounds.Width, e.Height / 100 * bounds.Height);
+            var fill = e.Fill.A > 0 ? new SolidColorBrush(ToColor(e.Fill)) : null;
+            var pen = e.LineWidth > 0 ? new Pen(new SolidColorBrush(ToColor(e.Color)), e.LineWidth * scale) : null;
+            switch (e.Kind)
+            {
+                case DesignKind.Rectangle:
+                    context.DrawRectangle(fill, pen, box);
+                    break;
+                case DesignKind.Ellipse:
+                    context.DrawEllipse(fill, pen, box);
+                    break;
+                case DesignKind.Line when pen is not null:
+                    // A flat box is a straight line, not one that slopes a little.
+                    context.DrawLine(pen,
+                        e.Width <= DesignElement.MinSize ? new Point(box.Center.X, box.Top) : e.Height <= DesignElement.MinSize ? new Point(box.Left, box.Center.Y) : box.TopLeft,
+                        e.Width <= DesignElement.MinSize ? new Point(box.Center.X, box.Bottom) : e.Height <= DesignElement.MinSize ? new Point(box.Right, box.Center.Y) : box.BottomRight);
+                    break;
+                case DesignKind.Picture when Picture(e.Path) is { } bitmap:
+                    var place = Fit(bitmap.Size, box, cover: false);
+                    context.DrawImage(bitmap, place);
+                    if (pen is not null)
+                    {
+                        context.DrawRectangle(pen, place);
+                    }
+
+                    break;
+                case DesignKind.Text:
+                    if (fill is not null)
+                    {
+                        context.FillRectangle(fill, box);
+                    }
+
+                    var shown = Core.Lyrics.InlineFormat.Strip(SlideFields.Expand(e.Text, FieldValue));
+                    if (string.IsNullOrWhiteSpace(shown))
+                    {
+                        break;
+                    }
+
+                    var text = DesignText(e, shown, theme, box, scale, shadow: false);
+                    var origin = new Point(box.Left, box.Center.Y - text.Height / 2);
+                    if (theme.Shadow.Enabled && fill is null)
+                    {
+                        context.DrawText(DesignText(e, shown, theme, box, scale, shadow: true), origin + new Vector(theme.Shadow.OffsetX * scale, theme.Shadow.OffsetY * scale));
+                    }
+
+                    context.DrawText(text, origin);
+                    break;
+            }
+        }
+    }
+
+    private FormattedText DesignText(DesignElement e, string shown, Theme theme, Rect box, double scale, bool shadow)
+    {
+        var font = e.FontFamily.Length > 0 ? e.FontFamily : theme.FontFamily;
+        var key = (e, shown, font, scale, shadow);
+        if (_designTexts.TryGetValue(key, out var known))
+        {
+            return known;
+        }
+
+        var brush = new SolidColorBrush(ToColor(shadow ? theme.Shadow.Color : e.Color));
+        var align = e.Align switch { TextAlign.Left => TextAlignment.Left, TextAlign.Right => TextAlignment.Right, _ => TextAlignment.Center };
+        FormattedText At(double size) => Text(shown, font, size, e.Bold ? FontWeight.Bold : FontWeight.Normal, e.Italic ? FontStyle.Italic : FontStyle.Normal, brush, box.Width, align);
+        var size = e.FontSize * scale;
+        var text = At(size);
+        while (text.Height > box.Height && size > 8 * scale)
+        {
+            size *= 0.94;
+            text = At(size);
+        }
+
+        if (_designTexts.Count > 200)
+        {
+            _designTexts.Clear();
+        }
+
+        return _designTexts[key] = text;
+    }
+
     private void OnFrameReady(object? sender, EventArgs e)
     {
         if (Slide?.VideoPath is not null || _previous?.Slide?.VideoPath is not null)
@@ -390,6 +525,11 @@ public sealed class SlideView : Control
 
     private void DrawBackground(DrawingContext context, Rect bounds, Theme theme)
     {
+        if (IsTransparent)
+        {
+            return;
+        }
+
         if (HideBackground)
         {
             context.FillRectangle(Brushes.Black, bounds);
@@ -645,7 +785,7 @@ public sealed class SlideView : Control
         var transStyle = theme.TranslateItalic ? FontStyle.Italic : FontStyle.Normal;
         if (slide.SideBySide && translation is not null && !stage)
         {
-            return LayoutColumns(bounds, area, margin, footer, Core.Lyrics.InlineFormat.Strip(mainText), Core.Lyrics.InlineFormat.Strip(translation), theme, weight, style, brush, transWeight, transStyle, tBrush, shadowBrush, align, scale);
+            return LayoutColumns(bounds, area, margin, footer, [Core.Lyrics.InlineFormat.Strip(mainText), Core.Lyrics.InlineFormat.Strip(translation), .. slide.MoreColumns.Select(t => theme.Uppercase ? Core.Lyrics.InlineFormat.Strip(t).ToUpper(CultureInfo.CurrentCulture) : Core.Lyrics.InlineFormat.Strip(t))], theme, weight, style, brush, transWeight, transStyle, tBrush, shadowBrush, align, scale);
         }
 
         // A song's translation goes line by line: each lyric line with its translated line under it, as in
@@ -837,7 +977,7 @@ public sealed class SlideView : Control
     public bool Overflows(Slide slide, Theme? theme, Size size)
     {
         ArgumentNullException.ThrowIfNull(slide);
-        if (slide.ImagePath is not null || slide.VideoPath is not null || slide.AudioPath is not null || slide.Lines.Count == 0 || size.Width <= 0 || size.Height <= 0)
+        if (slide.ImagePath is not null || slide.VideoPath is not null || slide.AudioPath is not null || slide.Design is not null || slide.Lines.Count == 0 || size.Width <= 0 || size.Height <= 0)
         {
             return false;
         }
@@ -847,17 +987,21 @@ public sealed class SlideView : Control
     }
 
     /// <summary>
-    /// Two texts in columns of equal width at the same size, as two Bible translations: the first on the left
-    /// (on the right for right-to-left text), each wrapped in its column, the largest size at which both fit.
+    /// Texts in columns of equal width at the same size, as Bible translations: the first on the left (on the right
+    /// for right-to-left text), each wrapped in its column, the largest size at which all fit. Four go two by two.
     /// </summary>
-    private LayoutCache LayoutColumns(Rect bounds, Rect area, double margin, FormattedText? footer, string first, string second, Theme theme,
+    private LayoutCache LayoutColumns(Rect bounds, Rect area, double margin, FormattedText? footer, IReadOnlyList<string> texts, Theme theme,
         FontWeight weight, FontStyle style, IBrush brush, FontWeight secondWeight, FontStyle secondStyle, IBrush secondBrush, IBrush shadowBrush, TextAlignment align, double scale)
     {
         var gap = area.Width * 0.04;
-        var width = (area.Width - gap) / 2;
-        FormattedText Left(double size, IBrush b) => Text(first, theme.FontFamily, size, weight, style, b, width, align);
-        FormattedText Right(double size, IBrush b) => Text(second, theme.TranslateFontFamily, size, secondWeight, secondStyle, b, width, align);
-        bool Fits(double size) => Left(size, brush).Height <= area.Height && Right(size, secondBrush).Height <= area.Height;
+        var rows = texts.Count > 3 ? 2 : 1;
+        var columns = (texts.Count + rows - 1) / rows;
+        var width = (area.Width - gap * (columns - 1)) / columns;
+        var rowHeight = (area.Height - gap * (rows - 1)) / rows;
+        FormattedText Column(int i, double size, IBrush? one = null) => i == 0
+            ? Text(texts[0], theme.FontFamily, size, weight, style, one ?? brush, width, align)
+            : Text(texts[i], theme.TranslateFontFamily, size, secondWeight, secondStyle, one ?? secondBrush, width, align);
+        bool Fits(double size) => Enumerable.Range(0, texts.Count).All(i => Column(i, size).Height <= rowHeight);
 
         double lo = _minSize * scale, hi = _maxSize * scale;
         var overflows = false;
@@ -882,9 +1026,9 @@ public sealed class SlideView : Control
             }
         }
 
-        var left = Left(lo, brush);
-        var right = Right(lo, secondBrush);
-        var height = Math.Max(left.Height, right.Height);
+        var laidOut = Enumerable.Range(0, texts.Count).Select(i => Column(i, lo)).ToArray();
+        var heights = Enumerable.Range(0, rows).Select(row => laidOut.Skip(row * columns).Take(columns).Max(t => t.Height)).ToArray();
+        var height = heights.Sum() + gap * (rows - 1);
         var position = theme.Position == TextPosition.Default ? TextPosition.Middle : theme.Position;
         var top = (int)position switch
         {
@@ -894,14 +1038,18 @@ public sealed class SlideView : Control
         };
 
         // Right-to-left text reads from the right: its first translation goes in the right column.
-        var swap = IsRightToLeft(first);
-        var firstOrigin = new Point(swap ? area.Left + width + gap : area.Left, top);
-        var secondOrigin = new Point(swap ? area.Left : area.Left + width + gap, top);
-        var items = new List<(FormattedText, Point)> { (left, firstOrigin), (right, secondOrigin) };
+        var swap = IsRightToLeft(texts[0]);
+        Point Origin(int i)
+        {
+            var column = swap ? columns - 1 - i % columns : i % columns;
+            return new Point(area.Left + column * (width + gap), top + (i < columns ? 0 : heights[0] + gap));
+        }
+
+        var items = laidOut.Select((t, i) => (t, Origin(i))).ToList();
         List<(FormattedText, Point)>? shadow = null;
         if (theme.Shadow.Enabled)
         {
-            shadow = [(Left(lo, shadowBrush), firstOrigin), (Right(lo, shadowBrush), secondOrigin)];
+            shadow = [.. Enumerable.Range(0, texts.Count).Select(i => (Column(i, lo, shadowBrush), Origin(i)))];
         }
 
         if (footer is not null)
@@ -991,10 +1139,13 @@ public sealed class SlideView : Control
     private void OnImageLoaded(object? sender, string path)
     {
         var theme = SlideTheme;
-        if (Slide?.ImagePath == path || LogoPath == path || theme?.BackgroundPath == path || _previous?.Theme?.BackgroundPath == path || _previous?.Slide?.ImagePath == path)
+        if (Slide?.ImagePath == path || LogoPath == path || theme?.BackgroundPath == path || _previous?.Theme?.BackgroundPath == path || _previous?.Slide?.ImagePath == path
+            || Uses(Slide) || Uses(_previous?.Slide))
         {
             InvalidateVisual();
         }
+
+        bool Uses(Slide? slide) => slide?.Design?.Elements.Any(e => e.Path == path) == true;
     }
 
     /// <summary>

@@ -339,6 +339,16 @@ public partial class MainWindow : Window
 
     private void OnStageMessageMenu(object? sender, RoutedEventArgs e) => StageButton.Flyout?.ShowAt(StageButton);
 
+    private void OnRecordingOpened(object? sender, EventArgs e) => _ = (DataContext as MainWindowViewModel)?.Recording.LoadDevicesAsync(CaptureDevices.Sound);
+
+    private void OnMusicTrackDoubleTapped(object? sender, TappedEventArgs e)
+    {
+        if ((e.Source as Control)?.DataContext is MusicTrack track)
+        {
+            ViewModel?.Music.PlayTrack(track);
+        }
+    }
+
     private void OnStageFlyoutOpened(object? sender, EventArgs e) => Avalonia.Threading.Dispatcher.UIThread.Post(() => StageMessageBox.Focus());
 
     // Enter shows the message; Escape closes the flyout as usual.

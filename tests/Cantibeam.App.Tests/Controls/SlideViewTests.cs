@@ -35,6 +35,26 @@ public sealed class SlideViewTests : IDisposable
     private static Slide Words(params string[] lines) => new() { Label = "Verse 1", Lines = lines };
 
     [Fact]
+    public Task A_transparent_view_draws_only_the_text() => UI.Run(() =>
+    {
+        var view = new SlideView { Slide = Words("Amazing grace", "how sweet the sound"), SlideTheme = BlueTheme, IsTransparent = true };
+        using var render = new Render(new Avalonia.Controls.Panel { Background = Brushes.Lime, Children = { view } });
+        var frame = render.Capture();
+        Assert.Equal(Colors.Lime, Render.Pixel(frame, 2, 2));
+        Assert.True(Render.CountNot(frame, Colors.Lime) > 50);
+        view.IsBlack = true;
+        Assert.Equal(0, Render.CountNot(render.Capture(), Colors.Lime));
+    });
+
+    [Fact]
+    public void Ndi_gets_the_full_colour_beside_the_opacity()
+    {
+        byte[] pixels = [64, 0, 128, 128, 9, 9, 9, 0, 1, 2, 3, 255];
+        NdiOutput.Straighten(pixels);
+        Assert.Equal<byte>([128, 0, 255, 128, 9, 9, 9, 0, 1, 2, 3, 255], pixels);
+    }
+
+    [Fact]
     public Task Text_is_drawn_on_the_theme_background_and_can_be_hidden_or_blacked_out() => UI.Run(() =>
     {
         var view = new SlideView { Slide = Words("Amazing grace", "how sweet the sound"), SlideTheme = BlueTheme };
@@ -270,6 +290,14 @@ public sealed class SlideViewTests : IDisposable
 
         // A right-to-left first translation goes on the right, the shadow follows both columns.
         view.SlideTheme = theme with { Shadow = new TextShadow { Enabled = true, Color = new ThemeColor(255, 0, 0, 255), OffsetX = 4, OffsetY = 4 } };
+
+        // Three in a row; four two by two.
+        for (var more = 1; more <= 2; more++)
+        {
+            view.Slide = stacked with { SideBySide = true, MoreColumns = [.. Enumerable.Repeat("And more words here", more)] };
+            Assert.True(Render.CountNot(render.Capture(), Blue) > 50);
+        }
+
         view.Slide = stacked with { SideBySide = true, Lines = ["כי כה אהב אלהים את העולם"] };
         Assert.True(RightHalf(render.Capture()) > 20);
     });

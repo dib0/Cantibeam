@@ -38,7 +38,13 @@ public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
 
     /// <summary>Returns the page pictures, rendering them if they are not cached yet.</summary>
     /// <exception cref="PresentationException">With a message for the user when the file cannot be shown.</exception>
-    public async Task<IReadOnlyList<string>> PrepareAsync(string path, CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<string>> PrepareAsync(string path, CancellationToken cancellationToken = default) => PrepareAsync(path, sheet: false, cancellationToken);
+
+    /// <summary>Returns a PDF or picture with sheet music as slides, cut between the staves (<see cref="SheetMusicCutter"/>).</summary>
+    /// <exception cref="PresentationException">With a message for the user when the file cannot be shown.</exception>
+    public Task<IReadOnlyList<string>> PrepareSheetAsync(string path, CancellationToken cancellationToken = default) => PrepareAsync(path, sheet: true, cancellationToken);
+
+    private async Task<IReadOnlyList<string>> PrepareAsync(string path, bool sheet, CancellationToken cancellationToken)
     {
         var file = new FileInfo(path);
         if (!file.Exists)
@@ -49,7 +55,7 @@ public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
         await _gate.WaitAsync(cancellationToken);
         try
         {
-            return await Task.Run(() => Prepare(file, cancellationToken), cancellationToken);
+            return await Task.Run(() => Prepare(file, sheet, cancellationToken), cancellationToken);
         }
         finally
         {
@@ -57,10 +63,10 @@ public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
         }
     }
 
-    private List<string> Prepare(FileInfo file, CancellationToken cancellationToken)
+    private List<string> Prepare(FileInfo file, bool sheet, CancellationToken cancellationToken)
     {
         PruneOnce();
-        var folder = Path.Combine(_root, CacheKey(file));
+        var folder = Path.Combine(_root, CacheKey(file) + (sheet ? "-sheet" : string.Empty));
         var done = Path.Combine(folder, "pages.txt");
         if (File.Exists(done))
         {
@@ -80,6 +86,13 @@ public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
         Directory.CreateDirectory(folder);
         try
         {
+            if (sheet)
+            {
+                var slides = CutSheet(file.FullName, folder, cancellationToken);
+                File.WriteAllLines(done, slides.Select(Path.GetFileName)!);
+                return slides;
+            }
+
             var pdf = file.FullName;
             if (!PdfExtensions.Contains(file.Extension.ToLowerInvariant()))
             {
@@ -99,6 +112,32 @@ public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
         {
             TryDelete(folder);
             throw;
+        }
+    }
+
+    /// <summary>The most pages of sheet music one song can have.</summary>
+    private const int MaxSheetPages = 40;
+
+    private static List<string> CutSheet(string path, string folder, CancellationToken cancellationToken)
+    {
+        var slides = SheetMusicCutter.Write(Pages(), folder, cancellationToken);
+        return slides.Count > 0 ? slides : throw new PresentationException(Loc.T("The sheet music is empty."));
+
+        IEnumerable<SkiaSharp.SKBitmap> Pages()
+        {
+            if (!PdfExtensions.Contains(Path.GetExtension(path).ToLowerInvariant()))
+            {
+                using var picture = SkiaSharp.SKBitmap.Decode(path) ?? throw new PresentationException(Loc.T("The picture could not be read."));
+                yield return picture;
+                yield break;
+            }
+
+            // An A4 page in height: as wide as the screen.
+            foreach (var png in RenderPdfToPng(path, MaxSheetPages, 2716, cancellationToken))
+            {
+                using var page = SkiaSharp.SKBitmap.Decode(png);
+                yield return page;
+            }
         }
     }
 

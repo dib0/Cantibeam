@@ -48,15 +48,26 @@ public static class ScheduleItemTypes
         new()
         {
             Kind = ScheduleItemKind.Song, Id = "song", ItemClass = typeof(SongItem), DisplayName = () => CoreText.T("Song"), Icon = "Icon.Music", Glyph = "♫",
-            Write = static (item, o, _) =>
+            Write = static (item, o, media) =>
             {
                 var song = (SongItem)item;
+                if (song.Files is [var sheet])
+                {
+                    o["sheet"] = media(sheet);
+                }
+
                 o["song"] = JsonSerializer.SerializeToNode(SongDto.From(song.Song), ScheduleJsonContext.Default.SongDto);
                 Put(o, "translation", song.Translation);
                 Put(o, "verses", song.Verses);
             },
-            Read = static (o, _) => o["song"]?.Deserialize(ScheduleJsonContext.Default.SongDto) is { } song
-                ? new SongItem(song.ToSong()) { Translation = Text(o, "translation"), Verses = Text(o, "verses") }
+            Read = static (o, media) => o["song"]?.Deserialize(ScheduleJsonContext.Default.SongDto) is { } song
+                ? new SongItem(song.ToSong())
+                {
+                    Translation = Text(o, "translation"),
+                    Verses = Text(o, "verses"),
+                    SheetMusic = Text(o, "sheet") is { Length: > 0 } sheet ? media(sheet) : null,
+                    ShowSheetMusic = Text(o, "sheet") is { Length: > 0 },
+                }
                 : null,
         },
         new()
@@ -73,12 +84,32 @@ public static class ScheduleItemTypes
                     o["bible2"] = passage.SecondBibleName;
                     o["verses2"] = JsonSerializer.SerializeToNode([.. passage.SecondVerses], ScheduleJsonContext.Default.ListPassageVerse);
                 }
+
+                if (passage.More.Count > 0)
+                {
+                    o["moreBibles"] = new JsonArray([.. passage.More.Select(m => (JsonNode?)new JsonObject
+                    {
+                        ["bible"] = m.BibleName,
+                        ["verses"] = JsonSerializer.SerializeToNode([.. m.Verses], ScheduleJsonContext.Default.ListPassageVerse),
+                    })]);
+                }
+
+                if (passage.FetchedOn is { } fetched)
+                {
+                    o["fetched"] = fetched.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+                    o["copyright"] = passage.Copyright;
+                }
             },
             Read = static (o, _) => Text(o, "reference") is { } reference
                 ? new BiblePassageItem(reference, Text(o, "bible") ?? string.Empty, o["verses"]?.Deserialize(ScheduleJsonContext.Default.ListPassageVerse) ?? [])
                 {
                     SecondBibleName = Text(o, "bible2") ?? string.Empty,
                     SecondVerses = Text(o, "bible2") is { Length: > 0 } ? o["verses2"]?.Deserialize(ScheduleJsonContext.Default.ListPassageVerse) ?? [] : [],
+                    More = [.. (o["moreBibles"] as JsonArray ?? []).OfType<JsonObject>().Take(BiblePassageItem.MaxBibles - 2)
+                        .Select(m => new PassageTranslation(Text(m, "bible") ?? string.Empty, m["verses"]?.Deserialize(ScheduleJsonContext.Default.ListPassageVerse) ?? []))
+                        .Where(m => m.BibleName.Length > 0 && m.Verses.Count > 0)],
+                    Copyright = Text(o, "copyright") ?? string.Empty,
+                    FetchedOn = DateOnly.TryParseExact(Text(o, "fetched"), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var fetched) ? fetched : null,
                 }
                 : null,
         },
@@ -99,15 +130,7 @@ public static class ScheduleItemTypes
                 o["title"] = group.Title;
                 o["paths"] = new JsonArray([.. group.Paths.Select(p => (JsonNode?)JsonValue.Create(media(p)))]);
                 o["names"] = new JsonArray([.. group.FileNames.Select(n => (JsonNode?)JsonValue.Create(n))]);
-                if (group.AdvanceSeconds > 0)
-                {
-                    o["advanceSeconds"] = group.AdvanceSeconds;
-                }
-
-                if (group.Loop)
-                {
-                    o["loop"] = true;
-                }
+                WriteTiming(o, group);
             },
             Read = static (o, media) =>
             {
@@ -146,8 +169,15 @@ public static class ScheduleItemTypes
             Kind = ScheduleItemKind.Presentation, Id = "presentation", ItemClass = typeof(PresentationItem), DisplayName = () => CoreText.T("Presentation"), Icon = "Icon.Presentation",
             Extensions = [".pdf", ".pptx", ".ppt", ".pps", ".ppsx", ".odp"],
             FromFile = static path => new PresentationItem(path),
-            Write = static (item, o, media) => WriteFile(o, media, ((PresentationItem)item).Path, ((PresentationItem)item).FileName),
-            Read = static (o, media) => Text(o, "path") is { } path ? new PresentationItem(media(path)) { FileName = StoredName(Text(o, "name"), path) } : null,
+            Write = static (item, o, media) =>
+            {
+                var presentation = (PresentationItem)item;
+                WriteFile(o, media, presentation.Path, presentation.FileName);
+                WriteTiming(o, presentation);
+            },
+            Read = static (o, media) => Text(o, "path") is { } path
+                ? new PresentationItem(media(path)) { FileName = StoredName(Text(o, "name"), path), AdvanceSeconds = Number(o, "advanceSeconds"), Loop = Flag(o, "loop") }
+                : null,
         },
         new()
         {
@@ -172,6 +202,8 @@ public static class ScheduleItemTypes
                 {
                     o["link"] = text.Link;
                 }
+
+                WriteTiming(o, text);
             },
             Read = static (o, media) => new TextItem(Text(o, "title") ?? string.Empty, Text(o, "text") ?? string.Empty)
             {
@@ -179,6 +211,8 @@ public static class ScheduleItemTypes
                 BackgroundName = Text(o, "background") is { Length: > 0 } stored ? StoredName(Text(o, "backgroundName"), stored) : null,
                 Heading = Text(o, "heading"),
                 Link = Text(o, "link"),
+                AdvanceSeconds = Number(o, "advanceSeconds"),
+                Loop = Flag(o, "loop"),
             },
         },
         new()
@@ -218,6 +252,30 @@ public static class ScheduleItemTypes
             },
             Read = static (o, _) => new OverviewItem(Text(o, "title") ?? string.Empty) { IsHymnBoard = Flag(o, "hymnBoard") },
         },
+        new()
+        {
+            Kind = ScheduleItemKind.Web, Id = "web", ItemClass = typeof(WebItem), DisplayName = () => CoreText.T("Web page or stream"), Icon = "Icon.Web", Glyph = "◎",
+            Write = static (item, o, _) =>
+            {
+                o["title"] = item.Title;
+                o["address"] = ((WebItem)item).Address;
+            },
+            Read = static (o, _) => WebItem.Clean(Text(o, "address")) is { } address ? new WebItem(Text(o, "title") ?? address, address) : null,
+        },
+        new()
+        {
+            Kind = ScheduleItemKind.Design, Id = "design", ItemClass = typeof(DesignItem), DisplayName = () => CoreText.T("Own slides"), Icon = "Icon.Palette", Glyph = "◩",
+            Write = static (item, o, media) =>
+            {
+                var design = (DesignItem)item;
+                o["title"] = design.Title;
+                o["pages"] = DesignItem.Save(design.Pages, media);
+                WriteTiming(o, design);
+            },
+            Read = static (o, media) => DesignItem.Load(o["pages"] as JsonArray, media) is { Count: > 0 } pages
+                ? new DesignItem(Text(o, "title") ?? string.Empty, pages) { AdvanceSeconds = Number(o, "advanceSeconds"), Loop = Flag(o, "loop") }
+                : null,
+        },
     ];
 
     private static readonly Dictionary<ScheduleItemKind, ScheduleItemType> ByKind = All.ToDictionary(t => t.Kind);
@@ -235,6 +293,23 @@ public static class ScheduleItemTypes
     /// <summary>A new item for a picture, video, music file or presentation; null for other files.</summary>
     public static ScheduleItem? ItemForFile(string path) => ForFile(path)?.FromFile?.Invoke(path);
 
+    /// <summary>Stores how the slides move on by themselves; nothing when they wait for Next.</summary>
+    private static void WriteTiming(JsonObject o, TimedItem item)
+    {
+        if (item.AdvanceSeconds > 0)
+        {
+            o["advanceSeconds"] = item.AdvanceSeconds;
+        }
+
+        if (item.Loop)
+        {
+            o["loop"] = true;
+        }
+    }
+
+    /// <summary>The most actions one item can have.</summary>
+    public const int MaxActions = 20;
+
     /// <summary>The item as stored in a schedule file.</summary>
     internal static JsonObject Save(ScheduleItem item, Func<string, string> media)
     {
@@ -246,6 +321,16 @@ public static class ScheduleItemTypes
 
         var stored = new JsonObject { ["type"] = type.Id };
         Put(stored, "theme", item.ThemeName);
+        if (item.Actions.Count > 0)
+        {
+            stored["actions"] = new JsonArray([.. item.Actions.Select(a => (JsonNode?)JsonValue.Create(a.ToString()))]);
+        }
+
+        if (item.ContinueWhenDone)
+        {
+            stored["continue"] = true;
+        }
+
         type.Write(item, stored, media);
         return stored;
     }
@@ -259,7 +344,14 @@ public static class ScheduleItemTypes
         }
 
         var item = type.Read(stored, media);
-        item?.ThemeName = Text(stored, "theme");
+        if (item is not null)
+        {
+            item.ThemeName = Text(stored, "theme");
+            item.ContinueWhenDone = Flag(stored, "continue");
+            item.Actions = [.. (Texts(stored, "actions") ?? []).Take(MaxActions).Select(Settings.StreamDeckKey.Parse)
+                .Where(a => Settings.StreamDeckLayout.ItemActions.Contains(a.Action))];
+        }
+
         return item;
     }
 

@@ -92,6 +92,10 @@ time** it mirrors the live screen continuously, for instance as a second input o
 | `captions` | Switches live captions on or off (it needs a speech recognition service in Options, AI). |
 | `message`, `clear-message` | Shows `text` (at most 200 characters) on the stage view, or removes it. |
 | `stopwatch`, `stopwatch-reset` | Starts or pauses the count-up stopwatch, or sets it back to 0:00. |
+| `stopwatch-restart` | Starts the stopwatch from 0:00. |
+| `music`, `music-stop`, `music-next` | Background music on or off, off, or on to its next file. |
+| `music-play` | Plays the music list named in `text`. |
+| `signal` | Sends the signal named in `text`, as set up under Options > Signals. |
 | `transpose-up`, `transpose-down`, `transpose-reset` | Moves the chords on the stage view and the phone pages a semitone up or down, or back to as written. The song is not changed. |
 
 An unknown action, or a text longer than 200 characters, answers `400`. Commands that need something live are

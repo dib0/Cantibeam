@@ -53,6 +53,7 @@ public sealed partial class OptionsViewModel : ViewModelBase
         Output2Theme = settings.Output2ThemeName is { Length: > 0 } own && ThemeNames.Contains(own) ? own : SameAsProjector;
         Output2FollowsBlack = settings.Output2FollowsBlack;
         NdiSendsOutput2 = settings.NdiSendsOutput2;
+        NdiTransparent = settings.NdiTransparent;
         UiThemeChoice = UiThemes.FirstOrDefault(t => t.Value == settings.UiTheme) ?? UiThemes[0];
         Languages = [new Loc.Language(string.Empty, Loc.T("Automatic (system language)")), .. Loc.Languages];
         Language = Languages.FirstOrDefault(l => l.Code == (settings.Language ?? string.Empty)) ?? Languages[0];
@@ -131,6 +132,16 @@ public sealed partial class OptionsViewModel : ViewModelBase
         MidiEnabled = settings.MidiEnabled;
         MidiRows = [.. settings.MidiMappings.Select(MidiMapping.Parse).OfType<MidiMapping>().Select(m => new MidiRow(m.Trigger, m.Key))];
         MidiDeviceNames = [];
+        MidiOutputNames = [];
+        SetSoundDevices([]);
+        foreach (var bible in settings.OnlineBibles)
+        {
+            OnlineBibleRows.Add(new OnlineBibleRow(bible) { IsChosen = true });
+        }
+
+        ShowOnlineBibles();
+        SignalRows = [.. settings.Signals.Select(Signal.Parse).OfType<Signal>()
+            .Select(s => new SignalRow(Send) { Name = s.Name, Kind = SignalKindChoice.All.First(k => k.Kind == s.Kind), Target = s.Target })];
         _aiKeys = new Dictionary<string, string>(settings.AiApiKeys, StringComparer.Ordinal);
         AiProviderChoice = AiProviderChoices.FirstOrDefault(p => p.Value == settings.AiProvider) ?? AiProviderChoices[0];
         foreach (var (provider, model) in settings.AiModels)
@@ -204,6 +215,9 @@ public sealed partial class OptionsViewModel : ViewModelBase
     [ObservableProperty] public partial bool Output2FollowsBlack { get; set; }
 
     [ObservableProperty] public partial bool NdiSendsOutput2 { get; set; }
+
+    /// <summary>The text on a transparent background, to lay over a camera picture.</summary>
+    [ObservableProperty] public partial bool NdiTransparent { get; set; }
     [ObservableProperty] public partial UiThemeOption UiThemeChoice { get; set; }
 
     private readonly Loc.Language _originalLanguage;
@@ -518,6 +532,152 @@ public sealed partial class OptionsViewModel : ViewModelBase
 
     public System.Collections.ObjectModel.ObservableCollection<MidiRow> MidiRows { get; }
 
+    // ---- Online Bibles ----
+
+    private bool _removeApiBibleKey;
+
+    /// <summary>A new API.Bible key; empty keeps the one that is stored, which is never shown.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ApiBibleKeyState))]
+    [NotifyCanExecuteChangedFor(nameof(FindOnlineBiblesCommand), nameof(RemoveApiBibleKeyCommand))]
+    public partial string NewApiBibleKey { get; set; } = string.Empty;
+
+    private string? ApiBibleKeyNow => !string.IsNullOrWhiteSpace(NewApiBibleKey) ? NewApiBibleKey.Trim() : _removeApiBibleKey ? null : _settings.ApiBibleKeyValue;
+
+    public bool HasApiBibleKey => ApiBibleKeyNow is not null;
+
+    public string ApiBibleKeyState => HasApiBibleKey ? Loc.T("A key is stored") : Loc.T("No key yet");
+
+    /// <summary>Every Bible found or chosen; <see cref="OnlineBiblesShown"/> are those that match the filter.</summary>
+    private List<OnlineBibleRow> OnlineBibleRows { get; } = [];
+
+    public System.Collections.ObjectModel.ObservableCollection<OnlineBibleRow> OnlineBiblesShown { get; } = [];
+
+    /// <summary>Part of a language or name, to find a Bible in the long list.</summary>
+    [ObservableProperty] public partial string OnlineBibleFilter { get; set; } = string.Empty;
+
+    [ObservableProperty] public partial string OnlineBibleStatus { get; private set; } = string.Empty;
+
+    /// <summary>Lists the Bibles a key may read; tests put their own here.</summary>
+    public Func<string, Task<IReadOnlyList<Core.Bible.OnlineBibleInfo>>> ListOnlineBibles { get; init; } = async key =>
+    {
+        using var client = new Core.Bible.ApiBibleClient(key);
+        return await client.ListAsync();
+    };
+
+    partial void OnOnlineBibleFilterChanged(string value) => ShowOnlineBibles();
+
+    private void ShowOnlineBibles()
+    {
+        var filter = OnlineBibleFilter.Trim();
+        OnlineBiblesShown.Clear();
+        foreach (var row in OnlineBibleRows.Where(r => filter.Length == 0 || r.Label.Contains(filter, StringComparison.CurrentCultureIgnoreCase)).OrderByDescending(r => r.IsChosen).Take(200))
+        {
+            OnlineBiblesShown.Add(row);
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(HasApiBibleKey))]
+    private async Task FindOnlineBiblesAsync()
+    {
+        OnlineBibleStatus = Loc.T("Asking API.Bible...");
+        try
+        {
+            var found = await ListOnlineBibles(ApiBibleKeyNow!);
+            var chosen = OnlineBibleRows.Where(r => r.IsChosen).ToDictionary(r => r.Info.Id);
+            OnlineBibleRows.Clear();
+            OnlineBibleRows.AddRange(chosen.Values);
+            OnlineBibleRows.AddRange(found.Where(b => !chosen.ContainsKey(b.Id)).Select(b => new OnlineBibleRow(b)));
+            OnlineBibleStatus = Loc.F("{0} Bibles found.", found.Count);
+            ShowOnlineBibles();
+        }
+        catch (Core.Bible.OnlineBibleException ex)
+        {
+            OnlineBibleStatus = ex.Message;
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(HasApiBibleKey))]
+    private void RemoveApiBibleKey()
+    {
+        _removeApiBibleKey = true;
+        NewApiBibleKey = string.Empty;
+        OnPropertyChanged(nameof(ApiBibleKeyState));
+        FindOnlineBiblesCommand.NotifyCanExecuteChanged();
+        RemoveApiBibleKeyCommand.NotifyCanExecuteChanged();
+    }
+
+    // ---- Sound ----
+
+    /// <summary>The sound devices to choose from: the system's own choice, then those of this computer.</summary>
+    [ObservableProperty] public partial IReadOnlyList<CameraChoice> SoundDevices { get; private set; } = [];
+
+    [ObservableProperty] public partial CameraChoice? SoundDevice { get; set; }
+
+    /// <summary>Fills the list once the devices are known; asking VLC for them takes a moment.</summary>
+    public async Task LoadSoundDevicesAsync(Task<IReadOnlyList<(string Id, string Name)>> devices)
+    {
+        ArgumentNullException.ThrowIfNull(devices);
+        SetSoundDevices(await devices);
+    }
+
+    private void SetSoundDevices(IReadOnlyList<(string Id, string Name)> devices)
+    {
+        var current = SoundDevice is { } chosen ? chosen.Device : _settings.SoundDevice ?? string.Empty;
+        List<CameraChoice> choices = [new(string.Empty, Loc.T("The computer's default")), .. devices.Select(d => new CameraChoice(d.Id, d.Name))];
+        if (choices.All(c => c.Device != current))
+        {
+            choices.Add(new CameraChoice(current, Loc.T("The chosen device (not connected now)")));
+        }
+
+        SoundDevices = choices;
+        SoundDevice = choices.First(c => c.Device == current);
+    }
+
+    // ---- Signals ----
+
+    /// <summary>The MIDI outputs to choose from: the first one found, then those of this computer.</summary>
+    public IReadOnlyList<CameraChoice> MidiOutputs { get; private set; } = [];
+
+    [ObservableProperty] public partial CameraChoice? MidiOutput { get; set; }
+
+    /// <summary>The names of the MIDI outputs of this computer; set when the window opens.</summary>
+    public IReadOnlyList<string> MidiOutputNames
+    {
+        get => [.. MidiOutputs.Skip(1).Select(d => d.Device)];
+        set
+        {
+            var current = _settings.MidiOutputDevice ?? string.Empty;
+            List<CameraChoice> choices = [new(string.Empty, Loc.T("The first MIDI device found")), .. value.Select(n => new CameraChoice(n, n))];
+            if (choices.All(c => !string.Equals(c.Device, current, StringComparison.OrdinalIgnoreCase)))
+            {
+                choices.Add(new CameraChoice(current, current)); // Not plugged in now: kept.
+            }
+
+            MidiOutputs = choices;
+            MidiOutput = choices.First(c => string.Equals(c.Device, current, StringComparison.OrdinalIgnoreCase));
+        }
+    }
+
+    public System.Collections.ObjectModel.ObservableCollection<SignalRow> SignalRows { get; }
+
+    /// <summary>Sends a signal for the Test button; set by the dialog.</summary>
+    public Func<Signal, Task<string?>>? SendSignal { get; set; }
+
+    private Task<string?> Send(Signal signal) => SendSignal?.Invoke(signal) ?? Task.FromResult<string?>(null);
+
+    [RelayCommand]
+    private void AddSignal() => SignalRows.Add(new SignalRow(Send));
+
+    [RelayCommand]
+    private void RemoveSignal(SignalRow? row)
+    {
+        if (row is not null)
+        {
+            SignalRows.Remove(row);
+        }
+    }
+
     /// <summary>The note or controller pressed last on the MIDI device, to add it as a row.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(LastMidiText))]
@@ -758,6 +918,7 @@ public sealed partial class OptionsViewModel : ViewModelBase
         _settings.Output2ThemeName = Output2Theme == SameAsProjector ? null : Output2Theme;
         _settings.Output2FollowsBlack = Output2FollowsBlack;
         _settings.NdiSendsOutput2 = NdiSendsOutput2;
+        _settings.NdiTransparent = NdiTransparent;
         _settings.UiTheme = UiThemeChoice.Value;
         _settings.Language = string.IsNullOrEmpty(Language.Code) ? null : Language.Code;
         _settings.DefaultThemeName = DefaultThemeName;
@@ -845,6 +1006,19 @@ public sealed partial class OptionsViewModel : ViewModelBase
         _settings.StreamDeckKeys = [.. StreamDeckKeys.Select(k => k.ToKey().ToString())];
         _settings.Shortcuts = ShortcutRows.Select(r => (r.Action, Stored: ShortcutMap.Format(ShortcutMap.Parse(r.Gestures))))
             .Where(r => r.Stored != ShortcutMap.Format(ShortcutMap.Parse(r.Action.Default))).ToDictionary(r => r.Action.Id, r => r.Stored);
+        if (!string.IsNullOrWhiteSpace(NewApiBibleKey))
+        {
+            _settings.ApiBibleKeyValue = NewApiBibleKey.Trim();
+        }
+        else if (_removeApiBibleKey)
+        {
+            _settings.ApiBibleKey = null;
+        }
+
+        _settings.OnlineBibles = [.. OnlineBibleRows.Where(r => r.IsChosen).Select(r => r.Info)];
+        _settings.SoundDevice = string.IsNullOrEmpty(SoundDevice?.Device) ? null : SoundDevice.Device;
+        _settings.Signals = [.. SignalRows.Select(r => r.ToSignal()).OfType<Signal>().DistinctBy(s => s.Name, StringComparer.OrdinalIgnoreCase).Select(s => s.ToString())];
+        _settings.MidiOutputDevice = string.IsNullOrEmpty(MidiOutput?.Device) ? null : MidiOutput.Device;
         _settings.MidiEnabled = MidiEnabled;
         _settings.MidiDevice = string.IsNullOrEmpty(MidiDevice?.Device) ? null : MidiDevice.Device;
         _settings.MidiMappings = [.. MidiRows.Select(r => r.ToMapping()).OfType<MidiMapping>().Select(m => m.ToString())];

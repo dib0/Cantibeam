@@ -123,7 +123,7 @@ public sealed partial class RemoteServer : IAsyncDisposable
 
     // What each port serves. The lyrics page may carry the church's own scripts (custom HTML), so the remote
     // control and its sign-in live on another port: another web origin, which those scripts cannot reach.
-    private static readonly HashSet<string> LyricsPaths = ["/", "/stage", "/style.css", "/lyrics-look.css", "/lyrics.js", "/stage.js", "/api/state"];
+    private static readonly HashSet<string> LyricsPaths = ["/", "/stage", "/style.css", "/lyrics-look.css", "/lyrics.js", "/stage.js", "/api/state", "/ask", "/ask.js", "/api/ask"];
     private static readonly HashSet<string> RemotePaths = ["/remote", "/style.css", "/remote.js", "/api/state", "/api/session", "/api/login", "/api/command", "/api/v1/state", "/api/v1/command", "/api/v1/schedule"];
 
     /// <summary>
@@ -315,6 +315,11 @@ public sealed partial class RemoteServer : IAsyncDisposable
         // The stage view for musicians' phones: never with the church's custom HTML.
         app.MapGet("/stage", () => Page("stage.html"));
         app.MapGet("/stage.js", () => Page("stage.js"));
+        // Questions from the congregation: like the stage view never with custom HTML.
+        app.MapGet("/ask", () => Page("ask.html"));
+        app.MapGet("/ask.js", () => Page("ask.js"));
+        app.MapGet("/api/ask", () => Results.Json(new { open = Questions?.IsOpen == true }));
+        app.MapPost("/api/ask", (Delegate)AskAsync);
         app.MapGet("/remote", () => Page("remote.html"));
         app.MapGet("/style.css", () => Page("style.css"));
         app.MapGet("/lyrics.js", () => Page("lyrics.js"));
@@ -458,6 +463,38 @@ public sealed partial class RemoteServer : IAsyncDisposable
         });
     }
 
+    /// <summary>Takes the questions from the phones; null takes none.</summary>
+    public QuestionBoard? Questions { get; set; }
+
+    private sealed record AskRequest(string? Text, string? Name);
+
+    private async Task<IResult> AskAsync(HttpContext context)
+    {
+        if (!HasRequiredHeader(context))
+        {
+            return Results.StatusCode(StatusCodes.Status403Forbidden);
+        }
+
+        AskRequest? request;
+        try
+        {
+            request = await context.Request.ReadFromJsonAsync<AskRequest>(context.RequestAborted);
+        }
+        catch (JsonException)
+        {
+            return Results.BadRequest();
+        }
+
+        var result = Questions?.Ask(request?.Text, request?.Name, context.Connection.RemoteIpAddress ?? IPAddress.None, DateTime.Now) ?? AskResult.Closed;
+        return result switch
+        {
+            AskResult.Received => Results.NoContent(),
+            AskResult.Closed => Results.Json(new { error = Loc.T("Questions are closed at the moment.") }, statusCode: StatusCodes.Status409Conflict),
+            AskResult.TooFast => Results.Json(new { error = Loc.T("Please wait a moment before you send another question.") }, statusCode: StatusCodes.Status429TooManyRequests),
+            _ => Results.Json(new { error = Loc.T("Type your question first.") }, statusCode: StatusCodes.Status400BadRequest),
+        };
+    }
+
     private async Task<IResult> RunCommandAsync(HttpContext context)
     {
         RemoteCommand? command;
@@ -512,7 +549,7 @@ public sealed partial class RemoteServer : IAsyncDisposable
         Results.Content($"{{\"version\":{_version},\"look\":{_lookVersion},\"quiet\":{QuietMilliseconds},\"closing\":{(_closing ? "true" : "false")},\"page\":{_lyricsPageOptions},\"state\":{_state}}}", "application/json");
 
     private static readonly HashSet<string> KnownActions =
-        ["next", "previous", "black", "hide", "background", "notices", "captions", "logo", "clear", "slide", "item", "next-item", "previous-item", "section", "message", "clear-message", "stopwatch", "stopwatch-reset", "transpose-up", "transpose-down", "transpose-reset"];
+        ["next", "previous", "black", "hide", "background", "notices", "captions", "logo", "clear", "slide", "item", "next-item", "previous-item", "section", "message", "clear-message", "stopwatch", "stopwatch-reset", "stopwatch-restart", "music", "music-play", "music-stop", "music-next", "signal", "transpose-up", "transpose-down", "transpose-reset"];
 
     private sealed record LoginRequest(string? Password);
 

@@ -40,6 +40,12 @@ public sealed class Bible(string name, string filePath, IReadOnlyList<BibleBook>
     public string FilePath { get; } = filePath;
     public IReadOnlyList<BibleBook> Books { get; } = books;
 
+    /// <summary>Where the text comes from when it is not on this computer; null for a Bible file.</summary>
+    public OnlineBibleText? Online { get; init; }
+
+    /// <summary>The line that must be shown with the text; empty for none.</summary>
+    public string Copyright { get; set; } = string.Empty;
+
     public BibleBook? GetBook(int number) => Books.FirstOrDefault(b => b.Number == number);
 
     public override string ToString() => Name;

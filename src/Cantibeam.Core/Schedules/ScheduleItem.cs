@@ -14,6 +14,8 @@ public enum ScheduleItemKind
     Presentation,
     ImageGroup,
     Overview,
+    Web,
+    Design,
 }
 
 /// <summary>Options that affect how items are split into slides.</summary>
@@ -72,6 +74,15 @@ public abstract class ScheduleItem : System.ComponentModel.INotifyPropertyChange
             }
         }
     }
+
+    /// <summary>What happens when this item goes live, such as a signal to the lights or a stage message.</summary>
+    public IReadOnlyList<Settings.StreamDeckKey> Actions { get; set; } = [];
+
+    /// <summary>Puts the next item live when this one has ended; only for items that end (<see cref="CanEnd"/>).</summary>
+    public bool ContinueWhenDone { get; set; }
+
+    /// <summary>Whether this item ends by itself: video, audio, a countdown, or slides that move on by themselves.</summary>
+    public virtual bool CanEnd => false;
 
     /// <summary>The files this item shows or plays; empty for items made of text.</summary>
     public virtual IReadOnlyList<string> Files => [];

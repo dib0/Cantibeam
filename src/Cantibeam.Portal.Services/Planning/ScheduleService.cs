@@ -803,6 +803,7 @@ public sealed class ScheduleService(PortalDb portal, OrganisationFiles files, Au
         AudioItem a when a.Path == path => a.FileName,
         PresentationItem p when p.Path == path => p.FileName,
         TextItem t when t.BackgroundPath == path => t.BackgroundName,
+        DesignItem d => d.NameOf(path),
         ImageGroupItem g => g.Paths.Select((p, k) => (p, k)).Where(x => x.p == path).Select(x => g.FileNames.ElementAtOrDefault(x.k)).FirstOrDefault(),
         _ => null,
     };
