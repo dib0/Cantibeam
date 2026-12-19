@@ -264,11 +264,11 @@ public sealed class MainWindowTests
         vm.Library.SelectedSong = vm.Library.Results[0];
         search.Focus();
         Press(h.Window, Key.Enter);
-        Assert.Single(vm.ScheduleItems);
+        await UI.WaitFor(() => vm.ScheduleItems.Count == 1, what: "the song added with Enter in the search box");
         Press(h.Window, Key.Down);
         Assert.Same(songs.ContainerFromIndex(0), Focused(h.Window));
         Press(h.Window, Key.Enter);
-        Assert.Equal(2, vm.ScheduleItems.Count);
+        await UI.WaitFor(() => vm.ScheduleItems.Count == 2, what: "the song added with Enter in the list");
         songs.RaiseEvent(new TappedEventArgs(InputElement.DoubleTappedEvent, null!));
         await UI.WaitFor(() => vm.ScheduleItems.Count == 3, what: "the double-tapped song");
 
