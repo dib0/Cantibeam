@@ -26,6 +26,7 @@ Icon=cantibeam
 Categories=AudioVideo;Presentation;Office;
 MimeType=application/x-cantibeam-schedule;
 Terminal=false
+StartupWMClass=Cantibeam
 DESKTOP
 cat > "$pkg/install.sh" <<'INSTALL'
 #!/usr/bin/env bash
@@ -35,6 +36,8 @@ here="$(cd "$(dirname "$0")" && pwd)"
 install -Dm755 "$here/cantibeam" "$HOME/.local/bin/cantibeam"
 install -Dm644 "$here/cantibeam.png" "$HOME/.local/share/icons/hicolor/256x256/apps/cantibeam.png"
 install -Dm644 "$here/cantibeam.desktop" "$HOME/.local/share/applications/cantibeam.desktop"
+# Desktops may not find a just installed icon by its name (a stale icon cache), so the menu entry gets its full path.
+sed -i "s|^Icon=.*|Icon=$HOME/.local/share/icons/hicolor/256x256/apps/cantibeam.png|" "$HOME/.local/share/applications/cantibeam.desktop"
 install -Dm644 "$here/cantibeam-mime.xml" "$HOME/.local/share/mime/packages/cantibeam.xml"
 command -v update-mime-database >/dev/null && update-mime-database "$HOME/.local/share/mime" || true
 command -v update-desktop-database >/dev/null && update-desktop-database "$HOME/.local/share/applications" || true
