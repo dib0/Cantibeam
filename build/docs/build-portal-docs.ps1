@@ -16,9 +16,15 @@
 
 .EXAMPLE
     pwsh build/docs/build-portal-docs.ps1 -DiagramFolder $env:TEMP/portal-diagrams
+
+.EXAMPLE
+    pwsh build/docs/build-portal-docs.ps1 -DiagramFolder $env:TEMP/portal-diagrams -Only docs/architecture.md
+
+    Builds one document; -Only takes a pattern on the Markdown path.
 #>
 param(
-    [string] $DiagramFolder = ""
+    [string] $DiagramFolder = "",
+    [string] $Only = "*"
 )
 
 $ErrorActionPreference = "Stop"
@@ -35,6 +41,9 @@ foreach ($language in "", ".nl", ".de", ".fr", ".es") {
     $documents["docs/portal/guides/installation$language.md"] = "docs/portal/guides/Cantibeam-Portal-Installation$suffix"
     $documents["docs/portal/guides/user-guide$language.md"] = "docs/portal/guides/Cantibeam-Portal-User-Guide$suffix"
 }
+
+foreach ($source in @($documents.Keys)) { if ($source -notlike $Only) { $documents.Remove($source) } }
+if ($documents.Count -eq 0) { throw "No document matches $Only." }
 
 foreach ($source in $documents.Keys) {
     $output = Join-Path $root $documents[$source]
