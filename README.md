@@ -136,7 +136,7 @@ Plug a Stream Deck (the second version, MK.2 or XL) into the Cantibeam computer 
 
 ### NDI output
 
-Turn on NDI output under **Options > Network** to send the projector picture (notices and logo included) over the network as an NDI source, for OBS, vMix, a streaming computer or an NDI monitor. It works without a projector window too. Cantibeam uses the NDI runtime that comes with [NDI Tools](https://ndi.video/tools/) or the free NDI Runtime; install one of them first. **Send only the text, on a transparent background** lays the words over a camera picture without a green key.
+Turn on NDI output under **Options > Network** to send the projector picture (notices and logo included) over the network as an NDI source, for OBS, vMix, a streaming computer or an NDI monitor. It works without a projector window too. Cantibeam uses the NDI runtime that comes with [NDI Tools](https://ndi.video/tools/) or the free NDI Runtime; install one of them first. The current version is best, but an older runtime (NDI 2 or later) is used too. **Send only the text, on a transparent background** lays the words over a camera picture without a green key.
 
 ### Phones and tablets
 

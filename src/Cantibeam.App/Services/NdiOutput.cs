@@ -239,7 +239,7 @@ public sealed unsafe class NdiOutput : IDisposable
         {
             XRes = Width,
             YRes = Height,
-            FourCc = (_transparent, isRgba) switch
+            FourCc = (_transparent || NdiNative.IsFirstGeneration, isRgba) switch
             {
                 (true, true) => NdiNative.FourCcRgba,
                 (true, false) => NdiNative.FourCcBgra,

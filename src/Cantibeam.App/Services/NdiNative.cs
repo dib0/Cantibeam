@@ -4,7 +4,8 @@ namespace Cantibeam.App.Services;
 
 /// <summary>
 /// The few NDI functions Cantibeam needs, bound at run time to the NDI runtime that NDI Tools or
-/// the NDI Runtime installer puts on the computer. Nothing of NDI is shipped with Cantibeam.
+/// the NDI Runtime installer puts on the computer. Nothing of NDI is shipped with Cantibeam. Any version from
+/// NDI 2 will do; the newest one found is used.
 /// </summary>
 internal static unsafe class NdiNative
 {
@@ -20,9 +21,19 @@ internal static unsafe class NdiNative
     /// <summary>As <see cref="FourCcRgbx"/>, with the fourth byte the opacity.</summary>
     public const int FourCcRgba = 'R' | ('G' << 8) | ('B' << 16) | ('A' << 24);
 
+    private const int NewestVersion = 6;
+    private const int OldestVersion = 2;
+
     private static readonly Lock Gate = new();
     private static bool _attempted;
     private static string? _loadError;
+
+    /// <summary>
+    /// NDI 2 is in use: it has only the first video function, whose frame lacks the last two fields of
+    /// <see cref="VideoFrame"/> (and so ignores them), and it knows BGRA but not the other pixel formats used here.
+    /// </summary>
+    public static bool IsFirstGeneration { get; private set; }
+
     private static delegate* unmanaged[Cdecl]<byte> _initialize;
     private static delegate* unmanaged[Cdecl]<SendCreate*, nint> _sendCreate;
     private static delegate* unmanaged[Cdecl]<nint, void> _sendDestroy;
@@ -104,7 +115,7 @@ internal static unsafe class NdiNative
 
     private static string? TryLoad()
     {
-        var handle = Candidates().Select(path => NativeLibrary.TryLoad(path, out var h) ? h : 0).FirstOrDefault(h => h != 0);
+        var handle = Candidates(Environment.GetEnvironmentVariable).Select(path => NativeLibrary.TryLoad(path, out var h) ? h : 0).FirstOrDefault(h => h != 0);
         if (handle == 0)
         {
             return Loc.T("The NDI runtime was not found. Install NDI Tools or the NDI Runtime from ndi.video, then restart Cantibeam.");
@@ -115,7 +126,13 @@ internal static unsafe class NdiNative
             _initialize = (delegate* unmanaged[Cdecl]<byte>)NativeLibrary.GetExport(handle, "NDIlib_initialize");
             _sendCreate = (delegate* unmanaged[Cdecl]<SendCreate*, nint>)NativeLibrary.GetExport(handle, "NDIlib_send_create");
             _sendDestroy = (delegate* unmanaged[Cdecl]<nint, void>)NativeLibrary.GetExport(handle, "NDIlib_send_destroy");
-            _sendVideoAsync = (delegate* unmanaged[Cdecl]<nint, VideoFrame*, void>)NativeLibrary.GetExport(handle, "NDIlib_send_send_video_async_v2");
+            if (!NativeLibrary.TryGetExport(handle, "NDIlib_send_send_video_async_v2", out var send))
+            {
+                send = NativeLibrary.GetExport(handle, "NDIlib_send_send_video_async");
+                IsFirstGeneration = true;
+            }
+
+            _sendVideoAsync = (delegate* unmanaged[Cdecl]<nint, VideoFrame*, void>)send;
         }
         catch (EntryPointNotFoundException)
         {
@@ -125,13 +142,14 @@ internal static unsafe class NdiNative
         return _initialize() != 0 ? null : Loc.T("NDI could not start: this processor is not supported.");
     }
 
-    private static IEnumerable<string> Candidates()
+    /// <summary>Where the NDI library can be, the newest version first. Each version's installer sets a variable of its own.</summary>
+    internal static IEnumerable<string> Candidates(Func<string, string?> variable)
     {
         if (OperatingSystem.IsWindows())
         {
-            foreach (var variable in new[] { "NDI_RUNTIME_DIR_V6", "NDI_RUNTIME_DIR_V5" })
+            for (var version = NewestVersion; version >= OldestVersion; version--)
             {
-                if (Environment.GetEnvironmentVariable(variable) is { Length: > 0 } dir)
+                if (variable($"NDI_RUNTIME_DIR_V{version}") is { Length: > 0 } dir)
                 {
                     yield return Path.Combine(dir, "Processing.NDI.Lib.x64.dll");
                 }
@@ -148,8 +166,11 @@ internal static unsafe class NdiNative
         }
         else
         {
-            yield return "libndi.so.6";
-            yield return "libndi.so.5";
+            for (var version = NewestVersion; version >= OldestVersion; version--)
+            {
+                yield return $"libndi.so.{version}";
+            }
+
             yield return "libndi.so";
         }
     }
