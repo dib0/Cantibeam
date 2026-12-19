@@ -36,7 +36,12 @@ internal static class UI
             }
 
             await Task.Delay(10, TestContext.Current.CancellationToken);
-            Dispatcher.UIThread.RunJobs();
+
+            // A test outside UI.Run waits on another thread; the UI thread does its own work then.
+            if (Dispatcher.UIThread.CheckAccess())
+            {
+                Dispatcher.UIThread.RunJobs();
+            }
         }
     }
 }

@@ -10,15 +10,16 @@ public sealed class CaptureDevicesTests
         Assert.NotNull(CaptureDevices.List());
 
         // On Windows a camera needs VLC's DirectShow plugin, which the build copies next to the program.
-        if (OperatingSystem.IsWindows())
-        {
-            Assert.Null(CaptureDevices.CameraProblem());
-        }
-
+        // Elsewhere there is no such plugin to miss.
+        Assert.Null(CaptureDevices.CameraProblem());
         var plugins = Directory.CreateTempSubdirectory("plugins");
         try
         {
-            Assert.StartsWith("This copy of Cantibeam cannot open cameras", CaptureDevices.CameraProblem(plugins.FullName), StringComparison.Ordinal);
+            if (OperatingSystem.IsWindows())
+            {
+                Assert.StartsWith("This copy of Cantibeam cannot open cameras", CaptureDevices.CameraProblem(plugins.FullName), StringComparison.Ordinal);
+            }
+
             File.WriteAllText(Path.Combine(plugins.FullName, "libdshow_plugin.dll"), string.Empty);
             Assert.Null(CaptureDevices.CameraProblem(plugins.FullName));
         }

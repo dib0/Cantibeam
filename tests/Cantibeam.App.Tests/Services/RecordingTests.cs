@@ -72,6 +72,7 @@ public class RecordingTests
     [Fact]
     public async Task Vlc_writes_an_mp3()
     {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "VLC ships with Cantibeam only on Windows; elsewhere it comes from the system.");
         var folder = Directory.CreateTempSubdirectory("cantibeam-rec-").FullName;
         try
         {
