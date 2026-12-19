@@ -80,14 +80,21 @@ public sealed class RecoveryStore : IDisposable
             }
 
             Directory.CreateDirectory(_directory);
-            await ScheduleFile.WriteManifestAsync(manifest, SchedulePath(SessionId), cancellationToken).ConfigureAwait(false);
-            await WriteJsonAsync(MetaPath(SessionId), meta, RecoveryJsonContext.Default.RecoveryMeta, cancellationToken).ConfigureAwait(false);
+            await AwayFromCaller(async () =>
+            {
+                await ScheduleFile.WriteManifestAsync(manifest, SchedulePath(SessionId), cancellationToken).ConfigureAwait(false);
+                await WriteJsonAsync(MetaPath(SessionId), meta, RecoveryJsonContext.Default.RecoveryMeta, cancellationToken).ConfigureAwait(false);
+            }).ConfigureAwait(false);
         }
         finally
         {
             _gate.Release();
         }
     }
+
+    // Close waits on the UI thread for a copy being written, so no part of the writing (closing the file included)
+    // may need that thread: both would wait for ever.
+    private static Task AwayFromCaller(Func<Task> write) => Task.Run(write, CancellationToken.None);
 
     /// <summary>Keeps a copy of a song being edited.</summary>
     public async Task SaveSongDraftAsync(Song song, CancellationToken cancellationToken = default)
@@ -99,7 +106,7 @@ public sealed class RecoveryStore : IDisposable
         {
             if (!_closed)
             {
-                await WriteJsonAsync(SongPath(SessionId), draft, RecoveryJsonContext.Default.SongDto, cancellationToken).ConfigureAwait(false);
+                await AwayFromCaller(() => WriteJsonAsync(SongPath(SessionId), draft, RecoveryJsonContext.Default.SongDto, cancellationToken)).ConfigureAwait(false);
             }
         }
         finally

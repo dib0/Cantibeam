@@ -51,6 +51,38 @@ public sealed class RecoveryTests : IDisposable
         Assert.Empty(next.FindLeftovers());
     }
 
+    /// <summary>A UI thread that is waiting in Close: what is posted to it never runs.</summary>
+    private sealed class BusyThread : SynchronizationContext
+    {
+        public override void Post(SendOrPostCallback d, object? state)
+        {
+        }
+    }
+
+    [Fact]
+    public async Task Closing_while_a_copy_is_written_does_not_wait_for_ever()
+    {
+        for (var i = 0; i < 25; i++)
+        {
+            var store = Store("300-" + i);
+            var previous = SynchronizationContext.Current;
+            SynchronizationContext.SetSynchronizationContext(new BusyThread());
+            try
+            {
+                _ = store.SaveScheduleAsync(ChangedSchedule(), CancellationToken.None);
+                _ = store.SaveSongDraftAsync(new Song { Title = "Draft" }, CancellationToken.None);
+            }
+            finally
+            {
+                SynchronizationContext.SetSynchronizationContext(previous);
+            }
+
+            await Task.Run(store.Close, TestContext.Current.CancellationToken).WaitAsync(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken);
+        }
+
+        Assert.Empty(Store("400-1").FindLeftovers());
+    }
+
     [Fact]
     public async Task Nothing_is_left_after_a_save_or_a_normal_close()
     {
