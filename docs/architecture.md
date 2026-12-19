@@ -4,7 +4,7 @@
 | --- | --- |
 | System | Cantibeam: the desktop app, the Cantibeam Portal and the libraries they share |
 | View model | Kruchten's 4+1 view model: logical, process, development and physical views, tied together by scenarios |
-| Status | Describes the `Portal` branch as of December 2026 (version 2026.3) |
+| Status | Describes the `Development` branch as of December 2026 (version 2027.3) |
 | Related | [portal/design.md](portal/design.md) (portal decisions and API), [portal/deployment.md](portal/deployment.md) (running the portal), [portal/development.md](portal/development.md) (working on the portal), [manual](manual) (the app's user manual) |
 
 ## 1. Introduction
@@ -132,7 +132,8 @@ Selecting an item builds its slides into Preview (`ScheduleItem.BuildSlides`). G
 `LiveController`, which owns black, hide text, the logo, Clear live with undo, the image-group slideshow timer, and
 the playback of video, audio and video backgrounds (`MediaPlayback`, LibVLC). `SlideView` draws every output, the
 projector, the stage view, the NDI picture and the thumbnails, from the same slide and theme, fitting the text and
-cross-fading. Keys from the keyboard or a presentation clicker step through the slides; Shift plus a section key
+cross-fading. Keys from the keyboard or a presentation clicker step through the slides, and while a presentation is
+live the clicker's keys work from every window of the app, whatever has the focus; Shift plus a section key
 jumps (`SectionJump`). Notices scroll over the live picture (`NoticeBoard`, `NoticeOverlay`). When a song goes live
 its use is logged for CCLI reporting (`song_usage`).
 
@@ -476,11 +477,12 @@ erDiagram
 | `MainWindowViewModel` | The main window: library, Bible and media tabs, preview, commands; delegates to the services below. |
 | `ScheduleDocument` | The open schedule: items, open and save, undo and redo, recovery copy. |
 | `LiveController`, `StageDisplay` | What is live: slides, black, hide, logo, clear with undo, slideshow, media; the stage view's clock, timers and message. |
-| `ProjectorHost`, `ScreenMatcher` | Projector and stage windows on the chosen screens, found again by name and resolution when screens change. |
+| `ProjectorHost`, `ScreenMatcher`, `NdiSource` | Projector, stage and output 2 windows on the chosen screens, found again by name and resolution when screens change. Each can be an NDI source instead of a screen; `NdiSource.For` derives the wanted sources from the settings. |
 | `SlideView` | Draws a slide with its theme: text fitting, chords, translations, two Bibles side by side, footer, countdown, video frames, fades. |
 | `MediaPlayback` | Video and audio through LibVLC, frames into memory so they can be drawn under text and fades. |
 | `PresentationRenderer` | PDF pages through PDFium; PowerPoint and Impress files converted to PDF first; pages cached. |
-| `NdiOutput` | Renders the projector picture off screen and sends it through the NDI runtime when one is installed. |
+| `PresentationBuilds` | Splits PowerPoint slides that change on a click into a slide per click, in the .pptx file itself and before the conversion, so it works with PowerPoint and LibreOffice alike. Older formats are first saved as .pptx; a file that cannot be split is converted whole. |
+| `NdiOutput` | One per NDI source: renders the picture of the projector, the stage view or output 2 off screen and sends it through the newest installed NDI runtime (NDI 2 to 6). |
 | `WebPageView`, `LocalPage` | A web page over the projector picture in the system's browser (WebView2, WKWebView, WebKitGTK), without stored cookies; YouTube through a page served on loopback, because the player needs a referrer. |
 | `MusicPlayer` | Background music lists on a `MediaPlayback` of their own; waits while the schedule plays sound. |
 | `SignalSender` | Sends named MIDI, OSC and HTTP messages from this computer's settings; schedules hold names only. |
@@ -535,7 +537,8 @@ The process view shows what runs concurrently and how requests flow.
 The app is **one operating system process** per data folder (a second start hands over to the first), with:
 
 - **The Avalonia UI thread**: view models, rendering of every window and `DispatcherTimer`s (remote state 250 ms,
-  countdowns 250 ms, stage clock, slideshow, NDI frames at 30 fps while sending).
+  countdowns 250 ms, stage clock, slideshow, NDI frames at 30 fps per source while the picture moves, once a second when it stands still,
+  4 times a second for the stage view).
 - **Thread-pool work** for everything that can block: SQLite (behind one write semaphore), loading and searching
   Bibles, decoding pictures, rendering presentation pages (behind one PDFium lock), the automatic backup, the
   single-instance pipe listener.
@@ -768,7 +771,7 @@ flowchart LR
     Projector[Projector]
     StageScr[Stage screen]
     Phones[Phones of the congregation, musicians and helpers]
-    NdiRx[OBS, vMix or an NDI monitor]
+    NdiRx[OBS, vMix, an NDI monitor or a computer at the projector]
     Portal[Cantibeam Portal]
     AiSvc[AI service chosen by the church]
     Pco[Planning Center]
@@ -852,7 +855,7 @@ folder in `CANTIBEAM_HOME`, or `data` beside the executable when a file named `p
 | Phones on the local network | App, port 1111 (all interfaces) | HTTP | Lyrics page and phone stage view, read-only; off by default |
 | Phones on the local network | App, port 1113 (all interfaces) | HTTPS (self-signed) by default | Remote control with a password; off by default |
 | AI assistant on the same computer | App, port 1112 (loopback only) | HTTP, MCP | Local MCP server with a bearer token; off by default |
-| App | NDI receivers | NDI (mDNS, TCP, UDP) | Projector picture; off by default |
+| App | NDI receivers | NDI (mDNS, TCP, UDP) | Projector picture, and the stage view and output 2 as sources of their own when chosen instead of a screen; off by default |
 | App | AI service, Planning Center | HTTPS | Only when the operator uses those features |
 | Browser | Portal | HTTPS, WebSocket | Pages and interactive circuits |
 | Desktop app | Portal | HTTPS (HTTP allowed on a local network) | OAuth token endpoint, sync API |
