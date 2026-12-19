@@ -434,3 +434,6 @@ TestResults/
 # Local portal settings with secrets (use user-secrets or env vars elsewhere)
 src/Cantibeam.Portal/appsettings.Development.json
 src/Cantibeam.Portal/data/
+
+# The Stream Deck plugin keeps its program in a folder called bin.
+!/integrations/streamdeck/io.github.dib0.cantibeam.sdPlugin/bin/*
