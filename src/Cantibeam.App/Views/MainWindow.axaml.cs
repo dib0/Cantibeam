@@ -31,6 +31,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         FitToScreen();
         Opened += async (_, _) => await StartAsync();
+        _presenter = KeyDownEvent.AddClassHandler<Window>(OnPresenterKey, RoutingStrategies.Tunnel);
         AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
 
         // A ListBox takes Enter and the arrow keys itself, so its own KeyDown handler never saw them:
@@ -242,11 +243,74 @@ public partial class MainWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         base.OnClosed(e);
+        _presenter.Dispose();
 
         // Closed normally: the copies kept for crash recovery are no longer needed.
         _services?.Recovery.Close();
         _composition?.Dispose();
         _services?.Dispose();
+    }
+
+    private readonly IDisposable _presenter;
+
+    /// <summary>
+    /// The keys of a presenter (clicker) in every window of Cantibeam. Most send Page Down and Page Up, some the arrow
+    /// keys. While a presentation is live they step through it wherever the keyboard focus is: the speaker cannot
+    /// know that the operator is looking something up. In the projector windows they always work.
+    /// </summary>
+    private void OnPresenterKey(Window window, KeyEventArgs e)
+    {
+        if (e.Handled || e.KeyModifiers != KeyModifiers.None || ViewModel is not { } vm || window is RehearsalWindow || !BelongsHere(window, vm))
+        {
+            return;
+        }
+
+        var isOutput = window is ProjectorWindow;
+        if (!isOutput && vm.Live.Item is not PresentationItem)
+        {
+            return;
+        }
+
+        // The arrows also move the cursor in a text box and change a slider, and dialogs use them in their lists.
+        var arrows = isOutput || (ReferenceEquals(window, this) && window.FocusManager?.GetFocusedElement() is not (TextBox or Slider or ComboBox or ComboBoxItem or NumericUpDown or MenuItem));
+        var command = e.Key switch
+        {
+            Key.PageDown => vm.NextSlideCommand,
+            Key.PageUp => vm.PreviousSlideCommand,
+            Key.Right when arrows => vm.NextSlideCommand,
+            Key.Left when arrows => vm.PreviousSlideCommand,
+            Key.Down or Key.Space when isOutput => vm.NextSlideCommand,
+            Key.Up when isOutput => vm.PreviousSlideCommand,
+            Key.B or Key.OemPeriod when isOutput => vm.ToggleBlackCommand,
+            _ => (System.Windows.Input.ICommand?)null,
+        };
+
+        // A key that Options > Shortcuts gives to something else keeps that meaning.
+        if (command is null || ShortcutMap.Actions.Any(a => a.Id is not ("next" or "previous" or "black") && vm.Shortcuts.Gestures(a.Id).Any(g => g.Key == e.Key && g.KeyModifiers == KeyModifiers.None)))
+        {
+            return;
+        }
+
+        if (command.CanExecute(null))
+        {
+            command.Execute(null);
+        }
+
+        e.Handled = true;
+    }
+
+    // This window, the projector windows and the dialogs opened from here.
+    private bool BelongsHere(Window window, MainWindowViewModel vm)
+    {
+        for (var w = window; w is not null; w = w.Owner as Window)
+        {
+            if (ReferenceEquals(w, this) || ReferenceEquals(w.DataContext, vm))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Presentation clickers send PageUp/PageDown, B and period; handle them outside text boxes.</summary>

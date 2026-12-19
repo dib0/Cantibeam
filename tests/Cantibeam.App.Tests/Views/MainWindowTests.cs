@@ -739,6 +739,77 @@ public sealed class MainWindowTests
     });
 
     [Fact]
+    public Task A_presenter_steps_through_a_live_presentation_wherever_the_focus_is() => UI.Run(async () =>
+    {
+        await using var h = await Harness.OpenAsync();
+        var vm = h.Vm;
+        vm.InsertItem(new PresentationItem("sermon.pptx") { Pages = ["001-1.png", "001-2.png", "002.png", "003.png", "004.png"] }, 0);
+        vm.InsertItem(new TextItem("Welcome", "One\n\nTwo\n\nThree"), 1);
+        vm.SelectedScheduleItem = vm.ScheduleItems[0];
+        vm.GoLiveCommand.Execute(null);
+        UI.Pump();
+
+        // In a list, where the arrows and Page Down would move the selection.
+        Control<ListBox>(h.Window, "ScheduleList").ContainerFromIndex(0)!.Focus();
+        Press(h.Window, Key.Right);
+        Press(h.Window, Key.PageDown);
+        Assert.Equal(2, vm.Live.SelectedIndex);
+        Press(h.Window, Key.Left);
+        Assert.Equal(1, vm.Live.SelectedIndex);
+        Assert.Same(vm.ScheduleItems[0], vm.SelectedScheduleItem);
+
+        // In a text box the arrows stay with the text; Page Down does not.
+        Control<TextBox>(h.Window, "SearchBox").Focus();
+        Press(h.Window, Key.Right);
+        Assert.Equal(1, vm.Live.SelectedIndex);
+        Press(h.Window, Key.PageDown);
+        Assert.Equal(2, vm.Live.SelectedIndex);
+
+        // In a dialog opened from the main window, and in the projector window.
+        var dialog = new Window { Content = new TextBox() };
+        dialog.Show(h.Window);
+        Press(dialog, Key.PageUp);
+        Assert.Equal(1, vm.Live.SelectedIndex);
+        Press(dialog, Key.Right);
+        Assert.Equal(1, vm.Live.SelectedIndex);
+        var projector = new ProjectorWindow(stage: false) { DataContext = vm };
+        projector.Show();
+        projector.Activate(); // It opens without taking the focus.
+        UI.Pump();
+        Press(projector, Key.Right);
+        Assert.Equal(2, vm.Live.SelectedIndex);
+        Press(projector, Key.OemPeriod);
+        Assert.True(vm.LiveControl.IsBlack);
+        Press(projector, Key.OemPeriod);
+
+        // A window that is not Cantibeam's main window's is left alone.
+        var other = new Window();
+        other.Show();
+        other.Activate();
+        UI.Pump();
+        Assert.True(other.IsActive);
+        Press(other, Key.PageDown);
+        Assert.Equal(2, vm.Live.SelectedIndex);
+
+        // With something else live, the arrows and the dialogs keep their own meaning; the projector window still steps.
+        vm.SelectedScheduleItem = vm.ScheduleItems[1];
+        vm.GoLiveCommand.Execute(null);
+        UI.Pump();
+        dialog.Activate();
+        Press(dialog, Key.PageDown);
+        h.Window.Activate();
+        Control<ListBox>(h.Window, "ScheduleList").ContainerFromIndex(1)!.Focus();
+        Press(h.Window, Key.Right);
+        Assert.Equal(0, vm.Live.SelectedIndex);
+        projector.Activate();
+        Press(projector, Key.PageDown);
+        Assert.Equal(1, vm.Live.SelectedIndex);
+        other.Close();
+        projector.Close();
+        dialog.Close();
+    });
+
+    [Fact]
     public Task The_projector_and_stage_windows_open_and_close_with_the_main_window() => UI.Run(async () =>
     {
         await using var h = await Harness.OpenAsync();
