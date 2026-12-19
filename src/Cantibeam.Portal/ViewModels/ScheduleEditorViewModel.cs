@@ -100,19 +100,22 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
     }
 
     // The library's current version of each song in the schedule, by its library id.
-    private IReadOnlyDictionary<Guid, Song> _librarySongs = new Dictionary<Guid, Song>();
+    private Dictionary<Guid, Song> _librarySongs = [];
 
     private async Task LoadLibrarySongsAsync(Guid userId)
     {
         var ids = Items.OfType<SongItem>().Select(s => s.Song.SyncId).Where(g => g != Guid.Empty).ToHashSet();
-        _librarySongs = await songs.GetManyAsync(userId, ids).ConfigureAwait(false);
+        _librarySongs = new(await songs.GetManyAsync(userId, ids).ConfigureAwait(false));
     }
+
+    /// <summary>True when the song of this item is in the library, so a change can be made there too.</summary>
+    public bool IsInLibrary(ScheduleItem item) => item is SongItem { Song: var copy } && _librarySongs.ContainsKey(copy.SyncId);
 
     /// <summary>
     /// The library's version of a song in the schedule when it differs from the copy in the schedule (the song was
-    /// corrected in the library after it was added); null otherwise.
+    /// corrected in the library after it was added, or its lyrics were changed for this service); null otherwise.
     /// </summary>
-    public Song? NewerInLibrary(ScheduleItem item) =>
+    public Song? DifferentInLibrary(ScheduleItem item) =>
         item is SongItem { Song: var copy } && copy.SyncId != Guid.Empty && _librarySongs.TryGetValue(copy.SyncId, out var library) && !library.HasSameContent(copy)
             ? library
             : null;
@@ -120,7 +123,7 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
     /// <summary>Replaces a song's copy in the schedule with the library's version, keeping its translation and theme.</summary>
     public bool UpdateFromLibrary(ScheduleItem item)
     {
-        if (!IsEditing || NewerInLibrary(item) is not { } library || Items.IndexOf(item) is var index && index < 0)
+        if (!IsEditing || DifferentInLibrary(item) is not { } library || Items.IndexOf(item) is var index && index < 0)
         {
             return false;
         }
@@ -556,12 +559,13 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
     }
 
     /// <summary>
-    /// Chooses the verses of a song to sing in this service ("1, 3, 5"); empty sings the whole song. The song in the
-    /// library keeps all its verses.
+    /// Chooses the verses of a song to sing in this service ("1, 3, 5"; empty sings the whole song) and changes its
+    /// lyrics. The song in the library keeps all its verses, and its lyrics too unless <paramref name="inLibrary"/>
+    /// is true: then the new lyrics are saved there straight away, while its other details stay as they are.
     /// </summary>
-    public bool UpdateVerses(ScheduleItem item, string? verses)
+    public async Task<bool> UpdateSongAsync(ScheduleItem item, string? verses, string? lyrics, bool inLibrary)
     {
-        if (!IsEditing || item is not SongItem old || Items.IndexOf(item) is var index && index < 0)
+        if (!IsEditing || item is not SongItem old || Items.IndexOf(item) < 0)
         {
             return false;
         }
@@ -572,8 +576,44 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
             return false;
         }
 
-        Replace(index, new SongItem(old.Song) { Translation = old.Translation, Verses = verses, SheetMusic = old.SheetMusic, ShowSheetMusic = old.ShowSheetMusic });
+        var song = old.Song.Clone();
+        song.Lyrics = lyrics ?? string.Empty;
+        if (inLibrary && !await SaveLyricsAsync(song).ConfigureAwait(false))
+        {
+            return false;
+        }
+
+        if (Items.IndexOf(item) is var index && index < 0)
+        {
+            return false; // Taken out of the schedule while the library was saved.
+        }
+
+        Replace(index, new SongItem(song) { Translation = old.Translation, Verses = verses, SheetMusic = old.SheetMusic, ShowSheetMusic = old.ShowSheetMusic });
         return true;
+    }
+
+    // Saves the lyrics of a schedule's song in the library, unless someone changed them there since this page read them.
+    private async Task<bool> SaveLyricsAsync(Song song)
+    {
+        var changed = false;
+        var ok = await RunAsync(async id =>
+        {
+            var library = await songs.GetAsync(id, song.SyncId).ConfigureAwait(false);
+            changed = _librarySongs.TryGetValue(song.SyncId, out var known) && known.Lyrics != library.Lyrics;
+            if (!changed && library.Lyrics != song.Lyrics)
+            {
+                library.Lyrics = song.Lyrics;
+                await songs.SaveAsync(id, library).ConfigureAwait(false);
+            }
+
+            _librarySongs[song.SyncId] = library;
+        }).ConfigureAwait(false);
+        if (changed)
+        {
+            Error = PortalText.T("Someone changed these lyrics in the song library in the meantime. Check them there, or choose Apply again to replace them with yours.");
+        }
+
+        return ok && !changed;
     }
 
     /// <summary>Changes the title and the minutes of a countdown in the schedule.</summary>
@@ -763,8 +803,15 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
 
     /// <summary>Adds a library song (a snapshot, like the desktop app does).</summary>
     public Task AddSongAsync(Guid songId) => IsEditing
-        ? RunAsync(async id => Add(new SongItem(await songs.GetAsync(id, songId).ConfigureAwait(false))))
+        ? RunAsync(async id => await AddFromLibraryAsync(id, songId).ConfigureAwait(false))
         : Task.CompletedTask;
+
+    private async Task AddFromLibraryAsync(Guid userId, Guid songId)
+    {
+        var song = await songs.GetAsync(userId, songId).ConfigureAwait(false);
+        _librarySongs[songId] = song;
+        Add(new SongItem(song));
+    }
 
     /// <summary>
     /// Library songs that look like the new song the page tried to add; set by <see cref="AddNewSongAsync"/>, which
@@ -809,7 +856,7 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
 
             var song = new Song { Title = title.Trim(), Author = author?.Trim() ?? string.Empty, Lyrics = lyrics ?? string.Empty };
             var songId = await songs.SaveAsync(id, song).ConfigureAwait(false);
-            Add(new SongItem(await songs.GetAsync(id, songId).ConfigureAwait(false)));
+            await AddFromLibraryAsync(id, songId).ConfigureAwait(false);
             added = true;
         }).ConfigureAwait(false);
         return added;

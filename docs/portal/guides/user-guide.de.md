@@ -169,9 +169,10 @@ Die Reihenfolge ändern Sie mit den Pfeiltasten (*Nach oben verschieben*, *Nach 
 Versehentlich ein Element entfernt? Wählen Sie *Rückgängig* in der Zeile über der Liste, um es mit seiner Datei an
 seine Stelle zurückzusetzen.
 
-Ein Lied in einem Ablauf ist eine Kopie des Lieds in der Bibliothek. Wird das Lied danach in der Bibliothek
-korrigiert, steht im Ablauf darunter *Die Liedbibliothek hat eine neuere Fassung.*; wählen Sie beim Bearbeiten
-*Aktualisieren* neben dieser Zeile, um die korrigierte Fassung zu übernehmen. Übersetzung und Design bleiben.
+Ein Lied in einem Ablauf ist eine Kopie des Lieds in der Bibliothek. Sind die beiden nicht mehr gleich, weil das
+Lied in der Bibliothek korrigiert oder sein Text für diesen Gottesdienst geändert wurde, steht im Ablauf darunter *Das
+Lied in der Bibliothek ist anders.* Wählen Sie beim Bearbeiten *Fassung aus der Bibliothek verwenden* neben dieser
+Zeile, um die Fassung aus der Bibliothek zu übernehmen. Die gewählte Übersetzung und das Design bleiben.
 
 Um ein Element weiter zu verschieben, ziehen Sie es mit der Maus an seinem Symbol, oder wählen Sie ⇅ (*... an eine
 andere Stelle verschieben*), wählen die *Stelle* und dann *Verschieben*. Die Schaltfläche ⇅ funktioniert auch auf dem
@@ -185,6 +186,11 @@ Mit dem Stift eines Liedes wählen Sie die *Zu singenden Strophen* in diesem Got
 der Hinweis nennt die Strophen, die das Lied hat. Strophen, die nicht gesungen werden, fallen weg, zusammen mit dem
 Refrain danach, das Element heißt dann *Psalm 42: 1, 3, 5*, und das Lied in der Bibliothek behält alle Strophen.
 Lassen Sie das Feld leer für das ganze Lied.
+
+Mit demselben Stift ändern Sie den *Liedtext*, etwa um eine Zeile wegzulassen oder einen Tippfehler zu korrigieren.
+Die Änderung gilt nur für diesen Ablauf. Um das Lied auch für spätere Gottesdienste zu korrigieren, aktivieren Sie
+*Den Liedtext auch in der Liedbibliothek ändern*, bevor Sie *Übernehmen* wählen: Die Bibliothek wird dann sofort
+geändert, auch wenn Sie Ihre Änderungen am Ablauf rückgängig machen.
 
 Neue Elemente kommen ans Ende. Um sie woanders einzufügen, wählen Sie über den Hinzufügen-Feldern unter *Neue Elemente
 hinzufügen* eine Stelle, etwa *Nach 3. Psalm 23* oder *Am Anfang*. Jedes Element, das Sie danach hinzufügen, kommt

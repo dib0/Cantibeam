@@ -163,9 +163,10 @@ met *Verwijderen*.
 Per ongeluk een onderdeel weggehaald? Kies *Ongedaan maken* in de regel boven de lijst om het terug te zetten op zijn
 plek, met zijn bestand.
 
-Een lied in een liturgie is een kopie van het lied in de bibliotheek. Wordt het lied daarna in de bibliotheek
-verbeterd, dan staat er in de liturgie *De liederenbibliotheek heeft een nieuwere versie.* onder; kies tijdens het
-bewerken *Bijwerken* naast die regel om de verbeterde versie over te nemen. De vertaling en het thema blijven.
+Een lied in een liturgie is een kopie van het lied in de bibliotheek. Zijn die twee niet meer gelijk, omdat het lied in
+de bibliotheek is verbeterd of de tekst voor deze dienst is gewijzigd, dan staat er in de liturgie *Het lied in de
+bibliotheek is anders.* onder. Kies tijdens het bewerken *Versie uit de bibliotheek gebruiken* naast die regel om de
+versie uit de bibliotheek over te nemen. De gekozen vertaling en het thema blijven.
 
 Om een onderdeel verder te verplaatsen, sleep je het met de muis aan zijn pictogram, of kies je ⇅ (*... naar een
 andere plek verplaatsen*), kies je de *Plek* en kies je *Verplaatsen*. De knop ⇅ werkt ook op een telefoon en met een
@@ -179,6 +180,11 @@ Met het potlood van een lied kies je de *Te zingen verzen* in deze dienst, zoals
 verzen die het lied heeft. Verzen die niet gezongen worden vallen weg, samen met het refrein erna, het onderdeel heet
 dan *Psalm 42: 1, 3, 5*, en het lied in de liederenbibliotheek houdt al zijn verzen. Laat het vak leeg voor het hele
 lied.
+
+Met hetzelfde potlood wijzig je de *Liedtekst*, bijvoorbeeld om een regel weg te laten of een tikfout te verbeteren.
+De wijziging geldt alleen voor deze liturgie. Wil je het lied ook voor latere diensten verbeteren, vink dan *De
+liedtekst ook in de liederenbibliotheek wijzigen* aan voordat je *Toepassen* kiest: de bibliotheek wordt dan meteen
+gewijzigd, ook als je je wijzigingen in de liturgie ongedaan maakt.
 
 Nieuwe onderdelen komen aan het eind. Wil je ze ergens anders hebben, kies dan een plek onder *Nieuwe onderdelen
 toevoegen* boven de toevoegpanelen, zoals *Na 3. Psalm 23* of *Aan het begin*. Elk onderdeel dat je daarna toevoegt

@@ -79,12 +79,12 @@ public sealed class ComponentTests
 
         using var context = Context(portal, owner);
         IRenderedComponent<IComponent> page = context.Render<ScheduleEdit>(p => p.Add(x => x.Id, id));
-        page.WaitForAssertion(() => Assert.Contains("The song library has a newer version. Choose Edit to take it over.", page.Markup, StringComparison.Ordinal));
+        page.WaitForAssertion(() => Assert.Contains("The song in the library is different. Choose Edit to take it over.", page.Markup, StringComparison.Ordinal));
         Retry(page, () => Button(page, "Edit").Click());
-        page.WaitForAssertion(() => Assert.NotNull(page.FindAll("button").FirstOrDefault(b => b.GetAttribute("aria-label") == "Update Silent Night from the library")));
-        Retry(page, () => Labelled(page, "Update Silent Night from the library").Click());
+        page.WaitForAssertion(() => Assert.NotNull(page.FindAll("button").FirstOrDefault(b => b.GetAttribute("aria-label") == "Use the library version of Silent Night")));
+        Retry(page, () => Labelled(page, "Use the library version of Silent Night").Click());
         page.WaitForAssertion(() => Assert.Contains("Silent Night now has the library version.", page.Markup, StringComparison.Ordinal));
-        Assert.DoesNotContain("newer version", page.Markup, StringComparison.Ordinal);
+        Assert.DoesNotContain("library is different", page.Markup, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -500,6 +500,16 @@ public sealed class ComponentTests
         Act(() => page.Find("#edit-title").Change("2"));
         Act(() => Button(page, "Apply").Click());
         page.WaitForAssertion(() => Assert.Contains("Psalm 42: 2", page.Markup, StringComparison.Ordinal));
+
+        // The lyrics are changed in the same form; Done applies a form that is still open.
+        Act(() => page.FindAll("[id^='edit-']").First(e => e.TagName == "BUTTON").Click());
+        page.WaitForAssertion(() => Assert.Contains("Second stanza", page.Find("#edit-lyrics").GetAttribute("value"), StringComparison.Ordinal));
+        Assert.Empty(page.FindAll("#edit-in-library")); // This song is not in the library.
+        Act(() => page.Find("#edit-lyrics").Change("Verse 2\nChanged stanza"));
+        Act(() => Button(page, "Done").Click());
+        page.WaitForAssertion(() => Assert.Contains("The schedule was saved.", page.Markup, StringComparison.Ordinal));
+        var saved = Assert.IsType<SongItem>(Assert.Single((await portal.Schedules.GetAsync(owner.Id, id, Ct)).Items));
+        Assert.Equal("Verse 2\nChanged stanza", saved.Song.Lyrics);
     }
 
     [Fact]

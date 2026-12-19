@@ -165,9 +165,10 @@ Cambie el orden con los botones de flecha (*Subir*, *Bajar*) y saque un elemento
 ¿Quitó un elemento por error? Elija *Deshacer* en la línea encima de la lista para devolverlo a su lugar, con su
 archivo.
 
-Una canción en un programa es una copia de la canción de la biblioteca. Si después se corrige la canción en la
-biblioteca, el programa muestra debajo *La biblioteca de canciones tiene una versión más reciente.*; mientras edita,
-elija *Actualizar* junto a esa línea para usar la versión corregida. Su traducción y su tema se mantienen.
+Una canción en un programa es una copia de la canción de la biblioteca. Cuando las dos dejan de ser iguales,
+porque la canción se corrigió en la biblioteca o su letra se cambió para este culto, el programa muestra debajo *La
+canción de la biblioteca es diferente.* Mientras edita, elija *Usar la versión de la biblioteca* junto a esa línea para
+usarla. La traducción elegida y el tema se mantienen.
 
 Para mover un elemento más lejos, arrástrelo con el ratón por su icono, o elija ⇅ (*Mover ... a otro lugar*), elija el
 *Lugar* y después *Mover*. El botón ⇅ también funciona en un teléfono y con el teclado.
@@ -179,6 +180,11 @@ El lápiz de una canción elige las *Estrofas para cantar* en este culto, por ej
 las estrofas que tiene la canción. Las estrofas que no se cantan se quitan junto con el estribillo que las sigue, el
 elemento se llama entonces *Salmo 42: 1, 3, 5*, y la canción de la biblioteca conserva todas sus estrofas. Deje el
 cuadro vacío para la canción entera.
+
+El mismo lápiz cambia la *Letra*, por ejemplo para quitar una línea o corregir una errata. El cambio vale solo para
+este programa. Para corregir la canción también para cultos posteriores, marque *Cambiar también la letra en la
+biblioteca de canciones* antes de elegir *Aplicar*: la biblioteca se cambia entonces de inmediato, aunque deshaga sus
+cambios en el programa.
 
 Los elementos nuevos van al final. Para añadirlos en otro lugar, elija un sitio en *Añadir elementos nuevos* encima de
 los paneles para añadir, como *Después de 3. Salmo 23* o *Al principio*. Cada elemento que añada después va tras el

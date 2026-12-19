@@ -156,9 +156,10 @@ Change the order with the arrow buttons (*Move up*, *Move down*), and take an it
 
 Removed an item by mistake? Choose *Undo* in the line above the list to put it back in its place, with its file.
 
-A song in a schedule is a copy of the song in the library. When the song is corrected in the library afterwards, the
-schedule says *The song library has a newer version.* under it; while you edit, choose *Update* next to that line to
-take the corrected version over. Its translation and theme stay.
+A song in a schedule is a copy of the song in the library. When the two are no longer the same, because the song was
+corrected in the library or its lyrics were changed for this service, the schedule says *The song in the library is
+different.* under it. To take the library's version over, choose *Use the library version* next to that line while you
+edit. The chosen translation and theme stay.
 
 To move an item further, drag it with the mouse by its icon, or choose ⇅ (*Move ... to another place*), pick the
 *Place* and choose *Move*. The ⇅ button works on a phone and with a keyboard too.
@@ -169,6 +170,10 @@ change the text, minutes or reference, and choose *Apply*. *Cancel* closes the f
 A song's pencil chooses the *Verses to sing* in this service, such as `1, 3, 5` or `1-3`; the hint lists the verses
 the song has. Verses that are not sung are left out together with the chorus after them, the item is called *Psalm 42:
 1, 3, 5*, and the song in the library keeps all its verses. Leave the box empty for the whole song.
+
+The same pencil changes the *Lyrics*, for example to leave out a line or correct a typo. The change is for this
+schedule only. To correct the song for later services as well, tick *Change the lyrics in the song library too* before
+you choose *Apply*: the library is then changed straight away, also when you undo your changes to the schedule.
 
 New items go at the end. To add them somewhere else, choose a place under *Add new items* above the add panels, such
 as *After 3. Psalm 23* or *At the start*. Each item you then add goes after the one before, so several items added one

@@ -786,33 +786,79 @@ public sealed class ViewModelTests
         editor.Items[0].ThemeName = "Blue";
         ((SongItem)editor.Items[0]).Translation = "Dutch";
         await editor.SaveAsync();
-        Assert.Null(editor.NewerInLibrary(editor.Items[0]));
+        Assert.Null(editor.DifferentInLibrary(editor.Items[0]));
 
         // The typo is fixed in the library: the schedule shows it has an older copy.
         var library = await portal.Songs.GetAsync(owner.Id, songId, Ct);
         library.Lyrics = "Amazing grace how sweet the sound";
         await portal.Songs.SaveAsync(owner.Id, library, Ct);
         await editor.LoadAsync(id);
-        Assert.Equal("Amazing grace how sweet the sound", editor.NewerInLibrary(editor.Items[0])?.Lyrics);
-        Assert.Null(editor.NewerInLibrary(editor.Items[1]));
+        Assert.Equal("Amazing grace how sweet the sound", editor.DifferentInLibrary(editor.Items[0])?.Lyrics);
+        Assert.Null(editor.DifferentInLibrary(editor.Items[1]));
         Assert.False(editor.UpdateFromLibrary(editor.Items[0])); // Not editing.
 
         Assert.True(await editor.BeginEditAsync());
         Assert.True(editor.UpdateFromLibrary(editor.Items[0]));
         var updated = Assert.IsType<SongItem>(editor.Items[0]);
         Assert.Equal(("Amazing grace how sweet the sound", "Dutch", "Blue"), (updated.Song.Lyrics, updated.Translation, updated.ThemeName));
-        Assert.Null(editor.NewerInLibrary(updated));
+        Assert.Null(editor.DifferentInLibrary(updated));
         Assert.False(editor.UpdateFromLibrary(updated));
         await editor.SaveAsync();
         await editor.LoadAsync(id);
-        Assert.Null(editor.NewerInLibrary(editor.Items[0]));
+        Assert.Null(editor.DifferentInLibrary(editor.Items[0]));
 
         // A song deleted from the library has nothing newer.
         library.Lyrics = "Changed again";
         await portal.Songs.SaveAsync(owner.Id, library, Ct);
         await portal.Songs.DeleteAsync(owner.Id, songId, Ct);
         await editor.LoadAsync(id);
-        Assert.Null(editor.NewerInLibrary(editor.Items[0]));
+        Assert.Null(editor.DifferentInLibrary(editor.Items[0]));
+    }
+
+    [Fact]
+    public async Task Lyrics_change_in_the_schedule_only_unless_the_library_is_asked_for()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        var songId = await portal.Songs.SaveAsync(owner.Id, new Song { Title = "Amazing Grace", Author = "John Newton", Lyrics = "Original" }, Ct);
+        var id = await portal.Schedules.CreateAsync(owner.Id, new DateOnly(2026, 12, 13), "Advent", cancellationToken: Ct);
+        var editor = Editor(portal, owner);
+        await editor.LoadAsync(id);
+        Assert.True(await editor.BeginEditAsync());
+        await editor.AddSongAsync(songId);
+        editor.Items[0].ThemeName = "Blue";
+        ((SongItem)editor.Items[0]).Translation = "Dutch";
+        Assert.True(editor.IsInLibrary(editor.Items[0])); // Also for a song added a moment ago.
+
+        // For this service only: the library keeps its lyrics, and the choices made for the item stay.
+        Assert.True(await editor.UpdateSongAsync(editor.Items[0], "1", "This service", inLibrary: false));
+        var item = Assert.IsType<SongItem>(editor.Items[0]);
+        Assert.Equal(("This service", "1", "Dutch", "Blue"), (item.Song.Lyrics, item.Verses, item.Translation, item.ThemeName));
+        Assert.Equal("Original", (await portal.Songs.GetAsync(owner.Id, songId, Ct)).Lyrics);
+        Assert.Equal("Original", editor.DifferentInLibrary(item)?.Lyrics);
+
+        // In the library too: only the lyrics change there, not details corrected in the meantime.
+        var library = await portal.Songs.GetAsync(owner.Id, songId, Ct);
+        library.Author = "J. Newton";
+        await portal.Songs.SaveAsync(owner.Id, library, Ct);
+        Assert.True(await editor.UpdateSongAsync(editor.Items[0], null, "Everywhere", inLibrary: true));
+        library = await portal.Songs.GetAsync(owner.Id, songId, Ct);
+        Assert.Equal(("Everywhere", "J. Newton"), (library.Lyrics, library.Author));
+
+        // Lyrics someone else changed in the library are not replaced without saying so.
+        library.Lyrics = "Someone else";
+        await portal.Songs.SaveAsync(owner.Id, library, Ct);
+        Assert.False(await editor.UpdateSongAsync(editor.Items[0], null, "Mine", inLibrary: true));
+        Assert.StartsWith("Someone changed these lyrics", editor.Error, StringComparison.Ordinal);
+        Assert.Equal("Someone else", (await portal.Songs.GetAsync(owner.Id, songId, Ct)).Lyrics);
+        Assert.Equal("Everywhere", ((SongItem)editor.Items[0]).Song.Lyrics);
+        Assert.True(await editor.UpdateSongAsync(editor.Items[0], null, "Mine", inLibrary: true));
+        Assert.Equal("Mine", (await portal.Songs.GetAsync(owner.Id, songId, Ct)).Lyrics);
+
+        await editor.SaveAsync();
+        await editor.LoadAsync(id);
+        Assert.Equal("Mine", Assert.IsType<SongItem>(editor.Items[0]).Song.Lyrics);
+        Assert.False(await editor.UpdateSongAsync(editor.Items[0], null, "Not editing", inLibrary: true));
     }
 
     [Fact]

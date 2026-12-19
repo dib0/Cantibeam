@@ -302,6 +302,9 @@ td.num { text-align: right; font-variant-numeric: tabular-nums; }
 .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
 .toolbar .field { flex: 1 1 220px; }
 .split { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 24px; }
+/* The schedule editor: lyrics are typed in both columns, so both get half of a wider page. */
+.split-even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+main:has(.split-even) { --wrap: 1440px; }
 
 /* Folding panels of the schedule editor: the heading is the toggle, with a chevron that turns when open. */
 .panel > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; list-style: none; margin: -4px 0; padding: 4px 0; }
@@ -315,7 +318,7 @@ td.num { text-align: right; font-variant-numeric: tabular-nums; }
 .new-song > summary { cursor: pointer; list-style: none; color: var(--lamp); text-decoration: underline; text-underline-offset: 3px; width: fit-content; }
 .new-song > * + * { margin-top: 14px; }
 @media (prefers-reduced-motion: reduce) { .panel > summary::after { transition: none; } }
-@media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .split, .split-even { grid-template-columns: minmax(0, 1fr); } }
 
 .qr { background: #fff; padding: 12px; border-radius: 12px; width: 220px; }
 .qr svg { display: block; width: 100%; height: auto; }

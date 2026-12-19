@@ -169,10 +169,11 @@ Modifiez l'ordre avec les boutons fléchés (*Monter*, *Descendre*), et retirez 
 Un élément retiré par erreur ? Choisissez *Annuler* dans la ligne au-dessus de la liste pour le remettre à sa place,
 avec son fichier.
 
-Un chant dans un déroulement est une copie du chant de la bibliothèque. Si le chant est ensuite corrigé dans la
-bibliothèque, le déroulement affiche *La bibliothèque de chants a une version plus récente.* en dessous ; pendant la
-modification, choisissez *Mettre à jour* à côté de cette ligne pour reprendre la version corrigée. Sa traduction et
-son thème sont conservés.
+Un chant dans un déroulement est une copie du chant de la bibliothèque. Quand les deux ne sont plus
+identiques, parce que le chant a été corrigé dans la bibliothèque ou que ses paroles ont été modifiées pour ce culte,
+le déroulement affiche *Le chant de la bibliothèque est différent.* en dessous. Pendant la modification, choisissez
+*Utiliser la version de la bibliothèque* à côté de cette ligne pour la reprendre. La traduction choisie et le thème
+sont conservés.
 
 Pour déplacer un élément plus loin, faites-le glisser à la souris par son icône, ou choisissez ⇅ (*Déplacer ... à une
 autre place*), choisissez la *Place* puis *Déplacer*. Le bouton ⇅ fonctionne aussi sur un téléphone et au clavier.
@@ -185,6 +186,11 @@ Le crayon d'un chant choisit les *Couplets à chanter* dans ce culte, par exempl
 les couplets du chant. Les couplets non chantés sont retirés avec le refrain qui les suit, l'élément s'appelle alors
 *Psaume 42: 1, 3, 5*, et le chant de la bibliothèque garde tous ses couplets. Laissez la zone vide pour le chant
 entier.
+
+Le même crayon modifie les *Paroles*, par exemple pour retirer une ligne ou corriger une faute de frappe. La
+modification ne vaut que pour ce déroulement. Pour corriger le chant aussi pour les cultes suivants, cochez *Modifier
+aussi les paroles dans la bibliothèque de chants* avant de choisir *Appliquer* : la bibliothèque est alors modifiée
+tout de suite, même si vous annulez vos modifications du déroulement.
 
 Les nouveaux éléments vont à la fin. Pour les ajouter ailleurs, choisissez une place sous *Ajouter les nouveaux
 éléments* au-dessus des panneaux d'ajout, par exemple *Après 3. Psaume 23* ou *Au début*. Chaque élément ajouté

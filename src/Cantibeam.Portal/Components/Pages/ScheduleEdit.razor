@@ -113,7 +113,7 @@
 
 @if (Vm.Schedule is not null)
 {
-    <div class="@(Vm.IsEditing ? "split" : null)">
+    <div class="@(Vm.IsEditing ? "split split-even" : null)">
         <section aria-labelledby="items-heading" class="stack">
             @if (Vm.IsEditing)
             {
@@ -150,8 +150,8 @@
                         var index = i;
                         var item = Vm.Items[index];
                         var fileId = FileOf(item);
-                        @* Items can be dragged with a mouse; the arrows and "Move to" do the same with a keyboard or on a phone. *@
-                        <li class="item @(dragFrom == index ? "dragging" : null)" @key="item" draggable="@(Vm.IsEditing ? "true" : "false")"
+                        @* Items can be dragged with a mouse (not while their form is open: the mouse then selects text); the arrows and "Move to" do the same with a keyboard or on a phone. *@
+                        <li class="item @(dragFrom == index ? "dragging" : null)" @key="item" draggable="@(Vm.IsEditing && !ReferenceEquals(editingItem, item) ? "true" : "false")"
                             @ondragstart="() => dragFrom = index" @ondragend="() => dragFrom = null" @ondragover:preventDefault @ondrop="() => DropOn(index)">
                             <span class="item-glyph" aria-hidden="true" title="@(Vm.IsEditing ? T("Drag to move") : null)">@ScheduleEditorViewModel.Glyph(item)</span>
                             <span>
@@ -161,14 +161,14 @@
                                 {
                                     <span class="item-kind"> · <a href="/download/schedule/@Id/file/@f" download>@T("Download")</a></span>
                                 }
-                                @if (Vm.NewerInLibrary(item) is not null)
+                                @if (Vm.DifferentInLibrary(item) is not null)
                                 {
                                     <br />
                                     <span class="item-kind newer">
-                                        @(Vm.IsEditing ? T("The song library has a newer version.") : T("The song library has a newer version. Choose Edit to take it over."))
+                                        @(Vm.IsEditing ? T("The song in the library is different.") : T("The song in the library is different. Choose Edit to take it over."))
                                         @if (Vm.IsEditing)
                                         {
-                                            <button type="button" class="btn btn-small" @onclick="() => UpdateFromLibrary(item)" aria-label="@F("Update {0} from the library", item.Title)">@T("Update")</button>
+                                            <button type="button" class="btn btn-small" @onclick="() => UpdateFromLibrary(item)" aria-label="@F("Use the library version of {0}", item.Title)">@T("Use the library version")</button>
                                         }
                                     </span>
                                 }
@@ -249,6 +249,18 @@
                                                 @F("This song has verses {0}.", VerseSelection.Format(VerseSelection.Available(editedSong.Song.GetSectionsInSequence())))
                                             </p>
                                         </div>
+                                        <div class="field">
+                                            <label for="edit-lyrics">@T("Lyrics")</label>
+                                            <textarea id="edit-lyrics" class="lyrics" @bind="editText" spellcheck="true" aria-describedby="edit-lyrics-hint"></textarea>
+                                            <p class="hint" id="edit-lyrics-hint">@T("An empty line starts a new slide. A line such as [Chorus] names a section.")</p>
+                                        </div>
+                                        @if (Vm.IsInLibrary(item))
+                                        {
+                                            <div class="field">
+                                                <label class="check"><input id="edit-in-library" type="checkbox" @bind="editInLibrary" aria-describedby="edit-in-library-hint" /> @T("Change the lyrics in the song library too")</label>
+                                                <p class="hint" id="edit-in-library-hint">@T("Without this, the lyrics change in this schedule only. With it, the library is changed as soon as you choose Apply.")</p>
+                                            </div>
+                                        }
                                     }
                                     else
                                     {
@@ -271,6 +283,7 @@
                                             <input id="edit-minutes" type="number" min="1" max="600" @bind="editMinutes" />
                                         </div>
                                     }
+                                    <PanelAlert Text="@ErrorIn("edit")" />
                                     <div class="actions">
                                         <button type="button" class="btn btn-small btn-primary" @onclick="FinishEditingAsync" disabled="@Vm.IsBusy">@T("Apply")</button>
                                         <button type="button" class="btn btn-small" @onclick="StopEditing">@T("Cancel")</button>
@@ -379,7 +392,7 @@
                         </div>
                         <div class="field">
                             <label for="new-song-lyrics">@T("Lyrics")</label>
-                            <textarea id="new-song-lyrics" @bind="newSongLyrics" rows="8" spellcheck="true" aria-describedby="new-song-lyrics-hint"></textarea>
+                            <textarea id="new-song-lyrics" class="lyrics" @bind="newSongLyrics" spellcheck="true" aria-describedby="new-song-lyrics-hint"></textarea>
                             <p class="hint" id="new-song-lyrics-hint">@T("An empty line starts a new slide. A line such as [Chorus] names a section.")</p>
                         </div>
                         @if (Vm.SimilarSongs.Count > 0)
@@ -737,10 +750,20 @@
         autosaving = null;
     }
 
-    private Task DoneAsync()
+    private async Task DoneAsync()
     {
+        // Lyrics typed in a form that is still open are applied too; when that is refused, the form stays open.
+        if (editingItem is SongItem song && Vm.Items.Contains(song))
+        {
+            await FinishEditingAsync();
+            if (editingItem is not null)
+            {
+                return;
+            }
+        }
+
         StopAutosave(); // Done saves the last changes itself.
-        return Vm.SaveAsync();
+        await Vm.SaveAsync();
     }
 
     private string SaveState() =>
@@ -1027,6 +1050,7 @@
     private string editText = string.Empty;
     private string? editBible;
     private int editMinutes = 5;
+    private bool editInLibrary;
 
     private void StartEditing(ScheduleItem item)
     {
@@ -1037,11 +1061,12 @@
         }
 
         editingItem = item;
+        editInLibrary = false; // A change for one service stays in that service unless asked otherwise.
         (editTitle, editText, editBible, editMinutes) = item switch
         {
             TextItem text => (text.Name, text.Text, null, 5),
             CountdownItem countdown => (countdown.Name, string.Empty, null, (int)Math.Round((countdown.Spec.Duration ?? TimeSpan.FromMinutes(5)).TotalMinutes)),
-            SongItem song => (song.Verses ?? string.Empty, string.Empty, null, 5),
+            SongItem song => (song.Verses ?? string.Empty, song.Song.Lyrics, null, 5),
             BiblePassageItem passage => (passage.Reference, string.Empty, Vm.Bibles.FirstOrDefault(b => BibleTitle(b) == passage.BibleName) ?? Vm.Bibles.FirstOrDefault(), 5),
             _ => (item.Title, string.Empty, null, 5),
         };
@@ -1071,7 +1096,7 @@
             TextItem => Vm.UpdateText(item, editTitle, editText),
             CountdownItem => Vm.UpdateCountdown(item, editTitle, editMinutes),
             BiblePassageItem => await Vm.UpdatePassageAsync(item, editBible, editTitle),
-            SongItem => Vm.UpdateVerses(item, editTitle),
+            SongItem => await Vm.UpdateSongAsync(item, editTitle, editText, editInLibrary),
             _ => false,
         };
         if (changed)
@@ -1080,6 +1105,8 @@
             editingItem = null;
             focusAfterRender = "edit-" + Vm.Items[index].Id;
         }
+
+        NoteError("edit");
     }
 
     private void SetInsertAfter(ChangeEventArgs e)
