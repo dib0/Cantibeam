@@ -196,7 +196,8 @@ public sealed class SyncService(PortalDb portal, OrganisationFiles files, Schedu
         }
         catch
         {
-            await RemoveStoredAsync(organisationId, stored.Id, cancellationToken).ConfigureAwait(false);
+            // Also when the upload was cancelled (the page was closed): the file must not stay behind.
+            await RemoveStoredAsync(organisationId, stored.Id, CancellationToken.None).ConfigureAwait(false);
             throw;
         }
     }
