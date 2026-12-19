@@ -114,16 +114,13 @@ else
         shared = await Sharing.GetSharedAsync(Id, Token);
         if (shared is null)
         {
-            if (HttpContext is { } context)
+            // A 404 with this page's own explanation. Set only when the answer starts: Blazor does not send a page
+            // that is a 404 earlier, but leaves it to the general "not found" page.
+            HttpContext?.Response.OnStarting(() =>
             {
-                // A 404, with this page's own explanation rather than the general "not found" page.
-                if (context.Features.Get<Microsoft.AspNetCore.Diagnostics.IStatusCodePagesFeature>() is { } pages)
-                {
-                    pages.Enabled = false;
-                }
-
-                context.Response.StatusCode = StatusCodes.Status404NotFound;
-            }
+                HttpContext.Response.StatusCode = StatusCodes.Status404NotFound;
+                return Task.CompletedTask;
+            });
 
             return;
         }

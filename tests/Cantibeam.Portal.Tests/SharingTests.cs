@@ -166,8 +166,9 @@ public sealed class SharingTests
         (status, html) = await web.GetAsync("/" + share + "?chords=true", browser);
         Assert.Contains("chord-line", html, StringComparison.Ordinal);
 
-        (status, _) = await web.GetAsync($"/share/{id}/wrong", browser);
+        (status, html) = await web.GetAsync($"/share/{id}/wrong", browser);
         Assert.Equal(HttpStatusCode.NotFound, status);
+        Assert.Contains("This link does not work (any more)", html, StringComparison.Ordinal);
 
         using var feed = await browser.GetAsync(new Uri("/" + calendar, UriKind.Relative), Ct);
         Assert.Equal(HttpStatusCode.OK, feed.StatusCode);
