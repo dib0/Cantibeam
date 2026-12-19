@@ -36,7 +36,7 @@ public class ThemeTests
         Assert.Equal("v4l2:///dev/video2", CaptureDevice.Open("/dev/video2", System.Runtime.InteropServices.OSPlatform.Linux).Location);
         Assert.Equal("v4l2:///dev/video0", CaptureDevice.Open(" ", System.Runtime.InteropServices.OSPlatform.Linux).Location);
         Assert.Equal("avcapture://", CaptureDevice.Open("", System.Runtime.InteropServices.OSPlatform.OSX).Location);
-        Assert.Equal(System.Runtime.InteropServices.OSPlatform.Windows, CaptureDevice.CurrentPlatform);
+        Assert.True(System.Runtime.InteropServices.RuntimeInformation.IsOSPlatform(CaptureDevice.CurrentPlatform));
     }
 
     [Fact]
