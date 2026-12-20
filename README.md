@@ -93,7 +93,7 @@ Cantibeam reads Zefania XML Bibles (the format Quelea uses) and simple OSIS file
 ### Tidying the song library
 
 - **Library > Find duplicate songs...** shows songs that are in the library more than once side by side. You choose which to keep and which to delete.
-- **Library > Complete song details...** looks for the author, CCLI number, copyright, year and publisher that songs lack: in other copies of the song, and if you ask for it with the AI service (see [AI features](#ai-features)). Go through what was found before you save it, and check CCLI numbers on SongSelect: the AI service can be wrong. What a song already has is never replaced.
+- **Library > Complete song details...** looks for the author, CCLI number, copyright, year and publisher that songs lack: in other copies of the song, and if you ask for it with the AI service (see [AI features](#ai-features)). Go through what was found before you save it, and check CCLI numbers on SongSelect: the AI service can be wrong. **Look up CCLI numbers on SongSelect** opens the search for one song after the other in your browser; copy the address of the right song's page and Cantibeam fills in the number. The clipboard is read only while you do this. What a song already has is never replaced.
 - Text between braces in the lyrics, such as `{repeat twice}`, is a comment for the operator. It is not projected, printed, exported or sent to phones.
 
 ### Songs from other programs
