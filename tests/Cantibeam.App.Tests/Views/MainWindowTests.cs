@@ -143,7 +143,9 @@ public sealed class MainWindowTests
         h.Window.WindowState = WindowState.Minimized;
         UI.Pump();
         await h.CloseAsync();
-        Assert.Equal(new WindowPlacement(50, 60, 1200, 700, true), WindowPlacement.Load(file));
+        var closed = WindowPlacement.Load(file)!;
+        Assert.NotNull(closed.Screen);
+        Assert.Equal(new WindowPlacement(50, 60, 1200, 700, true, closed.Screen), closed);
         var maximised = Reopened();
         Assert.Equal((WindowState.Maximized, new PixelPoint(50, 60), 1200d, 700d), (maximised.WindowState, maximised.Position, maximised.Width, maximised.Height));
 
@@ -154,6 +156,10 @@ public sealed class MainWindowTests
         new WindowPlacement(90000, 60, 1200, 700, true).Save(file);
         var elsewhere = Reopened();
         Assert.Equal((WindowStartupLocation.CenterScreen, WindowState.Maximized), (elsewhere.WindowStartupLocation, elsewhere.WindowState));
+
+        // Another screen at the same place, as the projector of another building.
+        (closed with { Screen = "Beamer|1024x768" }).Save(file);
+        Assert.Equal(WindowStartupLocation.CenterScreen, Reopened().WindowStartupLocation);
 
         await File.WriteAllTextAsync(file, "{ damaged", TestContext.Current.CancellationToken);
         Assert.Null(WindowPlacement.Load(file));

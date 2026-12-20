@@ -33,6 +33,15 @@ public sealed class ScreenMatcherTests
     }
 
     [Fact]
+    public void Only_a_chosen_screen_is_kept_free_for_an_output()
+    {
+        ScreenInfo[] screens = [Laptop, Monitor, Projector];
+        var settings = new AppSettings { ProjectorScreen = 2, ProjectorScreenKey = Projector.Key, StageScreen = 1, StageScreenKey = Monitor.Key };
+        Assert.Equal([false, true, true], Enumerable.Range(0, 3).Select(i => ScreenMatcher.IsOutput(screens, settings, i)));
+        Assert.Equal([false, false, false], Enumerable.Range(0, 3).Select(i => ScreenMatcher.IsOutput(screens, new AppSettings(), i)));
+    }
+
+    [Fact]
     public void The_projector_goes_to_its_screen_or_a_spare_one_never_the_stage_screen()
     {
         var settings = new AppSettings { ProjectorScreen = 2, ProjectorScreenKey = Projector.Key, StageScreen = 1, StageScreenKey = Monitor.Key };

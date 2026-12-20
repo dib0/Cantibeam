@@ -13,7 +13,8 @@ namespace Cantibeam.App.Services;
 /// <param name="Width">The size in layout units, when it is not maximised.</param>
 /// <param name="Height">See <paramref name="Width"/>.</param>
 /// <param name="Maximised">Whether the window was maximised.</param>
-public sealed record WindowPlacement(int X, int Y, double Width, double Height, bool Maximised)
+/// <param name="Screen">The screen it was on (<see cref="Core.Settings.ScreenInfo.Key"/>): in another building the projector can be at the same place.</param>
+public sealed record WindowPlacement(int X, int Y, double Width, double Height, bool Maximised, string? Screen = null)
 {
     // So much of the title bar must be on a screen to take hold of the window with the mouse.
     private const int Grip = 100;

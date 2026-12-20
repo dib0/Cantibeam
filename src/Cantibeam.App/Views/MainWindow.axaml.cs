@@ -126,7 +126,7 @@ public partial class MainWindow : Window
         }
 
         var screens = Screens.All.Select(s => (s.WorkingArea, s.Scaling)).ToList();
-        if (last.ScreenAmong(screens) is { } index)
+        if (last.ScreenAmong(screens) is { } index && (last.Screen is null || last.Screen == ProjectorHost.Describe(Screens.All)[index].Key))
         {
             var (area, scaling) = screens[index];
             WindowStartupLocation = WindowStartupLocation.Manual;
@@ -157,6 +157,26 @@ public partial class MainWindow : Window
         }
     }
 
+    // Not on a screen that is chosen for the projector, the stage or output 2: the congregation would see this window, or
+    // the projector would cover it.
+    private void LeaveOutputScreens(Core.Settings.AppSettings settings)
+    {
+        if (Screens.Primary is not { } primary || Screens.ScreenFromWindow(this) is not { IsPrimary: false } own)
+        {
+            return;
+        }
+
+        var infos = ProjectorHost.Describe(Screens.All);
+        var here = Screens.All.ToList().FindIndex(s => s.Bounds == own.Bounds);
+        if (here >= 0 && Core.Settings.ScreenMatcher.IsOutput(infos, settings, here))
+        {
+            var state = WindowState;
+            WindowState = WindowState.Normal;
+            Position = new PixelPoint(primary.WorkingArea.X + 40, primary.WorkingArea.Y + 40);
+            WindowState = state;
+        }
+    }
+
     private void SavePlacement()
     {
         var (position, size) = WindowState == WindowState.Normal ? (Position, ClientSize) : _normal ?? (Position, new Size(1500, 900));
@@ -166,6 +186,11 @@ public partial class MainWindow : Window
         if (WindowState == WindowState.Maximized && Screens.ScreenFromWindow(this) is { } screen && placement.ScreenAmong([(screen.WorkingArea, screen.Scaling)]) is null)
         {
             placement = placement with { X = screen.WorkingArea.X + 40, Y = screen.WorkingArea.Y + 40 };
+        }
+
+        if (placement.ScreenAmong([.. Screens.All.Select(s => (s.WorkingArea, s.Scaling))]) is { } on)
+        {
+            placement = placement with { Screen = ProjectorHost.Describe(Screens.All)[on].Key };
         }
 
         placement.Save((DataPaths ?? AppPaths.Resolve()).WindowFile);
@@ -194,6 +219,7 @@ public partial class MainWindow : Window
 
         StartupTrace.Step("Library started; building the screen");
         ApplyUiTheme(_services.Settings.UiTheme);
+        LeaveOutputScreens(_services.Settings);
         _composition = AppComposition.Create(_services, new DialogService(this, _services));
         var vm = _composition.ViewModel;
         _projector = new ProjectorHost(this, vm, _services.Settings, NdiHost);
@@ -283,12 +309,44 @@ public partial class MainWindow : Window
             return;
         }
 
+        // Closing again while the question is open or the schedule is being saved starts nothing new.
         e.Cancel = true;
-        if (await vm.ConfirmDiscardAsync())
+        if (_closing)
         {
+            return;
+        }
+
+        _closing = true;
+        try
+        {
+            if (!await vm.ConfirmDiscardAsync())
+            {
+                return;
+            }
+
+            await SaveSettingsAsync();
             _closingConfirmed = true;
+        }
+        finally
+        {
+            _closing = false;
+        }
+
+        Close();
+    }
+
+    private bool _closing;
+
+    // Settings that cannot be written, as on a full disk, do not keep the program from closing.
+    private async Task SaveSettingsAsync()
+    {
+        try
+        {
             await (_services?.SaveSettingsAsync() ?? Task.CompletedTask);
-            Close();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            StartupTrace.Step("The settings could not be saved: " + ex.Message);
         }
     }
 
@@ -300,8 +358,8 @@ public partial class MainWindow : Window
             return false;
         }
 
+        await SaveSettingsAsync();
         _closingConfirmed = true;
-        await (_services?.SaveSettingsAsync() ?? Task.CompletedTask);
         AppRestart.Requested = true;
         Close();
         return true;

@@ -81,6 +81,14 @@ public static class ScreenMatcher
         return null;
     }
 
+    /// <summary>Whether a screen is chosen for the projector, the stage view or output 2. Automatic chooses none.</summary>
+    public static bool IsOutput(IReadOnlyList<ScreenInfo> screens, AppSettings settings, int screen)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        return screen == ForStage(screens, settings) || screen == ForOutput2(screens, settings)
+            || (settings.ProjectorScreen >= 0 && Find(screens, settings.ProjectorScreenKey, settings.ProjectorScreen) == screen);
+    }
+
     /// <summary>The stage screen, or null when there is none or it is not connected.</summary>
     public static int? ForStage(IReadOnlyList<ScreenInfo> screens, AppSettings settings)
     {
