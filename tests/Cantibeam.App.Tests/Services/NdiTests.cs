@@ -29,6 +29,23 @@ public sealed class NdiTests
     }
 
     [Fact]
+    public void A_runtime_installed_after_the_starting_program_is_found_in_the_computer_settings()
+    {
+        var values = new Dictionary<EnvironmentVariableTarget, string> { [EnvironmentVariableTarget.Machine] = "machine" };
+        string? Find() => NdiNative.InstalledVariable("NDI_RUNTIME_DIR_V4", (name, target) => name == "NDI_RUNTIME_DIR_V4" ? values.GetValueOrDefault(target) : null);
+
+        Assert.Equal("machine", Find());
+        values[EnvironmentVariableTarget.User] = "user";
+        Assert.Equal("user", Find());
+        values[EnvironmentVariableTarget.Process] = "";
+        Assert.Equal("user", Find());
+        values[EnvironmentVariableTarget.Process] = "process";
+        Assert.Equal("process", Find());
+        values.Clear();
+        Assert.Null(Find());
+    }
+
+    [Fact]
     public void The_settings_say_which_sources_are_sent()
     {
         Assert.Empty(NdiSource.For(new AppSettings()));

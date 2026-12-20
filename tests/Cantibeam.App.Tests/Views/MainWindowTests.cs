@@ -1093,12 +1093,7 @@ public sealed class MainWindowTests
 
     private static bool NdiInstalled()
     {
-        if (Environment.GetEnvironmentVariable("NDI_RUNTIME_DIR_V6") is { Length: > 0 } || Environment.GetEnvironmentVariable("NDI_RUNTIME_DIR_V5") is { Length: > 0 })
-        {
-            return true;
-        }
-
-        foreach (var name in OperatingSystem.IsWindows() ? ["Processing.NDI.Lib.x64.dll"] : new[] { "libndi.so.6", "libndi.so.5", "libndi.so" })
+        foreach (var name in NdiNative.Candidates(NdiNative.InstalledVariable))
         {
             if (System.Runtime.InteropServices.NativeLibrary.TryLoad(name, out var handle))
             {

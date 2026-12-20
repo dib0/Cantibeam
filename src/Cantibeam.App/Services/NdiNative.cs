@@ -115,7 +115,7 @@ internal static unsafe class NdiNative
 
     private static string? TryLoad()
     {
-        var handle = Candidates(Environment.GetEnvironmentVariable).Select(path => NativeLibrary.TryLoad(path, out var h) ? h : 0).FirstOrDefault(h => h != 0);
+        var handle = Candidates(InstalledVariable).Select(path => NativeLibrary.TryLoad(path, out var h) ? h : 0).FirstOrDefault(h => h != 0);
         if (handle == 0)
         {
             return Loc.T("The NDI runtime was not found. Install NDI Tools or the NDI Runtime from ndi.video, then restart Cantibeam.");
@@ -141,6 +141,17 @@ internal static unsafe class NdiNative
 
         return _initialize() != 0 ? null : Loc.T("NDI could not start: this processor is not supported.");
     }
+
+    /// <summary>
+    /// A variable from Cantibeam's own environment, or else from the computer's settings: a program started by
+    /// one that was already open when NDI was installed does not get the new variables.
+    /// </summary>
+    internal static string? InstalledVariable(string name) => InstalledVariable(name, Environment.GetEnvironmentVariable);
+
+    internal static string? InstalledVariable(string name, Func<string, EnvironmentVariableTarget, string?> read) =>
+        new[] { EnvironmentVariableTarget.Process, EnvironmentVariableTarget.User, EnvironmentVariableTarget.Machine }
+            .Select(target => read(name, target))
+            .FirstOrDefault(value => !string.IsNullOrEmpty(value));
 
     /// <summary>Where the NDI library can be, the newest version first. Each version's installer sets a variable of its own.</summary>
     internal static IEnumerable<string> Candidates(Func<string, string?> variable)
