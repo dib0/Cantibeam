@@ -64,6 +64,40 @@ public sealed class RemoteServerTests : IAsyncDisposable
         client.PostAsJsonAsync("api/command", new { action, index }, Ct);
 
     [Fact]
+    public async Task The_lyrics_page_gets_the_live_picture_only_by_its_id()
+    {
+        var dir = Directory.CreateTempSubdirectory("cantibeam-picture-").FullName;
+        try
+        {
+            await _server.StartAsync(_port, _remotePort, null);
+            using var client = Client(header: false);
+            Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("api/picture", Ct)).StatusCode);
+
+            var id = _server.OfferPicture(TestFiles.Png(Path.Combine(dir, "a.png"), 2560, 1440));
+            Assert.Equal(id, _server.OfferPicture(Path.Combine(dir, "a.png")));
+            using var answer = await client.GetAsync($"api/picture?id={id}", Ct);
+            Assert.Equal("image/jpeg", answer.Content.Headers.ContentType!.MediaType);
+            using var picture = new Avalonia.Media.Imaging.Bitmap(await answer.Content.ReadAsStreamAsync(Ct));
+            Assert.Equal(new Avalonia.PixelSize(1280, 720), picture.PixelSize);
+            Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("api/picture?id=a.png", Ct)).StatusCode);
+
+            // The next picture, one that cannot be read, and none at all.
+            await File.WriteAllTextAsync(Path.Combine(dir, "b.png"), "no picture", Ct);
+            var next = _server.OfferPicture(Path.Combine(dir, "b.png"));
+            Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"api/picture?id={id}", Ct)).StatusCode);
+            Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"api/picture?id={next}", Ct)).StatusCode);
+            Assert.Null(_server.OfferPicture(null));
+            Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"api/picture?id={next}", Ct)).StatusCode);
+            using var remote = Client(remote: true);
+            Assert.Equal(HttpStatusCode.NotFound, (await remote.GetAsync($"api/picture?id={next}", Ct)).StatusCode);
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task The_control_api_needs_the_token_and_runs_commands_with_text()
     {
         await _server.StartAsync(_port, _remotePort, null, controlToken: "0123456789abcdef0123456789abcdef");

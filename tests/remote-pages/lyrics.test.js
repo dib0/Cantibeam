@@ -133,6 +133,26 @@ test('the choice is kept on the phone and waits for a song that has it', async (
   assert.equal(p.body.style.props['--reader-size'], '1');
 });
 
+test('a live picture is shown, with its label for screen readers, and goes when it is no longer live', async () => {
+  const deck = { title: 'news.pptx', index: 0, isBlack: false, isTextHidden: false, picture: 'ab12', slides: [{ label: 'Slide 1', lines: [], chords: [], translation: [] }] };
+  const p = page({}, [deck]);
+  await flush();
+  const shown = p.els.slide.children;
+  assert.equal(shown.length, 1);
+  assert.equal(shown[0].tagName, 'img');
+  assert.equal(shown[0].src, '/api/picture?id=ab12');
+  assert.equal(shown[0].alt, 'Slide 1');
+
+  // Drawn again for another reason: the same element, so the picture is not fetched twice.
+  p.els.textSize.value = '1.35';
+  p.els.textSize.fire('change');
+  assert.equal(p.els.slide.children[0], shown[0]);
+
+  const black = page({}, [{ ...deck, isBlack: true, picture: null }]);
+  await flush();
+  assert.equal(black.els.slide.children.length, 0);
+});
+
 test('the reading panel opens and closes; without translations it offers none', async () => {
   const plain = { ...song, translations: [], slides: [{ label: 'Verse 1', lines: ['One'], chords: [], translation: [] }] };
   const p = page({}, [plain]);

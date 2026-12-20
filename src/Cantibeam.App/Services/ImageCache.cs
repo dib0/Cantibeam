@@ -128,6 +128,20 @@ public static class ImageCache
     /// </summary>
     internal static Bitmap? Decode(string path)
     {
+        using var upright = DecodeUpright(path, DecodeSize);
+        return upright is null ? null : ToAvalonia(upright);
+    }
+
+    /// <summary>The picture as a JPEG of at most <paramref name="maxSize"/> pixels on either side, for phones; null when it cannot be read.</summary>
+    internal static byte[]? ToJpeg(string path, int maxSize)
+    {
+        using var picture = DecodeUpright(path, maxSize);
+        using var data = picture?.Encode(SKEncodedImageFormat.Jpeg, 82);
+        return data?.ToArray();
+    }
+
+    private static SKBitmap? DecodeUpright(string path, int maxSize)
+    {
         using var codec = SKCodec.Create(path);
         if (codec is null)
         {
@@ -137,25 +151,30 @@ public static class ImageCache
         var origin = codec.EncodedOrigin;
         var swap = origin is SKEncodedOrigin.LeftTop or SKEncodedOrigin.RightTop or SKEncodedOrigin.RightBottom or SKEncodedOrigin.LeftBottom;
         var full = codec.Info;
-        var scale = Math.Min(1.0, (double)DecodeSize / Math.Max(full.Width, full.Height));
+        var scale = Math.Min(1.0, (double)maxSize / Math.Max(full.Width, full.Height));
         var targetWidth = Math.Max(1, (int)Math.Round(full.Width * scale));
         var targetHeight = Math.Max(1, (int)Math.Round(full.Height * scale));
 
-        using var decoded = DecodeAtLeast(codec, targetWidth, targetHeight);
+        var decoded = DecodeAtLeast(codec, targetWidth, targetHeight);
         if (decoded is null)
         {
             return null;
         }
 
         // Down to the exact size with good filtering (JPEG scaling only goes in steps of 1/2, 1/4 and 1/8).
-        using var sized = decoded.Width > targetWidth
-            ? decoded.Resize(new SKImageInfo(targetWidth, targetHeight, SKColorType.Bgra8888, SKAlphaType.Premul), new SKSamplingOptions(SKCubicResampler.Mitchell))
-            : null;
-        var source = sized ?? decoded;
+        if (decoded.Width > targetWidth
+            && decoded.Resize(new SKImageInfo(targetWidth, targetHeight, SKColorType.Bgra8888, SKAlphaType.Premul), new SKSamplingOptions(SKCubicResampler.Mitchell)) is { } sized)
+        {
+            decoded.Dispose();
+            decoded = sized;
+        }
+
         if (origin is SKEncodedOrigin.TopLeft)
         {
-            return ToAvalonia(source);
+            return decoded;
         }
+
+        using var source = decoded;
 
         float w = source.Width, h = source.Height;
 
@@ -172,14 +191,14 @@ public static class ImageCache
             _ => SKMatrix.Identity,
         };
 
-        using var upright = new SKBitmap(new SKImageInfo(swap ? source.Height : source.Width, swap ? source.Width : source.Height, SKColorType.Bgra8888, SKAlphaType.Premul));
+        var upright = new SKBitmap(new SKImageInfo(swap ? source.Height : source.Width, swap ? source.Width : source.Height, SKColorType.Bgra8888, SKAlphaType.Premul));
         using (var canvas = new SKCanvas(upright))
         {
             canvas.SetMatrix(matrix);
             canvas.DrawBitmap(source, 0, 0);
         }
 
-        return ToAvalonia(upright);
+        return upright;
     }
 
     // The smallest decode the codec offers that is still at least the target size: JPEGs decode at 1/8, 1/4 or 1/2

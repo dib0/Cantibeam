@@ -123,7 +123,7 @@ public sealed partial class RemoteServer : IAsyncDisposable
 
     // What each port serves. The lyrics page may carry the church's own scripts (custom HTML), so the remote
     // control and its sign-in live on another port: another web origin, which those scripts cannot reach.
-    private static readonly HashSet<string> LyricsPaths = ["/", "/stage", "/style.css", "/lyrics-look.css", "/lyrics.js", "/stage.js", "/api/state", "/ask", "/ask.js", "/api/ask"];
+    private static readonly HashSet<string> LyricsPaths = ["/", "/stage", "/style.css", "/lyrics-look.css", "/lyrics.js", "/stage.js", "/api/state", "/api/picture", "/ask", "/ask.js", "/api/ask"];
     private static readonly HashSet<string> RemotePaths = ["/remote", "/style.css", "/remote.js", "/api/state", "/api/session", "/api/login", "/api/command", "/api/v1/state", "/api/v1/command", "/api/v1/schedule"];
 
     /// <summary>
@@ -299,8 +299,42 @@ public sealed partial class RemoteServer : IAsyncDisposable
         changed.TrySetResult();
     }
 
+    /// <summary>The longest side of a picture on the phones.</summary>
+    private const int PictureSize = 1280;
+
+    /// <summary>The live picture: its file, the id the pages ask for it with, and its small version, made once for all phones.</summary>
+    private sealed record LivePicture(string Path, string Id, Lazy<Task<byte[]?>> Jpeg);
+
+    private volatile LivePicture? _picture;
+
+    /// <summary>
+    /// Offers the picture that is live now to the lyrics page, or none. Returns the id for the state. Only this one can
+    /// be fetched, and only by its id: a page never names a file.
+    /// </summary>
+    public string? OfferPicture(string? path)
+    {
+        if (!string.Equals(path, _picture?.Path, StringComparison.Ordinal))
+        {
+            _picture = path is null ? null : new LivePicture(path, Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(8)), new(() => Task.Run(() =>
+            {
+                try
+                {
+                    return File.Exists(path) ? ImageCache.ToJpeg(path, PictureSize) : null;
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException)
+                {
+                    return null;
+                }
+            })));
+        }
+
+        return _picture?.Id;
+    }
+
     private void MapRoutes(WebApplication app)
     {
+        app.MapGet("/api/picture", async (string? id) =>
+            _picture is { } picture && picture.Id == id && await picture.Jpeg.Value is { } jpeg ? Results.Bytes(jpeg, "image/jpeg") : Results.NotFound());
         app.MapGet("/", (HttpContext context) =>
         {
             var custom = LyricsCustomHtml;

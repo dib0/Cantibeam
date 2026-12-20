@@ -38,6 +38,9 @@ public sealed class NetworkServers : IDisposable
     /// <summary>Whether the connection for AI assistants is running.</summary>
     public bool IsMcpRunning => _mcp?.IsRunning == true;
 
+    /// <summary>Offers the live picture to the lyrics page when the options allow it; returns its id for the state.</summary>
+    public string? OfferPicture(string? path) => _remote?.OfferPicture(_services.Settings.LyricsPageShowPictures ? path : null);
+
     /// <summary>The questions the phones send.</summary>
     public QuestionBoard Questions { get; } = new();
 

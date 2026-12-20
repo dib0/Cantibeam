@@ -1471,5 +1471,6 @@
   "Split here: a new item from this slide on": "Hier teilen: neues Element ab dieser Folie",
   "Hide the notes": "Notizen ausblenden",
   "Show the notes of this slide": "Notizen dieser Folie anzeigen",
-  "Text between braces, such as {2x}, is a comment: only you see it, in the preview and live panels.": "Text in geschweiften Klammern, zum Beispiel {2x}, ist ein Kommentar: Nur Sie sehen ihn, in der Vorschau und bei Live."
+  "Text between braces, such as {2x}, is a comment: only you see it, in the preview and live panels.": "Text in geschweiften Klammern, zum Beispiel {2x}, ist ein Kommentar: Nur Sie sehen ihn, in der Vorschau und bei Live.",
+  "Show pictures and slides of presentations": "Bilder und Folien von Präsentationen anzeigen"
 }

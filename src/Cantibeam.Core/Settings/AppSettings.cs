@@ -246,6 +246,9 @@ public sealed class AppSettings
     /// </summary>
     public bool LyricsPageShowChords { get; set; } = true;
 
+    /// <summary>Show live pictures and slides of presentations on the lyrics page.</summary>
+    public bool LyricsPageShowPictures { get; set; } = true;
+
     /// <summary>Text the lyrics page shows while nothing is live (before the service, after Clear); null shows nothing.</summary>
     public string? LyricsPageIdleText { get; set; }
 

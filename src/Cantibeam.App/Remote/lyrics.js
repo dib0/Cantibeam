@@ -95,6 +95,20 @@ function showIdle() {
   for (const line of (page.idle || '').split('\n')) slideEl.append(div('line', line));
 }
 
+// A live picture or presentation slide. The same element is used again while it stays live, so it does not flicker.
+let picture = null;
+let pictureId = null;
+function pictureOf(id, label) {
+  if (id !== pictureId) {
+    picture = document.createElement('img');
+    picture.className = 'picture';
+    picture.src = '/api/picture?id=' + encodeURIComponent(id);
+    pictureId = id;
+  }
+  picture.alt = label || '';
+  return picture;
+}
+
 function render(state) {
   last = state;
   slideEl.replaceChildren();
@@ -113,6 +127,7 @@ function render(state) {
     return;
   }
 
+  if (state.picture) slideEl.append(pictureOf(state.picture, slide.label));
   const chords = slide.chords || [];
   const translation = translationOf(slide);
   translationOnlyRow.classList.toggle('hidden', translationNames.length === 0 && !(slide.translation || []).length);

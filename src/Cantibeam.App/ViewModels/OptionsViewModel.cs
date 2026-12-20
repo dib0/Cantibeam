@@ -120,6 +120,7 @@ public sealed partial class OptionsViewModel : ViewModelBase
         LyricsPageCustomHtml = settings.LyricsPageCustomHtml ?? string.Empty;
         LyricsPageShowTitle = settings.LyricsPageShowTitle;
         LyricsPageShowChords = settings.LyricsPageShowChords;
+        LyricsPageShowPictures = settings.LyricsPageShowPictures;
         LyricsPageIdleText = settings.LyricsPageIdleText ?? string.Empty;
         var font = LyricsPageLook.NormaliseFont(settings.LyricsPageFont);
         LyricsPageFonts = [DeviceFont, .. LyricsPageLook.SuggestedFonts, .. font is null || LyricsPageLook.SuggestedFonts.Contains(font) ? [] : new[] { font }];
@@ -909,6 +910,9 @@ public sealed partial class OptionsViewModel : ViewModelBase
     /// <summary>Offer the Chords check box on the lyrics page; without it songs always show their translation.</summary>
     [ObservableProperty] public partial bool LyricsPageShowChords { get; set; } = true;
 
+    /// <summary>Show live pictures and slides of presentations on the lyrics page.</summary>
+    [ObservableProperty] public partial bool LyricsPageShowPictures { get; set; } = true;
+
     /// <summary>Text the lyrics page shows while nothing is live.</summary>
     [ObservableProperty] public partial string LyricsPageIdleText { get; set; } = string.Empty;
 
@@ -1016,6 +1020,7 @@ public sealed partial class OptionsViewModel : ViewModelBase
         _settings.LyricsPageCustomHtml = string.IsNullOrWhiteSpace(LyricsPageCustomHtml) ? null : LyricsPageCustomHtml.Trim();
         _settings.LyricsPageShowTitle = LyricsPageShowTitle;
         _settings.LyricsPageShowChords = LyricsPageShowChords;
+        _settings.LyricsPageShowPictures = LyricsPageShowPictures;
         _settings.LyricsPageIdleText = string.IsNullOrWhiteSpace(LyricsPageIdleText) ? null : LyricsPageIdleText.Trim();
         _settings.LyricsPageFont = LyricsPageFont == DeviceFont ? null : LyricsPageLook.NormaliseFont(LyricsPageFont);
         _settings.LyricsPageTextSize = (int)Math.Clamp(LyricsPageTextSize ?? 100, LyricsPageLook.MinTextSize, LyricsPageLook.MaxTextSize);

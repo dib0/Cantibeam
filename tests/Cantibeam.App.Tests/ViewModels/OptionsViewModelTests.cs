@@ -169,10 +169,13 @@ public sealed class OptionsViewModelTests
 
         vm.LyricsPageShowTitle = false;
         vm.LyricsPageShowChords = false;
+        Assert.True(vm.LyricsPageShowPictures);
+        vm.LyricsPageShowPictures = false;
         vm.LyricsPageIdleText = "  Welcome  ";
         vm.Apply();
         Assert.False(settings.LyricsPageShowTitle);
         Assert.False(settings.LyricsPageShowChords);
+        Assert.False(settings.LyricsPageShowPictures);
         Assert.Equal("Welcome", settings.LyricsPageIdleText);
 
         var again = Create(settings);

@@ -31,6 +31,45 @@ public sealed class MainWindowViewModelRemoteTests
         client.PostAsJsonAsync("api/command", new { action, index }, TestContext.Current.CancellationToken);
 
     [Fact]
+    public Task Phones_get_a_live_slide_as_long_as_the_projector_shows_it_and_never_its_notes() => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        var vm = h.Vm;
+        vm.InsertItem(new PresentationItem(h.Data.File("news.pdf")) { Pages = [TestFiles.Png(h.Data.File("001.png"))], Notes = new Dictionary<int, string> { [1] = "for the operator" } }, 0);
+        h.Settings.RemoteEnabled = true;
+        h.Settings.RemotePort = FakeAiServer.FreePort();
+        h.Settings.RemoteControlPort = FakeAiServer.FreePort();
+        await vm.ApplyRemoteSettingsAsync();
+        vm.GoLiveCommand.Execute(null);
+        using var client = new HttpClient { BaseAddress = new Uri($"http://127.0.0.1:{h.Settings.RemotePort}/") };
+        async Task<string?> PictureAsync(bool expected)
+        {
+            for (var i = 0; ; i++)
+            {
+                var id = (await StateAsync(client)).GetProperty("picture").GetString();
+                if (id is not null == expected || i == 100)
+                {
+                    return id;
+                }
+
+                await Task.Delay(50, TestContext.Current.CancellationToken);
+            }
+        }
+
+        var id = await PictureAsync(true);
+        Assert.NotNull(id);
+        Assert.NotEmpty(await client.GetByteArrayAsync($"api/picture?id={id}", TestContext.Current.CancellationToken));
+        Assert.DoesNotContain("for the operator", await client.GetStringAsync("api/state", TestContext.Current.CancellationToken), StringComparison.Ordinal);
+
+        vm.LiveControl.IsBlack = true;
+        Assert.Null(await PictureAsync(false));
+        vm.LiveControl.IsBlack = false;
+        Assert.NotNull(await PictureAsync(true));
+        h.Settings.LyricsPageShowPictures = false;
+        Assert.Null(await PictureAsync(false));
+    });
+
+    [Fact]
     public Task Phones_get_every_translation_of_the_live_song() => UI.Run(async () =>
     {
         using var h = await MainHarness.CreateAsync();
