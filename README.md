@@ -37,7 +37,7 @@ Cantibeam looks for Quelea in `~/.quelea` (Windows and Linux), and in the Snap a
 
 ## Using Cantibeam
 
-Release notes are in [docs/release-notes](docs/release-notes). The full user manual, with every option explained, is in [docs/manual](docs/manual) as a [Word document](docs/manual/Cantibeam-User-Manual.docx) and a [PDF](docs/manual/Cantibeam-User-Manual.pdf), and in every language of the program:
+Release notes are with each [release on GitHub](https://github.com/dib0/Cantibeam/releases). The full user manual, with every option explained, is in [docs/manual](docs/manual) as a [Word document](docs/manual/Cantibeam-User-Manual.docx) and a [PDF](docs/manual/Cantibeam-User-Manual.pdf), and in every language of the program:
 
 | Language | Word | PDF |
 |---|---|---|
