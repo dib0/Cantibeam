@@ -3,7 +3,7 @@
         xmlns:vm="using:Cantibeam.App.ViewModels"
         x:Class="Cantibeam.App.Views.OptionsWindow"
         x:DataType="vm:OptionsViewModel"
-        Title="Options" Width="720" Height="560" MinWidth="480" MinHeight="360"
+        Title="Options" Width="960" Height="680" MinWidth="480" MinHeight="360"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
   <!-- Grouped in tabs; each tab scrolls on small screens and the buttons always stay visible (Quelea #256). -->
   <DockPanel>
