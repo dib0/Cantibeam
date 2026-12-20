@@ -1468,5 +1468,7 @@
   "Copy item": "Copier l'élément",
   "Choose slides...": "Choisir les diapositives...",
   "Copy this slide to an item of its own": "Copier cette diapositive dans un élément à part",
-  "Split here: a new item from this slide on": "Séparer ici : nouvel élément à partir de cette diapositive"
+  "Split here: a new item from this slide on": "Séparer ici : nouvel élément à partir de cette diapositive",
+  "Hide the notes": "Masquer les notes",
+  "Show the notes of this slide": "Afficher les notes de cette diapositive"
 }

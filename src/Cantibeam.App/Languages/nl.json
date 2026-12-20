@@ -1468,5 +1468,7 @@
   "Copy item": "Onderdeel kopiëren",
   "Choose slides...": "Dia's kiezen...",
   "Copy this slide to an item of its own": "Deze dia kopiëren naar een eigen onderdeel",
-  "Split here: a new item from this slide on": "Hier splitsen: nieuw onderdeel vanaf deze dia"
+  "Split here: a new item from this slide on": "Hier splitsen: nieuw onderdeel vanaf deze dia",
+  "Hide the notes": "Notities verbergen",
+  "Show the notes of this slide": "Notities van deze dia tonen"
 }

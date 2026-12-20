@@ -144,6 +144,9 @@ public sealed class PresentationItem(string path) : TimedItem
         }
     }
 
+    /// <summary>The speaker notes by slide number, for the operator; filled in with <see cref="Pages"/>.</summary>
+    public IReadOnlyDictionary<int, string> Notes { get; set; } = new Dictionary<int, string>();
+
     /// <summary>The numbers of the slides in the file, in order; empty until rendered.</summary>
     public IReadOnlyList<int> AllSlides => [.. Pages.Select((page, i) => SlideOf(page, i).Slide).Distinct()];
 
@@ -166,7 +169,7 @@ public sealed class PresentationItem(string path) : TimedItem
         var shown = SlidesShown;
         return shown.Count == 0
             ? [new Slide { Label = Title, Lines = [Title, CoreText.T("The file has none of the chosen slides.")], IsProse = true }]
-            : [.. shown.SelectMany(n => pages[n]).Select(p => new Slide { Label = CoreText.F("Slide {0}", p.Number.Label), ImagePath = p.Page, Number = p.Number.Slide })];
+            : [.. shown.SelectMany(n => pages[n]).Select(p => new Slide { Label = CoreText.F("Slide {0}", p.Number.Label), ImagePath = p.Page, Number = p.Number.Slide, Notes = Notes.GetValueOrDefault(p.Number.Slide, string.Empty) })];
     }
 
     // A slide that changes on a click has a picture for each step, named 003-1, 003-2 and so on: slide 3.1, 3.2.

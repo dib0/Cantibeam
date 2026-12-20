@@ -47,6 +47,14 @@ public sealed record Slide
     /// <summary>For presentations, the number of the slide in the file (a slide in steps has several pictures); 0 for other items.</summary>
     public int Number { get; init; }
 
+    /// <summary>
+    /// Notes for the operator, such as the speaker notes of a presentation; empty when none. Only the preview and live panels
+    /// show them: never the projector, the stage screen, NDI or the phones.
+    /// </summary>
+    public string Notes { get; init; } = string.Empty;
+
+    public bool HasNotes => Notes.Length > 0;
+
     /// <summary>For video items, the video to play full-screen.</summary>
     public string? VideoPath { get; init; }
 
@@ -73,5 +81,6 @@ public sealed record Slide
     /// which lists every property, is what a ListBox would otherwise expose.
     /// </summary>
     public override string ToString() =>
-        Lines.Count > 0 && Label.Length > 0 ? $"{Label}: {Lyrics.InlineFormat.Strip(string.Join(" / ", Lines))}" : PreviewText;
+        (Lines.Count > 0 && Label.Length > 0 ? $"{Label}: {Lyrics.InlineFormat.Strip(string.Join(" / ", Lines))}" : PreviewText)
+        + (HasNotes ? $" ({Notes.ReplaceLineEndings(" / ")})" : string.Empty);
 }

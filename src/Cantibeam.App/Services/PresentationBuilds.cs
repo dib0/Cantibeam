@@ -78,6 +78,37 @@ public static class PresentationBuilds
         return null;
     }
 
+    /// <summary>The slides of a .pptx or .ppsx file as they are; null when it cannot be read.</summary>
+    public static IReadOnlyList<Page>? Slides(string path)
+    {
+        try
+        {
+            using var zip = ZipFile.OpenRead(path);
+            return [.. SlideParts(zip).Select((part, i) => new Page(i + 1, 0, (string?)Read(zip, part)?.Root?.Attribute("show") is "0" or "false"))];
+        }
+        catch (Exception ex) when (IsUnreadable(ex))
+        {
+            return null;
+        }
+    }
+
+    /// <summary>The names of the slides in the file, in the order they are shown.</summary>
+    internal static IReadOnlyList<string> SlideParts(ZipArchive zip)
+    {
+        if (Read(zip, PresentationPart)?.Root?.Element(P + "sldIdLst") is not { } list || Read(zip, PresentationRels)?.Root is not { } links)
+        {
+            return [];
+        }
+
+        var parts = links.Elements(Rel + "Relationship").Where(r => (string?)r.Attribute("Type") == SlideType)
+            .ToDictionary(r => (string)r.Attribute("Id")!, r => PartName((string)r.Attribute("Target")!), StringComparer.Ordinal);
+        return [.. list.Elements(P + "sldId").Select(id => parts.GetValueOrDefault((string?)id.Attribute(R + "id") ?? string.Empty, string.Empty))];
+    }
+
+    /// <summary>What a protected, damaged or unusual file gives.</summary>
+    internal static bool IsUnreadable(Exception ex) =>
+        ex is InvalidDataException or XmlException or IOException or UnauthorizedAccessException or FormatException or InvalidOperationException or NotSupportedException or ArgumentException;
+
     private static List<Page>? Split(ZipArchive zip)
     {
         if (Read(zip, PresentationPart) is not { Root: { } presentation } presentationXml
@@ -283,9 +314,9 @@ public static class PresentationBuilds
 
     private static string PartName(string target) => target.StartsWith('/') ? target[1..] : "ppt/" + target;
 
-    private static string RelsOf(string part) => part.Insert(part.LastIndexOf('/') + 1, "_rels/") + ".rels";
+    internal static string RelsOf(string part) => part.Insert(part.LastIndexOf('/') + 1, "_rels/") + ".rels";
 
-    private static XDocument? Read(ZipArchive zip, string name)
+    internal static XDocument? Read(ZipArchive zip, string name)
     {
         if (zip.GetEntry(name) is not { } entry)
         {

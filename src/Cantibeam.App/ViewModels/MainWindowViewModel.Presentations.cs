@@ -72,6 +72,7 @@ public sealed partial class MainWindowViewModel
 
         part.Actions = [];
         part.SlideNumbers = SlideSelection.Format(slides);
+        part.Notes = item.Notes;
         part.Pages = item.Pages;
         return part;
     }

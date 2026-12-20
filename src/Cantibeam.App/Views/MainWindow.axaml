@@ -23,6 +23,10 @@
       <StackPanel Spacing="2">
         <TextBlock Text="{Binding Label}" FontWeight="SemiBold" Classes="subtle" />
         <TextBlock Text="{Binding PreviewText}" TextWrapping="Wrap" MaxLines="4" TextTrimming="CharacterEllipsis" />
+        <DockPanel IsVisible="{Binding HasNotes}" ToolTip.Tip="{Binding Notes}">
+          <PathIcon DockPanel.Dock="Left" Width="11" Height="11" Margin="0,3,6,0" VerticalAlignment="Top" Foreground="{DynamicResource WarningBrush}" Data="{StaticResource Icon.Note}" />
+          <TextBlock Text="{Binding Notes}" FontSize="12" FontStyle="Italic" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+        </DockPanel>
       </StackPanel>
     </DataTemplate>
   </Window.Resources>
@@ -634,10 +638,13 @@
               </StackPanel>
             </Grid>
             <Border x:Name="PreviewScreen" DockPanel.Dock="Top" Classes="screen">
-              <Viewbox Stretch="Uniform">
-                <c:SlideView Width="1920" Height="1080" Slide="{Binding Preview.CurrentSlide}" SlideTheme="{Binding Preview.Theme}"
-                             MinFontSize="{Binding MinFontSize}" MaxFontSize="{Binding MaxFontSize}" />
-              </Viewbox>
+              <Panel>
+                <Viewbox Stretch="Uniform">
+                  <c:SlideView Width="1920" Height="1080" Slide="{Binding Preview.CurrentSlide}" SlideTheme="{Binding Preview.Theme}"
+                               MinFontSize="{Binding MinFontSize}" MaxFontSize="{Binding MaxFontSize}" />
+                </Viewbox>
+                <c:NotesBox x:Name="PreviewNotes" Text="{Binding Preview.CurrentSlide.Notes, FallbackValue=''}" IsOpen="{Binding ShowSlideNotes}" />
+              </Panel>
             </Border>
             <c:HeightGrip x:Name="PreviewGrip" DockPanel.Dock="Top" Target="{Binding #PreviewScreen}" Value="{Binding PreviewPictureHeight}"
                           AutomationProperties.Name="Size of the picture" ToolTip.Tip="Drag up or down to make the picture smaller or larger, so more or fewer slides fit below it. Double-click for the full width." />
@@ -800,6 +807,7 @@
               </StackPanel>
             </Grid>
             <Border x:Name="LiveScreen" DockPanel.Dock="Top" Classes="screen live">
+              <Panel>
               <Viewbox Stretch="Uniform">
                 <Panel Width="1920" Height="1080">
                   <c:SlideView Width="1920" Height="1080" Slide="{Binding Live.CurrentSlide}" SlideTheme="{Binding Live.Theme}"
@@ -827,6 +835,9 @@
                   </Border>
                 </Panel>
               </Viewbox>
+              <!-- For the operator only, like the signs above: the projector has its own window. -->
+              <c:NotesBox x:Name="LiveNotes" Text="{Binding Live.CurrentSlide.Notes, FallbackValue=''}" IsOpen="{Binding ShowSlideNotes}" />
+              </Panel>
             </Border>
             <c:HeightGrip x:Name="LiveGrip" DockPanel.Dock="Top" Target="{Binding #LiveScreen}" Value="{Binding LivePictureHeight}"
                           AutomationProperties.Name="Size of the picture" ToolTip.Tip="Drag up or down to make the picture smaller or larger, so more or fewer slides fit below it. Double-click for the full width." />

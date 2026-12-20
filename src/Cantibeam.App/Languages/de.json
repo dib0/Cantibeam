@@ -1468,5 +1468,7 @@
   "Copy item": "Element kopieren",
   "Choose slides...": "Folien wählen...",
   "Copy this slide to an item of its own": "Diese Folie in ein eigenes Element kopieren",
-  "Split here: a new item from this slide on": "Hier teilen: neues Element ab dieser Folie"
+  "Split here: a new item from this slide on": "Hier teilen: neues Element ab dieser Folie",
+  "Hide the notes": "Notizen ausblenden",
+  "Show the notes of this slide": "Notizen dieser Folie anzeigen"
 }

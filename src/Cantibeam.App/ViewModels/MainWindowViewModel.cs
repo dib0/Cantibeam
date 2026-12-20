@@ -419,6 +419,17 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         }
     }
 
+    /// <summary>Whether the notes of a slide are open over the preview and live pictures, or only a small button for them.</summary>
+    public bool ShowSlideNotes
+    {
+        get => _services.Settings.ShowSlideNotes;
+        set
+        {
+            _services.Settings.ShowSlideNotes = value;
+            OnPropertyChanged();
+        }
+    }
+
     /// <summary>Whether a button above the live picture is shown.</summary>
     public bool ShowsLiveButton(string id) => !_services.Settings.HiddenLiveButtons.Contains(id);
 
@@ -1500,7 +1511,12 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         {
             if (item.Pages.Count == 0 && item.Problem is null && _preparing.Add(item))
             {
-                _prepareTasks[item] = PreparePagesAsync(item, async () => item.Pages = await _services.Presentations.PrepareAsync(item.Path));
+                _prepareTasks[item] = PreparePagesAsync(item, async () =>
+                {
+                    var pages = await _services.Presentations.PrepareAsync(item.Path);
+                    item.Notes = await _services.Presentations.NotesAsync(item.Path);
+                    item.Pages = pages;
+                });
             }
         }
 

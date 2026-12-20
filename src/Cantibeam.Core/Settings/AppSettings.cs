@@ -134,6 +134,9 @@ public sealed class AppSettings
     /// <summary>The height of the live picture in the main window; 0 is the full width of its panel.</summary>
     public double LivePictureHeight { get; set; }
 
+    /// <summary>Whether the notes of a slide are open over the preview and live pictures; otherwise a small button shows there are some.</summary>
+    public bool ShowSlideNotes { get; set; } = true;
+
     /// <summary>The buttons above the live picture that are left out, by id.</summary>
     public List<string> HiddenLiveButtons { get; set; } = [];
 

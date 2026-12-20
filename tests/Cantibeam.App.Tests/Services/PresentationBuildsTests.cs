@@ -26,7 +26,9 @@ public sealed class PresentationBuildsTests : IDisposable
         $"<p:sld {Namespaces}><p:cSld><p:spTree>{shapes}</p:spTree></p:cSld>" + (groups.Length == 0 ? string.Empty :
             $"<p:timing><p:tnLst><p:par><p:cTn nodeType=\"tmRoot\"><p:childTnLst><p:seq><p:cTn nodeType=\"mainSeq\"><p:childTnLst>{string.Concat(groups.Select(g => $"<p:par><p:cTn><p:childTnLst>{g}</p:childTnLst></p:cTn></p:par>"))}</p:childTnLst></p:cTn></p:seq></p:childTnLst></p:cTn></p:par></p:tnLst></p:timing>") + "</p:sld>";
 
-    private string Deck(params string[] slides)
+    private string Deck(params string[] slides) => Deck(slides, null);
+
+    private string Deck(string[] slides, string?[]? notes)
     {
         var path = Path.Combine(_dir, "deck.pptx");
         using var zip = ZipFile.Open(path, ZipArchiveMode.Create);
@@ -43,7 +45,12 @@ public sealed class PresentationBuildsTests : IDisposable
         for (var i = 0; i < slides.Length; i++)
         {
             Add($"ppt/slides/slide{i}.xml", slides[i]);
-            Add($"ppt/slides/_rels/slide{i}.xml.rels", $"<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"a\" Type=\"{Type}slideLayout\" Target=\"../x.xml\"/><Relationship Id=\"b\" Type=\"{Type}notesSlide\" Target=\"../n.xml\"/></Relationships>");
+            if (notes?[i] is { } note)
+            {
+                Add($"ppt/notesSlides/n{i}.xml", $"<p:notes {Namespaces}><p:cSld><p:spTree><p:sp><p:nvSpPr><p:nvPr><p:ph type=\"sldNum\"/></p:nvPr></p:nvSpPr><p:txBody><a:p><a:fld><a:t>7</a:t></a:fld></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:nvPr><p:ph type=\"body\" idx=\"1\"/></p:nvPr></p:nvSpPr><p:txBody>{note}</p:txBody></p:sp></p:spTree></p:cSld></p:notes>");
+            }
+
+            Add($"ppt/slides/_rels/slide{i}.xml.rels", $"<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"a\" Type=\"{Type}slideLayout\" Target=\"../x.xml\"/><Relationship Id=\"b\" Type=\"{Type}notesSlide\" Target=\"../notesSlides/n{i}.xml\"/></Relationships>");
         }
 
         return path;
@@ -103,6 +110,36 @@ public sealed class PresentationBuildsTests : IDisposable
         var item = new PresentationItem("deck.pptx") { Pages = [.. pages!.Select(p => Path.Combine("cache", p.Name + ".png"))] };
         Assert.Equal(["Slide 1.1", "Slide 1.2", "Slide 1.3", "Slide 2"], item.BuildSlides(new SlideOptions()).Select(s => s.Label));
         Assert.Equal("Slide 1", Assert.Single(new PresentationItem("x.pdf") { Pages = ["a-b.png"] }.BuildSlides(new SlideOptions())).Label);
+    }
+
+    [Fact]
+    public async Task Speaker_notes_belong_to_the_slide_number_whatever_its_steps()
+    {
+        var deck = Deck(
+            [Slide(Shape(2, "One", "Two"), Effect(2, true, "clickEffect", 1)), Slide(Shape(2, "Still")), Slide(Shape(2, "Last"))],
+            ["<a:p><a:r><a:t>Welcome </a:t></a:r><a:r><a:t>everyone</a:t></a:r></a:p><a:p><a:r><a:t>Wait</a:t></a:r><a:br/><a:r><a:t>a moment</a:t></a:r></a:p>", "<a:p/>", "<a:p><a:r><a:t>Amen</a:t></a:r></a:p>"]);
+        Assert.Equal(new Dictionary<int, string> { [1] = "Welcome everyone\nWait\na moment", [3] = "Amen" }, PresentationNotes.Read(deck));
+        using var renderer = new PresentationRenderer(Path.Combine(_dir, "cache"));
+        var notes = await renderer.NotesAsync(deck, TestContext.Current.CancellationToken);
+        Assert.Equal(2, notes.Count);
+
+        var item = new PresentationItem(deck) { Pages = ["001-1.png", "001-2.png", "002.png", "003.png"], Notes = notes };
+        Assert.Equal([true, true, false, true], item.BuildSlides(new SlideOptions()).Select(s => s.HasNotes));
+
+        // A file that is no presentation, or one without notes, is no problem.
+        var broken = Path.Combine(_dir, "broken.pptx");
+        await File.WriteAllTextAsync(broken, "protected", TestContext.Current.CancellationToken);
+        Assert.Empty(PresentationNotes.Read(broken));
+        Assert.Empty(PresentationNotes.Read(Path.Combine(_dir, "gone.pptx")));
+        Assert.Empty(await renderer.NotesAsync(Path.Combine(_dir, "gone.odp"), TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public void Hidden_slides_keep_their_number()
+    {
+        var pages = PresentationBuilds.Slides(Deck(Slide(Shape(2, "A")), Slide(Shape(2, "B")).Replace("<p:sld ", "<p:sld show=\"0\" ", StringComparison.Ordinal), Slide(Shape(2, "C"))));
+        Assert.Equal([("001", false), ("002", true), ("003", false)], pages!.Select(p => (p.Name, p.IsHidden)));
+        Assert.Null(PresentationBuilds.Slides(Path.Combine(_dir, "gone.pptx")));
     }
 
     [Fact]

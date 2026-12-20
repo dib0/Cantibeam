@@ -64,6 +64,34 @@ public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
         }
     }
 
+    /// <summary>
+    /// The speaker notes by slide number, after <see cref="PrepareAsync(string, CancellationToken)"/>; empty when there are
+    /// none or they cannot be read. Notes are an extra: they never stand in the way of the slides.
+    /// </summary>
+    public Task<IReadOnlyDictionary<int, string>> NotesAsync(string path, CancellationToken cancellationToken = default) => Task.Run<IReadOnlyDictionary<int, string>>(() =>
+    {
+        var file = new FileInfo(path);
+        if (IsCurrentFormat(file))
+        {
+            return PresentationNotes.Read(path);
+        }
+
+        // An older format: its notes were kept when PowerPoint or LibreOffice turned it into the current one.
+        try
+        {
+            var kept = Path.Combine(_root, CacheKey(file), NotesFile);
+            return File.Exists(kept) ? System.Text.Json.JsonSerializer.Deserialize<Dictionary<int, string>>(File.ReadAllText(kept)) ?? [] : [];
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
+        {
+            return new Dictionary<int, string>();
+        }
+    }, cancellationToken);
+
+    private const string NotesFile = "notes.json";
+
+    private static bool IsCurrentFormat(FileInfo file) => file.Extension.ToLowerInvariant() is ".pptx" or ".ppsx";
+
     private List<string> Prepare(FileInfo file, bool sheet, CancellationToken cancellationToken)
     {
         PruneOnce();
@@ -145,15 +173,16 @@ public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
 
     private static string CacheKey(FileInfo file)
     {
-        // PowerPoint files rendered before their slides were split into steps are rendered again.
-        var steps = PdfExtensions.Contains(file.Extension.ToLowerInvariant()) ? string.Empty : "|steps";
+        // PowerPoint files rendered before their slides were split into steps are rendered again, and so are the older
+        // formats rendered before their notes were kept.
+        var steps = PdfExtensions.Contains(file.Extension.ToLowerInvariant()) ? string.Empty : IsCurrentFormat(file) ? "|steps" : "|steps|notes";
         var id = $"{file.FullName}|{file.Length}|{file.LastWriteTimeUtc.Ticks}|{MaxWidth}x{MaxHeight}{steps}";
         return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(id)))[..20];
     }
 
     // ---- PDF ----
 
-    /// <param name="steps">What each page is when slides were split into steps; null when a page is a slide.</param>
+    /// <param name="steps">What each page is when slides were split into steps or some are hidden; null when a page is a slide.</param>
     private static List<string> RenderPdf(string pdfPath, string folder, IReadOnlyList<PresentationBuilds.Page>? steps, CancellationToken cancellationToken)
     {
         var pages = new List<string>();
@@ -305,13 +334,15 @@ public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
         var pdf = Path.Combine(folder, "presentation.pdf");
         var split = Path.Combine(folder, "steps.pptx");
         var current = Path.Combine(folder, "current.pptx");
+        IReadOnlyList<PresentationBuilds.Page>? whole = null;
         try
         {
             // The older formats keep their steps in another way: PowerPoint or LibreOffice turns them into the current one.
-            var isCurrent = file.Extension.ToLowerInvariant() is ".pptx" or ".ppsx";
+            var isCurrent = IsCurrentFormat(file);
             if (!isCurrent)
             {
                 SaveAs(file.FullName, current, folder, cancellationToken);
+                File.WriteAllText(Path.Combine(folder, NotesFile), System.Text.Json.JsonSerializer.Serialize(PresentationNotes.Read(current)));
             }
 
             if (PresentationBuilds.Split(isCurrent ? file.FullName : current, split) is { } steps)
@@ -319,6 +350,9 @@ public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
                 SaveAs(split, pdf, folder, cancellationToken);
                 return (pdf, steps);
             }
+
+            // Without steps the slides still have their own numbers when some are hidden and left out.
+            whole = PresentationBuilds.Slides(isCurrent ? file.FullName : current);
         }
         catch (PresentationException)
         {
@@ -331,7 +365,7 @@ public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
         }
 
         SaveAs(file.FullName, pdf, folder, cancellationToken);
-        return (pdf, null);
+        return (pdf, whole);
     }
 
     /// <summary>Saves a presentation as <paramref name="target"/>, a .pdf or .pptx file.</summary>
