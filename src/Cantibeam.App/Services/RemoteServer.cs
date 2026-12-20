@@ -315,26 +315,45 @@ public sealed partial class RemoteServer : IAsyncDisposable
     {
         if (!string.Equals(path, _picture?.Path, StringComparison.Ordinal))
         {
-            _picture = path is null ? null : new LivePicture(path, Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(8)), new(() => Task.Run(() =>
-            {
-                try
-                {
-                    return File.Exists(path) ? ImageCache.ToJpeg(path, PictureSize) : null;
-                }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException)
-                {
-                    return null;
-                }
-            })));
+            _picture = path is null ? null : new LivePicture(path, Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(8)), Read(path));
         }
 
         return _picture?.Id;
     }
 
+    // Read once for all phones, when the first one asks.
+    private static Lazy<Task<byte[]?>> Read(string path) => new(() => Task.Run(() =>
+    {
+        try
+        {
+            return File.Exists(path) ? ImageCache.ToJpeg(path, PictureSize) : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException)
+        {
+            return null;
+        }
+    }));
+
+    private async Task<IResult> PictureAsync(string? id)
+    {
+        if (_picture is not { } picture || picture.Id != id)
+        {
+            return Results.NotFound();
+        }
+
+        if (await picture.Jpeg.Value is { } jpeg)
+        {
+            return Results.Bytes(jpeg, "image/jpeg");
+        }
+
+        // A network folder can be away for a moment: read it again when a phone asks again.
+        Interlocked.CompareExchange(ref _picture, picture with { Jpeg = Read(picture.Path) }, picture);
+        return Results.NotFound();
+    }
+
     private void MapRoutes(WebApplication app)
     {
-        app.MapGet("/api/picture", async (string? id) =>
-            _picture is { } picture && picture.Id == id && await picture.Jpeg.Value is { } jpeg ? Results.Bytes(jpeg, "image/jpeg") : Results.NotFound());
+        app.MapGet("/api/picture", (string? id) => PictureAsync(id));
         app.MapGet("/", (HttpContext context) =>
         {
             var custom = LyricsCustomHtml;

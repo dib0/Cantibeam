@@ -148,6 +148,15 @@ test('a live picture is shown, with its label for screen readers, and goes when 
   p.els.textSize.fire('change');
   assert.equal(p.els.slide.children[0], shown[0]);
 
+  // Hide text leaves a picture on the projector, so on the phones too.
+  const hidden = page({}, [{ ...deck, isTextHidden: true }]);
+  await flush();
+  assert.equal(hidden.els.slide.children[0].tagName, 'img');
+
+  // A picture that could not be read is asked for again.
+  shown[0].onerror()();
+  assert.equal(shown[0].src, '/api/picture?id=ab12&try=1');
+
   const black = page({}, [{ ...deck, isBlack: true, picture: null }]);
   await flush();
   assert.equal(black.els.slide.children.length, 0);

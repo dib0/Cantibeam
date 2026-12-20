@@ -14,7 +14,8 @@ public sealed partial class MainWindowViewModel
     /// </summary>
     private (IReadOnlyList<string> Names, IReadOnlyList<Dictionary<string, IEnumerable<string>>> PerSlide) PhoneTranslations()
     {
-        if (Live.Item is not SongItem { Song.Translations.Count: > 0 } song)
+        // The parts of sheet music are not the slides of the words.
+        if (Live.Item is not SongItem { Song.Translations.Count: > 0, ShowSheetMusic: false } song)
         {
             return ([], []);
         }

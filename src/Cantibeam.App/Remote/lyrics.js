@@ -102,7 +102,12 @@ function pictureOf(id, label) {
   if (id !== pictureId) {
     picture = document.createElement('img');
     picture.className = 'picture';
-    picture.src = '/api/picture?id=' + encodeURIComponent(id);
+    const address = '/api/picture?id=' + encodeURIComponent(id);
+    const img = picture;
+    let tries = 0;
+    // The file can be away for a moment, or the network: try again while the picture is live.
+    img.onerror = () => setTimeout(() => { if (img === picture) img.src = address + '&try=' + ++tries; }, 3000);
+    img.src = address;
     pictureId = id;
   }
   picture.alt = label || '';
@@ -119,7 +124,8 @@ function render(state) {
   updateTranslations(state && state.translations);
   translationRow.classList.toggle('hidden', translationNames.length === 0);
   const slide = state && state.slides && state.index >= 0 ? state.slides[state.index] : null;
-  const shown = slide && !state.isBlack && !state.isTextHidden;
+  // Hide text hides words, not pictures: those stay on the projector too.
+  const shown = slide && !state.isBlack && (!state.isTextHidden || state.picture);
   titleEl.textContent = shown ? state.title || '' : '';
   titleEl.dir = 'auto';
   if (!shown) {

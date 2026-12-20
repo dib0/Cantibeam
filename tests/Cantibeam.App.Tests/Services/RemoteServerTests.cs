@@ -86,6 +86,10 @@ public sealed class RemoteServerTests : IAsyncDisposable
             var next = _server.OfferPicture(Path.Combine(dir, "b.png"));
             Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"api/picture?id={id}", Ct)).StatusCode);
             Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"api/picture?id={next}", Ct)).StatusCode);
+
+            // It can be read again: the phones get it with the same id.
+            TestFiles.Png(Path.Combine(dir, "b.png"));
+            Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"api/picture?id={next}", Ct)).StatusCode);
             Assert.Null(_server.OfferPicture(null));
             Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"api/picture?id={next}", Ct)).StatusCode);
             using var remote = Client(remote: true);
