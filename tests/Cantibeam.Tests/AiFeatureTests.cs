@@ -146,6 +146,15 @@ public sealed class AiFeatureTests : IDisposable
     }
 
     [Fact]
+    public void Comments_are_kept_when_sections_are_found_and_do_not_hide_a_title()
+    {
+        var lines = SectionDetector.ContentLines("{wait}\nVerse 1 {only piano}\nOne\n\n{the chorus\nby the choir}\nChorus\nTwo {softly}");
+        Assert.Equal(["{wait}", "{only piano}", "One", "{the chorus by the choir}", "Two {softly}"], lines);
+        var result = SectionDetector.Apply(lines, Json("""{"sections":[{"title":"Verse 1","start":1},{"title":"Chorus","start":4}]}"""));
+        Assert.Equal("Verse 1\n{wait}\n{only piano}\nOne\n\nChorus\n{the chorus by the choir}\nTwo {softly}", result.Lyrics);
+    }
+
+    [Fact]
     public void Lyric_lines_that_start_with_a_section_word_are_never_dropped()
     {
         const string lyrics = "Verses of praise we bring to You\nEnding all our sorrow\nTag along the narrow way\nWe will sing forever\n\n[Chorus 2]\nRefrain words we sing";

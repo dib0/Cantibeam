@@ -32,6 +32,27 @@ public static partial class LyricsComments
         return Extract(line) is { Comments.Count: > 0 } marked && TakeMarks(marked.Text, out _).Length == 0;
     }
 
+    /// <summary>A line without its comments, to see what kind of line it is.</summary>
+    public static string Bare(string line)
+    {
+        ArgumentNullException.ThrowIfNull(line);
+        return TakeMarks(Extract(line).Text, out _);
+    }
+
+    /// <summary>The comments of a line, in braces, one after the other; empty when it has none.</summary>
+    public static string Only(string line)
+    {
+        ArgumentNullException.ThrowIfNull(line);
+        return string.Join(' ', Extract(line).Comments.Select(c => "{" + c + "}"));
+    }
+
+    /// <summary>The lyrics (with \n line endings) with each comment that runs over several lines on one line, for work that goes line by line.</summary>
+    public static string OnOneLine(string lyrics)
+    {
+        ArgumentNullException.ThrowIfNull(lyrics);
+        return Braces().Replace(lyrics, match => match.Value.Contains('\n', StringComparison.Ordinal) ? Spaces().Replace(match.Value, " ") : match.Value);
+    }
+
     /// <summary>The lyrics without their comments; a line that held nothing else goes too.</summary>
     public static string Remove(string? lyrics)
     {

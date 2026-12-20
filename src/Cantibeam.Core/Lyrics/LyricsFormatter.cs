@@ -25,7 +25,7 @@ public static class LyricsFormatter
             return lyrics ?? string.Empty;
         }
 
-        var raw = lyrics.ReplaceLineEndings("\n").Split('\n');
+        var raw = LyricsComments.OnOneLine(lyrics.ReplaceLineEndings("\n")).Split('\n');
         var lines = new List<string>();
         var closing = new HashSet<int>(); // The comments that end a block: they stay with the line above them.
         for (var i = 0; i < raw.Length; i++)
@@ -63,8 +63,8 @@ public static class LyricsFormatter
         if (firstLineIsTitle)
         {
             // The title, with any chord lines above it.
-            var first = lines.FindIndex(l => LineTypeChecker.GetLineType(l) != LineType.Chords && !LyricsComments.IsCommentLine(l));
-            if (first >= 0 && LineTypeChecker.GetLineType(lines[first]) != LineType.Title)
+            var first = lines.FindIndex(l => TypeOf(l) != LineType.Chords && !LyricsComments.IsCommentLine(l));
+            if (first >= 0 && TypeOf(lines[first]) != LineType.Title)
             {
                 start = first + 1;
                 blocks.Add(lines.GetRange(0, start));
@@ -80,7 +80,7 @@ public static class LyricsFormatter
                 continue;
             }
 
-            switch (LineTypeChecker.GetLineType(line))
+            switch (TypeOf(line))
             {
                 case LineType.Title:
                     // Chords without words end the section before; a comment above the title goes with the title.
@@ -112,6 +112,9 @@ public static class LyricsFormatter
         Flush();
         return string.Join("\n\n", blocks.Select(b => string.Join('\n', b)));
     }
+
+    // A comment behind a title or chords does not make it another line.
+    private static LineType TypeOf(string line) => LineTypeChecker.GetLineType(LyricsComments.Bare(line));
 
     private static bool IsBlank(string line) => string.IsNullOrWhiteSpace(line) && !line.Contains((char)0xA0, StringComparison.Ordinal);
 

@@ -20,7 +20,7 @@ public static class SectionDetector
     public const string Instructions =
         """
         You divide worship song lyrics into sections for projection software.
-        You get the lines of a song, numbered. Some lines may be chord lines (such as "G  D/F#  Em"); they belong to the lyric line below them.
+        You get the lines of a song, numbered. Some lines may be chord lines (such as "G  D/F#  Em"); they belong to the lyric line below them. Text in braces, such as {softly}, is a note for the operator, not part of the lyrics.
         Decide where each section (verse, chorus, bridge, ...) starts, and give it a title. Use only these English titles: "Verse 1", "Verse 2", ... "Pre-chorus", "Chorus" (or "Chorus 2" for a different chorus), "Bridge", "Intro", "Interlude", "Tag", "Outro", "Ending".
         Text that is repeated, such as a chorus written out more than once, gets the same title each time it appears.
         Also suggest the order in which the sections are sung, as a sequence of short keys: V1, V2, ... for verses, C (C2) for choruses, P for the pre-chorus, B for the bridge, I for intro, T for tag, O for outro, E for ending. For example: V1 C V2 C B C. Use only sections that exist.
@@ -38,7 +38,7 @@ public static class SectionDetector
     {
         var result = new List<string>();
         var blockStart = true;
-        foreach (var line in lyrics.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n').Split('\n'))
+        foreach (var line in LyricsComments.OnOneLine(lyrics.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n')).Split('\n'))
         {
             if (line.Trim().Length == 0)
             {
@@ -46,9 +46,19 @@ public static class SectionDetector
                 continue;
             }
 
-            if (!(blockStart && LineTypeChecker.IsBareTitle(line)))
+            if (LyricsComments.IsCommentLine(line))
+            {
+                result.Add(line.TrimEnd()); // The title can still come after it.
+                continue;
+            }
+
+            if (!(blockStart && LineTypeChecker.IsBareTitle(LyricsComments.Bare(line))))
             {
                 result.Add(line.TrimEnd());
+            }
+            else if (LyricsComments.Only(line) is { Length: > 0 } comments)
+            {
+                result.Add(comments);
             }
 
             blockStart = false;
@@ -101,7 +111,7 @@ public static class SectionDetector
                 }
 
                 // A chord line belongs with the lyric line below it: start the section at the chords.
-                if (index > 0 && LineTypeChecker.GetLineType(lines[index - 1]) == LineType.Chords && !starts.ContainsKey(index - 1))
+                if (index > 0 && LineTypeChecker.GetLineType(LyricsComments.Bare(lines[index - 1])) == LineType.Chords && !starts.ContainsKey(index - 1))
                 {
                     index--;
                 }
@@ -115,7 +125,7 @@ public static class SectionDetector
             throw new AiException(CoreText.T("The AI service's answer could not be read."));
         }
 
-        if (!starts.ContainsKey(0) && LineTypeChecker.IsTitle(lines[0]))
+        if (!starts.ContainsKey(0) && lines.FirstOrDefault(l => !LyricsComments.IsCommentLine(l)) is { } first && LineTypeChecker.IsTitle(LyricsComments.Bare(first)))
         {
             // Untitled lines before the first section would open with a line the parser takes for a title.
             starts[0] = "Verse";

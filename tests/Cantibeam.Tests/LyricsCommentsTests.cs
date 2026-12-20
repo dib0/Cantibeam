@@ -76,6 +76,9 @@ public sealed class LyricsCommentsTests
     {
         Assert.Equal("Verse 1\nOne\n{x}\nTwo\n\nThree\nFour\n{repeat}\n\n{soft}\nChorus\nFive",
             LyricsFormatter.Reformat("Verse 1\nOne\n{x}\nTwo\nThree\nFour\n{repeat}\n\n{soft}\nChorus\nFive", 2, false));
+        Assert.Equal("Chorus {all voices sing loudly}\nOne\n\nG   C {capo 2 from here on}\nTwo",
+            LyricsFormatter.Reformat("Chorus {all voices sing loudly}\nOne\nG   C {capo 2 from here on}\nTwo", 1, false));
+        Assert.Equal("One\n\n{the chorus by the choir}\nTwo", LyricsFormatter.Reformat("One\n{the chorus\nby the choir}\nTwo", 1, false));
         Assert.Equal("{first}\nTitle\n\nOne\nTwo", LyricsFormatter.Reformat("{first}\nTitle\nOne\n\nTwo", 2, true));
     }
 }
