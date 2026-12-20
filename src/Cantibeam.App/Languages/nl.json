@@ -1495,5 +1495,19 @@
   "Delete duplicate songs": "Dubbele liederen verwijderen",
   "Songs that will be deleted from the library: {0}. This cannot be undone. Schedules that use them keep their own copy.": "Liederen die uit de bibliotheek worden verwijderd: {0}. Dit kan niet ongedaan worden gemaakt. Liturgieën die ze gebruiken, houden hun eigen kopie.",
   "The songs could not be deleted: {0}": "De liederen konden niet worden verwijderd: {0}",
-  "Songs deleted: {0}": "Verwijderde liederen: {0}"
+  "Songs deleted: {0}": "Verwijderde liederen: {0}",
+  "_Complete song details...": "Liedgegevens _aanvullen...",
+  "Complete song details": "Liedgegevens aanvullen",
+  "Looks for details that songs in the library lack. What a song has stays as it is, and nothing is saved until you press Save.": "Zoekt gegevens die liederen in de bibliotheek missen. Wat een lied al heeft, blijft zoals het is, en er wordt niets opgeslagen tot je op Opslaan drukt.",
+  "The titles, first lines and known details go to the AI service from the options. It answers from memory and can be wrong. CCLI numbers are therefore not ticked: check them on SongSelect first.": "De titels, eerste regels en bekende gegevens gaan naar de AI-dienst uit de opties. Die antwoordt uit het geheugen en kan het mis hebben. CCLI-nummers zijn daarom niet aangevinkt: controleer ze eerst op SongSelect.",
+  "Only other copies of a song in the library are used now. With an AI service (Tools > Options > AI) Cantibeam can look for more.": "Nu worden alleen andere kopieën van een lied in de bibliotheek gebruikt. Met een AI-dienst (Extra > Opties > AI) kan Cantibeam meer zoeken.",
+  "Ask the AI service (songs: {0})": "De AI-dienst vragen (liederen: {0})",
+  "Details found": "Gevonden gegevens",
+  "Details found: {0}": "Gevonden gegevens: {0}",
+  "Asked about {0} of {1} songs. {2}": "Gevraagd over {0} van {1} liederen. {2}",
+  "Another copy in the library": "Andere kopie in de bibliotheek",
+  "AI service": "AI-dienst",
+  "This cannot be right: {0}": "Dit kan niet kloppen: {0}",
+  "The songs could not be saved: {0}": "De liederen konden niet worden opgeslagen: {0}",
+  "Songs completed: {0}": "Aangevulde liederen: {0}"
 }

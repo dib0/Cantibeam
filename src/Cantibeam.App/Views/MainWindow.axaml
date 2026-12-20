@@ -87,6 +87,7 @@
           </MenuItem>
           <Separator />
           <MenuItem Header="_Find duplicate songs..." Command="{Binding ShowDuplicatesCommand}" />
+          <MenuItem Header="_Complete song details..." Command="{Binding ShowSongDetailsCommand}" />
           <MenuItem Header="E_xport songs">
             <MenuItem Header="As _OpenLyrics (OpenLP and others)..." Command="{Binding ExportSongsCommand}" CommandParameter="{x:Static songs:SongExportFormat.OpenLyrics}" />
             <MenuItem Header="As _ChordPro..." Command="{Binding ExportSongsCommand}" CommandParameter="{x:Static songs:SongExportFormat.ChordPro}" />

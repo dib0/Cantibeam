@@ -2230,6 +2230,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     private Task ShowDuplicatesAsync() => _dialogs.ShowDuplicatesAsync();
 
     [RelayCommand]
+    private Task ShowSongDetailsAsync() => _dialogs.ShowSongDetailsAsync();
+
+    [RelayCommand]
     private Task ShowSongUsageAsync() => _dialogs.ShowSongUsageAsync();
 
     [RelayCommand]

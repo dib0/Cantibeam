@@ -210,6 +210,14 @@ internal sealed class FakeDialogs : IDialogService
         return Task.CompletedTask;
     }
 
+    public int SongDetailsShown { get; private set; }
+
+    public Task ShowSongDetailsAsync()
+    {
+        SongDetailsShown++;
+        return Task.CompletedTask;
+    }
+
     public Task ShowSongUsageAsync()
     {
         SongUsageShown++;

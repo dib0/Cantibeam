@@ -1495,5 +1495,19 @@
   "Delete duplicate songs": "Doppelte Lieder löschen",
   "Songs that will be deleted from the library: {0}. This cannot be undone. Schedules that use them keep their own copy.": "Lieder, die aus der Bibliothek gelöscht werden: {0}. Das kann nicht rückgängig gemacht werden. Abläufe, die sie verwenden, behalten ihre eigene Kopie.",
   "The songs could not be deleted: {0}": "Die Lieder konnten nicht gelöscht werden: {0}",
-  "Songs deleted: {0}": "Gelöschte Lieder: {0}"
+  "Songs deleted: {0}": "Gelöschte Lieder: {0}",
+  "_Complete song details...": "Liedangaben _ergänzen...",
+  "Complete song details": "Liedangaben ergänzen",
+  "Looks for details that songs in the library lack. What a song has stays as it is, and nothing is saved until you press Save.": "Sucht Angaben, die Liedern in der Bibliothek fehlen. Was ein Lied schon hat, bleibt unverändert, und gespeichert wird erst, wenn Sie auf Speichern drücken.",
+  "The titles, first lines and known details go to the AI service from the options. It answers from memory and can be wrong. CCLI numbers are therefore not ticked: check them on SongSelect first.": "Titel, erste Zeilen und bekannte Angaben gehen an den KI-Dienst aus den Optionen. Er antwortet aus dem Gedächtnis und kann sich irren. CCLI-Nummern sind deshalb nicht angehakt: Prüfen Sie sie zuerst auf SongSelect.",
+  "Only other copies of a song in the library are used now. With an AI service (Tools > Options > AI) Cantibeam can look for more.": "Jetzt werden nur andere Kopien eines Liedes in der Bibliothek verwendet. Mit einem KI-Dienst (Extras > Optionen > KI) kann Cantibeam mehr suchen.",
+  "Ask the AI service (songs: {0})": "Den KI-Dienst fragen (Lieder: {0})",
+  "Details found": "Gefundene Angaben",
+  "Details found: {0}": "Gefundene Angaben: {0}",
+  "Asked about {0} of {1} songs. {2}": "Nach {0} von {1} Liedern gefragt. {2}",
+  "Another copy in the library": "Andere Kopie in der Bibliothek",
+  "AI service": "KI-Dienst",
+  "This cannot be right: {0}": "Das kann nicht stimmen: {0}",
+  "The songs could not be saved: {0}": "Die Lieder konnten nicht gespeichert werden: {0}",
+  "Songs completed: {0}": "Ergänzte Lieder: {0}"
 }
