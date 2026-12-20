@@ -76,19 +76,23 @@ public static class SongDetails
 
     /// <summary>
     /// Details that songs lack and another copy of the same song in the library has. Copies that do not agree with each
-    /// other say nothing.
+    /// other say nothing, and neither does a version with other words, such as a translation with the same CCLI number.
     /// </summary>
     public static IReadOnlyList<FoundDetail> FromCopies(IReadOnlyList<Song> songs, CancellationToken cancellationToken = default)
     {
         var found = new List<FoundDetail>();
         foreach (var group in SongDuplicates.Find(songs, cancellationToken))
         {
-            foreach (var detail in All)
+            foreach (var song in group.Songs.Where(s => All.Any(d => IsMissing(s, d))))
             {
-                var values = group.Songs.Select(s => Clean(detail, Get(s, detail))).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-                if (values is [var value])
+                var copies = group.Songs.Where(s => s != song && SongDuplicates.SameWords(s, song)).ToList();
+                foreach (var detail in All.Where(d => IsMissing(song, d)))
                 {
-                    found.AddRange(group.Songs.Where(s => IsMissing(s, detail)).Select(s => new FoundDetail(s, detail, value)));
+                    var values = copies.Select(s => Clean(detail, Get(s, detail))).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+                    if (values is [var value])
+                    {
+                        found.Add(new FoundDetail(song, detail, value));
+                    }
                 }
             }
         }

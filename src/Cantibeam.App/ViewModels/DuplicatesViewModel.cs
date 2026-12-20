@@ -100,13 +100,24 @@ public sealed partial class DuplicatesViewModel(SongRepository songs, IDialogSer
         DeleteCommand.NotifyCanExecuteChanged();
     }
 
-    /// <summary>Keeps the most complete copy of every group.</summary>
+    /// <summary>Keeps the most complete copy of every group, and the copies with words or chords that it lacks.</summary>
     [RelayCommand]
     private void KeepMostComplete()
     {
+        var stay = 0;
         foreach (var group in Groups)
         {
-            group.KeepOnly(group.Songs[0]);
+            var best = group.Songs[0];
+            foreach (var song in group.Songs)
+            {
+                song.IsKept = song == best || !SongDuplicates.Covers(best.Song, song.Song);
+                stay += song != best && song.IsKept ? 1 : 0;
+            }
+        }
+
+        if (stay > 0)
+        {
+            Status += ". " + Loc.F("Kept because their words or chords differ: {0}", stay);
         }
     }
 
@@ -150,12 +161,21 @@ public sealed partial class DuplicatesViewModel(SongRepository songs, IDialogSer
                     changes[kept.Id] = song => SongDuplicates.FillMissing(song, copies);
                     if (sheet is not null && await songs.SheetMusicAsync(kept.SyncId) is null)
                     {
+                        // For one song only: choosing other sheet music deletes the file.
                         sheets.Add((kept.SyncId, sheet));
+                        sheet = null;
                     }
                 }
             }
 
-            await songs.UpdateAsync(changes, marked);
+            var stay = Groups.Where(g => g.Songs.Any(s => !s.IsKept)).SelectMany(g => g.Songs).Where(s => s.IsKept).Select(s => s.Song.Id).ToList();
+            if (!await songs.UpdateAsync(changes, marked, stay))
+            {
+                await LoadAsync();
+                Status = Loc.T("The song library changed in the meantime and nothing was deleted. Look at the songs again.");
+                return;
+            }
+
             foreach (var (song, file) in sheets)
             {
                 await songs.SetSheetMusicAsync(song, file);

@@ -32,11 +32,17 @@ public static class SongDuplicates
     // Words that so many songs have say nothing about two of them.
     private const int CommonPhrase = 300;
 
+    // A CCLI number on more songs than this is not the number of a song, but a licence number or something made up.
+    private const int MaxSameNumber = 10;
+
+    // How much of the words of a copy the song that stays must have, so that a spelling mistake does not count.
+    private const double CoveredWords = 0.9;
+
     /// <summary>The groups of songs that look like one song, by title.</summary>
     public static IReadOnlyList<DuplicateSongs> Find(IReadOnlyList<Song> songs, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(songs);
-        var words = songs.Select(s => Words(string.Join('\n', s.GetSections().SelectMany(p => p.Lines).Select(InlineFormat.Strip)))).ToList();
+        var words = songs.Select(WordsOf).ToList();
         var texts = words.Select(w => string.Join(' ', w)).ToList();
         var phrases = words.Select(Phrases).ToList();
         var titles = songs.Select(s => string.Join(' ', Words(s.Title))).ToList();
@@ -56,7 +62,7 @@ public static class SongDuplicates
         void Join(int a, int b) => group[Root(b)] = Root(a);
 
         JoinEqual(texts);
-        JoinEqual(ccli);
+        JoinEqual(ccli, MaxSameNumber);
 
         // Pairs that share phrases, counted through an index: comparing every song with every other takes too long.
         var index = new Dictionary<string, List<int>>(StringComparer.Ordinal);
@@ -100,10 +106,20 @@ public static class SongDuplicates
                 for (var b = a + 1; b < list.Count; b++)
                 {
                     var (one, two) = (phrases[list[a]], phrases[list[b]]);
-                    if (one.Count == 0 || two.Count == 0 || one.Count(two.Contains) >= SameTitleWords * Math.Min(one.Count, two.Count))
+                    if (one.Count > 0 && two.Count > 0 && Overlap(one, two))
                     {
                         Join(list[a], list[b]);
                     }
+                }
+            }
+
+            // A song without words can only be the others when those are one song: not with two different songs called "Holy".
+            var empty = list.Where(i => phrases[i].Count == 0).ToList();
+            if (empty.Count > 0 && list.Except(empty).Select(Root).Distinct().Count() <= 1)
+            {
+                foreach (var i in empty)
+                {
+                    Join(list[0], i);
                 }
             }
         }
@@ -115,13 +131,14 @@ public static class SongDuplicates
                     g.All(i => texts[i].Length > 0 && texts[i] == texts[g.Key]) ? DuplicateReason.SameLyrics
                         : g.All(i => ccli[i].Length > 0 && ccli[i] == ccli[g.Key]) ? DuplicateReason.SameCcli
                         : DuplicateReason.SimilarLyrics,
-                    [.. g.Select(i => songs[i]).OrderByDescending(Details).ThenByDescending(s => s.Lyrics.Length).ThenByDescending(s => s.Modified)]))
+                    [.. g.OrderByDescending(i => phrases[i].Count).ThenByDescending(i => HasChords(songs[i])).ThenByDescending(i => Details(songs[i]))
+                        .ThenByDescending(i => songs[i].Lyrics.Length).ThenByDescending(i => songs[i].Modified).Select(i => songs[i])]))
                 .OrderBy(g => g.Songs[0].Title, StringComparer.CurrentCultureIgnoreCase),
         ];
 
-        void JoinEqual(List<string> keys)
+        void JoinEqual(List<string> keys, int most = int.MaxValue)
         {
-            foreach (var same in Enumerable.Range(0, songs.Count).Where(i => keys[i].Length > 0).GroupBy(i => keys[i], StringComparer.Ordinal))
+            foreach (var same in Enumerable.Range(0, songs.Count).Where(i => keys[i].Length > 0).GroupBy(i => keys[i], StringComparer.Ordinal).Where(g => g.Count() <= most))
             {
                 foreach (var other in same.Skip(1))
                 {
@@ -132,8 +149,33 @@ public static class SongDuplicates
     }
 
     /// <summary>
-    /// Fills in what <paramref name="song"/> lacks and its copies have: the author, copyright, numbers, notes and
-    /// translations. What it has stays. Returns whether anything changed.
+    /// Whether nothing of the words and chords is lost when <paramref name="copy"/> is deleted and <paramref name="kept"/>
+    /// stays. Not so for another verse, a version in another language, or a copy that is the only one with chords.
+    /// </summary>
+    public static bool Covers(Song kept, Song copy)
+    {
+        ArgumentNullException.ThrowIfNull(kept);
+        ArgumentNullException.ThrowIfNull(copy);
+        var (all, some) = (Phrases(WordsOf(kept)), Phrases(WordsOf(copy)));
+        return some.Count(all.Contains) >= CoveredWords * some.Count && (HasChords(kept) || !HasChords(copy));
+    }
+
+    /// <summary>Whether two songs of one group are alike themselves, and not only through a third one or their CCLI number.</summary>
+    internal static bool SameWords(Song a, Song b)
+    {
+        var (one, two) = (Phrases(WordsOf(a)), Phrases(WordsOf(b)));
+        return one.Count == 0 || two.Count == 0 ? Words(a.Title).SequenceEqual(Words(b.Title)) : Overlap(one, two);
+    }
+
+    private static bool Overlap(HashSet<string> one, HashSet<string> two) => one.Count(two.Contains) >= SameTitleWords * Math.Min(one.Count, two.Count);
+
+    private static bool HasChords(Song song) => song.GetSections().Any(s => s.ChordLines.Count > 0);
+
+    private static List<string> WordsOf(Song song) => Words(string.Join('\n', song.GetSections().SelectMany(p => p.Lines).Select(InlineFormat.Strip)));
+
+    /// <summary>
+    /// Fills in what <paramref name="song"/> lacks and its copies have: the author, copyright, numbers, key, notes and
+    /// translations, and the lyrics when it has none. What it has stays. Returns whether anything changed.
     /// </summary>
     public static bool FillMissing(Song song, IEnumerable<Song> copies)
     {
@@ -142,6 +184,18 @@ public static class SongDuplicates
         var changed = false;
         foreach (var copy in copies)
         {
+            if (string.IsNullOrWhiteSpace(song.Lyrics))
+            {
+                song.Lyrics = Pick(song.Lyrics, copy.Lyrics);
+                song.Sequence = Pick(song.Sequence, copy.Sequence);
+            }
+
+            if (string.IsNullOrWhiteSpace(song.Key))
+            {
+                song.Key = Pick(song.Key, copy.Key);
+                song.Capo = Pick(song.Capo, copy.Capo);
+            }
+
             song.Author = Pick(song.Author, copy.Author);
             song.Ccli = Pick(song.Ccli, copy.Ccli);
             song.Copyright = Pick(song.Copyright, copy.Copyright);

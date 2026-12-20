@@ -28,7 +28,10 @@ public sealed class SongDetailsViewModelTests
         Assert.Equal(("Grace (copy)", "John Newton", true, "Another copy in the library"), (fromCopy.Title, fromCopy.Value, fromCopy.IsChosen, fromCopy.Source));
         Assert.Equal("Ask the AI service (songs: 3)", vm.AskText);
 
+        var canSave = false;
+        vm.SaveCommand.CanExecuteChanged += (_, _) => canSave = vm.SaveCommand.CanExecute(null);
         await vm.AskCommand.ExecuteAsync(null);
+        Assert.True(canSave); // The button heard that the questions are over.
         Assert.Equal("Asked about 3 of 3 songs. Details found: 4", vm.Status);
         Assert.False(vm.AskCommand.CanExecute(null)); // Asked once; asking again gives the same.
         Assert.All(vm.Suggestions.Where(s => s.Detail == SongDetail.Ccli), s => Assert.False(s.IsChosen)); // To be checked first.
@@ -130,6 +133,28 @@ public sealed class SongDetailsViewModelTests
         {
             window.Close();
         }
+    });
+
+    [Fact]
+    public Task A_value_that_was_not_wanted_is_not_ticked_again_after_saving() => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        await h.Data.AddSongAsync("Grace", author: "Wrong");
+        await h.Data.AddSongAsync("Grace (copy)");
+        var other = await h.Data.AddSongAsync("Other", "Verse 1\nSomething else entirely for once");
+        var vm = new SongDetailsViewModel(h.Data.Services.Songs, h.Dialogs, null);
+        await vm.LoadCommand.ExecuteAsync(null);
+        Assert.Single(vm.Suggestions).IsChosen = false;
+        h.Dialogs.OpenWebPage = _ => Task.CompletedTask;
+        await vm.LookUpCommand.ExecuteAsync(null);
+        while (vm.LookedUp?.Id != other.Id)
+        {
+            await vm.SkipLookUpCommand.ExecuteAsync(null);
+        }
+
+        await vm.TakeNumberAsync("33333");
+        await vm.SaveCommand.ExecuteAsync(null);
+        Assert.Equal(("Wrong", false), (Assert.Single(vm.Suggestions).Value, vm.Suggestions[0].IsChosen));
     });
 
     [Fact]

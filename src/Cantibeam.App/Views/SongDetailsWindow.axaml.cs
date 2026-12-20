@@ -43,9 +43,9 @@ public partial class SongDetailsWindow : Window
         else if (!_clipboardTimer.IsEnabled)
         {
             // An address copied before belongs to another song.
-            if (SongSelectAddress.Number(await CopiedTextAsync()) is not null)
+            if (await CopiedTextAsync() is { } before && SongSelectAddress.Number(before) is not null)
             {
-                await ClearClipboardAsync();
+                await ClearClipboardAsync(before);
             }
 
             if (_vm?.IsLookingUp == true && IsVisible)
@@ -66,11 +66,16 @@ public partial class SongDetailsWindow : Window
         _reading = true;
         try
         {
-            if (SongSelectAddress.Number(await CopiedTextAsync()) is { } number && _vm.IsLookingUp)
+            var text = await CopiedTextAsync();
+            if (text != _used)
             {
-                // Cleared before the next search opens: the next song can have the same address when it is a copy.
-                await ClearClipboardAsync();
-                await _vm.TakeNumberAsync(number);
+                _used = null;
+                if (text is not null && SongSelectAddress.Number(text) is { } number && _vm.IsLookingUp)
+                {
+                    // Cleared before the next search opens: the next song can have the same address when it is a copy.
+                    await ClearClipboardAsync(text);
+                    await _vm.TakeNumberAsync(number);
+                }
             }
         }
         finally
@@ -91,11 +96,19 @@ public partial class SongDetailsWindow : Window
         }
     }
 
-    private async Task ClearClipboardAsync()
+    // An address that is still on the clipboard after it was used, as when another program holds or restores it.
+    private string? _used;
+
+    private async Task ClearClipboardAsync(string text)
     {
+        _used = text;
         try
         {
             await (Clipboard?.ClearAsync() ?? Task.CompletedTask);
+            if (Clipboard is { } clipboard && await clipboard.TryGetTextAsync() != text)
+            {
+                _used = null;
+            }
         }
         catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidOperationException or TimeoutException)
         {

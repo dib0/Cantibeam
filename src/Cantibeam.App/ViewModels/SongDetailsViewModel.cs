@@ -90,6 +90,14 @@ public sealed partial class SongDetailsViewModel : ViewModelBase
         _songs = songs;
         _dialogs = dialogs;
         _ai = ai;
+        AskCommand.PropertyChanged += (_, e) =>
+        {
+            // Saving waits for the answers, also the last ones.
+            if (e.PropertyName == nameof(AskCommand.IsRunning))
+            {
+                SaveCommand.NotifyCanExecuteChanged();
+            }
+        };
         Choices = [.. SongDetails.All.Select(d => new DetailChoice(d, d is SongDetail.Author or SongDetail.Ccli or SongDetail.Copyright))];
         foreach (var choice in Choices)
         {
@@ -137,7 +145,16 @@ public sealed partial class SongDetailsViewModel : ViewModelBase
         }
 
         var found = await Task.Run(() => SongDetails.FromCopies(_all));
+
+        // What was found before stays as the user left it: not ticked, or with another value.
+        var songs = _all.ToDictionary(s => s.Id);
+        var before = Suggestions.Where(s => songs.TryGetValue(s.Song.Id, out var song) && SongDetails.IsMissing(song, s.Detail)).ToList();
         Suggestions.Clear();
+        foreach (var suggestion in before)
+        {
+            Suggestions.Add(suggestion);
+        }
+
         Add(found, fromCopy: true);
         Status = Found();
         Refresh();
@@ -370,14 +387,13 @@ public sealed partial class SongDetailsViewModel : ViewModelBase
             return;
         }
 
-        // What was not ticked stays in the list, for another look.
-        var left = Suggestions.Where(s => !s.IsChosen).ToList();
-        await LoadAsync();
-        foreach (var suggestion in left.Where(l => !Suggestions.Any(s => s.Song.Id == l.Song.Id && s.Detail == l.Detail)))
+        // What was not ticked stays in the list, for another look, and so does what comes in meanwhile.
+        foreach (var suggestion in chosen)
         {
-            Suggestions.Add(suggestion);
+            Suggestions.Remove(suggestion);
         }
 
+        await LoadAsync();
         Status = Loc.F("Songs completed: {0}", saved);
         Refresh();
     }

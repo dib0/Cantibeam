@@ -58,6 +58,40 @@ public sealed class SongDuplicatesTests
     }
 
     [Fact]
+    public void The_copy_with_the_most_words_comes_first_and_not_the_one_with_the_most_details()
+    {
+        const string Second = "\n\nVerse 2\nTwas grace that taught my heart to fear\nAnd grace my fears relieved";
+        var group = Assert.Single(Find([Make("Grace", "", "22025", "John Newton"), Make("Grace", Grace, "22025", "John Newton"), Make("Grace", Grace + Second)]));
+        Assert.Equal(Grace + Second, group.Songs[0].Lyrics);
+        Assert.All(group.Songs.Skip(1), s => Assert.True(SongDuplicates.Covers(group.Songs[0], s)));
+        Assert.False(SongDuplicates.Covers(group.Songs[1], group.Songs[0]));
+
+        // The same words with chords come before those without.
+        var chords = Assert.Single(Find([Make("Grace", Grace, "22025", "John Newton"), Make("Grace", "G  C  G\n" + Grace)])).Songs;
+        Assert.StartsWith("G  C  G", chords[0].Lyrics, StringComparison.Ordinal);
+        Assert.True(SongDuplicates.Covers(chords[0], chords[1]));
+        Assert.False(SongDuplicates.Covers(chords[1], chords[0]));
+
+        // Another language with the same number is never covered, and a song without words gets those of its copy.
+        Assert.False(SongDuplicates.Covers(Make("A", "One two three four"), Make("B", "Een twee drie vier")));
+        var empty = Make("Grace");
+        Assert.True(SongDuplicates.FillMissing(empty, [Make("Grace", Grace)]));
+        Assert.Equal(Grace, empty.Lyrics);
+    }
+
+    [Fact]
+    public void A_song_without_words_or_a_number_on_many_songs_does_not_join_other_songs()
+    {
+        var other = Make("Holy", "Holy holy holy Lord God almighty early in the morning");
+        Assert.Empty(Find([Make("Holy", Grace), other, Make("Holy")]));
+        Assert.Equal(2, Assert.Single(Find([other, Make("Holy")])).Songs.Count);
+
+        string[] words = ["river", "mountain", "silver", "window", "garden", "candle", "winter", "harbour", "valley", "thunder", "lantern"];
+        Assert.Empty(Find([.. words.Select(w => Make(w, $"{w} one {w} two {w}", "12345"))]));
+        Assert.Single(Find([.. words.Take(3).Select(w => Make(w, $"{w} one {w} two {w}", "12345"))]));
+    }
+
+    [Fact]
     public async Task Songs_are_changed_and_deleted_in_one_step()
     {
         var ct = TestContext.Current.CancellationToken;
@@ -69,15 +103,19 @@ public sealed class SongDuplicatesTests
             var (a, b) = (await songs.SaveAsync(Make("A"), ct), await songs.SaveAsync(Make("B"), ct));
             var raised = 0;
             songs.SongsChanged += (_, _) => raised++;
-            await songs.UpdateAsync(new Dictionary<long, Func<Song, bool>> { [a] = s => (s.Author = "New") == "New", [999] = _ => throw new InvalidOperationException() }, [b], ct);
+            await songs.UpdateAsync(new Dictionary<long, Func<Song, bool>> { [a] = s => (s.Author = "New") == "New", [999] = _ => throw new InvalidOperationException() }, [b], [a], ct);
             Assert.Equal(1, raised);
             Assert.Equal("New", Assert.Single(await songs.GetAllAsync(ct)).Author);
 
             // When it fails halfway, nothing has changed.
             var c = await songs.SaveAsync(Make("C"), ct);
             await Assert.ThrowsAsync<InvalidOperationException>(() => songs.UpdateAsync(
-                new Dictionary<long, Func<Song, bool>> { [a] = s => (s.Title = "X") == "X", [c] = _ => throw new InvalidOperationException() }, [a], ct));
+                new Dictionary<long, Func<Song, bool>> { [a] = s => (s.Title = "X") == "X", [c] = _ => throw new InvalidOperationException() }, [a], null, ct));
             Assert.Equal("A", (await songs.GetAsync(a, ct))!.Title);
+
+            // The song to keep is gone, as after a sync: its copy is not deleted.
+            Assert.False(await songs.UpdateAsync(new Dictionary<long, Func<Song, bool>>(), [a], [b], ct));
+            Assert.NotNull(await songs.GetAsync(a, ct));
         }
         finally
         {

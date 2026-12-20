@@ -315,19 +315,25 @@ public sealed partial class SongRepository : IDisposable
 
     /// <summary>
     /// Changes songs of the library and deletes others, all or nothing. <paramref name="changes"/> gets each song to
-    /// change as it is now and returns whether to save it.
+    /// change as it is now and returns whether to save it. Returns false, with nothing changed, when one of the songs
+    /// that must be <paramref name="kept"/> is not there any more.
     /// </summary>
-    public async Task UpdateAsync(IReadOnlyDictionary<long, Func<Song, bool>> changes, IReadOnlyCollection<long> deleted, CancellationToken cancellationToken = default)
+    public async Task<bool> UpdateAsync(IReadOnlyDictionary<long, Func<Song, bool>> changes, IReadOnlyCollection<long> deleted, IReadOnlyCollection<long>? kept = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(changes);
         ArgumentNullException.ThrowIfNull(deleted);
         await _writeGate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            await Task.Run(() =>
+            var done = await Task.Run(() =>
             {
                 using var connection = Open();
                 using var tx = connection.BeginTransaction();
+                if (kept?.Any(id => Read(connection, tx, id) is null) == true)
+                {
+                    return false;
+                }
+
                 foreach (var (id, change) in changes)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
@@ -344,7 +350,12 @@ public sealed partial class SongRepository : IDisposable
                 }
 
                 tx.Commit();
+                return true;
             }, cancellationToken).ConfigureAwait(false);
+            if (!done)
+            {
+                return false;
+            }
         }
         finally
         {
@@ -352,6 +363,7 @@ public sealed partial class SongRepository : IDisposable
         }
 
         SongsChanged?.Invoke(this, EventArgs.Empty);
+        return true;
     }
 
     private static Song? Read(SqliteConnection connection, SqliteTransaction tx, long id)

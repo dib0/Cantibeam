@@ -1513,5 +1513,7 @@
   "Taken from SongSelect: {0}": "Overgenomen van SongSelect: {0}",
   "Skip": "Overslaan",
   "The current schedule has unsaved changes. Do you want to save them?": "De huidige liturgie heeft wijzigingen die niet zijn opgeslagen. Wil je ze opslaan?",
-  "Don't save": "Niet opslaan"
+  "Don't save": "Niet opslaan",
+  "Kept because their words or chords differ: {0}": "Gebleven omdat de tekst of akkoorden verschillen: {0}",
+  "The song library changed in the meantime and nothing was deleted. Look at the songs again.": "De liedbibliotheek is intussen veranderd en er is niets verwijderd. Bekijk de liederen opnieuw."
 }

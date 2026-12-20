@@ -1513,5 +1513,7 @@
   "Taken from SongSelect: {0}": "Von SongSelect übernommen: {0}",
   "Skip": "Überspringen",
   "The current schedule has unsaved changes. Do you want to save them?": "Der aktuelle Ablauf hat nicht gespeicherte Änderungen. Möchten Sie sie speichern?",
-  "Don't save": "Nicht speichern"
+  "Don't save": "Nicht speichern",
+  "Kept because their words or chords differ: {0}": "Behalten, weil Text oder Akkorde abweichen: {0}",
+  "The song library changed in the meantime and nothing was deleted. Look at the songs again.": "Die Liedbibliothek hat sich inzwischen geändert, und es wurde nichts gelöscht. Sehen Sie sich die Lieder noch einmal an."
 }

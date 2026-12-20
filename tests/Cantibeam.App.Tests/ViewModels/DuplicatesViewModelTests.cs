@@ -55,6 +55,28 @@ public sealed class DuplicatesViewModelTests
         Assert.Equal("grace.pdf", await songs.SheetMusicAsync(full.SyncId, ct));
         Assert.Null(await songs.GetAsync(copy.Id, ct));
 
+        // A translation with the same number has other words: one button does not mark it.
+        foreach (var (title, words) in new[] { ("Groot", "Groot is uw trouw o Heer mijn God en Vader"), ("Great", "Great is thy faithfulness o God my Father there") })
+        {
+            var song = await h.Data.AddSongAsync(title, words);
+            song.Ccli = "18723";
+            await songs.SaveAsync(song, ct);
+        }
+
+        await vm.LoadCommand.ExecuteAsync(null);
+        vm.KeepMostCompleteCommand.Execute(null);
+        Assert.All(Assert.Single(vm.Groups).Songs, s => Assert.True(s.IsKept));
+        Assert.EndsWith("Kept because their words or chords differ: 1", vm.Status, StringComparison.Ordinal);
+
+        // The song to keep disappears while the window is open: nothing is deleted.
+        vm.Groups[0].KeepOnlyCommand.Execute(vm.Groups[0].Songs[0]);
+        await songs.DeleteAsync(vm.Groups[0].Songs[0].Song.Id, ct);
+        var left = await songs.CountAsync(ct);
+        h.Dialogs.ConfirmResults.Enqueue(true);
+        await vm.DeleteCommand.ExecuteAsync(null);
+        Assert.StartsWith("The song library changed in the meantime", vm.Status, StringComparison.Ordinal);
+        Assert.Equal(left, await songs.CountAsync(ct));
+
         await h.Vm.ShowDuplicatesCommand.ExecuteAsync(null);
         Assert.Equal(1, h.Dialogs.DuplicatesShown);
     });

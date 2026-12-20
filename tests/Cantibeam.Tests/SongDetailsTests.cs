@@ -44,6 +44,13 @@ public sealed class SongDetailsTests
         ], TestContext.Current.CancellationToken);
         Assert.Equal(["B", "C"], found.Select(f => f.Song.Title).Order(StringComparer.Ordinal));
         Assert.All(found, f => Assert.Equal((SongDetail.Author, "John Newton"), (f.Detail, f.Value))); // Not which number is right.
+
+        // The translation of a song has its number, but a translator and copyright of its own.
+        Assert.Empty(SongDetails.FromCopies(
+        [
+            new Song { Title = "A", Lyrics = Lyrics, Ccli = "22025", Copyright = "Public Domain" },
+            new Song { Title = "B", Lyrics = "Genade zo oneindig groot dat ik die het niet verdien", Ccli = "22025" },
+        ], TestContext.Current.CancellationToken));
     }
 
     [Fact]
