@@ -116,6 +116,15 @@ public static class LibraryBackup
         using var to = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = destination, Mode = SqliteOpenMode.ReadWriteCreate, Pooling = false }.ToString());
         from.Open();
         to.Open();
+
+        // Unlike a query, the copy does not wait by itself for a lock, such as the short one while the last
+        // connection to the database closes and puts the write-ahead log away.
+        using (var wait = from.CreateCommand())
+        {
+            wait.CommandText = "PRAGMA busy_timeout = 10000;";
+            wait.ExecuteNonQuery();
+        }
+
         from.BackupDatabase(to);
         using var cmd = to.CreateCommand();
         // One file: no write-ahead log next to it in the zip.

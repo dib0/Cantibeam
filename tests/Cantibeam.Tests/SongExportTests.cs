@@ -118,6 +118,30 @@ public sealed class SongExportTests : IDisposable
     }
 
     [Fact]
+    public async Task A_backup_waits_for_a_database_that_is_locked_for_a_moment()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var paths = new AppPaths(Path.Combine(_dir, "locked"));
+        paths.EnsureCreated();
+        using var holder = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = paths.DatabaseFile, Pooling = false }.ToString());
+        await holder.OpenAsync(ct);
+        using var cmd = holder.CreateCommand();
+        cmd.CommandText = "CREATE TABLE t (x); BEGIN EXCLUSIVE;";
+        await cmd.ExecuteNonQueryAsync(ct);
+
+        var zipFile = Path.Combine(_dir, "locked.zip");
+        var copying = new TaskCompletionSource();
+        var backup = LibraryBackup.CreateAsync(paths, zipFile, new SyncProgress(_ => copying.TrySetResult()), ct);
+        await copying.Task.WaitAsync(ct);
+        await Task.Delay(300, ct);
+        cmd.CommandText = "COMMIT;";
+        await cmd.ExecuteNonQueryAsync(ct);
+
+        Assert.Equal(1, await backup);
+        Assert.True(LibraryBackup.IsBackup(zipFile));
+    }
+
+    [Fact]
     public async Task A_backup_holds_the_library_without_secrets_or_rebuildable_files()
     {
         var ct = TestContext.Current.CancellationToken;
