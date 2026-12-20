@@ -364,7 +364,7 @@
                                                     <p>@for (var i = 0; i < section.Lines.Count; i++)
                                                     {
                                                         @if (i > 0) { <br /> }
-                                                        @section.Lines[i]
+                                                        @Cantibeam.Core.Lyrics.InlineFormat.Strip(section.Lines[i])
                                                     }</p>
                                                 }
                                             </div>
@@ -761,8 +761,9 @@
 
     private async Task DoneAsync()
     {
-        // Lyrics typed in a form that is still open are applied too; when that is refused, the form stays open.
-        if (editingItem is SongItem song && Vm.Items.Contains(song))
+        // What was typed in a form that is still open is applied too; when that is refused, the form stays open. A form
+        // that was only looked at changes nothing.
+        if (editingItem is { } item && Vm.Items.Contains(item) && EditForm != editFormBefore)
         {
             await FinishEditingAsync();
             if (editingItem is not null)
@@ -771,6 +772,7 @@
             }
         }
 
+        editingItem = null;
         StopAutosave(); // Done saves the last changes itself.
         await Vm.SaveAsync();
     }
@@ -1060,6 +1062,9 @@
     private string? editBible;
     private int editMinutes = 5;
     private bool editInLibrary;
+    private (string, string, string?, int, bool) editFormBefore;
+
+    private (string, string, string?, int, bool) EditForm => (editTitle, editText, editBible, editMinutes, editInLibrary);
 
     private void StartEditing(ScheduleItem item)
     {
@@ -1079,6 +1084,7 @@
             BiblePassageItem passage => (passage.Reference, string.Empty, Vm.Bibles.FirstOrDefault(b => BibleTitle(b) == passage.BibleName) ?? Vm.Bibles.FirstOrDefault(), 5),
             _ => (item.Title, string.Empty, null, 5),
         };
+        editFormBefore = EditForm;
         focusAfterRender = "edit-title";
     }
 

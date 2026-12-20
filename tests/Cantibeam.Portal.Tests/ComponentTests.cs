@@ -513,6 +513,47 @@ public sealed class ComponentTests
     }
 
     [Fact]
+    public async Task Done_applies_an_open_form_of_any_item_and_formatting_tags_are_not_shown()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        var id = await portal.Schedules.CreateAsync(owner.Id, new DateOnly(2026, 12, 20), "Advent", cancellationToken: Ct);
+        await portal.Schedules.AcquireLockAsync(owner.Id, id, Ct);
+        await portal.Schedules.SaveAsync(owner.Id, id, (await portal.Schedules.GetAsync(owner.Id, id, Ct)).Version, new DateOnly(2026, 12, 20), "Advent",
+            ScheduleStatus.Draft, [new TextItem("Welcome", "Good {b}morning{/b}"), new SongItem(new Song { Title = "Holy", Lyrics = "{color:red}Holy{/color} holy {softly}" })], Ct);
+        await portal.Schedules.ReleaseLockAsync(owner.Id, id, Ct);
+        using var context = Context(portal, owner);
+
+        var link = await portal.Sharing.ShareAsync(owner.Id, id, Ct);
+        IRenderedComponent<IComponent> shared = context.Render<Share>(p => p.Add(x => x.Id, id).Add(x => x.Token, link.Split('/')[2]));
+        shared.WaitForAssertion(() => Assert.Contains("Good morning", shared.Markup, StringComparison.Ordinal));
+        Assert.Equal("Holy holy", shared.Find(".lyric-line").TextContent.Trim());
+
+        async Task<string> EditAsync(string? text)
+        {
+            IRenderedComponent<IComponent> page = context.Render<ScheduleEdit>(p => p.Add(x => x.Id, id));
+            void Act(Action action) => Retry(page, action);
+            page.WaitForAssertion(() => Assert.Contains("Welcome", page.Markup, StringComparison.Ordinal));
+            Act(() => Button(page, "Edit").Click());
+            Act(() => page.FindAll("[id^='edit-']").First(e => e.TagName == "BUTTON").Click());
+            page.WaitForAssertion(() => Assert.Equal("Welcome", page.Find("#edit-title").GetAttribute("value")));
+            if (text is not null)
+            {
+                Act(() => page.Find("#edit-title").Change(text));
+            }
+
+            Act(() => Button(page, "Done").Click());
+            page.WaitForAssertion(() => Assert.NotNull(Button(page, "Edit")));
+            return (await portal.Schedules.GetAsync(owner.Id, id, Ct)).Items[0].Title;
+        }
+
+        var version = (await portal.Schedules.GetAsync(owner.Id, id, Ct)).Version;
+        Assert.Equal("Welcome", await EditAsync(null));
+        Assert.Equal(version + 1, (await portal.Schedules.GetAsync(owner.Id, id, Ct)).Version); // Opened to edit, not saved.
+        Assert.Equal("Hello", await EditAsync("Hello"));
+    }
+
+    [Fact]
     public async Task Tasks_are_given_on_the_schedule_and_shown_on_the_overview()
     {
         await using var portal = await PortalFixture.CreateAsync();

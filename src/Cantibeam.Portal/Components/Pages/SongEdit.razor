@@ -60,7 +60,7 @@
                         <p>@for (var i = 0; i < slide.Lines.Count; i++)
                         {
                             @if (i > 0) { <br /> }
-                            @slide.Lines[i]
+                            @Cantibeam.Core.Lyrics.InlineFormat.Strip(slide.Lines[i])
                         }</p>
                     </li>
                 }
