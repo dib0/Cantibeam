@@ -120,6 +120,56 @@ public sealed class MainWindowTests
         where T : Control => Find.Named<T>(window, name);
 
     [Fact]
+    public Task The_window_opens_as_it_was_closed() => UI.Run(async () =>
+    {
+        await using var h = await Harness.OpenAsync();
+        MainWindow Reopened()
+        {
+            var window = new MainWindow { DataPaths = new AppPaths(h.Root) };
+            window.RestorePlacement();
+            return window;
+        }
+
+        var file = new AppPaths(h.Root).WindowFile;
+        Assert.Equal(WindowStartupLocation.CenterScreen, Reopened().WindowStartupLocation); // Never closed yet.
+
+        // Maximised, and then minimised when it closes: it opens maximised, and goes back to the size before that.
+        h.Window.Position = new PixelPoint(50, 60);
+        h.Window.Width = 1200;
+        h.Window.Height = 700;
+        UI.Pump();
+        h.Window.WindowState = WindowState.Maximized;
+        UI.Pump();
+        h.Window.WindowState = WindowState.Minimized;
+        UI.Pump();
+        await h.CloseAsync();
+        Assert.Equal(new WindowPlacement(50, 60, 1200, 700, true), WindowPlacement.Load(file));
+        var maximised = Reopened();
+        Assert.Equal((WindowState.Maximized, new PixelPoint(50, 60), 1200d, 700d), (maximised.WindowState, maximised.Position, maximised.Width, maximised.Height));
+
+        new WindowPlacement(50, 60, 1200, 700, false).Save(file);
+        Assert.Equal(WindowState.Normal, Reopened().WindowState);
+
+        // The screen it was on is gone: the usual place, and still maximised.
+        new WindowPlacement(90000, 60, 1200, 700, true).Save(file);
+        var elsewhere = Reopened();
+        Assert.Equal((WindowStartupLocation.CenterScreen, WindowState.Maximized), (elsewhere.WindowStartupLocation, elsewhere.WindowState));
+
+        await File.WriteAllTextAsync(file, "{ damaged", TestContext.Current.CancellationToken);
+        Assert.Null(WindowPlacement.Load(file));
+        Assert.Equal(WindowStartupLocation.CenterScreen, Reopened().WindowStartupLocation);
+    });
+
+    [Theory]
+    [InlineData(-7, 0, 0)] // Against the left edge, with its invisible border outside the screen.
+    [InlineData(2000, 100, 1)]
+    [InlineData(1900, 100, 1)] // Mostly on the second screen.
+    [InlineData(-1150, 100, null)] // Only a corner is left.
+    [InlineData(100, 1070, null)] // Below the usable area.
+    public void A_window_only_goes_back_to_a_screen_where_it_can_be_moved(int x, int y, int? screen) =>
+        Assert.Equal(screen, new WindowPlacement(x, y, 1200, 700, false).ScreenAmong([(new PixelRect(0, 0, 1920, 1040), 1), (new PixelRect(1920, 0, 1920, 1080), 1)]));
+
+    [Fact]
     public Task Shift_letters_and_digits_jump_to_sections_and_plain_B_stays_black() => UI.Run(async () =>
     {
         await using var h = await Harness.OpenAsync();

@@ -16,6 +16,9 @@ public sealed class AppPaths
     public string DatabaseFile => Path.Combine(Root, "cantibeam.db");
     public string SettingsFile => Path.Combine(Root, "settings.json");
 
+    /// <summary>The place and size of the main window on this computer; not part of a backup.</summary>
+    public string WindowFile => Path.Combine(Root, "window.json");
+
     /// <summary>What the last portal sync saw; without it the next sync compares everything and deletes nothing.</summary>
     public string PortalSyncStateFile => Path.Combine(Root, "portal-sync.json");
     public string BiblesDirectory => Path.Combine(Root, "bibles");

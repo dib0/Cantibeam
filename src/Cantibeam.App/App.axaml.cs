@@ -23,7 +23,9 @@ public partial class App : Application
             ErrorHandling.Install(new Core.Diagnostics.ErrorLog(Core.Storage.AppPaths.Resolve().LogsDirectory), Avalonia.Threading.Dispatcher.UIThread);
             Core.CoreText.Translate = Loc.T;
             StartupTrace.Step("Creating the main window");
-            desktop.MainWindow = new MainWindow(desktop.Args ?? []);
+            var window = new MainWindow(desktop.Args ?? []);
+            window.RestorePlacement();
+            desktop.MainWindow = window;
             StartupTrace.Step("Opening the main window");
         }
 

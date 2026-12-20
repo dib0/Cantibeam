@@ -30,6 +30,8 @@ public partial class MainWindow : Window
         _args = args;
         InitializeComponent();
         FitToScreen();
+        PositionChanged += (_, _) => NotePlacement();
+        SizeChanged += (_, _) => NotePlacement();
         Opened += async (_, _) => await StartAsync();
         _presenter = KeyDownEvent.AddClassHandler<Window>(OnPresenterKey, RoutingStrategies.Tunnel);
         AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
@@ -111,6 +113,64 @@ public partial class MainWindow : Window
         }
     }
 
+    // The last place and size while not maximised or minimised, and whether it was maximised before it was minimised.
+    private (PixelPoint Position, Size Size)? _normal;
+    private bool _maximised;
+
+    /// <summary>Opens the window where and how it was when Cantibeam closed; called before it is shown.</summary>
+    public void RestorePlacement()
+    {
+        if (WindowPlacement.Load((DataPaths ?? AppPaths.Resolve()).WindowFile) is not { } last)
+        {
+            return;
+        }
+
+        var screens = Screens.All.Select(s => (s.WorkingArea, s.Scaling)).ToList();
+        if (last.ScreenAmong(screens) is { } index)
+        {
+            var (area, scaling) = screens[index];
+            WindowStartupLocation = WindowStartupLocation.Manual;
+            Position = new PixelPoint(last.X, last.Y);
+            Width = Math.Max(MinWidth, Math.Min(last.Width, area.Width / scaling));
+            Height = Math.Max(MinHeight, Math.Min(last.Height, area.Height / scaling));
+            _normal = (Position, new Size(Width, Height));
+        }
+
+        WindowState = last.Maximised ? WindowState.Maximized : WindowState.Normal;
+    }
+
+    // The size and place change a moment before the window says it is maximised: look when that has settled.
+    private void NotePlacement() => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+    {
+        if (IsVisible && WindowState == WindowState.Normal)
+        {
+            _normal = (Position, ClientSize);
+        }
+    }, Avalonia.Threading.DispatcherPriority.Background);
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == WindowStateProperty && WindowState != WindowState.Minimized)
+        {
+            _maximised = WindowState != WindowState.Normal;
+        }
+    }
+
+    private void SavePlacement()
+    {
+        var (position, size) = WindowState == WindowState.Normal ? (Position, ClientSize) : _normal ?? (Position, new Size(1500, 900));
+        var placement = new WindowPlacement(position.X, position.Y, size.Width, size.Height, _maximised);
+
+        // Maximised on another screen than it was on before: open on that screen again.
+        if (WindowState == WindowState.Maximized && Screens.ScreenFromWindow(this) is { } screen && placement.ScreenAmong([(screen.WorkingArea, screen.Scaling)]) is null)
+        {
+            placement = placement with { X = screen.WorkingArea.X + 40, Y = screen.WorkingArea.Y + 40 };
+        }
+
+        placement.Save((DataPaths ?? AppPaths.Resolve()).WindowFile);
+    }
+
     /// <summary>Where the data is kept; null finds it as usual (tests use a temporary folder).</summary>
     public AppPaths? DataPaths { get; init; }
 
@@ -178,7 +238,7 @@ public partial class MainWindow : Window
     {
         if (WindowState == WindowState.Minimized)
         {
-            WindowState = WindowState.Normal;
+            WindowState = _maximised ? WindowState.Maximized : WindowState.Normal;
         }
 
         Activate();
@@ -218,6 +278,7 @@ public partial class MainWindow : Window
         base.OnClosing(e);
         if (_closingConfirmed || ViewModel is not { } vm)
         {
+            SavePlacement();
             _projector?.CloseAll();
             return;
         }
