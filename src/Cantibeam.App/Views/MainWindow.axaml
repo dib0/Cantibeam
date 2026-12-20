@@ -18,6 +18,13 @@
 
   <Window.Resources>
     <PathIcon x:Key="SearchIcon" x:Shared="False" Data="{StaticResource Icon.Search}" Width="14" Height="14" Margin="10,0,0,0" Foreground="{DynamicResource SubtleTextBrush}" />
+    <!-- A slide under the preview and live pictures. -->
+    <DataTemplate x:Key="SlideRow" x:DataType="core:Slide">
+      <StackPanel Spacing="2">
+        <TextBlock Text="{Binding Label}" FontWeight="SemiBold" Classes="subtle" />
+        <TextBlock Text="{Binding PreviewText}" TextWrapping="Wrap" MaxLines="4" TextTrimming="CharacterEllipsis" />
+      </StackPanel>
+    </DataTemplate>
   </Window.Resources>
 
 
@@ -623,12 +630,14 @@
                 <TextBlock x:Name="ScheduledGoLiveLabel" Classes="subtle" VerticalAlignment="Center" Foreground="{DynamicResource LiveBrush}" Text="{Binding ScheduledGoLiveText}" IsVisible="{Binding HasScheduledGoLive}" TextTrimming="CharacterEllipsis" />
               </StackPanel>
             </Grid>
-            <Border DockPanel.Dock="Top" Classes="screen">
+            <Border x:Name="PreviewScreen" DockPanel.Dock="Top" Classes="screen">
               <Viewbox Stretch="Uniform">
                 <c:SlideView Width="1920" Height="1080" Slide="{Binding Preview.CurrentSlide}" SlideTheme="{Binding Preview.Theme}"
                              MinFontSize="{Binding MinFontSize}" MaxFontSize="{Binding MaxFontSize}" />
               </Viewbox>
             </Border>
+            <c:HeightGrip x:Name="PreviewGrip" DockPanel.Dock="Top" Target="{Binding #PreviewScreen}" Value="{Binding PreviewPictureHeight}"
+                          AutomationProperties.Name="Size of the picture" ToolTip.Tip="Drag up or down to make the picture smaller or larger, so more or fewer slides fit below it. Double-click for the full width." />
             <DockPanel DockPanel.Dock="Top" Margin="0,8,0,0" IsVisible="{Binding HasTranslationOptions}">
               <PathIcon DockPanel.Dock="Left" Width="14" Height="14" Margin="0,0,8,0" Foreground="{DynamicResource SubtleTextBrush}" Data="{StaticResource Icon.Translate}" />
               <ComboBox x:Name="TranslationBox" HorizontalAlignment="Stretch" ItemsSource="{Binding TranslationOptions}" SelectedItem="{Binding SelectedTranslationOption}"
@@ -643,16 +652,7 @@
                 </TextBox.KeyBindings>
               </TextBox>
             </DockPanel>
-            <ListBox x:Name="PreviewList" Classes="slides" AutomationProperties.Name="Preview slides" ItemsSource="{Binding Preview.Slides}" SelectedIndex="{Binding Preview.SelectedIndex}" DoubleTapped="OnPreviewDoubleTapped">
-              <ListBox.ItemTemplate>
-                <DataTemplate x:DataType="core:Slide">
-                  <StackPanel>
-                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold" Classes="subtle" />
-                    <TextBlock Text="{Binding PreviewText}" TextWrapping="Wrap" MaxLines="4" TextTrimming="CharacterEllipsis" />
-                  </StackPanel>
-                </DataTemplate>
-              </ListBox.ItemTemplate>
-            </ListBox>
+            <ListBox x:Name="PreviewList" Margin="0,8,0,0" Classes="slides" AutomationProperties.Name="Preview slides" ItemsSource="{Binding Preview.Slides}" SelectedIndex="{Binding Preview.SelectedIndex}" DoubleTapped="OnPreviewDoubleTapped" ItemTemplate="{StaticResource SlideRow}" />
           </DockPanel>
         </Border>
 
@@ -664,15 +664,15 @@
             <!-- The buttons wrap onto a second row in a narrow column instead of covering the title. -->
             <Grid x:Name="LiveHeader" DockPanel.Dock="Top" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="6">
               <WrapPanel x:Name="LiveButtons" Grid.Column="1" ItemsAlignment="End" ItemSpacing="4" LineSpacing="4">
-                <ToggleButton Classes="danger square" AutomationProperties.Name="Black screen" ToolTip.Tip="Black screen (Ctrl+B)" IsChecked="{Binding LiveControl.IsBlack}"><PathIcon Data="{StaticResource Icon.Black}" /></ToggleButton>
-                <ToggleButton Classes="danger square" AutomationProperties.Name="Hide text" ToolTip.Tip="Show background only (Ctrl+T)" IsChecked="{Binding LiveControl.IsTextHidden}"><PathIcon Data="{StaticResource Icon.HideText}" /></ToggleButton>
-                <ToggleButton x:Name="HideBackgroundButton" Classes="danger square" AutomationProperties.Name="Hide background" ToolTip.Tip="Show the text without the background picture or video (Ctrl+Shift+T)" IsChecked="{Binding LiveControl.IsBackgroundHidden}"><PathIcon Data="{StaticResource Icon.HideBackground}" /></ToggleButton>
-                <ToggleButton x:Name="HideNoticesButton" Classes="danger square" AutomationProperties.Name="Hide notices" ToolTip.Tip="Take the scrolling notices off the projector; they stay in the list (Ctrl+Shift+N)" IsChecked="{Binding LiveControl.AreNoticesHidden}"><PathIcon Data="{StaticResource Icon.HideNotices}" /></ToggleButton>
-                <ToggleButton x:Name="CaptionsButton" Classes="square" AutomationProperties.Name="Live captions" ToolTip.Tip="Live captions of the microphone at the bottom of the projector (Ctrl+Shift+C)" IsChecked="{Binding Captions.IsOn, Mode=OneWay}" Command="{Binding ToggleCaptionsCommand}"><TextBlock Text="CC" FontWeight="Bold" FontSize="11" /></ToggleButton>
-                <ToggleButton Classes="square" AutomationProperties.Name="Logo" ToolTip.Tip="Show the logo (Ctrl+L)" IsChecked="{Binding LiveControl.IsLogoShown, Mode=OneWay}" Command="{Binding ToggleLogoCommand}"><PathIcon Data="{StaticResource Icon.Logo}" /></ToggleButton>
-                <Button Classes="square" AutomationProperties.Name="Clear live" ToolTip.Tip="Clear the live screen (Esc)" Command="{Binding ClearLiveCommand}"><PathIcon Data="{StaticResource Icon.Clear}" /></Button>
-                <Button Classes="square" AutomationProperties.Name="Notices" ToolTip.Tip="Notices scrolling over the projector" Command="{Binding ShowNoticesCommand}"><PathIcon Data="{StaticResource Icon.Notice}" /></Button>
-                <Button x:Name="StageButton" Classes="square" AutomationProperties.Name="Stage" ToolTip.Tip="Message to the musicians on the stage view, and the service timer">
+                <ToggleButton Classes="danger square" Tag="black" AutomationProperties.Name="Black screen" ToolTip.Tip="Black screen (Ctrl+B)" IsChecked="{Binding LiveControl.IsBlack}"><PathIcon Data="{StaticResource Icon.Black}" /></ToggleButton>
+                <ToggleButton Classes="danger square" Tag="hide-text" AutomationProperties.Name="Hide text" ToolTip.Tip="Show background only (Ctrl+T)" IsChecked="{Binding LiveControl.IsTextHidden}"><PathIcon Data="{StaticResource Icon.HideText}" /></ToggleButton>
+                <ToggleButton x:Name="HideBackgroundButton" Classes="danger square" Tag="hide-background" AutomationProperties.Name="Hide background" ToolTip.Tip="Show the text without the background picture or video (Ctrl+Shift+T)" IsChecked="{Binding LiveControl.IsBackgroundHidden}"><PathIcon Data="{StaticResource Icon.HideBackground}" /></ToggleButton>
+                <ToggleButton x:Name="HideNoticesButton" Classes="danger square" Tag="hide-notices" AutomationProperties.Name="Hide notices" ToolTip.Tip="Take the scrolling notices off the projector; they stay in the list (Ctrl+Shift+N)" IsChecked="{Binding LiveControl.AreNoticesHidden}"><PathIcon Data="{StaticResource Icon.HideNotices}" /></ToggleButton>
+                <ToggleButton x:Name="CaptionsButton" Classes="square" Tag="captions" AutomationProperties.Name="Live captions" ToolTip.Tip="Live captions of the microphone at the bottom of the projector (Ctrl+Shift+C)" IsChecked="{Binding Captions.IsOn, Mode=OneWay}" Command="{Binding ToggleCaptionsCommand}"><TextBlock Text="CC" FontWeight="Bold" FontSize="11" /></ToggleButton>
+                <ToggleButton Classes="square" Tag="logo" AutomationProperties.Name="Logo" ToolTip.Tip="Show the logo (Ctrl+L)" IsChecked="{Binding LiveControl.IsLogoShown, Mode=OneWay}" Command="{Binding ToggleLogoCommand}"><PathIcon Data="{StaticResource Icon.Logo}" /></ToggleButton>
+                <Button Classes="square" Tag="clear" AutomationProperties.Name="Clear live" ToolTip.Tip="Clear the live screen (Esc)" Command="{Binding ClearLiveCommand}"><PathIcon Data="{StaticResource Icon.Clear}" /></Button>
+                <Button Classes="square" Tag="notices" AutomationProperties.Name="Notices" ToolTip.Tip="Notices scrolling over the projector" Command="{Binding ShowNoticesCommand}"><PathIcon Data="{StaticResource Icon.Notice}" /></Button>
+                <Button x:Name="StageButton" Classes="square" Tag="stage" AutomationProperties.Name="Stage" ToolTip.Tip="Message to the musicians on the stage view, and the service timer">
                   <PathIcon Data="{StaticResource Icon.Timer}" />
                   <Button.Flyout>
                     <Flyout Placement="BottomEdgeAlignedRight" Opened="OnStageFlyoutOpened">
@@ -706,8 +706,8 @@
                     </Flyout>
                   </Button.Flyout>
                 </Button>
-                <Button x:Name="QuestionsButton" Classes="square" Classes.accent="{Binding Questions.HasNew}" AutomationProperties.Name="Questions" ToolTip.Tip="Questions from the congregation, sent by phone" Command="{Binding ShowQuestionsCommand}"><PathIcon Data="{StaticResource Icon.Question}" /></Button>
-                <Button x:Name="RecordButton" Classes="square" Classes.accent="{Binding Recording.IsRecording}" AutomationProperties.Name="Record the service" ToolTip.Tip="Record the sound of the service">
+                <Button x:Name="QuestionsButton" Classes="square" Classes.accent="{Binding Questions.HasNew}" Tag="questions" AutomationProperties.Name="Questions" ToolTip.Tip="Questions from the congregation, sent by phone" Command="{Binding ShowQuestionsCommand}"><PathIcon Data="{StaticResource Icon.Question}" /></Button>
+                <Button x:Name="RecordButton" Classes="square" Classes.accent="{Binding Recording.IsRecording}" Tag="record" AutomationProperties.Name="Record the service" ToolTip.Tip="Record the sound of the service">
                   <PathIcon Data="{StaticResource Icon.Record}" />
                   <Button.Flyout>
                     <Flyout Placement="BottomEdgeAlignedRight" Opened="OnRecordingOpened">
@@ -730,7 +730,7 @@
                     </Flyout>
                   </Button.Flyout>
                 </Button>
-                <Button x:Name="MusicButton" Classes="square" Classes.accent="{Binding Music.IsOn}" AutomationProperties.Name="Background music" ToolTip.Tip="Music that plays on while the slides change">
+                <Button x:Name="MusicButton" Classes="square" Classes.accent="{Binding Music.IsOn}" Tag="music" AutomationProperties.Name="Background music" ToolTip.Tip="Music that plays on while the slides change">
                   <PathIcon Data="{StaticResource Icon.Audio}" />
                   <Button.Flyout>
                     <Flyout Placement="BottomEdgeAlignedRight">
@@ -775,14 +775,14 @@
                     </Flyout>
                   </Button.Flyout>
                 </Button>
-                <ToggleButton Classes="square" AutomationProperties.Name="Projector" ToolTip.Tip="Turn the projector off to show another program on it, and on again (Ctrl+Shift+P)" IsChecked="{Binding IsProjectorOpen, Mode=OneWay}" Command="{Binding ToggleProjectorCommand}"><PathIcon Data="{StaticResource Icon.Monitor}" /></ToggleButton>
+                <ToggleButton Classes="square" Tag="projector" AutomationProperties.Name="Projector" ToolTip.Tip="Turn the projector off to show another program on it, and on again (Ctrl+Shift+P)" IsChecked="{Binding IsProjectorOpen, Mode=OneWay}" Command="{Binding ToggleProjectorCommand}"><PathIcon Data="{StaticResource Icon.Monitor}" /></ToggleButton>
               </WrapPanel>
               <StackPanel x:Name="LiveTitle" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top" Margin="0,7,0,0">
                 <PathIcon Classes="header" Data="{StaticResource Icon.Live}" Foreground="{DynamicResource LiveBrush}" />
                 <TextBlock Classes="h2" Text="LIVE" VerticalAlignment="Center" Foreground="{DynamicResource LiveBrush}" />
               </StackPanel>
             </Grid>
-            <Border DockPanel.Dock="Top" Classes="screen live">
+            <Border x:Name="LiveScreen" DockPanel.Dock="Top" Classes="screen live">
               <Viewbox Stretch="Uniform">
                 <Panel Width="1920" Height="1080">
                   <c:SlideView Width="1920" Height="1080" Slide="{Binding Live.CurrentSlide}" SlideTheme="{Binding Live.Theme}"
@@ -811,6 +811,8 @@
                 </Panel>
               </Viewbox>
             </Border>
+            <c:HeightGrip x:Name="LiveGrip" DockPanel.Dock="Top" Target="{Binding #LiveScreen}" Value="{Binding LivePictureHeight}"
+                          AutomationProperties.Name="Size of the picture" ToolTip.Tip="Drag up or down to make the picture smaller or larger, so more or fewer slides fit below it. Double-click for the full width." />
             <Grid DockPanel.Dock="Bottom" ColumnDefinitions="Auto,Auto,*,Auto,Auto,90" ColumnSpacing="6" Margin="0,8,0,0" IsVisible="{Binding LiveControl.IsLiveMedia}">
               <Button Classes="square" AutomationProperties.Name="Play or pause" ToolTip.Tip="Play / pause" Command="{Binding PlayPauseCommand}">
                 <Panel>
@@ -842,16 +844,7 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
-            <ListBox x:Name="LiveList" AutomationProperties.Name="Live slides" Classes="slides" ItemsSource="{Binding Live.Slides}" SelectedIndex="{Binding Live.SelectedIndex}">
-              <ListBox.ItemTemplate>
-                <DataTemplate x:DataType="core:Slide">
-                  <StackPanel>
-                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold" Classes="subtle" />
-                    <TextBlock Text="{Binding PreviewText}" TextWrapping="Wrap" MaxLines="4" TextTrimming="CharacterEllipsis" />
-                  </StackPanel>
-                </DataTemplate>
-              </ListBox.ItemTemplate>
-            </ListBox>
+            <ListBox x:Name="LiveList" AutomationProperties.Name="Live slides" Classes="slides" ItemsSource="{Binding Live.Slides}" SelectedIndex="{Binding Live.SelectedIndex}" ItemTemplate="{StaticResource SlideRow}" />
           </DockPanel>
         </Border>
       </Grid>

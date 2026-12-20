@@ -397,6 +397,31 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     // Esc meant for the other program: turning the projector on puts the picture back.
     private bool _clearedWhileOff;
 
+    /// <summary>The height the operator gave the preview picture; 0 is the full width of its panel. Kept in the settings.</summary>
+    public double PreviewPictureHeight
+    {
+        get => _services.Settings.PreviewPictureHeight;
+        set
+        {
+            _services.Settings.PreviewPictureHeight = value;
+            OnPropertyChanged();
+        }
+    }
+
+    /// <summary>The height the operator gave the live picture.</summary>
+    public double LivePictureHeight
+    {
+        get => _services.Settings.LivePictureHeight;
+        set
+        {
+            _services.Settings.LivePictureHeight = value;
+            OnPropertyChanged();
+        }
+    }
+
+    /// <summary>Whether a button above the live picture is shown.</summary>
+    public bool ShowsLiveButton(string id) => !_services.Settings.HiddenLiveButtons.Contains(id);
+
     /// <summary>Where the notices scroll over the projector.</summary>
     public Core.Settings.NoticePosition NoticePosition => _services.Settings.NoticePosition;
 

@@ -1453,5 +1453,9 @@
   "Where the notices scroll over the projector": "Où les messages défilent sur le projecteur",
   "At the bottom": "En bas",
   "In the middle": "Au milieu",
-  "At the top": "En haut"
+  "At the top": "En haut",
+  "Size of the picture": "Taille de l'image",
+  "Drag up or down to make the picture smaller or larger, so more or fewer slides fit below it. Double-click for the full width.": "Faites glisser vers le haut ou le bas pour réduire ou agrandir l'image et laisser plus ou moins de place aux diapositives en dessous. Double-cliquez pour toute la largeur.",
+  "BUTTONS ABOVE THE LIVE PICTURE": "BOUTONS AU-DESSUS DE L'IMAGE EN DIRECT",
+  "Clear the buttons you never use. Their keyboard shortcuts keep working.": "Décochez les boutons que vous n'utilisez jamais. Leurs raccourcis clavier continuent de fonctionner."
 }

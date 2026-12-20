@@ -1453,5 +1453,9 @@
   "Where the notices scroll over the projector": "Wo die Laufschriften über den Projektor laufen",
   "At the bottom": "Unten",
   "In the middle": "In der Mitte",
-  "At the top": "Oben"
+  "At the top": "Oben",
+  "Size of the picture": "Größe des Bildes",
+  "Drag up or down to make the picture smaller or larger, so more or fewer slides fit below it. Double-click for the full width.": "Ziehen Sie nach oben oder unten, um das Bild zu verkleinern oder zu vergrößern, damit mehr oder weniger Folien darunter passen. Doppelklicken Sie für die volle Breite.",
+  "BUTTONS ABOVE THE LIVE PICTURE": "SCHALTFLÄCHEN ÜBER DEM LIVEBILD",
+  "Clear the buttons you never use. Their keyboard shortcuts keep working.": "Deaktivieren Sie die Schaltflächen, die Sie nie benutzen. Ihre Tastenkürzel funktionieren weiter."
 }

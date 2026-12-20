@@ -1006,6 +1006,70 @@ public sealed class MainWindowTests
     });
 
     [Fact]
+    public Task The_pictures_are_made_smaller_with_the_grip_below_them() => UI.Run(async () =>
+    {
+        await using var h = await Harness.OpenAsync();
+        foreach (var name in (ReadOnlySpan<string>)["Preview", "Live"])
+        {
+            var screen = Control<Border>(h.Window, name + "Screen");
+            var grip = Control<Cantibeam.App.Controls.HeightGrip>(h.Window, name + "Grip");
+            var full = screen.Bounds.Height;
+            var start = grip.TranslatePoint(new Point(grip.Bounds.Width / 2, 6), h.Window)!.Value;
+            h.Window.MouseDown(start, MouseButton.Left);
+            h.Window.MouseMove(start - new Point(0, 60));
+            UI.Pump();
+            Assert.Equal(full - 60, screen.Bounds.Height, 1.0);
+
+            // The picture keeps its shape, and the grip stays under the pointer.
+            Assert.Equal(16.0 / 9, screen.Bounds.Width / screen.Bounds.Height, 0.1);
+            h.Window.MouseMove(start - new Point(0, 30));
+            UI.Pump();
+            Assert.Equal(full - 30, screen.Bounds.Height, 1.0);
+            h.Window.MouseUp(start - new Point(0, 30), MouseButton.Left);
+            h.Window.MouseMove(start - new Point(0, 90));
+            UI.Pump();
+            Assert.Equal(full - 30, screen.Bounds.Height, 1.0);
+
+            grip.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Up });
+            UI.Pump();
+            Assert.Equal(full - 50, screen.Bounds.Height, 1.0);
+            Assert.True(grip.Value > 0);
+            Assert.Equal(grip.Value, name == "Live" ? h.Vm.LivePictureHeight : h.Vm.PreviewPictureHeight);
+
+            // Larger than the panel is wide: the full width again, also when the window grows later.
+            for (var i = 0; i < 3; i++)
+            {
+                grip.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Down });
+                UI.Pump();
+            }
+
+            Assert.Equal(0, grip.Value);
+            Assert.Equal(full, screen.Bounds.Height, 1.0);
+        }
+    });
+
+    [Fact]
+    public Task Buttons_above_the_live_picture_can_be_left_out() => UI.Run(async () =>
+    {
+        await using var h = await Harness.OpenAsync();
+        var buttons = Control<WrapPanel>(h.Window, "LiveButtons").Children;
+        Assert.Equal(LiveButton.All.Select(b => b.Id), buttons.Select(b => b.Tag));
+        Assert.Equal(LiveButton.All.Select(b => b.Name), buttons.Select(b => Avalonia.Automation.AutomationProperties.GetName(b)));
+        Assert.All(buttons, b => Assert.True(b.IsVisible));
+
+        var services = (AppServices)typeof(MainWindow).GetField("_services", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(h.Window)!;
+        var options = new OptionsViewModel(services.Settings, [], ["White on Black"], []);
+        options.LiveButtonChoices.Single(b => b.Id == "captions").IsShown = false;
+        options.LiveButtonChoices.Single(b => b.Id == "questions").IsShown = false;
+        options.Apply();
+        var settingsApplied = (EventHandler)typeof(MainWindowViewModel).GetField("SettingsApplied", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(h.Vm)!;
+        settingsApplied(h.Vm, EventArgs.Empty);
+        UI.Pump();
+        Assert.Equal(["captions", "questions"], buttons.Where(b => !b.IsVisible).Select(b => b.Tag));
+        Assert.False(new OptionsViewModel(services.Settings, [], ["White on Black"], []).LiveButtonChoices.Single(b => b.Id == "captions").IsShown);
+    });
+
+    [Fact]
     public Task The_add_button_offers_every_kind_of_item() => UI.Run(async () =>
     {
         await using var h = await Harness.OpenAsync();

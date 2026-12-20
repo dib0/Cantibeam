@@ -1453,5 +1453,9 @@
   "Where the notices scroll over the projector": "Waar de meldingen over de projector schuiven",
   "At the bottom": "Onderaan",
   "In the middle": "In het midden",
-  "At the top": "Bovenaan"
+  "At the top": "Bovenaan",
+  "Size of the picture": "Grootte van het beeld",
+  "Drag up or down to make the picture smaller or larger, so more or fewer slides fit below it. Double-click for the full width.": "Sleep omhoog of omlaag om het beeld kleiner of groter te maken, zodat er meer of minder dia's onder passen. Dubbelklik voor de volle breedte.",
+  "BUTTONS ABOVE THE LIVE PICTURE": "KNOPPEN BOVEN HET LIVEBEELD",
+  "Clear the buttons you never use. Their keyboard shortcuts keep working.": "Vink de knoppen uit die je nooit gebruikt. De sneltoetsen blijven werken."
 }

@@ -24,6 +24,16 @@ public sealed record NoticePositionChoice(NoticePosition Value, string Label)
     public override string ToString() => Label;
 }
 
+/// <summary>A button above the live picture, and whether it is shown.</summary>
+public sealed partial class LiveButtonChoice(LiveButton button, bool isShown) : ObservableObject
+{
+    public string Id => button.Id;
+
+    public string Name => button.Name;
+
+    [ObservableProperty] public partial bool IsShown { get; set; } = isShown;
+}
+
 public sealed record ProviderChoice(AiProvider Value, string Label)
 {
     public override string ToString() => Label;
@@ -84,6 +94,7 @@ public sealed partial class OptionsViewModel : ViewModelBase
         AutoBackupKeep = Math.Clamp(settings.AutoBackupKeep, 1, AutomaticBackup.MaxKeep);
         AutoBackupFolder = settings.AutoBackupFolder;
         FadeMilliseconds = settings.FadeMilliseconds;
+        LiveButtonChoices = [.. LiveButton.All.Select(b => new LiveButtonChoice(b, !settings.HiddenLiveButtons.Contains(b.Id)))];
         NoticePositionChoice = NoticePositions.FirstOrDefault(p => p.Value == settings.NoticePosition) ?? NoticePositions[0];
         MediaFadeOutMilliseconds = settings.MediaFadeOutMilliseconds;
         MinFontSize = (decimal)settings.MinFontSize;
@@ -277,6 +288,9 @@ public sealed partial class OptionsViewModel : ViewModelBase
     ];
 
     [ObservableProperty] public partial StageLayoutChoice StageLayoutChoice { get; set; }
+
+    /// <summary>The buttons above the live picture, to leave out those that are never used.</summary>
+    public IReadOnlyList<LiveButtonChoice> LiveButtonChoices { get; }
 
     public IReadOnlyList<NoticePositionChoice> NoticePositions { get; } =
     [
@@ -957,6 +971,7 @@ public sealed partial class OptionsViewModel : ViewModelBase
         _settings.SongUsageKeepYears = (int)Math.Clamp(SongUsageKeepYears ?? 5, 1, 100);
         _settings.AutoBackupKeep = (int)Math.Clamp(AutoBackupKeep ?? AutomaticBackup.DefaultKeep, 1, AutomaticBackup.MaxKeep);
         _settings.AutoBackupFolder = string.IsNullOrWhiteSpace(AutoBackupFolder) ? null : AutoBackupFolder.Trim();
+        _settings.HiddenLiveButtons = [.. LiveButtonChoices.Where(b => !b.IsShown).Select(b => b.Id)];
         _settings.NoticePosition = NoticePositionChoice.Value;
         _settings.FadeMilliseconds = (int)Math.Clamp(FadeMilliseconds ?? 250, 0, 3000);
         _settings.MediaFadeOutMilliseconds = (int)Math.Clamp(MediaFadeOutMilliseconds ?? 1000, 0, 5000);

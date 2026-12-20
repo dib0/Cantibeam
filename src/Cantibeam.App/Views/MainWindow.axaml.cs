@@ -50,7 +50,7 @@ public partial class MainWindow : Window
 
         // Songs, the Bible passage, media files and schedule items can be dragged onto the schedule.
         KeepButtonsBesideTitle(PreviewHeader, PreviewTitle, PreviewButtons);
-        KeepButtonsBesideTitle(LiveHeader, LiveTitle, LiveButtons);
+        _arrangeLiveButtons = KeepButtonsBesideTitle(LiveHeader, LiveTitle, LiveButtons);
         EnableDrag(SongList, e => ItemUnder(e) as SongSummary);
         EnableDrag(MediaList, e => ItemUnder(e) as MediaFile);
         EnableDrag(ScheduleList, e => ItemUnder(e) as ScheduleItem);
@@ -139,7 +139,12 @@ public partial class MainWindow : Window
         vm.AttachProjector(_projector);
         DataContext = vm;
         ApplyShortcuts(vm);
-        vm.SettingsApplied += (_, _) => ApplyShortcuts(vm);
+        ShowLiveButtons(vm);
+        vm.SettingsApplied += (_, _) =>
+        {
+            ApplyShortcuts(vm);
+            ShowLiveButtons(vm);
+        };
         Loading.IsVisible = false;
         Root.IsVisible = true;
         // Once the library has been laid out: a box that is not shown yet cannot take focus.
@@ -574,17 +579,34 @@ public partial class MainWindow : Window
     /// Keeps a panel's buttons on the title's row while they fit there in one row; in a narrower column they go
     /// below the title, where they have the whole width and wrap from the right.
     /// </summary>
-    private static void KeepButtonsBesideTitle(Grid header, Control title, WrapPanel buttons)
+    private static Action KeepButtonsBesideTitle(Grid header, Control title, WrapPanel buttons)
     {
-        header.SizeChanged += (_, e) =>
+        header.SizeChanged += (_, _) => Arrange();
+        return Arrange;
+
+        void Arrange()
         {
             var shown = buttons.Children.Where(c => c.IsVisible).ToList();
             var row = shown.Sum(c => c.DesiredSize.Width) + (buttons.ItemSpacing * Math.Max(0, shown.Count - 1));
-            var beside = title.DesiredSize.Width + header.ColumnSpacing + row <= e.NewSize.Width;
+            var beside = title.DesiredSize.Width + header.ColumnSpacing + row <= header.Bounds.Width;
             Grid.SetRow(buttons, beside ? 0 : 1);
             Grid.SetColumn(buttons, beside ? 1 : 0);
             Grid.SetColumnSpan(buttons, beside ? 1 : 2);
-        };
+        }
+    }
+
+    private readonly Action _arrangeLiveButtons;
+
+    /// <summary>Leaves out the buttons above the live picture that the options turned off.</summary>
+    private void ShowLiveButtons(MainWindowViewModel vm)
+    {
+        foreach (var button in LiveButtons.Children)
+        {
+            button.IsVisible = button.Tag is not string id || vm.ShowsLiveButton(id);
+        }
+
+        // After the buttons shown again have been measured.
+        Avalonia.Threading.Dispatcher.UIThread.Post(_arrangeLiveButtons, Avalonia.Threading.DispatcherPriority.Loaded);
     }
 
     /// <summary>Where a drop would land: the index of the item the pointer is above the middle of.</summary>

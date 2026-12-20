@@ -128,6 +128,15 @@ public sealed class AppSettings
     /// <summary>Folder for automatic backups; null uses the backups folder in the data folder.</summary>
     public string? AutoBackupFolder { get; set; }
 
+    /// <summary>The height of the preview picture in the main window; 0 is the full width of its panel.</summary>
+    public double PreviewPictureHeight { get; set; }
+
+    /// <summary>The height of the live picture in the main window; 0 is the full width of its panel.</summary>
+    public double LivePictureHeight { get; set; }
+
+    /// <summary>The buttons above the live picture that are left out, by id.</summary>
+    public List<string> HiddenLiveButtons { get; set; } = [];
+
     /// <summary>Where the notices scroll over the projector.</summary>
     public NoticePosition NoticePosition { get; set; } = NoticePosition.Bottom;
 
