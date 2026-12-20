@@ -331,6 +331,35 @@ public sealed class DialogServiceTests
         Assert.Null(await cancelled);
     });
 
+    [Theory]
+    [InlineData(true, "Change the song in the library too")]
+    [InlineData(false, "Add the song to the library too")]
+    public Task The_song_editor_asks_whether_a_schedule_song_changes_in_the_library(bool isInLibrary, string choice) => UI.Run(async () =>
+    {
+        using var h = await Harness.CreateAsync();
+        var editing = h.Dialogs.EditScheduleSongAsync(new Song { Title = "Grace", Lyrics = "Verse 1\nWords" }, isInLibrary);
+        var window = await Find.Dialog<SongEditorWindow>(h.Owner);
+        var box = Find.Named<CheckBox>(window, "AlsoInLibraryBox");
+        Assert.True(box.IsEffectivelyVisible);
+        Assert.Equal(choice, box.Content);
+        Assert.False(box.IsChecked);
+        Find.Click(window, "Save");
+        Assert.False((await editing)!.InLibrary);
+
+        editing = h.Dialogs.EditScheduleSongAsync(new Song { Title = "Grace" }, isInLibrary);
+        window = await Find.Dialog<SongEditorWindow>(h.Owner);
+        Find.Named<CheckBox>(window, "AlsoInLibraryBox").IsChecked = true;
+        Find.Click(window, "Save");
+        Assert.True((await editing)!.InLibrary);
+
+        // A song of the library itself has no such choice.
+        var library = h.Dialogs.EditSongAsync(new Song { Title = "Grace" });
+        window = await Find.Dialog<SongEditorWindow>(h.Owner);
+        Assert.False(Find.Named<CheckBox>(window, "AlsoInLibraryBox").IsEffectivelyVisible);
+        Find.Click(window, "Cancel");
+        Assert.Null(await library);
+    });
+
     [Fact]
     public Task Progress_shows_steps_and_stops_when_closed() => UI.Run(async () =>
     {

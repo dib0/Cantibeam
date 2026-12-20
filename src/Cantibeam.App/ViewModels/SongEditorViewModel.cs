@@ -119,6 +119,26 @@ public sealed partial class SongEditorViewModel : ViewModelBase
     [ObservableProperty]
     public partial string SectionSummary { get; private set; } = string.Empty;
 
+    // ---- A song of the schedule ----
+
+    /// <summary>True when the schedule's copy of the song is edited, so the library changes only when asked.</summary>
+    [ObservableProperty]
+    public partial bool IsForSchedule { get; private set; }
+
+    /// <summary>True to save the song in the library too, not in the schedule only.</summary>
+    [ObservableProperty]
+    public partial bool AlsoInLibrary { get; set; }
+
+    [ObservableProperty]
+    public partial string AlsoInLibraryText { get; private set; } = string.Empty;
+
+    /// <summary>Edits the schedule's copy of the song; <paramref name="isInLibrary"/> when the library has the song.</summary>
+    public void UseForSchedule(bool isInLibrary)
+    {
+        IsForSchedule = true;
+        AlsoInLibraryText = isInLibrary ? Loc.T("Change the song in the library too") : Loc.T("Add the song to the library too");
+    }
+
     public bool CanSave => !string.IsNullOrWhiteSpace(Title);
 
     // ---- Auto translate ----

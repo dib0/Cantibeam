@@ -991,7 +991,7 @@
  },
  {
   "id": 332,
-  "text": "Sélectionnez un élément et appuyez sur le bouton crayon sous le déroulement pour modifier un chant, une annonce, un compte à rebours ou un groupe d'images. Faites glisser un élément, ou utilisez les boutons fléchés (Alt+Up, Alt+Down), pour changer l'ordre, et le bouton corbeille (Delete) pour retirer un élément. Cliquez avec le bouton droit sur un élément pour obtenir les mêmes commandes et Passer en direct."
+  "text": "Sélectionnez un élément et appuyez sur le bouton crayon sous le déroulement pour modifier un chant, une annonce, un compte à rebours ou un groupe d'images. Faites glisser un élément, ou utilisez les boutons fléchés (Alt+Up, Alt+Down), pour changer l'ordre, et le bouton corbeille (Delete) pour retirer un élément. Cliquez avec le bouton droit sur un élément pour obtenir les mêmes commandes et Passer en direct. Un chant modifié ici change uniquement dans ce déroulement : la bibliothèque de chants garde sa propre version. Cochez <b>Modifier aussi le chant dans la bibliothèque</b> dans l'éditeur de chants pour y enregistrer aussi la modification."
  },
  {
   "id": 333,
@@ -1003,7 +1003,7 @@
  },
  {
   "id": 335,
-  "text": "<b>Annuler.</b> <b>Édition > Annuler</b> (Ctrl+Z) défait la dernière modification du déroulement : ajout, retrait, déplacement ou dépôt d'un élément, ou modification d'une annonce ou d'un compte à rebours. <b>Édition > Rétablir</b> (Ctrl+Y) la refait. Le menu nomme la modification, par exemple <b>Annuler : Retirer « Annonces »</b>, et les 100 dernières modifications sont conservées. Quand l'élément en direct quitte ainsi le déroulement, l'écran est effacé comme lorsque vous le retirez (si cette option est activée). Les modifications des paroles d'un chant sont enregistrées dans la bibliothèque de chants et ne sont pas annulées ici. Ouvrir ou commencer un autre déroulement démarre un nouvel historique."
+  "text": "<b>Annuler.</b> <b>Édition > Annuler</b> (Ctrl+Z) défait la dernière modification du déroulement : ajout, retrait, déplacement ou dépôt d'un élément, ou modification d'un chant, d'une annonce ou d'un compte à rebours. <b>Édition > Rétablir</b> (Ctrl+Y) la refait. Le menu nomme la modification, par exemple <b>Annuler : Retirer « Annonces »</b>, et les 100 dernières modifications sont conservées. Quand l'élément en direct quitte ainsi le déroulement, l'écran est effacé comme lorsque vous le retirez (si cette option est activée). La modification d'un chant enregistrée aussi dans la bibliothèque de chants n'est annulée que dans le déroulement. Ouvrir ou commencer un autre déroulement démarre un nouvel historique."
  },
  {
   "id": 336,

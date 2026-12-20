@@ -51,6 +51,7 @@ The main window has four panels, left to right: **library** (songs, Bible, media
 - Search songs by title, author or any words of the lyrics. Search is full-text, accent-insensitive and matches word prefixes.
 - Press **Enter** to add the selected song or Bible passage to the schedule.
 - Right-click a song for add, edit, print, new and delete, or a schedule item for go live, edit, move, remove and undo.
+- Editing a song in the schedule changes it for that schedule only. Tick **Change the song in the library too** in the song editor to save it in the library as well.
 - The **Add** button above the schedule adds any kind of item: songs and Bible passages (it opens their tab to choose from), pictures, a picture group, video, audio, a presentation, an announcement or a countdown.
 - Before the service, press **F7** (Tools > Check before the service, or the check button above the schedule): it lists missing pictures and videos, presentations that could not be opened, video that cannot play, items with nothing to show, theme backgrounds that are gone, an unsaved schedule, and a projector or stage screen that is not connected. Pick a finding to go to its item.
 - **Tools > Rehearse the service...** runs the whole service on this computer's screen, never the projector, with the slides in the projector's shape and a clock per item. **Finish and report** adds to the check: slides whose text does not fit on the projector even at the smallest size, songs without a CCLI number (public domain excepted), chosen verses a song does not have, the time per item and the items not reached. The report can be copied.
@@ -72,7 +73,7 @@ The main window has four panels, left to right: **library** (songs, Bible, media
 | Ctrl+T | Hide text, keep the background |
 | Ctrl+L | Show the logo |
 | Esc (in the live panel) | Clear the live screen |
-| Ctrl+Z | Undo the last schedule change (add, remove, move, drop, announcement or timer edit) or Clear live, whichever came last |
+| Ctrl+Z | Undo the last schedule change (add, remove, move, drop, song, announcement or timer edit) or Clear live, whichever came last |
 | Ctrl+Y, Ctrl+Shift+Z | Redo |
 | Ctrl+Shift+P | Show or hide the projector window |
 | Ctrl+P | Print the selected song's song sheet |

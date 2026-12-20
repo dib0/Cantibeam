@@ -991,7 +991,7 @@
  },
  {
   "id": 332,
-  "text": "Seleccione un elemento y pulse el botón del lápiz bajo el programa para cambiar un canto, un anuncio, una cuenta atrás o un grupo de imágenes. Arrastre un elemento, o use los botones de flecha (Alt+Up, Alt+Down), para cambiar el orden, y el botón de la papelera (Delete) para quitar un elemento. Haga clic con el botón derecho en un elemento para ver los mismos comandos y Proyectar."
+  "text": "Seleccione un elemento y pulse el botón del lápiz bajo el programa para cambiar un canto, un anuncio, una cuenta atrás o un grupo de imágenes. Arrastre un elemento, o use los botones de flecha (Alt+Up, Alt+Down), para cambiar el orden, y el botón de la papelera (Delete) para quitar un elemento. Haga clic con el botón derecho en un elemento para ver los mismos comandos y Proyectar. Un canto que cambie aquí cambia solo en este programa: la biblioteca de cantos conserva su propia versión. Marque <b>Cambiar también el canto en la biblioteca</b> en el editor de cantos para guardar el cambio también allí."
  },
  {
   "id": 333,
@@ -1003,7 +1003,7 @@
  },
  {
   "id": 335,
-  "text": "<b>Deshacer.</b> <b>Editar > Deshacer</b> (Ctrl+Z) revierte el último cambio del programa: añadir, quitar, mover o soltar un elemento, o editar un anuncio o una cuenta atrás. <b>Editar > Rehacer</b> (Ctrl+Y) lo vuelve a aplicar. El menú nombra el cambio, por ejemplo <b>Deshacer: Quitar «Avisos»</b>, y se conservan los últimos 100 cambios. Cuando el elemento proyectado sale del programa de esta forma, la pantalla se vacía igual que cuando lo quita (si esa opción está activada). Los cambios en la letra de un canto se guardan en la biblioteca de cantos y no se deshacen aquí. Abrir o empezar otro programa inicia un historial nuevo."
+  "text": "<b>Deshacer.</b> <b>Editar > Deshacer</b> (Ctrl+Z) revierte el último cambio del programa: añadir, quitar, mover o soltar un elemento, o editar un canto, un anuncio o una cuenta atrás. <b>Editar > Rehacer</b> (Ctrl+Y) lo vuelve a aplicar. El menú nombra el cambio, por ejemplo <b>Deshacer: Quitar «Avisos»</b>, y se conservan los últimos 100 cambios. Cuando el elemento proyectado sale del programa de esta forma, la pantalla se vacía igual que cuando lo quita (si esa opción está activada). Un cambio en un canto que también se guardó en la biblioteca de cantos se deshace solo en el programa. Abrir o empezar otro programa inicia un historial nuevo."
  },
  {
   "id": 336,

@@ -991,7 +991,7 @@
  },
  {
   "id": 332,
-  "text": "Select an item and press the pencil button under the schedule to change a song, an announcement, a countdown or a group of pictures. Drag an item, or use the arrow buttons (Alt+Up, Alt+Down), to change the order and the bin button (Delete) to remove an item. Right-click an item for the same commands and Go live."
+  "text": "Select an item and press the pencil button under the schedule to change a song, an announcement, a countdown or a group of pictures. Drag an item, or use the arrow buttons (Alt+Up, Alt+Down), to change the order and the bin button (Delete) to remove an item. Right-click an item for the same commands and Go live. A song you change here changes in this schedule only: the song library keeps its own version. Tick <b>Change the song in the library too</b> in the song editor to save the change there as well."
  },
  {
   "id": 333,
@@ -1003,7 +1003,7 @@
  },
  {
   "id": 335,
-  "text": "<b>Undo.</b> <b>Edit > Undo</b> (Ctrl+Z) takes back the last change to the schedule: adding, removing, moving or dropping an item, or editing an announcement or countdown. <b>Edit > Redo</b> (Ctrl+Y) makes it again. The menu names the change, for example <b>Undo: Remove “Notices”</b>, and the last 100 changes are kept. When the live item leaves the schedule this way, the screen is cleared as when you remove it (if that option is on). Changes to a song’s words are saved in the song library and are not undone here. Opening or starting another schedule starts a new history."
+  "text": "<b>Undo.</b> <b>Edit > Undo</b> (Ctrl+Z) takes back the last change to the schedule: adding, removing, moving or dropping an item, or editing a song, announcement or countdown. <b>Edit > Redo</b> (Ctrl+Y) makes it again. The menu names the change, for example <b>Undo: Remove “Notices”</b>, and the last 100 changes are kept. When the live item leaves the schedule this way, the screen is cleared as when you remove it (if that option is on). A song change that was also saved in the song library is undone in the schedule only. Opening or starting another schedule starts a new history."
  },
  {
   "id": 336,

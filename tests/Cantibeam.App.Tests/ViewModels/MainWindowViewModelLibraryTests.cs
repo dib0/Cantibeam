@@ -116,17 +116,13 @@ public sealed class MainWindowViewModelLibraryTests
         // A schedule song with the id of an unrelated song here.
         var foreign = new SongItem(new Song { Id = local.Id, Title = "Foreign song", Lyrics = "Verse 1\nAbroad" });
         vm.InsertItem(foreign, 0);
-        var editedId = -1L;
-        h.Dialogs.EditSong = song =>
-        {
-            editedId = song.Id;
-            return song;
-        };
+        h.Dialogs.EditInLibrary = true;
+        h.Dialogs.EditSong = song => song;
 
         Assert.True(vm.EditScheduleItemCommand.CanExecute(null));
         await vm.EditScheduleItemCommand.ExecuteAsync(null);
 
-        Assert.Equal(0, editedId);
+        Assert.Equal([false], h.Dialogs.ScheduleSongsInLibrary);
         var all = await h.Data.Services.Songs.GetAllSummariesAsync(TestContext.Current.CancellationToken);
         Assert.Equal(["Foreign song", "Local song"], all.Select(s => s.Title).Order());
         Assert.Equal("Local song", (await h.Data.Services.Songs.GetAsync(local.Id, TestContext.Current.CancellationToken))?.Title);
@@ -137,14 +133,126 @@ public sealed class MainWindowViewModelLibraryTests
         vm.InsertItem(mine, 1);
         h.Dialogs.EditSong = song =>
         {
-            editedId = song.Id;
             var s = song.Clone();
             s.Author = "Me";
             return s;
         };
         await vm.EditScheduleItemCommand.ExecuteAsync(null);
-        Assert.Equal(local.Id, editedId);
+        Assert.Equal([false, true], h.Dialogs.ScheduleSongsInLibrary);
         Assert.Equal("Me", (await h.Data.Services.Songs.GetAsync(local.Id, TestContext.Current.CancellationToken))?.Author);
+    });
+
+    private static Func<Song, Song?> WithLyrics(string lyrics) => song =>
+    {
+        var edited = song.Clone();
+        edited.Lyrics = lyrics;
+        return edited;
+    };
+
+    [Fact]
+    public Task Editing_a_schedule_song_changes_this_schedule_only() => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        var vm = h.Vm;
+        var ct = TestContext.Current.CancellationToken;
+        var grace = await h.AddSongToScheduleAsync("Grace");
+        var item = (SongItem)vm.ScheduleItems[0];
+        var again = new SongItem(item.Song.Clone());
+        vm.InsertItem(again, 1);
+        vm.SelectedScheduleItem = item;
+        vm.GoLiveCommand.Execute(null);
+        var original = item.Song.Lyrics;
+
+        h.Dialogs.EditSong = WithLyrics("Verse 1\nFor this service");
+        await vm.EditScheduleItemCommand.ExecuteAsync(null);
+
+        Assert.Equal("“Grace” is changed in this schedule only.", vm.StatusText);
+        Assert.Equal("Verse 1\nFor this service", item.Song.Lyrics);
+        Assert.Equal("For this service", vm.Preview.Slides.Single().PreviewText);
+        Assert.Equal("For this service", vm.Live.Slides.Single().PreviewText);
+        Assert.Equal(original, again.Song.Lyrics);
+        Assert.Equal(original, (await h.Data.Services.Songs.GetAsync(grace.Id, ct))!.Lyrics);
+        Assert.EndsWith(" *", vm.WindowTitle, StringComparison.Ordinal);
+
+        // The next edit goes on from the schedule's words, not the library's.
+        h.Dialogs.EditSong = _ => null;
+        await vm.EditScheduleItemCommand.ExecuteAsync(null);
+        Assert.Equal("Verse 1\nFor this service", h.Dialogs.EditedSongs[^1].Lyrics);
+
+        // An edit in the library leaves the words of this service alone; the unchanged copy follows.
+        await h.SelectLibrarySongAsync("Grace");
+        h.Dialogs.EditSong = WithLyrics("Verse 1\nCorrected");
+        await vm.EditSelectedSongCommand.ExecuteAsync(null);
+        Assert.Equal("Saved “Grace”. The schedule keeps its own version of this song.", vm.StatusText);
+        Assert.Equal("Verse 1\nFor this service", item.Song.Lyrics);
+        Assert.Equal("Verse 1\nCorrected", again.Song.Lyrics);
+
+        vm.UndoCommand.Execute(null);
+        Assert.Equal(original, item.Song.Lyrics);
+        vm.RedoCommand.Execute(null);
+        Assert.Equal("Verse 1\nFor this service", item.Song.Lyrics);
+    });
+
+    [Fact]
+    public Task A_schedule_song_is_changed_in_the_library_too_when_asked() => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        var vm = h.Vm;
+        var ct = TestContext.Current.CancellationToken;
+        var grace = await h.AddSongToScheduleAsync("Grace");
+        var item = (SongItem)vm.ScheduleItems[0];
+        var again = new SongItem(item.Song.Clone());
+        vm.InsertItem(again, 1);
+        vm.SelectedScheduleItem = item;
+
+        h.Dialogs.EditInLibrary = true;
+        h.Dialogs.EditSong = WithLyrics("Verse 1\nBoth");
+        await vm.EditScheduleItemCommand.ExecuteAsync(null);
+        Assert.Equal("Saved “Grace”.", vm.StatusText);
+        Assert.Empty(h.Dialogs.Confirms);
+        Assert.Equal("Verse 1\nBoth", item.Song.Lyrics);
+        Assert.Equal("Verse 1\nBoth", again.Song.Lyrics);
+        Assert.Equal("Verse 1\nBoth", (await h.Data.Services.Songs.GetAsync(grace.Id, ct))!.Lyrics);
+
+        // The library was corrected in the meantime: it is replaced only after a question.
+        var corrected = (await h.Data.Services.Songs.GetAsync(grace.Id, ct))!;
+        corrected.Lyrics = "Verse 1\nCorrected";
+        await h.Data.Services.Songs.SaveAsync(corrected, ct);
+        h.Dialogs.EditSong = WithLyrics("Verse 1\nMine");
+        h.Dialogs.ConfirmResults.Enqueue(false);
+        await vm.EditScheduleItemCommand.ExecuteAsync(null);
+        Assert.Equal("Change the library", h.Dialogs.Confirms.Single().Title);
+        Assert.Equal("Verse 1\nMine", item.Song.Lyrics);
+        Assert.Equal("Verse 1\nCorrected", (await h.Data.Services.Songs.GetAsync(grace.Id, ct))!.Lyrics);
+
+        h.Dialogs.ConfirmResults.Enqueue(true);
+        await vm.EditScheduleItemCommand.ExecuteAsync(null);
+        Assert.Equal("Verse 1\nMine", (await h.Data.Services.Songs.GetAsync(grace.Id, ct))!.Lyrics);
+        Assert.Equal(1, await h.Data.Services.Songs.CountAsync(ct));
+    });
+
+    [Fact]
+    public Task A_schedule_song_with_a_new_title_is_still_the_library_song() => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        var vm = h.Vm;
+        var ct = TestContext.Current.CancellationToken;
+        var grace = await h.AddSongToScheduleAsync("Grace");
+        h.Dialogs.EditSong = song =>
+        {
+            var edited = song.Clone();
+            edited.Title = "Grace (short)";
+            return edited;
+        };
+        await vm.EditScheduleItemCommand.ExecuteAsync(null);
+        Assert.Equal("Grace (short)", vm.ScheduleItems[0].Title);
+
+        h.Dialogs.EditInLibrary = true;
+        h.Dialogs.ConfirmResults.Enqueue(true);
+        await vm.EditScheduleItemCommand.ExecuteAsync(null);
+        Assert.Equal([true, true], h.Dialogs.ScheduleSongsInLibrary);
+        Assert.Equal("Grace (short)", (await h.Data.Services.Songs.GetAsync(grace.Id, ct))!.Title);
+        Assert.Equal(1, await h.Data.Services.Songs.CountAsync(ct));
     });
 
     [Fact]

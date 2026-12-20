@@ -14,7 +14,8 @@ public sealed record RecoveredSession(
     string? ScheduleName,
     int ItemCount,
     bool HasSchedule,
-    string? SongTitle)
+    string? SongTitle,
+    bool SongIsForSchedule = false)
 {
     public bool HasSongDraft => SongTitle is not null;
 }
@@ -96,11 +97,14 @@ public sealed class RecoveryStore : IDisposable
     // may need that thread: both would wait for ever.
     private static Task AwayFromCaller(Func<Task> write) => Task.Run(write, CancellationToken.None);
 
-    /// <summary>Keeps a copy of a song being edited.</summary>
-    public async Task SaveSongDraftAsync(Song song, CancellationToken cancellationToken = default)
+    /// <summary>
+    /// Keeps a copy of a song being edited; <paramref name="forSchedule"/> when it is the schedule's copy of the song,
+    /// so restoring it does not change the library.
+    /// </summary>
+    public async Task SaveSongDraftAsync(Song song, bool forSchedule = false, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(song);
-        var draft = SongDto.From(song);
+        var draft = SongDto.From(song) with { ForSchedule = forSchedule ? true : null };
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
@@ -182,7 +186,8 @@ public sealed class RecoveryStore : IDisposable
                 meta?.FilePath is { Length: > 0 } path ? Path.GetFileNameWithoutExtension(path) : null,
                 hasSchedule ? meta!.ItemCount : 0,
                 hasSchedule,
-                song is null ? null : song.Title ?? string.Empty));
+                song is null ? null : song.Title ?? string.Empty,
+                song?.ForSchedule == true));
         }
 
         return [.. sessions.OrderByDescending(s => s.SavedAt)];

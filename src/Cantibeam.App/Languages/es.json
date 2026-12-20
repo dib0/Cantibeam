@@ -1436,5 +1436,14 @@
   "NDI over the network (no screen needed)": "NDI por la red (no hace falta pantalla)",
   "No extra screen on this computer? On the Display tab, choose NDI over the network for the projector, the stage view or output 2. Each is then a source of its own: the projector with the name above, the others with Stage or Output 2 behind it.": "¿Este ordenador no tiene otra pantalla? En la pestaña Pantalla, elija NDI por la red para el proyector, la vista de escenario o la salida 2. Cada uno es entonces una fuente propia: el proyector con el nombre de arriba y los demás con Stage u Output 2 detrás.",
   "{0}: a web page can only be shown on a projector screen, not over NDI.": "{0}: una página web solo se puede mostrar en una pantalla de proyector, no por NDI.",
-  "Sent over NDI.": "Se envía por NDI."
+  "Sent over NDI.": "Se envía por NDI.",
+  "Change the song in the library too": "Cambiar también el canto en la biblioteca",
+  "Add the song to the library too": "Añadir también el canto a la biblioteca",
+  "Without this, the song changes in this schedule only.": "Sin esta opción, el canto cambia solo en este programa.",
+  "Change the library": "Cambiar la biblioteca",
+  "The song “{0}” in the library is different from the one in this schedule. Replace it with your version?": "El canto «{0}» de la biblioteca es distinto del de este programa. ¿Reemplazarlo por su versión?",
+  "Replace": "Reemplazar",
+  "This schedule only": "Solo este programa",
+  "“{0}” is changed in this schedule only.": "«{0}» se ha cambiado solo en este programa.",
+  "Saved “{0}”. The schedule keeps its own version of this song.": "«{0}» guardado. El programa conserva su propia versión de este canto."
 }

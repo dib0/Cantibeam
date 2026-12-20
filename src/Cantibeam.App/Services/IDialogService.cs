@@ -4,6 +4,11 @@ namespace Cantibeam.App.Services;
 
 public sealed record FileFilter(string Name, params string[] Patterns);
 
+/// <summary>An edited song of the schedule.</summary>
+/// <param name="Song">The song as edited.</param>
+/// <param name="InLibrary">True to save it in the library too.</param>
+public sealed record ScheduleSongEdit(Song Song, bool InLibrary);
+
 /// <summary>UI interactions the view models need, implemented by the views.</summary>
 public interface IDialogService
 {
@@ -22,6 +27,13 @@ public interface IDialogService
     Task<bool> ConfirmAsync(string title, string message, string confirmText = "OK", string? cancelText = null);
 
     Task<Song?> EditSongAsync(Song song);
+
+    /// <summary>
+    /// Edits the schedule's copy of a song, with a choice to change the library too; null when cancelled.
+    /// </summary>
+    /// <param name="song">The schedule's copy, or a recovered draft of it.</param>
+    /// <param name="isInLibrary">Whether the library has this song; if not, the choice is to add it.</param>
+    Task<ScheduleSongEdit?> EditScheduleSongAsync(Song song, bool isInLibrary);
 
     Task<bool> ShowOptionsAsync();
 

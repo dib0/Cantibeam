@@ -43,9 +43,22 @@ public sealed class DialogService(Window owner, AppServices services) : IDialogS
 
     public async Task<Song?> EditSongAsync(Song song)
     {
-        var vm = new SongEditorViewModel(song, services.Themes, services.Settings.ToAiConfig(), services.Settings.TranslationPrompt,
-            await services.Songs.SongBooksAsync());
+        var vm = await SongEditorAsync(song);
+        return await ShowSongEditorAsync(vm) ? vm.ToSong() : null;
+    }
 
+    public async Task<ScheduleSongEdit?> EditScheduleSongAsync(Song song, bool isInLibrary)
+    {
+        var vm = await SongEditorAsync(song);
+        vm.UseForSchedule(isInLibrary);
+        return await ShowSongEditorAsync(vm) ? new ScheduleSongEdit(vm.ToSong(), vm.AlsoInLibrary) : null;
+    }
+
+    private async Task<SongEditorViewModel> SongEditorAsync(Song song) =>
+        new(song, services.Themes, services.Settings.ToAiConfig(), services.Settings.TranslationPrompt, await services.Songs.SongBooksAsync());
+
+    private async Task<bool> ShowSongEditorAsync(SongEditorViewModel vm)
+    {
         // Keep a copy of the song while it is edited, so the changes survive a crash.
         var last = SongFingerprint(vm.ToSong());
         var timer = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
@@ -61,7 +74,7 @@ public sealed class DialogService(Window owner, AppServices services) : IDialogS
             last = fingerprint;
             try
             {
-                await services.Recovery.SaveSongDraftAsync(current);
+                await services.Recovery.SaveSongDraftAsync(current, vm.IsForSchedule);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
@@ -70,8 +83,7 @@ public sealed class DialogService(Window owner, AppServices services) : IDialogS
         timer.Start();
         try
         {
-            var ok = await new SongEditorWindow { DataContext = vm }.ShowDialog<bool>(owner);
-            return ok ? vm.ToSong() : null;
+            return await new SongEditorWindow { DataContext = vm }.ShowDialog<bool>(owner);
         }
         finally
         {

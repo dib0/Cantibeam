@@ -230,6 +230,17 @@ public sealed partial class SongRepository : IDisposable
         return reader.Read() ? ReadSong(reader) : null;
     }, cancellationToken);
 
+    /// <summary>The library song with this sync id, the same on every device; null when there is none.</summary>
+    public Task<Song?> GetBySyncIdAsync(Guid syncId, CancellationToken cancellationToken = default) => Task.Run(() =>
+    {
+        using var connection = Open();
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = "SELECT * FROM songs WHERE sync_id = $id;";
+        cmd.Parameters.AddWithValue("$id", syncId.ToString("N"));
+        using var reader = cmd.ExecuteReader();
+        return reader.Read() ? ReadSong(reader) : null;
+    }, cancellationToken);
+
     /// <summary>
     /// The library song with this CCLI number, or else with exactly this title (case ignored); null when there is none.
     /// </summary>

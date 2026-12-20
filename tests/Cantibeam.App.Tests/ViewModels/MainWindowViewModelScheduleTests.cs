@@ -533,6 +533,42 @@ public sealed class MainWindowViewModelScheduleTests
         Assert.Empty(h.Data.Services.Recovery.FindLeftovers());
     });
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public Task A_recovered_edit_of_a_schedule_song_does_not_change_the_library(bool scheduleRestored) => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        var ct = TestContext.Current.CancellationToken;
+        var stored = await h.Data.AddSongAsync("Grace");
+        var words = stored.Lyrics;
+        using (var crashed = new RecoveryStore(h.Data.Paths.RecoveryDirectory, "999999-20000101000000", _ => false))
+        {
+            if (scheduleRestored)
+            {
+                var schedule = new Schedule { IsModified = true };
+                schedule.Items.Add(new TextItem("Welcome", "text"));
+                schedule.Items.Add(new SongItem(stored.Clone()));
+                await crashed.SaveScheduleAsync(schedule, ct);
+                h.Dialogs.ConfirmResults.Enqueue(true);
+            }
+
+            var draft = stored.Clone();
+            draft.Title = "Grace tonight";
+            draft.Lyrics = "Verse 1\nUnfinished";
+            await crashed.SaveSongDraftAsync(draft, forSchedule: true, ct);
+        }
+
+        h.Dialogs.ConfirmResults.Enqueue(true);
+        h.Dialogs.EditSong = song => song;
+        await h.Vm.InitialiseAsync();
+
+        Assert.Equal("Verse 1\nUnfinished", h.Dialogs.EditedSongs.Single().Lyrics);
+        Assert.Equal(scheduleRestored ? ["Welcome", "Grace tonight"] : ["Grace tonight"], h.Vm.ScheduleItems.Select(i => i.Title));
+        Assert.Equal(words, (await h.Data.Services.Songs.GetAsync(stored.Id, ct))!.Lyrics);
+        Assert.Equal(1, await h.Data.Services.Songs.CountAsync(ct));
+    });
+
     [Fact]
     public Task Declined_recovery_is_discarded_and_an_untitled_draft_is_named() => UI.Run(async () =>
     {
@@ -602,7 +638,7 @@ public sealed class MainWindowViewModelScheduleTests
 
         if (songTitle is not null)
         {
-            await crashed.SaveSongDraftAsync(new Song { Title = songTitle, Lyrics = "Verse 1\nUnfinished" }, TestContext.Current.CancellationToken);
+            await crashed.SaveSongDraftAsync(new Song { Title = songTitle, Lyrics = "Verse 1\nUnfinished" }, cancellationToken: TestContext.Current.CancellationToken);
         }
     }
 }

@@ -948,49 +948,98 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         }
     }
 
-    private async Task EditScheduleSongAsync(SongItem item)
+    /// <summary>
+    /// Edits the schedule's own copy of a song. The library keeps its version, unless the user chooses to change it
+    /// (or add the song) there too.
+    /// </summary>
+    /// <param name="draft">Unsaved changes to the song from before a crash, to go on with.</param>
+    /// <returns>False when cancelled.</returns>
+    private async Task<bool> EditScheduleSongAsync(SongItem item, Song? draft = null)
     {
-        // A schedule file keeps the song's database id, but a schedule from another computer refers to
-        // another database: only trust the id when the stored song is the same song, otherwise an edit
-        // could overwrite an unrelated song. An unknown song is saved as a new one and linked to the item.
-        var stored = item.Song.Id > 0 ? await _services.Songs.GetAsync(item.Song.Id) : null;
-        if (stored is not null && !string.Equals(stored.Title.Trim(), item.Song.Title.Trim(), StringComparison.OrdinalIgnoreCase))
+        var known = await FindInLibraryAsync(item.Song) is not null;
+        if (await _dialogs.EditScheduleSongAsync((draft ?? item.Song).Clone(), known) is not { } edit)
         {
-            stored = null;
+            return false;
         }
 
-        var song = stored ?? item.Song.Clone();
-        if (stored is null)
+        var before = item.Song;
+        var edited = edit.Song;
+        var inLibrary = edit.InLibrary;
+        if (inLibrary)
         {
-            song.Id = 0;
+            // Read again: a sync may have changed the library while the editor was open.
+            var stored = await FindInLibraryAsync(before);
+            if (stored is not null && !IsSameVersion(stored, before) && !IsSameVersion(stored, edited))
+            {
+                inLibrary = await _dialogs.ConfirmAsync(
+                    Loc.T("Change the library"),
+                    Loc.F("The song “{0}” in the library is different from the one in this schedule. Replace it with your version?", stored.Title),
+                    Loc.T("Replace"),
+                    Loc.T("This schedule only"));
+            }
+
+            if (inLibrary)
+            {
+                // The ids in a schedule from another computer mean nothing here: 0 adds the song.
+                edited.Id = stored?.Id ?? 0;
+                edited.SyncId = stored?.SyncId ?? edited.SyncId;
+                await _services.Songs.SaveAsync(edited);
+                if (stored is not null)
+                {
+                    FollowLibraryEdit(stored, edited, except: item);
+                }
+            }
         }
 
-        await EditSongAsync(song, item);
+        if (inLibrary || !IsSameVersion(before, edited))
+        {
+            var after = edited.Clone();
+            Document.Edit(item, () => item.Update(before), () => item.Update(after));
+        }
+
+        StatusText = inLibrary ? Loc.F("Saved “{0}”.", edited.Title) : Loc.F("“{0}” is changed in this schedule only.", edited.Title);
+        return true;
     }
 
-    private async Task EditSongAsync(Song song, SongItem? origin = null)
+    /// <summary>The library's version of a schedule's song; null when the library does not have it.</summary>
+    private async Task<Song?> FindInLibraryAsync(Song song)
     {
-        var originalId = song.Id;
-        var originalTitle = song.Title.Trim();
+        if (song.SyncId != Guid.Empty && await _services.Songs.GetBySyncIdAsync(song.SyncId) is { } same)
+        {
+            return same;
+        }
+
+        return song.Id > 0 && await _services.Songs.GetAsync(song.Id) is { } stored && stored.IsSameSong(song) ? stored : null;
+    }
+
+    private static bool IsSameVersion(Song one, Song other) =>
+        one.HasSameContent(other) && string.Equals(one.ThemeName, other.ThemeName, StringComparison.Ordinal);
+
+    /// <summary>Edits a song in the library.</summary>
+    private async Task EditSongAsync(Song song)
+    {
         var edited = await _dialogs.EditSongAsync(song);
         if (edited is null)
         {
             return;
         }
 
+        var before = edited.Id > 0 ? await _services.Songs.GetAsync(edited.Id) : null;
         await _services.Songs.SaveAsync(edited);
+        var keepsOwn = before is not null && FollowLibraryEdit(before, edited);
+        StatusText = keepsOwn
+            ? Loc.F("Saved “{0}”. The schedule keeps its own version of this song.", edited.Title)
+            : Loc.F("Saved “{0}”.", edited.Title);
+    }
 
-        // Other schedule items with this song follow the edit. A schedule from another computer refers to
-        // another database, so the id alone could name a different song (perhaps the live one): the item
-        // must also have the title the song had before this edit. A new song matches nothing.
-        var updated = ScheduleItems.OfType<SongItem>()
-            .Where(i => ReferenceEquals(i, origin) || (originalId > 0 && i.Song.Id == originalId && string.Equals(i.Song.Title.Trim(), originalTitle, StringComparison.OrdinalIgnoreCase)))
-            .ToHashSet();
-        if (origin is not null)
-        {
-            updated.Add(origin);
-        }
-
+    /// <summary>
+    /// Schedule items with the song as the library had it follow an edit in the library. An item with other words,
+    /// changed for this service, keeps them; returns true when there is one.
+    /// </summary>
+    private bool FollowLibraryEdit(Song before, Song edited, SongItem? except = null)
+    {
+        var copies = ScheduleItems.OfType<SongItem>().Where(i => !ReferenceEquals(i, except) && i.Song.IsSameSong(before)).ToArray();
+        var updated = copies.Where(i => IsSameVersion(i.Song, before)).ToHashSet();
         foreach (var item in updated)
         {
             item.Update(edited.Clone());
@@ -1006,7 +1055,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             Live.Load(live, live.BuildSlides(SlideOptions()), ThemeFor(live), Live.SelectedIndex);
         }
 
-        StatusText = Loc.F("Saved “{0}”.", edited.Title);
+        return copies.Any(i => !updated.Contains(i) && !IsSameVersion(i.Song, edited));
     }
 
     [RelayCommand(CanExecute = nameof(HasSongSelection))]
@@ -1883,6 +1932,29 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         return false;
     }
 
+    /// <summary>Goes on editing a schedule's song; when the schedule was not restored, the song is added to this one.</summary>
+    private async Task EditRecoveredScheduleSongAsync(Song draft)
+    {
+        // The title may be what was being changed, so the ids come first.
+        var songs = ScheduleItems.OfType<SongItem>().ToArray();
+        var item = songs.FirstOrDefault(i => i.Song.SyncId != Guid.Empty && i.Song.SyncId == draft.SyncId)
+                   ?? songs.FirstOrDefault(i => i.Song.SyncId == draft.SyncId && i.Song.Id > 0 && i.Song.Id == draft.Id)
+                   ?? songs.FirstOrDefault(i => i.Song.IsSameSong(draft) || (i.Song.Id == 0 && draft.Id == 0 && i.Song.Title == draft.Title));
+        if (item is not null)
+        {
+            SelectedScheduleItem = item;
+            await EditScheduleSongAsync(item, draft);
+            return;
+        }
+
+        item = new SongItem(draft);
+        AddItem(item);
+        if (!await EditScheduleSongAsync(item))
+        {
+            Document.Undo();
+        }
+    }
+
     private async Task OfferRecoveredSongAsync(Core.Recovery.RecoveredSession session)
     {
         try
@@ -1892,7 +1964,14 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
                 var title = draft.Title.Length > 0 ? draft.Title : Loc.T("Untitled");
                 if (await _dialogs.ConfirmAsync(Loc.T("Restore unsaved work"), Loc.F("The song “{0}” was being edited when Cantibeam stopped. Open it in the song editor with those changes?", title), Loc.T("Restore")))
                 {
-                    await EditSongAsync(draft);
+                    if (session.SongIsForSchedule)
+                    {
+                        await EditRecoveredScheduleSongAsync(draft);
+                    }
+                    else
+                    {
+                        await EditSongAsync(draft);
+                    }
                 }
             }
         }

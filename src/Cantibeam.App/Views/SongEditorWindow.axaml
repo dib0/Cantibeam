@@ -8,10 +8,16 @@
         Title="Edit song" Width="1100" Height="760" MinWidth="800" MinHeight="500"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
   <DockPanel Margin="12">
-    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
-      <Button Classes="accent" IsDefault="True" IsEnabled="{Binding CanSave}" Click="OnSave"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Save}" /><TextBlock Text="Save" /></StackPanel></Button>
-      <Button IsCancel="True" Click="OnCancel"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Close}" /><TextBlock Text="Cancel" /></StackPanel></Button>
-    </StackPanel>
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+        <Button Classes="accent" IsDefault="True" IsEnabled="{Binding CanSave}" Click="OnSave"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Save}" /><TextBlock Text="Save" /></StackPanel></Button>
+        <Button IsCancel="True" Click="OnCancel"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Close}" /><TextBlock Text="Cancel" /></StackPanel></Button>
+      </StackPanel>
+      <StackPanel IsVisible="{Binding IsForSchedule}" Margin="0,0,16,0">
+        <CheckBox x:Name="AlsoInLibraryBox" IsChecked="{Binding AlsoInLibrary}" Content="{Binding AlsoInLibraryText}" />
+        <TextBlock Classes="subtle" FontSize="12" TextWrapping="Wrap" Text="Without this, the song changes in this schedule only." />
+      </StackPanel>
+    </DockPanel>
     <Grid ColumnDefinitions="*,12,320">
       <TabControl>
         <TabItem Header="Lyrics">

@@ -25,6 +25,12 @@ internal sealed class FakeDialogs : IDialogService
     public List<Song> EditedSongs { get; } = [];
 
     public Func<Song, Song?> EditSong { get; set; } = _ => null;
+
+    /// <summary>The choice to change the library too, when a song of the schedule is edited.</summary>
+    public bool EditInLibrary { get; set; }
+
+    /// <summary>For each edited song of the schedule, whether the library was said to have it.</summary>
+    public List<bool> ScheduleSongsInLibrary { get; } = [];
     public Func<string, string, AnnouncementViewModel?> EditAnnouncement { get; set; } = (_, _) => null;
     public Func<string, CountdownSpec, CountdownViewModel?> EditCountdown { get; set; } = (_, _) => null;
     public Func<IReadOnlyList<Song>, SongSheetViewModel?> SongSheet { get; set; } = songs => new SongSheetViewModel(songs);
@@ -78,6 +84,13 @@ internal sealed class FakeDialogs : IDialogService
     {
         EditedSongs.Add(song);
         return Task.FromResult(EditSong(song));
+    }
+
+    public Task<ScheduleSongEdit?> EditScheduleSongAsync(Song song, bool isInLibrary)
+    {
+        EditedSongs.Add(song);
+        ScheduleSongsInLibrary.Add(isInLibrary);
+        return Task.FromResult(EditSong(song) is { } edited ? new ScheduleSongEdit(edited, EditInLibrary) : null);
     }
 
     public Task<bool> ShowOptionsAsync() => Task.FromResult(Options());

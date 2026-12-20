@@ -58,6 +58,18 @@ public sealed class Song
                && Translations.All(t => other.Translations.TryGetValue(t.Key, out var text) && text == t.Value);
     }
 
+    /// <summary>
+    /// True when <paramref name="other"/> is a copy of the same library song, whatever its words are now. A schedule
+    /// from another computer refers to another database, so the database id alone could name a different song: without
+    /// equal sync ids the title must be the same too.
+    /// </summary>
+    public bool IsSameSong(Song other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+        return (SyncId != Guid.Empty && SyncId == other.SyncId)
+               || (Id > 0 && Id == other.Id && string.Equals(Title.Trim(), other.Title.Trim(), StringComparison.OrdinalIgnoreCase));
+    }
+
     /// <summary>"Opwekking 733" from a book and a number, either of which may be empty.</summary>
     public static string FormatReference(string? book, string? number) =>
         string.Join(' ', new[] { book?.Trim(), number?.Trim() }.Where(p => !string.IsNullOrEmpty(p)));

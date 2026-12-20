@@ -70,7 +70,7 @@ public sealed class RecoveryTests : IDisposable
             try
             {
                 _ = store.SaveScheduleAsync(ChangedSchedule(), CancellationToken.None);
-                _ = store.SaveSongDraftAsync(new Song { Title = "Draft" }, CancellationToken.None);
+                _ = store.SaveSongDraftAsync(new Song { Title = "Draft" }, cancellationToken: CancellationToken.None);
             }
             finally
             {
@@ -100,12 +100,12 @@ public sealed class RecoveryTests : IDisposable
         using (var store = Store("101-1"))
         {
             await store.SaveScheduleAsync(ChangedSchedule(), ct);
-            await store.SaveSongDraftAsync(new Song { Title = "Draft" }, ct);
+            await store.SaveSongDraftAsync(new Song { Title = "Draft" }, cancellationToken: ct);
             store.Close();
 
             // A copy that was still on its way when the program closed is not written any more.
             await store.SaveScheduleAsync(ChangedSchedule(), ct);
-            await store.SaveSongDraftAsync(new Song { Title = "Draft" }, ct);
+            await store.SaveSongDraftAsync(new Song { Title = "Draft" }, cancellationToken: ct);
         }
 
         Assert.Empty(Store("200-1").FindLeftovers());
@@ -128,7 +128,7 @@ public sealed class RecoveryTests : IDisposable
         {
             var song = new Song { Id = 12, Title = "Be Thou My Vision", Lyrics = "Verse 1\nBe Thou my vision" };
             song.Translations["Nederlands"] = "Verse 1\nWees Gij mijn visioen";
-            await store.SaveSongDraftAsync(song, ct);
+            await store.SaveSongDraftAsync(song, cancellationToken: ct);
         }
 
         using var next = Store("200-1");
@@ -143,7 +143,7 @@ public sealed class RecoveryTests : IDisposable
 
         // Once the editor closes, the copy goes.
         using var editing = Store("300-1");
-        await editing.SaveSongDraftAsync(new Song { Title = "x" }, ct);
+        await editing.SaveSongDraftAsync(new Song { Title = "x" }, cancellationToken: ct);
         await editing.ClearSongDraftAsync(ct);
         Assert.DoesNotContain(next.FindLeftovers(), s => s.Id == "300-1");
     }
@@ -206,7 +206,7 @@ public sealed class RecoveryTests : IDisposable
 
         using (var bad = new RecoveryStore(RecoveryDir, "not-a-process"))
         {
-            await bad.SaveSongDraftAsync(new Song { Title = "x" }, ct);
+            await bad.SaveSongDraftAsync(new Song { Title = "x" }, cancellationToken: ct);
         }
 
         using var me = new RecoveryStore(RecoveryDir);

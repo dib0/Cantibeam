@@ -991,7 +991,7 @@
  },
  {
   "id": 332,
-  "text": "Wählen Sie ein Element aus und drücken Sie die Stift-Schaltfläche unter dem Ablauf, um ein Lied, eine Ankündigung, einen Countdown oder eine Bildergruppe zu ändern. Ziehen Sie ein Element oder verwenden Sie die Pfeil-Schaltflächen (Alt+Up, Alt+Down), um die Reihenfolge zu ändern, und die Papierkorb-Schaltfläche (Delete), um ein Element zu entfernen. Ein Rechtsklick auf ein Element bietet dieselben Befehle und Live schalten."
+  "text": "Wählen Sie ein Element aus und drücken Sie die Stift-Schaltfläche unter dem Ablauf, um ein Lied, eine Ankündigung, einen Countdown oder eine Bildergruppe zu ändern. Ziehen Sie ein Element oder verwenden Sie die Pfeil-Schaltflächen (Alt+Up, Alt+Down), um die Reihenfolge zu ändern, und die Papierkorb-Schaltfläche (Delete), um ein Element zu entfernen. Ein Rechtsklick auf ein Element bietet dieselben Befehle und Live schalten. Ein Lied, das Sie hier ändern, ändert sich nur in diesem Ablauf: Die Liedbibliothek behält ihre eigene Fassung. Aktivieren Sie im Liededitor <b>Das Lied auch in der Bibliothek ändern</b>, um die Änderung auch dort zu speichern."
  },
  {
   "id": 333,
@@ -1003,7 +1003,7 @@
  },
  {
   "id": 335,
-  "text": "<b>Rückgängig.</b> <b>Bearbeiten > Rückgängig</b> (Ctrl+Z) nimmt die letzte Änderung am Ablauf zurück: das Hinzufügen, Entfernen, Verschieben oder Ablegen eines Elements oder das Bearbeiten einer Ankündigung oder eines Countdowns. <b>Bearbeiten > Wiederholen</b> (Ctrl+Y) führt sie erneut aus. Das Menü nennt die Änderung, zum Beispiel <b>Rückgängig: „Abkündigungen“ entfernen</b>, und die letzten 100 Änderungen werden aufbewahrt. Wenn das Live-Element auf diese Weise den Ablauf verlässt, wird der Bildschirm geleert wie beim Entfernen (wenn diese Option eingeschaltet ist). Änderungen am Text eines Liedes werden in der Liedbibliothek gespeichert und hier nicht rückgängig gemacht. Wenn Sie einen anderen Ablauf öffnen oder beginnen, beginnt ein neuer Verlauf."
+  "text": "<b>Rückgängig.</b> <b>Bearbeiten > Rückgängig</b> (Ctrl+Z) nimmt die letzte Änderung am Ablauf zurück: das Hinzufügen, Entfernen, Verschieben oder Ablegen eines Elements oder das Bearbeiten eines Liedes, einer Ankündigung oder eines Countdowns. <b>Bearbeiten > Wiederholen</b> (Ctrl+Y) führt sie erneut aus. Das Menü nennt die Änderung, zum Beispiel <b>Rückgängig: „Abkündigungen“ entfernen</b>, und die letzten 100 Änderungen werden aufbewahrt. Wenn das Live-Element auf diese Weise den Ablauf verlässt, wird der Bildschirm geleert wie beim Entfernen (wenn diese Option eingeschaltet ist). Eine Liedänderung, die auch in der Liedbibliothek gespeichert wurde, wird nur im Ablauf rückgängig gemacht. Wenn Sie einen anderen Ablauf öffnen oder beginnen, beginnt ein neuer Verlauf."
  },
  {
   "id": 336,

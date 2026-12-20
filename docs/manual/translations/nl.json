@@ -991,7 +991,7 @@
  },
  {
   "id": 332,
-  "text": "Selecteer een onderdeel en druk op de potloodknop onder de liturgie om een lied, een mededeling, een aftelklok of een afbeeldingengroep te wijzigen. Sleep een onderdeel, of gebruik de pijlknoppen (Alt+Up, Alt+Down), om de volgorde te veranderen, en de prullenbakknop (Delete) om een onderdeel te verwijderen. Klik met de rechtermuisknop op een onderdeel voor dezelfde opdrachten en Live zetten."
+  "text": "Selecteer een onderdeel en druk op de potloodknop onder de liturgie om een lied, een mededeling, een aftelklok of een afbeeldingengroep te wijzigen. Sleep een onderdeel, of gebruik de pijlknoppen (Alt+Up, Alt+Down), om de volgorde te veranderen, en de prullenbakknop (Delete) om een onderdeel te verwijderen. Klik met de rechtermuisknop op een onderdeel voor dezelfde opdrachten en Live zetten. Een lied dat je hier wijzigt, verandert alleen in deze liturgie: de liedbibliotheek houdt haar eigen versie. Vink in de liededitor <b>Het lied ook in de bibliotheek wijzigen</b> aan om de wijziging ook daar op te slaan."
  },
  {
   "id": 333,
@@ -1003,7 +1003,7 @@
  },
  {
   "id": 335,
-  "text": "<b>Ongedaan maken.</b> <b>Bewerken > Ongedaan maken</b> (Ctrl+Z) draait de laatste wijziging in de liturgie terug: een onderdeel toevoegen, verwijderen, verplaatsen of neerzetten, of een mededeling of aftelklok bewerken. <b>Bewerken > Opnieuw</b> (Ctrl+Y) voert de wijziging opnieuw uit. Het menu noemt de wijziging, bijvoorbeeld <b>Ongedaan maken: “Mededelingen” verwijderen</b>, en de laatste 100 wijzigingen worden bewaard. Verdwijnt het live onderdeel zo uit de liturgie, dan wordt het scherm gewist, net als wanneer je het verwijdert (als die optie aan staat). Wijzigingen in de woorden van een lied worden in de liedbibliotheek opgeslagen en worden hier niet ongedaan gemaakt. Als je een andere liturgie opent of begint, start een nieuwe geschiedenis."
+  "text": "<b>Ongedaan maken.</b> <b>Bewerken > Ongedaan maken</b> (Ctrl+Z) draait de laatste wijziging in de liturgie terug: een onderdeel toevoegen, verwijderen, verplaatsen of neerzetten, of een lied, mededeling of aftelklok bewerken. <b>Bewerken > Opnieuw</b> (Ctrl+Y) voert de wijziging opnieuw uit. Het menu noemt de wijziging, bijvoorbeeld <b>Ongedaan maken: “Mededelingen” verwijderen</b>, en de laatste 100 wijzigingen worden bewaard. Verdwijnt het live onderdeel zo uit de liturgie, dan wordt het scherm gewist, net als wanneer je het verwijdert (als die optie aan staat). Een wijziging van een lied die ook in de liedbibliotheek is opgeslagen, wordt alleen in de liturgie ongedaan gemaakt. Als je een andere liturgie opent of begint, start een nieuwe geschiedenis."
  },
  {
   "id": 336,

@@ -265,6 +265,9 @@ internal sealed record SongDto(
 
     public string? SongNumber { get; init; }
 
+    /// <summary>Only in a recovery draft: true when the song was being edited for the schedule, not in the library.</summary>
+    public bool? ForSchedule { get; init; }
+
     public static SongDto From(Song s) => new(s.Id, s.Title, s.Author, s.Lyrics, s.Ccli, s.Copyright, s.Year,
         s.Publisher, s.Key, s.Capo, s.Notes, s.Sequence, s.ThemeName, s.Translations, s.SyncId == Guid.Empty ? null : s.SyncId)
     {
