@@ -155,7 +155,8 @@ te openen of te sluiten.
 | Mededeling | Typ de tekst en kies *Toevoegen*. *Beginnen met een kant-en-klare tekst* vult het votum en de groet, de collecte of de zegen in; pas ze aan zoals je wilt. |
 | Aftelklok | Vul het aantal minuten in en kies *Toevoegen*. |
 | Orde van dienst | Kies *Toevoegen*. De dia toont de titels van de andere onderdelen en volgt de liturgie, dus hij is altijd bijgewerkt. De gedeelde orde van dienst laat hem weg. |
-| Afbeelding, video, muziek of presentatie | Kies *Bestanden kiezen* en selecteer een of meer bestanden op je computer. Ze worden versleuteld opgeslagen. |
+| Afbeelding, video of muziek | Kies *Bestanden kiezen* en selecteer een of meer bestanden op je computer. Ze worden versleuteld opgeslagen. |
+| PowerPoint- of PDF-presentatie | Kies *Bestanden kiezen* en selecteer het bestand (.pptx, .ppt, .ppsx, .pps, .odp of .pdf). Elke pagina wordt een dia. Het bestand wordt versleuteld opgeslagen en gaat mee met de liturgie: als Cantibeam die opent, staat de presentatie op haar plaats en hoef je niets zelf te kopiëren. |
 
 Verander de volgorde met de pijlknoppen (*Omhoog verplaatsen*, *Omlaag verplaatsen*) en haal een onderdeel weg
 met *Verwijderen*.

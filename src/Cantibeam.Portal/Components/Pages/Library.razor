@@ -21,6 +21,7 @@
     <LibrarySection Heading="@T("Pictures and videos")" Files="Vm.Media" Kind="LibraryFileKind.Media" Accept="image/*,video/*"
                     Hint="@T("Backgrounds and other media. Pictures go to images, videos to videos.")" MaxMegabytes="Options.Value.MaxUploadMegabytes"
                     OnUploaded="Vm.UploadedAsync" OnFailed="(message) => Vm.Error = message" OnDelete="(n) => Vm.DeleteAsync(LibraryFileKind.Media, n)" />
+    <p class="hint">@T("A PowerPoint or PDF presentation belongs to a service: add it in the schedule itself, under Add to the schedule.")</p>
 </div>
 
 @code {

@@ -166,7 +166,6 @@
   "Owner": "Eigenaar",
   "Page not found": "Pagina niet gevonden",
   "Password and two-step verification": "Wachtwoord en tweestapsverificatie",
-  "Picture, video, music or presentation": "Afbeelding, video, muziek of presentatie",
   "Pictures and videos": "Afbeeldingen en video's",
   "Plan a schedule": "Liturgie plannen",
   "Profile": "Profiel",
@@ -605,5 +604,9 @@
   "The order of service was added.": "De orde van dienst is toegevoegd.",
   "Songs, Bible passages, texts, countdowns and the order of service go into the template; pictures, videos, music and presentations do not.": "Liederen, bijbelgedeelten, teksten, aftellers en de orde van dienst gaan mee in het sjabloon; afbeeldingen, video's, muziek en presentaties niet.",
   "The organisation's protected data cannot be opened: the portal's master key is not the one it was saved with. Ask the portal administrator to restore the original master key.": "De beveiligde gegevens van de organisatie kunnen niet worden geopend: de hoofdsleutel van het portaal is niet de sleutel waarmee ze zijn opgeslagen. Vraag de beheerder van het portaal de oorspronkelijke hoofdsleutel terug te zetten.",
-  "Someone changed this schedule on the portal after you opened it.": "Iemand heeft deze liturgie op het portaal gewijzigd nadat je hem opende."
+  "Someone changed this schedule on the portal after you opened it.": "Iemand heeft deze liturgie op het portaal gewijzigd nadat je hem opende.",
+  "Picture, video or music": "Afbeelding, video of muziek",
+  "PowerPoint or PDF presentation": "PowerPoint- of PDF-presentatie",
+  "Each page becomes a slide. The file goes along with the schedule when Cantibeam opens it.": "Elke pagina wordt een dia. Het bestand gaat mee met de liturgie als Cantibeam die opent.",
+  "A PowerPoint or PDF presentation belongs to a service: add it in the schedule itself, under Add to the schedule.": "Een PowerPoint- of PDF-presentatie hoort bij een dienst: voeg die toe in de liturgie zelf, onder Aan de liturgie toevoegen."
 }

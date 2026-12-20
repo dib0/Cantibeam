@@ -166,7 +166,6 @@
   "Owner": "Propietario",
   "Page not found": "Página no encontrada",
   "Password and two-step verification": "Contraseña y verificación en dos pasos",
-  "Picture, video, music or presentation": "Imagen, vídeo, música o presentación",
   "Pictures and videos": "Imágenes y vídeos",
   "Plan a schedule": "Planificar un programa",
   "Profile": "Perfil",
@@ -605,5 +604,9 @@
   "The order of service was added.": "Se ha añadido el orden del culto.",
   "Songs, Bible passages, texts, countdowns and the order of service go into the template; pictures, videos, music and presentations do not.": "Las canciones, pasajes bíblicos, textos, cuentas atrás y el orden del culto van en la plantilla; las imágenes, vídeos, música y presentaciones no.",
   "The organisation's protected data cannot be opened: the portal's master key is not the one it was saved with. Ask the portal administrator to restore the original master key.": "No se pueden abrir los datos protegidos de la organización: la clave maestra del portal no es la que se usó al guardarlos. Pide al administrador del portal que restaure la clave maestra original.",
-  "Someone changed this schedule on the portal after you opened it.": "Alguien cambió este programa en el portal después de que lo abrieras."
+  "Someone changed this schedule on the portal after you opened it.": "Alguien cambió este programa en el portal después de que lo abrieras.",
+  "Picture, video or music": "Imagen, vídeo o música",
+  "PowerPoint or PDF presentation": "Presentación de PowerPoint o PDF",
+  "Each page becomes a slide. The file goes along with the schedule when Cantibeam opens it.": "Cada página se convierte en una diapositiva. El archivo acompaña al programa cuando Cantibeam lo abre.",
+  "A PowerPoint or PDF presentation belongs to a service: add it in the schedule itself, under Add to the schedule.": "Una presentación de PowerPoint o PDF pertenece a un culto: añádela en el propio programa, en Añadir al programa."
 }

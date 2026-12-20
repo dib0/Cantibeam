@@ -158,7 +158,8 @@ o cerrarla.
 | Aviso | Escriba el texto y elija *Añadir*. *Empezar con un texto preparado* rellena la invocación y el saludo, la ofrenda o la bendición; cámbielos como quiera. |
 | Cuenta atrás | Rellene el número de minutos y elija *Añadir*. |
 | Orden del culto | Elija *Añadir*. La diapositiva muestra los títulos de los demás elementos y sigue el programa, así que siempre está al día. El orden del culto compartido la omite. |
-| Imagen, vídeo, música o presentación | Elija *Elegir archivos* y seleccione uno o varios archivos de su ordenador. Se guardan cifrados. |
+| Imagen, vídeo o música | Elija *Elegir archivos* y seleccione uno o varios archivos de su ordenador. Se guardan cifrados. |
+| Presentación de PowerPoint o PDF | Elija *Elegir archivos* y seleccione el archivo (.pptx, .ppt, .ppsx, .pps, .odp o .pdf). Cada página se convierte en una diapositiva. El archivo se guarda cifrado y acompaña al programa: cuando Cantibeam lo abre, la presentación está en su sitio y no hay que copiar nada a mano. |
 
 Cambie el orden con los botones de flecha (*Subir*, *Bajar*) y saque un elemento con *Quitar*.
 

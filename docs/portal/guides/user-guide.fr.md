@@ -162,7 +162,8 @@ titre pour l'ouvrir ou la fermer.
 | Annonce | Saisissez le texte et choisissez *Ajouter*. *Partir d'un texte tout prêt* remplit l'invocation et la salutation, l'offrande ou la bénédiction, à modifier à votre guise. |
 | Compte à rebours | Indiquez le nombre de minutes et choisissez *Ajouter*. |
 | Programme du culte | Choisissez *Ajouter*. La diapositive montre les titres des autres éléments et suit le déroulement, elle est donc toujours à jour. Le programme partagé la laisse de côté. |
-| Image, vidéo, musique ou présentation | Choisissez *Choisir des fichiers* et sélectionnez un ou plusieurs fichiers sur votre ordinateur. Ils sont stockés chiffrés. |
+| Image, vidéo ou musique | Choisissez *Choisir des fichiers* et sélectionnez un ou plusieurs fichiers sur votre ordinateur. Ils sont stockés chiffrés. |
+| Présentation PowerPoint ou PDF | Choisissez *Choisir des fichiers* et sélectionnez le fichier (.pptx, .ppt, .ppsx, .pps, .odp ou .pdf). Chaque page devient une diapositive. Le fichier est stocké chiffré et accompagne le déroulement : quand Cantibeam l'ouvre, la présentation est à sa place et il n'y a rien à copier à la main. |
 
 Modifiez l'ordre avec les boutons fléchés (*Monter*, *Descendre*), et retirez un élément avec *Retirer*.
 

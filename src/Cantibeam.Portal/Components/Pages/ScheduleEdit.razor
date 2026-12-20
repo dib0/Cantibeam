@@ -489,12 +489,21 @@
                     <button type="button" class="btn" id="add-overview" aria-describedby="overview-hint" @onclick="AddOverview">@T("Add")</button>
                 </details>
                 <details class="card panel">
-                    <summary><span class="panel-title">@T("Picture, video, music or presentation")</span></summary>
+                    <summary><span class="panel-title">@T("Picture, video or music")</span></summary>
                     <FileUpload Id="file" Label="@T("Choose files")" Url="@Cantibeam.Portal.Api.Uploads.ScheduleUrl(Id)" MaxMegabytes="Options.Value.MaxUploadMegabytes"
-                                Accept=".jpg,.jpeg,.png,.gif,.bmp,.webp,.mp4,.mov,.mkv,.avi,.webm,.wmv,.m4v,.mp3,.wav,.ogg,.flac,.m4a,.aac,.wma,.pdf,.ppt,.pptx,.odp"
+                                Accept="@ScheduleEditorViewModel.Accept(ScheduleItemKind.Image, ScheduleItemKind.Video, ScheduleItemKind.Audio)"
                                 Hint="@F("Up to {0} MB a file. Stored encrypted.", Options.Value.MaxUploadMegabytes)"
-                                OnUploaded="FileUploaded" OnFailed="FileFailed" />
+                                OnUploaded="@(file => FileUploaded(file, "file"))" OnFailed="@(message => FileFailed(message, "file"))" />
                     <PanelAlert Text="@ErrorIn("file")" />
+                </details>
+                <details class="card panel">
+                    <summary><span class="panel-title">@T("PowerPoint or PDF presentation")</span></summary>
+                    <p class="hint">@T("Each page becomes a slide. The file goes along with the schedule when Cantibeam opens it.")</p>
+                    <FileUpload Id="presentation" Label="@T("Choose files")" Url="@Cantibeam.Portal.Api.Uploads.ScheduleUrl(Id)" MaxMegabytes="Options.Value.MaxUploadMegabytes"
+                                Accept="@ScheduleEditorViewModel.Accept(ScheduleItemKind.Presentation)"
+                                Hint="@F("Up to {0} MB a file. Stored encrypted.", Options.Value.MaxUploadMegabytes)"
+                                OnUploaded="@(file => FileUploaded(file, "presentation"))" OnFailed="@(message => FileFailed(message, "presentation"))" />
+                    <PanelAlert Text="@ErrorIn("presentation")" />
                 </details>
             </aside>
         }
@@ -1130,17 +1139,17 @@
     }
 
     // A file arrived on the server: add it to the schedule like any other item.
-    private void FileUploaded((string Name, string Answer) file)
+    private void FileUploaded((string Name, string Answer) file, string panel)
     {
         Vm.AddUploaded(file.Answer);
         Added(Vm.Error is null ? F("{0} was added.", file.Name) : null);
-        NoteError("file");
+        NoteError(panel);
     }
 
-    private void FileFailed(string message)
+    private void FileFailed(string message, string panel)
     {
         Vm.Error = message;
-        NoteError("file");
+        NoteError(panel);
     }
 
     // The panel whose action failed, with its error; it stays there while that error is the one shown.

@@ -150,7 +150,8 @@ it.
 | Announcement | Type the text and choose *Add*. *Start from a ready-made text* fills in the votum and greeting, the collection or the blessing, to change as you like. |
 | Countdown | Fill in the number of minutes and choose *Add*. |
 | Order of service | Choose *Add*. The slide shows the titles of the other items and follows the schedule, so it is always up to date. The shared order of service leaves it out. |
-| Picture, video, music or presentation | Choose *Choose files* and pick one or more files from your computer. They are stored encrypted. |
+| Picture, video or music | Choose *Choose files* and pick one or more files from your computer. They are stored encrypted. |
+| PowerPoint or PDF presentation | Choose *Choose files* and pick the file (.pptx, .ppt, .ppsx, .pps, .odp or .pdf). Each page becomes a slide. The file is stored encrypted and goes along with the schedule: when Cantibeam opens it, the presentation is in its place and nothing has to be copied by hand. |
 
 Change the order with the arrow buttons (*Move up*, *Move down*), and take an item out with *Remove*.
 

@@ -161,7 +161,8 @@ Wählen Sie seine Überschrift, um ihn zu öffnen oder zu schließen.
 | Ankündigung | Geben Sie den Text ein und wählen Sie *Hinzufügen*. *Mit einem fertigen Text beginnen* füllt Votum und Gruß, die Kollekte oder den Segen ein; Sie können sie beliebig ändern. |
 | Countdown | Geben Sie die Anzahl der Minuten ein und wählen Sie *Hinzufügen*. |
 | Gottesdienstordnung | Wählen Sie *Hinzufügen*. Die Folie zeigt die Titel der anderen Elemente und folgt dem Ablauf, ist also immer aktuell. Die geteilte Gottesdienstordnung lässt sie weg. |
-| Bild, Video, Musik oder Präsentation | Wählen Sie *Dateien auswählen* und wählen Sie eine oder mehrere Dateien auf Ihrem Computer aus. Sie werden verschlüsselt gespeichert. |
+| Bild, Video oder Musik | Wählen Sie *Dateien auswählen* und wählen Sie eine oder mehrere Dateien auf Ihrem Computer aus. Sie werden verschlüsselt gespeichert. |
+| PowerPoint- oder PDF-Präsentation | Wählen Sie *Dateien auswählen* und wählen Sie die Datei aus (.pptx, .ppt, .ppsx, .pps, .odp oder .pdf). Jede Seite wird eine Folie. Die Datei wird verschlüsselt gespeichert und kommt mit dem Ablauf mit: Wenn Cantibeam ihn öffnet, steht die Präsentation an ihrem Platz, und Sie müssen nichts von Hand kopieren. |
 
 Die Reihenfolge ändern Sie mit den Pfeiltasten (*Nach oben verschieben*, *Nach unten verschieben*), und mit
 *Entfernen* nehmen Sie ein Element heraus.

@@ -166,7 +166,6 @@
   "Owner": "Inhaber",
   "Page not found": "Seite nicht gefunden",
   "Password and two-step verification": "Passwort und Zwei-Schritt-Verifizierung",
-  "Picture, video, music or presentation": "Bild, Video, Musik oder Präsentation",
   "Pictures and videos": "Bilder und Videos",
   "Plan a schedule": "Ablauf planen",
   "Profile": "Profil",
@@ -605,5 +604,9 @@
   "The order of service was added.": "Die Gottesdienstordnung wurde hinzugefügt.",
   "Songs, Bible passages, texts, countdowns and the order of service go into the template; pictures, videos, music and presentations do not.": "Lieder, Bibelstellen, Texte, Countdowns und die Gottesdienstordnung kommen in die Vorlage, Bilder, Videos, Musik und Präsentationen nicht.",
   "The organisation's protected data cannot be opened: the portal's master key is not the one it was saved with. Ask the portal administrator to restore the original master key.": "Die geschützten Daten der Organisation lassen sich nicht öffnen: Der Hauptschlüssel des Portals ist nicht der, mit dem sie gespeichert wurden. Bitte die Administration des Portals, den ursprünglichen Hauptschlüssel wiederherzustellen.",
-  "Someone changed this schedule on the portal after you opened it.": "Jemand hat diesen Ablauf im Portal geändert, nachdem du ihn geöffnet hast."
+  "Someone changed this schedule on the portal after you opened it.": "Jemand hat diesen Ablauf im Portal geändert, nachdem du ihn geöffnet hast.",
+  "Picture, video or music": "Bild, Video oder Musik",
+  "PowerPoint or PDF presentation": "PowerPoint- oder PDF-Präsentation",
+  "Each page becomes a slide. The file goes along with the schedule when Cantibeam opens it.": "Jede Seite wird eine Folie. Die Datei kommt mit dem Ablauf mit, wenn Cantibeam ihn öffnet.",
+  "A PowerPoint or PDF presentation belongs to a service: add it in the schedule itself, under Add to the schedule.": "Eine PowerPoint- oder PDF-Präsentation gehört zu einem Gottesdienst: Füge sie im Ablauf selbst hinzu, unter Zum Ablauf hinzufügen."
 }

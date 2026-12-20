@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using Cantibeam.Core.Schedules;
 using Cantibeam.Portal.Api;
 using Cantibeam.Portal.Data.Entities;
 using Cantibeam.Portal.Services.Planning;
@@ -87,6 +88,58 @@ public sealed class WebUploadTests
         using (var unknown = await UploadAsync(web, Uploads.ScheduleUrl(Guid.NewGuid()) + "?name=a.png", token, [1]))
         {
             Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);
+        }
+    }
+
+    [Fact]
+    public async Task A_PowerPoint_goes_along_with_the_downloaded_schedule()
+    {
+        await using var web = await WebFixture.CreateAsync();
+        await web.RegisterAsync();
+        var (ownerId, id) = await ScheduleAsync(web);
+        var token = await web.TokenAsync();
+        await using var scope = web.Services.CreateAsyncScope();
+        var schedules = scope.ServiceProvider.GetRequiredService<ScheduleService>();
+        Assert.True((await schedules.AcquireLockAsync(ownerId, id, Ct)).Acquired);
+
+        // Every kind of presentation the editor offers is accepted.
+        byte[] content = [80, 75, 3, 4, 42];
+        var items = new List<ScheduleItem>();
+        var accepted = ViewModels.ScheduleEditorViewModel.Accept(ScheduleItemKind.Presentation).Split(',');
+        Assert.Contains(".pptx", accepted);
+        foreach (var extension in accepted)
+        {
+            using var uploaded = await UploadAsync(web, Uploads.ScheduleUrl(id) + "?name=" + Uri.EscapeDataString("Sermon slides" + extension), token, content, "application/octet-stream");
+            Assert.Equal(HttpStatusCode.OK, uploaded.StatusCode);
+            var item = (await uploaded.Content.ReadFromJsonAsync<UploadedItem>(Ct))!;
+            items.Add(ScheduleService.UploadedItem(item.Path, item.Name));
+        }
+
+        var version = (await schedules.GetAsync(ownerId, id, Ct)).Version;
+        await schedules.SaveAsync(ownerId, id, version, new DateOnly(2026, 12, 24), "Christmas Eve", ScheduleStatus.Final, items, Ct);
+
+        // What the app downloads and opens.
+        var folder = Directory.CreateTempSubdirectory("cantibeam-test-").FullName;
+        try
+        {
+            var file = Path.Combine(folder, "service" + ScheduleFile.Extension);
+            await using (var output = File.Create(file))
+            {
+                await schedules.WritePackageAsync(ownerId, id, output, Ct);
+            }
+
+            var opened = await ScheduleFile.LoadAsync(file, Path.Combine(folder, "media"), Ct);
+            var presentations = opened.Items.Cast<PresentationItem>().ToList();
+            Assert.Equal(accepted.Select(e => "Sermon slides" + e), presentations.Select(p => p.FileName));
+            foreach (var (presentation, extension) in presentations.Zip(accepted))
+            {
+                Assert.Equal(extension, Path.GetExtension(presentation.Path));
+                Assert.Equal(content, await File.ReadAllBytesAsync(presentation.Path, Ct));
+            }
+        }
+        finally
+        {
+            Directory.Delete(folder, true);
         }
     }
 

@@ -894,6 +894,9 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
         }
     }
 
+    /// <summary>The file extensions of these kinds of items, for the browser's file window.</summary>
+    public static string Accept(params ScheduleItemKind[] kinds) => string.Join(',', kinds.SelectMany(k => ScheduleItemTypes.Of(k).Extensions));
+
     /// <summary>The name of an item kind in the user's language.</summary>
     public static string KindName(ScheduleItem item) => ScheduleItemTypes.Of((item ?? throw new ArgumentNullException(nameof(item))).Kind).DisplayName();
 

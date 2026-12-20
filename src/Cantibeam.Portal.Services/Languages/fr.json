@@ -166,7 +166,6 @@
   "Owner": "Propriétaire",
   "Page not found": "Page introuvable",
   "Password and two-step verification": "Mot de passe et vérification en deux étapes",
-  "Picture, video, music or presentation": "Image, vidéo, musique ou présentation",
   "Pictures and videos": "Images et vidéos",
   "Plan a schedule": "Planifier un déroulement",
   "Profile": "Profil",
@@ -605,5 +604,9 @@
   "The order of service was added.": "Le programme du culte a été ajouté.",
   "Songs, Bible passages, texts, countdowns and the order of service go into the template; pictures, videos, music and presentations do not.": "Les chants, passages bibliques, textes, comptes à rebours et le programme du culte vont dans le modèle ; les images, vidéos, musiques et présentations non.",
   "The organisation's protected data cannot be opened: the portal's master key is not the one it was saved with. Ask the portal administrator to restore the original master key.": "Les données protégées de l'organisation ne peuvent pas être ouvertes : la clé principale du portail n'est pas celle avec laquelle elles ont été enregistrées. Demandez à l'administrateur du portail de rétablir la clé principale d'origine.",
-  "Someone changed this schedule on the portal after you opened it.": "Quelqu'un a modifié ce déroulement sur le portail après que vous l'avez ouvert."
+  "Someone changed this schedule on the portal after you opened it.": "Quelqu'un a modifié ce déroulement sur le portail après que vous l'avez ouvert.",
+  "Picture, video or music": "Image, vidéo ou musique",
+  "PowerPoint or PDF presentation": "Présentation PowerPoint ou PDF",
+  "Each page becomes a slide. The file goes along with the schedule when Cantibeam opens it.": "Chaque page devient une diapositive. Le fichier accompagne le déroulement quand Cantibeam l'ouvre.",
+  "A PowerPoint or PDF presentation belongs to a service: add it in the schedule itself, under Add to the schedule.": "Une présentation PowerPoint ou PDF appartient à un culte : ajoutez-la dans le déroulement lui-même, sous Ajouter au déroulement."
 }
