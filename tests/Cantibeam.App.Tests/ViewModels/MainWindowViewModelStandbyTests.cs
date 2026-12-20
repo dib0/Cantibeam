@@ -103,6 +103,16 @@ public sealed class MainWindowViewModelStandbyTests
         vm.ShowStandbyState(new Cantibeam.App.Services.StandbyState());
         Assert.Null(vm.Live.Item);
 
+        // A main computer in another language: its title of a part of a presentation is written differently.
+        var deck = new Cantibeam.Core.Schedules.PresentationItem(standby.Data.File("news.pdf"))
+        {
+            Pages = [TestFiles.Png(standby.Data.File("001.png")), TestFiles.Png(standby.Data.File("002.png"))],
+            SlideNumbers = "2",
+        };
+        vm.InsertItem(deck, 0);
+        vm.ShowStandbyState(new Cantibeam.App.Services.StandbyState { Title = "news.pdf (dia's 2)", LiveItem = 0, Slides = [new("Dia 2", [])] });
+        Assert.Same(deck, vm.Live.Item);
+
         // Turned off: it stops following.
         standby.Settings.StandbyEnabled = false;
         await vm.ApplyStandbySettingsAsync();

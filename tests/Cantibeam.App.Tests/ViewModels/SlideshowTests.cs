@@ -193,7 +193,11 @@ public class SlideshowTests
         // One step back undoes the whole split.
         vm.UndoCommand.Execute(null);
         Assert.Null(Assert.IsType<PresentationItem>(Assert.Single(vm.ScheduleItems)).SlideNumbers);
+        Assert.Same(deck, vm.Live.Item); // The slide stays on screen, as a part of what is there now.
+        Assert.Equal((4, live), (vm.Live.Slides.Count, vm.Live.CurrentSlide!.ImagePath));
         vm.RedoCommand.Execute(null);
+        Assert.Same(rest, vm.Live.Item);
+        Assert.Equal((2, live), (vm.Live.Slides.Count, vm.Live.CurrentSlide!.ImagePath));
         Assert.Equal(["1, 2", "3, 4"], vm.ScheduleItems.Cast<PresentationItem>().Select(i => i.SlideNumbers));
 
         // A slide on its own, while the presentation keeps it; and a copy of the whole item.
@@ -224,6 +228,28 @@ public class SlideshowTests
         h.Dialogs.SlideshowEdit = e => e.SlidesText = "1";
         await vm.EditScheduleItemCommand.ExecuteAsync(null);
         Assert.Equal(live, vm.Live.CurrentSlide!.ImagePath); // Not among the chosen ones any more, but not taken off either.
+        Assert.Equal((1, 2), (vm.Live.SelectedIndex, vm.Live.Slides.Count)); // After slide 1.
+
+        // Once another slide is shown it does not come back.
+        vm.Live.MovePrevious();
+        UI.Pump();
+        Assert.Equal((0, 1), (vm.Live.SelectedIndex, Assert.Single(vm.Live.Slides).Number));
+    });
+
+    [Fact]
+    public Task Undo_takes_back_an_edit_made_after_clearing_the_screen() => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        var vm = h.Vm;
+        var deck = Deck(h);
+        vm.InsertItem(deck, 0);
+        vm.GoLiveCommand.Execute(null);
+        vm.ClearLiveCommand.Execute(null);
+        h.Dialogs.SlideshowEdit = e => e.SlidesText = "3-4";
+        await vm.EditScheduleItemCommand.ExecuteAsync(null);
+        vm.UndoCommand.Execute(null);
+        Assert.Null(deck.SlideNumbers);
+        Assert.Null(vm.Live.Item);
     });
 
     [Fact]

@@ -174,8 +174,8 @@ public sealed class PresentationRenderer(string cacheDirectory) : IDisposable
     private static string CacheKey(FileInfo file)
     {
         // PowerPoint files rendered before their slides were split into steps are rendered again, and so are the older
-        // formats rendered before their notes were kept.
-        var steps = PdfExtensions.Contains(file.Extension.ToLowerInvariant()) ? string.Empty : IsCurrentFormat(file) ? "|steps" : "|steps|notes";
+        // formats rendered before their notes were kept. With hidden slides the numbers were not those of the file before.
+        var steps = PdfExtensions.Contains(file.Extension.ToLowerInvariant()) ? string.Empty : IsCurrentFormat(file) ? "|steps|numbers" : "|steps|notes";
         var id = $"{file.FullName}|{file.Length}|{file.LastWriteTimeUtc.Ticks}|{MaxWidth}x{MaxHeight}{steps}";
         return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(id)))[..20];
     }

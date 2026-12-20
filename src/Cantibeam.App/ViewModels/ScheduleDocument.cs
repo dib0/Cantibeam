@@ -105,6 +105,7 @@ public sealed partial class ScheduleDocument : ObservableObject
         _redo.Clear();
         MarkModified();
         Edited?.Invoke(this, item);
+        Recorded?.Invoke(this, EventArgs.Empty);
         OnHistoryChanged();
     }
 
@@ -234,8 +235,11 @@ public sealed partial class ScheduleDocument : ObservableObject
         OnPropertyChanged(nameof(RedoDescription));
     }
 
+    private int _changes;
+
     public void MarkModified()
     {
+        _changes++;
         Schedule.IsModified = true;
         UpdateTitle();
     }
@@ -267,7 +271,13 @@ public sealed partial class ScheduleDocument : ObservableObject
     /// <summary>Saves to <paramref name="path"/> with its media; throws <see cref="IOException"/> when it cannot.</summary>
     public async Task SaveAsync(string path)
     {
+        var changes = _changes;
         await ScheduleFile.SaveAsync(Schedule, path, embedMedia: true);
+        if (changes != _changes)
+        {
+            Schedule.IsModified = true; // Changed while the file was written, which takes a while with videos.
+        }
+
         UpdateTitle();
     }
 

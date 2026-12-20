@@ -32,6 +32,10 @@ public sealed partial class LiveController : ViewModelBase, IDisposable
             {
                 OnPropertyChanged(nameof(LiveStatus));
                 RestartSlideshow();
+                if (_removed is not null && !Deck.IsLoading)
+                {
+                    Avalonia.Threading.Dispatcher.UIThread.Post(DropRemoved);
+                }
             }
             else if (e.PropertyName is nameof(SlideDeckViewModel.CurrentSlide) or nameof(SlideDeckViewModel.Theme) && !Deck.IsLoading)
             {
@@ -231,9 +235,58 @@ public sealed partial class LiveController : ViewModelBase, IDisposable
     /// <summary>Tells the logo button again whether the logo shows, after it flipped itself while nothing changed.</summary>
     public void RefreshLogo() => OnPropertyChanged(nameof(IsLogoShown));
 
+    // The live slide that was taken out of its presentation: it stays in the list until another slide is shown.
+    private Slide? _removed;
+
+    /// <summary>
+    /// Replaces the live slides of the same item by slides the live one is not among. It stays on screen, at its old place
+    /// between the others, and is left out once another slide is shown.
+    /// </summary>
+    public void ReloadAround(ScheduleItem item, IReadOnlyList<Slide> slides, Theme? theme)
+    {
+        if (Deck.CurrentSlide is not { } current)
+        {
+            return;
+        }
+
+        var place = 0;
+        foreach (var before in Deck.Slides.Take(Deck.SelectedIndex))
+        {
+            for (var i = place; i < slides.Count; i++)
+            {
+                if (string.Equals(slides[i].ImagePath, before.ImagePath, StringComparison.Ordinal))
+                {
+                    place = i + 1;
+                    break;
+                }
+            }
+        }
+
+        if (place == 0 && current.Number > 0)
+        {
+            // None of the slides before it is left: by its number in the file.
+            place = slides.TakeWhile(s => s.Number > 0 && s.Number < current.Number).Count();
+        }
+
+        Reload(item, [.. slides.Take(place), current, .. slides.Skip(place)], theme, place);
+        _removed = current;
+    }
+
+    private void DropRemoved()
+    {
+        if (_removed is not { } removed || Deck.Item is not { } item || Deck.CurrentSlide is not { } current || ReferenceEquals(current, removed))
+        {
+            return;
+        }
+
+        var slides = Deck.Slides.Where(s => !ReferenceEquals(s, removed)).ToList();
+        Reload(item, slides, Deck.Theme, slides.FindIndex(s => ReferenceEquals(s, current)));
+    }
+
     /// <summary>Puts slides live, out of black and logo unless <paramref name="keepScreen"/>.</summary>
     public void Show(ScheduleItem item, IReadOnlyList<Slide> slides, Theme? theme, int index, bool keepScreen = false)
     {
+        _removed = null;
         Deck.Load(item, [.. slides], theme, index);
         if (!keepScreen)
         {
@@ -248,6 +301,7 @@ public sealed partial class LiveController : ViewModelBase, IDisposable
     /// <summary>Replaces the live slides of the same item, as when its pages finish rendering, without changing black or logo.</summary>
     public void Reload(ScheduleItem item, IReadOnlyList<Slide> slides, Theme? theme, int index)
     {
+        _removed = null;
         Deck.Load(item, [.. slides], theme, index);
         OnPropertyChanged(nameof(LiveStatus));
         RestartSlideshow();

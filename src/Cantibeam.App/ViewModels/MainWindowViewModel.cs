@@ -492,8 +492,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         areCaptionsOn = Captions.IsOn,
         liveItem = Live.Item is { } live ? ScheduleItems.IndexOf(live) : -1,
         scheduleRevision = _scheduleRevision,
-        // A picture or a slide of a presentation, as long as the projector shows it too.
-        picture = _network.OfferPicture(LiveControl.IsBlack || LiveControl.IsTextHidden || LiveControl.IsLogoShown ? null : Live.CurrentSlide?.ImagePath),
+        // A picture or a slide of a presentation, as long as the projector shows it too: Hide text does not hide it.
+        picture = _network.OfferPicture(LiveControl.IsBlack || LiveControl.IsLogoShown ? null : Live.CurrentSlide?.ImagePath),
         // The song's translations, for a phone that reads another one than the projector shows.
         translations = translationNames,
         slides = Live.Slides.Select((s, i) => new
@@ -1000,6 +1000,10 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             if (current >= 0)
             {
                 LiveControl.Reload(item, slides, ThemeFor(item), current);
+            }
+            else
+            {
+                LiveControl.ReloadAround(item, slides, ThemeFor(item));
             }
         }
         else if (Live.Item is OverviewItem)
@@ -2505,6 +2509,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     // An undone add can take away the live item, like Remove: clear it when the options say so.
     private void AfterHistoryStep()
     {
+        FollowLivePicture();
         if (Live.Item is { } live && !ScheduleItems.Contains(live) && _services.Settings.ClearLiveOnRemove)
         {
             LiveControl.Clear(remember: false);

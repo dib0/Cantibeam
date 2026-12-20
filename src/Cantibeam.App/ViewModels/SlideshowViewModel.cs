@@ -173,11 +173,18 @@ public sealed partial class SlideshowViewModel : ViewModelBase, IDisposable
         {
             try
             {
-                choice.Picture = await Task.Run(() =>
+                var picture = await Task.Run(() =>
                 {
                     using var stream = File.OpenRead(choice.PicturePath);
                     return Avalonia.Media.Imaging.Bitmap.DecodeToWidth(stream, 320);
                 }, closed);
+                if (closed.IsCancellationRequested)
+                {
+                    picture.Dispose();
+                    return;
+                }
+
+                choice.Picture = picture;
             }
             catch (OperationCanceledException)
             {
@@ -194,6 +201,12 @@ public sealed partial class SlideshowViewModel : ViewModelBase, IDisposable
     {
         _closed.Cancel();
         _closed.Dispose();
+        foreach (var choice in SlideChoices)
+        {
+            var picture = choice.Picture;
+            choice.Picture = null;
+            picture?.Dispose();
+        }
     }
 
     /// <summary>A group of pictures has a name of its own; a presentation is named after its file.</summary>

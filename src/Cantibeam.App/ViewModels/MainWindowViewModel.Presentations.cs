@@ -62,6 +62,29 @@ public sealed partial class MainWindowViewModel
         SelectedScheduleItem = rest;
     }
 
+    /// <summary>
+    /// After Undo or Redo of a split, the live slide can belong to the other part, and the part that was live can be gone:
+    /// the slide stays on screen and goes on with the part that has it now.
+    /// </summary>
+    private void FollowLivePicture()
+    {
+        if (Live.Item is not PresentationItem live || Live.CurrentSlide?.ImagePath is not { } picture
+            || (ScheduleItems.Contains(live) && IndexOfPicture(live.BuildSlides(SlideOptions()), picture) >= 0))
+        {
+            return;
+        }
+
+        foreach (var part in ScheduleItems.OfType<PresentationItem>().Where(p => p != live && string.Equals(p.Path, live.Path, StringComparison.Ordinal)))
+        {
+            var slides = part.BuildSlides(SlideOptions());
+            if (IndexOfPicture(slides, picture) is var index and >= 0)
+            {
+                LiveControl.Reload(part, slides, ThemeFor(part), index);
+                return;
+            }
+        }
+    }
+
     /// <summary>A copy of a presentation with some of its slides. What happens when it goes live stays with the first part.</summary>
     private static PresentationItem? Part(PresentationItem item, IReadOnlyList<int> slides)
     {

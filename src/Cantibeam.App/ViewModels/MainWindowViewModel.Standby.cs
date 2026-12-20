@@ -187,7 +187,7 @@ public sealed partial class MainWindowViewModel
 
             _standbyTextKey = null;
         }
-        else if (state.LiveItem >= 0 && state.LiveItem < ScheduleItems.Count && ScheduleItems[state.LiveItem].Title == state.Title)
+        else if (state.LiveItem >= 0 && state.LiveItem < ScheduleItems.Count && IsTitled(ScheduleItems[state.LiveItem], state.Title))
         {
             var item = ScheduleItems[state.LiveItem];
             _standbyTextKey = null;
@@ -224,6 +224,10 @@ public sealed partial class MainWindowViewModel
         LiveControl.IsBackgroundHidden = state.IsBackgroundHidden;
         LiveControl.AreNoticesHidden = state.AreNoticesHidden;
     }
+
+    // The title of a presentation says which slides it shows, in the language of the main computer.
+    private static bool IsTitled(ScheduleItem item, string? title) =>
+        item.Title == title || (item is PresentationItem presentation && title?.StartsWith(presentation.FileName, StringComparison.Ordinal) == true);
 
     private void UpdateStandbyStatus()
     {
