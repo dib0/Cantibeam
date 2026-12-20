@@ -202,6 +202,14 @@ internal sealed class FakeDialogs : IDialogService
         return Task.FromResult<SlideshowViewModel?>(vm);
     }
 
+    public int DuplicatesShown { get; private set; }
+
+    public Task ShowDuplicatesAsync()
+    {
+        DuplicatesShown++;
+        return Task.CompletedTask;
+    }
+
     public Task ShowSongUsageAsync()
     {
         SongUsageShown++;

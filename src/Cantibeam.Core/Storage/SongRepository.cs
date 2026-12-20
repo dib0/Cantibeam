@@ -220,6 +220,23 @@ public sealed partial class SongRepository : IDisposable
         return byNumber.Count == 0 ? found : [.. byNumber.Concat(found.Where(f => byNumber.All(n => n.Id != f.Id))).Take(limit)];
     }, cancellationToken);
 
+    /// <summary>Every song with all its details, by title.</summary>
+    public Task<IReadOnlyList<Song>> GetAllAsync(CancellationToken cancellationToken = default) => Task.Run<IReadOnlyList<Song>>(() =>
+    {
+        using var connection = Open();
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = "SELECT * FROM songs ORDER BY title COLLATE NOCASE, author COLLATE NOCASE, id;";
+        using var reader = cmd.ExecuteReader();
+        var songs = new List<Song>();
+        while (reader.Read())
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            songs.Add(ReadSong(reader));
+        }
+
+        return songs;
+    }, cancellationToken);
+
     public Task<Song?> GetAsync(long id, CancellationToken cancellationToken = default) => Task.Run(() =>
     {
         using var connection = Open();
@@ -297,6 +314,57 @@ public sealed partial class SongRepository : IDisposable
     }
 
     /// <summary>
+    /// Changes songs of the library and deletes others, all or nothing. <paramref name="changes"/> gets each song to
+    /// change as it is now and returns whether to save it.
+    /// </summary>
+    public async Task UpdateAsync(IReadOnlyDictionary<long, Func<Song, bool>> changes, IReadOnlyCollection<long> deleted, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(changes);
+        ArgumentNullException.ThrowIfNull(deleted);
+        await _writeGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await Task.Run(() =>
+            {
+                using var connection = Open();
+                using var tx = connection.BeginTransaction();
+                foreach (var (id, change) in changes)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    if (Read(connection, tx, id) is { } song && change(song))
+                    {
+                        Upsert(connection, tx, song, null, null);
+                    }
+                }
+
+                foreach (var id in deleted)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    Delete(connection, tx, id);
+                }
+
+                tx.Commit();
+            }, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            _writeGate.Release();
+        }
+
+        SongsChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private static Song? Read(SqliteConnection connection, SqliteTransaction tx, long id)
+    {
+        using var cmd = connection.CreateCommand();
+        cmd.Transaction = tx;
+        cmd.CommandText = "SELECT * FROM songs WHERE id = $id;";
+        cmd.Parameters.AddWithValue("$id", id);
+        using var reader = cmd.ExecuteReader();
+        return reader.Read() ? ReadSong(reader) : null;
+    }
+
+    /// <summary>
     /// Imports many songs in one transaction. Songs with a (source, sourceId) already present
     /// are updated in place, so re-running an import does not create duplicates.
     /// </summary>
@@ -346,24 +414,7 @@ public sealed partial class SongRepository : IDisposable
             {
                 using var connection = Open();
                 using var tx = connection.BeginTransaction();
-                using (var tomb = connection.CreateCommand())
-                {
-                    // The tombstone tells the portal, on the next sync, that the song is gone.
-                    tomb.Transaction = tx;
-                    tomb.CommandText = """
-                        INSERT OR REPLACE INTO song_tombstones(sync_id, deleted_at)
-                        SELECT sync_id, $at FROM songs WHERE id = $id AND sync_id IS NOT NULL;
-                        """;
-                    tomb.Parameters.AddWithValue("$id", id);
-                    tomb.Parameters.AddWithValue("$at", DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture));
-                    tomb.ExecuteNonQuery();
-                }
-
-                using var cmd = connection.CreateCommand();
-                cmd.Transaction = tx;
-                cmd.CommandText = "DELETE FROM songs WHERE id = $id;";
-                cmd.Parameters.AddWithValue("$id", id);
-                cmd.ExecuteNonQuery();
+                Delete(connection, tx, id);
                 tx.Commit();
             }, cancellationToken).ConfigureAwait(false);
         }
@@ -373,6 +424,28 @@ public sealed partial class SongRepository : IDisposable
         }
 
         SongsChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private static void Delete(SqliteConnection connection, SqliteTransaction tx, long id)
+    {
+        using (var tomb = connection.CreateCommand())
+        {
+            // The tombstone tells the portal, on the next sync, that the song is gone.
+            tomb.Transaction = tx;
+            tomb.CommandText = """
+                INSERT OR REPLACE INTO song_tombstones(sync_id, deleted_at)
+                SELECT sync_id, $at FROM songs WHERE id = $id AND sync_id IS NOT NULL;
+                """;
+            tomb.Parameters.AddWithValue("$id", id);
+            tomb.Parameters.AddWithValue("$at", DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture));
+            tomb.ExecuteNonQuery();
+        }
+
+        using var cmd = connection.CreateCommand();
+        cmd.Transaction = tx;
+        cmd.CommandText = "DELETE FROM songs WHERE id = $id;";
+        cmd.Parameters.AddWithValue("$id", id);
+        cmd.ExecuteNonQuery();
     }
 
     // ---- Song usage log ----

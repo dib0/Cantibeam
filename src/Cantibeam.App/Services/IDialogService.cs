@@ -84,6 +84,9 @@ public interface IDialogService
     /// <summary>Shows the song usage log, with the report for CCLI.</summary>
     Task ShowSongUsageAsync();
 
+    /// <summary>Shows the songs that are in the library more than once, to delete copies.</summary>
+    Task ShowDuplicatesAsync();
+
     /// <summary>Shows the reports window, opened on <paramref name="kind"/>.</summary>
     Task ShowReportsAsync(Core.Reports.ReportKind kind);
 
