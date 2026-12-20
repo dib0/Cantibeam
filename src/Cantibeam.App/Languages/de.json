@@ -1457,5 +1457,16 @@
   "Size of the picture": "Größe des Bildes",
   "Drag up or down to make the picture smaller or larger, so more or fewer slides fit below it. Double-click for the full width.": "Ziehen Sie nach oben oder unten, um das Bild zu verkleinern oder zu vergrößern, damit mehr oder weniger Folien darunter passen. Doppelklicken Sie für die volle Breite.",
   "BUTTONS ABOVE THE LIVE PICTURE": "SCHALTFLÄCHEN ÜBER DEM LIVEBILD",
-  "Clear the buttons you never use. Their keyboard shortcuts keep working.": "Deaktivieren Sie die Schaltflächen, die Sie nie benutzen. Ihre Tastenkürzel funktionieren weiter."
+  "Clear the buttons you never use. Their keyboard shortcuts keep working.": "Deaktivieren Sie die Schaltflächen, die Sie nie benutzen. Ihre Tastenkürzel funktionieren weiter.",
+  "{0} (slides {1})": "{0} (Folien {1})",
+  "The file has none of the chosen slides.": "Die Datei hat keine der gewählten Folien.",
+  "Choose at least one slide.": "Wählen Sie mindestens eine Folie.",
+  "Write slide numbers, such as 1-3, 5.": "Schreiben Sie Foliennummern, zum Beispiel 1-3, 5.",
+  "Slides to show": "Folien, die gezeigt werden",
+  "The numbers of the slides, such as 1-3, 5. Empty shows them all. They come in the order you write them.": "Die Nummern der Folien, zum Beispiel 1-3, 5. Leer zeigt alle. Sie kommen in der Reihenfolge, in der Sie sie schreiben.",
+  "To use the other slides elsewhere, copy the item in the schedule and choose them there.": "Um die anderen Folien an anderer Stelle zu verwenden, kopieren Sie das Element im Ablauf und wählen Sie sie dort.",
+  "Copy item": "Element kopieren",
+  "Choose slides...": "Folien wählen...",
+  "Copy this slide to an item of its own": "Diese Folie in ein eigenes Element kopieren",
+  "Split here: a new item from this slide on": "Hier teilen: neues Element ab dieser Folie"
 }

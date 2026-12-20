@@ -26,7 +26,10 @@ public static class VerseSelection
     /// The verse numbers in <paramref name="text"/>, in order without repeats; null when the text is empty or is not a
     /// list of numbers and ranges.
     /// </summary>
-    public static IReadOnlyList<int>? Parse(string? text)
+    public static IReadOnlyList<int>? Parse(string? text) => Parse(text, MaxVerse);
+
+    /// <summary>The same for other numbers, up to <paramref name="max"/>.</summary>
+    internal static IReadOnlyList<int>? Parse(string? text, int max)
     {
         if (string.IsNullOrWhiteSpace(text))
         {
@@ -43,7 +46,7 @@ public static class VerseSelection
                 continue;
             }
 
-            if (!int.TryParse(token, NumberStyles.None, CultureInfo.InvariantCulture, out var first) || first < 1 || first > MaxVerse)
+            if (!int.TryParse(token, NumberStyles.None, CultureInfo.InvariantCulture, out var first) || first < 1 || first > max)
             {
                 return null;
             }
@@ -51,7 +54,7 @@ public static class VerseSelection
             var last = first;
             if (i + 2 < tokens.Count && tokens[i + 1] == "-")
             {
-                if (!int.TryParse(tokens[i + 2], NumberStyles.None, CultureInfo.InvariantCulture, out last) || last < first || last > MaxVerse)
+                if (!int.TryParse(tokens[i + 2], NumberStyles.None, CultureInfo.InvariantCulture, out last) || last < first || last > max)
                 {
                     return null;
                 }

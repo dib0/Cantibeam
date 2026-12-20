@@ -149,9 +149,10 @@ public sealed class DialogService(Window owner, AppServices services) : IDialogS
     public async Task<ItemActionsViewModel?> EditItemActionsAsync(ItemActionsViewModel editor) =>
         await new ItemActionsWindow { DataContext = editor }.ShowDialog<bool>(owner) ? editor : null;
 
-    public async Task<SlideshowViewModel?> EditSlideshowAsync(string title, int seconds, bool startAgain, bool slides = false)
+    public async Task<SlideshowViewModel?> EditSlideshowAsync(string title, int seconds, bool startAgain, bool slides = false, Core.Schedules.PresentationItem? presentation = null)
     {
-        var vm = new SlideshowViewModel(title, seconds, startAgain, slides);
+        using var vm = new SlideshowViewModel(title, seconds, startAgain, slides, presentation);
+        _ = vm.LoadPicturesAsync();
         return await new SlideshowWindow { DataContext = vm }.ShowDialog<bool>(owner) ? vm : null;
     }
 

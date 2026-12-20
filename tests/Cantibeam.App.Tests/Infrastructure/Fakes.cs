@@ -190,14 +190,14 @@ internal sealed class FakeDialogs : IDialogService
     /// <summary>What the slideshow editor returns: null is Cancel; the values are applied to the shown editor.</summary>
     public Action<SlideshowViewModel>? SlideshowEdit { get; set; }
 
-    public Task<SlideshowViewModel?> EditSlideshowAsync(string title, int seconds, bool startAgain, bool slides = false)
+    public Task<SlideshowViewModel?> EditSlideshowAsync(string title, int seconds, bool startAgain, bool slides = false, PresentationItem? presentation = null)
     {
         if (SlideshowEdit is not { } edit)
         {
             return Task.FromResult<SlideshowViewModel?>(null);
         }
 
-        var vm = new SlideshowViewModel(title, seconds, startAgain, slides);
+        var vm = new SlideshowViewModel(title, seconds, startAgain, slides, presentation);
         edit(vm);
         return Task.FromResult<SlideshowViewModel?>(vm);
     }

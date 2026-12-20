@@ -44,6 +44,9 @@ public sealed record Slide
     /// <summary>For image items, the image to show full-screen.</summary>
     public string? ImagePath { get; init; }
 
+    /// <summary>For presentations, the number of the slide in the file (a slide in steps has several pictures); 0 for other items.</summary>
+    public int Number { get; init; }
+
     /// <summary>For video items, the video to play full-screen.</summary>
     public string? VideoPath { get; init; }
 

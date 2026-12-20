@@ -375,7 +375,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     public SlideDeckViewModel Live => LiveControl.Deck;
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(RemoveFromScheduleCommand), nameof(MoveUpCommand), nameof(MoveDownCommand), nameof(GoLiveCommand), nameof(GoLiveAtCommand), nameof(EditScheduleItemCommand), nameof(EditItemActionsCommand), nameof(ToggleSheetMusicCommand), nameof(ChooseSheetMusicCommand))]
+    [NotifyCanExecuteChangedFor(nameof(RemoveFromScheduleCommand), nameof(MoveUpCommand), nameof(MoveDownCommand), nameof(GoLiveCommand), nameof(GoLiveAtCommand), nameof(EditScheduleItemCommand), nameof(EditItemActionsCommand), nameof(ToggleSheetMusicCommand), nameof(ChooseSheetMusicCommand), nameof(CopyItemCommand))]
     [NotifyPropertyChangedFor(nameof(IsSheetMusicShown))]
     public partial ScheduleItem? SelectedScheduleItem { get; set; }
 
@@ -926,11 +926,13 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
                 break;
             }
 
-            case PresentationItem presentation when await _dialogs.EditSlideshowAsync(presentation.Title, presentation.AdvanceSeconds, presentation.Loop, slides: true) is { } edited:
+            case PresentationItem presentation when await _dialogs.EditSlideshowAsync(presentation.Title, presentation.AdvanceSeconds, presentation.Loop, slides: true, presentation) is { } edited:
             {
-                var before = (presentation.AdvanceSeconds, presentation.Loop);
-                var after = (edited.Seconds, edited.Loop);
-                Document.Edit(presentation, () => (presentation.AdvanceSeconds, presentation.Loop) = before, () => (presentation.AdvanceSeconds, presentation.Loop) = after);
+                var before = (presentation.AdvanceSeconds, presentation.Loop, presentation.SlideNumbers);
+                var after = (edited.Seconds, edited.Loop, edited.ChosenSlides);
+                Document.Edit(presentation,
+                    () => (presentation.AdvanceSeconds, presentation.Loop, presentation.SlideNumbers) = before,
+                    () => (presentation.AdvanceSeconds, presentation.Loop, presentation.SlideNumbers) = after);
                 break;
             }
 
@@ -978,7 +980,14 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         RefreshPreview(Preview.SelectedIndex);
         if (ReferenceEquals(Live.Item, item))
         {
-            LiveControl.Reload(item, item.BuildSlides(SlideOptions()), ThemeFor(item), Live.SelectedIndex);
+            var slides = item.BuildSlides(SlideOptions());
+
+            // The live slide of a presentation stays on screen, whatever its number is now.
+            var current = item is PresentationItem && Live.CurrentSlide?.ImagePath is { } picture ? IndexOfPicture(slides, picture) : Live.SelectedIndex;
+            if (current >= 0)
+            {
+                LiveControl.Reload(item, slides, ThemeFor(item), current);
+            }
         }
         else if (Live.Item is OverviewItem)
         {

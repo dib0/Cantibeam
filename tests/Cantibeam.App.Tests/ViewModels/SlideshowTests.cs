@@ -129,6 +129,103 @@ public class SlideshowTests
         Assert.Equal((0, false), (deck.AdvanceSeconds, deck.Loop));
     });
 
+    private static PresentationItem Deck(MainHarness h, int slides = 4) => new(h.Data.File("news.pdf"))
+    {
+        Pages = [.. Enumerable.Range(1, slides).Select(i => TestFiles.Png(h.Data.File($"{i:D3}.png")))],
+    };
+
+    [Fact]
+    public Task The_slides_of_a_presentation_are_chosen_by_number_or_by_picture() => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        using var vm = new SlideshowViewModel("news.pdf", 0, false, slides: true, Deck(h));
+        Assert.All(vm.SlideChoices, c => Assert.True(c.IsChosen));
+        Assert.Null(vm.ChosenSlides);
+        await vm.LoadPicturesAsync();
+        Assert.All(vm.SlideChoices, c => Assert.NotNull(c.Picture));
+
+        vm.SlideChoices[1].IsChosen = false;
+        Assert.Equal("1, 3, 4", vm.SlidesText);
+        vm.SlideChoices[1].IsChosen = true;
+        Assert.Equal(string.Empty, vm.SlidesText);
+
+        vm.SlidesText = "4, 1";
+        Assert.Equal([true, false, false, true], vm.SlideChoices.Select(c => c.IsChosen));
+        vm.SlideChoices[2].IsChosen = true; // The order written by hand stays.
+        Assert.Equal("4, 1, 3", vm.ChosenSlides);
+
+        vm.SlidesText = "x";
+        Assert.Equal("Write slide numbers, such as 1-3, 5.", vm.SlidesProblem);
+        vm.SlidesText = "8";
+        Assert.False(vm.IsValid);
+        vm.NoSlidesCommand.Execute(null);
+        Assert.Equal("Choose at least one slide.", vm.SlidesProblem);
+        vm.SlideChoices[3].IsChosen = true;
+        Assert.Equal(("4", true), (vm.ChosenSlides, vm.IsValid));
+        vm.NoSlidesCommand.Execute(null);
+        vm.AllSlidesCommand.Execute(null);
+        Assert.Equal((null, true), (vm.ChosenSlides, vm.IsValid));
+        Assert.All(vm.SlideChoices, c => Assert.True(c.IsChosen));
+    });
+
+    [Fact]
+    public Task A_presentation_is_split_in_the_schedule_and_the_live_slide_stays() => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        var vm = h.Vm;
+        var deck = Deck(h);
+        vm.InsertItem(deck, 0);
+        Assert.True(vm.IsPresentationPreviewed);
+        Assert.False(vm.SplitPresentationCommand.CanExecute(null)); // At its first slide there is nothing to split.
+        vm.GoLiveCommand.Execute(null);
+        vm.Live.SelectedIndex = 3;
+        var live = vm.Live.CurrentSlide!.ImagePath;
+        vm.Preview.SelectedIndex = 2;
+        Assert.True(vm.SplitPresentationCommand.CanExecute(null));
+        vm.SplitPresentationCommand.Execute(null);
+
+        Assert.Equal(["1, 2", "3, 4"], vm.ScheduleItems.Cast<PresentationItem>().Select(i => i.SlideNumbers));
+        var rest = vm.ScheduleItems[1];
+        Assert.Same(rest, vm.SelectedScheduleItem);
+        Assert.Same(rest, vm.Live.Item);
+        Assert.Equal(live, vm.Live.CurrentSlide!.ImagePath);
+
+        // One step back undoes the whole split.
+        vm.UndoCommand.Execute(null);
+        Assert.Null(Assert.IsType<PresentationItem>(Assert.Single(vm.ScheduleItems)).SlideNumbers);
+        vm.RedoCommand.Execute(null);
+        Assert.Equal(["1, 2", "3, 4"], vm.ScheduleItems.Cast<PresentationItem>().Select(i => i.SlideNumbers));
+
+        // A slide on its own, while the presentation keeps it; and a copy of the whole item.
+        vm.SelectedScheduleItem = deck;
+        vm.Preview.SelectedIndex = 1;
+        vm.CopySlideCommand.Execute(null);
+        Assert.Equal(["1, 2", "2", "3, 4"], vm.ScheduleItems.Cast<PresentationItem>().Select(i => i.SlideNumbers));
+        vm.CopyItemCommand.Execute(null);
+        Assert.Equal(["1, 2", "2", "2", "3, 4"], vm.ScheduleItems.Cast<PresentationItem>().Select(i => i.SlideNumbers));
+    });
+
+    [Fact]
+    public Task Choosing_other_slides_keeps_the_live_one_on_screen() => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        var vm = h.Vm;
+        var deck = Deck(h);
+        vm.InsertItem(deck, 0);
+        vm.GoLiveCommand.Execute(null);
+        vm.Live.SelectedIndex = 2;
+        var live = vm.Live.CurrentSlide!.ImagePath;
+
+        h.Dialogs.SlideshowEdit = e => e.SlidesText = "3-4";
+        await vm.EditScheduleItemCommand.ExecuteAsync(null);
+        Assert.Equal((0, live), (vm.Live.SelectedIndex, vm.Live.CurrentSlide!.ImagePath));
+        Assert.Equal(2, vm.Preview.Slides.Count);
+
+        h.Dialogs.SlideshowEdit = e => e.SlidesText = "1";
+        await vm.EditScheduleItemCommand.ExecuteAsync(null);
+        Assert.Equal(live, vm.Live.CurrentSlide!.ImagePath); // Not among the chosen ones any more, but not taken off either.
+    });
+
     [Fact]
     public Task An_announcement_gets_its_timing_when_added_and_edited() => UI.Run(async () =>
     {

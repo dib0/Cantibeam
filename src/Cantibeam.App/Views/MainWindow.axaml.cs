@@ -43,6 +43,7 @@ public partial class MainWindow : Window
         // A right click selects the item under the pointer first, so its menu acts on that item.
         SongList.AddHandler(PointerPressedEvent, SelectOnRightClick, RoutingStrategies.Tunnel);
         ScheduleList.AddHandler(PointerPressedEvent, SelectOnRightClick, RoutingStrategies.Tunnel);
+        PreviewList.AddHandler(PointerPressedEvent, SelectOnRightClick, RoutingStrategies.Tunnel);
         ScheduleList.AddHandler(DragDrop.DropEvent, OnScheduleDrop);
         ScheduleList.AddHandler(DragDrop.DragOverEvent, OnScheduleDragOver);
         ScheduleList.AddHandler(DragDrop.DragLeaveEvent, (_, _) => DropLine.IsVisible = false);
@@ -433,6 +434,19 @@ public partial class MainWindow : Window
     private void OnSongDoubleTapped(object? sender, TappedEventArgs e) => ViewModel?.AddSelectedSongCommand.Execute(null);
 
     private void OnScheduleDoubleTapped(object? sender, TappedEventArgs e) => ViewModel?.GoLiveCommand.Execute(null);
+
+    /// <summary>The menu of the preview's slides is for presentations, whose slides can be used apart.</summary>
+    private void OnPreviewMenuOpening(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        if (ViewModel is not { IsPresentationPreviewed: true } vm)
+        {
+            e.Cancel = true;
+            return;
+        }
+
+        vm.CopySlideCommand.NotifyCanExecuteChanged();
+        vm.SplitPresentationCommand.NotifyCanExecuteChanged();
+    }
 
     private void OnPreviewDoubleTapped(object? sender, TappedEventArgs e) => ViewModel?.GoLiveCommand.Execute(null);
 

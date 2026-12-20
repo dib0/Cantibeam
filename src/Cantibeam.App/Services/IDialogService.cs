@@ -72,8 +72,8 @@ public interface IDialogService
     /// <summary>Edits what an item does when it goes live and ends; null when cancelled.</summary>
     Task<ViewModels.ItemActionsViewModel?> EditItemActionsAsync(ViewModels.ItemActionsViewModel editor);
 
-    /// <summary>Edits whether a group of pictures, or with <paramref name="slides"/> a presentation, moves on by itself and starts again; a group also has a name.</summary>
-    Task<ViewModels.SlideshowViewModel?> EditSlideshowAsync(string title, int seconds, bool startAgain, bool slides = false);
+    /// <summary>Edits whether a group of pictures, or with <paramref name="slides"/> a presentation, moves on by itself and starts again; a group also has a name, and of a <paramref name="presentation"/> the slides to show are chosen.</summary>
+    Task<ViewModels.SlideshowViewModel?> EditSlideshowAsync(string title, int seconds, bool startAgain, bool slides = false, Core.Schedules.PresentationItem? presentation = null);
 
     /// <summary>Asks for a Planning Center token and an upcoming plan; null when cancelled.</summary>
     /// <summary>Shows the templates; true when the user chose one to start a schedule from.</summary>

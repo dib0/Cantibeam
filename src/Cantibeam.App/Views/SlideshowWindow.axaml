@@ -3,9 +3,41 @@
         xmlns:vm="using:Cantibeam.App.ViewModels"
         x:Class="Cantibeam.App.Views.SlideshowWindow"
         x:DataType="vm:SlideshowViewModel"
-        Title="{Binding WindowTitle}" Width="500" SizeToContent="Height" CanResize="False"
+        Title="{Binding WindowTitle}" Width="640" SizeToContent="Height" CanResize="False"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
   <StackPanel Margin="16" Spacing="10">
+    <StackPanel x:Name="SlidesPanel" Spacing="8" IsVisible="{Binding CanChooseSlides}">
+      <Grid ColumnDefinitions="160,*,Auto,Auto" ColumnSpacing="8">
+        <TextBlock Text="Slides to show" VerticalAlignment="Center" />
+        <TextBox x:Name="SlidesBox" Grid.Column="1" Text="{Binding SlidesText}" PlaceholderText="All" AutomationProperties.Name="Slides to show"
+                 ToolTip.Tip="The numbers of the slides, such as 1-3, 5. Empty shows them all. They come in the order you write them." />
+        <Button Grid.Column="2" Content="All" Command="{Binding AllSlidesCommand}" IsVisible="{Binding HasSlideChoices}" />
+        <Button Grid.Column="3" Content="None" Command="{Binding NoSlidesCommand}" IsVisible="{Binding HasSlideChoices}" />
+      </Grid>
+      <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource WarningBrush}" Text="{Binding SlidesProblem}" IsVisible="{Binding HasSlidesProblem}" />
+      <ScrollViewer MaxHeight="380" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding HasSlideChoices}">
+        <ItemsControl x:Name="SlideList" ItemsSource="{Binding SlideChoices}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><WrapPanel ItemSpacing="8" LineSpacing="8" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:SlideChoice">
+              <ToggleButton Classes="slide" Padding="4" IsChecked="{Binding IsChosen}" AutomationProperties.Name="{Binding Label}">
+                <StackPanel Spacing="4">
+                  <Border Width="128" Height="72" Background="Black"><Image Source="{Binding Picture}" Stretch="Uniform" /></Border>
+                  <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                    <PathIcon Data="{StaticResource Icon.Check}" Width="12" Height="12" IsVisible="{Binding IsChosen}" />
+                    <TextBlock Text="{Binding Label}" FontSize="12" />
+                  </StackPanel>
+                </StackPanel>
+              </ToggleButton>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+      <TextBlock Classes="subtle" TextWrapping="Wrap" Text="To use the other slides elsewhere, copy the item in the schedule and choose them there." />
+      <Separator />
+    </StackPanel>
     <Grid ColumnDefinitions="160,*" RowDefinitions="Auto,Auto,Auto">
       <TextBlock Text="Name in the schedule" VerticalAlignment="Center" Margin="0,0,0,10" IsVisible="{Binding CanRename}" />
       <TextBox x:Name="NameBox" Grid.Column="1" Margin="0,0,0,10" IsVisible="{Binding CanRename}" Text="{Binding Title}" />
@@ -20,7 +52,7 @@
     </Grid>
     <TextBlock Classes="subtle" TextWrapping="Wrap" Text="{Binding Summary}" />
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-      <Button Classes="accent" IsDefault="True" Click="OnOk"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Check}" /><TextBlock Text="OK" /></StackPanel></Button>
+      <Button Classes="accent" IsDefault="True" IsEnabled="{Binding IsValid}" Click="OnOk"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Check}" /><TextBlock Text="OK" /></StackPanel></Button>
       <Button IsCancel="True" Click="OnCancel"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Close}" /><TextBlock Text="Cancel" /></StackPanel></Button>
     </StackPanel>
   </StackPanel>

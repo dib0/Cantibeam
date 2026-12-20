@@ -1457,5 +1457,16 @@
   "Size of the picture": "Taille de l'image",
   "Drag up or down to make the picture smaller or larger, so more or fewer slides fit below it. Double-click for the full width.": "Faites glisser vers le haut ou le bas pour réduire ou agrandir l'image et laisser plus ou moins de place aux diapositives en dessous. Double-cliquez pour toute la largeur.",
   "BUTTONS ABOVE THE LIVE PICTURE": "BOUTONS AU-DESSUS DE L'IMAGE EN DIRECT",
-  "Clear the buttons you never use. Their keyboard shortcuts keep working.": "Décochez les boutons que vous n'utilisez jamais. Leurs raccourcis clavier continuent de fonctionner."
+  "Clear the buttons you never use. Their keyboard shortcuts keep working.": "Décochez les boutons que vous n'utilisez jamais. Leurs raccourcis clavier continuent de fonctionner.",
+  "{0} (slides {1})": "{0} (diapositives {1})",
+  "The file has none of the chosen slides.": "Le fichier ne contient aucune des diapositives choisies.",
+  "Choose at least one slide.": "Choisissez au moins une diapositive.",
+  "Write slide numbers, such as 1-3, 5.": "Écrivez des numéros de diapositives, par exemple 1-3, 5.",
+  "Slides to show": "Diapositives à afficher",
+  "The numbers of the slides, such as 1-3, 5. Empty shows them all. They come in the order you write them.": "Les numéros des diapositives, par exemple 1-3, 5. Vide : toutes. Elles apparaissent dans l'ordre où vous les écrivez.",
+  "To use the other slides elsewhere, copy the item in the schedule and choose them there.": "Pour utiliser les autres diapositives ailleurs, copiez l'élément dans le déroulement et choisissez-les là.",
+  "Copy item": "Copier l'élément",
+  "Choose slides...": "Choisir les diapositives...",
+  "Copy this slide to an item of its own": "Copier cette diapositive dans un élément à part",
+  "Split here: a new item from this slide on": "Séparer ici : nouvel élément à partir de cette diapositive"
 }

@@ -88,12 +88,20 @@ public sealed partial class ScheduleDocument : ObservableObject
     /// Records a change to an item's own fields (its title, text or timer), made by <paramref name="redo"/>,
     /// with <paramref name="undo"/> to put the old values back. Runs <paramref name="redo"/> now.
     /// </summary>
-    public void Edit(ScheduleItem item, Action undo, Action redo)
+    public void Edit(ScheduleItem item, Action undo, Action redo) => Edit(item, undo, redo, null);
+
+    /// <summary>The same, with <paramref name="added"/> put after the item in the same step.</summary>
+    public void Edit(ScheduleItem item, Action undo, Action redo, ScheduleItem? added)
     {
         var description = Loc.F("Edit “{0}”", item.Title);
+        var before = Items.ToArray();
         redo();
-        var items = Items.ToArray();
-        Push(_undo, new Change(description, items, items, undo, redo, item));
+        if (added is not null)
+        {
+            Items.Insert(Items.IndexOf(item) + 1, added);
+        }
+
+        Push(_undo, new Change(description, before, Items.ToArray(), undo, redo, item));
         _redo.Clear();
         MarkModified();
         Edited?.Invoke(this, item);

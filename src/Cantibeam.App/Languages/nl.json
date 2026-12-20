@@ -1457,5 +1457,16 @@
   "Size of the picture": "Grootte van het beeld",
   "Drag up or down to make the picture smaller or larger, so more or fewer slides fit below it. Double-click for the full width.": "Sleep omhoog of omlaag om het beeld kleiner of groter te maken, zodat er meer of minder dia's onder passen. Dubbelklik voor de volle breedte.",
   "BUTTONS ABOVE THE LIVE PICTURE": "KNOPPEN BOVEN HET LIVEBEELD",
-  "Clear the buttons you never use. Their keyboard shortcuts keep working.": "Vink de knoppen uit die je nooit gebruikt. De sneltoetsen blijven werken."
+  "Clear the buttons you never use. Their keyboard shortcuts keep working.": "Vink de knoppen uit die je nooit gebruikt. De sneltoetsen blijven werken.",
+  "{0} (slides {1})": "{0} (dia's {1})",
+  "The file has none of the chosen slides.": "Het bestand heeft geen van de gekozen dia's.",
+  "Choose at least one slide.": "Kies minstens één dia.",
+  "Write slide numbers, such as 1-3, 5.": "Typ dianummers, zoals 1-3, 5.",
+  "Slides to show": "Dia's om te tonen",
+  "The numbers of the slides, such as 1-3, 5. Empty shows them all. They come in the order you write them.": "De nummers van de dia's, zoals 1-3, 5. Leeg toont ze allemaal. Ze komen in de volgorde waarin je ze typt.",
+  "To use the other slides elsewhere, copy the item in the schedule and choose them there.": "Wil je de andere dia's elders gebruiken, kopieer dan het onderdeel in de liturgie en kies ze daar.",
+  "Copy item": "Onderdeel kopiëren",
+  "Choose slides...": "Dia's kiezen...",
+  "Copy this slide to an item of its own": "Deze dia kopiëren naar een eigen onderdeel",
+  "Split here: a new item from this slide on": "Hier splitsen: nieuw onderdeel vanaf deze dia"
 }

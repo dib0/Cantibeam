@@ -70,6 +70,18 @@ public sealed class DialogServiceTests
         Find.Click(window, "OK");
         Assert.Equal(6, (await shown)!.Seconds);
 
+        // Its slides can be chosen, with a small picture of each.
+        var deck = new Core.Schedules.PresentationItem("news.pptx") { Pages = [.. Enumerable.Range(1, 3).Select(i => TestFiles.Png(h.Data.File($"{i:D3}.png")))] };
+        shown = h.Dialogs.EditSlideshowAsync(deck.Title, 0, false, slides: true, deck);
+        window = await Find.Dialog<SlideshowWindow>(h.Owner);
+        Assert.Equal(3, Find.Named<ItemsControl>(window, "SlideList").ItemCount);
+        Find.Button(window, "None").Command!.Execute(null);
+        UI.Pump();
+        Assert.False(Find.Button(window, "OK").IsEffectivelyEnabled);
+        Find.Named<TextBox>(window, "SlidesBox").Text = "2-3";
+        Find.Click(window, "OK");
+        Assert.Equal("2, 3", (await shown)!.ChosenSlides);
+
         shown = h.Dialogs.EditSlideshowAsync("Photos", 6, true);
         window = await Find.Dialog<SlideshowWindow>(h.Owner);
         Find.Click(window, "Cancel");

@@ -173,10 +173,11 @@ public static class ScheduleItemTypes
             {
                 var presentation = (PresentationItem)item;
                 WriteFile(o, media, presentation.Path, presentation.FileName);
+                Put(o, "slides", presentation.SlideNumbers);
                 WriteTiming(o, presentation);
             },
             Read = static (o, media) => Text(o, "path") is { } path
-                ? new PresentationItem(media(path)) { FileName = StoredName(Text(o, "name"), path), AdvanceSeconds = Number(o, "advanceSeconds"), Loop = Flag(o, "loop") }
+                ? new PresentationItem(media(path)) { FileName = StoredName(Text(o, "name"), path), SlideNumbers = Text(o, "slides"), AdvanceSeconds = Number(o, "advanceSeconds"), Loop = Flag(o, "loop") }
                 : null,
         },
         new()
@@ -309,6 +310,13 @@ public static class ScheduleItemTypes
 
     /// <summary>The most actions one item can have.</summary>
     public const int MaxActions = 20;
+
+    /// <summary>A new item like <paramref name="item"/>, with the same files.</summary>
+    public static ScheduleItem? Copy(ScheduleItem item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        return Load(Save(item, path => path), path => path);
+    }
 
     /// <summary>The item as stored in a schedule file.</summary>
     internal static JsonObject Save(ScheduleItem item, Func<string, string> media)

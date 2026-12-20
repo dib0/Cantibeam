@@ -123,7 +123,32 @@ public sealed class PresentationItem(string path) : TimedItem
     /// <summary>The name the file had when it was added; a schedule file stores media under made-up names.</summary>
     public string FileName { get; init; } = System.IO.Path.GetFileName(path);
 
-    public override string Title => FileName;
+    public override string Title => SlideNumbers is { } chosen ? CoreText.F("{0} (slides {1})", FileName, chosen) : FileName;
+
+    /// <summary>
+    /// The slides to show, such as "1-3, 5", so one presentation can be used in several places with other slides; null
+    /// shows them all. The numbers are those of the file.
+    /// </summary>
+    public string? SlideNumbers
+    {
+        get;
+        set
+        {
+            var chosen = SlideSelection.Parse(value) is { } numbers ? SlideSelection.Format(numbers) : null;
+            if (!string.Equals(field, chosen, StringComparison.Ordinal))
+            {
+                field = chosen;
+                OnPropertyChanged(nameof(SlideNumbers));
+                OnPropertyChanged(nameof(Title));
+            }
+        }
+    }
+
+    /// <summary>The numbers of the slides in the file, in order; empty until rendered.</summary>
+    public IReadOnlyList<int> AllSlides => [.. Pages.Select((page, i) => SlideOf(page, i).Slide).Distinct()];
+
+    /// <summary>The numbers of the slides this item shows, in order; empty until rendered.</summary>
+    public IReadOnlyList<int> SlidesShown => SlideSelection.Parse(SlideNumbers) is { } chosen ? [.. chosen.Intersect(AllSlides)] : AllSlides;
 
     /// <summary>One picture per page, in order; empty until rendered.</summary>
     public IReadOnlyList<string> Pages { get; set; } = [];
@@ -137,16 +162,20 @@ public sealed class PresentationItem(string path) : TimedItem
             return [new Slide { Label = Title, Lines = [Title, Problem ?? CoreText.T("Preparing the slides...")], IsProse = true }];
         }
 
-        return [.. Pages.Select((page, i) => new Slide { Label = CoreText.F("Slide {0}", NumberOf(page, i)), ImagePath = page })];
+        var pages = Pages.Select((page, i) => (Page: page, Number: SlideOf(page, i))).ToLookup(p => p.Number.Slide);
+        var shown = SlidesShown;
+        return shown.Count == 0
+            ? [new Slide { Label = Title, Lines = [Title, CoreText.T("The file has none of the chosen slides.")], IsProse = true }]
+            : [.. shown.SelectMany(n => pages[n]).Select(p => new Slide { Label = CoreText.F("Slide {0}", p.Number.Label), ImagePath = p.Page, Number = p.Number.Slide })];
     }
 
     // A slide that changes on a click has a picture for each step, named 003-1, 003-2 and so on: slide 3.1, 3.2.
-    private static string NumberOf(string page, int index)
+    private static (int Slide, string Label) SlideOf(string page, int index)
     {
         var parts = System.IO.Path.GetFileNameWithoutExtension(page).Split('-');
         return parts.Length == 2 && int.TryParse(parts[0], System.Globalization.CultureInfo.InvariantCulture, out var slide) && int.TryParse(parts[1], System.Globalization.CultureInfo.InvariantCulture, out var step)
-            ? $"{slide}.{step}"
-            : parts.Length == 1 && int.TryParse(parts[0], System.Globalization.CultureInfo.InvariantCulture, out var whole) ? $"{whole}" : $"{index + 1}";
+            ? (slide, $"{slide}.{step}")
+            : parts.Length == 1 && int.TryParse(parts[0], System.Globalization.CultureInfo.InvariantCulture, out var whole) ? (whole, $"{whole}") : (index + 1, $"{index + 1}");
     }
 }
 
