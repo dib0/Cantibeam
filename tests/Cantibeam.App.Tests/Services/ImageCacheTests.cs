@@ -185,6 +185,38 @@ public sealed class ImageCacheTests : IDisposable
     });
 
     [Fact]
+    public Task A_picture_is_ready_when_it_is_announced() => UI.Run(async () =>
+    {
+        var paths = Enumerable.Range(0, 200).Select(i => TestFiles.Png(PathFor($"ready{i}.png"), 4, 4)).ToHashSet(StringComparer.Ordinal);
+        var announced = 0;
+        var missing = 0;
+        void OnLoaded(object? sender, string path)
+        {
+            if (paths.Contains(path))
+            {
+                announced++;
+                missing += ImageCache.IsCached(path) ? 0 : 1;
+            }
+        }
+
+        ImageCache.ImageLoaded += OnLoaded;
+        try
+        {
+            foreach (var path in paths)
+            {
+                ImageCache.TryGet(path);
+            }
+
+            await UI.WaitFor(() => announced == paths.Count, what: "every picture to be announced");
+            Assert.Equal(0, missing);
+        }
+        finally
+        {
+            ImageCache.ImageLoaded -= OnLoaded;
+        }
+    });
+
+    [Fact]
     public Task Decoded_pictures_stay_within_the_memory_budget_dropping_the_least_recently_used() => UI.Run(async () =>
     {
         var paths = Enumerable.Range(0, 26).Select(i => TestFiles.Png(PathFor($"full{i}.png"), 1920, 1080)).ToList();
@@ -195,6 +227,7 @@ public sealed class ImageCacheTests : IDisposable
         }
 
         // 26 full-HD pictures are over 200 MB decoded; the oldest went, the newest stayed.
+        await UI.WaitFor(() => ImageCache.CachedBytes <= ImageCache.MaxBytes, what: "the cache to be trimmed");
         Assert.True(ImageCache.CachedBytes <= ImageCache.MaxBytes, $"{ImageCache.CachedBytes} bytes cached");
         Assert.False(ImageCache.IsCached(paths[0]));
         Assert.True(ImageCache.IsCached(paths[^1]));

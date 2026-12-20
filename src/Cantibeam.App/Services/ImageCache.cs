@@ -76,7 +76,30 @@ public static class ImageCache
         }
     }
 
-    private static Entry NewEntry(string path) => new(new Lazy<Task<Bitmap?>>(() => LoadAsync(path)));
+    private static Entry NewEntry(string path)
+    {
+        Lazy<Task<Bitmap?>>? lazy = null;
+        lazy = new Lazy<Task<Bitmap?>>(() =>
+        {
+            var load = LoadAsync(path);
+
+            // Only once the load has completed: announced from inside it, the picture could still count as not
+            // loaded, so a view asking for it got nothing and Trim counted it as no bytes.
+            load.ContinueWith(
+                _ => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                {
+                    // Waits for the entry to hold this load, when it was started on another thread.
+                    _ = lazy!.Value;
+                    Trim(path);
+                    ImageLoaded?.Invoke(null, path);
+                }),
+                CancellationToken.None,
+                TaskContinuationOptions.ExecuteSynchronously,
+                TaskScheduler.Default);
+            return load;
+        });
+        return new Entry(lazy);
+    }
 
     private static Task<Bitmap?> Use(string path)
     {
@@ -268,14 +291,6 @@ public static class ImageCache
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or NotSupportedException)
             {
                 return null;
-            }
-            finally
-            {
-                Avalonia.Threading.Dispatcher.UIThread.Post(() =>
-                {
-                    Trim(path);
-                    ImageLoaded?.Invoke(null, path);
-                });
             }
         });
     }
