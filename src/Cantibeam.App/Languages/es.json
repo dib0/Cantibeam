@@ -276,8 +276,6 @@
   "Service {0}": "Culto {0}",
   "Could not save schedule": "No se pudo guardar el programa",
   "Unsaved schedule": "Programa sin guardar",
-  "The current schedule has unsaved changes. Discard them?": "El programa actual tiene cambios sin guardar. ¿Descartarlos?",
-  "Discard": "Descartar",
   "Untitled schedule": "Programa sin título",
   "Imported {0} songs.": "{0} cantos importados.",
   "Import Quelea schedule": "Importar programa de Quelea",
@@ -1513,5 +1511,7 @@
   "Look up CCLI numbers on SongSelect (songs: {0})": "Buscar los números CCLI en SongSelect (cantos: {0})",
   "Open the right song on SongSelect in the browser and copy the address of its page. Cantibeam takes the CCLI number from it and opens the next song.": "Abra en el navegador el canto correcto en SongSelect y copie la dirección de su página. Cantibeam toma de ella el número CCLI y abre el canto siguiente.",
   "Taken from SongSelect: {0}": "Tomado de SongSelect: {0}",
-  "Skip": "Omitir"
+  "Skip": "Omitir",
+  "The current schedule has unsaved changes. Do you want to save them?": "El programa actual tiene cambios sin guardar. ¿Quiere guardarlos?",
+  "Don't save": "No guardar"
 }

@@ -276,8 +276,6 @@
   "Service {0}": "Gottesdienst {0}",
   "Could not save schedule": "Der Ablauf konnte nicht gespeichert werden",
   "Unsaved schedule": "Ablauf nicht gespeichert",
-  "The current schedule has unsaved changes. Discard them?": "Der aktuelle Ablauf hat ungespeicherte Änderungen. Verwerfen?",
-  "Discard": "Verwerfen",
   "Untitled schedule": "Unbenannter Ablauf",
   "Imported {0} songs.": "{0} Lieder importiert.",
   "Import Quelea schedule": "Quelea-Ablauf importieren",
@@ -1513,5 +1511,7 @@
   "Look up CCLI numbers on SongSelect (songs: {0})": "CCLI-Nummern auf SongSelect nachschlagen (Lieder: {0})",
   "Open the right song on SongSelect in the browser and copy the address of its page. Cantibeam takes the CCLI number from it and opens the next song.": "Öffnen Sie im Browser das richtige Lied auf SongSelect und kopieren Sie die Adresse der Seite. Cantibeam entnimmt ihr die CCLI-Nummer und öffnet das nächste Lied.",
   "Taken from SongSelect: {0}": "Von SongSelect übernommen: {0}",
-  "Skip": "Überspringen"
+  "Skip": "Überspringen",
+  "The current schedule has unsaved changes. Do you want to save them?": "Der aktuelle Ablauf hat nicht gespeicherte Änderungen. Möchten Sie sie speichern?",
+  "Don't save": "Nicht speichern"
 }

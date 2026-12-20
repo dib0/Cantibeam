@@ -80,6 +80,20 @@ internal sealed class FakeDialogs : IDialogService
         return Task.FromResult(ConfirmResults.Dequeue());
     }
 
+    /// <summary>Answers to "save the changes?"; without one, <see cref="ConfirmResults"/> says whether they can be lost.</summary>
+    public Queue<UnsavedChoice> SaveChoices { get; } = new();
+
+    public async Task<UnsavedChoice> AskToSaveAsync(string title, string message)
+    {
+        if (SaveChoices.TryDequeue(out var choice))
+        {
+            Confirms.Add((title, message, choice.ToString()));
+            return choice;
+        }
+
+        return await ConfirmAsync(title, message) ? UnsavedChoice.Discard : UnsavedChoice.Cancel;
+    }
+
     public Task<Song?> EditSongAsync(Song song)
     {
         EditedSongs.Add(song);

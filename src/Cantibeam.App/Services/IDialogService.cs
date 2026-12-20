@@ -26,6 +26,9 @@ public interface IDialogService
     /// <summary>Asks a question; true for the confirm button. <paramref name="cancelText"/> null shows Cancel.</summary>
     Task<bool> ConfirmAsync(string title, string message, string confirmText = "OK", string? cancelText = null);
 
+    /// <summary>Asks whether to save changes before they are lost: save, do not save, or cancel what was going to happen.</summary>
+    Task<UnsavedChoice> AskToSaveAsync(string title, string message);
+
     Task<Song?> EditSongAsync(Song song);
 
     /// <summary>

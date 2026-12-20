@@ -1031,7 +1031,7 @@
  },
  {
   "id": 342,
-  "text": "De titel van het venster toont de naam van de liturgie, met een sterretje als er niet-opgeslagen wijzigingen zijn."
+  "text": "De titel van het venster toont de naam van de liturgie, met een sterretje als er niet-opgeslagen wijzigingen zijn. Sluit je Cantibeam of open je een andere liturgie terwijl er wijzigingen niet zijn opgeslagen, dan vraagt het of je ze wilt opslaan: <b>Opslaan</b>, <b>Niet opslaan</b>, of <b>Annuleren</b> om terug te gaan."
  },
  {
   "id": 343,

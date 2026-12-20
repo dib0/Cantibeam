@@ -1,3 +1,4 @@
+using Cantibeam.App.Services;
 using Cantibeam.Core.Recovery;
 using Cantibeam.Core.Schedules;
 using Cantibeam.Core.Songs;
@@ -375,6 +376,34 @@ public sealed class MainWindowViewModelScheduleTests
         await h.Vm.NewScheduleCommand.ExecuteAsync(null);
         Assert.Equal(2, h.Dialogs.Confirms.Count);
         Assert.True(await h.Vm.ConfirmDiscardAsync());
+    });
+
+    [Fact]
+    public Task Unsaved_changes_can_be_saved_before_the_schedule_goes() => UI.Run(async () =>
+    {
+        using var h = await WithItemsAsync("A");
+        var path = h.Data.File("Sunday.cbschedule");
+
+        // Without a file it asks for one; cancelling there keeps the schedule.
+        h.Dialogs.SaveChoices.Enqueue(UnsavedChoice.Save);
+        h.Dialogs.SaveFileResults.Enqueue(null);
+        Assert.False(await h.Vm.ConfirmDiscardAsync());
+
+        // A file that cannot be written does not lose the changes either.
+        h.Dialogs.SaveChoices.Enqueue(UnsavedChoice.Save);
+        h.Dialogs.SaveFileResults.Enqueue(h.Data.Root);
+        Assert.False(await h.Vm.ConfirmDiscardAsync());
+        Assert.Equal("Could not save schedule", h.Dialogs.Messages.Single().Title);
+
+        h.Dialogs.SaveChoices.Enqueue(UnsavedChoice.Cancel);
+        Assert.False(await h.Vm.ConfirmDiscardAsync());
+
+        h.Dialogs.SaveChoices.Enqueue(UnsavedChoice.Save);
+        h.Dialogs.SaveFileResults.Enqueue(path);
+        Assert.True(await h.Vm.ConfirmDiscardAsync());
+        Assert.True(File.Exists(path));
+        Assert.True(await h.Vm.ConfirmDiscardAsync()); // Saved: nothing to ask.
+        Assert.Equal(4, h.Dialogs.Confirms.Count);
     });
 
     [Fact]

@@ -78,7 +78,7 @@ public sealed class MainWindowTests
             UI.Pump();
             if (Window.OwnedWindows.OfType<MessageWindow>().FirstOrDefault(w => w.IsVisible) is { } question)
             {
-                Find.Click(question, "Discard");
+                Find.Click(question, "Don't save");
             }
 
             await UI.WaitFor(() => !Window.IsVisible, what: "the window to close");
@@ -241,7 +241,7 @@ public sealed class MainWindowTests
         Assert.Equal("Unsaved", Assert.Single(vm.ScheduleItems).Title);
 
         opening = h.Window.OnStartedAgainAsync([path]);
-        Find.Click(await Find.Dialog<MessageWindow>(h.Window), "Discard");
+        Find.Click(await Find.Dialog<MessageWindow>(h.Window), "Don't save");
         await opening;
         Assert.Equal("Welcome", Assert.Single(vm.ScheduleItems).Title);
 
@@ -707,7 +707,7 @@ public sealed class MainWindowTests
         Find.Click(question, "Cancel");
         Assert.Equal(3, vm.ScheduleItems.Count);
         Drop(await FilesAsync(path), point);
-        Find.Click(await Find.Dialog<MessageWindow>(h.Window), "Discard");
+        Find.Click(await Find.Dialog<MessageWindow>(h.Window), "Don't save");
         await UI.WaitFor(() => vm.ScheduleItems.Count == 1, what: "the dropped schedule");
     });
 
@@ -734,7 +734,7 @@ public sealed class MainWindowTests
         Assert.True(h.Window.IsVisible);
 
         Find.ClickMenu(h.Window, "E_xit");
-        Find.Click(await Find.Dialog<MessageWindow>(h.Window), "Discard");
+        Find.Click(await Find.Dialog<MessageWindow>(h.Window), "Don't save");
         await UI.WaitFor(() => !h.Window.IsVisible, what: "the window to close");
     });
 

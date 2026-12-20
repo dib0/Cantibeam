@@ -275,6 +275,18 @@ public sealed class DialogServiceTests
         var no = h.Dialogs.ConfirmAsync("Delete", "Delete it?");
         Find.Click(await Find.Dialog<MessageWindow>(h.Owner), "Cancel");
         Assert.False(await no);
+
+        foreach (var (button, choice) in new[] { ("Save", UnsavedChoice.Save), ("Don't save", UnsavedChoice.Discard), ("Cancel", UnsavedChoice.Cancel) })
+        {
+            var asked = h.Dialogs.AskToSaveAsync("Unsaved", "Save it?");
+            Find.Click(await Find.Dialog<MessageWindow>(h.Owner), button);
+            Assert.Equal(choice, await asked);
+        }
+
+        // Closing the question with its cross loses nothing.
+        var closed = h.Dialogs.AskToSaveAsync("Unsaved", "Save it?");
+        (await Find.Dialog<MessageWindow>(h.Owner)).Close();
+        Assert.Equal(UnsavedChoice.Cancel, await closed);
     });
 
     [Fact]

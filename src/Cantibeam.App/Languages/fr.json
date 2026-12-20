@@ -276,8 +276,6 @@
   "Service {0}": "Culte {0}",
   "Could not save schedule": "Le déroulement n'a pas pu être enregistré",
   "Unsaved schedule": "Déroulement non enregistré",
-  "The current schedule has unsaved changes. Discard them?": "Le déroulement actuel contient des modifications non enregistrées. Les abandonner ?",
-  "Discard": "Abandonner",
   "Untitled schedule": "Déroulement sans titre",
   "Imported {0} songs.": "{0} chants importés.",
   "Import Quelea schedule": "Importer un déroulement Quelea",
@@ -1513,5 +1511,7 @@
   "Look up CCLI numbers on SongSelect (songs: {0})": "Rechercher les numéros CCLI sur SongSelect (chants : {0})",
   "Open the right song on SongSelect in the browser and copy the address of its page. Cantibeam takes the CCLI number from it and opens the next song.": "Ouvrez le bon chant sur SongSelect dans le navigateur et copiez l'adresse de sa page. Cantibeam y prend le numéro CCLI et ouvre le chant suivant.",
   "Taken from SongSelect: {0}": "Repris de SongSelect : {0}",
-  "Skip": "Passer"
+  "Skip": "Passer",
+  "The current schedule has unsaved changes. Do you want to save them?": "Le déroulement actuel contient des modifications non enregistrées. Voulez-vous les enregistrer ?",
+  "Don't save": "Ne pas enregistrer"
 }

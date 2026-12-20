@@ -1031,7 +1031,7 @@
  },
  {
   "id": 342,
-  "text": "Der Fenstertitel zeigt den Namen des Ablaufs, mit einem Sternchen, wenn es ungespeicherte Änderungen gibt."
+  "text": "Der Fenstertitel zeigt den Namen des Ablaufs, mit einem Sternchen, wenn es ungespeicherte Änderungen gibt. Wenn Sie Cantibeam schließen oder einen anderen Ablauf öffnen und Änderungen nicht gespeichert sind, fragt es, ob Sie sie speichern möchten: <b>Speichern</b>, <b>Nicht speichern</b> oder <b>Abbrechen</b>, um zurückzugehen."
  },
  {
   "id": 343,

@@ -276,8 +276,6 @@
   "Service {0}": "Dienst {0}",
   "Could not save schedule": "De liturgie kon niet worden opgeslagen",
   "Unsaved schedule": "Liturgie niet opgeslagen",
-  "The current schedule has unsaved changes. Discard them?": "De huidige liturgie heeft wijzigingen die niet zijn opgeslagen. Weggooien?",
-  "Discard": "Weggooien",
   "Untitled schedule": "Naamloze liturgie",
   "Imported {0} songs.": "{0} liederen geïmporteerd.",
   "Import Quelea schedule": "Quelea-liturgie importeren",
@@ -1513,5 +1511,7 @@
   "Look up CCLI numbers on SongSelect (songs: {0})": "CCLI-nummers opzoeken op SongSelect (liederen: {0})",
   "Open the right song on SongSelect in the browser and copy the address of its page. Cantibeam takes the CCLI number from it and opens the next song.": "Open in de browser het juiste lied op SongSelect en kopieer het adres van de pagina. Cantibeam haalt het CCLI-nummer eruit en opent het volgende lied.",
   "Taken from SongSelect: {0}": "Overgenomen van SongSelect: {0}",
-  "Skip": "Overslaan"
+  "Skip": "Overslaan",
+  "The current schedule has unsaved changes. Do you want to save them?": "De huidige liturgie heeft wijzigingen die niet zijn opgeslagen. Wil je ze opslaan?",
+  "Don't save": "Niet opslaan"
 }

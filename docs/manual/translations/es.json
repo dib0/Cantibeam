@@ -1031,7 +1031,7 @@
  },
  {
   "id": 342,
-  "text": "El título de la ventana muestra el nombre del programa, con un asterisco cuando hay cambios sin guardar."
+  "text": "El título de la ventana muestra el nombre del programa, con un asterisco cuando hay cambios sin guardar. Si cierra Cantibeam o abre otro programa con cambios sin guardar, pregunta si quiere guardarlos: <b>Guardar</b>, <b>No guardar</b> o <b>Cancelar</b> para volver."
  },
  {
   "id": 343,

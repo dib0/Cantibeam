@@ -1031,7 +1031,7 @@
  },
  {
   "id": 342,
-  "text": "The window title shows the schedule name, with an asterisk when there are unsaved changes."
+  "text": "The window title shows the schedule name, with an asterisk when there are unsaved changes. When you close Cantibeam or open another schedule with changes unsaved, it asks whether to save them: <b>Save</b>, <b>Don't save</b> or <b>Cancel</b> to go back."
  },
  {
   "id": 343,

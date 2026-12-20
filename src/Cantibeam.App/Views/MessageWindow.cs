@@ -4,10 +4,11 @@ using Avalonia.Layout;
 
 namespace Cantibeam.App.Views;
 
-/// <summary>A small message or confirmation dialog.</summary>
+/// <summary>A small message or question, answered with one of its buttons.</summary>
 public sealed class MessageWindow : Window
 {
-    private MessageWindow(string title, string message, string? confirmText, string cancelText)
+    // The first button is the default (Enter), the last one also answers to Esc.
+    private MessageWindow(string title, string message, params (string Text, object Answer)[] answers)
     {
         Title = title;
         Width = 480;
@@ -17,16 +18,18 @@ public sealed class MessageWindow : Window
         ShowInTaskbar = false;
 
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right };
-        if (confirmText is not null)
+        for (var i = 0; i < answers.Length; i++)
         {
-            var ok = new Button { Content = confirmText, IsDefault = true, Classes = { "accent" } };
-            ok.Click += (_, _) => Close(true);
-            buttons.Children.Add(ok);
-        }
+            var (text, answer) = answers[i];
+            var button = new Button { Content = text, IsDefault = i == 0, IsCancel = i == answers.Length - 1 };
+            if (i == 0 && answers.Length > 1)
+            {
+                button.Classes.Add("accent");
+            }
 
-        var cancel = new Button { Content = cancelText, IsCancel = true, IsDefault = confirmText is null };
-        cancel.Click += (_, _) => Close(false);
-        buttons.Children.Add(cancel);
+            button.Click += (_, _) => Close(answer);
+            buttons.Children.Add(button);
+        }
 
         Content = new StackPanel
         {
@@ -41,8 +44,14 @@ public sealed class MessageWindow : Window
     }
 
     public static Task ShowAsync(Window owner, string title, string message) =>
-        new MessageWindow(title, message, null, Services.Loc.T("OK")).ShowDialog<bool>(owner);
+        new MessageWindow(title, message, (Services.Loc.T("OK"), false)).ShowDialog<bool>(owner);
 
     public static Task<bool> ConfirmAsync(Window owner, string title, string message, string confirmText, string? cancelText = null) =>
-        new MessageWindow(title, message, confirmText, cancelText ?? Services.Loc.T("Cancel")).ShowDialog<bool>(owner);
+        new MessageWindow(title, message, (confirmText, true), (cancelText ?? Services.Loc.T("Cancel"), false)).ShowDialog<bool>(owner);
+
+    public static Task<Services.UnsavedChoice> AskToSaveAsync(Window owner, string title, string message) =>
+        new MessageWindow(title, message,
+            (Services.Loc.T("Save"), Services.UnsavedChoice.Save),
+            (Services.Loc.T("Don't save"), Services.UnsavedChoice.Discard),
+            (Services.Loc.T("Cancel"), Services.UnsavedChoice.Cancel)).ShowDialog<Services.UnsavedChoice>(owner);
 }

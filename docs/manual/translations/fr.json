@@ -1031,7 +1031,7 @@
  },
  {
   "id": 342,
-  "text": "Le titre de la fenêtre affiche le nom du déroulement, avec un astérisque quand il y a des modifications non enregistrées."
+  "text": "Le titre de la fenêtre affiche le nom du déroulement, avec un astérisque quand il y a des modifications non enregistrées. Si vous fermez Cantibeam ou ouvrez un autre déroulement alors que des modifications ne sont pas enregistrées, il demande s'il faut les enregistrer : <b>Enregistrer</b>, <b>Ne pas enregistrer</b> ou <b>Annuler</b> pour revenir."
  },
  {
   "id": 343,

@@ -1920,9 +1920,28 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             }
         });
 
-    public async Task<bool> ConfirmDiscardAsync() =>
-        !Document.IsModified || ScheduleItems.Count == 0
-        || await _dialogs.ConfirmAsync(Loc.T("Unsaved schedule"), Loc.T("The current schedule has unsaved changes. Discard them?"), Loc.T("Discard"));
+    /// <summary>
+    /// Asks to save the open schedule before it goes away: at closing, and before another schedule takes its place.
+    /// Returns false when that must not happen: the user cancelled, also in the window for the file name, or it could not be saved.
+    /// </summary>
+    public async Task<bool> ConfirmDiscardAsync()
+    {
+        if (!Document.IsModified || ScheduleItems.Count == 0)
+        {
+            return true;
+        }
+
+        switch (await _dialogs.AskToSaveAsync(Loc.T("Unsaved schedule"), Loc.T("The current schedule has unsaved changes. Do you want to save them?")))
+        {
+            case UnsavedChoice.Save:
+                await SaveScheduleAsync();
+                return !Document.IsModified;
+            case UnsavedChoice.Discard:
+                return true;
+            default:
+                return false;
+        }
+    }
 
     /// <summary>Another schedule was opened: the live item went with the old one, so treat it like a removed item.</summary>
     private void OnScheduleReplaced()

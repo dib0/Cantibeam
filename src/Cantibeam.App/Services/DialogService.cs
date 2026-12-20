@@ -41,6 +41,8 @@ public sealed class DialogService(Window owner, AppServices services) : IDialogS
     public Task<bool> ConfirmAsync(string title, string message, string confirmText = "OK", string? cancelText = null) =>
         MessageWindow.ConfirmAsync(owner, title, message, confirmText, cancelText);
 
+    public Task<UnsavedChoice> AskToSaveAsync(string title, string message) => MessageWindow.AskToSaveAsync(owner, title, message);
+
     public async Task<Song?> EditSongAsync(Song song)
     {
         var vm = await SongEditorAsync(song);
