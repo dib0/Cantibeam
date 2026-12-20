@@ -28,6 +28,9 @@ public sealed record HealthInputs
 
     public bool IsProjectorOpen { get; init; }
 
+    /// <summary>The projector was turned off with its button, so it is closed on purpose.</summary>
+    public bool IsProjectorOff { get; init; }
+
     /// <summary>The projector picture goes over the network instead of to a screen.</summary>
     public bool IsProjectorOverNdi { get; init; }
 
@@ -141,7 +144,9 @@ public static class ServiceHealth
         var name = Loc.T("Projector");
         if (!i.IsProjectorOpen)
         {
-            return i.IsLive
+            return i.IsLive && i.IsProjectorOff
+                ? new HealthCheck(name, HealthLevel.Warning, Loc.T("The projector is off. Turn it on with the projector button to show what is live."))
+                : i.IsLive
                 ? new HealthCheck(name, HealthLevel.Problem, Loc.T("Something is live, but the projector window is closed."))
                 : new HealthCheck(name, HealthLevel.Good, Loc.T("Not shown; nothing is live."));
         }

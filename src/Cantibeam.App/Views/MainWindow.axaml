@@ -775,7 +775,7 @@
                     </Flyout>
                   </Button.Flyout>
                 </Button>
-                <ToggleButton Classes="square" AutomationProperties.Name="Projector" ToolTip.Tip="Show or hide the projector window (Ctrl+Shift+P)" IsChecked="{Binding IsProjectorOpen, Mode=OneWay}" Command="{Binding ToggleProjectorCommand}"><PathIcon Data="{StaticResource Icon.Monitor}" /></ToggleButton>
+                <ToggleButton Classes="square" AutomationProperties.Name="Projector" ToolTip.Tip="Turn the projector off to show another program on it, and on again (Ctrl+Shift+P)" IsChecked="{Binding IsProjectorOpen, Mode=OneWay}" Command="{Binding ToggleProjectorCommand}"><PathIcon Data="{StaticResource Icon.Monitor}" /></ToggleButton>
               </WrapPanel>
               <StackPanel x:Name="LiveTitle" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top" Margin="0,7,0,0">
                 <PathIcon Classes="header" Data="{StaticResource Icon.Live}" Foreground="{DynamicResource LiveBrush}" />
@@ -798,6 +798,14 @@
                       </Viewbox>
                       <TextBlock Text="Press Ctrl+B or the black screen button to show the picture again" FontSize="48" Foreground="White" Opacity="0.8"
                                  MaxWidth="1600" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" />
+                    </StackPanel>
+                  </Border>
+                  <!-- The projector was turned off, as while PowerPoint has the screen: what is live here is not shown there. -->
+                  <Border x:Name="OffSign" IsVisible="{Binding IsProjectorOff}" IsHitTestVisible="False" VerticalAlignment="Top"
+                          Background="#E0000000" BorderBrush="{DynamicResource LiveBrush}" BorderThickness="0,0,0,12" Padding="40,24">
+                    <StackPanel Spacing="8">
+                      <TextBlock Text="PROJECTOR OFF" FontSize="96" FontWeight="Bold" Foreground="{DynamicResource LiveBrush}" HorizontalAlignment="Center" />
+                      <TextBlock Text="Press the projector button to show this picture" FontSize="48" Foreground="White" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" />
                     </StackPanel>
                   </Border>
                 </Panel>

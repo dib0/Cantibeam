@@ -47,6 +47,7 @@ public sealed class ServiceHealthTests
     public void The_projector()
     {
         Assert.Equal(HealthLevel.Problem, Check(Healthy with { IsProjectorOpen = false }, "Projector").Level);
+        Assert.Equal(HealthLevel.Warning, Check(Healthy with { IsProjectorOpen = false, IsProjectorOff = true }, "Projector").Level);
         Assert.Equal((HealthLevel.Good, "Not shown; nothing is live."), Check(Healthy with { IsProjectorOpen = false, IsLive = false }, "Projector") is var c ? (c.Level, c.Message) : default);
         Assert.Equal(HealthLevel.Warning, Check(Healthy with { ScreenCount = 1 }, "Projector").Level);
     }

@@ -75,7 +75,7 @@ The main window has four panels, left to right: **library** (songs, Bible, media
 | Esc (in the live panel) | Clear the live screen |
 | Ctrl+Z | Undo the last schedule change (add, remove, move, drop, song, announcement or timer edit) or Clear live, whichever came last |
 | Ctrl+Y, Ctrl+Shift+Z | Redo |
-| Ctrl+Shift+P | Show or hide the projector window |
+| Ctrl+Shift+P | Turn the projector off, to show another program on it, and on again |
 | Ctrl+P | Print the selected song's song sheet |
 | Alt+Up / Alt+Down, Delete | Reorder or remove schedule items |
 | Ctrl+N, Ctrl+O, Ctrl+S | New song, open schedule, save schedule |

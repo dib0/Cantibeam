@@ -553,7 +553,6 @@
   "The unsaved schedule was restored. Save it to keep it.": "Le déroulement non enregistré a été restauré. Enregistrez-le pour le garder.",
   "The song “{0}” was being edited when Cantibeam stopped. Open it in the song editor with those changes?": "Le chant « {0} » était en cours de modification quand Cantibeam s'est arrêté. L'ouvrir dans l'éditeur avec ces modifications ?",
   "The unsaved work could not be restored: {0}": "Le travail non enregistré n'a pas pu être restauré : {0}",
-  "Show or hide the projector window (Ctrl+Shift+P)": "Afficher ou masquer la fenêtre de projection (Ctrl+Maj+P)",
   "Open _log folder": "Ouvrir le dossier des _journaux",
   "Something went wrong: {0} Cantibeam kept running. Details are in the log (Help > Open log folder).": "Une erreur s’est produite : {0} Cantibeam continue de fonctionner. Les détails sont dans le journal (Aide > Ouvrir le dossier des journaux).",
   "Something went wrong: {0} Cantibeam kept running.": "Une erreur s’est produite : {0} Cantibeam continue de fonctionner.",
@@ -1445,5 +1444,9 @@
   "Replace": "Remplacer",
   "This schedule only": "Ce déroulement seulement",
   "“{0}” is changed in this schedule only.": "« {0} » est modifié dans ce déroulement uniquement.",
-  "Saved “{0}”. The schedule keeps its own version of this song.": "« {0} » enregistré. Le déroulement garde sa propre version de ce chant."
+  "Saved “{0}”. The schedule keeps its own version of this song.": "« {0} » enregistré. Le déroulement garde sa propre version de ce chant.",
+  "PROJECTOR OFF": "PROJECTEUR ÉTEINT",
+  "Press the projector button to show this picture": "Appuyez sur le bouton Projecteur pour afficher cette image",
+  "The projector is off. Turn it on with the projector button to show what is live.": "Le projecteur est éteint. Rallumez-le avec le bouton Projecteur pour afficher ce qui est en direct.",
+  "Turn the projector off to show another program on it, and on again (Ctrl+Shift+P)": "Éteindre le projecteur pour y afficher un autre programme, puis le rallumer (Ctrl+Maj+P)"
 }

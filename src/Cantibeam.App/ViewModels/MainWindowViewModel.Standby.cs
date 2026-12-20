@@ -139,6 +139,7 @@ public sealed partial class MainWindowViewModel
 
         IsStandbyTakenOver = true;
         ShowStandbyState(state);
+        IsProjectorOff = false;
         if (!IsProjectorOpen)
         {
             _projector?.ShowProjector();

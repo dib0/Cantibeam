@@ -553,7 +553,6 @@
   "The unsaved schedule was restored. Save it to keep it.": "Der nicht gespeicherte Ablauf wurde wiederhergestellt. Speichern Sie ihn, um ihn zu behalten.",
   "The song “{0}” was being edited when Cantibeam stopped. Open it in the song editor with those changes?": "Das Lied „{0}“ wurde bearbeitet, als Cantibeam stoppte. Mit diesen Änderungen im Lied-Editor öffnen?",
   "The unsaved work could not be restored: {0}": "Die nicht gespeicherte Arbeit konnte nicht wiederhergestellt werden: {0}",
-  "Show or hide the projector window (Ctrl+Shift+P)": "Das Projektorfenster ein- oder ausblenden (Strg+Umschalt+P)",
   "Open _log folder": "_Protokollordner öffnen",
   "Something went wrong: {0} Cantibeam kept running. Details are in the log (Help > Open log folder).": "Etwas ist schiefgegangen: {0} Cantibeam läuft weiter. Details stehen im Protokoll (Hilfe > Protokollordner öffnen).",
   "Something went wrong: {0} Cantibeam kept running.": "Etwas ist schiefgegangen: {0} Cantibeam läuft weiter.",
@@ -1445,5 +1444,9 @@
   "Replace": "Ersetzen",
   "This schedule only": "Nur dieser Ablauf",
   "“{0}” is changed in this schedule only.": "„{0}“ ist nur in diesem Ablauf geändert.",
-  "Saved “{0}”. The schedule keeps its own version of this song.": "„{0}“ gespeichert. Der Ablauf behält seine eigene Fassung dieses Liedes."
+  "Saved “{0}”. The schedule keeps its own version of this song.": "„{0}“ gespeichert. Der Ablauf behält seine eigene Fassung dieses Liedes.",
+  "PROJECTOR OFF": "PROJEKTOR AUS",
+  "Press the projector button to show this picture": "Drücken Sie die Projektor-Schaltfläche, um dieses Bild zu zeigen",
+  "The projector is off. Turn it on with the projector button to show what is live.": "Der Projektor ist aus. Schalten Sie ihn mit der Projektor-Schaltfläche ein, um zu zeigen, was live ist.",
+  "Turn the projector off to show another program on it, and on again (Ctrl+Shift+P)": "Den Projektor ausschalten, um ein anderes Programm darauf zu zeigen, und wieder einschalten (Strg+Umschalt+P)"
 }

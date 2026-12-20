@@ -553,7 +553,6 @@
   "The unsaved schedule was restored. Save it to keep it.": "De niet-opgeslagen liturgie is hersteld. Sla die op om hem te bewaren.",
   "The song “{0}” was being edited when Cantibeam stopped. Open it in the song editor with those changes?": "Het lied “{0}” werd bewerkt toen Cantibeam stopte. Openen in de liededitor met die wijzigingen?",
   "The unsaved work could not be restored: {0}": "Het niet-opgeslagen werk kon niet worden hersteld: {0}",
-  "Show or hide the projector window (Ctrl+Shift+P)": "Het projectorvenster tonen of verbergen (Ctrl+Shift+P)",
   "Open _log folder": "_Logmap openen",
   "Something went wrong: {0} Cantibeam kept running. Details are in the log (Help > Open log folder).": "Er ging iets mis: {0} Cantibeam draait gewoon door. Details staan in het logboek (Help > Logmap openen).",
   "Something went wrong: {0} Cantibeam kept running.": "Er ging iets mis: {0} Cantibeam draait gewoon door.",
@@ -1445,5 +1444,9 @@
   "Replace": "Vervangen",
   "This schedule only": "Alleen deze liturgie",
   "“{0}” is changed in this schedule only.": "“{0}” is alleen in deze liturgie gewijzigd.",
-  "Saved “{0}”. The schedule keeps its own version of this song.": "“{0}” opgeslagen. De liturgie houdt haar eigen versie van dit lied."
+  "Saved “{0}”. The schedule keeps its own version of this song.": "“{0}” opgeslagen. De liturgie houdt haar eigen versie van dit lied.",
+  "PROJECTOR OFF": "PROJECTOR UIT",
+  "Press the projector button to show this picture": "Druk op de projectorknop om dit beeld te tonen",
+  "The projector is off. Turn it on with the projector button to show what is live.": "De projector staat uit. Zet hem aan met de projectorknop om te tonen wat live is.",
+  "Turn the projector off to show another program on it, and on again (Ctrl+Shift+P)": "Zet de projector uit om er een ander programma op te tonen, en weer aan (Ctrl+Shift+P)"
 }

@@ -386,6 +386,17 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     public partial bool IsProjectorOpen { get; set; }
 
+    /// <summary>
+    /// The projector was turned off with its button, as while PowerPoint has the screen. Going live then changes the live
+    /// picture without opening the projector over the other program; the button shows it again.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool IsProjectorOff { get; private set; }
+
+    // Clear live was pressed while the projector was off. Nobody saw anything change, so it was most likely a stray
+    // Esc meant for the other program: turning the projector on puts the picture back.
+    private bool _clearedWhileOff;
+
     /// <summary>Notices scrolling over the projector.</summary>
     public NoticeBoard Notices { get; } = new();
 
@@ -2001,7 +2012,12 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         {
             _songUse = RecordSongUseAsync(song.Song);
         }
-        if (!IsProjectorOpen)
+
+        if (IsProjectorOff)
+        {
+            StatusText = Loc.T("The projector is off. Turn it on with the projector button to show what is live.");
+        }
+        else if (!IsProjectorOpen)
         {
             _projector?.ShowProjector();
             IsProjectorOpen = _projector?.IsProjectorOpen ?? false;
@@ -2342,6 +2358,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         var remembered = Live.Item is not null;
         LiveControl.Clear(remember: true);
         _clearIsLatest = remembered;
+        _clearedWhileOff = remembered && IsProjectorOff;
         UndoClearLiveCommand.NotifyCanExecuteChanged();
         NotifyUndo();
         if (remembered)
@@ -2438,6 +2455,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         if (_projector.IsProjectorOpen)
         {
             _projector.HideProjector();
+            IsProjectorOff = !_projector.IsProjectorOpen;
         }
         else if (_services.Settings.ProjectorScreen == Core.Settings.ScreenMatcher.None)
         {
@@ -2446,6 +2464,12 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         }
         else
         {
+            if (_clearedWhileOff && CanUndoClearLive())
+            {
+                UndoClearLive();
+            }
+
+            IsProjectorOff = false;
             _projector.ShowProjector();
         }
 
@@ -2492,6 +2516,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             RefreshPreview(Preview.SelectedIndex);
             _projector?.ApplyScreenSettings();
             IsProjectorOpen = _projector?.IsProjectorOpen ?? false;
+            IsProjectorOff &= !IsProjectorOpen;
             Shortcuts.Load(_services.Settings);
             SettingsApplied?.Invoke(this, EventArgs.Empty);
         }

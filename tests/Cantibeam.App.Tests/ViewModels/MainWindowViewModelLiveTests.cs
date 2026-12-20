@@ -192,6 +192,42 @@ public sealed class MainWindowViewModelLiveTests
     });
 
     [Fact]
+    public Task A_projector_that_was_turned_off_stays_off_and_shows_the_live_item_when_turned_on() => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        var vm = h.Vm;
+        var first = new TextItem("First", "one");
+        var second = new TextItem("Second", "two");
+        vm.InsertItem(second, 0);
+        vm.InsertItem(first, 0);
+        vm.GoLiveCommand.Execute(null);
+        Assert.True(vm.IsProjectorOpen);
+
+        // Off for PowerPoint: going live must not open the projector over it.
+        vm.ToggleProjectorCommand.Execute(null);
+        Assert.True(vm.IsProjectorOff);
+        vm.SelectedScheduleItem = second;
+        vm.GoLiveCommand.Execute(null);
+        Assert.False(vm.IsProjectorOpen);
+        Assert.Same(second, vm.Live.Item);
+        Assert.StartsWith("The projector is off.", vm.StatusText, StringComparison.Ordinal);
+
+        // One Esc too many at the end of the PowerPoint show: turning the projector on still shows the live item.
+        vm.ClearLiveCommand.Execute(null);
+        Assert.Null(vm.Live.Item);
+        vm.ToggleProjectorCommand.Execute(null);
+        Assert.True(vm.IsProjectorOpen);
+        Assert.False(vm.IsProjectorOff);
+        Assert.Same(second, vm.Live.Item);
+
+        // Cleared while the projector showed it: that was meant, and stays cleared.
+        vm.ClearLiveCommand.Execute(null);
+        vm.ToggleProjectorCommand.Execute(null);
+        vm.ToggleProjectorCommand.Execute(null);
+        Assert.Null(vm.Live.Item);
+    });
+
+    [Fact]
     public Task The_projector_toggles_and_explains_a_screen_set_to_none() => UI.Run(async () =>
     {
         using var h = await MainHarness.CreateAsync();

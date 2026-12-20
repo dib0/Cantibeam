@@ -253,8 +253,12 @@ public sealed class ProjectorHost(Window owner, MainWindowViewModel viewModel, A
         window.Position = screen.Bounds.Position;
         window.Width = screen.Bounds.Width / screen.Scaling;
         window.Height = screen.Bounds.Height / screen.Scaling;
-        window.Topmost = true;
         window.Show();
         window.WindowState = WindowState.FullScreen;
+
+        // Set again even when it was on: that puts the window above another full-screen program on this screen, such as a
+        // PowerPoint show, also when Cantibeam is not the active program.
+        window.Topmost = false;
+        window.Topmost = true;
     }
 }

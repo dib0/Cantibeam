@@ -79,6 +79,7 @@ public sealed partial class MainWindowViewModel
         {
             ScreenCount = _projector?.Screens.Count ?? 1,
             IsProjectorOpen = _projector?.IsProjectorOpen ?? false,
+            IsProjectorOff = IsProjectorOff,
             IsProjectorOverNdi = settings.ProjectorScreen == Core.Settings.ScreenMatcher.Ndi,
             IsLive = Live.Item is not null || LiveControl.IsBlack || LiveControl.IsLogoShown,
             MediaBusyFor = playback.BusyFor > background.BusyFor ? playback.BusyFor : background.BusyFor,

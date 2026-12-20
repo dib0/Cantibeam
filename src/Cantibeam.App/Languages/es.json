@@ -553,7 +553,6 @@
   "The unsaved schedule was restored. Save it to keep it.": "Se restauró el programa sin guardar. Guárdelo para conservarlo.",
   "The song “{0}” was being edited when Cantibeam stopped. Open it in the song editor with those changes?": "El canto «{0}» se estaba editando cuando Cantibeam se detuvo. ¿Abrirlo en el editor con esos cambios?",
   "The unsaved work could not be restored: {0}": "No se pudo restaurar el trabajo sin guardar: {0}",
-  "Show or hide the projector window (Ctrl+Shift+P)": "Mostrar u ocultar la ventana del proyector (Ctrl+Mayús+P)",
   "Open _log folder": "Abrir carpeta de _registros",
   "Something went wrong: {0} Cantibeam kept running. Details are in the log (Help > Open log folder).": "Algo salió mal: {0} Cantibeam sigue funcionando. Los detalles están en el registro (Ayuda > Abrir carpeta de registros).",
   "Something went wrong: {0} Cantibeam kept running.": "Algo salió mal: {0} Cantibeam sigue funcionando.",
@@ -1445,5 +1444,9 @@
   "Replace": "Reemplazar",
   "This schedule only": "Solo este programa",
   "“{0}” is changed in this schedule only.": "«{0}» se ha cambiado solo en este programa.",
-  "Saved “{0}”. The schedule keeps its own version of this song.": "«{0}» guardado. El programa conserva su propia versión de este canto."
+  "Saved “{0}”. The schedule keeps its own version of this song.": "«{0}» guardado. El programa conserva su propia versión de este canto.",
+  "PROJECTOR OFF": "PROYECTOR APAGADO",
+  "Press the projector button to show this picture": "Pulse el botón del proyector para mostrar esta imagen",
+  "The projector is off. Turn it on with the projector button to show what is live.": "El proyector está apagado. Enciéndalo con el botón del proyector para mostrar lo que está en directo.",
+  "Turn the projector off to show another program on it, and on again (Ctrl+Shift+P)": "Apagar el proyector para mostrar otro programa en él, y volver a encenderlo (Ctrl+Mayús+P)"
 }
