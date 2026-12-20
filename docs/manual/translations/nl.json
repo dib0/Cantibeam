@@ -128,7 +128,7 @@
  },
  {
   "id": 113,
-  "text": "<b>Live</b>: wat er nu op de projector staat. Een rode rand markeert het livebeeld."
+  "text": "<b>Live</b>: wat er nu op de projector staat. Een rode rand markeert het livebeeld. Sleep de greep onder het beeld, hier of in het voorbeeld, om het beeld kleiner te maken zodat er meer dia's onder passen; dubbelklik erop voor de volle breedte. Knoppen boven het livebeeld die je nooit gebruikt, kun je weglaten in <b>Opties > Algemeen</b>."
  },
  {
   "id": 114,
@@ -186,7 +186,7 @@
  },
  {
   "id": 127,
-  "text": "Nieuw lied... (Ctrl+N); Nieuw lied uit afbeelding of PDF (AI)...; Lied bewerken...; Lied verwijderen; Liederen exporteren (als OpenLyrics of ChordPro); Liedblad afdrukken..."
+  "text": "Nieuw lied... (Ctrl+N); Nieuw lied uit afbeelding of PDF (AI)...; Lied bewerken...; Lied verwijderen; Liederen exporteren (als OpenLyrics of ChordPro); Liedblad afdrukken...; Dubbele liederen zoeken...; Liedgegevens aanvullen..."
  },
  {
   "id": 128,
@@ -234,7 +234,7 @@
  },
  {
   "id": 140,
-  "text": "Onder de lijst staan de knoppen <b>Toevoegen aan liturgie</b>, <b>Nieuw lied</b>, <b>Lied bewerken</b> en <b>Lied verwijderen</b>. Dubbelklikken op een lied of op <b>Enter</b> drukken voegt het ook aan de liturgie toe. Klik met de rechtermuisknop op een lied voor dezelfde opdrachten en <b>Liedblad afdrukken...</b>. Het gekozen lied wordt onder de lijst getoond, met auteur, CCLI-nummer, toonsoort en vertalingen en de liedtekst deel voor deel, zodat je kunt controleren of het het juiste lied is voordat je het toevoegt."
+  "text": "Onder de lijst staan de knoppen <b>Toevoegen aan liturgie</b>, <b>Nieuw lied</b>, <b>Lied bewerken</b> en <b>Lied verwijderen</b>. Dubbelklikken op een lied of op <b>Enter</b> drukken voegt het ook aan de liturgie toe. Klik met de rechtermuisknop op een lied voor dezelfde opdrachten en <b>Liedblad afdrukken...</b>. Het gekozen lied wordt onder de lijst getoond, met auteur, CCLI-nummer, toonsoort en vertalingen en de liedtekst deel voor deel, zodat je kunt controleren of het het juiste lied is voordat je het toevoegt. <b>Bibliotheek > Dubbele liederen zoeken...</b> toont de liederen die meer dan eens in de bibliotheek staan naast elkaar; vink uit wat je niet wilt houden en druk op <b>Verwijderen</b>. <b>Bibliotheek > Liedgegevens aanvullen...</b> zoekt de auteur, het CCLI-nummer, het copyright, het jaar en de uitgever die bij liederen ontbreken: eerst in andere kopieën in de bibliotheek en, als je op de knop daarvoor drukt, met de AI-dienst uit de opties. Die dienst krijgt de titels, eerste regels en bekende gegevens, en kan het mis hebben. Controleer wat er gevonden is voordat je op <b>Opslaan</b> drukt, vooral CCLI-nummers op SongSelect. Wat een lied al heeft, wordt nooit vervangen."
  },
  {
   "id": 141,
@@ -267,7 +267,7 @@
  },
  {
   "id": 149,
-  "text": "<b>Vet, cursief en kleur.</b> Selecteer woorden en druk op <b>B</b>, <b>I</b>, <b>U</b> of de kleurknop boven de liedtekst, of op Ctrl+B, Ctrl+I en Ctrl+U. De woorden krijgen codes zoals {b}...{/b}, {i}...{/i}, {u}...{/u} of {color:red}...{/color} (een kleurnaam of #RRGGBB), en de dia's tonen ze vet, cursief, onderstreept of gekleurd. Een code loopt door over de volgende regels tot hij wordt gesloten. De liedtekstpagina, liedbladen en de dialijsten tonen de woorden zonder codes. Mededelingen hebben dezelfde knoppen."
+  "text": "<b>Vet, cursief en kleur.</b> Selecteer woorden en druk op <b>B</b>, <b>I</b>, <b>U</b> of de kleurknop boven de liedtekst, of op Ctrl+B, Ctrl+I en Ctrl+U. De woorden krijgen codes zoals {b}...{/b}, {i}...{/i}, {u}...{/u} of {color:red}...{/color} (een kleurnaam of #RRGGBB), en de dia's tonen ze vet, cursief, onderstreept of gekleurd. Een code loopt door over de volgende regels tot hij wordt gesloten. De liedtekstpagina, liedbladen en de dialijsten tonen de woorden zonder codes. Mededelingen hebben dezelfde knoppen. Andere tekst tussen accolades, zoals {twee keer herhalen}, is een opmerking voor de bediener: die staat in het voorbeeld- en livepaneel, maar niet op de projector, de telefoons of liedbladen, en wordt niet geëxporteerd."
  },
  {
   "id": 150,
@@ -737,7 +737,7 @@
  },
  {
   "id": 267,
-  "text": "Een PDF- of PowerPoint-bestand. Elke pagina wordt een dia. PowerPoint-bestanden worden omgezet door Microsoft PowerPoint als dat is geïnstalleerd, en anders door LibreOffice; het resultaat wordt bewaard, dus dit gebeurt maar één keer."
+  "text": "Een PDF- of PowerPoint-bestand. Elke pagina wordt een dia. PowerPoint-bestanden worden omgezet door Microsoft PowerPoint als dat is geïnstalleerd, en anders door LibreOffice; het resultaat wordt bewaard, dus dit gebeurt maar één keer. Wil je maar een paar dia's gebruiken, selecteer dan de presentatie in de liturgie, kies <b>Onderdeel bewerken</b> en vink ze aan, of typ de nummers in de gewenste volgorde, zoals 1-3, 5. Klik met rechts op een dia in het voorbeeld om die naar een eigen onderdeel te kopiëren of om de presentatie daar te splitsen, zodat je een deel ergens anders in de liturgie kunt zetten. <b>Onderdeel kopiëren</b> in het rechtsklikmenu van de liturgie herhaalt een heel onderdeel. Sprekersnotities in een PowerPoint-bestand ziet de bediener in het voorbeeld- en livepaneel; ze komen nooit op de projector."
  },
  {
   "id": 268,
@@ -1305,7 +1305,7 @@
  },
  {
   "id": 411,
-  "text": "Meldingen lopen onderaan het projectiescherm over wat er live staat, bijvoorbeeld \"De ouders van Emma worden verzocht naar de ingang te komen\" of een bericht over een auto. Typ in <b>Projectie > Meldingen...</b> de tekst, kies hoe vaak de melding voorbijkomt (bij 0 blijft hij staan tot je hem verwijdert) en druk op <b>Tonen</b>. Lopende meldingen kun je een voor een of allemaal tegelijk verwijderen."
+  "text": "Meldingen lopen onderaan het projectiescherm over wat er live staat, bijvoorbeeld \"De ouders van Emma worden verzocht naar de ingang te komen\" of een bericht over een auto. Typ in <b>Projectie > Meldingen...</b> de tekst, kies hoe vaak de melding voorbijkomt (bij 0 blijft hij staan tot je hem verwijdert) en druk op <b>Tonen</b>. Lopende meldingen kun je een voor een of allemaal tegelijk verwijderen. Kies bij <b>Opties > Scherm</b> of ze onderaan, in het midden of bovenaan lopen."
  },
  {
   "id": 412,
@@ -1313,7 +1313,7 @@
  },
  {
   "id": 413,
-  "text": "Het projectorvenster opent schermvullend op het scherm dat in Opties is gekozen. Met maar één scherm opent het als gewoon venster, zodat je op een laptop kunt oefenen. Een podiumscherm voor de muzikanten kan desgewenst op een ander scherm openen; het toont de huidige dia in grote letters met daaronder de eerste regel van de volgende dia, en akkoorden als die optie aan staat. Cantibeam onthoudt de gekozen schermen aan hun naam en resolutie, zodat ze weer worden gevonden als de projector later wordt aangesloten of de schermen anders genummerd zijn; als de projector tijdens een dienst wordt aangesloten, verhuist het projectorvenster ernaartoe."
+  "text": "Het projectorvenster opent schermvullend op het scherm dat in Opties is gekozen. Met maar één scherm opent het als gewoon venster, zodat je op een laptop kunt oefenen. Een podiumscherm voor de muzikanten kan desgewenst op een ander scherm openen; het toont de huidige dia in grote letters met daaronder de eerste regel van de volgende dia, en akkoorden als die optie aan staat. Cantibeam onthoudt de gekozen schermen aan hun naam en resolutie, zodat ze weer worden gevonden als de projector later wordt aangesloten of de schermen anders genummerd zijn; als de projector tijdens een dienst wordt aangesloten, verhuist het projectorvenster ernaartoe. Wil je het scherm aan een ander programma geven, zoals PowerPoint, zet de projector dan uit met <b>Projectie > Projector tonen/verbergen</b> (Ctrl+Shift+P) of de knop ervoor. Het livepaneel meldt dan PROJECTOR UIT, en live zetten of Volgende opent de projector niet over het andere programma heen. Zet je hem weer aan, dan toont hij wat er live staat."
  },
  {
   "id": 414,
@@ -1548,7 +1548,7 @@
  },
  {
   "id": 473,
-  "text": "Bij Inhoud van de tekstpagina in Opties > Netwerk kies je wat de liedtekstpagina naast de tekst toont. Titel boven de tekst tonen toont bovenaan de titel van het live lied of onderdeel. Selectievakje Akkoorden aanbieden laat mensen akkoorden aanzetten; zonder dit vakje worden akkoorden nooit getoond, dus een lied wordt altijd getoond met de vertaling onder elke regel. Tekst als er niets wordt getoond, zoals een welkomstwoord, verschijnt voordat de dienst begint, na Wissen en terwijl het scherm zwart is of de tekst verborgen."
+  "text": "Bij Inhoud van de tekstpagina in Opties > Netwerk kies je wat de liedtekstpagina naast de tekst toont. Titel boven de tekst tonen toont bovenaan de titel van het live lied of onderdeel. Selectievakje Akkoorden aanbieden laat mensen akkoorden aanzetten; zonder dit vakje worden akkoorden nooit getoond, dus een lied wordt altijd getoond met de vertaling onder elke regel. Tekst als er niets wordt getoond, zoals een welkomstwoord, verschijnt voordat de dienst begint, na Wissen en terwijl het scherm zwart is of de tekst verborgen. Afbeeldingen en dia's van presentaties tonen staat standaard aan en toont ook de live foto, PowerPoint- of PDF-dia of bladmuziek op de telefoons. Video's zijn daar niet te zien, en van dia's die in Cantibeam zijn gemaakt alleen de woorden."
  },
  {
   "id": 474,

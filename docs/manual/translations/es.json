@@ -128,7 +128,7 @@
  },
  {
   "id": 113,
-  "text": "<b>En vivo</b>: lo que está ahora en el proyector. Un marco rojo señala la imagen proyectada."
+  "text": "<b>En vivo</b>: lo que está ahora en el proyector. Un marco rojo señala la imagen proyectada. Arrastre el tirador que hay bajo la imagen, aquí o en la vista previa, para reducirla y ver más diapositivas debajo; con doble clic vuelve a ocupar todo el ancho. Los botones sobre la imagen en directo que no use nunca se pueden quitar en <b>Opciones > General</b>."
  },
  {
   "id": 114,
@@ -186,7 +186,7 @@
  },
  {
   "id": 127,
-  "text": "Nuevo canto... (Ctrl+N); Nuevo canto desde imagen o PDF (IA)...; Editar canto...; Eliminar canto; Exportar canciones (como OpenLyrics o ChordPro); Imprimir hoja de canto..."
+  "text": "Nuevo canto... (Ctrl+N); Nuevo canto desde imagen o PDF (IA)...; Editar canto...; Eliminar canto; Exportar canciones (como OpenLyrics o ChordPro); Imprimir hoja de canto...; Buscar cantos duplicados...; Completar los datos de los cantos..."
  },
  {
   "id": 128,
@@ -234,7 +234,7 @@
  },
  {
   "id": 140,
-  "text": "Debajo de la lista están los botones <b>Añadir al programa</b>, <b>Nuevo canto</b>, <b>Editar canto</b> y <b>Eliminar canto</b>. Hacer doble clic en un canto o pulsar <b>Enter</b> también lo añade al programa. Haga clic con el botón derecho en un canto para ver los mismos comandos e <b>Imprimir hoja de canto...</b>. El canto seleccionado se muestra debajo de la lista, con su autor, número CCLI, tonalidad y traducciones y su letra sección por sección, para que pueda comprobar que es el canto correcto antes de añadirlo."
+  "text": "Debajo de la lista están los botones <b>Añadir al programa</b>, <b>Nuevo canto</b>, <b>Editar canto</b> y <b>Eliminar canto</b>. Hacer doble clic en un canto o pulsar <b>Enter</b> también lo añade al programa. Haga clic con el botón derecho en un canto para ver los mismos comandos e <b>Imprimir hoja de canto...</b>. El canto seleccionado se muestra debajo de la lista, con su autor, número CCLI, tonalidad y traducciones y su letra sección por sección, para que pueda comprobar que es el canto correcto antes de añadirlo. <b>Biblioteca > Buscar cantos duplicados...</b> muestra uno al lado del otro los cantos que están más de una vez en la biblioteca; desmarque lo que no quiera conservar y pulse <b>Eliminar</b>. <b>Biblioteca > Completar los datos de los cantos...</b> busca el autor, el número CCLI, el copyright, el año y la editorial que faltan: primero en otras copias de la biblioteca y, si pulsa el botón correspondiente, con el servicio de IA de las opciones. Ese servicio recibe los títulos, las primeras líneas y los datos conocidos, y puede equivocarse. Compruebe lo encontrado antes de pulsar <b>Guardar</b>, sobre todo los números CCLI en SongSelect. Lo que un canto ya tiene nunca se reemplaza."
  },
  {
   "id": 141,
@@ -267,7 +267,7 @@
  },
  {
   "id": 149,
-  "text": "<b>Negrita, cursiva y color.</b> Seleccione palabras y pulse <b>B</b>, <b>I</b>, <b>U</b> o el botón de color encima de la letra, o Ctrl+B, Ctrl+I y Ctrl+U. Las palabras reciben etiquetas como {b}...{/b}, {i}...{/i}, {u}...{/u} o {color:red}...{/color} (un nombre de color o #RRGGBB), y las diapositivas las muestran en negrita, cursiva, subrayadas o en color. Una etiqueta sigue en las líneas siguientes hasta que se cierra. La página de letras, las hojas de canciones y las listas de diapositivas muestran las palabras sin etiquetas. Los anuncios tienen los mismos botones."
+  "text": "<b>Negrita, cursiva y color.</b> Seleccione palabras y pulse <b>B</b>, <b>I</b>, <b>U</b> o el botón de color encima de la letra, o Ctrl+B, Ctrl+I y Ctrl+U. Las palabras reciben etiquetas como {b}...{/b}, {i}...{/i}, {u}...{/u} o {color:red}...{/color} (un nombre de color o #RRGGBB), y las diapositivas las muestran en negrita, cursiva, subrayadas o en color. Una etiqueta sigue en las líneas siguientes hasta que se cierra. La página de letras, las hojas de canciones y las listas de diapositivas muestran las palabras sin etiquetas. Los anuncios tienen los mismos botones. Cualquier otro texto entre llaves, como {repetir dos veces}, es un comentario para el operador: se ve en los paneles de vista previa y en vivo, pero no en el proyector, los teléfonos ni las hojas de canto, y no se exporta."
  },
  {
   "id": 150,
@@ -737,7 +737,7 @@
  },
  {
   "id": 267,
-  "text": "Un archivo PDF o de PowerPoint. Cada página se convierte en una diapositiva. Los archivos de PowerPoint los convierte Microsoft PowerPoint si está instalado, y si no, LibreOffice; el resultado se guarda, así que esto solo ocurre una vez."
+  "text": "Un archivo PDF o de PowerPoint. Cada página se convierte en una diapositiva. Los archivos de PowerPoint los convierte Microsoft PowerPoint si está instalado, y si no, LibreOffice; el resultado se guarda, así que esto solo ocurre una vez. Para usar solo algunas diapositivas, seleccione la presentación en el programa, elija <b>Editar elemento</b> y márquelas, o escriba sus números en el orden que quiera, por ejemplo 1-3, 5. Haga clic con el botón derecho en una diapositiva de la vista previa para copiarla a un elemento propio o para dividir ahí la presentación, y así mover una parte a otro lugar del programa. <b>Copiar elemento</b>, en el menú contextual del programa, repite un elemento entero. Las notas del orador de un archivo de PowerPoint las ve el operador en los paneles de vista previa y en vivo, nunca aparecen en el proyector."
  },
  {
   "id": 268,
@@ -1305,7 +1305,7 @@
  },
  {
   "id": 411,
-  "text": "Los avisos se desplazan por la parte inferior de la proyección, sobre lo que se esté mostrando, por ejemplo «Se ruega a los padres de Emma que acudan a la entrada» o un mensaje sobre un coche. En <b>Proyección > Avisos...</b> escriba el texto, elija cuántas veces pasa (con 0 se queda hasta que lo quite) y pulse <b>Mostrar</b>. Los avisos en curso se pueden quitar uno a uno o todos a la vez."
+  "text": "Los avisos se desplazan por la parte inferior de la proyección, sobre lo que se esté mostrando, por ejemplo «Se ruega a los padres de Emma que acudan a la entrada» o un mensaje sobre un coche. En <b>Proyección > Avisos...</b> escriba el texto, elija cuántas veces pasa (con 0 se queda hasta que lo quite) y pulse <b>Mostrar</b>. Los avisos en curso se pueden quitar uno a uno o todos a la vez. Elija en <b>Opciones > Pantalla</b> si se desplazan abajo, en el centro o arriba."
  },
  {
   "id": 412,
@@ -1313,7 +1313,7 @@
  },
  {
   "id": 413,
-  "text": "La ventana del proyector se abre a pantalla completa en la pantalla elegida en Opciones. Con una sola pantalla, se abre como ventana normal, para que pueda ensayar en un portátil. Una pantalla de escenario opcional para los músicos puede abrirse en otra pantalla; muestra la diapositiva actual en letra grande con la primera línea de la siguiente diapositiva debajo, y los acordes cuando esa opción está activada. Cantibeam recuerda las pantallas elegidas por su nombre y resolución, así que las vuelve a encontrar cuando el proyector se conecta más tarde o las pantallas se numeran de otra forma; cuando el proyector se conecta durante un culto, la ventana del proyector se traslada a él."
+  "text": "La ventana del proyector se abre a pantalla completa en la pantalla elegida en Opciones. Con una sola pantalla, se abre como ventana normal, para que pueda ensayar en un portátil. Una pantalla de escenario opcional para los músicos puede abrirse en otra pantalla; muestra la diapositiva actual en letra grande con la primera línea de la siguiente diapositiva debajo, y los acordes cuando esa opción está activada. Cantibeam recuerda las pantallas elegidas por su nombre y resolución, así que las vuelve a encontrar cuando el proyector se conecta más tarde o las pantallas se numeran de otra forma; cuando el proyector se conecta durante un culto, la ventana del proyector se traslada a él. Para dejar la pantalla a otro programa, como PowerPoint, apague el proyector con <b>Proyección > Mostrar/ocultar proyector</b> (Ctrl+Shift+P) o con su botón. El panel en vivo indica entonces PROYECTOR APAGADO, y proyectar un elemento o avanzar no abre el proyector encima del otro programa. Al encenderlo de nuevo muestra lo que está en directo."
  },
  {
   "id": 414,
@@ -1548,7 +1548,7 @@
  },
  {
   "id": 473,
-  "text": "En Contenido de la página de letras, dentro de Opciones > Red, usted elige lo que la página de letras muestra además de la letra. Mostrar el título sobre la letra muestra arriba el título de la canción o el elemento en directo. Ofrecer una casilla Acordes permite activar los acordes; sin ella nunca se muestran acordes, así que una canción siempre se muestra con su traducción bajo cada línea. Texto cuando no se muestra nada, como una bienvenida, aparece antes de que empiece el culto, después de Borrar y mientras la pantalla está en negro o el texto oculto."
+  "text": "En Contenido de la página de letras, dentro de Opciones > Red, usted elige lo que la página de letras muestra además de la letra. Mostrar el título sobre la letra muestra arriba el título de la canción o el elemento en directo. Ofrecer una casilla Acordes permite activar los acordes; sin ella nunca se muestran acordes, así que una canción siempre se muestra con su traducción bajo cada línea. Texto cuando no se muestra nada, como una bienvenida, aparece antes de que empiece el culto, después de Borrar y mientras la pantalla está en negro o el texto oculto. Mostrar imágenes y diapositivas de presentaciones, activado de forma predeterminada, muestra también en los teléfonos la foto, la diapositiva de PowerPoint o PDF o la partitura en directo. Los vídeos no se ven allí y, de las diapositivas hechas en Cantibeam, solo las palabras."
  },
  {
   "id": 474,

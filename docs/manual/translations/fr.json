@@ -128,7 +128,7 @@
  },
  {
   "id": 113,
-  "text": "<b>Direct</b> : ce qui est actuellement sur le projecteur. Un cadre rouge signale l'image en direct."
+  "text": "<b>Direct</b> : ce qui est actuellement sur le projecteur. Un cadre rouge signale l'image en direct. Faites glisser la poignée sous l'image, ici ou dans l'aperçu, pour réduire l'image et voir plus de diapositives en dessous ; un double-clic rétablit toute la largeur. Les boutons au-dessus de l'image en direct que vous n'utilisez jamais peuvent être retirés dans <b>Options > Général</b>."
  },
  {
   "id": 114,
@@ -186,7 +186,7 @@
  },
  {
   "id": 127,
-  "text": "Nouveau chant... (Ctrl+N) ; Nouveau chant depuis une image ou un PDF (IA)... ; Modifier le chant... ; Supprimer le chant ; Exporter les chants (en OpenLyrics ou en ChordPro) ; Imprimer la feuille de chant..."
+  "text": "Nouveau chant... (Ctrl+N) ; Nouveau chant depuis une image ou un PDF (IA)... ; Modifier le chant... ; Supprimer le chant ; Exporter les chants (en OpenLyrics ou en ChordPro) ; Imprimer la feuille de chant... ; Rechercher les chants en double... ; Compléter les informations des chants..."
  },
  {
   "id": 128,
@@ -234,7 +234,7 @@
  },
  {
   "id": 140,
-  "text": "Sous la liste se trouvent les boutons <b>Ajouter au déroulement</b>, <b>Nouveau chant</b>, <b>Modifier le chant</b> et <b>Supprimer le chant</b>. Un double-clic sur un chant ou un appui sur <b>Enter</b> l'ajoute aussi au déroulement. Cliquez avec le bouton droit sur un chant pour obtenir les mêmes commandes et <b>Imprimer la feuille de chant...</b>. Le chant sélectionné s'affiche sous la liste, avec son auteur, son numéro CCLI, sa tonalité, ses traductions et ses paroles partie par partie, pour que vous puissiez vérifier qu'il s'agit du bon chant avant de l'ajouter."
+  "text": "Sous la liste se trouvent les boutons <b>Ajouter au déroulement</b>, <b>Nouveau chant</b>, <b>Modifier le chant</b> et <b>Supprimer le chant</b>. Un double-clic sur un chant ou un appui sur <b>Enter</b> l'ajoute aussi au déroulement. Cliquez avec le bouton droit sur un chant pour obtenir les mêmes commandes et <b>Imprimer la feuille de chant...</b>. Le chant sélectionné s'affiche sous la liste, avec son auteur, son numéro CCLI, sa tonalité, ses traductions et ses paroles partie par partie, pour que vous puissiez vérifier qu'il s'agit du bon chant avant de l'ajouter. <b>Bibliothèque > Rechercher les chants en double...</b> affiche côte à côte les chants présents plusieurs fois dans la bibliothèque ; décochez ce que vous ne voulez pas garder et appuyez sur <b>Supprimer</b>. <b>Bibliothèque > Compléter les informations des chants...</b> recherche l'auteur, le numéro CCLI, le copyright, l'année et l'éditeur qui manquent : d'abord dans d'autres copies de la bibliothèque et, si vous appuyez sur le bouton prévu, avec le service d'IA des options. Ce service reçoit les titres, les premières lignes et les informations connues, et il peut se tromper. Vérifiez ce qui a été trouvé avant d'appuyer sur <b>Enregistrer</b>, surtout les numéros CCLI sur SongSelect. Ce qu'un chant possède déjà n'est jamais remplacé."
  },
  {
   "id": 141,
@@ -267,7 +267,7 @@
  },
  {
   "id": 149,
-  "text": "<b>Gras, italique et couleur.</b> Sélectionnez des mots et appuyez sur <b>B</b>, <b>I</b>, <b>U</b> ou le bouton de couleur au-dessus des paroles, ou sur Ctrl+B, Ctrl+I et Ctrl+U. Les mots reçoivent des balises comme {b}...{/b}, {i}...{/i}, {u}...{/u} ou {color:red}...{/color} (un nom de couleur ou #RRGGBB), et les diapositives les affichent en gras, italique, souligné ou en couleur. Une balise continue sur les lignes suivantes jusqu'à sa fermeture. La page des paroles, les feuilles de chant et les listes de diapositives affichent les mots sans balises. Les annonces ont les mêmes boutons."
+  "text": "<b>Gras, italique et couleur.</b> Sélectionnez des mots et appuyez sur <b>B</b>, <b>I</b>, <b>U</b> ou le bouton de couleur au-dessus des paroles, ou sur Ctrl+B, Ctrl+I et Ctrl+U. Les mots reçoivent des balises comme {b}...{/b}, {i}...{/i}, {u}...{/u} ou {color:red}...{/color} (un nom de couleur ou #RRGGBB), et les diapositives les affichent en gras, italique, souligné ou en couleur. Une balise continue sur les lignes suivantes jusqu'à sa fermeture. La page des paroles, les feuilles de chant et les listes de diapositives affichent les mots sans balises. Les annonces ont les mêmes boutons. Tout autre texte entre accolades, comme {répéter deux fois}, est un commentaire pour l'opérateur : il s'affiche dans les panneaux Aperçu et Direct, mais pas sur le projecteur, les téléphones ni les feuilles de chant, et il n'est pas exporté."
  },
  {
   "id": 150,
@@ -737,7 +737,7 @@
  },
  {
   "id": 267,
-  "text": "Un fichier PDF ou PowerPoint. Chaque page devient une diapositive. Les fichiers PowerPoint sont convertis par Microsoft PowerPoint s'il est installé, sinon par LibreOffice ; le résultat est conservé, donc la conversion n'a lieu qu'une fois."
+  "text": "Un fichier PDF ou PowerPoint. Chaque page devient une diapositive. Les fichiers PowerPoint sont convertis par Microsoft PowerPoint s'il est installé, sinon par LibreOffice ; le résultat est conservé, donc la conversion n'a lieu qu'une fois. Pour n'utiliser que quelques diapositives, sélectionnez la présentation dans le déroulement, choisissez <b>Modifier l'élément</b> et cochez-les, ou tapez leurs numéros dans l'ordre voulu, par exemple 1-3, 5. Cliquez avec le bouton droit sur une diapositive de l'aperçu pour la copier dans un élément à part ou pour séparer la présentation à cet endroit, afin de déplacer une partie ailleurs dans le déroulement. <b>Copier l'élément</b>, dans le menu contextuel du déroulement, répète un élément entier. Les notes de l'orateur d'un fichier PowerPoint s'affichent pour l'opérateur dans les panneaux Aperçu et Direct, jamais sur le projecteur."
  },
  {
   "id": 268,
@@ -1305,7 +1305,7 @@
  },
  {
   "id": 411,
-  "text": "Les messages défilants passent en bas de la projection, par-dessus ce qui est en direct, par exemple « Les parents d'Emma sont priés de venir à l'entrée » ou un message au sujet d'une voiture. Dans <b>Projection > Messages défilants...</b>, tapez le texte, choisissez combien de fois il défile (0 le garde jusqu'à ce que vous le retiriez) et appuyez sur <b>Afficher</b>. Les messages en cours peuvent être retirés un par un ou tous à la fois."
+  "text": "Les messages défilants passent en bas de la projection, par-dessus ce qui est en direct, par exemple « Les parents d'Emma sont priés de venir à l'entrée » ou un message au sujet d'une voiture. Dans <b>Projection > Messages défilants...</b>, tapez le texte, choisissez combien de fois il défile (0 le garde jusqu'à ce que vous le retiriez) et appuyez sur <b>Afficher</b>. Les messages en cours peuvent être retirés un par un ou tous à la fois. Choisissez dans <b>Options > Affichage</b> s'ils défilent en bas, au milieu ou en haut."
  },
  {
   "id": 412,
@@ -1313,7 +1313,7 @@
  },
  {
   "id": 413,
-  "text": "La fenêtre de projection s'ouvre en plein écran sur l'écran choisi dans les Options. S'il n'y a qu'un seul écran, elle s'ouvre comme une fenêtre normale, pour que vous puissiez répéter sur un ordinateur portable. Un écran de scène facultatif pour les musiciens peut s'ouvrir sur un autre écran ; il montre la diapositive en cours en gros caractères, avec en dessous la première ligne de la diapositive suivante, et les accords quand cette option est activée. Cantibeam retient les écrans choisis par leur nom et leur résolution, pour les retrouver quand le projecteur est branché plus tard ou que les écrans sont numérotés autrement ; quand le projecteur est branché pendant un culte, la fenêtre de projection s'y déplace."
+  "text": "La fenêtre de projection s'ouvre en plein écran sur l'écran choisi dans les Options. S'il n'y a qu'un seul écran, elle s'ouvre comme une fenêtre normale, pour que vous puissiez répéter sur un ordinateur portable. Un écran de scène facultatif pour les musiciens peut s'ouvrir sur un autre écran ; il montre la diapositive en cours en gros caractères, avec en dessous la première ligne de la diapositive suivante, et les accords quand cette option est activée. Cantibeam retient les écrans choisis par leur nom et leur résolution, pour les retrouver quand le projecteur est branché plus tard ou que les écrans sont numérotés autrement ; quand le projecteur est branché pendant un culte, la fenêtre de projection s'y déplace. Pour laisser l'écran à un autre programme, comme PowerPoint, éteignez le projecteur avec <b>Projection > Afficher/masquer le projecteur</b> (Ctrl+Shift+P) ou son bouton. Le panneau Direct indique alors PROJECTEUR ÉTEINT, et passer un élément en direct ou avancer n'ouvre pas le projecteur par-dessus l'autre programme. Rallumez-le et il affiche ce qui est en direct."
  },
  {
   "id": 414,
@@ -1548,7 +1548,7 @@
  },
  {
   "id": 473,
-  "text": "Sous Contenu de la page des paroles, dans Options > Réseau, vous choisissez ce que la page des paroles affiche en plus des paroles. Afficher le titre au-dessus des paroles affiche en haut le titre du chant ou de l'élément en direct. Proposer une case Accords permet d'afficher les accords ; sans elle, les accords ne sont jamais affichés, et un chant est donc toujours affiché avec sa traduction sous chaque ligne. Texte quand rien n’est affiché, par exemple un mot d'accueil, apparaît avant le début du culte, après Effacer, et tant que l'écran est noir ou le texte masqué."
+  "text": "Sous Contenu de la page des paroles, dans Options > Réseau, vous choisissez ce que la page des paroles affiche en plus des paroles. Afficher le titre au-dessus des paroles affiche en haut le titre du chant ou de l'élément en direct. Proposer une case Accords permet d'afficher les accords ; sans elle, les accords ne sont jamais affichés, et un chant est donc toujours affiché avec sa traduction sous chaque ligne. Texte quand rien n’est affiché, par exemple un mot d'accueil, apparaît avant le début du culte, après Effacer, et tant que l'écran est noir ou le texte masqué. Afficher les images et les diapositives des présentations, activé par défaut, montre aussi sur les téléphones la photo, la diapositive PowerPoint ou PDF ou la partition en direct. Les vidéos n'y sont pas affichées et, pour les diapositives créées dans Cantibeam, seulement les mots."
  },
  {
   "id": 474,

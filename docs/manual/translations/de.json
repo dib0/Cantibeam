@@ -128,7 +128,7 @@
  },
  {
   "id": 113,
-  "text": "<b>Live</b>: was gerade auf dem Projektor zu sehen ist. Ein roter Rahmen kennzeichnet das Live-Bild."
+  "text": "<b>Live</b>: was gerade auf dem Projektor zu sehen ist. Ein roter Rahmen kennzeichnet das Live-Bild. Ziehen Sie den Griff unter dem Bild, hier oder in der Vorschau, um das Bild zu verkleinern, damit mehr Folien darunter passen; ein Doppelklick stellt die volle Breite wieder her. Schaltflächen über dem Livebild, die Sie nie benutzen, können Sie unter <b>Optionen > Allgemein</b> weglassen."
  },
  {
   "id": 114,
@@ -186,7 +186,7 @@
  },
  {
   "id": 127,
-  "text": "Neues Lied... (Ctrl+N); Neues Lied aus Bild oder PDF (KI)...; Lied bearbeiten...; Lied löschen; Lieder exportieren (als OpenLyrics oder ChordPro); Liedblatt drucken..."
+  "text": "Neues Lied... (Ctrl+N); Neues Lied aus Bild oder PDF (KI)...; Lied bearbeiten...; Lied löschen; Lieder exportieren (als OpenLyrics oder ChordPro); Liedblatt drucken...; Doppelte Lieder suchen...; Liedangaben ergänzen..."
  },
  {
   "id": 128,
@@ -234,7 +234,7 @@
  },
  {
   "id": 140,
-  "text": "Unter der Liste befinden sich die Schaltflächen <b>Zum Ablauf hinzufügen</b>, <b>Neues Lied</b>, <b>Lied bearbeiten</b> und <b>Lied löschen</b>. Ein Doppelklick auf ein Lied oder <b>Enter</b> fügt es ebenfalls zum Ablauf hinzu. Ein Rechtsklick auf ein Lied bietet dieselben Befehle und <b>Liedblatt drucken...</b>. Das ausgewählte Lied wird unter der Liste angezeigt, mit Autor, CCLI-Nummer, Tonart, Übersetzungen und dem Liedtext Abschnitt für Abschnitt, damit Sie prüfen können, ob es das richtige Lied ist, bevor Sie es hinzufügen."
+  "text": "Unter der Liste befinden sich die Schaltflächen <b>Zum Ablauf hinzufügen</b>, <b>Neues Lied</b>, <b>Lied bearbeiten</b> und <b>Lied löschen</b>. Ein Doppelklick auf ein Lied oder <b>Enter</b> fügt es ebenfalls zum Ablauf hinzu. Ein Rechtsklick auf ein Lied bietet dieselben Befehle und <b>Liedblatt drucken...</b>. Das ausgewählte Lied wird unter der Liste angezeigt, mit Autor, CCLI-Nummer, Tonart, Übersetzungen und dem Liedtext Abschnitt für Abschnitt, damit Sie prüfen können, ob es das richtige Lied ist, bevor Sie es hinzufügen. <b>Bibliothek > Doppelte Lieder suchen...</b> zeigt die Lieder, die mehrfach in der Bibliothek sind, nebeneinander; deaktivieren Sie, was Sie nicht behalten wollen, und drücken Sie <b>Löschen</b>. <b>Bibliothek > Liedangaben ergänzen...</b> sucht Autor, CCLI-Nummer, Copyright, Jahr und Verlag, die bei Liedern fehlen: zuerst in anderen Kopien in der Bibliothek und, wenn Sie die Schaltfläche dafür drücken, mit dem KI-Dienst aus den Optionen. Dieser Dienst erhält Titel, erste Zeilen und bekannte Angaben und kann sich irren. Prüfen Sie, was gefunden wurde, bevor Sie <b>Speichern</b> drücken, vor allem CCLI-Nummern auf SongSelect. Was ein Lied schon hat, wird nie ersetzt."
  },
  {
   "id": 141,
@@ -267,7 +267,7 @@
  },
  {
   "id": 149,
-  "text": "<b>Fett, kursiv und Farbe.</b> Markieren Sie Wörter und drücken Sie <b>B</b>, <b>I</b>, <b>U</b> oder die Farbtaste über dem Liedtext, oder Strg+B, Strg+I und Strg+U. Die Wörter erhalten Codes wie {b}...{/b}, {i}...{/i}, {u}...{/u} oder {color:red}...{/color} (ein Farbname oder #RRGGBB), und die Folien zeigen sie fett, kursiv, unterstrichen oder farbig. Ein Code gilt auch für die folgenden Zeilen, bis er geschlossen wird. Die Liedtextseite, Liedblätter und die Folienlisten zeigen die Wörter ohne Codes. Ankündigungen haben dieselben Tasten."
+  "text": "<b>Fett, kursiv und Farbe.</b> Markieren Sie Wörter und drücken Sie <b>B</b>, <b>I</b>, <b>U</b> oder die Farbtaste über dem Liedtext, oder Strg+B, Strg+I und Strg+U. Die Wörter erhalten Codes wie {b}...{/b}, {i}...{/i}, {u}...{/u} oder {color:red}...{/color} (ein Farbname oder #RRGGBB), und die Folien zeigen sie fett, kursiv, unterstrichen oder farbig. Ein Code gilt auch für die folgenden Zeilen, bis er geschlossen wird. Die Liedtextseite, Liedblätter und die Folienlisten zeigen die Wörter ohne Codes. Ankündigungen haben dieselben Tasten. Anderer Text in geschweiften Klammern, etwa {zweimal wiederholen}, ist ein Kommentar für die Bedienung: Er steht in der Vorschau und im Live-Bereich, aber nicht auf dem Projektor, den Telefonen oder Liedblättern, und wird nicht exportiert."
  },
  {
   "id": 150,
@@ -737,7 +737,7 @@
  },
  {
   "id": 267,
-  "text": "Eine PDF- oder PowerPoint-Datei. Jede Seite wird eine Folie. PowerPoint-Dateien werden von Microsoft PowerPoint umgewandelt, wenn es installiert ist, sonst von LibreOffice; das Ergebnis wird aufbewahrt, sodass dies nur einmal geschieht."
+  "text": "Eine PDF- oder PowerPoint-Datei. Jede Seite wird eine Folie. PowerPoint-Dateien werden von Microsoft PowerPoint umgewandelt, wenn es installiert ist, sonst von LibreOffice; das Ergebnis wird aufbewahrt, sodass dies nur einmal geschieht. Um nur einige Folien zu verwenden, wählen Sie die Präsentation im Ablauf aus, wählen Sie <b>Element bearbeiten</b> und haken Sie die Folien an, oder schreiben Sie ihre Nummern in der gewünschten Reihenfolge, etwa 1-3, 5. Klicken Sie in der Vorschau mit der rechten Maustaste auf eine Folie, um sie in ein eigenes Element zu kopieren oder die Präsentation dort zu teilen, damit Sie einen Teil an eine andere Stelle im Ablauf setzen können. <b>Element kopieren</b> im Rechtsklickmenü des Ablaufs wiederholt ein ganzes Element. Vortragsnotizen einer PowerPoint-Datei sieht die Bedienung in der Vorschau und im Live-Bereich, nie erscheinen sie auf dem Projektor."
  },
  {
   "id": 268,
@@ -1305,7 +1305,7 @@
  },
  {
   "id": 411,
-  "text": "Laufschriften laufen unten über die Projektion, über alles, was gerade live ist, zum Beispiel „Die Eltern von Emma werden gebeten, zum Eingang zu kommen“ oder eine Nachricht wegen eines Autos. Geben Sie unter <b>Projektion > Laufschriften...</b> den Text ein, wählen Sie, wie oft er durchlaufen soll (bei 0 bleibt er, bis Sie ihn entfernen), und drücken Sie <b>Zeigen</b>. Laufende Laufschriften können einzeln oder alle auf einmal entfernt werden."
+  "text": "Laufschriften laufen unten über die Projektion, über alles, was gerade live ist, zum Beispiel „Die Eltern von Emma werden gebeten, zum Eingang zu kommen“ oder eine Nachricht wegen eines Autos. Geben Sie unter <b>Projektion > Laufschriften...</b> den Text ein, wählen Sie, wie oft er durchlaufen soll (bei 0 bleibt er, bis Sie ihn entfernen), und drücken Sie <b>Zeigen</b>. Laufende Laufschriften können einzeln oder alle auf einmal entfernt werden. Unter <b>Optionen > Anzeige</b> wählen Sie, ob sie unten, in der Mitte oder oben laufen."
  },
  {
   "id": 412,
@@ -1313,7 +1313,7 @@
  },
  {
   "id": 413,
-  "text": "Das Projektorfenster öffnet sich im Vollbild auf dem in den Optionen gewählten Bildschirm. Mit nur einem Bildschirm öffnet es sich als normales Fenster, sodass Sie auf einem Laptop proben können. Eine optionale Bühnenansicht für die Musiker kann sich auf einem weiteren Bildschirm öffnen; sie zeigt die aktuelle Folie in großer Schrift mit der ersten Zeile der nächsten Folie darunter und, wenn diese Option eingeschaltet ist, Akkorde. Cantibeam merkt sich die gewählten Bildschirme anhand ihres Namens und ihrer Auflösung, sodass sie wiedergefunden werden, wenn der Projektor später angeschlossen wird oder die Bildschirme anders nummeriert sind; wird der Projektor während eines Gottesdienstes angeschlossen, wechselt das Projektorfenster auf ihn."
+  "text": "Das Projektorfenster öffnet sich im Vollbild auf dem in den Optionen gewählten Bildschirm. Mit nur einem Bildschirm öffnet es sich als normales Fenster, sodass Sie auf einem Laptop proben können. Eine optionale Bühnenansicht für die Musiker kann sich auf einem weiteren Bildschirm öffnen; sie zeigt die aktuelle Folie in großer Schrift mit der ersten Zeile der nächsten Folie darunter und, wenn diese Option eingeschaltet ist, Akkorde. Cantibeam merkt sich die gewählten Bildschirme anhand ihres Namens und ihrer Auflösung, sodass sie wiedergefunden werden, wenn der Projektor später angeschlossen wird oder die Bildschirme anders nummeriert sind; wird der Projektor während eines Gottesdienstes angeschlossen, wechselt das Projektorfenster auf ihn. Um den Bildschirm einem anderen Programm zu überlassen, etwa PowerPoint, schalten Sie den Projektor mit <b>Projektion > Projektor ein/aus</b> (Ctrl+Shift+P) oder der Schaltfläche dafür aus. Im Live-Bereich steht dann PROJEKTOR AUS, und weder Live zeigen noch Weiter öffnet den Projektor über dem anderen Programm. Schalten Sie ihn wieder ein, zeigt er, was live ist."
  },
  {
   "id": 414,
@@ -1548,7 +1548,7 @@
  },
  {
   "id": 473,
-  "text": "Unter Inhalt der Liedtextseite in Optionen > Netzwerk wählen Sie, was die Liedtextseite neben dem Text zeigt. Titel über dem Text anzeigen zeigt oben den Titel des live gezeigten Liedes oder Elements. Kontrollkästchen Akkorde anbieten lässt Besucher Akkorde einschalten; ohne das Kontrollkästchen werden nie Akkorde gezeigt, ein Lied erscheint also immer mit seiner Übersetzung unter jeder Zeile. Text, wenn nichts angezeigt wird, etwa ein Willkommensgruß, erscheint vor Beginn des Gottesdienstes, nach Leeren und solange der Bildschirm schwarz oder der Text ausgeblendet ist."
+  "text": "Unter Inhalt der Liedtextseite in Optionen > Netzwerk wählen Sie, was die Liedtextseite neben dem Text zeigt. Titel über dem Text anzeigen zeigt oben den Titel des live gezeigten Liedes oder Elements. Kontrollkästchen Akkorde anbieten lässt Besucher Akkorde einschalten; ohne das Kontrollkästchen werden nie Akkorde gezeigt, ein Lied erscheint also immer mit seiner Übersetzung unter jeder Zeile. Text, wenn nichts angezeigt wird, etwa ein Willkommensgruß, erscheint vor Beginn des Gottesdienstes, nach Leeren und solange der Bildschirm schwarz oder der Text ausgeblendet ist. Bilder und Folien von Präsentationen anzeigen ist standardmäßig eingeschaltet und zeigt auch das Foto, die PowerPoint- oder PDF-Folie oder die Noten, die live sind, auf den Telefonen. Videos sind dort nicht zu sehen, und von in Cantibeam erstellten Folien nur die Worte."
  },
  {
   "id": 474,

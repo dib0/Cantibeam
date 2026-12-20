@@ -128,7 +128,7 @@
  },
  {
   "id": 113,
-  "text": "<b>Live</b>: what is on the projector now. A red frame marks the live picture."
+  "text": "<b>Live</b>: what is on the projector now. A red frame marks the live picture. Drag the grip below the picture, here or in the preview, to make the picture smaller so that more slides fit below it; double-click it for the full width. Buttons above the live picture that you never use can be left out in <b>Options > General</b>."
  },
  {
   "id": 114,
@@ -186,7 +186,7 @@
  },
  {
   "id": 127,
-  "text": "New song... (Ctrl+N); New song from picture or PDF (AI)...; Edit song...; Delete song; Export songs (as OpenLyrics or ChordPro); Print song sheet..."
+  "text": "New song... (Ctrl+N); New song from picture or PDF (AI)...; Edit song...; Delete song; Export songs (as OpenLyrics or ChordPro); Print song sheet...; Find duplicate songs...; Complete song details..."
  },
  {
   "id": 128,
@@ -234,7 +234,7 @@
  },
  {
   "id": 140,
-  "text": "Below the list are the buttons <b>Add to schedule</b>, <b>New song</b>, <b>Edit song</b> and <b>Delete song</b>. Double-clicking a song or pressing <b>Enter</b> also adds it to the schedule. Right-click a song for the same commands and <b>Print song sheet...</b>. The selected song is shown below the list, with its author, CCLI number, key and translations and its lyrics section by section, so you can check it is the right song before you add it."
+  "text": "Below the list are the buttons <b>Add to schedule</b>, <b>New song</b>, <b>Edit song</b> and <b>Delete song</b>. Double-clicking a song or pressing <b>Enter</b> also adds it to the schedule. Right-click a song for the same commands and <b>Print song sheet...</b>. The selected song is shown below the list, with its author, CCLI number, key and translations and its lyrics section by section, so you can check it is the right song before you add it. <b>Library > Find duplicate songs...</b> shows the songs that are in the library more than once side by side; untick what you do not want to keep and press <b>Delete</b>. <b>Library > Complete song details...</b> looks for the author, CCLI number, copyright, year and publisher that songs lack: first in other copies in the library and, when you press the button for it, with the AI service from the options. That service receives the titles, first lines and known details, and it can be wrong. Check what was found before you press <b>Save</b>, CCLI numbers on SongSelect above all. What a song already has is never replaced."
  },
  {
   "id": 141,
@@ -267,7 +267,7 @@
  },
  {
   "id": 149,
-  "text": "<b>Bold, italic and colour.</b> Select words and press <b>B</b>, <b>I</b>, <b>U</b> or the colour button above the lyrics, or Ctrl+B, Ctrl+I and Ctrl+U. The words get tags such as {b}...{/b}, {i}...{/i}, {u}...{/u} or {color:red}...{/color} (a colour name or #RRGGBB), and the slides show them bold, italic, underlined or coloured. A tag runs on to the next lines until it is closed. The lyrics page, song sheets and the slide lists show the words without the tags. Announcements have the same buttons."
+  "text": "<b>Bold, italic and colour.</b> Select words and press <b>B</b>, <b>I</b>, <b>U</b> or the colour button above the lyrics, or Ctrl+B, Ctrl+I and Ctrl+U. The words get tags such as {b}...{/b}, {i}...{/i}, {u}...{/u} or {color:red}...{/color} (a colour name or #RRGGBB), and the slides show them bold, italic, underlined or coloured. A tag runs on to the next lines until it is closed. The lyrics page, song sheets and the slide lists show the words without the tags. Announcements have the same buttons. Other text between braces, such as {repeat twice}, is a comment for the operator: it is shown in the preview and live panels, but not on the projector, the phones or song sheets, and it is not exported."
  },
  {
   "id": 150,
@@ -737,7 +737,7 @@
  },
  {
   "id": 267,
-  "text": "A PDF or PowerPoint file. Each page becomes a slide. PowerPoint files are converted by Microsoft PowerPoint when it is installed, otherwise by LibreOffice; the result is kept, so this happens only once."
+  "text": "A PDF or PowerPoint file. Each page becomes a slide. PowerPoint files are converted by Microsoft PowerPoint when it is installed, otherwise by LibreOffice; the result is kept, so this happens only once. To use only some of the slides, select the presentation in the schedule, choose <b>Edit item</b> and tick them, or type their numbers in the order you want, such as 1-3, 5. Right-click a slide in the preview to copy it to an item of its own or to split the presentation there, so that you can move a part elsewhere in the schedule. <b>Copy item</b> in the schedule's right-click menu repeats a whole item. Speaker notes in a PowerPoint file are shown to the operator in the preview and live panels, never on the projector."
  },
  {
   "id": 268,
@@ -1305,7 +1305,7 @@
  },
  {
   "id": 411,
-  "text": "Notices scroll along the bottom of the projector over whatever is live, for example \"The parents of Emma are asked to come to the entrance\" or a message about a car. In <b>Projection > Notices...</b> type the text, choose how many times it scrolls past (0 keeps it until you remove it) and press <b>Show</b>. Running notices can be removed one by one or all at once."
+  "text": "Notices scroll along the bottom of the projector over whatever is live, for example \"The parents of Emma are asked to come to the entrance\" or a message about a car. In <b>Projection > Notices...</b> type the text, choose how many times it scrolls past (0 keeps it until you remove it) and press <b>Show</b>. Running notices can be removed one by one or all at once. Choose under <b>Options > Display</b> whether they scroll at the bottom, in the middle or at the top."
  },
  {
   "id": 412,
@@ -1313,7 +1313,7 @@
  },
  {
   "id": 413,
-  "text": "The projector window opens full-screen on the screen chosen in Options. With only one screen, it opens as a normal window, so you can rehearse on a laptop. An optional stage view for the musicians can open on another screen; it shows the current slide in large text with the first line of the next slide below it, and chords when that option is on. Cantibeam remembers the chosen screens by their name and resolution, so they are found again when the projector is plugged in later or the screens are numbered differently; when the projector is connected during a service, the projector window moves to it."
+  "text": "The projector window opens full-screen on the screen chosen in Options. With only one screen, it opens as a normal window, so you can rehearse on a laptop. An optional stage view for the musicians can open on another screen; it shows the current slide in large text with the first line of the next slide below it, and chords when that option is on. Cantibeam remembers the chosen screens by their name and resolution, so they are found again when the projector is plugged in later or the screens are numbered differently; when the projector is connected during a service, the projector window moves to it. To give the screen to another program, such as PowerPoint, turn the projector off with <b>Projection > Show/hide projector</b> (Ctrl+Shift+P) or its button. The live panel then says PROJECTOR OFF, and Go live and Next do not open the projector over the other program. Turn it on again and it shows what is live."
  },
  {
   "id": 414,
@@ -1548,7 +1548,7 @@
  },
  {
   "id": 473,
-  "text": "Under Lyrics page content in Options > Network you choose what the lyrics page shows besides the lyrics. Show the title above the lyrics shows the title of the live song or item at the top. Offer a Chords check box lets people turn chords on; without it chords are never shown, so a song is always shown with its translation under each line. Text when nothing is shown, such as a welcome, appears before the service starts, after Clear, and while the screen is black or the text is hidden."
+  "text": "Under Lyrics page content in Options > Network you choose what the lyrics page shows besides the lyrics. Show the title above the lyrics shows the title of the live song or item at the top. Offer a Chords check box lets people turn chords on; without it chords are never shown, so a song is always shown with its translation under each line. Text when nothing is shown, such as a welcome, appears before the service starts, after Clear, and while the screen is black or the text is hidden. Show pictures and slides of presentations, on by default, also shows the live photo, PowerPoint or PDF slide or sheet music on the phones. Videos are not shown there, and of slides made in Cantibeam only the words."
  },
  {
   "id": 474,

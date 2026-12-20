@@ -46,7 +46,7 @@ Release notes are in [docs/release-notes](docs/release-notes). The full user man
 | Français | [docx](docs/manual/Cantibeam-User-Manual-fr.docx) | [pdf](docs/manual/Cantibeam-User-Manual-fr.pdf) |
 | Español | [docx](docs/manual/Cantibeam-User-Manual-es.docx) | [pdf](docs/manual/Cantibeam-User-Manual-es.pdf) |
 
-The main window has four panels, left to right: **library** (songs, Bible, media), **schedule**, **preview** and **live**.
+The main window has four panels, left to right: **library** (songs, Bible, media), **schedule**, **preview** and **live**. Drag the grip below the preview or live picture to change its size. Buttons above the live picture that you never use can be left out under **Options > General**.
 
 - Search songs by title, author or any words of the lyrics. Search is full-text, accent-insensitive and matches word prefixes.
 - Press **Enter** to add the selected song or Bible passage to the schedule.
@@ -90,6 +90,12 @@ Cantibeam reads Zefania XML Bibles (the format Quelea uses) and simple OSIS file
 
 **Online Bibles:** with your own key from [API.Bible](https://api.bible) (free for non-commercial use), entered under **Options > Bible**, you can use the modern translations that key may read. A passage is fetched when you look it up and kept with the schedule, so the service needs no internet; text older than 30 days is fetched again, as API.Bible asks.
 
+### Tidying the song library
+
+- **Library > Find duplicate songs...** shows songs that are in the library more than once side by side. You choose which to keep and which to delete.
+- **Library > Complete song details...** looks for the author, CCLI number, copyright, year and publisher that songs lack: in other copies of the song, and if you ask for it with the AI service (see [AI features](#ai-features)). Go through what was found before you save it, and check CCLI numbers on SongSelect: the AI service can be wrong. What a song already has is never replaced.
+- Text between braces in the lyrics, such as `{repeat twice}`, is a comment for the operator. It is not projected, printed, exported or sent to phones.
+
 ### Songs from other programs
 
 **File > Import songs from other programs...** reads OpenLyrics (OpenLP exports, OpenSong via OpenLyrics and others), OpenLP databases, EasyWorship 6 and 7, ProPresenter 4 to 6, ChordPro, CCLI SongSelect (lyrics files and text downloads, with the CCLI number), SongBeamer, Quelea song packs and plain text. The original files are only read. Importing the same files again updates the songs instead of adding copies.
@@ -120,6 +126,8 @@ To go on by itself to the next item when a video, sound, countdown or slideshow 
 
 - **Video and audio** play when they go live, with play/pause, stop, seek, repeat and volume under the live panel. Playback uses VLC: it is included in the Windows installer; on Linux install the `vlc` package.
 - **Presentations** show one slide per page. PDF works everywhere. PowerPoint files are converted by Microsoft PowerPoint when it is installed, otherwise by LibreOffice; the pages are cached, so this happens once. A slide where something appears or disappears on a click (bullet points, for example) becomes a picture for each click: slide 3.1, 3.2 and so on.
+  - **Some of the slides:** choose **Edit item** and tick the slides, or type their numbers in the order you want (*1-3, 5*). Right-click a slide in the preview to copy it to an item of its own or to split the presentation there, so a part can go elsewhere in the schedule.
+  - **Speaker notes** of a PowerPoint file are shown to the operator in the preview and live panels, never on the projector.
 - **Own slides** (Add > Make own slides...): text, pictures and shapes anywhere on the slide, with a small editor.
 - **Web pages, YouTube and streams** (Add > Add web page or stream...): live streams (RTSP, RTMP, SRT, HLS) play like a video on every output. Web pages and YouTube show on the projector only, not on output 2, the stage view or NDI. On Linux they need the WebKitGTK package (`webkit2gtk`).
 - **Sheet music:** right-click a song in the schedule and choose **Show the sheet music** to show a PDF or picture instead of the words, cut between the staves to fill the width of the screen.
@@ -127,7 +135,7 @@ To go on by itself to the next item when a video, sound, countdown or slideshow 
 - **Recording** (the round button above the live panel): records the sound of the service as an MP3 file. Video is not recorded.
 - **Hymn board** (Add > Add hymn board): a slide with the songs of the schedule by song book, number and chosen verses, such as *Psalm 42: 1, 3* and *Opwekking 733*, as on the hymn board (liedbord) in church. It follows the schedule while live, like the order of service.
 - **Countdowns** count down a number of minutes from going live, or to a time of day, with your own text such as "The service starts in {time}".
-- **Notices** (Projection > Notices...) scroll along the bottom of the projector over whatever is live, a set number of times or until removed.
+- **Notices** (Projection > Notices...) scroll over whatever is live, a set number of times or until removed: at the bottom of the projector, or in the middle or at the top (**Options > Display**).
 - **Video backgrounds:** in Tools > Themes a theme's background can be a colour, a picture or a video. A video plays silently in a loop behind the text while the item is live.
 - **Logo screen:** **Ctrl+L**, the star button on the live panel or the remote shows your logo on black instead of the live content. Choose the picture and its size in Options.
 
@@ -147,7 +155,7 @@ Cantibeam uses the NDI runtime that comes with [NDI Tools](https://ndi.video/too
 
 Turn on phones and tablets under **Options > Network** to serve pages on the local network; the addresses appear in the status bar, and clicking them shows a QR code for each to scan with the phone's camera:
 
-- `http://<address>:1111/` shows the live lyrics, optionally with chords. No password is needed.
+- `http://<address>:1111/` shows the live lyrics, optionally with chords, and live pictures, presentation slides and sheet music (this can be turned off). No password is needed.
 - `http://<address>:1111/stage` is the stage view for musicians and speakers: the live slide large, the next slide (or on the last slide the next item), the clock, how long the item and the service have been going, and the message sent from Projection > Message to the stage, as on the stage screen. It keeps the phone's screen on where the browser allows it. Like the lyrics page it needs no password, so anyone on the network can read the stage message.
 - `http://<address>:1111/ask` lets people send a question, once you turn that on in **Projection > Questions...**. Nothing is shown until you choose a question there; a slide with the QR code of the page can be added to the schedule.
 - `https://<address>:1113/remote` is a remote control: next and previous, black screen, hide text, and a tap on any slide or schedule item. It needs the password set in Options. It has a port of its own (a separate web origin), so nothing on the lyrics page can reach it; the old address `:1111/remote` forwards there. Both ports can be changed in Options.
@@ -170,11 +178,12 @@ The assistant can read Word documents, search the song library and Bibles, add s
 
 ### AI features
 
-Cantibeam can use an AI service for four jobs. Choose a service under **Options > AI**: Claude (Anthropic), ChatGPT (OpenAI), Gemini (Google), DeepSeek, Mistral, OpenRouter, or another server with an OpenAI-compatible API, such as Ollama or LM Studio on your own computer. Enter the service's API key (a local server usually needs none) and, if you want, a model other than the default. On Windows the key is stored encrypted for your Windows account; on Linux it is only encoded, so keep your home folder private. The service may charge for each request; check every result before projecting it.
+Cantibeam can use an AI service for these jobs. Choose a service under **Options > AI**: Claude (Anthropic), ChatGPT (OpenAI), Gemini (Google), DeepSeek, Mistral, OpenRouter, or another server with an OpenAI-compatible API, such as Ollama or LM Studio on your own computer. Enter the service's API key (a local server usually needs none) and, if you want, a model other than the default. On Windows the key is stored encrypted for your Windows account; on Linux it is only encoded, so keep your home folder private. The service may charge for each request; check every result before projecting it.
 
 - **Auto translate** (song editor, Translations tab): pick one of the interface languages or type any other. The lyrics are sent without chord lines, with the title and author; section titles such as *Verse 1* stay as they are, so the translation follows the song's sequence. The instructions for translating can be changed under **Options > AI**; `{language}`, `{title}` and `{author}` are filled in.
 - **Detect sections** (song editor, Lyrics tab): the AI says where the verses, chorus and bridge start and suggests a sequence. Cantibeam rebuilds the lyrics from your own lines, so no word changes; **Undo** puts the lyrics back.
 - **New song from picture or PDF** (Library menu): choose photos or scans of a songbook page, or a PDF (up to six pages). The song opens in the song editor to check before it is saved. Author, copyright and CCLI number are filled in only when they are printed.
+- **Complete song details** (Library menu): looks for authors, CCLI numbers and other details that songs lack. The titles, first lines and known details are sent.
 - **New schedule from order of service** (File menu): choose a Word document or a text file. The AI looks up the songs in your library and the Bible readings, and the schedule opens unsaved. A report of what was added and what was left out stays above the schedule while you check it, until you close it or open another schedule. It adds only songs, Bible passages, text and countdowns: it cannot add pictures, videos or presentations, add songs to the library or change files.
 
 ### Languages
