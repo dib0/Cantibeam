@@ -2,6 +2,14 @@ using System.Text.Json.Serialization;
 
 namespace Cantibeam.Core.Settings;
 
+/// <summary>Where the notices scroll over the projector.</summary>
+public enum NoticePosition
+{
+    Bottom,
+    Middle,
+    Top,
+}
+
 public enum UiTheme
 {
     System,
@@ -119,6 +127,9 @@ public sealed class AppSettings
 
     /// <summary>Folder for automatic backups; null uses the backups folder in the data folder.</summary>
     public string? AutoBackupFolder { get; set; }
+
+    /// <summary>Where the notices scroll over the projector.</summary>
+    public NoticePosition NoticePosition { get; set; } = NoticePosition.Bottom;
 
     /// <summary>Fade duration in milliseconds when changing slides; 0 disables.</summary>
     public int FadeMilliseconds { get; set; } = 250;

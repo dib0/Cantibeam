@@ -111,7 +111,6 @@
   "Next": "Siguiente",
   "Live slides": "Diapositivas proyectadas",
   "Starting Cantibeam...": "Iniciando Cantibeam...",
-  "Notices scroll along the bottom of the projector over whatever is live, such as a message for parents or about a car.": "Los avisos se desplazan por la parte inferior de la proyección, sobre lo que se esté mostrando, como un mensaje para los padres o sobre un coche.",
   "Notice text": "Texto del aviso",
   "How many times it scrolls past; 0 keeps it until you remove it": "Cuántas veces pasa; con 0 se queda hasta que lo quites",
   "times": "veces",
@@ -1448,5 +1447,11 @@
   "PROJECTOR OFF": "PROYECTOR APAGADO",
   "Press the projector button to show this picture": "Pulse el botón del proyector para mostrar esta imagen",
   "The projector is off. Turn it on with the projector button to show what is live.": "El proyector está apagado. Enciéndalo con el botón del proyector para mostrar lo que está en directo.",
-  "Turn the projector off to show another program on it, and on again (Ctrl+Shift+P)": "Apagar el proyector para mostrar otro programa en él, y volver a encenderlo (Ctrl+Mayús+P)"
+  "Turn the projector off to show another program on it, and on again (Ctrl+Shift+P)": "Apagar el proyector para mostrar otro programa en él, y volver a encenderlo (Ctrl+Mayús+P)",
+  "Notices scroll over whatever is live on the projector, such as a message for parents or about a car. Where they scroll is set in Tools > Options > Display.": "Los avisos se desplazan sobre lo que está en directo en el proyector, como un mensaje para los padres o sobre un coche. Su posición se elige en Herramientas > Opciones > Pantalla.",
+  "Scrolling notices": "Avisos en movimiento",
+  "Where the notices scroll over the projector": "Dónde se desplazan los avisos sobre el proyector",
+  "At the bottom": "Abajo",
+  "In the middle": "En el centro",
+  "At the top": "Arriba"
 }

@@ -1,11 +1,33 @@
 using Avalonia.Media;
 using Cantibeam.App.Controls;
 using Cantibeam.Core.Schedules;
+using Cantibeam.Core.Settings;
 
 namespace Cantibeam.App.Tests.Controls;
 
 public sealed class NoticeOverlayTests
 {
+    [Fact]
+    public Task The_notice_scrolls_where_the_options_say() => UI.Run(() =>
+    {
+        var overlay = new NoticeOverlay();
+        using var render = new Render(overlay, 200, 120);
+        var empty = render.Capture();
+        var board = new NoticeBoard();
+        overlay.Board = board;
+        board.Add("Car with lights on", 0);
+        foreach (var (position, at) in new[] { (NoticePosition.Bottom, 117), (NoticePosition.Middle, 60), (NoticePosition.Top, 2) })
+        {
+            overlay.Position = position;
+            UI.Pump();
+            var frame = render.Capture();
+            foreach (var y in (ReadOnlySpan<int>)[2, 60, 117])
+            {
+                Assert.Equal(y == at, Render.Pixel(empty, 198, y) != Render.Pixel(frame, 198, y));
+            }
+        }
+    });
+
     [Fact]
     public Task A_notice_scrolls_along_the_bottom_until_its_passes_are_done() => UI.Run(async () =>
     {

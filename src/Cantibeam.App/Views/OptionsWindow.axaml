@@ -62,8 +62,11 @@
       <TabItem Header="Display">
         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
           <StackPanel Margin="4,12,12,12" Spacing="14">
-          <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
+          <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="188" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+            <TextBlock Grid.Row="8" Text="Scrolling notices" VerticalAlignment="Center" />
+            <ComboBox x:Name="NoticePositionBox" Grid.Row="8" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding NoticePositions}" SelectedItem="{Binding NoticePositionChoice}" AutomationProperties.Name="Scrolling notices"
+                      ToolTip.Tip="Where the notices scroll over the projector" />
             <TextBlock Grid.Row="7" Text="Sound device" VerticalAlignment="Center" />
             <ComboBox x:Name="SoundDeviceBox" Grid.Row="7" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding SoundDevices}" SelectedItem="{Binding SoundDevice}" AutomationProperties.Name="Sound device"
                       ToolTip.Tip="Where video, audio and background music play, such as a USB sound card to the mixer. Web pages use the computer's default." />

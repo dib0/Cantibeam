@@ -111,7 +111,6 @@
   "Next": "Volgende",
   "Live slides": "Livedia's",
   "Starting Cantibeam...": "Cantibeam wordt gestart...",
-  "Notices scroll along the bottom of the projector over whatever is live, such as a message for parents or about a car.": "Meldingen lopen onderaan het projectiescherm over wat er live staat, zoals een bericht voor ouders of over een auto.",
   "Notice text": "Tekst van de melding",
   "How many times it scrolls past; 0 keeps it until you remove it": "Hoe vaak de melding voorbijkomt; bij 0 blijft hij staan tot je hem verwijdert",
   "times": "keer",
@@ -1448,5 +1447,11 @@
   "PROJECTOR OFF": "PROJECTOR UIT",
   "Press the projector button to show this picture": "Druk op de projectorknop om dit beeld te tonen",
   "The projector is off. Turn it on with the projector button to show what is live.": "De projector staat uit. Zet hem aan met de projectorknop om te tonen wat live is.",
-  "Turn the projector off to show another program on it, and on again (Ctrl+Shift+P)": "Zet de projector uit om er een ander programma op te tonen, en weer aan (Ctrl+Shift+P)"
+  "Turn the projector off to show another program on it, and on again (Ctrl+Shift+P)": "Zet de projector uit om er een ander programma op te tonen, en weer aan (Ctrl+Shift+P)",
+  "Notices scroll over whatever is live on the projector, such as a message for parents or about a car. Where they scroll is set in Tools > Options > Display.": "Meldingen schuiven over wat er live op de projector staat, zoals een bericht voor ouders of over een auto. Waar ze schuiven, stel je in bij Extra > Opties > Scherm.",
+  "Scrolling notices": "Schuivende meldingen",
+  "Where the notices scroll over the projector": "Waar de meldingen over de projector schuiven",
+  "At the bottom": "Onderaan",
+  "In the middle": "In het midden",
+  "At the top": "Bovenaan"
 }

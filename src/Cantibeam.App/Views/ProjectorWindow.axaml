@@ -26,7 +26,7 @@
                    MinFontSize="{Binding MinFontSize}" MaxFontSize="{Binding MaxFontSize}" />
       <!-- A live web page; only on the projector, or its sound would play twice. -->
       <c:WebPageView x:Name="WebPage" />
-      <c:NoticeOverlay x:Name="Notices" Board="{Binding Notices}" />
+      <c:NoticeOverlay x:Name="Notices" Board="{Binding Notices}" Position="{Binding NoticePosition}" />
       <!-- Live captions: the last words spoken, at the bottom; projector only. -->
       <Border x:Name="CaptionBand" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,24" Padding="24,10" CornerRadius="6"
               Background="#D0000000" IsVisible="{Binding Captions.IsShown}">

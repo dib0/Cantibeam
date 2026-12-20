@@ -111,7 +111,6 @@
   "Next": "Suivante",
   "Live slides": "Diapositives en direct",
   "Starting Cantibeam...": "Démarrage de Cantibeam...",
-  "Notices scroll along the bottom of the projector over whatever is live, such as a message for parents or about a car.": "Les messages défilent en bas de la projection, par-dessus ce qui est en direct, par exemple un message pour des parents ou au sujet d'une voiture.",
   "Notice text": "Texte du message",
   "How many times it scrolls past; 0 keeps it until you remove it": "Nombre de passages ; 0 le garde jusqu'à ce que vous le retiriez",
   "times": "fois",
@@ -1448,5 +1447,11 @@
   "PROJECTOR OFF": "PROJECTEUR ÉTEINT",
   "Press the projector button to show this picture": "Appuyez sur le bouton Projecteur pour afficher cette image",
   "The projector is off. Turn it on with the projector button to show what is live.": "Le projecteur est éteint. Rallumez-le avec le bouton Projecteur pour afficher ce qui est en direct.",
-  "Turn the projector off to show another program on it, and on again (Ctrl+Shift+P)": "Éteindre le projecteur pour y afficher un autre programme, puis le rallumer (Ctrl+Maj+P)"
+  "Turn the projector off to show another program on it, and on again (Ctrl+Shift+P)": "Éteindre le projecteur pour y afficher un autre programme, puis le rallumer (Ctrl+Maj+P)",
+  "Notices scroll over whatever is live on the projector, such as a message for parents or about a car. Where they scroll is set in Tools > Options > Display.": "Les messages défilent par-dessus ce qui est en direct sur le projecteur, par exemple un message pour des parents ou au sujet d'une voiture. Leur position se règle dans Outils > Options > Affichage.",
+  "Scrolling notices": "Messages défilants",
+  "Where the notices scroll over the projector": "Où les messages défilent sur le projecteur",
+  "At the bottom": "En bas",
+  "In the middle": "Au milieu",
+  "At the top": "En haut"
 }

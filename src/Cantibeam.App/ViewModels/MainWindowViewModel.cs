@@ -397,6 +397,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     // Esc meant for the other program: turning the projector on puts the picture back.
     private bool _clearedWhileOff;
 
+    /// <summary>Where the notices scroll over the projector.</summary>
+    public Core.Settings.NoticePosition NoticePosition => _services.Settings.NoticePosition;
+
     /// <summary>Notices scrolling over the projector.</summary>
     public NoticeBoard Notices { get; } = new();
 
@@ -2489,6 +2492,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         {
             await _services.SaveSettingsAsync();
             OnPropertyChanged(nameof(FadeMilliseconds));
+            OnPropertyChanged(nameof(NoticePosition));
             ApplySoundSettings();
             _services.ApplyOnlineBibles();
             OnPropertyChanged(nameof(MinFontSize));

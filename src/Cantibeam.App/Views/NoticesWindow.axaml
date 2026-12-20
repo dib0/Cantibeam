@@ -8,7 +8,7 @@
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
   <DockPanel Margin="16">
     <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Margin="0,0,0,10"
-               Text="Notices scroll along the bottom of the projector over whatever is live, such as a message for parents or about a car." />
+               Text="Notices scroll over whatever is live on the projector, such as a message for parents or about a car. Where they scroll is set in Tools > Options > Display." />
     <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
       <TextBox x:Name="NoticeText" Text="{Binding NewText}" PlaceholderText="Notice text" AutomationProperties.Name="Notice text" KeyDown="OnTextKeyDown" />
       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">

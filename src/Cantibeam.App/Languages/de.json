@@ -111,7 +111,6 @@
   "Next": "Weiter",
   "Live slides": "Live-Folien",
   "Starting Cantibeam...": "Cantibeam wird gestartet...",
-  "Notices scroll along the bottom of the projector over whatever is live, such as a message for parents or about a car.": "Laufschriften laufen unten über die Projektion, über alles, was gerade live ist, etwa eine Nachricht für Eltern oder wegen eines Autos.",
   "Notice text": "Text der Laufschrift",
   "How many times it scrolls past; 0 keeps it until you remove it": "Wie oft sie durchläuft; bei 0 bleibt sie, bis du sie entfernst",
   "times": "Mal",
@@ -1448,5 +1447,11 @@
   "PROJECTOR OFF": "PROJEKTOR AUS",
   "Press the projector button to show this picture": "Drücken Sie die Projektor-Schaltfläche, um dieses Bild zu zeigen",
   "The projector is off. Turn it on with the projector button to show what is live.": "Der Projektor ist aus. Schalten Sie ihn mit der Projektor-Schaltfläche ein, um zu zeigen, was live ist.",
-  "Turn the projector off to show another program on it, and on again (Ctrl+Shift+P)": "Den Projektor ausschalten, um ein anderes Programm darauf zu zeigen, und wieder einschalten (Strg+Umschalt+P)"
+  "Turn the projector off to show another program on it, and on again (Ctrl+Shift+P)": "Den Projektor ausschalten, um ein anderes Programm darauf zu zeigen, und wieder einschalten (Strg+Umschalt+P)",
+  "Notices scroll over whatever is live on the projector, such as a message for parents or about a car. Where they scroll is set in Tools > Options > Display.": "Laufschriften laufen über das, was live auf dem Projektor ist, etwa eine Nachricht für Eltern oder über ein Auto. Wo sie laufen, stellen Sie unter Extras > Optionen > Anzeige ein.",
+  "Scrolling notices": "Laufschriften",
+  "Where the notices scroll over the projector": "Wo die Laufschriften über den Projektor laufen",
+  "At the bottom": "Unten",
+  "In the middle": "In der Mitte",
+  "At the top": "Oben"
 }

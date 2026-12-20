@@ -27,6 +27,18 @@ public sealed class OptionsViewModelTests
     }
 
     [Fact]
+    public void The_place_of_the_notices_is_the_bottom_until_another_is_chosen()
+    {
+        var settings = new AppSettings();
+        var vm = Create(settings);
+        Assert.Equal("At the bottom", vm.NoticePositionChoice.ToString());
+        vm.NoticePositionChoice = vm.NoticePositions[2];
+        vm.Apply();
+        Assert.Equal(NoticePosition.Top, settings.NoticePosition);
+        Assert.Equal("At the top", Create(settings).NoticePositionChoice.ToString());
+    }
+
+    [Fact]
     public async Task Signals_are_listed_tested_and_stored()
     {
         var settings = new AppSettings { Signals = ["osc:Dim=10.0.0.5:8000 /dim 1", "junk"], MidiOutputDevice = "Desk" };

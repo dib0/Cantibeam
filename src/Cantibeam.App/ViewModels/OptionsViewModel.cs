@@ -19,6 +19,11 @@ public sealed record StageLayoutChoice(StageLayout Value, string Label)
     public override string ToString() => Label;
 }
 
+public sealed record NoticePositionChoice(NoticePosition Value, string Label)
+{
+    public override string ToString() => Label;
+}
+
 public sealed record ProviderChoice(AiProvider Value, string Label)
 {
     public override string ToString() => Label;
@@ -79,6 +84,7 @@ public sealed partial class OptionsViewModel : ViewModelBase
         AutoBackupKeep = Math.Clamp(settings.AutoBackupKeep, 1, AutomaticBackup.MaxKeep);
         AutoBackupFolder = settings.AutoBackupFolder;
         FadeMilliseconds = settings.FadeMilliseconds;
+        NoticePositionChoice = NoticePositions.FirstOrDefault(p => p.Value == settings.NoticePosition) ?? NoticePositions[0];
         MediaFadeOutMilliseconds = settings.MediaFadeOutMilliseconds;
         MinFontSize = (decimal)settings.MinFontSize;
         MaxFontSize = (decimal)settings.MaxFontSize;
@@ -271,6 +277,15 @@ public sealed partial class OptionsViewModel : ViewModelBase
     ];
 
     [ObservableProperty] public partial StageLayoutChoice StageLayoutChoice { get; set; }
+
+    public IReadOnlyList<NoticePositionChoice> NoticePositions { get; } =
+    [
+        new(NoticePosition.Bottom, Loc.T("At the bottom")),
+        new(NoticePosition.Middle, Loc.T("In the middle")),
+        new(NoticePosition.Top, Loc.T("At the top")),
+    ];
+
+    [ObservableProperty] public partial NoticePositionChoice NoticePositionChoice { get; set; }
 
     [ObservableProperty] public partial decimal? StageTextPercent { get; set; }
     [ObservableProperty] public partial string? LogoPath { get; set; }
@@ -942,6 +957,7 @@ public sealed partial class OptionsViewModel : ViewModelBase
         _settings.SongUsageKeepYears = (int)Math.Clamp(SongUsageKeepYears ?? 5, 1, 100);
         _settings.AutoBackupKeep = (int)Math.Clamp(AutoBackupKeep ?? AutomaticBackup.DefaultKeep, 1, AutomaticBackup.MaxKeep);
         _settings.AutoBackupFolder = string.IsNullOrWhiteSpace(AutoBackupFolder) ? null : AutoBackupFolder.Trim();
+        _settings.NoticePosition = NoticePositionChoice.Value;
         _settings.FadeMilliseconds = (int)Math.Clamp(FadeMilliseconds ?? 250, 0, 3000);
         _settings.MediaFadeOutMilliseconds = (int)Math.Clamp(MediaFadeOutMilliseconds ?? 1000, 0, 5000);
         var min = (double)Math.Clamp(MinFontSize ?? 24, 8, 200);

@@ -4,16 +4,18 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Cantibeam.Core.Schedules;
+using Cantibeam.Core.Settings;
 
 namespace Cantibeam.App.Controls;
 
 /// <summary>
-/// Scrolls the current notice right to left in a band along the bottom of the projector, over
-/// whatever is live. Each pass ends when the text has left the screen; the board then moves on.
+/// Scrolls the current notice right to left in a band along the bottom of the projector (or the
+/// middle or top, as chosen in the options), over whatever is live. Each pass ends when the text has left the screen; the board then moves on.
 /// </summary>
 public sealed class NoticeOverlay : Control
 {
     public static readonly StyledProperty<NoticeBoard?> BoardProperty = AvaloniaProperty.Register<NoticeOverlay, NoticeBoard?>(nameof(Board));
+    public static readonly StyledProperty<NoticePosition> PositionProperty = AvaloniaProperty.Register<NoticeOverlay, NoticePosition>(nameof(Position));
 
     private const double DesignHeight = 1080;
     private const double PixelsPerSecond = 220;  // at 1080p
@@ -23,12 +25,19 @@ public sealed class NoticeOverlay : Control
     private double _textScale;
     private Notice? _pendingCompletion;
 
+    static NoticeOverlay()
+    {
+        AffectsRender<NoticeOverlay>(PositionProperty);
+    }
+
     public NoticeOverlay()
     {
         IsHitTestVisible = false;
     }
 
     public NoticeBoard? Board { get => GetValue(BoardProperty); set => SetValue(BoardProperty, value); }
+
+    public NoticePosition Position { get => GetValue(PositionProperty); set => SetValue(PositionProperty, value); }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -99,7 +108,12 @@ public sealed class NoticeOverlay : Control
         }
 
         var band = _text.Height * 1.5;
-        var top = bounds.Height - band;
+        var top = Position switch
+        {
+            NoticePosition.Top => 0,
+            NoticePosition.Middle => (bounds.Height - band) / 2,
+            _ => bounds.Height - band,
+        };
         context.FillRectangle(new SolidColorBrush(Color.FromArgb(0xD0, 0, 0, 0)), new Rect(0, top, bounds.Width, band));
 
         var travelled = (DateTime.UtcNow - _passStart).TotalSeconds * PixelsPerSecond * scale;
