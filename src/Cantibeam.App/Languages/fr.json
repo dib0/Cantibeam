@@ -1470,5 +1470,6 @@
   "Copy this slide to an item of its own": "Copier cette diapositive dans un élément à part",
   "Split here: a new item from this slide on": "Séparer ici : nouvel élément à partir de cette diapositive",
   "Hide the notes": "Masquer les notes",
-  "Show the notes of this slide": "Afficher les notes de cette diapositive"
+  "Show the notes of this slide": "Afficher les notes de cette diapositive",
+  "Text between braces, such as {2x}, is a comment: only you see it, in the preview and live panels.": "Le texte entre accolades, comme {2x}, est un commentaire : vous seul le voyez, dans l'aperçu et le direct."
 }

@@ -12,7 +12,12 @@ public static partial class LyricsParser
     [GeneratedRegex(@"\n[ \t]*\n(?:[ \t]*\n)*")]
     private static partial Regex SectionSeparator();
 
-    public static IReadOnlyList<SongSection> Parse(string? lyrics)
+    /// <param name="lyrics">The lyrics.</param>
+    /// <param name="comments">
+    /// Takes comments such as {softly} out of the lines and into <see cref="SongSection.Comments"/>. Off for other text,
+    /// where braces are just text.
+    /// </param>
+    public static IReadOnlyList<SongSection> Parse(string? lyrics, bool comments = true)
     {
         if (string.IsNullOrWhiteSpace(lyrics))
         {
@@ -20,6 +25,14 @@ public static partial class LyricsParser
         }
 
         var normalised = LineEndings().Replace(lyrics, "\n").Trim('\n');
+        IReadOnlyList<string> notes = [];
+        if (comments)
+        {
+            (normalised, notes) = LyricsComments.Extract(normalised);
+        }
+
+        var note = 0;
+        var waiting = new List<string>(); // Of a block with nothing else: they go with the next one.
         var sections = new List<SongSection>();
         foreach (var block in SectionSeparator().Split(normalised))
         {
@@ -29,6 +42,29 @@ public static partial class LyricsParser
                 continue;
             }
 
+            // The comments of each line. A line with nothing else is left out, and its comments go to the line after it.
+            var content = new List<string>(lines.Length);
+            var commentsOf = new List<(int Content, string Text)>();
+            commentsOf.AddRange(waiting.Select(text => (0, text)));
+            waiting.Clear();
+            foreach (var line in lines)
+            {
+                var rest = LyricsComments.TakeMarks(line, out var count);
+                commentsOf.AddRange(notes.Skip(note).Take(count).Select(text => (content.Count, text)));
+                note += count;
+                if (count == 0 || rest.Length > 0)
+                {
+                    content.Add(rest);
+                }
+            }
+
+            if (content.Count == 0)
+            {
+                waiting.AddRange(commentsOf.Select(c => c.Text));
+                continue;
+            }
+
+            lines = [.. content];
             var title = string.Empty;
             var start = 0;
             if (LineTypeChecker.IsTitle(lines[0]))
@@ -41,8 +77,10 @@ public static partial class LyricsParser
             var chords = new List<string>();
             var lineChords = new List<string>(lines.Length);
             string? pending = null;
+            var textOf = new int[lines.Length + 1]; // The lyric line that a line became, or stands above.
             for (var i = start; i < lines.Length; i++)
             {
+                textOf[i] = text.Count;
                 var line = lines[i];
                 switch (LineTypeChecker.GetLineType(line))
                 {
@@ -68,7 +106,18 @@ public static partial class LyricsParser
                 continue;
             }
 
-            sections.Add(new SongSection(title, text, chords) { LineChords = lineChords });
+            textOf[lines.Length] = text.Count;
+            sections.Add(new SongSection(title, text, chords)
+            {
+                LineChords = lineChords,
+                Comments = [.. commentsOf.Select(c => (Math.Clamp(textOf[c.Content], 0, Math.Max(0, text.Count - 1)), c.Text))],
+            });
+        }
+
+        if (waiting.Count > 0 && sections.Count > 0)
+        {
+            var last = sections[^1];
+            sections[^1] = last with { Comments = [.. last.Comments, .. waiting.Select(text => (Math.Max(0, last.Lines.Count - 1), text))] };
         }
 
         return sections;

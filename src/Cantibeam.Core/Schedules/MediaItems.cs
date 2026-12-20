@@ -230,7 +230,7 @@ public sealed class TextItem(string title, string text) : TimedItem
     {
         var heading = string.IsNullOrWhiteSpace(Heading) ? null : Heading.Trim();
         var link = string.IsNullOrWhiteSpace(Link) ? null : Link.Trim();
-        var slides = Lyrics.LyricsParser.Parse(Text)
+        var slides = Lyrics.LyricsParser.Parse(Text, comments: false)
             .Select((s, i) => new Slide { Label = string.IsNullOrEmpty(s.Title) ? $"{i + 1}" : s.Title, Lines = s.Lines, IsProse = true, Heading = heading, QrLink = link })
             .ToArray();
 

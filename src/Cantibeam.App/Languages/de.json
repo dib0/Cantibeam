@@ -1470,5 +1470,6 @@
   "Copy this slide to an item of its own": "Diese Folie in ein eigenes Element kopieren",
   "Split here: a new item from this slide on": "Hier teilen: neues Element ab dieser Folie",
   "Hide the notes": "Notizen ausblenden",
-  "Show the notes of this slide": "Notizen dieser Folie anzeigen"
+  "Show the notes of this slide": "Notizen dieser Folie anzeigen",
+  "Text between braces, such as {2x}, is a comment: only you see it, in the preview and live panels.": "Text in geschweiften Klammern, zum Beispiel {2x}, ist ein Kommentar: Nur Sie sehen ihn, in der Vorschau und bei Live."
 }

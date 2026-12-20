@@ -44,7 +44,7 @@ public sealed partial class SongSheet
         var key = ChordTransposer.TransposeKey(song.Key, semitones);
         bool? flats = string.IsNullOrWhiteSpace(key) ? null : ChordTransposer.PrefersFlats(key);
         var sections = new List<SheetSection>();
-        var raw = LineEndings().Replace(song.Lyrics ?? string.Empty, "\n").Trim('\n');
+        var raw = LineEndings().Replace(LyricsComments.Remove(song.Lyrics), "\n").Trim('\n');
         foreach (var block in SectionSeparator().Split(raw))
         {
             var lines = block.Split('\n');

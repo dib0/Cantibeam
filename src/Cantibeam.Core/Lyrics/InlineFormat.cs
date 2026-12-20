@@ -106,6 +106,9 @@ public static class InlineFormat
         return (result, start + open.Length, end + open.Length);
     }
 
+    /// <summary>Whether <paramref name="text"/> is one formatting tag, such as {b} or {color:red}.</summary>
+    internal static bool IsTag(string text) => Tag(text, 0) is { } tag && tag.Length == text.Length;
+
     /// <summary>Whether a text has formatting tags.</summary>
     public static bool HasTags(string text) => text.Contains('{', StringComparison.Ordinal) && Parse(text).Plain.Length != text.Length;
 

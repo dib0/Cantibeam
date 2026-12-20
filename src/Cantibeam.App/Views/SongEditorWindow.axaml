@@ -52,6 +52,8 @@
               <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Classes="subtle" FontSize="12"
                          Text="Select words and press B, I, U or a colour: they show bold, italic, underlined or coloured on the slides." />
             </DockPanel>
+            <TextBlock x:Name="CommentHint" DockPanel.Dock="Top" Margin="0,0,0,6" TextWrapping="Wrap" Classes="subtle" FontSize="12"
+                       Text="Text between braces, such as {2x}, is a comment: only you see it, in the preview and live panels." />
             <TextBox x:Name="LyricsBox" Text="{Binding Lyrics}" AcceptsReturn="True" AcceptsTab="False" TextWrapping="NoWrap"
                      FontFamily="Cascadia Mono, Consolas, DejaVu Sans Mono, monospace"
                      ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollBarVisibility="Auto" />
@@ -127,6 +129,7 @@
               <StackPanel>
                 <TextBlock Text="{Binding Label}" FontWeight="SemiBold" FontSize="12" Opacity="0.7" />
                 <TextBlock Text="{Binding PreviewText}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Notes}" IsVisible="{Binding HasNotes}" FontSize="12" FontStyle="Italic" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" />
               </StackPanel>
             </DataTemplate>
           </ListBox.ItemTemplate>

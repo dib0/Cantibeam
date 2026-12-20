@@ -84,14 +84,18 @@ public sealed class SongItem(Song song) : ScheduleItem
             var tChunks = translationLines.Count == lines.Count
                 ? SplitLike(translationLines, chunks)
                 : SplitEvenly(translationLines, chunks.Length == 1 ? 0 : (int)Math.Ceiling(translationLines.Count / (double)chunks.Length)).ToArray();
+            var line = 0;
             for (var c = 0; c < chunks.Length; c++)
             {
+                var (first, next) = (line, line + chunks[c].Count);
+                line = next;
                 slides.Add(new Slide
                 {
                     Label = labels[slides.Count],
                     Lines = chunks[c],
                     ChordLines = chordChunks[c].Any(l => l.Length > 0) ? chordChunks[c] : [],
                     TranslationLines = c < tChunks.Length ? tChunks[c] : [],
+                    Notes = string.Join('\n', section.Comments.Where(n => n.Line >= first && (n.Line < next || c == chunks.Length - 1)).Select(n => n.Text)),
                     FooterLines = options.SongFooterFirstSlideOnly && slides.Count > 0 ? [] : footer,
                 });
             }
