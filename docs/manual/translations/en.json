@@ -425,7 +425,7 @@
  },
  {
   "id": 189,
-  "text": "A song in the schedule can show its sheet music instead of its words. Right-click the song and choose <b>Show the sheet music</b>; the first time, Cantibeam asks for a PDF or a picture. The white border is cut off and the page is cut between the staves, so the music fills the width of the screen; Next goes to the next part. The library keeps a copy of the file for the next time you use the song. <b>Choose sheet music...</b> picks another file. Phones and the stage view cannot show the music. Make sure your licence covers showing the sheet music."
+  "text": "A song in the schedule can show its sheet music instead of its words. Right-click the song and choose <b>Show the sheet music</b>; the first time, Cantibeam asks for a PDF or a picture. The white border is cut off and the page is cut between the staves, so the music fills the width of the screen; Next goes to the next part. The library keeps a copy of the file for the next time you use the song. <b>Choose sheet music...</b> picks another file. The lyrics page on phones shows the music too, unless you turn off pictures there (Options > Network); the stage view cannot. Make sure your licence covers showing the sheet music."
  },
  {
   "id": 190,
@@ -1588,7 +1588,7 @@
  },
  {
   "id": 483,
-  "text": "<b>Bitfocus Companion</b>: on the Modules page of Companion, import cantibeam-1.1.0.tgz from the Cantibeam release page, add a Cantibeam connection and fill in the address, the port and the token. Companion offers ready-made buttons, feedbacks for Black screen, Hide text, Logo, the live item and the stage message, and variables such as $(cantibeam:title)."
+  "text": "<b>Bitfocus Companion</b>: on the Modules page of Companion, import cantibeam-1.2.0.tgz from the Cantibeam release page, add a Cantibeam connection and fill in the address, the port and the token. Companion offers ready-made buttons, feedbacks for Black screen, Hide text, Logo, the live item and the stage message, and variables such as $(cantibeam:title)."
  },
  {
   "id": 484,

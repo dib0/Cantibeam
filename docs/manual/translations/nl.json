@@ -425,7 +425,7 @@
  },
  {
   "id": 189,
-  "text": "Een lied in de liturgie kan zijn bladmuziek tonen in plaats van de tekst. Klik met de rechtermuisknop op het lied en kies <b>De bladmuziek tonen</b>; de eerste keer vraagt Cantibeam om een PDF of een afbeelding. De witte rand wordt afgesneden en de pagina wordt tussen de notenbalken geknipt, zodat de muziek de breedte van het scherm vult; Volgende gaat naar het volgende deel. De bibliotheek bewaart een kopie van het bestand voor de volgende keer dat je het lied gebruikt. <b>Bladmuziek kiezen...</b> kiest een ander bestand. Telefoons en de podiumweergave kunnen de muziek niet tonen. Controleer of je licentie het tonen van bladmuziek toestaat."
+  "text": "Een lied in de liturgie kan zijn bladmuziek tonen in plaats van de tekst. Klik met de rechtermuisknop op het lied en kies <b>De bladmuziek tonen</b>; de eerste keer vraagt Cantibeam om een PDF of een afbeelding. De witte rand wordt afgesneden en de pagina wordt tussen de notenbalken geknipt, zodat de muziek de breedte van het scherm vult; Volgende gaat naar het volgende deel. De bibliotheek bewaart een kopie van het bestand voor de volgende keer dat je het lied gebruikt. <b>Bladmuziek kiezen...</b> kiest een ander bestand. De liedtekstpagina op telefoons toont de muziek ook, tenzij je afbeeldingen daar uitzet (Opties > Netwerk); de podiumweergave kan dat niet. Controleer of je licentie het tonen van bladmuziek toestaat."
  },
  {
   "id": 190,
@@ -1588,7 +1588,7 @@
  },
  {
   "id": 483,
-  "text": "<b>Bitfocus Companion</b>: importeer op de pagina Modules van Companion cantibeam-1.1.0.tgz van de releasepagina van Cantibeam, voeg een Cantibeam-verbinding toe en vul het adres, de poort en het token in. Companion biedt kant-en-klare knoppen, feedback voor Zwart scherm, Tekst verbergen, Logo, het live onderdeel en het podiumbericht, en variabelen zoals $(cantibeam:title)."
+  "text": "<b>Bitfocus Companion</b>: importeer op de pagina Modules van Companion cantibeam-1.2.0.tgz van de releasepagina van Cantibeam, voeg een Cantibeam-verbinding toe en vul het adres, de poort en het token in. Companion biedt kant-en-klare knoppen, feedback voor Zwart scherm, Tekst verbergen, Logo, het live onderdeel en het podiumbericht, en variabelen zoals $(cantibeam:title)."
  },
  {
   "id": 484,

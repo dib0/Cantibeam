@@ -425,7 +425,7 @@
  },
  {
   "id": 189,
-  "text": "Un chant du déroulement peut afficher sa partition à la place des paroles. Cliquez avec le bouton droit sur le chant et choisissez <b>Afficher la partition</b> ; la première fois, Cantibeam demande un PDF ou une image. Le bord blanc est coupé et la page est découpée entre les portées, si bien que la musique remplit la largeur de l'écran ; Suivante passe à la partie suivante. La bibliothèque garde une copie du fichier pour la prochaine utilisation du chant. <b>Choisir une partition...</b> permet de prendre un autre fichier. Les téléphones et la vue de scène ne peuvent pas afficher la partition. Vérifiez que votre licence autorise l'affichage des partitions."
+  "text": "Un chant du déroulement peut afficher sa partition à la place des paroles. Cliquez avec le bouton droit sur le chant et choisissez <b>Afficher la partition</b> ; la première fois, Cantibeam demande un PDF ou une image. Le bord blanc est coupé et la page est découpée entre les portées, si bien que la musique remplit la largeur de l'écran ; Suivante passe à la partie suivante. La bibliothèque garde une copie du fichier pour la prochaine utilisation du chant. <b>Choisir une partition...</b> permet de prendre un autre fichier. La page des paroles sur les téléphones affiche aussi la partition, sauf si vous y désactivez les images (Options > Réseau) ; la vue de scène ne le peut pas. Vérifiez que votre licence autorise l'affichage des partitions."
  },
  {
   "id": 190,
@@ -1588,7 +1588,7 @@
  },
  {
   "id": 483,
-  "text": "<b>Bitfocus Companion</b> : sur la page Modules de Companion, importez cantibeam-1.1.0.tgz depuis la page des versions de Cantibeam, ajoutez une connexion Cantibeam et saisissez l'adresse, le port et le jeton. Companion propose des boutons tout prêts, des retours pour Écran noir, Masquer le texte, Logo, l'élément en direct et le message de scène, et des variables comme $(cantibeam:title)."
+  "text": "<b>Bitfocus Companion</b> : sur la page Modules de Companion, importez cantibeam-1.2.0.tgz depuis la page des versions de Cantibeam, ajoutez une connexion Cantibeam et saisissez l'adresse, le port et le jeton. Companion propose des boutons tout prêts, des retours pour Écran noir, Masquer le texte, Logo, l'élément en direct et le message de scène, et des variables comme $(cantibeam:title)."
  },
  {
   "id": 484,

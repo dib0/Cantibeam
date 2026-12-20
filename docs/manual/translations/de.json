@@ -425,7 +425,7 @@
  },
  {
   "id": 189,
-  "text": "Ein Lied im Ablauf kann statt des Textes seine Noten zeigen. Klicken Sie mit der rechten Maustaste auf das Lied und wählen Sie <b>Noten zeigen</b>; beim ersten Mal fragt Cantibeam nach einer PDF-Datei oder einem Bild. Der weiße Rand wird abgeschnitten und die Seite zwischen den Notensystemen geteilt, sodass die Noten die Breite des Bildschirms füllen; Weiter zeigt den nächsten Teil. Die Bibliothek behält eine Kopie der Datei für das nächste Mal. <b>Noten auswählen...</b> wählt eine andere Datei. Telefone und die Bühnenansicht können die Noten nicht zeigen. Prüfen Sie, ob Ihre Lizenz das Zeigen von Noten erlaubt."
+  "text": "Ein Lied im Ablauf kann statt des Textes seine Noten zeigen. Klicken Sie mit der rechten Maustaste auf das Lied und wählen Sie <b>Noten zeigen</b>; beim ersten Mal fragt Cantibeam nach einer PDF-Datei oder einem Bild. Der weiße Rand wird abgeschnitten und die Seite zwischen den Notensystemen geteilt, sodass die Noten die Breite des Bildschirms füllen; Weiter zeigt den nächsten Teil. Die Bibliothek behält eine Kopie der Datei für das nächste Mal. <b>Noten auswählen...</b> wählt eine andere Datei. Die Liedtextseite auf Telefonen zeigt die Noten ebenfalls, außer wenn Sie Bilder dort ausschalten (Optionen > Netzwerk); die Bühnenansicht kann das nicht. Prüfen Sie, ob Ihre Lizenz das Zeigen von Noten erlaubt."
  },
  {
   "id": 190,
@@ -1588,7 +1588,7 @@
  },
  {
   "id": 483,
-  "text": "<b>Bitfocus Companion</b>: Importieren Sie auf der Seite Modules von Companion cantibeam-1.1.0.tgz von der Release-Seite von Cantibeam, fügen Sie eine Cantibeam-Verbindung hinzu und tragen Sie die Adresse, den Port und das Token ein. Companion bietet fertige Tasten, Rückmeldungen für Schwarzbild, Text ausblenden, Logo, das Live-Element und die Bühnennachricht sowie Variablen wie $(cantibeam:title)."
+  "text": "<b>Bitfocus Companion</b>: Importieren Sie auf der Seite Modules von Companion cantibeam-1.2.0.tgz von der Release-Seite von Cantibeam, fügen Sie eine Cantibeam-Verbindung hinzu und tragen Sie die Adresse, den Port und das Token ein. Companion bietet fertige Tasten, Rückmeldungen für Schwarzbild, Text ausblenden, Logo, das Live-Element und die Bühnennachricht sowie Variablen wie $(cantibeam:title)."
  },
  {
   "id": 484,

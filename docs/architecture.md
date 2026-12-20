@@ -20,7 +20,7 @@ for administrators who install or run it and for reviewers who assess its qualit
 Cantibeam is free (GPL-3.0) projection software for churches. It has two applications that share their domain
 model:
 
-- The **desktop app** (`Cantibeam.App`, Windows and Linux) projects song lyrics, Bible passages, pictures, video,
+- The **desktop app** (`Cantibeam.App`, Windows, Linux and macOS) projects song lyrics, Bible passages, pictures, video,
   audio, presentations, announcements and countdowns on a projector, a stage screen, phones and an NDI stream during
   services. It keeps its own library and works without any network. It imports from Quelea and other song programs,
   offers optional AI features, a remote control, a lyrics page and a local MCP server.
@@ -63,7 +63,7 @@ importers. The portal is optional: the desktop app never depends on it during a 
 | --- | --- |
 | Nothing may go wrong during a live service | The app works fully offline; network features (remote, MCP, portal sync) run beside it and can fail without touching projection; work that can block runs off the UI thread; unhandled errors are logged and shown, not fatal; crash recovery copies of the schedule and the open song; a pre-service check. |
 | Easy to install and use, also without IT staff | The app is one self-contained executable (plus VLC on Windows), with no Java or .NET runtime; settings have safe defaults; QR codes and copy buttons instead of configuration. The portal is one process, one container image, SQLite in a single data directory by default; no message broker, cache or search server. |
-| Windows and Linux | Avalonia UI; platform features (DPAPI, PowerPoint through COM) have a fallback (base64 in a private folder, LibreOffice). No macOS build. |
+| Windows, Linux and macOS | Avalonia UI; platform features (DPAPI, PowerPoint through COM) have a fallback (base64 in a private folder, LibreOffice). The macOS build is new and less tested, and not notarised. |
 | Moving from Quelea | Quelea's HSQLDB files, song XML, themes and schedules are read directly, without Java; lyrics use the same plain-text format. |
 | Portal also runs on Azure or with a database server | MySQL and SQL Server are supported through EF Core; settings can all be overridden with environment variables. |
 | Strict separation of organisations | Every organisation-owned entity has a global query filter; the organisation always comes from the signed-in user or the app token, never from the request. |
@@ -151,8 +151,8 @@ item) are run on the UI thread. The status bar shows the addresses as QR codes.
 `QueleaInstallation.Discover` finds Quelea's data. `HsqlDatabase` rebuilds the HSQLDB tables from the `.script`,
 `.log` and `.lobs` files without Java; `JavaSerializedMap` reads translations without creating objects;
 `QueleaImporter` brings songs, themes, Bibles, media and settings, and updates instead of duplicating on a second
-run. `Import.Songs` reads OpenLyrics, OpenLP, EasyWorship 6 and 7, ProPresenter 4 to 6, ChordPro, SongSelect,
-SongBeamer, Quelea song packs, plain text and the Planning Center API. Every source keeps a stable id, so imports can
+run. `Import.Songs` reads OpenLyrics, OpenLP, OpenSong, EasyWorship 2007 to 7, ProPresenter 4 to 6, VideoPsalm, ZionWorx,
+ChordPro, SongSelect, SongBeamer, Quelea song packs, plain text and the Planning Center API. Every source keeps a stable id, so imports can
 be repeated. All input goes through `SafeXml` and `SafeArchive`.
 
 ### A6 AI in the app
@@ -880,13 +880,13 @@ only the lyrics page loosens it when the operator adds custom HTML.
 | Accessibility | App: automation names on controls (translated), screen-reader text for slides, an unvirtualised schedule list, full keyboard control, light and dark themes. Portal: semantic HTML, a skip link, focus moved to the new page's heading after navigation, labels on every field, `role="alert"` and `role="status"` for messages, a native disclosure for the account menu, contrast of at least 7:1 for text. |
 | Usability | Four panels (library, schedule, preview, live), keys that match presentation clickers, QR codes for phones, ready-made assistant settings, one-click portal linking, plain language, translated texts, explicit sending of local schedules (never automatic). |
 | Maintainability | Layers with one direction of dependency, MVVM in both applications, one registry of item kinds, shared Core, high test coverage. |
-| Portability | The app on Windows and Linux (x64, ARM64) as one file; the portal on three databases, as a plain container, with all settings overridable by environment variables. |
+| Portability | The app on Windows and Linux (x64, ARM64) as one file, and on macOS (Apple silicon, Intel) as an app bundle; the portal on three databases, as a plain container, with all settings overridable by environment variables. |
 | Availability | Portal: health endpoint (`/health`), stateless HTTP API, idempotent sync (cursors, device-made ids), retries on write conflicts. The app keeps working when the portal is down. |
 | Performance | App: full-text search, Bibles in memory, pictures downscaled and cached, presentation pages cached, video frames drawn directly, start-up without compression of the executable. Portal: files streamed in 64 KiB chunks, indexed queries per organisation, paged sync. |
 
 ## 9. Constraints and known limitations
 
-- **No macOS build.** The app runs on Windows and Linux only.
+- **macOS is less tested.** The app is signed ad hoc and not notarised, so the first start needs right-click > Open.
 - **Secrets on Linux are only encoded.** Without DPAPI, keys and tokens in `settings.json` rely on the private data
   folder; Options says so.
 - **The lyrics page is plain HTTP and open to the local network.** It is read-only and off by default; the remote

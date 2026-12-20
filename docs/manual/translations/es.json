@@ -425,7 +425,7 @@
  },
  {
   "id": 189,
-  "text": "Un canto del programa puede mostrar su partitura en lugar de la letra. Haga clic con el botón derecho en el canto y elija <b>Mostrar la partitura</b>; la primera vez, Cantibeam pide un PDF o una imagen. Se recorta el borde blanco y la página se divide entre los pentagramas, de modo que la música llena el ancho de la pantalla; Siguiente pasa a la parte siguiente. La biblioteca guarda una copia del archivo para la próxima vez que use el canto. <b>Elegir partitura...</b> elige otro archivo. Los teléfonos y la vista de escenario no pueden mostrar la partitura. Compruebe que su licencia permite mostrar partituras."
+  "text": "Un canto del programa puede mostrar su partitura en lugar de la letra. Haga clic con el botón derecho en el canto y elija <b>Mostrar la partitura</b>; la primera vez, Cantibeam pide un PDF o una imagen. Se recorta el borde blanco y la página se divide entre los pentagramas, de modo que la música llena el ancho de la pantalla; Siguiente pasa a la parte siguiente. La biblioteca guarda una copia del archivo para la próxima vez que use el canto. <b>Elegir partitura...</b> elige otro archivo. La página de letras de los teléfonos también muestra la partitura, salvo que desactive allí las imágenes (Opciones > Red); la vista de escenario no puede. Compruebe que su licencia permite mostrar partituras."
  },
  {
   "id": 190,
@@ -1588,7 +1588,7 @@
  },
  {
   "id": 483,
-  "text": "<b>Bitfocus Companion</b>: en la página Modules de Companion, importe cantibeam-1.1.0.tgz desde la página de versiones de Cantibeam, añada una conexión de Cantibeam y escriba la dirección, el puerto y el token. Companion ofrece botones listos para usar, indicaciones para Pantalla negra, Ocultar texto, Logotipo, el elemento en directo y el mensaje de escenario, y variables como $(cantibeam:title)."
+  "text": "<b>Bitfocus Companion</b>: en la página Modules de Companion, importe cantibeam-1.2.0.tgz desde la página de versiones de Cantibeam, añada una conexión de Cantibeam y escriba la dirección, el puerto y el token. Companion ofrece botones listos para usar, indicaciones para Pantalla negra, Ocultar texto, Logotipo, el elemento en directo y el mensaje de escenario, y variables como $(cantibeam:title)."
  },
  {
   "id": 484,
