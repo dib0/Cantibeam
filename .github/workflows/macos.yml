@@ -59,7 +59,7 @@ jobs:
         run: |
           version=""
           if [[ "$GITHUB_REF" == refs/tags/[vV]* ]]; then version="${GITHUB_REF_NAME#[vV]}"; fi
-          build/publish-macos.sh $version ${{ matrix.rid }}
+          build/publish-macos.sh "$version" ${{ matrix.rid }}
       - name: Check the signature
         run: codesign --verify --deep --strict "artifacts/macos-${{ matrix.rid }}/Cantibeam.app"
       - uses: actions/upload-artifact@v5
