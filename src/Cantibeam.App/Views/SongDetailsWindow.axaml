@@ -22,6 +22,20 @@
         <TextBlock Classes="subtle" TextWrapping="Wrap"
                    Text="The titles, first lines and known details go to the AI service from the options. It answers from memory and can be wrong. CCLI numbers are therefore not ticked: check them on SongSelect first." />
       </StackPanel>
+      <Button x:Name="LookUpButton" Content="{Binding LookUpText}" Command="{Binding LookUpCommand}" IsVisible="{Binding !IsLookingUp}" />
+      <Border x:Name="LookUpPanel" IsVisible="{Binding IsLookingUp}" BorderThickness="1" CornerRadius="6" Padding="10"
+              BorderBrush="{DynamicResource SystemAccentColor}">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="12,0,0,0">
+            <Button Content="Skip" Command="{Binding SkipLookUpCommand}" />
+            <Button Content="Stop" Command="{Binding StopLookUpCommand}" />
+          </StackPanel>
+          <StackPanel Spacing="4">
+            <TextBlock x:Name="LookUpTitleText" Text="{Binding LookUpTitle}" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+            <TextBlock TextWrapping="Wrap" Text="Open the right song on SongSelect in the browser and copy the address of its page. Cantibeam takes the CCLI number from it and opens the next song." />
+          </StackPanel>
+        </DockPanel>
+      </Border>
       <TextBlock Classes="subtle" TextWrapping="Wrap" IsVisible="{Binding !HasAi}"
                  Text="Only other copies of a song in the library are used now. With an AI service (Tools > Options > AI) Cantibeam can look for more." />
     </StackPanel>

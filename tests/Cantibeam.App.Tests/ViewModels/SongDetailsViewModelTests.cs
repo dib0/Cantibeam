@@ -1,3 +1,4 @@
+using Avalonia.Input.Platform;
 using Cantibeam.App.ViewModels;
 using Cantibeam.Core.Settings;
 using Cantibeam.Core.Songs;
@@ -42,6 +43,8 @@ public sealed class SongDetailsViewModelTests
         };
         await vm.CheckCommand.ExecuteAsync(number);
         Assert.Equal("songselect.ccli.com", opened?.Host);
+        Assert.Equal("Other", vm.LookUpTitle);
+        vm.StopLookUpCommand.Execute(null);
         number.IsChosen = true;
         number.Value = "12x";
         await vm.SaveCommand.ExecuteAsync(null);
@@ -64,6 +67,69 @@ public sealed class SongDetailsViewModelTests
         Assert.True(vm.SaveCommand.CanExecute(null));
         vm.ChooseNoneCommand.Execute(null);
         Assert.False(vm.SaveCommand.CanExecute(null));
+    });
+
+    [Fact]
+    public Task Numbers_are_taken_from_copied_SongSelect_addresses_one_song_after_the_other() => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        var songs = new List<Song>();
+        foreach (var (title, words) in new[] { ("Alpha", "First words about the morning"), ("Beta", "Completely other lines tonight"), ("Gamma", "Nothing like those before here") })
+        {
+            songs.Add(await h.Data.AddSongAsync(title, "Verse 1\n" + words));
+        }
+
+        var opened = new List<string>();
+        h.Dialogs.OpenWebPage = address =>
+        {
+            opened.Add(Uri.UnescapeDataString(address.Query));
+            return Task.CompletedTask;
+        };
+        var vm = new SongDetailsViewModel(h.Data.Services.Songs, h.Dialogs, null);
+        await vm.LoadCommand.ExecuteAsync(null);
+        Assert.Equal("Look up CCLI numbers on SongSelect (songs: 3)", vm.LookUpText);
+        var window = new Cantibeam.App.Views.SongDetailsWindow { DataContext = vm };
+        window.Show();
+        try
+        {
+            // An address from before is not for this song.
+            await window.Clipboard!.SetTextAsync("https://songselect.ccli.com/songs/99999/before");
+            await vm.LookUpCommand.ExecuteAsync(null);
+            UI.Pump();
+            await window.ReadClipboardAsync();
+            Assert.Equal(("Alpha", 0), (vm.LookUpTitle, vm.Suggestions.Count));
+
+            // Something else that is copied stays on the clipboard.
+            await window.Clipboard!.SetTextAsync("shopping list");
+            await window.ReadClipboardAsync();
+            Assert.Equal("shopping list", await window.Clipboard!.TryGetTextAsync());
+
+            await window.Clipboard!.SetTextAsync("https://songselect.ccli.com/songs/11111/alpha");
+            await window.ReadClipboardAsync();
+            await window.ReadClipboardAsync(); // Used once.
+            Assert.Equal("Beta", vm.LookUpTitle);
+            var taken = Assert.Single(vm.Suggestions);
+            Assert.Equal(("11111", true, "SongSelect"), (taken.Value, taken.IsChosen, taken.Source));
+
+            await vm.SkipLookUpCommand.ExecuteAsync(null);
+            await vm.TakeNumberAsync("33333");
+            Assert.False(vm.IsLookingUp);
+            Assert.Equal(["?search=Alpha", "?search=Beta", "?search=Gamma"], opened);
+            Assert.Equal("Look up CCLI numbers on SongSelect (songs: 1)", vm.LookUpText); // The skipped one.
+
+            await vm.SaveCommand.ExecuteAsync(null);
+            Assert.Equal("33333", (await h.Data.Services.Songs.GetAsync(songs[2].Id, TestContext.Current.CancellationToken))!.Ccli);
+
+            // Without a browser it stops.
+            h.Dialogs.OpenWebPage = _ => throw new InvalidOperationException("No browser");
+            await vm.LookUpCommand.ExecuteAsync(null);
+            Assert.False(vm.IsLookingUp);
+            Assert.Equal("No browser", h.Dialogs.Messages[^1].Message);
+        }
+        finally
+        {
+            window.Close();
+        }
     });
 
     [Fact]

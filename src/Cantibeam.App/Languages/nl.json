@@ -1509,5 +1509,9 @@
   "AI service": "AI-dienst",
   "This cannot be right: {0}": "Dit kan niet kloppen: {0}",
   "The songs could not be saved: {0}": "De liederen konden niet worden opgeslagen: {0}",
-  "Songs completed: {0}": "Aangevulde liederen: {0}"
+  "Songs completed: {0}": "Aangevulde liederen: {0}",
+  "Look up CCLI numbers on SongSelect (songs: {0})": "CCLI-nummers opzoeken op SongSelect (liederen: {0})",
+  "Open the right song on SongSelect in the browser and copy the address of its page. Cantibeam takes the CCLI number from it and opens the next song.": "Open in de browser het juiste lied op SongSelect en kopieer het adres van de pagina. Cantibeam haalt het CCLI-nummer eruit en opent het volgende lied.",
+  "Taken from SongSelect: {0}": "Overgenomen van SongSelect: {0}",
+  "Skip": "Overslaan"
 }

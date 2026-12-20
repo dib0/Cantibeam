@@ -48,7 +48,10 @@ public sealed partial class DetailSuggestion(FoundDetail found, bool fromCopy) :
 
     public bool IsFromCopy => fromCopy;
 
-    public string Source => fromCopy ? Loc.T("Another copy in the library") : Loc.T("AI service");
+    /// <summary>Whether the user took the number from the song's page on SongSelect.</summary>
+    public bool IsFromSongSelect { get; private set; }
+
+    [ObservableProperty] public partial string Source { get; private set; } = fromCopy ? Loc.T("Another copy in the library") : Loc.T("AI service");
 
     [ObservableProperty] public partial string Value { get; set; } = found.Value;
 
@@ -57,6 +60,15 @@ public sealed partial class DetailSuggestion(FoundDetail found, bool fromCopy) :
     /// only SongSelect can tell whether it is right.
     /// </summary>
     [ObservableProperty] public partial bool IsChosen { get; set; } = fromCopy || found.Detail != SongDetail.Ccli;
+
+    /// <summary>Takes the number of the song's page on SongSelect, ready to be saved.</summary>
+    public void TakeFromSongSelect(string number)
+    {
+        IsFromSongSelect = true;
+        Source = "SongSelect";
+        Value = number;
+        IsChosen = true;
+    }
 
     public override string ToString() => $"{Title}, {DetailName}: {Value}";
 }
@@ -133,7 +145,8 @@ public sealed partial class SongDetailsViewModel : ViewModelBase
 
     private void Add(IEnumerable<FoundDetail> found, bool fromCopy)
     {
-        foreach (var detail in found)
+        // A number can have come from SongSelect while the AI service was still thinking.
+        foreach (var detail in found.Where(f => !Suggestions.Any(s => s.Song.Id == f.Song.Id && s.Detail == f.Detail)).ToList())
         {
             var suggestion = new DetailSuggestion(detail, fromCopy);
             suggestion.PropertyChanged += (_, _) => SaveCommand.NotifyCanExecuteChanged();
@@ -146,8 +159,10 @@ public sealed partial class SongDetailsViewModel : ViewModelBase
     private void Refresh()
     {
         OnPropertyChanged(nameof(AskText));
+        OnPropertyChanged(nameof(LookUpText));
         OnPropertyChanged(nameof(HasSuggestions));
         AskCommand.NotifyCanExecuteChanged();
+        LookUpCommand.NotifyCanExecuteChanged();
         SaveCommand.NotifyCanExecuteChanged();
     }
 
@@ -199,18 +214,131 @@ public sealed partial class SongDetailsViewModel : ViewModelBase
         }
     }
 
-    /// <summary>Opens SongSelect with the song, to check a number.</summary>
+    /// <summary>Opens SongSelect with the song. From the row of a CCLI number, the numbers are looked up from that song on.</summary>
     [RelayCommand]
-    private async Task CheckAsync(DetailSuggestion suggestion)
+    private Task CheckAsync(DetailSuggestion suggestion) =>
+        suggestion.Detail == SongDetail.Ccli ? StartLookUpAsync(suggestion.Song) : OpenSongSelectAsync(suggestion.Song);
+
+    private async Task<bool> OpenSongSelectAsync(Song song)
     {
         try
         {
-            await _dialogs.OpenWebPageAsync(MainWindowViewModel.SongSelectSearch(suggestion.Title));
+            await _dialogs.OpenWebPageAsync(MainWindowViewModel.SongSelectSearch(song.Title));
+            return true;
         }
         catch (InvalidOperationException ex)
         {
             await _dialogs.ShowMessageAsync(Loc.T("Search on SongSelect"), ex.Message);
+            return false;
         }
+    }
+
+    // Songs without a number, except those that got one from another copy or from SongSelect.
+    private List<Song> ToLookUp()
+    {
+        var known = Suggestions.Where(s => s.Detail == SongDetail.Ccli && (s.IsFromCopy || s.IsFromSongSelect)).Select(s => s.Song.Id).ToHashSet();
+        return [.. _all.Where(s => SongDetails.IsMissing(s, SongDetail.Ccli) && !known.Contains(s.Id))];
+    }
+
+    private readonly Queue<Song> _lookUp = [];
+    private readonly HashSet<long> _skipped = [];
+
+    /// <summary>The song whose page the user is looking for on SongSelect; null when no numbers are being looked up.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsLookingUp), nameof(LookUpTitle))]
+    public partial Song? LookedUp { get; private set; }
+
+    public bool IsLookingUp => LookedUp is not null;
+
+    public string LookUpTitle => LookedUp is { } song ? string.IsNullOrWhiteSpace(song.Author) ? song.Title : $"{song.Title} ({song.Author})" : string.Empty;
+
+    public string LookUpText => Loc.F("Look up CCLI numbers on SongSelect (songs: {0})", ToLookUp().Count);
+
+    private bool CanLookUp() => ToLookUp().Count > 0;
+
+    /// <summary>
+    /// Opens SongSelect for one song after the other. The user copies the address of the right page, which
+    /// <see cref="TakeNumberAsync"/> takes the number from.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanLookUp))]
+    private Task LookUpAsync() => StartLookUpAsync(null);
+
+    private async Task StartLookUpAsync(Song? first)
+    {
+        // Songs skipped before come last.
+        _lookUp.Clear();
+        foreach (var song in ToLookUp().Where(s => s.Id != first?.Id).OrderBy(s => _skipped.Contains(s.Id)))
+        {
+            _lookUp.Enqueue(song);
+        }
+
+        if (first is null)
+        {
+            await NextLookUpAsync();
+        }
+        else
+        {
+            await ShowLookUpAsync(first);
+        }
+    }
+
+    private async Task NextLookUpAsync()
+    {
+        // A number can have come in, or been saved, in the meantime.
+        var open = ToLookUp().Select(s => s.Id).ToHashSet();
+        while (_lookUp.TryDequeue(out var song))
+        {
+            if (open.Contains(song.Id))
+            {
+                await ShowLookUpAsync(song);
+                return;
+            }
+        }
+
+        LookedUp = null;
+    }
+
+    private async Task ShowLookUpAsync(Song song)
+    {
+        LookedUp = song;
+        if (!await OpenSongSelectAsync(song))
+        {
+            LookedUp = null;
+        }
+    }
+
+    [RelayCommand]
+    private async Task SkipLookUpAsync()
+    {
+        if (LookedUp is { } song)
+        {
+            _skipped.Add(song.Id);
+            await NextLookUpAsync();
+        }
+    }
+
+    [RelayCommand]
+    private void StopLookUp() => LookedUp = null;
+
+    /// <summary>Takes the number of the page the user copied for the song being looked up, and opens the next one.</summary>
+    public async Task TakeNumberAsync(string number)
+    {
+        if (LookedUp is not { } song)
+        {
+            return;
+        }
+
+        var suggestion = Suggestions.FirstOrDefault(s => s.Song.Id == song.Id && s.Detail == SongDetail.Ccli);
+        if (suggestion is null)
+        {
+            Add([new FoundDetail(song, SongDetail.Ccli, number)], fromCopy: false);
+            suggestion = Suggestions[^1];
+        }
+
+        suggestion.TakeFromSongSelect(number);
+        Status = Loc.F("Taken from SongSelect: {0}", suggestion);
+        Refresh();
+        await NextLookUpAsync();
     }
 
     private bool CanSave() => !AskCommand.IsRunning && Suggestions.Any(s => s.IsChosen);

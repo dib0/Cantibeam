@@ -1509,5 +1509,9 @@
   "AI service": "Service d'IA",
   "This cannot be right: {0}": "Ceci ne peut pas être correct : {0}",
   "The songs could not be saved: {0}": "Les chants n'ont pas pu être enregistrés : {0}",
-  "Songs completed: {0}": "Chants complétés : {0}"
+  "Songs completed: {0}": "Chants complétés : {0}",
+  "Look up CCLI numbers on SongSelect (songs: {0})": "Rechercher les numéros CCLI sur SongSelect (chants : {0})",
+  "Open the right song on SongSelect in the browser and copy the address of its page. Cantibeam takes the CCLI number from it and opens the next song.": "Ouvrez le bon chant sur SongSelect dans le navigateur et copiez l'adresse de sa page. Cantibeam y prend le numéro CCLI et ouvre le chant suivant.",
+  "Taken from SongSelect: {0}": "Repris de SongSelect : {0}",
+  "Skip": "Passer"
 }
