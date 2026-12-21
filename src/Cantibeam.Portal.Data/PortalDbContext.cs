@@ -24,6 +24,27 @@ public sealed class FixedOrganisationContext(Guid? organisationId) : IOrganisati
 }
 
 /// <summary>
+/// An organisation that becomes known once the context has looked up its user: until then the context sees no
+/// organisation data, and once set it cannot change. This saves a second context (and its connection) per
+/// operation just to find the organisation first.
+/// </summary>
+public sealed class LateOrganisationContext : IOrganisationContext
+{
+    public Guid? OrganisationId { get; private set; }
+
+    /// <summary>Fixes the organisation; a second, different one is refused.</summary>
+    public void Set(Guid organisationId)
+    {
+        if (OrganisationId is { } current && current != organisationId)
+        {
+            throw new InvalidOperationException("The organisation of a database context cannot change.");
+        }
+
+        OrganisationId = organisationId;
+    }
+}
+
+/// <summary>
 /// The portal's database. Every entity that belongs to an organisation is filtered to
 /// <see cref="IOrganisationContext.OrganisationId"/>, so no query can see another organisation's data unless it
 /// explicitly calls <c>IgnoreQueryFilters()</c> (only the retention job and sign-in do).

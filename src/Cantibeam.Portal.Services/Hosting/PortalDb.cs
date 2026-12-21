@@ -67,12 +67,33 @@ public sealed class PortalDb(DbContextOptions<PortalDbContext> options, TimeProv
     /// </summary>
     public async Task<(PortalDbContext Db, PortalUser User)> OpenForMemberAsync(Guid userId, bool ownerOnly, CancellationToken cancellationToken)
     {
-        var db = For(await OrganisationOfAsync(userId, cancellationToken).ConfigureAwait(false));
+        // The organisation is not known yet: it comes from the user this same context loads. Until it is set the
+        // context sees no organisation data at all.
+        var organisation = new LateOrganisationContext();
+        var db = new PortalDbContext(options, organisation);
         try
         {
-            var user = ownerOnly
-                ? await RequireOwnerAsync(db, userId, cancellationToken).ConfigureAwait(false)
-                : await RequireMemberAsync(db, userId, cancellationToken).ConfigureAwait(false);
+            // One connection for the whole operation. Left alone, every query takes a connection from the pool
+            // and gives it back, and a database server over the network is asked twice more each time (is it
+            // still there, which database) before the query itself.
+            await db.Database.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+            var user = await db.Users.Include(u => u.Organisation).SingleOrDefaultAsync(u => u.Id == userId, cancellationToken).ConfigureAwait(false);
+            if (user?.Organisation is null)
+            {
+                throw PortalException.Forbidden();
+            }
+
+            organisation.Set(user.OrganisationId);
+            if (user.Organisation.DeletionRequestedAt is not null)
+            {
+                throw new PortalException(PortalErrorKind.Forbidden, "This organisation is being deleted.");
+            }
+
+            if (ownerOnly && !user.IsOwner)
+            {
+                throw PortalException.Forbidden();
+            }
+
             return (db, user);
         }
         catch
