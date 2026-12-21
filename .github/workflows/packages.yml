@@ -53,6 +53,8 @@ jobs:
         env:
           TOKEN: ${{ github.token }}
         run: |
+          # In a container the work folder belongs to another user than the one git runs as.
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git init -q --object-format=sha256 .
           git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
           auth="$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '[:space:]')"
@@ -95,6 +97,8 @@ jobs:
         env:
           TOKEN: ${{ github.token }}
         run: |
+          # In a container the work folder belongs to another user than the one git runs as.
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git init -q --object-format=sha256 .
           git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
           auth="$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '[:space:]')"
