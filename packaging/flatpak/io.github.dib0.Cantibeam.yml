@@ -29,6 +29,8 @@ finish-args:
 modules:
   - name: libvlc
     config-opts:
+      # VLC's configure looks for a compiler named c99 or c11 for its build tools; the SDK only has gcc.
+      - BUILDCC=/usr/bin/gcc -std=gnu99
       - --disable-qt
       - --disable-skins2
       - --disable-lua
