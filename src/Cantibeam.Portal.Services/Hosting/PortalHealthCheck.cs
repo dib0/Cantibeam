@@ -1,3 +1,4 @@
+using System.Data.Common;
 using Cantibeam.Portal.Services.Security;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
@@ -12,18 +13,30 @@ namespace Cantibeam.Portal.Services.Hosting;
 /// </summary>
 public sealed class PortalHealthCheck(PortalDb portal, IOptions<PortalOptions> options, KeyRing keys) : IHealthCheck
 {
+    private const string Unreachable = "The database cannot be reached.";
+
     public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
     {
         await using (var db = portal.Unscoped())
         {
             if (!await db.Database.CanConnectAsync(cancellationToken).ConfigureAwait(false))
             {
-                return HealthCheckResult.Unhealthy("The database cannot be reached.");
+                return HealthCheckResult.Unhealthy(Unreachable);
             }
 
             // A master key that changed (lost settings, a new keys/master.key) leaves every organisation's files and
             // secrets unreadable; any one organisation shows it.
-            var wrapped = await db.Organisations.AsNoTracking().OrderBy(o => o.Id).Select(o => o.WrappedDataKey).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+            byte[]? wrapped;
+            try
+            {
+                wrapped = await db.Organisations.AsNoTracking().OrderBy(o => o.Id).Select(o => o.WrappedDataKey).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+            }
+            catch (DbException)
+            {
+                // The server went away between the two questions: an answer, not an error with a stack trace.
+                return HealthCheckResult.Unhealthy(Unreachable);
+            }
+
             try
             {
                 if (wrapped is { Length: > 0 })

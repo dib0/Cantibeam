@@ -100,6 +100,66 @@ public sealed class HostingTests : IDisposable
     }
 
     [Fact]
+    public void Only_the_mysql_drivers_own_handshake_timeout_is_survived()
+    {
+        // As the driver throws it from its cancellation callback, and as a cancellation source wraps it (the
+        // shape from the production crash: two wrappers around the driver's exception).
+        var timeout = new FromDriver("   at MySql.Data.Common.Ssl.<StartSSLAsync>b__11_0()");
+        Assert.True(Data.MySql.DriverHandshakeTimeout.Is(timeout));
+        Assert.True(Data.MySql.DriverHandshakeTimeout.Is(new AggregateException(new AggregateException(timeout))));
+
+        // Anything else still ends the process: other exceptions, the same text from other code, and a wrapper
+        // that also holds another failure.
+        Assert.False(Data.MySql.DriverHandshakeTimeout.Is(null));
+        Assert.False(Data.MySql.DriverHandshakeTimeout.Is(new IOException()));
+        Assert.False(Data.MySql.DriverHandshakeTimeout.Is(new AggregateException()));
+        Assert.False(Data.MySql.DriverHandshakeTimeout.Is(new AggregateException("Authentication to host 'x' failed.", new IOException())));
+        Assert.False(Data.MySql.DriverHandshakeTimeout.Is(new FromDriver("   at Some.Other.Code()")));
+        Assert.False(Data.MySql.DriverHandshakeTimeout.Is(new AggregateException(timeout, new InvalidOperationException())));
+    }
+
+    private sealed class FromDriver(string stackTrace) : AggregateException("Authentication to host 'x' failed.", new IOException())
+    {
+        public override string StackTrace { get; } = stackTrace;
+    }
+
+    [Fact]
+    public async Task A_database_that_stops_answering_makes_the_portal_unhealthy_without_an_error()
+    {
+        // An empty database file can be opened, but the question after that fails, as when a server goes away.
+        var options = new DbContextOptionsBuilder<Data.PortalDbContext>();
+        var file = Path.Combine(_dir, "empty.db");
+        await File.WriteAllBytesAsync(file, [], TestContext.Current.CancellationToken);
+        PortalDatabase.Configure(options, DatabaseProvider.Sqlite, $"Data Source={file};Pooling=False");
+        var check = new PortalHealthCheck(
+            new PortalDb(options.Options, TimeProvider.System),
+            Options.Create(new PortalOptions { DataDirectory = _dir }),
+            new Services.Security.KeyRing(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32)));
+
+        var result = await check.CheckHealthAsync(new Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckContext(), TestContext.Current.CancellationToken);
+        Assert.Equal(Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus.Unhealthy, result.Status);
+        Assert.Equal("The database cannot be reached.", result.Description);
+        Assert.Null(result.Exception);
+    }
+
+    [Fact]
+    public void An_organisation_found_later_is_fixed_once_and_nothing_is_seen_before()
+    {
+        var late = new Data.LateOrganisationContext();
+        var options = new DbContextOptionsBuilder<Data.PortalDbContext>();
+        PortalDatabase.Configure(options, DatabaseProvider.Sqlite, "Data Source=:memory:");
+        using var db = new Data.PortalDbContext(options.Options, late);
+        Assert.Equal(Guid.Empty, db.CurrentOrganisationId);
+
+        var organisation = Guid.NewGuid();
+        late.Set(organisation);
+        late.Set(organisation);
+        Assert.Equal(organisation, db.CurrentOrganisationId);
+        Assert.Throws<InvalidOperationException>(() => late.Set(Guid.NewGuid()));
+        Assert.Equal(organisation, db.CurrentOrganisationId);
+    }
+
+    [Fact]
     public async Task Without_an_smtp_server_mail_is_written_to_the_data_directory()
     {
         var sender = new MailSender(Options.Create(new SmtpOptions()), Options.Create(new PortalOptions { DataDirectory = _dir }), NullLogger<MailSender>.Instance);
