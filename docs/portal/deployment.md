@@ -70,6 +70,26 @@ docker build -f src/Cantibeam.Portal/Dockerfile -t cantibeam-portal .
 
 The files stay in the data directory, so map it also with a database server.
 
+### Moving between databases
+
+`copy-database` copies everything in the configured database to another, empty one (any of the three providers,
+in either direction) instead of starting the web site. Stop the portal first.
+
+```sh
+docker run --rm -v ./data:/data -e Database__Provider=Sqlite cantibeam-portal \
+  copy-database --to MySql --to-connection "Server=db;Database=cantibeam;User=cantibeam;Password=..."
+```
+
+- `--to`, `--to-connection`: the target. `--to Sqlite` without a connection string is `portal.db` in the data
+  directory.
+- `--from`, `--from-connection`: a source other than the configured one.
+- The target gets its tables (migrations) first and is refused when it holds rows. The copy is one transaction
+  and is checked by row counts before it is committed, so a failure leaves the target empty. The source is not
+  changed.
+- Exit code 0 when copied, 1 when refused or failed (one line says why), 2 for a command line it does not
+  understand.
+- The files and keys are not in the database: keep the same data directory and master key.
+
 ## Azure
 
 On Azure App Service (Linux, container): use the image above, set the settings as application settings, add

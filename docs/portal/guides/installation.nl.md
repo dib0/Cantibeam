@@ -211,6 +211,29 @@ steeds.
       Database__ConnectionString: "Server=db;Database=cantibeam;User Id=cantibeam;Password=...;TrustServerCertificate=True"
 ```
 
+### Verhuizen naar een andere database
+
+Het portaal kan alles uit zijn database naar een andere kopiëren, bijvoorbeeld van SQLite naar MySQL, of terug.
+
+1. Maak een back-up en stop het portaal.
+2. Start de image van het portaal één keer met de opdracht `copy-database`. De instellingen zeggen waar de
+   gegevens nu staan; `--to` en `--to-connection` zeggen waar ze naartoe gaan:
+
+```sh
+docker run --rm -v ./data:/data \
+  -e Database__Provider=Sqlite \
+  ghcr.io/dib0/cantibeam-portal:latest \
+  copy-database --to MySql --to-connection "Server=db;Database=cantibeam;User=cantibeam;Password=..."
+```
+
+3. Wijzig `Database__Provider` en `Database__ConnectionString` naar de nieuwe database en start het portaal, met
+   dezelfde datamap en dezelfde hoofdsleutel.
+
+De doeldatabase moet leeg zijn; de tabellen worden voor je aangemaakt. De bestanden en de sleutels blijven in de
+datamap en worden niet gekopieerd. De oude database blijft zoals hij was, dus je kunt terug door de oude
+instellingen terug te zetten. Gebruik `--to Sqlite` om naar SQLite te kopiëren: de database wordt `portal.db` in
+de datamap. Een andere bron dan die uit de instellingen geef je op met `--from` en `--from-connection`.
+
 ### Op Azure App Service
 
 1. Maak een Web App for Containers (Linux) met de image `ghcr.io/dib0/cantibeam-portal:latest`.

@@ -211,6 +211,30 @@ debe seguir montándola.
       Database__ConnectionString: "Server=db;Database=cantibeam;User Id=cantibeam;Password=...;TrustServerCertificate=True"
 ```
 
+### Cambiar a otra base de datos
+
+El portal puede copiar todo el contenido de su base de datos a otra, por ejemplo de SQLite a MySQL, o al revés.
+
+1. Haga una copia de seguridad y detenga el portal.
+2. Ejecute una vez la imagen del portal con el comando `copy-database`. La configuración indica dónde están los
+   datos ahora; `--to` y `--to-connection` indican adónde van:
+
+```sh
+docker run --rm -v ./data:/data \
+  -e Database__Provider=Sqlite \
+  ghcr.io/dib0/cantibeam-portal:latest \
+  copy-database --to MySql --to-connection "Server=db;Database=cantibeam;User=cantibeam;Password=..."
+```
+
+3. Cambie `Database__Provider` y `Database__ConnectionString` a la nueva base de datos e inicie el portal, con
+   la misma carpeta de datos y la misma clave maestra.
+
+La base de datos de destino debe estar vacía; sus tablas se crean automáticamente. Los archivos y las claves se
+quedan en la carpeta de datos y no se copian. La base de datos anterior queda como estaba, así que puede volver
+restableciendo la configuración anterior. Para copiar a SQLite, use `--to Sqlite`: la base de datos pasa a ser
+`portal.db` en la carpeta de datos. Un origen distinto del de la configuración se indica con `--from` y
+`--from-connection`.
+
 ### En Azure App Service
 
 1. Cree una Web App for Containers (Linux) con la imagen `ghcr.io/dib0/cantibeam-portal:latest`.

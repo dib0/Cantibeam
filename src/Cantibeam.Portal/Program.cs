@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.ExceptionServices;
 using Cantibeam.Portal.Data.MySql;
+using Cantibeam.Portal.Infrastructure;
 
 namespace Cantibeam.Portal;
 
@@ -34,6 +35,14 @@ public static class Program
 
             return true;
         });
+
+        if (DatabaseCopyCommand.Matches(args))
+        {
+            // The same settings as the web site would read (appsettings, environment variables).
+            var settings = WebApplication.CreateBuilder().Configuration;
+            Environment.ExitCode = await DatabaseCopyCommand.RunAsync(args, settings, Console.Out).ConfigureAwait(false);
+            return;
+        }
 
         var app = await PortalApp.BuildAsync(args).ConfigureAwait(false);
         log = app.Logger;

@@ -208,6 +208,29 @@ For larger installations, use a database server. The files stay in the data fold
       Database__ConnectionString: "Server=db;Database=cantibeam;User Id=cantibeam;Password=...;TrustServerCertificate=True"
 ```
 
+### Moving to another database
+
+The portal can copy everything in its database to another one, for example from SQLite to MySQL, or back.
+
+1. Make a backup and stop the portal.
+2. Run the portal's image once with the command `copy-database`. The settings say where the data is now; `--to`
+   and `--to-connection` say where it goes:
+
+```sh
+docker run --rm -v ./data:/data \
+  -e Database__Provider=Sqlite \
+  ghcr.io/dib0/cantibeam-portal:latest \
+  copy-database --to MySql --to-connection "Server=db;Database=cantibeam;User=cantibeam;Password=..."
+```
+
+3. Change `Database__Provider` and `Database__ConnectionString` to the new database and start the portal, with
+   the same data folder and the same master key.
+
+The target database must be empty; its tables are made for you. The files and the keys stay in the data folder
+and are not copied. The old database is left as it was, so you can go back by restoring the old settings. To
+copy to SQLite, use `--to Sqlite`: the database becomes `portal.db` in the data folder. A source other than the
+one in the settings is given with `--from` and `--from-connection`.
+
 ### On Azure App Service
 
 1. Create a Web App for Containers (Linux) with the image `ghcr.io/dib0/cantibeam-portal:latest`.
