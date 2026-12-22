@@ -316,7 +316,7 @@ openen. Wil je deze e-mails niet, zet dan *Mail me over nieuwe notities* in je p
 
 ## Liedstatistieken
 
-*Liedstatistieken*, op de pagina *Organisatie* onder *Liedstatistieken openen*, laat zien hoe vaak elk lied is
+*Liedstatistieken*, in het menu onder *Liederen*, laat zien hoe vaak elk lied is
 gebruikt, geteld over alle gekoppelde Cantibeam-apps. Dat helpt bij het melden van auteursrechtelijk gebruik,
 bijvoorbeeld aan CCLI.
 

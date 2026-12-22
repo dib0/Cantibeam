@@ -324,7 +324,7 @@ schicken*.
 
 ## Liedstatistik
 
-*Liedstatistik*, auf der Seite *Organisation* unter *Liedstatistik öffnen*, zeigt, wie oft jedes Lied verwendet wurde,
+*Liedstatistik*, im Menü unter *Lieder*, zeigt, wie oft jedes Lied verwendet wurde,
 gezählt aus allen verknüpften Cantibeam-Apps. Das hilft bei Urheberrechtsmeldungen, etwa an CCLI.
 
 1. Wählen Sie den Zeitraum mit *Von* und *Bis*, und wählen Sie *Zeigen*.

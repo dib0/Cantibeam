@@ -814,10 +814,9 @@ public sealed class ComponentTests
         IRenderedComponent<IComponent> page = context.Render<Components.Pages.Organisation>();
         page.WaitForAssertion(() => Assert.Contains("Mark Member", page.Markup, StringComparison.Ordinal));
         Assert.Contains("no two-step verification", page.Markup, StringComparison.Ordinal);
-        Assert.Equal("/statistics", page.FindAll("a").Single(a => a.TextContent.Trim() == "Open the song statistics").GetAttribute("href"));
 
         // The main menu: a row of links, and the same links folded into Menu for narrow screens (the unread count shows
-        // on the Notes links and on Menu itself); no Statistics.
+        // on the Notes links and on Menu itself). Songs holds the song library and the song statistics.
         await portal.Notes.SendAsync(member.Id, owner.Id, "Hello", null, cancellationToken: Ct);
         IRenderedComponent<IComponent> menu = context.Render<Components.Layout.NavMenu>();
         menu.WaitForAssertion(() => Assert.Equal(3, menu.FindAll(".badge").Count(b => b.TextContent.StartsWith('1'))));
@@ -825,7 +824,18 @@ public sealed class ComponentTests
         var folded = menu.Find("details.nav-compact nav").QuerySelectorAll("a").Select(a => a.TextContent.Trim()).ToList();
         Assert.Equal(row, folded);
         Assert.Contains("Bibles & media", row);
-        Assert.DoesNotContain(row, t => t.Contains("Statistics", StringComparison.Ordinal));
+        foreach (var songs in new[] { menu.Find("nav.nav details.nav-group"), menu.Find("details.nav-compact details.nav-sub") })
+        {
+            Assert.Equal("Songs", songs.QuerySelector("summary")!.TextContent.Trim());
+            Assert.Equal(["/songs", "/statistics"], songs.QuerySelectorAll("a").Select(a => a.GetAttribute("href")));
+            Assert.Equal(["Song library", "Song statistics"], songs.QuerySelectorAll("a").Select(a => a.TextContent.Trim()));
+        }
+
+        // On a Songs page, Songs is marked in the row and unfolded in the folded menu.
+        Assert.Null(menu.Find("details.nav-sub").GetAttribute("open"));
+        context.Services.GetRequiredService<NavigationManager>().NavigateTo("/statistics");
+        menu.WaitForAssertion(() => Assert.Equal("active", menu.Find("details.nav-group summary").GetAttribute("class")));
+        Assert.NotNull(menu.Find("details.nav-sub").GetAttribute("open"));
         Assert.Contains("Menu", menu.Find("details.nav-compact summary").TextContent, StringComparison.Ordinal);
         Assert.Contains("Registered the organisation: St. Example", page.Markup, StringComparison.Ordinal);
 

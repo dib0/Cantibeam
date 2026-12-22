@@ -326,7 +326,7 @@ ne plus recevoir ces e-mails, décochez *M'envoyer un e-mail pour les nouvelles 
 
 ## Statistiques des chants
 
-*Statistiques des chants*, sur la page *Organisation* sous *Ouvrir les statistiques des chants*, indique combien de
+*Statistiques des chants*, dans le menu sous *Chants*, indique combien de
 fois chaque chant a été utilisé, d'après toutes les applications Cantibeam liées. Cela aide pour les déclarations de
 droits d'auteur, par exemple pour CCLI.
 

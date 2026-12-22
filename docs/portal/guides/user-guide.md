@@ -295,7 +295,7 @@ in your profile.
 
 ## Song statistics
 
-*Song statistics*, on the *Organisation* page under *Open the song statistics*, shows how often each song was used,
+*Song statistics*, in the menu under *Songs*, shows how often each song was used,
 counted from all linked Cantibeam apps. This helps with copyright reporting, such as for CCLI.
 
 1. Choose the period with *From* and *To*, and choose *Show*.

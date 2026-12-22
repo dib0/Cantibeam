@@ -315,7 +315,7 @@ desmarque *Enviarme un correo cuando haya notas nuevas* en su perfil.
 
 ## Estadísticas de canciones
 
-*Estadísticas de canciones*, en la página *Organización* bajo *Abrir las estadísticas de canciones*, muestra con qué
+*Estadísticas de canciones*, en el menú bajo *Cantos*, muestra con qué
 frecuencia se usó cada canción, contando desde todas las aplicaciones de Cantibeam vinculadas. Esto ayuda con los
 informes de derechos de autor, por ejemplo para CCLI.
 
