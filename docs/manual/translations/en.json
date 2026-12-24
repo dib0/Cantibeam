@@ -1628,7 +1628,7 @@
  },
  {
   "id": 493,
-  "text": "The assistant can read Word documents, search the song library and the Bibles, add songs that are missing, list themes and save schedules. It cannot change what is on the live screen. Only programs on this computer can connect, and only with the token, which on Windows is stored encrypted for your Windows account. If others may have seen the token, press New token and set up the assistants again. Cantibeam must be running while the assistant works. Without such an assistant, File > New schedule from order of service (AI)... does the same inside Cantibeam with the AI service chosen in the options (chapter 7)."
+  "text": "The assistant can read Word documents, search the song library and the Bibles, add songs that are missing, list themes, report how often each song was used (as Reports > Song usage and CCLI report does) and save schedules. It cannot change what is on the live screen. Only programs on this computer can connect, and only with the token, which on Windows is stored encrypted for your Windows account. If others may have seen the token, press New token and set up the assistants again. Cantibeam must be running while the assistant works. Without such an assistant, File > New schedule from order of service (AI)... does the same inside Cantibeam with the AI service chosen in the options (chapter 7)."
  },
  {
   "id": 494,

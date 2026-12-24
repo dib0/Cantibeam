@@ -1628,7 +1628,7 @@
  },
  {
   "id": 493,
-  "text": "L'assistant peut lire des documents Word, chercher dans la bibliothèque de chants et dans les Bibles, ajouter les chants manquants, lister les thèmes et enregistrer des déroulements. Il ne peut pas modifier ce qui est sur l'écran en direct. Seuls les programmes de cet ordinateur peuvent se connecter, et uniquement avec le jeton, qui sous Windows est enregistré chiffré pour votre compte Windows. Si d'autres ont pu voir le jeton, appuyez sur Nouveau jeton et reconfigurez les assistants. Cantibeam doit être ouvert pendant que l'assistant travaille. Sans un tel assistant, Fichier > Nouveau déroulement depuis le programme du culte (IA)... fait la même chose dans Cantibeam avec le service d'IA choisi dans les options (chapitre 7)."
+  "text": "L'assistant peut lire des documents Word, chercher dans la bibliothèque de chants et dans les Bibles, ajouter les chants manquants, lister les thèmes, indiquer combien de fois chaque chant a été utilisé (comme Rapports > Utilisation des chants et rapport CCLI) et enregistrer des déroulements. Il ne peut pas modifier ce qui est sur l'écran en direct. Seuls les programmes de cet ordinateur peuvent se connecter, et uniquement avec le jeton, qui sous Windows est enregistré chiffré pour votre compte Windows. Si d'autres ont pu voir le jeton, appuyez sur Nouveau jeton et reconfigurez les assistants. Cantibeam doit être ouvert pendant que l'assistant travaille. Sans un tel assistant, Fichier > Nouveau déroulement depuis le programme du culte (IA)... fait la même chose dans Cantibeam avec le service d'IA choisi dans les options (chapitre 7)."
  },
  {
   "id": 494,

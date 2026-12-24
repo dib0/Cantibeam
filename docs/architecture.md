@@ -168,8 +168,8 @@ write files or add media. Every result is shown to the operator before it is use
 The operator turns on AI assistants in Options. `McpServerHost` serves MCP (streamable HTTP, stateless) on
 `http://localhost:1112/mcp`, loopback only, behind a generated bearer token, and Options gives ready-made settings for
 Claude Code, Codex and OpenCode. The tools in `CantibeamTools` search and read songs, add songs, list Bibles and
-themes, read passages, read a Word document and write a `.cbschedule` (`ScheduleBuilder`). They work on the app's
-live library (`CantibeamLibrary`), so added songs show at once.
+themes, read passages, report the song usage of a period, read a Word document and write a `.cbschedule`
+(`ScheduleBuilder`). They work on the app's live library (`CantibeamLibrary`), so added songs show at once.
 
 ### S1 Register an organisation
 

@@ -174,7 +174,7 @@ Cantibeam can let an AI assistant on the same computer, such as Claude Code, Cod
 
 To connect an assistant, press **Copy for Claude Code** and paste the command into a terminal once, press **Copy for Codex** and add the lines to `config.toml` in the `.codex` folder in your home folder, or press **Copy for OpenCode** and save the text as `opencode.json` in the `.config/opencode` folder in your home folder (or add its `cantibeam` part to the file already there). Then ask, for example: *make a Cantibeam schedule from the order of service in Sunday.docx in my Documents folder*. The assistant saves the schedule in Cantibeam's schedules folder; open it with **File > Open schedule**. Files on network shares cannot be added to a schedule this way.
 
-The assistant can read Word documents, search the song library and Bibles, add songs that are missing, list themes and save schedules (songs, Bible passages, text slides, countdowns, pictures, videos, audio and presentations). It cannot change what is on the live screen. The server only accepts connections from this computer, and only with the token; **New token** replaces it, after which assistants need the new setup.
+The assistant can read Word documents, search the song library and Bibles, add songs that are missing, list themes, report how often each song was used (as **Reports > Song usage and CCLI report** does) and save schedules (songs, Bible passages, text slides, countdowns, pictures, videos, audio and presentations). It cannot change what is on the live screen. The server only accepts connections from this computer, and only with the token; **New token** replaces it, after which assistants need the new setup.
 
 ### AI features
 

@@ -1,7 +1,9 @@
 using System.ComponentModel;
+using System.Globalization;
 using Cantibeam.Core.Bible;
 using Cantibeam.Core.Schedules;
 using Cantibeam.Core.Songs;
+using Cantibeam.Core.Storage;
 using ModelContextProtocol;
 using ModelContextProtocol.Server;
 
@@ -18,6 +20,12 @@ public sealed record PassageVerseText(int Chapter, int Verse, string Text);
 
 public sealed record Passage(string Reference, string Bible, IReadOnlyList<PassageVerseText> Verses);
 
+/// <summary>How often one song was used in a period; the dates are days on this computer's clock, as yyyy-MM-dd.</summary>
+public sealed record SongStatistic(string Title, string Author, string Ccli, string Copyright, int Times, string FirstUsed, string LastUsed);
+
+/// <summary>The song usage of a period (both days included): one line per song, most used first.</summary>
+public sealed record SongStatistics(string From, string To, int TotalUses, IReadOnlyList<SongStatistic> Songs);
+
 /// <summary>The tools an assistant uses to turn an order of service into a Cantibeam schedule.</summary>
 [McpServerToolType]
 public sealed class CantibeamTools(CantibeamLibrary library)
@@ -31,6 +39,8 @@ public sealed class CantibeamTools(CantibeamLibrary library)
         3. For each Bible reading: get_bible_passage to check the reference exists (list_bibles shows the translations).
         4. create_schedule with all items in order. Use text items for announcements, prayers or the welcome when they should be on screen.
         Report which items could not be matched instead of guessing.
+        get_song_statistics reports how often each song was used in a period, for copyright reporting (CCLI) or to
+        see what the church sings often.
         """;
 
     [McpServerTool(Name = "read_word_document", ReadOnly = true, Idempotent = true)]
@@ -110,6 +120,30 @@ public sealed class CantibeamTools(CantibeamLibrary library)
         };
         await library.Songs.SaveAsync(song, cancellationToken);
         return Details(song);
+    }
+
+    [McpServerTool(Name = "get_song_statistics", ReadOnly = true, Idempotent = true)]
+    [Description("Reports how often each song was shown in services in a period, as the report 'Song usage and CCLI report' in the Reports menu does: title, author, CCLI number, copyright, times used and the first and last day. Most used first. For copyright reporting such as CCLI, or to see what is sung often. Songs that were not used in the period are not in it.")]
+    public async Task<SongStatistics> GetSongStatistics(
+        [Description("First day, as yyyy-MM-dd; leave empty for six months before the last day.")] string? from = null,
+        [Description("Last day, as yyyy-MM-dd; leave empty for today.")] string? to = null,
+        CancellationToken cancellationToken = default)
+    {
+        var last = Day(to, nameof(to)) ?? DateTime.Today;
+        var first = Day(from, nameof(from)) ?? last.AddMonths(-6);
+        if (last < first)
+        {
+            throw new McpException("to must not be before from.");
+        }
+
+        if (last > DateTime.MaxValue.Date.AddDays(-1))
+        {
+            throw new McpException("to is too far in the future.");
+        }
+
+        var summary = SongUsageReport.Summarise(await library.Songs.GetUsesAsync(LocalStart(first), LocalStart(last.AddDays(1)), cancellationToken));
+        return new SongStatistics(Iso(first), Iso(last), summary.Sum(s => s.Times),
+            [.. summary.Select(s => new SongStatistic(s.Title, s.Author, s.Ccli, s.Copyright, s.Times, Iso(s.FirstUsed.LocalDateTime), Iso(s.LastUsed.LocalDateTime)))]);
     }
 
     [McpServerTool(Name = "list_bibles", ReadOnly = true, Idempotent = true)]
@@ -209,6 +243,16 @@ public sealed class CantibeamTools(CantibeamLibrary library)
 
     private static SongDetails Details(Song song) =>
         new(song.Id, song.Title, song.Author, song.Lyrics, song.Ccli, song.Copyright, song.Key, song.Sequence, [.. song.Translations.Keys]);
+
+    private static DateTime? Day(string? text, string name) =>
+        string.IsNullOrWhiteSpace(text) ? null
+        : DateTime.TryParseExact(text.Trim(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day) ? day
+        : throw new McpException($"{name} '{text}' is not a date as yyyy-MM-dd.");
+
+    // Midnight at the start of a day on this computer's clock; the usage log keeps UTC.
+    private static DateTimeOffset LocalStart(DateTime day) => new(DateTime.SpecifyKind(day, DateTimeKind.Local));
+
+    private static string Iso(DateTime day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
     private static string Capitalise(string text) => text.Length == 0 ? text : char.ToUpperInvariant(text[0]) + text[1..];
 }

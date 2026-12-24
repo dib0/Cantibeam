@@ -41,13 +41,16 @@ public sealed class McpServerTests : IDisposable
         var tools = await PostAsync(http, port, GoodToken, "tools/list", "{}", ct);
         var text = await tools.Content.ReadAsStringAsync(ct);
         Assert.True(tools.IsSuccessStatusCode, text);
-        foreach (var name in new[] { "read_word_document", "search_songs", "get_song", "add_song", "list_bibles", "get_bible_passage", "list_themes", "create_schedule" })
+        foreach (var name in new[] { "read_word_document", "search_songs", "get_song", "add_song", "get_song_statistics", "list_bibles", "get_bible_passage", "list_themes", "create_schedule" })
         {
             Assert.Contains($"\"name\":\"{name}\"", text, StringComparison.Ordinal);
         }
 
         var search = await PostAsync(http, port, GoodToken, "tools/call", """{"name":"search_songs","arguments":{"query":"grace"}}""", ct);
         Assert.Contains("Amazing Grace", await search.Content.ReadAsStringAsync(ct), StringComparison.Ordinal);
+
+        var statistics = await PostAsync(http, port, GoodToken, "tools/call", """{"name":"get_song_statistics","arguments":{"from":"2026-01-01","to":"2026-06-30"}}""", ct);
+        Assert.Contains("totalUses", await statistics.Content.ReadAsStringAsync(ct), StringComparison.Ordinal);
     }
 
     [Fact]

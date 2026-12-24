@@ -103,6 +103,41 @@ public sealed class McpToolsTests : IDisposable
     }
 
     [Fact]
+    public async Task Song_statistics_report_the_usage_of_a_period()
+    {
+        var tools = await ToolsAsync();
+        static string Iso(DateTime day) => day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        var today = DateTime.Today;
+        var noon = new DateTimeOffset(today.AddHours(12));
+        Assert.Empty((await tools.GetSongStatistics(cancellationToken: Ct)).Songs);
+
+        var night = new Song { Title = "Silent Night", Author = "Mohr", Ccli = "27333", Copyright = "Public domain", Lyrics = "Silent night" };
+        var grace = new Song { Title = "Amazing Grace", Author = "Newton", Lyrics = "Amazing grace" };
+        await _songs!.SaveAsync(night, Ct);
+        await _songs.SaveAsync(grace, Ct);
+        Assert.True(await _songs.RecordUseAsync(night, noon.AddDays(-10), Ct));
+        Assert.True(await _songs.RecordUseAsync(night, noon.AddDays(-3), Ct));
+        Assert.True(await _songs.RecordUseAsync(grace, noon.AddDays(-3), Ct));
+        Assert.True(await _songs.RecordUseAsync(grace, noon.AddDays(-300), Ct));
+
+        // Without dates: the last six months, as the song usage report starts with. Most used first.
+        var recent = await tools.GetSongStatistics(cancellationToken: Ct);
+        Assert.Equal((Iso(today.AddMonths(-6)), Iso(today), 3), (recent.From, recent.To, recent.TotalUses));
+        Assert.Equal(["Silent Night", "Amazing Grace"], recent.Songs.Select(s => s.Title));
+        Assert.Equal(new SongStatistic("Silent Night", "Mohr", "27333", "Public domain", 2, Iso(today.AddDays(-10)), Iso(today.AddDays(-3))), recent.Songs[0]);
+
+        // Both days of the period count.
+        var day = await tools.GetSongStatistics(Iso(today.AddDays(-300)), Iso(today.AddDays(-300)), Ct);
+        Assert.Equal(("Amazing Grace", 1), (Assert.Single(day.Songs).Title, day.TotalUses));
+        Assert.Equal(4, (await tools.GetSongStatistics(Iso(today.AddDays(-300)), cancellationToken: Ct)).TotalUses);
+        Assert.Equal(1, (await tools.GetSongStatistics(to: Iso(today.AddDays(-5)), cancellationToken: Ct)).TotalUses);
+
+        Assert.Equal("to must not be before from.", (await Assert.ThrowsAsync<McpException>(() => tools.GetSongStatistics(Iso(today), Iso(today.AddDays(-1)), Ct))).Message);
+        Assert.Equal("from 'last year' is not a date as yyyy-MM-dd.", (await Assert.ThrowsAsync<McpException>(() => tools.GetSongStatistics("last year", cancellationToken: Ct))).Message);
+        await Assert.ThrowsAsync<McpException>(() => tools.GetSongStatistics(to: "9999-12-31", cancellationToken: Ct));
+    }
+
+    [Fact]
     public async Task Get_song_reports_an_unknown_id()
     {
         var tools = await ToolsAsync();
