@@ -72,6 +72,7 @@ public static class PortalRegistration
         services.AddSingleton<Administration.AdministratorAccounts>();
         services.AddSingleton<Administration.PortalAdministration>();
         services.AddScoped<Cantibeam.Portal.Services.Assistants.AssistantPlanner>();
+        services.AddScoped<Cantibeam.Portal.Services.Mobile.MemberPlanner>();
 
         services.AddSingleton<RetentionJob>();
         services.AddHostedService(sp => sp.GetRequiredService<RetentionJob>());

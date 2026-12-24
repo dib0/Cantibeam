@@ -36,6 +36,9 @@ public enum AppLinkKind
 
     /// <summary>An AI assistant using the MCP server: reads the library, creates and adds to schedules.</summary>
     Assistant,
+
+    /// <summary>The Cantibeam mobile app: shows a member what the portal's pages show, on a phone.</summary>
+    Mobile,
 }
 
 /// <summary>A Cantibeam app or AI assistant linked to an organisation. Deleting it revokes its tokens.</summary>

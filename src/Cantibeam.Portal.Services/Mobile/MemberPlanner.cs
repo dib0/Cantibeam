@@ -1,0 +1,311 @@
+using Cantibeam.Core.Lyrics;
+using Cantibeam.Core.Schedules;
+using Cantibeam.Core.Songs;
+using Cantibeam.Portal.Services.Assistants;
+using Cantibeam.Portal.Services.Library;
+using Cantibeam.Portal.Services.Organisations;
+using Cantibeam.Portal.Services.Planning;
+using Cantibeam.Sync.Contracts;
+
+namespace Cantibeam.Portal.Services.Mobile;
+
+/// <summary>
+/// What the mobile app does for the member who linked it, always with that member's rights: the same services the
+/// portal's pages use, answered in the messages of the member API. Unlike an AI assistant the member may remove
+/// items and notes here, as on the portal's pages.
+/// </summary>
+public sealed class MemberPlanner(
+    MemberService members, ScheduleService schedules, RoleService roles, NoteService notes, SharingService sharing,
+    SongLibraryService songs, LibraryService library, AssistantPlanner items, TimeProvider clock)
+{
+    /// <summary>How many coming schedules, tasks and unread notes the overview shows.</summary>
+    public const int OverviewRows = 5;
+
+    /// <summary>Who the member is, with the language the portal uses for them.</summary>
+    public async Task<MemberProfileDto> ProfileAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        var profile = await members.GetProfileAsync(userId, cancellationToken).ConfigureAwait(false);
+        return new MemberProfileDto(profile.Id, profile.DisplayName, profile.OrganisationName, profile.IsOwner, profile.EffectiveLanguage);
+    }
+
+    /// <summary>The app's first page: the coming services, the member's tasks and unread notes.</summary>
+    public async Task<MemberOverviewDto> OverviewAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        var profile = await ProfileAsync(userId, cancellationToken).ConfigureAwait(false);
+        var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
+        var coming = await schedules.ListAsync(userId, today, null, cancellationToken).ConfigureAwait(false);
+        var tasks = await roles.MyTasksAsync(userId, OverviewRows, cancellationToken).ConfigureAwait(false);
+        var unread = (await notes.ListAsync(userId, null, cancellationToken).ConfigureAwait(false)).Where(n => n.ToMe && !n.IsRead).Take(OverviewRows);
+        return new MemberOverviewDto(profile, today, [.. coming.Take(OverviewRows).Select(Schedule)],
+            [.. tasks.Select(t => new MemberTaskDto(t.ScheduleId, t.Date, t.Title, t.Role))], [.. unread.Select(Note)]);
+    }
+
+    /// <summary>The schedules from <paramref name="from"/> on (all when null), by date.</summary>
+    public async Task<List<MemberScheduleDto>> SchedulesAsync(Guid userId, DateOnly? from, DateOnly? to, CancellationToken cancellationToken = default) =>
+        [.. (await schedules.ListAsync(userId, from, to, cancellationToken).ConfigureAwait(false)).Select(Schedule)];
+
+    /// <summary>A schedule with its items, tasks and notes.</summary>
+    public async Task<MemberScheduleDetailDto> ScheduleAsync(Guid userId, Guid scheduleId, CancellationToken cancellationToken = default)
+    {
+        var detail = await schedules.GetAsync(userId, scheduleId, cancellationToken).ConfigureAwait(false);
+        var tasks = await roles.ListAsync(userId, scheduleId, cancellationToken).ConfigureAwait(false);
+        var comments = await notes.ListCommentsAsync(userId, scheduleId, cancellationToken).ConfigureAwait(false);
+        var link = await sharing.ShareLinkAsync(userId, scheduleId, cancellationToken).ConfigureAwait(false);
+        return new MemberScheduleDetailDto(
+            detail.Id, detail.Date, detail.Title, detail.Status, detail.LockedByMe ? null : detail.LockedBy, detail.Modified, detail.ModifiedBy,
+            [.. detail.Items.Select((item, i) => Item(item, i + 1))],
+            [.. tasks.Select(r => new MemberRoleDto(r.Id, r.Role, r.UserId, r.PersonName, r.Mine))],
+            [.. comments.Select(c => new MemberCommentDto(c.Id, c.AuthorName, c.Text, c.CreatedAt, c.Mine))],
+            link);
+    }
+
+    /// <summary>What a new schedule can start from, the Bibles for passages and the members for tasks and notes.</summary>
+    public async Task<MemberChoicesDto> ChoicesAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        var templates = await schedules.ListTemplatesAsync(userId, cancellationToken).ConfigureAwait(false);
+        var bibles = await library.ListFilesAsync(userId, LibraryFileKind.Bible, cancellationToken).ConfigureAwait(false);
+        var people = await roles.PeopleAsync(userId, cancellationToken).ConfigureAwait(false);
+        return new MemberChoicesDto(
+            [.. templates.Select(t => new MemberTemplateDto(t.Id, t.Name, t.ItemCount))],
+            [.. bibles.Select(b => b.Name).Order(StringComparer.OrdinalIgnoreCase)],
+            [.. people.Select(p => new MemberPersonDto(p.Id, p.Name))]);
+    }
+
+    /// <summary>Creates a schedule as a draft: empty, or from a template. Returns it.</summary>
+    public async Task<MemberScheduleDetailDto> CreateScheduleAsync(Guid userId, NewScheduleRequest request, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var id = request.TemplateId is { } template
+            ? await schedules.CreateFromTemplateAsync(userId, template, request.Date, request.Title, cancellationToken).ConfigureAwait(false)
+            : await schedules.CreateAsync(userId, request.Date, request.Title, ScheduleStatus.Draft, cancellationToken).ConfigureAwait(false);
+        return await ScheduleAsync(userId, id, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Changes the date, title or status of a schedule; what is null stays.</summary>
+    public async Task<MemberScheduleDetailDto> ChangeScheduleAsync(Guid userId, Guid scheduleId, ScheduleChangeRequest request, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        if (request.Date is null && string.IsNullOrWhiteSpace(request.Title))
+        {
+            // The status alone needs no edit lock, as on the portal's pages.
+            if (request.Status is { } status)
+            {
+                await schedules.SetStatusAsync(userId, scheduleId, status, cancellationToken).ConfigureAwait(false);
+            }
+
+            return await ScheduleAsync(userId, scheduleId, cancellationToken).ConfigureAwait(false);
+        }
+
+        return await EditAsync(userId, scheduleId, (detail, _) =>
+        {
+            detail.Date = request.Date ?? detail.Date;
+            detail.Title = string.IsNullOrWhiteSpace(request.Title) ? detail.Title : request.Title.Trim();
+            detail.Status = request.Status ?? detail.Status;
+        }, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Adds an item to a schedule, at its position or at the end.</summary>
+    public async Task<MemberScheduleDetailDto> AddItemAsync(Guid userId, Guid scheduleId, NewItemRequest request, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var spec = new AssistantItemSpec
+        {
+            Type = request.Type ?? string.Empty, SongId = request.SongId, Verses = request.Verses, Reference = request.Reference,
+            Bible = request.Bible, Title = request.Title, Text = request.Text, Minutes = request.Minutes,
+        };
+        ScheduleItem built;
+        try
+        {
+            built = await items.BuildItemAsync(userId, spec, cancellationToken).ConfigureAwait(false);
+        }
+        catch (AssistantException ex)
+        {
+            // The check's own words, as an AI assistant gets them; they name what is wrong with the item.
+            throw new PortalException(PortalErrorKind.Invalid, "{0}", ex.Message);
+        }
+
+        return await EditAsync(userId, scheduleId, (_, current) =>
+        {
+            var at = request.Position is { } position ? Math.Clamp(position - 1, 0, current.Count) : current.Count;
+            current.Insert(at, built);
+        }, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Moves the item at position <paramref name="from"/> to position <paramref name="to"/> (both from 1).</summary>
+    public Task<MemberScheduleDetailDto> MoveItemAsync(Guid userId, Guid scheduleId, int from, int to, CancellationToken cancellationToken = default) =>
+        EditAsync(userId, scheduleId, (_, current) =>
+        {
+            RequirePosition(from, current.Count);
+            RequirePosition(to, current.Count);
+            var item = current[from - 1];
+            current.RemoveAt(from - 1);
+            current.Insert(to - 1, item);
+        }, cancellationToken);
+
+    /// <summary>
+    /// Removes the item at <paramref name="position"/> (from 1). <paramref name="title"/> is the title the app showed
+    /// there: when the schedule changed meanwhile and another item is at that position, nothing is removed.
+    /// </summary>
+    public Task<MemberScheduleDetailDto> RemoveItemAsync(Guid userId, Guid scheduleId, int position, string? title, CancellationToken cancellationToken = default) =>
+        EditAsync(userId, scheduleId, (_, current) =>
+        {
+            RequirePosition(position, current.Count);
+            if (title is not null && !string.Equals(current[position - 1].Title, title, StringComparison.Ordinal))
+            {
+                throw PortalException.Conflict("Someone else changed this schedule in the meantime. Open it again to see their changes.");
+            }
+
+            current.RemoveAt(position - 1);
+        }, cancellationToken);
+
+    /// <summary>Gives a task in a service to a member, or to someone without an account.</summary>
+    public async Task<MemberScheduleDetailDto> AddRoleAsync(Guid userId, Guid scheduleId, NewRoleRequest request, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        await roles.AddAsync(userId, scheduleId, request.Role, request.MemberId, request.PersonName, cancellationToken).ConfigureAwait(false);
+        return await ScheduleAsync(userId, scheduleId, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Removes a task from a service.</summary>
+    public Task RemoveRoleAsync(Guid userId, Guid roleId, CancellationToken cancellationToken = default) =>
+        roles.RemoveAsync(userId, roleId, cancellationToken);
+
+    /// <summary>Writes a note on a schedule; <paramref name="link"/> opens the schedule on the portal, for the e-mail.</summary>
+    public async Task<MemberScheduleDetailDto> CommentAsync(Guid userId, Guid scheduleId, string text, Uri? link, CancellationToken cancellationToken = default)
+    {
+        await notes.CommentAsync(userId, scheduleId, text, link, cancellationToken).ConfigureAwait(false);
+        return await ScheduleAsync(userId, scheduleId, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Deletes a note on a schedule: its writer may, and owners may.</summary>
+    public Task DeleteCommentAsync(Guid userId, Guid commentId, CancellationToken cancellationToken = default) =>
+        notes.DeleteCommentAsync(userId, commentId, cancellationToken);
+
+    /// <summary>The notes the member wrote or received, newest first.</summary>
+    public async Task<List<MemberNoteDto>> NotesAsync(Guid userId, CancellationToken cancellationToken = default) =>
+        [.. (await notes.ListAsync(userId, null, cancellationToken).ConfigureAwait(false)).Select(Note)];
+
+    /// <summary>Sends a note to a member (or to the member themselves); <paramref name="link"/> is for the e-mail.</summary>
+    public async Task SendNoteAsync(Guid userId, NewNoteRequest request, Uri? link, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        await notes.SendAsync(userId, request.RecipientId, request.Text, request.ScheduleId, link, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Marks a note to the member as read.</summary>
+    public Task MarkNoteReadAsync(Guid userId, Guid noteId, CancellationToken cancellationToken = default) =>
+        notes.MarkReadAsync(userId, noteId, cancellationToken);
+
+    /// <summary>Deletes a note of the member.</summary>
+    public Task DeleteNoteAsync(Guid userId, Guid noteId, CancellationToken cancellationToken = default) =>
+        notes.DeleteAsync(userId, noteId, cancellationToken);
+
+    /// <summary>Songs found by book and number, title, author, CCLI number or words of the lyrics, with when each was last used.</summary>
+    public async Task<List<MemberSongDto>> SongsAsync(Guid userId, string? query, CancellationToken cancellationToken = default)
+    {
+        var found = (await songs.SearchAsync(userId, query, cancellationToken).ConfigureAwait(false)).Take(MemberApi.MaxSongs).ToList();
+        var used = await songs.LastUsedAsync(userId, [.. found.Select(s => s.Id)], cancellationToken).ConfigureAwait(false);
+        return [.. found.Select(s => new MemberSongDto(s.Id, s.Title, s.Author, s.Ccli, s.Reference, used.TryGetValue(s.Id, out var at) ? at : null))];
+    }
+
+    /// <summary>A song with its lyrics, in the order its sections are sung.</summary>
+    public async Task<MemberSongDetailDto> SongAsync(Guid userId, Guid songId, CancellationToken cancellationToken = default)
+    {
+        var song = await songs.GetAsync(userId, songId, cancellationToken).ConfigureAwait(false);
+        var used = await songs.LastUsedAsync(userId, [songId], cancellationToken).ConfigureAwait(false);
+        return new MemberSongDetailDto(
+            songId, song.Title, song.Author, song.Ccli, song.Copyright, song.Reference, song.Key, song.Capo, song.Notes,
+            [.. song.GetSectionsInSequence().Select(Section)], [.. song.Translations.Keys.Order(StringComparer.CurrentCultureIgnoreCase)],
+            used.TryGetValue(songId, out var at) ? at : null);
+    }
+
+    /// <summary>
+    /// How often each song was used from <paramref name="from"/> to <paramref name="to"/> (both days included, in
+    /// UTC); without dates the last twelve months, as on the Song statistics page.
+    /// </summary>
+    public async Task<MemberUsageDto> UsageAsync(Guid userId, DateOnly? from, DateOnly? to, CancellationToken cancellationToken = default)
+    {
+        var last = to ?? DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
+        var first = from ?? last.AddYears(-1).AddDays(1);
+        if (last < first || last == DateOnly.MaxValue)
+        {
+            throw PortalException.Invalid("The last day must not be before the first day.");
+        }
+
+        var summary = await library.UsageAsync(userId,
+            new DateTimeOffset(first.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero),
+            new DateTimeOffset(last.AddDays(1).ToDateTime(TimeOnly.MinValue), TimeSpan.Zero), cancellationToken).ConfigureAwait(false);
+        return new MemberUsageDto(first, last, summary.Sum(s => s.Times),
+            [.. summary.Select(s => new MemberSongUsageDto(s.Title, s.Author, s.Ccli, s.Times, s.LastUsed))]);
+    }
+
+    /// <summary>The fields of a schedule an edit may change.</summary>
+    private sealed class EditableDetail(DateOnly date, string title, ScheduleStatus status)
+    {
+        public DateOnly Date { get; set; } = date;
+
+        public string Title { get; set; } = title;
+
+        public ScheduleStatus Status { get; set; } = status;
+    }
+
+    // Takes the edit lock, applies the change and saves, then gives the lock back: one short edit, so the app never
+    // holds a schedule while the phone is in a pocket. Refused while someone edits the schedule on the portal, the
+    // member included, whose open editor would otherwise lose the change.
+    private async Task<MemberScheduleDetailDto> EditAsync(
+        Guid userId, Guid scheduleId, Action<EditableDetail, List<ScheduleItem>> change, CancellationToken cancellationToken)
+    {
+        var before = await schedules.GetAsync(userId, scheduleId, cancellationToken).ConfigureAwait(false);
+        if (before.LockedByMe)
+        {
+            throw PortalException.Conflict("You are editing this schedule on the portal. Choose Done or Undo my changes there first.");
+        }
+
+        var locked = await schedules.AcquireLockAsync(userId, scheduleId, cancellationToken).ConfigureAwait(false);
+        if (!locked.Acquired)
+        {
+            throw PortalException.Conflict("{0} is editing this schedule. Try again later.", locked.HolderName ?? string.Empty);
+        }
+
+        try
+        {
+            var detail = await schedules.GetAsync(userId, scheduleId, cancellationToken).ConfigureAwait(false);
+            var current = detail.Items.ToList();
+            var editable = new EditableDetail(detail.Date, detail.Title, detail.Status);
+            change(editable, current);
+            await schedules.SaveAsync(userId, scheduleId, locked.Version, editable.Date, editable.Title, editable.Status, current, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            await schedules.ReleaseLockAsync(userId, scheduleId, CancellationToken.None).ConfigureAwait(false);
+        }
+
+        return await ScheduleAsync(userId, scheduleId, cancellationToken).ConfigureAwait(false);
+    }
+
+    private static void RequirePosition(int position, int count)
+    {
+        if (position < 1 || position > count)
+        {
+            throw PortalException.Conflict("Someone else changed this schedule in the meantime. Open it again to see their changes.");
+        }
+    }
+
+    private static MemberScheduleDto Schedule(ScheduleListItem s) => new(s.Id, s.Date, s.Title, s.Status, s.ItemCount, s.LockedBy);
+
+    private static MemberNoteDto Note(NoteView n) =>
+        new(n.Id, n.AuthorName, n.RecipientName, n.ScheduleId, n.ScheduleTitle, n.Text, n.CreatedAt, n.IsRead, n.SentByMe, n.ToMe);
+
+    private static MemberSectionDto Section(SongSection section) =>
+        new(section.Title, [.. section.Lines.Select(InlineFormat.Strip)], [.. section.Lines.Select((_, i) => section.LineChords.ElementAtOrDefault(i) ?? string.Empty)]);
+
+    private static MemberItemDto Item(ScheduleItem item, int position) => item switch
+    {
+        SongItem song => new MemberItemDto(position, "song", song.Title, song.Song.Author, string.Empty, [.. song.SectionsShown().Select(Section)],
+            song.Song.SyncId == Guid.Empty ? null : song.Song.SyncId, song.Song.Key),
+        BiblePassageItem passage => new MemberItemDto(position, "bible", passage.Title, passage.BibleName,
+            string.Join(' ', passage.Verses.Select(v => $"{v.Verse} {v.Text}")), []),
+        TextItem text => new MemberItemDto(position, "text", text.Title, string.Empty, InlineFormat.Strip(text.Text), []),
+        _ => new MemberItemDto(position, item.Kind.ToString().ToLowerInvariant(), item.Title, string.Empty, string.Empty, []),
+    };
+}

@@ -38,6 +38,24 @@
             </div>
         </form>
     }
+    else if (Vm.Profile is not null && Vm.ForMobile)
+    {
+        <p>@F("The Cantibeam app on your phone asks to connect to {0} as you.", Vm.Profile.OrganisationName)</p>
+        <p class="muted">@T("Once linked, it shows the schedules, your tasks, the notes and the songs, and you can plan with it as you do here. What you change in the app counts as your work. You can unlink it at any time under Linked apps.")</p>
+        <Messages Error="@Vm.Error" />
+        <form method="post" @formname="consent" @onsubmit="SubmitAsync">
+            <AntiforgeryToken />
+            <div class="field">
+                <label for="device">@T("Name of this phone")</label>
+                <input id="device" name="Device" value="@(Device ?? DeviceName ?? "Cantibeam")" maxlength="100" />
+                <p class="hint">@T("So you can tell your linked apps apart.")</p>
+            </div>
+            <div class="actions field">
+                <button type="submit" name="Decision" value="allow" class="btn btn-primary">@T("Link the app")</button>
+                <button type="submit" name="Decision" value="deny" class="btn">@T("Cancel")</button>
+            </div>
+        </form>
+    }
     else if (Vm.Profile is not null)
     {
         <p>@F("The Cantibeam app on this computer asks to connect to {0}.", Vm.Profile.OrganisationName)</p>

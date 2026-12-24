@@ -1,0 +1,146 @@
+using System.Globalization;
+using System.Net.Http.Json;
+using System.Text.Json.Serialization.Metadata;
+using Cantibeam.Sync.Contracts;
+
+namespace Cantibeam.Sync.Client;
+
+/// <summary>
+/// The mobile app's side of the member API: what a member does on the portal's pages, from a phone. It works
+/// through a <see cref="PortalClient"/> made with <see cref="MemberApi.MobileClientId"/>, which keeps the tokens.
+/// Every call throws <see cref="PortalClientException"/> when it does not work; for a refusal its message is the
+/// portal's reason, in the member's language.
+/// </summary>
+public sealed class MemberClient(PortalClient portal)
+{
+    private static MemberJsonContext Json => MemberJsonContext.Default;
+
+    /// <summary>A portal client for the mobile app.</summary>
+    public static PortalClient ForMobile(HttpClient http, Uri portal, IPortalTokenStore tokens, TimeProvider? clock = null) =>
+        new(http, portal, tokens, clock, MemberApi.MobileClientId);
+
+    /// <summary>The portal's address, ending in a slash.</summary>
+    public Uri Portal => portal.Portal;
+
+    /// <summary>True while the app is linked.</summary>
+    public bool IsLinked => portal.IsLinked;
+
+    public Task<MemberOverviewDto> OverviewAsync(CancellationToken cancellationToken = default) =>
+        GetAsync("overview", Json.MemberOverviewDto, cancellationToken);
+
+    public Task<MemberChoicesDto> ChoicesAsync(CancellationToken cancellationToken = default) =>
+        GetAsync("choices", Json.MemberChoicesDto, cancellationToken);
+
+    /// <summary>The schedules from <paramref name="from"/> on (all when null), by date.</summary>
+    public async Task<IReadOnlyList<MemberScheduleDto>> SchedulesAsync(DateOnly? from = null, DateOnly? to = null, CancellationToken cancellationToken = default) =>
+        await GetAsync("schedules" + Period(from, to), Json.ListMemberScheduleDto, cancellationToken).ConfigureAwait(false);
+
+    public Task<MemberScheduleDetailDto> ScheduleAsync(Guid id, CancellationToken cancellationToken = default) =>
+        GetAsync($"schedules/{id}", Json.MemberScheduleDetailDto, cancellationToken);
+
+    public Task<MemberScheduleDetailDto> CreateScheduleAsync(NewScheduleRequest request, CancellationToken cancellationToken = default) =>
+        SendAsync(HttpMethod.Post, "schedules", request, Json.NewScheduleRequest, Json.MemberScheduleDetailDto, cancellationToken);
+
+    public Task<MemberScheduleDetailDto> ChangeScheduleAsync(Guid id, ScheduleChangeRequest request, CancellationToken cancellationToken = default) =>
+        SendAsync(HttpMethod.Patch, $"schedules/{id}", request, Json.ScheduleChangeRequest, Json.MemberScheduleDetailDto, cancellationToken);
+
+    public Task<MemberScheduleDetailDto> AddItemAsync(Guid scheduleId, NewItemRequest request, CancellationToken cancellationToken = default) =>
+        SendAsync(HttpMethod.Post, $"schedules/{scheduleId}/items", request, Json.NewItemRequest, Json.MemberScheduleDetailDto, cancellationToken);
+
+    public Task<MemberScheduleDetailDto> MoveItemAsync(Guid scheduleId, int from, int to, CancellationToken cancellationToken = default) =>
+        SendAsync(HttpMethod.Post, $"schedules/{scheduleId}/items/move", new MoveItemRequest(from, to), Json.MoveItemRequest, Json.MemberScheduleDetailDto, cancellationToken);
+
+    /// <summary>Removes an item; <paramref name="title"/> is the title shown there, so a schedule that changed meanwhile loses nothing else.</summary>
+    public Task<MemberScheduleDetailDto> RemoveItemAsync(Guid scheduleId, int position, string title, CancellationToken cancellationToken = default) =>
+        portal.SendAsync(
+            () => new HttpRequestMessage(HttpMethod.Delete, Api(string.Create(CultureInfo.InvariantCulture, $"schedules/{scheduleId}/items/{position}?title={Uri.EscapeDataString(title ?? string.Empty)}"))),
+            r => ReadAsync(r, Json.MemberScheduleDetailDto, cancellationToken), cancellationToken);
+
+    public Task<MemberScheduleDetailDto> AddRoleAsync(Guid scheduleId, NewRoleRequest request, CancellationToken cancellationToken = default) =>
+        SendAsync(HttpMethod.Post, $"schedules/{scheduleId}/roles", request, Json.NewRoleRequest, Json.MemberScheduleDetailDto, cancellationToken);
+
+    public Task RemoveRoleAsync(Guid roleId, CancellationToken cancellationToken = default) => DeleteAsync($"roles/{roleId}", cancellationToken);
+
+    public Task<MemberScheduleDetailDto> CommentAsync(Guid scheduleId, string text, CancellationToken cancellationToken = default) =>
+        SendAsync(HttpMethod.Post, $"schedules/{scheduleId}/comments", new NewCommentRequest(text), Json.NewCommentRequest, Json.MemberScheduleDetailDto, cancellationToken);
+
+    public Task DeleteCommentAsync(Guid commentId, CancellationToken cancellationToken = default) => DeleteAsync($"comments/{commentId}", cancellationToken);
+
+    public async Task<IReadOnlyList<MemberNoteDto>> NotesAsync(CancellationToken cancellationToken = default) =>
+        await GetAsync("notes", Json.ListMemberNoteDto, cancellationToken).ConfigureAwait(false);
+
+    public Task SendNoteAsync(NewNoteRequest request, CancellationToken cancellationToken = default) =>
+        portal.SendAsync(() => new HttpRequestMessage(HttpMethod.Post, Api("notes")) { Content = JsonContent.Create(request, Json.NewNoteRequest) }, _ => Task.FromResult(true), cancellationToken);
+
+    public Task MarkNoteReadAsync(Guid noteId, CancellationToken cancellationToken = default) =>
+        portal.SendAsync(() => new HttpRequestMessage(HttpMethod.Post, Api($"notes/{noteId}/read")), _ => Task.FromResult(true), cancellationToken);
+
+    public Task DeleteNoteAsync(Guid noteId, CancellationToken cancellationToken = default) => DeleteAsync($"notes/{noteId}", cancellationToken);
+
+    /// <summary>Songs found by book and number, title, author, CCLI number or words of the lyrics; the first ones for an empty query.</summary>
+    public async Task<IReadOnlyList<MemberSongDto>> SongsAsync(string? query, CancellationToken cancellationToken = default) =>
+        await GetAsync("songs" + (string.IsNullOrWhiteSpace(query) ? string.Empty : "?query=" + Uri.EscapeDataString(query.Trim())), Json.ListMemberSongDto, cancellationToken).ConfigureAwait(false);
+
+    public Task<MemberSongDetailDto> SongAsync(Guid id, CancellationToken cancellationToken = default) =>
+        GetAsync($"songs/{id}", Json.MemberSongDetailDto, cancellationToken);
+
+    /// <summary>How often each song was used in a period; without dates the last twelve months.</summary>
+    public Task<MemberUsageDto> UsageAsync(DateOnly? from = null, DateOnly? to = null, CancellationToken cancellationToken = default) =>
+        GetAsync("usage" + Period(from, to), Json.MemberUsageDto, cancellationToken);
+
+    /// <summary>Stores the tokens of a new link (from <see cref="MobileLinker"/>).</summary>
+    public Task AcceptTokensAsync(TokenResponseDto tokens, CancellationToken cancellationToken = default) => portal.AcceptTokensAsync(tokens, cancellationToken);
+
+    /// <summary>Removes the link on the portal and forgets the token here. Forgets it also when the portal cannot be reached.</summary>
+    public async Task UnlinkAsync(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            if (portal.IsLinked)
+            {
+                await DeleteAsync("link", cancellationToken).ConfigureAwait(false);
+            }
+        }
+        catch (PortalClientException)
+        {
+            // Signed out here in any case; the member can remove a stale link on the portal.
+        }
+        finally
+        {
+            await portal.ForgetAsync(cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private Uri Api(string path) => new(portal.Portal, $"api/{SyncApi.ApiVersion}/member/{path}");
+
+    private static string Period(DateOnly? from, DateOnly? to)
+    {
+        var parts = new List<string>(2);
+        if (from is { } first)
+        {
+            parts.Add("from=" + first.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+        }
+
+        if (to is { } last)
+        {
+            parts.Add("to=" + last.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+        }
+
+        return parts.Count == 0 ? string.Empty : "?" + string.Join('&', parts);
+    }
+
+    private Task<T> GetAsync<T>(string path, JsonTypeInfo<T> type, CancellationToken cancellationToken) =>
+        portal.SendAsync(() => new HttpRequestMessage(HttpMethod.Get, Api(path)), r => ReadAsync(r, type, cancellationToken), cancellationToken);
+
+    private Task<TAnswer> SendAsync<TRequest, TAnswer>(
+        HttpMethod method, string path, TRequest request, JsonTypeInfo<TRequest> requestType, JsonTypeInfo<TAnswer> answerType, CancellationToken cancellationToken) =>
+        portal.SendAsync(() => new HttpRequestMessage(method, Api(path)) { Content = JsonContent.Create(request, requestType) },
+            r => ReadAsync(r, answerType, cancellationToken), cancellationToken);
+
+    private async Task DeleteAsync(string path, CancellationToken cancellationToken) =>
+        await portal.SendAsync(() => new HttpRequestMessage(HttpMethod.Delete, Api(path)), _ => Task.FromResult(true), cancellationToken).ConfigureAwait(false);
+
+    private static async Task<T> ReadAsync<T>(HttpResponseMessage response, JsonTypeInfo<T> type, CancellationToken cancellationToken) =>
+        await response.Content.ReadFromJsonAsync(type, cancellationToken).ConfigureAwait(false)
+        ?? throw new PortalClientException(PortalFailure.Unreachable, "The portal sent an answer that could not be read.");
+}

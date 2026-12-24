@@ -108,6 +108,18 @@ public sealed class AppLinkService(PortalDb portal, AuditLog audit, ILogger<AppL
             return new ConsentRequest(AppLinkKind.Desktop, "Cantibeam", new Uri(redirectUri!).Host);
         }
 
+        if (clientId == MemberApi.MobileClientId)
+        {
+            // The mobile app has one address, of its own scheme: the phone hands it to the app and to nothing else.
+            if (redirectUri != MemberApi.MobileRedirect)
+            {
+                throw new OAuthException("invalid_request", "The redirect address is not the Cantibeam mobile app's.");
+            }
+
+            CheckCodeRequest(responseType, codeChallenge, codeChallengeMethod);
+            return new ConsentRequest(AppLinkKind.Mobile, "Cantibeam", string.Empty);
+        }
+
         var client = await FindClientAsync(clientId, cancellationToken).ConfigureAwait(false)
                      ?? throw new OAuthException("unauthorized_client", "Unknown client.");
         if (redirectUri is null || !client.RedirectUriList.Contains(redirectUri, StringComparer.Ordinal))
@@ -208,7 +220,8 @@ public sealed class AppLinkService(PortalDb portal, AuditLog audit, ILogger<AppL
     /// </summary>
     public async Task<TokenResponseDto> ExchangeCodeAsync(string? code, string? codeVerifier, string? redirectUri, string? clientId, CancellationToken cancellationToken = default)
     {
-        var assistant = clientId != SyncApi.DesktopClientId;
+        var kind = KindOf(clientId);
+        var assistant = kind == AppLinkKind.Assistant;
         if (assistant && await FindClientAsync(clientId, cancellationToken).ConfigureAwait(false) is null)
         {
             throw new OAuthException("invalid_client", "Unknown client.");
@@ -242,7 +255,6 @@ public sealed class AppLinkService(PortalDb portal, AuditLog audit, ILogger<AppL
         }
 
         var user = await db.Users.Include(u => u.Organisation).SingleOrDefaultAsync(u => u.Id == stored.UserId, cancellationToken).ConfigureAwait(false);
-        var kind = assistant ? AppLinkKind.Assistant : AppLinkKind.Desktop;
         if (user is null || user.OrganisationId != stored.OrganisationId || !MayUse(user, kind))
         {
             throw new OAuthException("invalid_grant", "This account may not link apps.");
@@ -278,7 +290,7 @@ public sealed class AppLinkService(PortalDb portal, AuditLog audit, ILogger<AppL
     /// </summary>
     public async Task<TokenResponseDto> RefreshAsync(string? refreshToken, string? clientId, CancellationToken cancellationToken = default)
     {
-        if (clientId != SyncApi.DesktopClientId && await FindClientAsync(clientId, cancellationToken).ConfigureAwait(false) is null)
+        if (KindOf(clientId) == AppLinkKind.Assistant && await FindClientAsync(clientId, cancellationToken).ConfigureAwait(false) is null)
         {
             throw new OAuthException("invalid_client", "Unknown client.");
         }
@@ -298,7 +310,7 @@ public sealed class AppLinkService(PortalDb portal, AuditLog audit, ILogger<AppL
         }
 
         // A token is only refreshed by the client it was issued to; checked before the token is used up.
-        if (clientId != (token.AppLink.Kind == AppLinkKind.Assistant ? token.AppLink.ClientId : SyncApi.DesktopClientId))
+        if (clientId != ClientIdOf(token.AppLink))
         {
             throw new OAuthException("invalid_client", "Unknown client.");
         }
@@ -518,10 +530,31 @@ public sealed class AppLinkService(PortalDb portal, AuditLog audit, ILogger<AppL
         return await db.OAuthClients.AsNoTracking().SingleOrDefaultAsync(c => c.ClientId == clientId, cancellationToken).ConfigureAwait(false);
     }
 
-    // Desktop apps need the right to link apps; assistants need the organisation to have turned them on.
+    // Desktop apps need the right to link apps; assistants need the organisation to have turned them on. The mobile
+    // app shows a member what the portal's pages show them, so every member may use it.
     private static bool MayUse(PortalUser user, AppLinkKind kind) =>
         user.Organisation is { IsOpen: true } organisation
-        && (kind == AppLinkKind.Assistant ? organisation.McpEnabled : user.MayLinkApps);
+        && kind switch
+        {
+            AppLinkKind.Assistant => organisation.McpEnabled,
+            AppLinkKind.Mobile => true,
+            _ => user.MayLinkApps,
+        };
+
+    // The two apps of Cantibeam itself have a fixed client id; any other is a registered AI client.
+    private static AppLinkKind KindOf(string? clientId) => clientId switch
+    {
+        SyncApi.DesktopClientId => AppLinkKind.Desktop,
+        MemberApi.MobileClientId => AppLinkKind.Mobile,
+        _ => AppLinkKind.Assistant,
+    };
+
+    private static string? ClientIdOf(AppLink link) => link.Kind switch
+    {
+        AppLinkKind.Assistant => link.ClientId,
+        AppLinkKind.Mobile => MemberApi.MobileClientId,
+        _ => SyncApi.DesktopClientId,
+    };
 
     // The user who linked the app must still exist and still be allowed to use it, in a living organisation.
     private static async Task<bool> StillAllowedAsync(Data.PortalDbContext db, AppLink link, CancellationToken cancellationToken)

@@ -45,6 +45,13 @@ public sealed class SecurityHeaders(RequestDelegate next)
     // did not register. IPv6 literals cannot be written in a policy and are left out.
     internal static string ConsentRedirectOrigin(HttpRequest request)
     {
+        // The mobile app waits on an address of its own scheme, which is fixed: the scheme alone goes in.
+        if (request.Path.Equals("/oauth/authorize", StringComparison.OrdinalIgnoreCase)
+            && request.Query["redirect_uri"].ToString() == Cantibeam.Sync.Contracts.MemberApi.MobileRedirect)
+        {
+            return " cantibeam:";
+        }
+
         if (!request.Path.Equals("/oauth/authorize", StringComparison.OrdinalIgnoreCase)
             || !Uri.TryCreate(request.Query["redirect_uri"].ToString(), UriKind.Absolute, out var uri)
             || uri.HostNameType is not (UriHostNameType.Dns or UriHostNameType.IPv4))

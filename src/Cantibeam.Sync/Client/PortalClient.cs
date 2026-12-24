@@ -68,13 +68,17 @@ public sealed class PortalClient : IDisposable
     private readonly IPortalTokenStore _tokens;
     private readonly TimeProvider _clock;
     private readonly SemaphoreSlim _refreshing = new(1, 1);
+    private readonly string _clientId;
     private string? _accessToken;
     private DateTimeOffset _accessExpires;
 
     /// <param name="http">Sends the requests; its base address is not used.</param>
     /// <param name="portal">The portal's address, such as https://portal.cantibeam.com/.</param>
-    public PortalClient(HttpClient http, Uri portal, IPortalTokenStore tokens, TimeProvider? clock = null)
+    /// <param name="clientId">The OAuth client the tokens belong to: the desktop app's unless given (the mobile app gives its own).</param>
+    public PortalClient(HttpClient http, Uri portal, IPortalTokenStore tokens, TimeProvider? clock = null, string clientId = SyncApi.DesktopClientId)
     {
+        ArgumentException.ThrowIfNullOrEmpty(clientId);
+        _clientId = clientId;
         ArgumentNullException.ThrowIfNull(http);
         ArgumentNullException.ThrowIfNull(tokens);
         _http = http;
@@ -153,6 +157,13 @@ public sealed class PortalClient : IDisposable
             _accessToken = null;
             await _tokens.SaveAsync(null, cancellationToken).ConfigureAwait(false);
         }
+    }
+
+    /// <summary>Forgets the tokens here, without telling the portal.</summary>
+    internal async Task ForgetAsync(CancellationToken cancellationToken)
+    {
+        _accessToken = null;
+        await _tokens.SaveAsync(null, cancellationToken).ConfigureAwait(false);
     }
 
     public Task<SongSyncResponse> SyncSongsAsync(SongSyncRequest request, CancellationToken cancellationToken = default) =>
@@ -270,7 +281,7 @@ public sealed class PortalClient : IDisposable
             : throw new ArgumentException("Not a valid library file name.", nameof(name));
 
     // Sends with a valid access token; after a 401 gets a new token once and tries again.
-    private async Task<T> SendAsync<T>(Func<HttpRequestMessage> build, Func<HttpResponseMessage, Task<T>> read, CancellationToken cancellationToken, HttpCompletionOption completion = HttpCompletionOption.ResponseContentRead)
+    internal async Task<T> SendAsync<T>(Func<HttpRequestMessage> build, Func<HttpResponseMessage, Task<T>> read, CancellationToken cancellationToken, HttpCompletionOption completion = HttpCompletionOption.ResponseContentRead)
     {
         for (var attempt = 0; ; attempt++)
         {
@@ -311,9 +322,8 @@ public sealed class PortalClient : IDisposable
                 if (!response.IsSuccessStatusCode)
                 {
                     var detail = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-                    throw new PortalClientException(response.StatusCode == HttpStatusCode.Conflict ? PortalFailure.Changed : PortalFailure.Refused, string.IsNullOrWhiteSpace(detail) || detail.Length > 300 || detail.TrimStart().StartsWith('<')
-                        ? $"The portal refused the request ({(int)response.StatusCode})."
-                        : detail.Trim().Trim('"'));
+                    throw new PortalClientException(response.StatusCode == HttpStatusCode.Conflict ? PortalFailure.Changed : PortalFailure.Refused,
+                        Reason(detail) ?? $"The portal refused the request ({(int)response.StatusCode}).");
                 }
 
                 try
@@ -326,6 +336,32 @@ public sealed class PortalClient : IDisposable
                 }
             }
         }
+    }
+
+    // The portal's reason for a refusal: plain text, or the message of the member API's error answer. Null when the
+    // answer holds none a person could read (nothing, a page, something long).
+    internal static string? Reason(string? detail)
+    {
+        var text = detail?.Trim();
+        if (string.IsNullOrEmpty(text) || text.StartsWith('<'))
+        {
+            return null;
+        }
+
+        if (text.StartsWith('{'))
+        {
+            try
+            {
+                text = System.Text.Json.JsonSerializer.Deserialize(text, MemberJsonContext.Default.MemberErrorDto)?.Message?.Trim();
+            }
+            catch (System.Text.Json.JsonException)
+            {
+                return null;
+            }
+        }
+
+        text = text?.Trim('"');
+        return string.IsNullOrEmpty(text) || text.Length > 300 ? null : text;
     }
 
     private async Task<string> AccessTokenAsync(bool forceRefresh, CancellationToken cancellationToken)
@@ -348,7 +384,7 @@ public sealed class PortalClient : IDisposable
             {
                 ["grant_type"] = "refresh_token",
                 ["refresh_token"] = refresh,
-                ["client_id"] = SyncApi.DesktopClientId,
+                ["client_id"] = _clientId,
             });
             HttpResponseMessage response;
             try

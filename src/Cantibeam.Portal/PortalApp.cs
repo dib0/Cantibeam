@@ -149,6 +149,7 @@ public static class PortalApp
             branch => branch.UseMiddleware<McpAuthentication>());
         app.MapMcp(McpAuthentication.Path).DisableAntiforgery().RequireRateLimiting(RateLimits.Api);
         app.MapSyncApi();
+        app.MapMemberApi();
         app.MapDownloads();
         app.MapUploads();
         app.MapPublicLinks();

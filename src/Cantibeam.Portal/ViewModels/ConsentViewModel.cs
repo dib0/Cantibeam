@@ -26,7 +26,10 @@ public sealed partial class ConsentViewModel(CurrentUser user, AppLinkService li
     public bool ForAssistant => Request?.Kind == Data.Entities.AppLinkKind.Assistant;
 
     /// <summary>True when the signed-in member may approve this request.</summary>
-    public bool MayApprove => Profile is not null && (ForAssistant ? Profile.AssistantsEnabled : Profile.MayLinkApps);
+    public bool MayApprove => Profile is not null && (ForAssistant ? Profile.AssistantsEnabled : ForMobile || Profile.MayLinkApps);
+
+    /// <summary>True for the mobile app's request: every member may link the app on their own phone.</summary>
+    public bool ForMobile => Request?.Kind == Data.Entities.AppLinkKind.Mobile;
 
     public async Task LoadAsync(string? clientId, string? redirectUri, string? responseType, string? challenge, string? method)
     {

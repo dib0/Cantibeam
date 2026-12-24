@@ -161,6 +161,17 @@ else if (Vm.Organisation is not null)
                                     <ConfirmButton Label="@T("Disconnect")" Question="@F("Disconnect {0}? It loses access at once.", link.DeviceName)" OnConfirm="() => Vm.RemoveLinkAsync(link.Id)" />
                                 </li>
                             }
+                            else if (link.Kind == AppLinkKind.Mobile)
+                            {
+                                <li class="item">
+                                    <span class="item-glyph" aria-hidden="true">▯</span>
+                                    <span>
+                                        <span class="item-title">@link.DeviceName</span><br />
+                                        <span class="item-kind">@T("Mobile app") · @F("Linked by {0}", link.UserName) · @(link.LastSeenAt is { } opened ? F("last used {0}", opened.ToLocalTime().ToString("g", System.Globalization.CultureInfo.CurrentCulture)) : T("not used yet"))</span>
+                                    </span>
+                                    <ConfirmButton Label="@T("Unlink")" Question="@F("Unlink {0}? The app is signed out at once.", link.DeviceName)" OnConfirm="() => Vm.RemoveLinkAsync(link.Id)" />
+                                </li>
+                            }
                             else
                             {
                                 <li class="item">

@@ -316,6 +316,13 @@ public sealed class AssistantPlanner(SongLibraryService songs, LibraryService li
         return await GetScheduleAsync(userId, scheduleId, cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// Checks and builds one item, for the mobile app (MemberPlanner), which adds items the same way. Throws
+    /// <see cref="AssistantException"/> with what is wrong with it.
+    /// </summary>
+    internal Task<ScheduleItem> BuildItemAsync(Guid userId, AssistantItemSpec spec, CancellationToken cancellationToken) =>
+        BuildItemAsync(userId, spec, new Dictionary<string, Bible>(StringComparer.OrdinalIgnoreCase), cancellationToken);
+
     private async Task<List<ScheduleItem>> BuildItemsAsync(Guid userId, IReadOnlyList<AssistantItemSpec> specs, CancellationToken cancellationToken)
     {
         if (specs.Count > MaxItemsPerCall)
