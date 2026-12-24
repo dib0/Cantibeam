@@ -1,0 +1,83 @@
+@page "/songs/{Id:guid}"
+@* One song: its details and its lyrics, with chords for the band. *@
+
+@if (song is { } s)
+{
+    <header class="page-head">
+        <div>
+            <p class="eyebrow"><a href="songs">@T("Songs")</a></p>
+            <h1>@s.Title</h1>
+        </div>
+    </header>
+    <Messages Error="@Error" />
+    <dl class="facts">
+        @if (s.Reference.Length > 0)
+        {
+            <dt>@T("Song book")</dt><dd>@s.Reference</dd>
+        }
+        @if (s.Author.Length > 0)
+        {
+            <dt>@T("Author")</dt><dd>@s.Author</dd>
+        }
+        @if (s.Key.Length > 0)
+        {
+            <dt>@T("Key")</dt><dd>@s.Key@(s.Capo.Length > 0 ? " · " + F("capo {0}", s.Capo) : null)</dd>
+        }
+        @if (s.Ccli.Length > 0)
+        {
+            <dt>@T("CCLI number")</dt><dd>@s.Ccli</dd>
+        }
+        @if (s.LastUsed is { } used)
+        {
+            <dt>@T("Last used")</dt><dd>@used.ToLocalTime().ToString("D", Text.Culture)</dd>
+        }
+        @if (s.Translations.Count > 0)
+        {
+            <dt>@T("Translations")</dt><dd>@string.Join(", ", s.Translations)</dd>
+        }
+    </dl>
+    @if (s.Notes.Length > 0)
+    {
+        <p class="note-text">@s.Notes</p>
+    }
+    @if (hasChords)
+    {
+        <button type="button" class="btn" @onclick="() => chords = !chords" aria-pressed="@chords">@(chords ? T("Without chords") : T("With chords"))</button>
+    }
+    <article class="lyrics">
+        @if (s.Sections.Count == 0)
+        {
+            <p class="empty">@T("This song has no lyrics yet.")</p>
+        }
+        <Lyrics Sections="s.Sections" Chords="chords" />
+    </article>
+    @if (s.Copyright.Length > 0)
+    {
+        <p class="hint">@s.Copyright</p>
+    }
+}
+else if (Loaded)
+{
+    <header class="page-head"><h1>@T("Songs")</h1></header>
+    <Messages Error="@Error" />
+    <a class="btn btn-wide" href="songs">@T("Back to the songs")</a>
+}
+else
+{
+    <p class="loading" role="status">@T("Loading...")</p>
+}
+
+@code {
+    private MemberSongDetailDto? song;
+    private bool chords;
+    private bool hasChords;
+
+    [Parameter]
+    public Guid Id { get; set; }
+
+    protected override async Task LoadAsync()
+    {
+        song = await Client.SongAsync(Id);
+        hasChords = song.Sections.Any(s => s.Chords.Any(c => !string.IsNullOrWhiteSpace(c)));
+    }
+}

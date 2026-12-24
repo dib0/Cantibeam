@@ -1,0 +1,80 @@
+@page "/songs"
+@* The song library: found as you type. *@
+
+<header class="page-head"><h1>@T("Songs")</h1></header>
+<label class="visually-hidden" for="song-search">@T("Search the song library")</label>
+<input id="song-search" type="search" placeholder="@T("Search the song library")" value="@query" @oninput="SearchAsync" />
+<p class="hint">@T("Title, author, CCLI number, book and number, or words from the song.")</p>
+<Messages Error="@Error" />
+
+@if (Loaded)
+{
+    @if (songs.Count == 0)
+    {
+        <p class="empty">@T("No songs found.")</p>
+    }
+    <ul class="rows">
+        @foreach (var song in songs)
+        {
+            <li>
+                <a class="row" href="songs/@song.Id">
+                    <span class="row-main">
+                        <span class="row-title">@song.Title</span>
+                        <span class="row-sub">@Line(song)</span>
+                    </span>
+                </a>
+            </li>
+        }
+    </ul>
+}
+else
+{
+    <p class="loading" role="status">@T("Loading...")</p>
+}
+
+@code {
+    private IReadOnlyList<MemberSongDto> songs = [];
+    private string query = string.Empty;
+    private int asked;
+
+    protected override async Task LoadAsync() => songs = await Client.SongsAsync(null);
+
+    // Searches a moment after the last key, and shows only the answer to the latest question.
+    private async Task SearchAsync(ChangeEventArgs e)
+    {
+        query = e.Value?.ToString() ?? string.Empty;
+        var mine = ++asked;
+        await Task.Delay(300);
+        if (mine != asked)
+        {
+            return;
+        }
+
+        IReadOnlyList<MemberSongDto>? found = null;
+        if (await RunAsync(async () => found = await Client.SongsAsync(query)) && mine == asked)
+        {
+            songs = found!;
+        }
+    }
+
+    private string Line(MemberSongDto song)
+    {
+        var parts = new List<string>(3);
+        if (song.Reference.Length > 0)
+        {
+            parts.Add(song.Reference);
+        }
+
+        if (song.Author.Length > 0)
+        {
+            parts.Add(song.Author);
+        }
+
+        if (song.LastUsed is { } used)
+        {
+            parts.Add(F("last used {0}", used.ToLocalTime().ToString("d", Text.Culture)));
+        }
+
+        return string.Join(" · ", parts);
+    }
+}

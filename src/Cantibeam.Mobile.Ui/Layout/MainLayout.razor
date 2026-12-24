@@ -1,0 +1,28 @@
+@inherits LayoutComponentBase
+@implements IDisposable
+@inject MobileText Text
+@inject MobileSession Session
+
+<div class="app">
+    <main class="app-main">
+        @Body
+    </main>
+    @if (Session.IsLinked)
+    {
+        <nav class="tabs" aria-label="@Text.T("Menu")">
+            <NavLink class="tab" href="" Match="NavLinkMatch.All"><span class="tab-glyph" aria-hidden="true">◉</span>@Text.T("Overview")</NavLink>
+            <NavLink class="tab" href="schedules"><span class="tab-glyph" aria-hidden="true">☰</span>@Text.T("Schedules")</NavLink>
+            <NavLink class="tab" href="songs"><span class="tab-glyph" aria-hidden="true">♪</span>@Text.T("Songs")</NavLink>
+            <NavLink class="tab" href="notes"><span class="tab-glyph" aria-hidden="true">✉</span>@Text.T("Notes")</NavLink>
+            <NavLink class="tab" href="more"><span class="tab-glyph" aria-hidden="true">⋯</span>@Text.T("More")</NavLink>
+        </nav>
+    }
+</div>
+
+@code {
+    protected override void OnInitialized() => Text.Changed += Refresh;
+
+    public void Dispose() => Text.Changed -= Refresh;
+
+    private void Refresh() => _ = InvokeAsync(StateHasChanged);
+}

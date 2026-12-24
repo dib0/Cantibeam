@@ -1,0 +1,41 @@
+@page "/welcome"
+@* Shown until the app is linked: where the portal is, and the way to sign in there. *@
+
+<section class="welcome">
+    <img class="welcome-mark" src="_content/Cantibeam.Mobile.Ui/img/cantibeam.svg" alt="" />
+    <h1>Cantibeam</h1>
+    <p class="lead">@T("Plan the services of your church together, wherever you are.")</p>
+    <Messages Error="@Error" />
+    <form class="card" @onsubmit="LinkAsync" @onsubmit:preventDefault>
+        <label for="portal">@T("Portal address")</label>
+        <input id="portal" type="url" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" @bind="address" />
+        <p class="hint">@T("The address of your church's Cantibeam Portal. Leave it as it is when your church uses portal.cantibeam.com.")</p>
+        <button type="submit" class="btn btn-primary btn-wide" disabled="@Busy">@(Busy ? T("Waiting for the browser...") : T("Sign in"))</button>
+        <p class="hint">@T("Your browser opens the portal: sign in there and approve. You only do this once.")</p>
+    </form>
+</section>
+
+@code {
+    private string address = MobileSession.DefaultPortal;
+
+    protected override bool NeedsLink => false;
+
+    protected override Task LoadAsync()
+    {
+        address = Session.PortalText;
+        if (Session.IsLinked)
+        {
+            Navigation.NavigateTo(string.Empty);
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private async Task LinkAsync()
+    {
+        if (await RunAsync(() => Session.LinkAsync(address)))
+        {
+            Navigation.NavigateTo(string.Empty);
+        }
+    }
+}

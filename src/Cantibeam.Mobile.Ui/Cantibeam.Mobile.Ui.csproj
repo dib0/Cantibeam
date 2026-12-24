@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <!--
+    The pages of the Cantibeam mobile app: Blazor components shown in the web view of the Android and iOS apps
+    (src/Cantibeam.Mobile). They hold no phone-specific code, so they are tested like the portal's pages.
+  -->
+  <PropertyGroup>
+    <RootNamespace>Cantibeam.Mobile.Ui</RootNamespace>
+    <NoWarn>$(NoWarn);CA1515;CA2007</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Cantibeam.Sync\Cantibeam.Sync.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Languages\*.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Cantibeam.Portal.Tests" />
+  </ItemGroup>
+</Project>

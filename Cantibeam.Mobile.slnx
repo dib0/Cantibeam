@@ -1,0 +1,9 @@
+<Solution>
+  <!-- The mobile app. It needs the MAUI workloads (dotnet workload install maui-android maui-ios), so it has its own solution. -->
+  <Folder Name="/src/">
+    <Project Path="src/Cantibeam.Core/Cantibeam.Core.csproj" />
+    <Project Path="src/Cantibeam.Sync/Cantibeam.Sync.csproj" />
+    <Project Path="src/Cantibeam.Mobile.Ui/Cantibeam.Mobile.Ui.csproj" />
+    <Project Path="src/Cantibeam.Mobile/Cantibeam.Mobile.csproj" />
+  </Folder>
+</Solution>

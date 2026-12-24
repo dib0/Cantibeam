@@ -1,0 +1,474 @@
+@page "/schedules/{Id:guid}"
+@* One schedule: its order with the words, who does what, and the notes on it; and changing each of them. *@
+
+@if (schedule is { } s)
+{
+    <header class="page-head">
+        <div>
+            <p class="eyebrow"><a href="schedules">@T("Schedules")</a> · @LongDay(s.Date)</p>
+            <h1>@s.Title</h1>
+        </div>
+        <StatusBadge Status="s.Status" />
+    </header>
+    @if (s.LockedBy is { } editor)
+    {
+        <p class="alert alert-info">@F("{0} is editing this schedule on the portal. You can read it; changes wait until they are done.", editor)</p>
+    }
+    <Messages Error="@Error" Done="@Done" />
+
+    <div class="actions">
+        @if (s.Status == ScheduleStatus.Draft)
+        {
+            <button type="button" class="btn btn-primary" @onclick="() => SetStatusAsync(ScheduleStatus.Final)" disabled="@Busy">@T("Mark as ready")</button>
+        }
+        else
+        {
+            <button type="button" class="btn" @onclick="() => SetStatusAsync(ScheduleStatus.Draft)" disabled="@Busy">@T("Back to draft")</button>
+        }
+        <button type="button" class="btn" @onclick="ToggleDetails" aria-expanded="@editingDetails">@T("Date and title")</button>
+        @if (hasChords)
+        {
+            <button type="button" class="btn" @onclick="() => chords = !chords" aria-pressed="@chords">@(chords ? T("Without chords") : T("With chords"))</button>
+        }
+    </div>
+    <p class="hint">@(s.Status == ScheduleStatus.Final
+        ? T("Ready: the Cantibeam computers of your church pick it up.")
+        : T("Draft: the Cantibeam computers of your church do not pick it up yet."))</p>
+
+    @if (editingDetails)
+    {
+        <form class="card" @onsubmit="SaveDetailsAsync" @onsubmit:preventDefault>
+            <label for="edit-date">@T("Date")</label>
+            <input id="edit-date" type="date" @bind="editDate" />
+            <label for="edit-title">@T("Title")</label>
+            <input id="edit-title" type="text" maxlength="200" @bind="editTitle" />
+            <div class="actions">
+                <button type="submit" class="btn btn-primary" disabled="@Busy">@T("Save")</button>
+                <button type="button" class="btn" @onclick="() => editingDetails = false">@T("Cancel")</button>
+            </div>
+        </form>
+    }
+
+    <section aria-labelledby="items-heading">
+        <h2 id="items-heading">@T("Items")</h2>
+        @if (s.Items.Count == 0)
+        {
+            <p class="empty">@T("This schedule is empty.")</p>
+        }
+        <ol class="items">
+            @foreach (var item in s.Items)
+            {
+                var open = opened == item.Position;
+                <li class="item @(open ? "item-open" : null)">
+                    <button type="button" class="item-head" @onclick="() => Toggle(item.Position)" aria-expanded="@open">
+                        <span class="item-kind">@KindName(item.Kind)</span>
+                        <span class="row-title">@item.Title</span>
+                        @if (item.Detail.Length > 0 || item.Key.Length > 0)
+                        {
+                            <span class="row-sub">@item.Detail@(item.Detail.Length > 0 && item.Key.Length > 0 ? " · " : null)@(item.Key.Length > 0 ? F("key {0}", item.Key) : null)</span>
+                        }
+                    </button>
+                    @if (open)
+                    {
+                        <div class="item-body">
+                            @if (item.Sections.Count > 0)
+                            {
+                                <Lyrics Sections="item.Sections" Chords="chords" />
+                            }
+                            else if (item.Text.Length > 0)
+                            {
+                                <p class="passage">@item.Text</p>
+                            }
+                            <div class="actions">
+                                <button type="button" class="btn btn-small" @onclick="() => MoveAsync(item.Position, item.Position - 1)" disabled="@(Busy || item.Position == 1)" aria-label="@T("Move up")">↑</button>
+                                <button type="button" class="btn btn-small" @onclick="() => MoveAsync(item.Position, item.Position + 1)" disabled="@(Busy || item.Position == s.Items.Count)" aria-label="@T("Move down")">↓</button>
+                                @if (item.SongId is { } songId)
+                                {
+                                    <a class="btn btn-small" href="songs/@songId">@T("Open the song")</a>
+                                }
+                                @if (removing == item.Position)
+                                {
+                                    <button type="button" class="btn btn-small btn-danger" @onclick="() => RemoveAsync(item)" disabled="@Busy">@T("Yes, remove")</button>
+                                    <button type="button" class="btn btn-small" @onclick="() => removing = null">@T("Cancel")</button>
+                                }
+                                else
+                                {
+                                    <button type="button" class="btn btn-small" @onclick="() => removing = item.Position">@T("Remove")</button>
+                                }
+                            </div>
+                        </div>
+                    }
+                </li>
+            }
+        </ol>
+
+        <div class="card">
+            <label for="add-kind">@T("Add to the schedule")</label>
+            <select id="add-kind" @bind="addKind">
+                <option value="">@T("Choose what to add")</option>
+                <option value="song">@T("Song")</option>
+                <option value="bible">@T("Bible passage")</option>
+                <option value="text">@T("Announcement")</option>
+                <option value="countdown">@T("Countdown")</option>
+                <option value="overview">@T("Order of service")</option>
+            </select>
+            @switch (addKind)
+            {
+                case "song":
+                    <label for="add-song">@T("Search the song library")</label>
+                    <input id="add-song" type="search" value="@songQuery" @oninput="SearchSongsAsync" />
+                    <label for="add-verses">@T("Verses to sing")</label>
+                    <input id="add-verses" type="text" inputmode="numeric" placeholder="1, 3, 5" @bind="addVerses" />
+                    <p class="hint">@T("Leave empty for the whole song.")</p>
+                    <ul class="rows">
+                        @foreach (var song in songResults)
+                        {
+                            <li class="row">
+                                <span class="row-main">
+                                    <span class="row-title">@song.Title</span>
+                                    <span class="row-sub">@SongLine(song)</span>
+                                </span>
+                                <button type="button" class="btn btn-small btn-primary" @onclick="() => AddAsync(new NewItemRequest(Kind, SongId: song.Id, Verses: Blank(addVerses)))" disabled="@Busy">@T("Add")</button>
+                            </li>
+                        }
+                    </ul>
+                    @if (songQuery.Length > 0 && songResults.Count == 0 && !Busy)
+                    {
+                        <p class="empty">@T("No songs found.")</p>
+                    }
+                    break;
+                case "bible":
+                    @if (choices is { Bibles.Count: 0 })
+                    {
+                        <p class="empty">@T("The library has no Bibles yet. Add one on the portal.")</p>
+                    }
+                    else
+                    {
+                        @if (choices is { Bibles.Count: > 1 } several)
+                        {
+                            <label for="add-bible">@T("Bible")</label>
+                            <select id="add-bible" @bind="addBible">
+                                <option value="">@T("Choose a Bible")</option>
+                                @foreach (var bible in several.Bibles)
+                                {
+                                    <option value="@bible">@bible</option>
+                                }
+                            </select>
+                        }
+                        <label for="add-reference">@T("Reference")</label>
+                        <input id="add-reference" type="text" placeholder="John 3:16-18" @bind="addReference" />
+                        <p class="hint">@T("A book with a chapter, verses or a range, such as Psalm 23 or Romans 8:28-9:5.")</p>
+                        <button type="button" class="btn btn-primary" @onclick="() => AddAsync(new NewItemRequest(Kind, Reference: addReference, Bible: Blank(addBible)))" disabled="@Busy">@T("Add")</button>
+                    }
+                    break;
+                case "text":
+                    <label for="add-title">@T("Title")</label>
+                    <input id="add-title" type="text" maxlength="200" @bind="addTitle" />
+                    <label for="add-text">@T("Text")</label>
+                    <textarea id="add-text" rows="4" @bind="addText"></textarea>
+                    <button type="button" class="btn btn-primary" @onclick="() => AddAsync(new NewItemRequest(Kind, Title: Blank(addTitle), Text: addText))" disabled="@Busy">@T("Add")</button>
+                    break;
+                case "countdown":
+                    <label for="add-minutes">@T("Minutes")</label>
+                    <input id="add-minutes" type="number" inputmode="decimal" min="1" max="600" @bind="addMinutes" />
+                    <button type="button" class="btn btn-primary" @onclick="() => AddAsync(new NewItemRequest(Kind, Minutes: addMinutes))" disabled="@Busy">@T("Add")</button>
+                    break;
+                case "overview":
+                    <p class="hint">@T("A slide with the titles of the other items in this schedule. It follows the schedule, so it is always up to date.")</p>
+                    <button type="button" class="btn btn-primary" @onclick="() => AddAsync(new NewItemRequest(Kind))" disabled="@Busy">@T("Add")</button>
+                    break;
+            }
+            <p class="hint">@T("Pictures, videos, music and presentations are added on the portal or in Cantibeam on a computer.")</p>
+        </div>
+    </section>
+
+    <section aria-labelledby="roles-heading">
+        <h2 id="roles-heading">@T("Who does what")</h2>
+        @if (s.Roles.Count == 0)
+        {
+            <p class="empty">@T("No tasks given yet.")</p>
+        }
+        <ul class="rows">
+            @foreach (var role in s.Roles)
+            {
+                <li class="row">
+                    <span class="row-main">
+                        <span class="row-title">@role.Role</span>
+                        <span class="row-sub">@role.PersonName @(role.Mine ? T("(you)") : null)</span>
+                    </span>
+                    <button type="button" class="btn btn-small" @onclick="() => RemoveRoleAsync(role.Id)" disabled="@Busy" aria-label="@F("Remove the task {0}", role.Role)">×</button>
+                </li>
+            }
+        </ul>
+        <form class="card" @onsubmit="AddRoleAsync" @onsubmit:preventDefault>
+            <label for="role-task">@T("Task")</label>
+            <input id="role-task" type="text" maxlength="100" list="role-names" @bind="roleTask" />
+            <datalist id="role-names">
+                @foreach (var name in RoleNames)
+                {
+                    <option value="@T(name)"></option>
+                }
+            </datalist>
+            <label for="role-member">@T("Who")</label>
+            <select id="role-member" @bind="roleMember">
+                <option value="">@T("Someone without an account")</option>
+                @foreach (var person in choices?.People ?? [])
+                {
+                    <option value="@person.Id">@person.Name</option>
+                }
+            </select>
+            @if (roleMember.Length == 0)
+            {
+                <label for="role-name">@T("Name")</label>
+                <input id="role-name" type="text" maxlength="100" @bind="roleName" />
+            }
+            <button type="submit" class="btn" disabled="@Busy">@T("Add task")</button>
+        </form>
+    </section>
+
+    <section aria-labelledby="comments-heading">
+        <h2 id="comments-heading">@T("Notes on this schedule")</h2>
+        <p class="hint">@T("For everyone who plans this service. Whoever made it, changed it last or wrote a note on it gets an e-mail.")</p>
+        @if (s.Comments.Count == 0)
+        {
+            <p class="empty">@T("No notes on this schedule yet.")</p>
+        }
+        <ul class="rows">
+            @foreach (var comment in s.Comments)
+            {
+                <li class="note">
+                    <p class="row-sub">@comment.AuthorName · @Moment(comment.CreatedAt)</p>
+                    <p class="note-text">@comment.Text</p>
+                    @if (comment.Mine || Session.Profile?.IsOwner == true)
+                    {
+                        <button type="button" class="btn btn-small" @onclick="() => DeleteCommentAsync(comment.Id)" disabled="@Busy">@T("Delete")</button>
+                    }
+                </li>
+            }
+        </ul>
+        <form class="card" @onsubmit="CommentAsync" @onsubmit:preventDefault>
+            <label for="comment-text">@T("New note")</label>
+            <textarea id="comment-text" rows="3" maxlength="4000" @bind="commentText"></textarea>
+            <button type="submit" class="btn" disabled="@Busy">@T("Add note")</button>
+        </form>
+    </section>
+
+    <div class="actions">
+        @if (s.ShareLink is { } link)
+        {
+            <button type="button" class="btn" @onclick="() => OpenAsync(link)">@T("Open the share link")</button>
+        }
+        <button type="button" class="btn" @onclick="@(() => OpenAsync($"schedules/{s.Id}"))">@T("Open on the portal")</button>
+    </div>
+    <p class="hint">@F("Last changed by {0}, {1}.", s.ModifiedBy, Moment(s.Modified))</p>
+}
+else if (Loaded)
+{
+    <header class="page-head"><h1>@T("Schedules")</h1></header>
+    <Messages Error="@Error" />
+    <a class="btn btn-wide" href="schedules">@T("Back to the schedules")</a>
+}
+else
+{
+    <p class="loading" role="status">@T("Loading...")</p>
+}
+
+@code {
+    // The tasks most churches have, offered as suggestions; the same as on the portal.
+    private static readonly string[] RoleNames =
+        ["Worship leader", "Preacher", "Reader", "Singer", "Music", "Sound", "Projection", "Livestream", "Welcome", "Children's church"];
+
+    [Inject]
+    private IMobilePlatform Platform { get; set; } = null!;
+
+    private MemberScheduleDetailDto? schedule;
+    private MemberChoicesDto? choices;
+    private bool chords;
+    private bool hasChords;
+    private int? opened;
+    private int? removing;
+    private bool editingDetails;
+    private DateOnly? editDate;
+    private string editTitle = string.Empty;
+    private string addKind = string.Empty;
+    private string songQuery = string.Empty;
+    private IReadOnlyList<MemberSongDto> songResults = [];
+    private int asked;
+    private string addVerses = string.Empty;
+    private string addBible = string.Empty;
+    private string addReference = string.Empty;
+    private string addTitle = string.Empty;
+    private string addText = string.Empty;
+    private double addMinutes = 5;
+    private string roleTask = string.Empty;
+    private string roleMember = string.Empty;
+    private string roleName = string.Empty;
+    private string commentText = string.Empty;
+
+    [Parameter]
+    public Guid Id { get; set; }
+
+    // The kind chosen in the list, as the portal names it.
+    private string Kind => addKind;
+
+    protected override async Task LoadAsync()
+    {
+        Show(await Client.ScheduleAsync(Id));
+        choices = await Client.ChoicesAsync();
+        if (Session.Profile is null)
+        {
+            await Session.RememberAsync((await Client.OverviewAsync()).Profile);
+        }
+    }
+
+    private void Show(MemberScheduleDetailDto detail)
+    {
+        schedule = detail;
+        hasChords = detail.Items.Any(i => i.Sections.Any(s => s.Chords.Any(c => !string.IsNullOrWhiteSpace(c))));
+    }
+
+    private void Toggle(int position)
+    {
+        opened = opened == position ? null : position;
+        removing = null;
+    }
+
+    private void ToggleDetails()
+    {
+        editingDetails = !editingDetails;
+        editDate = schedule!.Date;
+        editTitle = schedule.Title;
+    }
+
+    private Task SetStatusAsync(ScheduleStatus status) =>
+        RunAsync(async () => Show(await Client.ChangeScheduleAsync(Id, new ScheduleChangeRequest(Status: status))));
+
+    private async Task SaveDetailsAsync()
+    {
+        if (editDate is not { } date || string.IsNullOrWhiteSpace(editTitle))
+        {
+            Error = T("Enter a date and a title.");
+            return;
+        }
+
+        if (await RunAsync(async () => Show(await Client.ChangeScheduleAsync(Id, new ScheduleChangeRequest(date, editTitle)))))
+        {
+            editingDetails = false;
+        }
+    }
+
+    private async Task MoveAsync(int from, int to)
+    {
+        if (await RunAsync(async () => Show(await Client.MoveItemAsync(Id, from, to))))
+        {
+            opened = to;
+        }
+    }
+
+    private async Task RemoveAsync(MemberItemDto item)
+    {
+        removing = null;
+        if (await RunAsync(async () => Show(await Client.RemoveItemAsync(Id, item.Position, item.Title))))
+        {
+            opened = null;
+        }
+        else
+        {
+            // Someone changed the schedule meanwhile: show it as it is now, and keep the reason on screen.
+            var reason = Error;
+            await RunAsync(async () => Show(await Client.ScheduleAsync(Id)));
+            Error ??= reason;
+        }
+    }
+
+    private async Task AddAsync(NewItemRequest request)
+    {
+        if (await RunAsync(async () => Show(await Client.AddItemAsync(Id, request)), "Added to the schedule."))
+        {
+            addVerses = addReference = addTitle = addText = string.Empty;
+            opened = null;
+        }
+    }
+
+    // Searches a moment after the last key, and shows only the answer to the latest question.
+    private async Task SearchSongsAsync(ChangeEventArgs e)
+    {
+        songQuery = e.Value?.ToString() ?? string.Empty;
+        var mine = ++asked;
+        await Task.Delay(300);
+        if (mine != asked)
+        {
+            return;
+        }
+
+        if (songQuery.Trim().Length == 0)
+        {
+            songResults = [];
+            return;
+        }
+
+        IReadOnlyList<MemberSongDto>? found = null;
+        if (await RunAsync(async () => found = await Client.SongsAsync(songQuery)) && mine == asked)
+        {
+            songResults = found!;
+        }
+    }
+
+    private async Task AddRoleAsync()
+    {
+        var member = Guid.TryParse(roleMember, out var id) ? id : (Guid?)null;
+        if (await RunAsync(async () => Show(await Client.AddRoleAsync(Id, new NewRoleRequest(roleTask, member, member is null ? roleName : null)))))
+        {
+            roleTask = roleName = string.Empty;
+        }
+    }
+
+    private Task RemoveRoleAsync(Guid roleId) => RunAsync(async () =>
+    {
+        await Client.RemoveRoleAsync(roleId);
+        Show(await Client.ScheduleAsync(Id));
+    });
+
+    private async Task CommentAsync()
+    {
+        if (await RunAsync(async () => Show(await Client.CommentAsync(Id, commentText)), "The note was added."))
+        {
+            commentText = string.Empty;
+        }
+    }
+
+    private Task DeleteCommentAsync(Guid commentId) => RunAsync(async () =>
+    {
+        await Client.DeleteCommentAsync(commentId);
+        Show(await Client.ScheduleAsync(Id));
+    });
+
+    private async Task OpenAsync(string path)
+    {
+        if (Session.PortalPage(path) is { } address)
+        {
+            await Platform.OpenAsync(address);
+        }
+    }
+
+    private static string? Blank(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
+
+    private string SongLine(MemberSongDto song) =>
+        string.Join(" · ", new[] { song.Reference, song.Author, song.LastUsed is { } used ? F("last used {0}", used.ToLocalTime().ToString("d", Text.Culture)) : string.Empty }.Where(p => p.Length > 0));
+
+    private string KindName(string kind) => kind switch
+    {
+        "song" => T("Song"),
+        "bible" => T("Bible passage"),
+        "text" => T("Announcement"),
+        "countdown" => T("Countdown"),
+        "overview" => T("Order of service"),
+        "image" or "imagegroup" => T("Picture"),
+        "video" => T("Video"),
+        "audio" => T("Music"),
+        "presentation" => T("Presentation"),
+        "web" => T("Web page"),
+        "design" => T("Slide"),
+        _ => kind,
+    };
+}

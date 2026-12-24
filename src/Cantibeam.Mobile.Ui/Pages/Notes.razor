@@ -1,0 +1,115 @@
+@page "/notes"
+@* The notes members leave each other, and writing one. *@
+
+<header class="page-head">
+    <h1>@T("Notes")</h1>
+    <button type="button" class="btn btn-primary" @onclick="() => writing = !writing" aria-expanded="@writing">@T("New")</button>
+</header>
+<Messages Error="@Error" Done="@Done" />
+
+@if (writing)
+{
+    <form class="card" @onsubmit="SendAsync" @onsubmit:preventDefault>
+        <h2>@T("New note")</h2>
+        <label for="note-to">@T("To")</label>
+        <select id="note-to" @bind="recipient">
+            @foreach (var person in people)
+            {
+                <option value="@person.Id">@(person.Id == Session.Profile?.Id ? F("{0} (you)", person.Name) : person.Name)</option>
+            }
+        </select>
+        <label for="note-text">@T("Note")</label>
+        <textarea id="note-text" rows="4" maxlength="4000" @bind="noteText"></textarea>
+        <div class="actions">
+            <button type="submit" class="btn btn-primary" disabled="@Busy">@T("Send")</button>
+            <button type="button" class="btn" @onclick="() => writing = false">@T("Cancel")</button>
+        </div>
+    </form>
+}
+
+@if (Loaded)
+{
+    @if (notes.Count == 0)
+    {
+        <p class="empty">@T("No notes yet.")</p>
+    }
+    <ul class="rows">
+        @foreach (var note in notes)
+        {
+            <li class="note @(note.ToMe && !note.IsRead ? "note-unread" : null)">
+                <p class="row-sub">
+                    @(note.SentByMe ? F("To {0}", note.RecipientName) : F("From {0}", note.AuthorName)) · @Moment(note.CreatedAt)
+                    @if (note.ScheduleId is { } schedule)
+                    {
+                        <text> · <a href="schedules/@schedule">@note.ScheduleTitle</a></text>
+                    }
+                </p>
+                <p class="note-text">@note.Text</p>
+                <div class="actions">
+                    @if (note.ToMe && !note.IsRead)
+                    {
+                        <button type="button" class="btn btn-small" @onclick="() => ReadAsync(note.Id)" disabled="@Busy">@T("Mark as read")</button>
+                    }
+                    @if (removing == note.Id)
+                    {
+                        <button type="button" class="btn btn-small btn-danger" @onclick="() => DeleteAsync(note.Id)" disabled="@Busy">@T("Yes, delete")</button>
+                        <button type="button" class="btn btn-small" @onclick="() => removing = null">@T("Cancel")</button>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-small" @onclick="() => removing = note.Id">@T("Delete")</button>
+                    }
+                </div>
+            </li>
+        }
+    </ul>
+}
+else
+{
+    <p class="loading" role="status">@T("Loading...")</p>
+}
+
+@code {
+    private IReadOnlyList<MemberNoteDto> notes = [];
+    private IReadOnlyList<MemberPersonDto> people = [];
+    private bool writing;
+    private Guid recipient;
+    private string noteText = string.Empty;
+    private Guid? removing;
+
+    protected override async Task LoadAsync()
+    {
+        notes = await Client.NotesAsync();
+        people = (await Client.ChoicesAsync()).People;
+        recipient = people.FirstOrDefault(p => p.Id != Session.Profile?.Id)?.Id ?? people.FirstOrDefault()?.Id ?? Guid.Empty;
+    }
+
+    private async Task SendAsync()
+    {
+        if (await RunAsync(async () =>
+            {
+                await Client.SendNoteAsync(new NewNoteRequest(recipient, noteText));
+                notes = await Client.NotesAsync();
+            }, "The note was sent."))
+        {
+            noteText = string.Empty;
+            writing = false;
+        }
+    }
+
+    private Task ReadAsync(Guid id) => RunAsync(async () =>
+    {
+        await Client.MarkNoteReadAsync(id);
+        notes = await Client.NotesAsync();
+    });
+
+    private async Task DeleteAsync(Guid id)
+    {
+        removing = null;
+        await RunAsync(async () =>
+        {
+            await Client.DeleteNoteAsync(id);
+            notes = await Client.NotesAsync();
+        });
+    }
+}

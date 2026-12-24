@@ -1,0 +1,17 @@
+@* What the last action did, or why it did not work. *@
+@if (!string.IsNullOrEmpty(Error))
+{
+    <p class="alert alert-error" role="alert">@Error</p>
+}
+else if (!string.IsNullOrEmpty(Done))
+{
+    <p class="alert alert-ok" role="status">@Done</p>
+}
+
+@code {
+    [Parameter]
+    public string? Error { get; set; }
+
+    [Parameter]
+    public string? Done { get; set; }
+}

@@ -1,0 +1,101 @@
+@page "/"
+@* The overview: the coming services, the member's tasks and unread notes. *@
+
+@if (overview is { } o)
+{
+    <header class="page-head">
+        <p class="eyebrow">@o.Profile.OrganisationName</p>
+        <h1>@F("Hello {0}", o.Profile.UserName)</h1>
+    </header>
+    <Messages Error="@Error" />
+
+    <section aria-labelledby="next-heading">
+        <h2 id="next-heading">@T("Coming schedules")</h2>
+        @if (o.Coming.Count == 0)
+        {
+            <p class="empty">@T("No schedules planned yet.")</p>
+        }
+        <ul class="rows">
+            @foreach (var schedule in o.Coming)
+            {
+                <li>
+                    <a class="row" href="schedules/@schedule.Id">
+                        <span class="row-main">
+                            <span class="row-title">@schedule.Title</span>
+                            <span class="row-sub">@When(schedule.Date, o.Today) · @F("{0} items", schedule.ItemCount)</span>
+                        </span>
+                        <StatusBadge Status="schedule.Status" />
+                    </a>
+                </li>
+            }
+        </ul>
+        <a class="btn btn-wide" href="schedules?new=true">@T("Plan a schedule")</a>
+    </section>
+
+    <section aria-labelledby="tasks-heading">
+        <h2 id="tasks-heading">@T("My next tasks")</h2>
+        @if (o.Tasks.Count == 0)
+        {
+            <p class="empty">@T("No tasks given to you yet.")</p>
+        }
+        <ul class="rows">
+            @foreach (var task in o.Tasks)
+            {
+                <li>
+                    <a class="row" href="schedules/@task.ScheduleId">
+                        <span class="row-main">
+                            <span class="row-title">@task.Role</span>
+                            <span class="row-sub">@When(task.Date, o.Today) · @task.Title</span>
+                        </span>
+                    </a>
+                </li>
+            }
+        </ul>
+    </section>
+
+    <section aria-labelledby="notes-heading">
+        <h2 id="notes-heading">@T("Unread notes")</h2>
+        @if (o.UnreadNotes.Count == 0)
+        {
+            <p class="empty">@T("No unread notes.")</p>
+        }
+        <ul class="rows">
+            @foreach (var note in o.UnreadNotes)
+            {
+                <li>
+                    <a class="row" href="notes">
+                        <span class="row-main">
+                            <span class="row-title">@note.AuthorName</span>
+                            <span class="row-sub clamp">@note.Text</span>
+                        </span>
+                    </a>
+                </li>
+            }
+        </ul>
+    </section>
+}
+else if (Loaded)
+{
+    <header class="page-head"><h1>@T("Overview")</h1></header>
+    <Messages Error="@Error" />
+    <button type="button" class="btn btn-wide" @onclick="ReloadAsync" disabled="@Busy">@T("Try again")</button>
+}
+else
+{
+    <p class="loading" role="status">@T("Loading...")</p>
+}
+
+@code {
+    private MemberOverviewDto? overview;
+
+    protected override async Task LoadAsync()
+    {
+        overview = await Client.OverviewAsync();
+        await Session.RememberAsync(overview.Profile);
+    }
+
+    private Task ReloadAsync() => RunAsync(LoadAsync);
+
+    private string When(DateOnly date, DateOnly today) =>
+        date == today ? T("Today") : date == today.AddDays(1) ? T("Tomorrow") : Day(date);
+}

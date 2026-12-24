@@ -18,5 +18,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Cantibeam.Portal.Services\Cantibeam.Portal.Services.csproj" />
     <ProjectReference Include="..\..\src\Cantibeam.Portal\Cantibeam.Portal.csproj" />
+    <ProjectReference Include="..\..\src\Cantibeam.Mobile.Ui\Cantibeam.Mobile.Ui.csproj" />
   </ItemGroup>
 </Project>

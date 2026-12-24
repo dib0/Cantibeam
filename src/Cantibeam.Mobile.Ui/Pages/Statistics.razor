@@ -1,0 +1,64 @@
+@page "/statistics"
+@* How often each song was used in a period: for the copyright report, or to see what is sung often. *@
+
+<header class="page-head">
+    <div>
+        <p class="eyebrow"><a href="more">@T("More")</a></p>
+        <h1>@T("Song statistics")</h1>
+    </div>
+</header>
+<form class="card period" @onsubmit="ShowAsync" @onsubmit:preventDefault>
+    <div>
+        <label for="usage-from">@T("From")</label>
+        <input id="usage-from" type="date" @bind="from" />
+    </div>
+    <div>
+        <label for="usage-to">@T("To")</label>
+        <input id="usage-to" type="date" @bind="to" />
+    </div>
+    <button type="submit" class="btn btn-primary" disabled="@Busy">@T("Show")</button>
+</form>
+<Messages Error="@Error" />
+
+@if (usage is { } u)
+{
+    <p class="hint">@F("{0} uses of {1} songs.", u.TotalUses, u.Songs.Count)</p>
+    @if (u.Songs.Count == 0)
+    {
+        <p class="empty">@T("No songs were used in this period.")</p>
+    }
+    <ul class="rows">
+        @foreach (var song in u.Songs)
+        {
+            <li class="row">
+                <span class="row-main">
+                    <span class="row-title">@song.Title</span>
+                    <span class="row-sub">
+                        @(song.Ccli.Length > 0 ? F("CCLI {0}", song.Ccli) : T("No CCLI number")) · @F("last used {0}", song.LastUsed.ToLocalTime().ToString("d", Text.Culture))
+                    </span>
+                </span>
+                <span class="count" aria-label="@F("{0} times", song.Times)">@song.Times×</span>
+            </li>
+        }
+    </ul>
+    <p class="hint">@T("The CSV file for your copyright report is on the portal, under Song statistics.")</p>
+}
+else if (!Loaded)
+{
+    <p class="loading" role="status">@T("Loading...")</p>
+}
+
+@code {
+    private MemberUsageDto? usage;
+    private DateOnly? from;
+    private DateOnly? to;
+
+    protected override async Task LoadAsync()
+    {
+        usage = await Client.UsageAsync();
+        from = usage.From;
+        to = usage.To;
+    }
+
+    private Task ShowAsync() => RunAsync(async () => usage = await Client.UsageAsync(from, to));
+}

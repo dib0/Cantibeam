@@ -1,0 +1,16 @@
+@* Draft or ready, as the portal names a schedule's status. *@
+@inject MobileText Text
+
+@if (Status == ScheduleStatus.Final)
+{
+    <span class="badge badge-ready">@Text.T("Ready")</span>
+}
+else
+{
+    <span class="badge">@Text.T("Draft")</span>
+}
+
+@code {
+    [Parameter]
+    public ScheduleStatus Status { get; set; }
+}

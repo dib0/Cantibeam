@@ -1,0 +1,67 @@
+@page "/more"
+@* Who is signed in, the song statistics, the portal's own pages and signing out. *@
+
+<header class="page-head"><h1>@T("More")</h1></header>
+<Messages Error="@Error" />
+
+@if (Session.Profile is { } profile)
+{
+    <section class="card">
+        <p class="row-title">@profile.UserName</p>
+        <p class="row-sub">@profile.OrganisationName · @Session.PortalText</p>
+    </section>
+}
+
+<ul class="rows">
+    <li><a class="row" href="statistics"><span class="row-main"><span class="row-title">@T("Song statistics")</span><span class="row-sub">@T("How often each song was used.")</span></span></a></li>
+    <li><button type="button" class="row" @onclick="@(() => OpenAsync(string.Empty))"><span class="row-main"><span class="row-title">@T("Open the portal")</span><span class="row-sub">@T("For Bibles and media, members, templates and your profile.")</span></span></button></li>
+    <li><button type="button" class="row" @onclick="@(() => OpenAsync("privacy"))"><span class="row-main"><span class="row-title">@T("Privacy")</span></span></button></li>
+</ul>
+
+<section class="card">
+    <h2>@T("Sign out")</h2>
+    <p class="hint">@T("Unlinks this phone from the portal. Nothing on the portal is deleted.")</p>
+    @if (confirming)
+    {
+        <div class="actions">
+            <button type="button" class="btn btn-danger" @onclick="SignOutAsync" disabled="@Busy">@T("Yes, sign out")</button>
+            <button type="button" class="btn" @onclick="() => confirming = false">@T("Cancel")</button>
+        </div>
+    }
+    else
+    {
+        <button type="button" class="btn" @onclick="() => confirming = true">@T("Sign out")</button>
+    }
+</section>
+<p class="hint version">Cantibeam @Version</p>
+
+@code {
+    [Inject]
+    private IMobilePlatform Platform { get; set; } = null!;
+
+    private bool confirming;
+
+    private static string Version => typeof(More).Assembly.GetName().Version is { } v ? $"{v.Major}.{v.Minor}" : string.Empty;
+
+    protected override async Task LoadAsync()
+    {
+        if (Session.Profile is null)
+        {
+            await Session.RememberAsync((await Client.OverviewAsync()).Profile);
+        }
+    }
+
+    private async Task OpenAsync(string path)
+    {
+        if (Session.PortalPage(path) is { } address)
+        {
+            await Platform.OpenAsync(address);
+        }
+    }
+
+    private async Task SignOutAsync()
+    {
+        await Session.SignOutAsync();
+        Navigation.NavigateTo("welcome");
+    }
+}

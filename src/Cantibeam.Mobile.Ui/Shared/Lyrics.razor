@@ -1,0 +1,31 @@
+@* The sections of a song, with the chords above the lines when wanted. *@
+@foreach (var section in Sections)
+{
+    <div class="song-section">
+        @if (!string.IsNullOrWhiteSpace(section.Title))
+        {
+            <h3>@section.Title</h3>
+        }
+        @for (var i = 0; i < section.Lines.Count; i++)
+        {
+            var chord = Chords && i < section.Chords.Count ? section.Chords[i] : null;
+            @if (!string.IsNullOrWhiteSpace(chord))
+            {
+                <div class="chord-line" aria-hidden="true">@chord</div>
+            }
+            <div class="@LineClass">@section.Lines[i]</div>
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<MemberSectionDto> Sections { get; set; } = [];
+
+    /// <summary>Show the chords above the lyrics, for the band.</summary>
+    [Parameter]
+    public bool Chords { get; set; }
+
+    // With chords the lyrics are in the same fixed-width font, so each chord stays above its syllable.
+    private string LineClass => Chords ? "lyric-line mono" : "lyric-line";
+}

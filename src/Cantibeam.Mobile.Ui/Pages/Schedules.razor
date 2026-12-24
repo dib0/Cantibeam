@@ -1,0 +1,119 @@
+@page "/schedules"
+@* The schedules, coming ones first or all, and making a new one. *@
+
+<header class="page-head">
+    <h1>@T("Schedules")</h1>
+    <button type="button" class="btn btn-primary" @onclick="() => adding = !adding" aria-expanded="@adding">@T("New")</button>
+</header>
+<Messages Error="@Error" />
+
+@if (adding)
+{
+    <form class="card" @onsubmit="CreateAsync" @onsubmit:preventDefault>
+        <h2>@T("Plan a schedule")</h2>
+        <label for="new-date">@T("Date")</label>
+        <input id="new-date" type="date" @bind="newDate" />
+        <label for="new-title">@T("Title")</label>
+        <input id="new-title" type="text" maxlength="200" @bind="newTitle" placeholder="@T("Morning service")" />
+        @if (templates.Count > 0)
+        {
+            <label for="new-start">@T("Start with")</label>
+            <select id="new-start" @bind="newTemplate">
+                <option value="">@T("An empty schedule")</option>
+                @foreach (var template in templates)
+                {
+                    <option value="@template.Id">@template.Name</option>
+                }
+            </select>
+        }
+        <div class="actions">
+            <button type="submit" class="btn btn-primary" disabled="@Busy">@T("Create")</button>
+            <button type="button" class="btn" @onclick="() => adding = false">@T("Cancel")</button>
+        </div>
+    </form>
+}
+
+@if (Loaded)
+{
+    @if (schedules.Count == 0)
+    {
+        <p class="empty">@(showPast ? T("No schedules yet.") : T("No schedules planned yet."))</p>
+    }
+    <ul class="rows">
+        @foreach (var schedule in schedules)
+        {
+            <li>
+                <a class="row" href="schedules/@schedule.Id">
+                    <span class="row-main">
+                        <span class="row-title">@schedule.Title</span>
+                        <span class="row-sub">
+                            @Day(schedule.Date) · @F("{0} items", schedule.ItemCount)
+                            @if (schedule.LockedBy is { } editor)
+                            {
+                                <text> · @F("{0} is editing", editor)</text>
+                            }
+                        </span>
+                    </span>
+                    <StatusBadge Status="schedule.Status" />
+                </a>
+            </li>
+        }
+    </ul>
+    <button type="button" class="btn btn-wide" @onclick="TogglePastAsync" disabled="@Busy">@(showPast ? T("Hide earlier schedules") : T("Show earlier schedules"))</button>
+}
+else
+{
+    <p class="loading" role="status">@T("Loading...")</p>
+}
+
+@code {
+    private IReadOnlyList<MemberScheduleDto> schedules = [];
+    private IReadOnlyList<MemberTemplateDto> templates = [];
+    private bool showPast;
+    private bool adding;
+    private DateOnly? newDate;
+    private string newTitle = string.Empty;
+    private string newTemplate = string.Empty;
+
+    /// <summary>Opens the page with the form for a new schedule.</summary>
+    [SupplyParameterFromQuery]
+    public bool New { get; set; }
+
+    protected override async Task LoadAsync()
+    {
+        adding = New;
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        // The coming Sunday, or today when it is Sunday.
+        newDate = today.AddDays((7 - (int)today.DayOfWeek) % 7);
+        await ListAsync();
+        templates = (await Client.ChoicesAsync()).Templates;
+    }
+
+    private async Task ListAsync()
+    {
+        var all = await Client.SchedulesAsync(showPast ? null : DateOnly.FromDateTime(DateTime.Today));
+        // Earlier schedules are read newest first; coming ones soonest first.
+        schedules = showPast ? [.. all.OrderByDescending(s => s.Date)] : all;
+    }
+
+    private async Task TogglePastAsync()
+    {
+        showPast = !showPast;
+        await RunAsync(ListAsync);
+    }
+
+    private async Task CreateAsync()
+    {
+        if (newDate is not { } date)
+        {
+            Error = T("Choose a date.");
+            return;
+        }
+
+        MemberScheduleDetailDto? made = null;
+        if (await RunAsync(async () => made = await Client.CreateScheduleAsync(new NewScheduleRequest(date, newTitle, Guid.TryParse(newTemplate, out var id) ? id : null))))
+        {
+            Navigation.NavigateTo($"schedules/{made!.Id}");
+        }
+    }
+}
