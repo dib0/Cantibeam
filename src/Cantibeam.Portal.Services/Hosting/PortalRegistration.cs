@@ -68,6 +68,9 @@ public static class PortalRegistration
         services.AddScoped<AppLinkService>();
         services.AddScoped<SyncService>();
         services.AddScoped<EmailConfirmationService>();
+        services.AddScoped<PasswordResetMail>();
+        services.AddSingleton<Administration.AdministratorAccounts>();
+        services.AddSingleton<Administration.PortalAdministration>();
         services.AddScoped<Cantibeam.Portal.Services.Assistants.AssistantPlanner>();
 
         services.AddSingleton<RetentionJob>();

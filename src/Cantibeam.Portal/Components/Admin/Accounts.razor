@@ -1,0 +1,59 @@
+@page "/admin/accounts"
+
+<PageName Text="@T("Accounts")" />
+<h1>@T("Accounts")</h1>
+<Messages Error="@Error" />
+<form method="get" action="/admin/accounts" class="toolbar" role="search">
+    <div class="field">
+        <label for="q">@T("Search by name or e-mail address")</label>
+        <input id="q" name="q" type="search" value="@Query" required />
+    </div>
+    <div class="actions field">
+        <button type="submit" class="btn">@T("Search")</button>
+    </div>
+</form>
+@if (found is null)
+{
+    <p class="muted">@T("Search for the person you want to help. All members of one organisation are on that organisation's page.")</p>
+}
+else if (found.Count == 0)
+{
+    <p class="empty">@T("No accounts found.")</p>
+}
+else
+{
+    @if (found.Count == PortalAdministration.ListLimit)
+    {
+        <p class="muted">@F("Only the first {0} are shown. Search more precisely to find the others.", found.Count)</p>
+    }
+    <div class="table-wrap">
+        <table class="cards">
+            <caption class="visually-hidden">@T("Accounts")</caption>
+            <thead><tr><th scope="col">@T("Name")</th><th scope="col">@T("E-mail address")</th><th scope="col">@T("Role")</th><th scope="col">@T("Organisation")</th></tr></thead>
+            <tbody>
+                @foreach (var a in found)
+                {
+                    <tr>
+                        <th scope="row"><a href="/admin/accounts/@a.Id">@a.DisplayName</a></th>
+                        <td data-label="@T("E-mail address")">@a.Email</td>
+                        <td data-label="@T("Role")">@(a.IsOwner ? T("Owner") : T("Member"))</td>
+                        <td data-label="@T("Organisation")"><a href="/admin/organisations/@a.OrganisationId">@a.OrganisationName</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    private IReadOnlyList<AdminAccountRow>? found;
+
+    [SupplyParameterFromQuery(Name = "q")]
+    private string? Query { get; set; }
+
+    protected override Task OnInitializedAsync() => ActAsync(async () =>
+    {
+        var rows = await Administration.SearchAccountsAsync(Admin.Id, Query, Aborted);
+        found = string.IsNullOrWhiteSpace(Query) ? null : rows;
+    });
+}

@@ -13,6 +13,20 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 namespace Cantibeam.Portal.Tests;
 
 /// <summary>
+/// A clock that runs like the real one but can be set ahead, for tests of a whole portal: timers keep running (a
+/// frozen clock would stop the server's own waits), while sign-in codes and sessions see the time move.
+/// </summary>
+public sealed class ShiftedClock : TimeProvider
+{
+    private long _offsetTicks;
+
+    public override DateTimeOffset GetUtcNow() => base.GetUtcNow() + TimeSpan.FromTicks(Interlocked.Read(ref _offsetTicks));
+
+    /// <summary>Sets the clock ahead by <paramref name="time"/>.</summary>
+    public void Advance(TimeSpan time) => Interlocked.Add(ref _offsetTicks, time.Ticks);
+}
+
+/// <summary>
 /// The whole portal on a test server with a fresh data directory, and a browser-like client that keeps cookies
 /// and does not follow redirects (so tests see where they go). One per test.
 /// </summary>
@@ -43,8 +57,11 @@ public sealed partial class WebFixture : IAsyncDisposable
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    /// <summary>Starts a portal; <paramref name="settings"/> adds or overrides configuration values.</summary>
-    public static async Task<WebFixture> CreateAsync(bool registration = true, IDictionary<string, string?>? settings = null)
+    /// <summary>
+    /// Starts a portal; <paramref name="settings"/> adds or overrides configuration values, and
+    /// <paramref name="clock"/> replaces the clock (for tests that need time to pass).
+    /// </summary>
+    public static async Task<WebFixture> CreateAsync(bool registration = true, IDictionary<string, string?>? settings = null, TimeProvider? clock = null)
     {
         var dir = Directory.CreateTempSubdirectory("cantibeam-portal-web-").FullName;
         var app = await PortalApp.BuildAsync(["--environment=Testing"], builder =>
@@ -62,6 +79,12 @@ public sealed partial class WebFixture : IAsyncDisposable
             }
         }, services =>
         {
+            if (clock is not null)
+            {
+                services.RemoveAll<TimeProvider>();
+                services.AddSingleton(clock);
+            }
+
             services.RemoveAll<IMailSender>();
             services.AddSingleton<IMailSender, FakeMail>();
             // Cheap hashing keeps the tests fast; the real parameters are tested on their own.
@@ -73,9 +96,12 @@ public sealed partial class WebFixture : IAsyncDisposable
         return new WebFixture(dir, app);
     }
 
-    /// <summary>Same portal, a second browser (its own cookies).</summary>
-    public HttpClient NewBrowser() =>
-        new(new CookieHandler(new CookieContainer()) { InnerHandler = _app.GetTestServer().CreateHandler() }) { BaseAddress = new Uri("http://localhost/") };
+    /// <summary>The cookies of <see cref="Client"/>.</summary>
+    public CookieContainer Cookies => _cookies;
+
+    /// <summary>Same portal, a second browser: with its own cookies, or with the given ones (a browser that was used elsewhere).</summary>
+    public HttpClient NewBrowser(CookieContainer? cookies = null) =>
+        new(new CookieHandler(cookies ?? new CookieContainer()) { InnerHandler = _app.GetTestServer().CreateHandler() }) { BaseAddress = new Uri("http://localhost/") };
 
     public async Task<(HttpStatusCode Status, string Html)> GetAsync(string path, HttpClient? client = null)
     {
@@ -151,11 +177,11 @@ public sealed partial class WebFixture : IAsyncDisposable
             ["Input.Password"] = password,
         }, client);
 
-    /// <summary>The current code of an authenticator app for <paramref name="base32Key"/> (RFC 6238).</summary>
-    public static string Totp(string base32Key)
+    /// <summary>The code of an authenticator app for <paramref name="base32Key"/> now, or at <paramref name="at"/> (RFC 6238).</summary>
+    public static string Totp(string base32Key, DateTimeOffset? at = null)
     {
         var key = Base32(base32Key);
-        var counter = DateTimeOffset.UtcNow.ToUnixTimeSeconds() / 30;
+        var counter = (at ?? DateTimeOffset.UtcNow).ToUnixTimeSeconds() / 30;
         var bytes = BitConverter.GetBytes(counter);
         if (BitConverter.IsLittleEndian)
         {

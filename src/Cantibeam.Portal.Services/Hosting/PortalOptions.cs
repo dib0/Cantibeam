@@ -42,6 +42,19 @@ public sealed class PortalOptions
     public string PrivacyContact { get; set; } = string.Empty;
 
     /// <summary>
+    /// The e-mail address of the person who runs the portal. With it, the administration pages under
+    /// <c>/admin</c> exist and this address is their only account; the portal mails it a link to choose a password
+    /// and set up an authenticator app. Empty (the default): there are no administration pages.
+    /// </summary>
+    public string AdminEmail { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The host name the administration pages answer on, such as <c>admin.portal.example.org</c>, so a firewall
+    /// rule can guard them. Empty: they answer on every host name of the portal.
+    /// </summary>
+    public string AdminHost { get; set; } = string.Empty;
+
+    /// <summary>
     /// The portal's address for links in e-mails and instructions: <see cref="PublicUrl"/> when it is a valid
     /// http(s) address, else <paramref name="requestBase"/> (the address the current request came in on).
     /// </summary>

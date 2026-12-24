@@ -1,0 +1,43 @@
+@inherits LayoutComponentBase
+@using Cantibeam.Portal.Infrastructure
+@inject AdminContext Admin
+
+<a class="skip" href="#main">@T("Skip to content")</a>
+<header class="top">
+    <div class="wrap">
+        <a class="brand" href="/admin" aria-label="@T("Cantibeam Portal, administration")">
+            <span class="lens" aria-hidden="true"></span>
+            <span class="brand-name">Canti<em>beam</em></span>
+            <span class="brand-sub">@T("Administration")</span>
+        </a>
+        @if (!Admin.IsSignedIn)
+        {
+            <LanguagePicker />
+        }
+    </div>
+</header>
+<main id="main" tabindex="-1">
+    <div class="wrap">
+        @if (Admin.IsSignedIn)
+        {
+            <div class="admin-bar">
+                <nav class="nav" aria-label="@T("Administration")">
+                    <NavLink href="/admin" Match="NavLinkMatch.All">@T("Organisations")</NavLink>
+                    <NavLink href="/admin/accounts">@T("Accounts")</NavLink>
+                    <NavLink href="/admin/addresses">@T("E-mail addresses")</NavLink>
+                </nav>
+                <form method="post" action="/admin/logout" class="admin-who">
+                    <AntiforgeryToken />
+                    <span class="muted small">@F("Signed in as {0}", Admin.Email)</span>
+                    <button type="submit" class="btn">@T("Sign out")</button>
+                </form>
+            </div>
+        }
+        @Body
+    </div>
+</main>
+<footer class="foot">
+    <div class="wrap">
+        <p>@T("These pages are for the person who runs this portal. Everything done here is written to the activity log of the organisation concerned.")</p>
+    </div>
+</footer>

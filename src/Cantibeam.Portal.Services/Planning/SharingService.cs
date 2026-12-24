@@ -62,7 +62,7 @@ public sealed class SharingService(PortalDb portal, KeyRing keys)
         }
 
         var organisation = await db.Organisations.AsNoTracking().SingleAsync(o => o.Id == schedule.OrganisationId, cancellationToken).ConfigureAwait(false);
-        return organisation.DeletionRequestedAt is not null
+        return !organisation.IsOpen
             ? null
             : new SharedSchedule(schedule.Date, schedule.Title, organisation.Name, organisation.Language, ScheduleFile.ItemsFromJson(schedule.ItemsJson, p => p));
     }
@@ -106,7 +106,7 @@ public sealed class SharingService(PortalDb portal, KeyRing keys)
             organisation = await unscoped.Organisations.AsNoTracking().SingleOrDefaultAsync(o => o.Id == organisationId, cancellationToken).ConfigureAwait(false);
         }
 
-        if (organisation is null || organisation.DeletionRequestedAt is not null
+        if (organisation is not { IsOpen: true }
             || !keys.IsLinkToken(token, CalendarPurpose, organisation.Id, organisation.CalendarVersion))
         {
             return null;

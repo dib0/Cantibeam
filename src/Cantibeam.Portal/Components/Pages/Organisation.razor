@@ -310,7 +310,7 @@ else if (Vm.Organisation is not null)
                                 {
                                     <tr>
                                         <td data-label="@T("When")">@entry.At.ToLocalTime().ToString("g", System.Globalization.CultureInfo.CurrentCulture)</td>
-                                        <td data-label="@T("Who")">@(entry.ActorName.Length > 0 ? entry.ActorName : "Cantibeam Portal")</td>
+                                        <td data-label="@T("Who")">@AuditLog.ActorText(entry.ActorName)</td>
                                         <td data-label="@T("What")">@T(AuditLog.Describe(entry.Action))@(entry.Subject.Length > 0 ? ": " + entry.Subject : string.Empty)</td>
                                     </tr>
                                 }

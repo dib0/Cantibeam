@@ -1,0 +1,9 @@
+@* The administration pages render on the server, page by page: plain forms, no live connection. Who may open
+   them is decided before any page runs, by AdminGate; every action checks the administrator again. *@
+@attribute [ExcludeFromInteractiveRouting]
+@layout Cantibeam.Portal.Components.Layout.AdminLayout
+@inherits AdminPage
+@using Cantibeam.Portal.Data.Entities
+@using Cantibeam.Portal.Infrastructure
+@using Cantibeam.Portal.Services.Administration
+@using Cantibeam.Portal.Services.Security

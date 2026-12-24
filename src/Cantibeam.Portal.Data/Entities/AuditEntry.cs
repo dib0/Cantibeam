@@ -30,6 +30,13 @@ public enum AuditAction
     PasswordChanged,
     TwoStepTurnedOn,
     TwoStepTurnedOff,
+    OrganisationRenamed,
+    OrganisationBlocked,
+    OrganisationUnblocked,
+    EmailChangedByAdministrator,
+    PasswordResetSentByAdministrator,
+    TwoStepRemovedByAdministrator,
+    LockoutLifted,
 }
 
 /// <summary>
@@ -47,7 +54,10 @@ public sealed class AuditEntry : IOrganisationOwned
 
     public DateTimeOffset At { get; set; }
 
-    /// <summary>The person who acted; null for the portal itself (such as revoking a leaked link).</summary>
+    /// <summary>
+    /// The person who acted; null for the portal itself (such as revoking a leaked link) and for the portal's
+    /// administrator, who is not a member.
+    /// </summary>
     public Guid? ActorId { get; set; }
 
     /// <summary>The person's name at the time, so the entry still reads well after they are removed.</summary>

@@ -1,6 +1,8 @@
 using Cantibeam.Portal.Data.Entities;
 using Cantibeam.Portal.Infrastructure;
 using Cantibeam.Portal.Services;
+using Cantibeam.Portal.Services.Administration;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Identity;
 
@@ -39,6 +41,26 @@ public static class AccountEndpoints
 
             return Results.LocalRedirect(SafeReturnUrl(returnUrl));
         });
+    }
+
+    /// <summary>Signing out of the administration pages: ends the administrator's sessions on every device.</summary>
+    public static void MapAdminEndpoints(this IEndpointRouteBuilder routes)
+    {
+        routes.MapPost(AdminAccess.Path + "/logout", async (HttpContext http, AdministratorAccounts accounts, IAntiforgery antiforgery) =>
+        {
+            if (!await antiforgery.IsRequestValidAsync(http).ConfigureAwait(false))
+            {
+                return Results.BadRequest();
+            }
+
+            if (AdminAccess.IdOf(http.User) is { } id)
+            {
+                await accounts.SignOutAsync(id, http.RequestAborted).ConfigureAwait(false);
+            }
+
+            await http.SignOutAsync(AdminAccess.Scheme).ConfigureAwait(false);
+            return Results.LocalRedirect(AdminAccess.Path + "/login");
+        }).DisableAntiforgery();
     }
 
     /// <summary>

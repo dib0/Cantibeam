@@ -39,6 +39,44 @@ public sealed class AuditLog(PortalDb portal, ILogger<AuditLog> logger)
         logger.LogInformation("Audit {Organisation}: {Action} by {Actor}", organisationId, action, entry.ActorId);
     }
 
+    /// <summary>
+    /// The actor name of entries made by the portal's administrator. Stored in English and shown translated, so the
+    /// organisation's owners see in their own language who acted.
+    /// </summary>
+    public const string Administrator = "Portal administrator";
+
+    /// <summary>
+    /// Adds an entry for something the portal's administrator did to the organisation; saved with the caller's next
+    /// SaveChanges. Owners see it in their activity log like any other entry.
+    /// </summary>
+    public void AddByAdministrator(PortalDbContext db, Guid organisationId, AuditAction action, string? subject = null)
+    {
+        ArgumentNullException.ThrowIfNull(db);
+        db.AuditEntries.Add(new AuditEntry
+        {
+            OrganisationId = organisationId,
+            At = portal.Now,
+            ActorName = Administrator,
+            Action = action,
+            Subject = Limit(subject, 300),
+        });
+        logger.LogInformation("Audit {Organisation}: {Action} by the administrator", organisationId, action);
+    }
+
+    /// <summary>The name to show for the actor of an entry: translated for the portal and its administrator.</summary>
+    public static string ActorText(string actorName) =>
+        string.IsNullOrEmpty(actorName) ? "Cantibeam Portal"
+        : actorName == Administrator ? PortalText.T("Portal administrator")
+        : actorName;
+
+    /// <summary>The newest <paramref name="count"/> entries of one organisation, for the portal's administrator.</summary>
+    internal async Task<IReadOnlyList<AuditView>> ListForAsync(Guid organisationId, int count, CancellationToken cancellationToken)
+    {
+        await using var db = portal.For(organisationId);
+        var entries = await db.AuditEntries.AsNoTracking().OrderByDescending(e => e.At).Take(count).ToListAsync(cancellationToken).ConfigureAwait(false);
+        return [.. entries.Select(e => new AuditView(e.At, e.ActorName, e.Action, e.Subject))];
+    }
+
     /// <summary>Records an action of the user <paramref name="userId"/> in their organisation and saves it at once.</summary>
     public async Task RecordAsync(Guid userId, AuditAction action, string? subject = null, CancellationToken cancellationToken = default)
     {
@@ -123,6 +161,13 @@ public sealed class AuditLog(PortalDb portal, ILogger<AuditLog> logger)
         AuditAction.PasswordChanged => "Changed their password",
         AuditAction.TwoStepTurnedOn => "Turned on two-step verification",
         AuditAction.TwoStepTurnedOff => "Turned off two-step verification",
+        AuditAction.OrganisationRenamed => "Renamed the organisation",
+        AuditAction.OrganisationBlocked => "Blocked the organisation",
+        AuditAction.OrganisationUnblocked => "Unblocked the organisation",
+        AuditAction.EmailChangedByAdministrator => "Changed a member's e-mail address",
+        AuditAction.PasswordResetSentByAdministrator => "Sent a member a link to choose a new password",
+        AuditAction.TwoStepRemovedByAdministrator => "Turned off a member's two-step verification",
+        AuditAction.LockoutLifted => "Let a locked-out member sign in again",
         _ => action.ToString(),
     };
 

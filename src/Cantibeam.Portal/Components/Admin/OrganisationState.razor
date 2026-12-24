@@ -1,0 +1,22 @@
+@inherits ComponentBase
+@* The state of an organisation in a word: blocked and being deleted can both be true. *@
+@if (BlockedAt is not null)
+{
+    <span class="pill pill-lock">@T("Blocked")</span>
+}
+@if (DeletionDueAt is { } due)
+{
+    <span class="pill pill-draft">@F("Deleted on {0}", due.UtcDateTime.ToString("d", System.Globalization.CultureInfo.CurrentCulture))</span>
+}
+@if (BlockedAt is null && DeletionDueAt is null)
+{
+    <span class="pill pill-final">@T("Active")</span>
+}
+
+@code {
+    [Parameter]
+    public DateTimeOffset? BlockedAt { get; set; }
+
+    [Parameter]
+    public DateTimeOffset? DeletionDueAt { get; set; }
+}

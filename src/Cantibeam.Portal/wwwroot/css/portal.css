@@ -351,3 +351,10 @@ main:has(.split-even) { --wrap: 1440px; }
 #blazor-error-ui { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 14px 20px; background: #3a1712; color: #ffe1db; border-top: 1px solid var(--danger); }
 #blazor-error-ui .reload { color: var(--lamp); }
 #blazor-error-ui .dismiss { float: right; cursor: pointer; }
+
+/* Administration pages */
+.admin-bar { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; margin-bottom: 24px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.admin-who { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 20px; margin: 0 0 14px; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; overflow-wrap: anywhere; }

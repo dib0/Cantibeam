@@ -1,0 +1,88 @@
+@page "/admin/login"
+@using Microsoft.AspNetCore.Authentication
+@inject AdministratorAccounts Accounts
+@inject NavigationManager Navigation
+
+<PageName Text="@T("Administrator sign-in")" />
+<div class="card narrow">
+    <h1>@T("Administrator sign-in")</h1>
+    <Messages Error="@Error" Status="@Status" />
+    <form method="post" @formname="admin-login" @onsubmit="SignInAsync">
+        <AntiforgeryToken />
+        <div class="field">
+            <label for="email">@T("E-mail address")</label>
+            <input id="email" name="Email" type="email" autocomplete="username" required />
+        </div>
+        <div class="field">
+            <label for="password">@T("Password")</label>
+            <input id="password" name="Password" type="password" autocomplete="current-password" required />
+        </div>
+        <div class="field">
+            <label for="code">@T("Code from your authenticator app")</label>
+            <input id="code" name="Code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required />
+        </div>
+        <div class="actions field">
+            <button type="submit" class="btn btn-primary">@T("Sign in")</button>
+        </div>
+    </form>
+</div>
+<div class="card narrow">
+    <h2>@T("First time, or lost your password or phone?")</h2>
+    <p class="muted">@T("Enter the administrator's e-mail address. We send a link to choose a password and set up an authenticator app.")</p>
+    <form method="post" @formname="admin-link" @onsubmit="SendLinkAsync">
+        <AntiforgeryToken />
+        <div class="field">
+            <label for="link-email">@T("E-mail address")</label>
+            <input id="link-email" name="LinkEmail" type="email" autocomplete="email" required />
+        </div>
+        <div class="actions field">
+            <button type="submit" class="btn">@T("Send the link")</button>
+        </div>
+    </form>
+    <p class="muted small"><a href="/">@T("To the portal")</a></p>
+</div>
+
+@code {
+    [SupplyParameterFromForm(FormName = "admin-login")]
+    private string? Email { get; set; }
+
+    [SupplyParameterFromForm(FormName = "admin-login")]
+    private string? Password { get; set; }
+
+    [SupplyParameterFromForm(FormName = "admin-login")]
+    private string? Code { get; set; }
+
+    [SupplyParameterFromForm(FormName = "admin-link")]
+    private string? LinkEmail { get; set; }
+
+    protected override void OnInitialized()
+    {
+        if (Admin.IsSignedIn && HttpMethods.IsGet(HttpContext.Request.Method))
+        {
+            Navigation.NavigateTo("/admin", forceLoad: true);
+        }
+    }
+
+    private async Task SignInAsync()
+    {
+        var (result, session) = await Accounts.SignInAsync(Email, Password, Code, Aborted);
+        if (session is null)
+        {
+            // Never say which of the three was wrong.
+            Error = result == AdminSignIn.LockedOut
+                ? T("Too many attempts. Try again in 15 minutes.")
+                : T("The e-mail address, password or code is not right.");
+            return;
+        }
+
+        await HttpContext.SignInAsync(AdminAccess.Scheme, AdminAccess.Principal(session));
+        Navigation.NavigateTo("/admin", forceLoad: true);
+    }
+
+    private async Task SendLinkAsync()
+    {
+        await Accounts.RequestSetupLinkAsync(LinkEmail, new Uri(Navigation.BaseUri), Current, Aborted);
+        // The same answer for every address.
+        Status = T("If this is the administrator's address, we sent an e-mail with a link. The link works for one day.");
+    }
+}

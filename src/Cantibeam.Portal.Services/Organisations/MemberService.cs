@@ -317,6 +317,6 @@ public sealed class MemberService(PortalDb portal, UserManager<PortalUser> users
         }
 
         var organisation = await db.Organisations.AsNoTracking().SingleOrDefaultAsync(o => o.Id == invitation.OrganisationId, cancellationToken).ConfigureAwait(false);
-        return organisation is null || organisation.DeletionRequestedAt is not null ? (null, null) : (invitation, organisation);
+        return organisation is not { IsOpen: true } ? (null, null) : (invitation, organisation);
     }
 }

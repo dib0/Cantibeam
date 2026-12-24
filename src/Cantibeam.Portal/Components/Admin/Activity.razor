@@ -1,0 +1,53 @@
+@page "/admin/organisations/{Id:guid}/activity"
+
+@if (organisation is null || entries is null)
+{
+    <PageName Text="@T("Activity log")" />
+    <h1>@T("Activity log")</h1>
+    <Messages Error="@Error" />
+    <p><a class="btn" href="/admin">@T("Back to the organisations")</a></p>
+}
+else
+{
+    <PageName Text="@F("Activity log of {0}", organisation.Name)" />
+    <p class="muted small"><a href="/admin">@T("Organisations")</a> › <a href="/admin/organisations/@Id">@organisation.Name</a> ›</p>
+    <h1>@F("Activity log of {0}", organisation.Name)</h1>
+    <p class="muted">@F("Sign-ins, changes to accounts, members, linked apps and settings, and deleted schedules of the last year, newest first; at most {0} entries. The organisation's owners see the same log.", PortalAdministration.AuditShown)</p>
+    @if (entries.Count == 0)
+    {
+        <p class="empty">@T("No activity yet.")</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="cards">
+                <caption class="visually-hidden">@T("Activity log")</caption>
+                <thead><tr><th scope="col">@T("When")</th><th scope="col">@T("Who")</th><th scope="col">@T("What")</th></tr></thead>
+                <tbody>
+                    @foreach (var entry in entries)
+                    {
+                        <tr>
+                            <td data-label="@T("When")">@When(entry.At)</td>
+                            <td data-label="@T("Who")">@AuditLog.ActorText(entry.ActorName)</td>
+                            <td data-label="@T("What")">@T(AuditLog.Describe(entry.Action))@(entry.Subject.Length > 0 ? ": " + entry.Subject : string.Empty)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}
+
+@code {
+    private AdminOrganisation? organisation;
+    private IReadOnlyList<AuditView>? entries;
+
+    [Parameter]
+    public Guid Id { get; set; }
+
+    protected override Task OnInitializedAsync() => ActAsync(async () =>
+    {
+        organisation = await Administration.GetOrganisationAsync(Admin.Id, Id, Aborted);
+        entries = await Administration.AuditAsync(Admin.Id, Id, Aborted);
+    });
+}

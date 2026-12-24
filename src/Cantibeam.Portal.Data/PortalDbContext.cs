@@ -89,6 +89,9 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options, I
     /// <summary>Security-relevant events per organisation, for its owners.</summary>
     public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
 
+    /// <summary>The account of the person who runs the portal (not a member of any organisation).</summary>
+    public DbSet<Administrator> Administrators => Set<Administrator>();
+
     /// <summary>Leases on background jobs, so one instance at a time runs each.</summary>
     public DbSet<JobLease> JobLeases => Set<JobLease>();
 
@@ -172,6 +175,7 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options, I
             e.Property(a => a.Action).HasConversion<string>().HasMaxLength(40);
             e.HasIndex(a => new { a.OrganisationId, a.At });
         });
+        builder.Entity<Administrator>().HasIndex(a => a.Email).IsUnique();
         builder.Entity<Note>(e =>
         {
             e.HasIndex(n => new { n.OrganisationId, n.RecipientId });

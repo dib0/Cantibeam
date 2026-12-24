@@ -520,7 +520,7 @@ public sealed class AppLinkService(PortalDb portal, AuditLog audit, ILogger<AppL
 
     // Desktop apps need the right to link apps; assistants need the organisation to have turned them on.
     private static bool MayUse(PortalUser user, AppLinkKind kind) =>
-        user.Organisation is { DeletionRequestedAt: null } organisation
+        user.Organisation is { IsOpen: true } organisation
         && (kind == AppLinkKind.Assistant ? organisation.McpEnabled : user.MayLinkApps);
 
     // The user who linked the app must still exist and still be allowed to use it, in a living organisation.

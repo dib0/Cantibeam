@@ -7,6 +7,7 @@ using Cantibeam.Portal.Data;
 using Cantibeam.Portal.Data.Entities;
 using Cantibeam.Portal.Infrastructure;
 using Cantibeam.Portal.Services;
+using Cantibeam.Portal.Services.Administration;
 using Cantibeam.Portal.Services.Hosting;
 using Cantibeam.Portal.Services.Security;
 using Cantibeam.Portal.ViewModels;
@@ -47,6 +48,7 @@ public static class PortalApp
                 o.DefaultScheme = IdentityConstants.ApplicationScheme;
                 o.DefaultSignInScheme = IdentityConstants.ExternalScheme;
             })
+            .AddAdminCookie()
             .AddIdentityCookies(cookies =>
             {
                 cookies.ApplicationCookie?.Configure(o =>
@@ -65,6 +67,7 @@ public static class PortalApp
         builder.Services.AddAuthorization();
         builder.Services.AddCascadingAuthenticationState();
         builder.Services.AddScoped<CurrentUser>();
+        builder.Services.AddScoped<AdminContext>();
         builder.Services.AddScoped<AuthenticationStateProvider, RevalidatingStateProvider>();
         builder.Services.AddPortalViewModels();
         builder.Services.AddHttpContextAccessor();
@@ -82,9 +85,12 @@ public static class PortalApp
         builder.Services.AddRateLimiter(o =>
         {
             o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-            // Form posts to the account pages (sign-in, registration, password reset): a brake on password guessing.
+            // Form posts to the account pages (sign-in, registration, password reset) and the administration pages:
+            // a brake on password guessing.
             o.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
-                HttpMethods.IsPost(context.Request.Method) && context.Request.Path.StartsWithSegments("/account", StringComparison.OrdinalIgnoreCase)
+                HttpMethods.IsPost(context.Request.Method)
+                && (context.Request.Path.StartsWithSegments("/account", StringComparison.OrdinalIgnoreCase)
+                    || context.Request.Path.StartsWithSegments(AdminAccess.Path, StringComparison.OrdinalIgnoreCase))
                     ? RateLimitPartition.GetFixedWindowLimiter("account:" + (context.Connection.RemoteIpAddress?.ToString() ?? "unknown"),
                         _ => new FixedWindowRateLimiterOptions { PermitLimit = 20, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 })
                     : RateLimitPartition.GetNoLimiter(string.Empty));
@@ -108,6 +114,8 @@ public static class PortalApp
         replaceServices?.Invoke(builder.Services);
         var app = builder.Build();
         await app.Services.MigratePortalDatabaseAsync().ConfigureAwait(false);
+        // The administrator's account follows the settings: made (and mailed its set-up link) or removed here.
+        await app.Services.GetRequiredService<AdministratorAccounts>().EnsureAsync().ConfigureAwait(false);
 
         if (!app.Environment.IsDevelopment())
         {
@@ -126,12 +134,14 @@ public static class PortalApp
         });
         app.UseRateLimiter();
         app.UseAuthentication();
+        app.UseMiddleware<AdminGate>();
         app.UseAuthorization();
         app.UseAntiforgery();
         app.MapStaticAssets();
 
         app.MapHealthChecks("/health");
         app.MapAccountEndpoints();
+        app.MapAdminEndpoints();
         app.MapOAuthEndpoints();
         app.MapOAuthMetadata();
         // Only an AI assistant's access token passes; a request without one learns where to sign in.

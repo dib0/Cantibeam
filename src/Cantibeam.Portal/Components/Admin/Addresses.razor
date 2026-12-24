@@ -1,0 +1,48 @@
+@page "/admin/addresses"
+
+<PageName Text="@T("E-mail addresses")" />
+<h1>@T("E-mail addresses")</h1>
+<Messages Error="@Error" />
+<div class="stack">
+    <section class="card">
+        <p>@T("A list of addresses to write to about the portal itself, such as maintenance or new terms. Copy it into the BCC field of your mail program, so nobody sees the others' addresses. Use it for nothing else: people gave their address to use the portal.")</p>
+        <p class="muted">@T("Only confirmed addresses, and none of organisations that are being deleted. Making a list is written to the portal's log.")</p>
+        <form method="post" @formname="addresses" @onsubmit="ListAsync">
+            <AntiforgeryToken />
+            <fieldset class="field">
+                <legend>@T("Whose addresses?")</legend>
+                <label class="check"><input type="radio" name="Who" value="owners" checked="@(Who != "all")" /> @T("Owners only")</label>
+                <label class="check"><input type="radio" name="Who" value="all" checked="@(Who == "all")" /> @T("Everyone")</label>
+            </fieldset>
+            <div class="actions field">
+                <button type="submit" class="btn btn-primary">@T("Make the list")</button>
+            </div>
+        </form>
+    </section>
+    @if (addresses is not null)
+    {
+        <section class="card" aria-labelledby="list-heading">
+            <h2 id="list-heading">@F("{0} addresses", addresses.Count)</h2>
+            @if (addresses.Count == 0)
+            {
+                <p class="empty">@T("No addresses.")</p>
+            }
+            else
+            {
+                <div class="field">
+                    <label for="list">@T("Select everything in the box and copy it")</label>
+                    <textarea id="list" rows="12" readonly spellcheck="false">@string.Join("; ", addresses)</textarea>
+                </div>
+            }
+        </section>
+    }
+</div>
+
+@code {
+    private IReadOnlyList<string>? addresses;
+
+    [SupplyParameterFromForm(FormName = "addresses")]
+    private string? Who { get; set; }
+
+    private Task ListAsync() => ActAsync(async () => addresses = await Administration.ListAddressesAsync(Admin.Id, Who != "all", Aborted));
+}

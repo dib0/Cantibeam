@@ -52,6 +52,34 @@ public sealed class KeyRing
         version > 0 && token is not null && CryptographicOperations.FixedTimeEquals(
             System.Text.Encoding.UTF8.GetBytes(token), System.Text.Encoding.UTF8.GetBytes(LinkToken(purpose, id, version)));
 
+    /// <summary>
+    /// Encrypts a secret of the portal itself, one that belongs to no organisation (the administrator's
+    /// authenticator secret), with a key derived from the master key.
+    /// </summary>
+    public byte[] ProtectPortalSecret(byte[] secret)
+    {
+        ArgumentNullException.ThrowIfNull(secret);
+        return Protect(secret, PortalKey());
+    }
+
+    /// <summary>Decrypts a secret made by <see cref="ProtectPortalSecret"/>; throws when it cannot be opened.</summary>
+    public byte[] UnprotectPortalSecret(byte[] data) => Unprotect(data, PortalKey());
+
+    /// <summary>
+    /// Bytes that follow from the master key, <paramref name="purpose"/> and <paramref name="value"/> alone: the same
+    /// input gives the same bytes, and nothing has to be stored.
+    /// </summary>
+    public byte[] Derive(string purpose, string value, int length)
+    {
+        ArgumentNullException.ThrowIfNull(purpose);
+        ArgumentNullException.ThrowIfNull(value);
+        return HKDF.DeriveKey(HashAlgorithmName.SHA256, _masterKey, length,
+            salt: System.Text.Encoding.UTF8.GetBytes(value), info: System.Text.Encoding.UTF8.GetBytes(purpose));
+    }
+
+    private byte[] PortalKey() =>
+        HKDF.DeriveKey(HashAlgorithmName.SHA256, _masterKey, KeyBytes, info: System.Text.Encoding.UTF8.GetBytes("cantibeam-portal-secrets"));
+
     /// <summary>A new data key, wrapped for storage.</summary>
     public byte[] NewWrappedDataKey() => Protect(RandomNumberGenerator.GetBytes(KeyBytes), _masterKey);
 

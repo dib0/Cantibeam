@@ -1,0 +1,136 @@
+@page "/admin/accounts/{Id:guid}"
+@inject NavigationManager Navigation
+
+@if (account is null)
+{
+    <PageName Text="@T("Account")" />
+    <h1>@T("Account")</h1>
+    <Messages Error="@Error" />
+    <p><a class="btn" href="/admin/accounts">@T("Back to the accounts")</a></p>
+}
+else
+{
+    <PageName Text="@account.DisplayName" />
+    <p class="muted small"><a href="/admin">@T("Organisations")</a> › <a href="/admin/organisations/@account.OrganisationId">@account.OrganisationName</a> ›</p>
+    <h1>@account.DisplayName</h1>
+    <Messages Error="@Error" Status="@Status" />
+    <div class="stack">
+        <section class="card" aria-labelledby="about-heading">
+            <h2 id="about-heading">@T("About")</h2>
+            <dl class="facts">
+                <dt>@T("E-mail address")</dt>
+                <dd>@account.Email @(account.EmailConfirmed ? null : "(" + T("not confirmed") + ")")</dd>
+                <dt>@T("Role")</dt>
+                <dd>@(account.IsOwner ? T("Owner") : T("Member"))</dd>
+                <dt>@T("Organisation")</dt>
+                <dd><a href="/admin/organisations/@account.OrganisationId">@account.OrganisationName</a></dd>
+                <dt>@T("Account made")</dt>
+                <dd>@When(account.CreatedAt)</dd>
+                <dt>@T("Two-step verification")</dt>
+                <dd>@(account.TwoStep ? T("On") : T("Off"))</dd>
+            </dl>
+        </section>
+
+        <section class="card" aria-labelledby="email-heading">
+            <h2 id="email-heading">@T("E-mail address")</h2>
+            <p>@T("For someone who can no longer use the old mailbox. Make sure you are talking to the right person: the new address gets control of the account. The person is signed out everywhere and the old address is told.")</p>
+            <form method="post" @formname="email" @onsubmit="ChangeEmailAsync">
+                <AntiforgeryToken />
+                <div class="field">
+                    <label for="new-email">@T("New e-mail address")</label>
+                    <input id="new-email" name="NewEmail" type="email" autocomplete="off" maxlength="256" required />
+                </div>
+                <div class="actions field">
+                    <button type="submit" class="btn btn-primary">@T("Change the e-mail address")</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="card" aria-labelledby="password-heading">
+            <h2 id="password-heading">@T("Password")</h2>
+            <p>@F("You cannot see or set a password. Send {0} a link to choose a new one; it works for one day.", account.Email)</p>
+            <form method="post" @formname="reset" @onsubmit="SendResetAsync">
+                <AntiforgeryToken />
+                <button type="submit" class="btn btn-primary">@T("Send a link to choose a new password")</button>
+            </form>
+        </section>
+
+        <section class="card" aria-labelledby="twostep-heading">
+            <h2 id="twostep-heading">@T("Two-step verification")</h2>
+            @if (account.TwoStep)
+            {
+                <p>@T("For someone who lost their phone and their recovery codes. Make sure you are talking to the right person: afterwards the password alone opens the account. The person is signed out everywhere and told by e-mail.")</p>
+                <form method="post" @formname="twostep" @onsubmit="RemoveTwoStepAsync">
+                    <AntiforgeryToken />
+                    <button type="submit" class="btn btn-danger">@T("Turn off two-step verification")</button>
+                </form>
+            }
+            else
+            {
+                <p class="muted">@T("Two-step verification is off for this account.")</p>
+            }
+        </section>
+
+        @if (account.LockedUntil is { } lockedUntil)
+        {
+            <section class="card" aria-labelledby="lock-heading">
+                <h2 id="lock-heading">@T("Locked out")</h2>
+                <p>@F("After too many wrong attempts, signing in is locked until {0}.", When(lockedUntil))</p>
+                <form method="post" @formname="unlock" @onsubmit="UnlockAsync">
+                    <AntiforgeryToken />
+                    <button type="submit" class="btn btn-primary">@T("Let them sign in again now")</button>
+                </form>
+            </section>
+        }
+    </div>
+}
+
+@code {
+    private AdminAccount? account;
+
+    [Parameter]
+    public Guid Id { get; set; }
+
+    [SupplyParameterFromForm(FormName = "email")]
+    private string? NewEmail { get; set; }
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private Task<bool> LoadAsync() => ActAsync(async () => account = await Administration.GetAccountAsync(Admin.Id, Id, Aborted));
+
+    private Task ChangeEmailAsync() => ChangeAsync(() => Administration.ChangeEmailAsync(Admin.Id, Id, NewEmail, Aborted), T("The e-mail address is changed."));
+
+    private Task RemoveTwoStepAsync() => ChangeAsync(() => Administration.RemoveTwoStepAsync(Admin.Id, Id, Aborted), T("Two-step verification is turned off."));
+
+    private Task UnlockAsync() => ChangeAsync(() => Administration.LiftLockoutAsync(Admin.Id, Id, Aborted), T("They can sign in again."));
+
+    private async Task SendResetAsync()
+    {
+        var sent = false;
+        if (await ActAsync(async () => sent = await Administration.SendPasswordResetAsync(Admin.Id, Id, new Uri(Navigation.BaseUri), Aborted)))
+        {
+            if (sent)
+            {
+                Status = T("The link is sent.");
+            }
+            else
+            {
+                Error = T("The e-mail could not be sent. Check the mail settings of the portal.");
+            }
+        }
+    }
+
+    // Does the change, then shows the account as it is now, with the outcome above it.
+    private async Task ChangeAsync(Func<Task> change, string done)
+    {
+        if (!await ActAsync(change))
+        {
+            return;
+        }
+
+        if (await LoadAsync())
+        {
+            Status = done;
+        }
+    }
+}

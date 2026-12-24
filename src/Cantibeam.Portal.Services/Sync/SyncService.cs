@@ -305,11 +305,11 @@ public sealed class SyncService(PortalDb portal, OrganisationFiles files, Schedu
         files.Delete(organisationId, storedId);
     }
 
-    // The organisation of the context, tracked (its change counter is raised); refused while it is being deleted.
+    // The organisation of the context, tracked (its change counter is raised); refused while it is blocked or being deleted.
     private static async Task<Organisation> LivingOrganisationAsync(PortalDbContext db, CancellationToken cancellationToken)
     {
         var organisation = await db.Organisations.SingleOrDefaultAsync(o => o.Id == db.CurrentOrganisationId, cancellationToken).ConfigureAwait(false);
-        return organisation is { DeletionRequestedAt: null } ? organisation : throw PortalException.Forbidden();
+        return organisation is { IsOpen: true } ? organisation : throw PortalException.Forbidden();
     }
 
     private static string Cut(string? text, int max) => text is null ? string.Empty : text.Length <= max ? text : text[..max];

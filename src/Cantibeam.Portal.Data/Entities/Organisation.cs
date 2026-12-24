@@ -75,4 +75,13 @@ public sealed class Organisation
 
     /// <summary>When the organisation will be removed, or null when no deletion is pending.</summary>
     public DateTimeOffset? DeletionDueAt => DeletionRequestedAt + RestorePeriod;
+
+    /// <summary>
+    /// When the portal's administrator blocked the organisation; null when it is not blocked. While blocked,
+    /// members and linked apps cannot use it and its shared links are off; nothing is removed.
+    /// </summary>
+    public DateTimeOffset? BlockedAt { get; set; }
+
+    /// <summary>True when members and apps may use the organisation: not blocked, and not being deleted.</summary>
+    public bool IsOpen => DeletionRequestedAt is null && BlockedAt is null;
 }

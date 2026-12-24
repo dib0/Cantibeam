@@ -24,6 +24,10 @@
         <li>@T("Everything your organisation puts in the portal (songs, schedules, notes, media and Bibles) belongs to your organisation. We do not own it.")</li>
         <li>@T("It is used only to run the portal for you: never sold, never shared for advertising, and never used to train AI.")</li>
         <li>@T("Organisations are strictly separated: only the members of your organisation can see its data.")</li>
+        @if (!string.IsNullOrWhiteSpace(Options.Value.AdminEmail))
+        {
+            <li>@T("The person who runs this portal can manage organisations and accounts: see names and e-mail addresses, rename, block or delete an organisation, give an account another e-mail address, send a link to choose a new password and turn off two-step verification. Those pages do not show your schedules, songs or files, and what is done there is written to your organisation's activity log.")</li>
+        }
     </ul>
 
     <h2>@T("What is stored")</h2>

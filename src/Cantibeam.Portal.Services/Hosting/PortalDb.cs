@@ -26,7 +26,7 @@ public sealed class PortalDb(DbContextOptions<PortalDbContext> options, TimeProv
     public PortalDbContext Unscoped() => new(options, new FixedOrganisationContext(null));
 
     /// <summary>
-    /// Loads the user and checks they still exist and their organisation is not being deleted. Every service call
+    /// Loads the user and checks they still exist and their organisation is not blocked or being deleted. Every service call
     /// starts here, so a removed member or a demoted owner loses access at once, whatever their session says.
     /// </summary>
     public async Task<PortalUser> RequireMemberAsync(PortalDbContext db, Guid userId, CancellationToken cancellationToken)
@@ -41,6 +41,11 @@ public sealed class PortalDb(DbContextOptions<PortalDbContext> options, TimeProv
         if (user.Organisation.DeletionRequestedAt is not null)
         {
             throw new PortalException(PortalErrorKind.Forbidden, "This organisation is being deleted.");
+        }
+
+        if (user.Organisation.BlockedAt is not null)
+        {
+            throw new PortalException(PortalErrorKind.Forbidden, "This organisation is blocked. Ask the administrator of this portal why.");
         }
 
         return user;
@@ -87,6 +92,11 @@ public sealed class PortalDb(DbContextOptions<PortalDbContext> options, TimeProv
             if (user.Organisation.DeletionRequestedAt is not null)
             {
                 throw new PortalException(PortalErrorKind.Forbidden, "This organisation is being deleted.");
+            }
+
+            if (user.Organisation.BlockedAt is not null)
+            {
+                throw new PortalException(PortalErrorKind.Forbidden, "This organisation is blocked. Ask the administrator of this portal why.");
             }
 
             if (ownerOnly && !user.IsOwner)

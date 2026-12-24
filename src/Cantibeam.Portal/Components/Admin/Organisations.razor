@@ -1,0 +1,67 @@
+@page "/admin"
+
+<PageName Text="@T("Organisations")" />
+<h1>@T("Organisations")</h1>
+<Messages Error="@Error" />
+@if (totals is not null && list is not null)
+{
+    <p class="muted">@F("{0} organisations with {1} accounts; {2} blocked, {3} being deleted.", totals.Organisations, totals.Accounts, totals.Blocked, totals.BeingDeleted)</p>
+    <form method="get" action="/admin" class="toolbar" role="search">
+        <div class="field">
+            <label for="q">@T("Search by name")</label>
+            <input id="q" name="q" type="search" value="@Query" />
+        </div>
+        <div class="actions field">
+            <button type="submit" class="btn">@T("Search")</button>
+        </div>
+    </form>
+    @if (list.Organisations.Count == 0)
+    {
+        <p class="empty">@T("No organisations found.")</p>
+    }
+    else
+    {
+        @if (list.Total > list.Organisations.Count)
+        {
+            <p class="muted">@F("The first {0} of {1} are shown. Search to find the others.", list.Organisations.Count, list.Total)</p>
+        }
+        <div class="table-wrap">
+            <table class="cards">
+                <caption class="visually-hidden">@T("Organisations")</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@T("Name")</th>
+                        <th scope="col">@T("Accounts")</th>
+                        <th scope="col">@T("Registered")</th>
+                        <th scope="col">@T("State")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var o in list.Organisations)
+                    {
+                        <tr>
+                            <th scope="row"><a href="/admin/organisations/@o.Id">@o.Name</a></th>
+                            <td data-label="@T("Accounts")">@o.Members</td>
+                            <td data-label="@T("Registered")">@Day(o.CreatedAt)</td>
+                            <td data-label="@T("State")"><OrganisationState BlockedAt="o.BlockedAt" DeletionDueAt="o.DeletionDueAt" /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}
+
+@code {
+    private PortalTotals? totals;
+    private AdminOrganisationList? list;
+
+    [SupplyParameterFromQuery(Name = "q")]
+    private string? Query { get; set; }
+
+    protected override Task OnInitializedAsync() => ActAsync(async () =>
+    {
+        totals = await Administration.TotalsAsync(Admin.Id, Aborted);
+        list = await Administration.ListOrganisationsAsync(Admin.Id, Query, Aborted);
+    });
+}

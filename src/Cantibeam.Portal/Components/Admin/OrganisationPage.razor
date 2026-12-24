@@ -1,0 +1,157 @@
+@page "/admin/organisations/{Id:guid}"
+
+@if (organisation is null)
+{
+    <PageName Text="@T("Organisation")" />
+    <h1>@T("Organisation")</h1>
+    <Messages Error="@Error" />
+    <p><a class="btn" href="/admin">@T("Back to the organisations")</a></p>
+}
+else
+{
+    <PageName Text="@organisation.Name" />
+    <p class="muted small"><a href="/admin">@T("Organisations")</a> ›</p>
+    <h1>@organisation.Name</h1>
+    <p><OrganisationState BlockedAt="organisation.BlockedAt" DeletionDueAt="organisation.DeletionDueAt" /></p>
+    <Messages Error="@Error" Status="@Status" />
+    <div class="stack">
+        <section class="card" aria-labelledby="about-heading">
+            <h2 id="about-heading">@T("About")</h2>
+            <dl class="facts">
+                <dt>@T("Registered")</dt>
+                <dd>@When(organisation.CreatedAt)</dd>
+                <dt>@T("Language")</dt>
+                <dd>@organisation.Language</dd>
+                <dt>@T("Schedules")</dt>
+                <dd>@organisation.Schedules</dd>
+                <dt>@T("Songs")</dt>
+                <dd>@organisation.Songs</dd>
+                <dt>@T("Linked apps")</dt>
+                <dd>@organisation.LinkedApps</dd>
+            </dl>
+            <p class="muted">@T("You see how much an organisation holds, never what: schedules, songs and files are theirs alone.")</p>
+            <p><a class="btn" href="/admin/organisations/@Id/activity">@T("Activity log")</a></p>
+        </section>
+
+        <section class="card" aria-labelledby="members-heading">
+            <h2 id="members-heading">@T("Members")</h2>
+            <div class="table-wrap">
+                <table class="cards">
+                    <caption class="visually-hidden">@T("Members")</caption>
+                    <thead><tr><th scope="col">@T("Name")</th><th scope="col">@T("E-mail address")</th><th scope="col">@T("Role")</th></tr></thead>
+                    <tbody>
+                        @foreach (var m in organisation.Members)
+                        {
+                            <tr>
+                                <th scope="row"><a href="/admin/accounts/@m.Id">@m.DisplayName</a></th>
+                                <td data-label="@T("E-mail address")">@m.Email</td>
+                                <td data-label="@T("Role")">@(m.IsOwner ? T("Owner") : T("Member"))</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="card" aria-labelledby="rename-heading">
+            <h2 id="rename-heading">@T("Rename")</h2>
+            <form method="post" @formname="rename" @onsubmit="RenameAsync">
+                <AntiforgeryToken />
+                <div class="field">
+                    <label for="name">@T("Name of the organisation")</label>
+                    <input id="name" name="NewName" value="@organisation.Name" maxlength="200" required />
+                </div>
+                <div class="actions field">
+                    <button type="submit" class="btn btn-primary">@T("Save the name")</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="card" aria-labelledby="block-heading">
+            <h2 id="block-heading">@T("Block")</h2>
+            @if (organisation.BlockedAt is { } blockedAt)
+            {
+                <p>@F("Blocked since {0}. Members cannot use the portal, linked apps do not synchronise and shared links are off. Nothing is removed.", When(blockedAt))</p>
+                <form method="post" @formname="unblock" @onsubmit="UnblockAsync">
+                    <AntiforgeryToken />
+                    <button type="submit" class="btn btn-primary">@T("Unblock the organisation")</button>
+                </form>
+            }
+            else
+            {
+                <p>@T("While blocked, members cannot use the portal, linked apps do not synchronise and shared links are off. Nothing is removed, and you can unblock at any time.")</p>
+                <form method="post" @formname="block" @onsubmit="BlockAsync">
+                    <AntiforgeryToken />
+                    <button type="submit" class="btn btn-danger">@T("Block the organisation")</button>
+                </form>
+            }
+        </section>
+
+        <section class="card" aria-labelledby="delete-heading">
+            <h2 id="delete-heading">@T("Delete")</h2>
+            @if (organisation.DeletionDueAt is { } due)
+            {
+                <p>@F("Everything is deleted on {0}: schedules, songs, files and all accounts.", When(due))</p>
+                <form method="post" @formname="restore" @onsubmit="RestoreAsync">
+                    <AntiforgeryToken />
+                    <button type="submit" class="btn btn-primary">@T("Cancel the deletion")</button>
+                </form>
+            }
+            else
+            {
+                <p>@F("The organisation closes at once. After {0} days everything is removed for good: schedules, songs, files and all accounts. Until then you or an owner can cancel the deletion.", (int)Data.Entities.Organisation.RestorePeriod.TotalDays)</p>
+                <form method="post" @formname="delete" @onsubmit="DeleteAsync">
+                    <AntiforgeryToken />
+                    <div class="field">
+                        <label for="typed">@T("Type the name of the organisation to confirm")</label>
+                        <input id="typed" name="TypedName" autocomplete="off" required />
+                    </div>
+                    <div class="actions field">
+                        <button type="submit" class="btn btn-danger">@T("Delete the organisation")</button>
+                    </div>
+                </form>
+            }
+        </section>
+    </div>
+}
+
+@code {
+    private AdminOrganisation? organisation;
+
+    [Parameter]
+    public Guid Id { get; set; }
+
+    [SupplyParameterFromForm(FormName = "rename")]
+    private string? NewName { get; set; }
+
+    [SupplyParameterFromForm(FormName = "delete")]
+    private string? TypedName { get; set; }
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private Task<bool> LoadAsync() => ActAsync(async () => organisation = await Administration.GetOrganisationAsync(Admin.Id, Id, Aborted));
+
+    private Task RenameAsync() => ChangeAsync(() => Administration.RenameOrganisationAsync(Admin.Id, Id, NewName, Aborted), T("The name is saved."));
+
+    private Task BlockAsync() => ChangeAsync(() => Administration.SetBlockedAsync(Admin.Id, Id, true, Aborted), T("The organisation is blocked."));
+
+    private Task UnblockAsync() => ChangeAsync(() => Administration.SetBlockedAsync(Admin.Id, Id, false, Aborted), T("The organisation is no longer blocked."));
+
+    private Task DeleteAsync() => ChangeAsync(() => Administration.RequestDeletionAsync(Admin.Id, Id, TypedName, Aborted), T("The organisation is closed and will be deleted."));
+
+    private Task RestoreAsync() => ChangeAsync(() => Administration.RestoreOrganisationAsync(Admin.Id, Id, Aborted), T("The deletion is cancelled."));
+
+    // Does the change, then shows the organisation as it is now, with the outcome above it.
+    private async Task ChangeAsync(Func<Task> change, string done)
+    {
+        if (!await ActAsync(change))
+        {
+            return;
+        }
+
+        if (await LoadAsync())
+        {
+            Status = done;
+        }
+    }
+}

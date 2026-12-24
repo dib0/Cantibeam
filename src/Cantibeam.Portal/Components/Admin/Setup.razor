@@ -1,0 +1,95 @@
+@page "/admin/setup"
+@using QRCoder
+@inject AdministratorAccounts Accounts
+
+<PageName Text="@T("Set up the administrator account")" />
+<div class="card narrow">
+    <h1>@T("Set up the administrator account")</h1>
+    <Messages Error="@Error" />
+    @if (done)
+    {
+        <p class="alert alert-ok" role="status">@T("The account is set up. Sign in with your password and a code from the app.")</p>
+        <p><a class="btn btn-primary" href="/admin/login">@T("Sign in")</a></p>
+    }
+    else if (setup is null)
+    {
+        <p class="alert alert-error" role="alert">@T("This link is no longer valid. Ask for a new one.")</p>
+        <p><a class="btn" href="/admin/login">@T("Back to sign in")</a></p>
+    }
+    else
+    {
+        <p class="muted">@F("For {0}. You need both a password and an authenticator app on your phone, such as Microsoft Authenticator, Google Authenticator or a password manager.", setup.Email)</p>
+        <form method="post" @formname="admin-setup" @onsubmit="CompleteAsync">
+            <AntiforgeryToken />
+            <ol class="stack">
+                <li>
+                    <div class="field">
+                        <label for="password">@T("New password")</label>
+                        <input id="password" name="Password" type="password" autocomplete="new-password" minlength="@PortalIdentity.MinPasswordLength" required aria-describedby="password-hint" />
+                        <p id="password-hint" class="muted small">@F("At least {0} characters.", PortalIdentity.MinPasswordLength)</p>
+                    </div>
+                    <div class="field">
+                        <label for="repeat">@T("The password again")</label>
+                        <input id="repeat" name="Repeat" type="password" autocomplete="new-password" required />
+                    </div>
+                </li>
+                <li>
+                    @T("Scan this QR code with the app, or type in the key.")
+                    <div class="qr"><img src="@qrImage" alt="@T("QR code for your authenticator app. If you cannot scan it, type in the key shown below.")" width="196" height="196" /></div>
+                    <p>@T("Key"): <code>@FormattedKey</code></p>
+                </li>
+                <li>
+                    <div class="field">
+                        <label for="code">@T("Enter the six-digit code the app shows")</label>
+                        <input id="code" name="Code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required />
+                    </div>
+                    <div class="actions field">
+                        <button type="submit" class="btn btn-primary">@T("Set up the account")</button>
+                    </div>
+                </li>
+            </ol>
+        </form>
+    }
+</div>
+
+@code {
+    private AdminSetup? setup;
+    private string? qrImage;
+    private bool done;
+
+    [SupplyParameterFromQuery(Name = "token")]
+    private string? Token { get; set; }
+
+    [SupplyParameterFromForm(FormName = "admin-setup")]
+    private string? Password { get; set; }
+
+    [SupplyParameterFromForm(FormName = "admin-setup")]
+    private string? Repeat { get; set; }
+
+    [SupplyParameterFromForm(FormName = "admin-setup")]
+    private string? Code { get; set; }
+
+    // Groups of four, as authenticator apps show keys.
+    private string FormattedKey => string.Join(' ', setup!.Key.Chunk(4).Select(c => new string(c)));
+
+    protected override async Task OnInitializedAsync()
+    {
+        setup = await Accounts.GetSetupAsync(Token, Aborted);
+        if (setup is not null)
+        {
+            using var data = QRCodeGenerator.GenerateQrCode(setup.AuthenticatorUri.AbsoluteUri, QRCodeGenerator.ECCLevel.Q);
+            qrImage = "data:image/png;base64," + Convert.ToBase64String(new PngByteQRCode(data).GetGraphic(8));
+        }
+    }
+
+    private async Task CompleteAsync()
+    {
+        if (Password != Repeat)
+        {
+            Error = T("The two passwords are not the same.");
+            return;
+        }
+
+        done = await ActAsync(() => Accounts.CompleteSetupAsync(Token, Password, Code, Aborted));
+    }
+}
