@@ -33,7 +33,10 @@ model:
   - when an owner turns it on, members connect an AI assistant (an MCP client such as Claude) that reads the
     library and creates or adds to schedules for them, but can never delete anything.
 
-Both are in scope, together with the shared libraries (`Cantibeam.Core`, `Cantibeam.Ai`, `Cantibeam.Sync`) and the
+A **mobile app** for Android and iOS (`Cantibeam.Mobile`, .NET MAUI) gives members the portal's planning pages on
+a phone. It holds no data of its own: it is a client of the portal's member API.
+
+All are in scope, together with the shared libraries (`Cantibeam.Core`, `Cantibeam.Ai`, `Cantibeam.Sync`) and the
 importers. The portal is optional: the desktop app never depends on it during a service.
 
 ### 1.3 Definitions
@@ -217,6 +220,19 @@ There are no delete tools, and
 every edit keeps all existing items: it takes the schedule's edit lock, inserts or moves, checks that no item went
 missing and saves with the version. Turning assistants off deletes their links; the switch is also checked on
 every call.
+
+### S4b Link the mobile app
+
+On the phone, the member enters the portal's address. `MobileLinker` opens the phone's browser sheet on
+`/oauth/authorize` with the fixed client id `cantibeam-mobile`, the redirect address `cantibeam://link`, a PKCE S256
+challenge and a random `state`. The member signs in and approves (`Consent.razor`); the browser goes to
+`cantibeam://link`, which the phone hands back to the app, and the code is exchanged at `/oauth/token` as for the
+desktop app. The link has the kind `Mobile`; every member may make one. The refresh token is kept in the phone's
+protected storage (Keystore, Keychain). The app then uses the member API (`/api/v1/member/*`, `MemberPlanner`),
+which accepts tokens of mobile links only and runs every call as the member: read the overview, schedules, songs,
+notes and statistics; create schedules, change date, title and status, add, move and remove items, give tasks and
+write notes. An edit takes the schedule's edit lock for the length of the call and is refused while someone edits
+the schedule on the portal, so the app never holds a schedule and never overwrites an open editor.
 
 ### S5 Sync
 
@@ -713,6 +729,8 @@ flowchart BT
     Services --> MySql
     Services --> SqlServer
     Web[Cantibeam.Portal] --> Services
+    MobileUi[Cantibeam.Mobile.Ui] --> Sync
+    Mobile[Cantibeam.Mobile] --> MobileUi
 ```
 
 | Layer | Project | May use | Must not use |
@@ -724,6 +742,7 @@ flowchart BT
 | Portal data | `Cantibeam.Portal.Data` (+ one migrations project per database) | EF Core, Identity stores, Sync contracts | Services, web |
 | Portal business | `Cantibeam.Portal.Services` | Data, Sync contracts, Ai, Core | ASP.NET Core web types (except Identity) |
 | Portal presentation | `Cantibeam.Portal` | Everything in the portal | Direct `DbContext` use (always through services) |
+| Mobile app | `Cantibeam.Mobile.Ui` (pages, session, translations), `Cantibeam.Mobile` (the .NET MAUI shell for Android and iOS; built with `Cantibeam.Mobile.slnx`) | Sync contracts and client, Core | Portal projects, the desktop app |
 | Tests | `tests/Cantibeam.Tests` (libraries), `tests/Cantibeam.App.Tests` (headless app), `tests/Cantibeam.Portal.Tests` | Everything | |
 
 ### 6.2 Conventions

@@ -246,6 +246,9 @@ dotnet test --project tests/Cantibeam.App.Tests
 dotnet run --project src/Cantibeam.App
 ```
 
+The mobile app for Android and iOS (.NET MAUI) is built apart, because it needs the MAUI workloads: see
+[Developing the Cantibeam Portal](docs/portal/development.md#the-mobile-app).
+
 `Cantibeam.App.Tests` runs the interface headless (no window appears) on temporary data folders. Code coverage (Cobertura reports in `TestResults/`):
 
 ```sh

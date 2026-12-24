@@ -8,7 +8,9 @@
 | `Cantibeam.Portal.Data` | Entities and `PortalDbContext` (organisation filters) |
 | `Cantibeam.Portal.Data.Sqlite`, `.MySql`, `.SqlServer` | One migrations assembly per database |
 | `Cantibeam.Portal.Services` | All business rules; no web code |
-| `Cantibeam.Portal` | Blazor pages (views), view models, account pages, OAuth and the sync API |
+| `Cantibeam.Portal` | Blazor pages (views), view models, account pages, OAuth, the sync API and the member API |
+| `Cantibeam.Mobile.Ui` | The pages of the mobile app (a Razor class library); they use the member API through `MemberClient` |
+| `Cantibeam.Mobile` | The Android and iOS app (.NET MAUI Blazor Hybrid) around those pages; not in `Cantibeam.slnx` |
 | `tests/Cantibeam.Portal.Tests` | Service, view model, bUnit page and end-to-end tests |
 
 Pages only bind to view models (`ViewModels/`); view models call the services; services open a short-lived
@@ -31,6 +33,41 @@ dotnet test --project tests/Cantibeam.Portal.Tests --coverage --coverage-output-
 
 `PortalTranslationTests` fails when a text shown to people has no translation in every language: add it to
 `src/Cantibeam.Portal.Services/Languages/*.json` (texts the desktop app already translates are read from its files).
+
+## The mobile app
+
+The app for Android and iOS shows a member the overview, the schedules (with the words and chords of the songs),
+who does what, the notes, the songs and the song statistics, and lets them plan: make a schedule, add songs, Bible
+passages, announcements, countdowns and the order of service, move and remove items, set the date, title and
+status, give tasks and write notes. Uploading files, editing songs, templates, the organisation and the profile
+stay on the portal's web pages.
+
+- **Linking**: the app opens the phone's browser on `/oauth/authorize` with the fixed client id `cantibeam-mobile`,
+  the redirect address `cantibeam://link` and PKCE S256 (`MobileLinker`). The member signs in and approves; the link
+  has the kind `Mobile`. Every member may link the app, also one who may not link a church computer. The refresh
+  token is kept in the phone's protected storage. The link is listed under *Linked apps* and removed there, or by
+  signing out in the app.
+- **Member API**: `/api/v1/member/*` (`MemberApi.cs`, `MemberPlanner`), for tokens of a mobile link only; a desktop
+  or assistant token gets 403, and a mobile token gets 403 on the sync API and on `/mcp`. Everything runs as the
+  member, through the same services as the pages. A change takes the schedule's edit lock for the length of the
+  call and is refused while someone edits the schedule on the portal. Refusals come as `{ "message": "..." }` in
+  the member's language.
+- **Pages**: `Cantibeam.Mobile.Ui` holds the pages, the session (`MobileSession`) and the translations
+  (`Languages/*.json`, English text as the key). It targets plain .NET, so the pages are tested with bUnit against
+  a real portal in `MobileAppTests`, which also fails when a text of the app has no translation in every language.
+  What the pages need from the phone is behind `IMobilePlatform`.
+- **The app itself**: `Cantibeam.Mobile` only holds the web view, `PhonePlatform` (browser sign-in, protected
+  storage) and what Android and iOS need to start it. It needs the MAUI workloads, so it has its own solution:
+
+  ```sh
+  dotnet workload install maui-android maui-ios
+  dotnet build Cantibeam.Mobile.slnx                                  # both, where the workloads are installed
+  dotnet build src/Cantibeam.Mobile -f net11.0-android                 # Android; needs a JDK 17 and the Android SDK
+  dotnet publish src/Cantibeam.Mobile -f net11.0-android -c Release    # a signed .aab/.apk needs your keystore
+  dotnet build src/Cantibeam.Mobile -f net11.0-ios                     # compiles anywhere; an .ipa needs a Mac with Xcode
+  ```
+
+  The app only talks to portals over https: a portal on plain http in the building's network cannot be linked.
 
 ## Changing the database
 
