@@ -17,6 +17,8 @@ Settings live in `appsettings.json` next to the application and can be overridde
 | `Portal:MaxUploadMegabytes` | `Portal__MaxUploadMegabytes` | `1024` |
 | `Portal:Operator` | `Portal__Operator` | empty (who runs the portal, named in the privacy statement) |
 | `Portal:PrivacyContact` | `Portal__PrivacyContact` | empty (e-mail address for privacy requests) |
+| `Portal:AdminEmail` | `Portal__AdminEmail` | empty: no administration pages (the address of the one administrator of `/admin`) |
+| `Portal:AdminHost` | `Portal__AdminHost` | empty: `/admin` answers on every host name (else only on this one) |
 | `Database:Provider` | `Database__Provider` | `Sqlite` (or `MySql`, `SqlServer`) |
 | `Database:ConnectionString` | `Database__ConnectionString` | `Data Source=<data>/portal.db` |
 | `Smtp:Host` | `Smtp__Host` | empty: mail is written to `<data>/mail` as `.eml` files |

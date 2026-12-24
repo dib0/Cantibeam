@@ -99,6 +99,8 @@ sección de un ajuste: `Smtp__Host` es el ajuste `Host` de la sección `Smtp`.
 | `Portal__MaxRegistrationsPerHour` | Número máximo de registros nuevos por hora, para todos los visitantes juntos, para que un portal abierto no pueda usarse para enviar muchos correos. Además, cada dirección recibe como máximo 3 correos de cuenta al día | `20` |
 | `Portal__Operator` | Quién gestiona este portal, mencionado en la declaración de privacidad | vacío |
 | `Portal__PrivacyContact` | Dirección de correo para preguntas sobre privacidad, mostrada en la declaración de privacidad | vacío |
+| `Portal__AdminEmail` | Su propia dirección de correo, para tener las páginas de administración en `/admin` (véase la sección 5) | vacío: sin páginas de administración |
+| `Portal__AdminHost` | Un nombre de host propio para las páginas de administración, como `admin.portal.yourchurch.org` | vacío: todos los nombres de host del portal |
 | `Portal__AllowPrivateAiAddresses` | `true` permite a los propietarios usar un servidor de IA en una red privada, como Ollama junto al portal. Déjelo desactivado en un portal con registro abierto | `false` |
 | `Portal__MasterKey` | La clave que protege los archivos cifrados (vea la sección 6) | se genera en la carpeta de datos |
 | `Portal__MaxUploadMegabytes` | El archivo más grande que se puede subir | `1024` |
@@ -145,6 +147,47 @@ reinicie. Nadie podrá ya registrar una organización nueva; los propietarios pu
 **Un portal para varias iglesias:** deje el registro activado. Cada iglesia registra su propia organización; los datos
 de las organizaciones están estrictamente separados. Rellene `Portal__Operator` y `Portal__PrivacyContact`, y acuerde
 con las iglesias cómo trata usted sus datos (en la UE: un contrato de encargo del tratamiento).
+
+### Las páginas de administración
+
+Para ayudar a las iglesias de su portal, dese las páginas de administración: ponga su propia dirección de correo en
+`Portal__AdminEmail` y reinicie. Las páginas están en `/admin`, por ejemplo `https://portal.yourchurch.org/admin`. Sin
+ese ajuste no existen.
+
+1. Al arrancar, el portal envía un enlace a esa dirección. Para ello hacen falta `Portal__PublicUrl` y un servidor de
+   correo que funcione; si no, abra `/admin/login` y pida allí el enlace.
+2. Abra el enlace, elija una contraseña y escanee el código QR con una aplicación de autenticación en su teléfono.
+   Ambas cosas son obligatorias.
+3. Inicie sesión en `/admin/login` con la dirección, la contraseña y un código de la aplicación.
+
+Lo que puede hacer allí:
+
+- **Organizaciones**: ver cada organización con sus miembros y cuánto contiene, cambiarle el nombre, bloquearla,
+  eliminarla y leer su registro de actividad. Eliminar funciona como para un propietario: todo se elimina a los 14
+  días, y hasta entonces usted o un propietario pueden cancelarlo. Mientras una organización está bloqueada, sus
+  miembros no pueden usar el portal, sus aplicaciones vinculadas no se sincronizan y sus enlaces compartidos están
+  desactivados; no se elimina nada.
+- **Cuentas**: buscar a una persona por nombre o dirección de correo, dar a la cuenta otra dirección de correo, enviar
+  un enlace para elegir una nueva contraseña, desactivar la verificación en dos pasos para alguien que perdió el
+  teléfono y levantar un bloqueo de inicio de sesión. Nunca ve ni establece una contraseña.
+- **Direcciones de correo electrónico**: una lista de las direcciones de los propietarios, o de todos, para escribir
+  sobre el propio portal.
+
+Conviene saber:
+
+- El administrador no es miembro de ninguna iglesia. Las páginas no muestran programas, cantos ni archivos, y el
+  inicio de sesión del administrador no abre nada más en el portal.
+- Todo lo que usted cambia queda anotado en el registro de actividad de esa organización, donde sus propietarios lo
+  leen como *Administrador del portal*. La persona recibe un correo cuando se cambia su dirección o se desactiva la
+  verificación en dos pasos.
+- ¿Perdió la contraseña o el teléfono? Elija *Enviar el enlace* en `/admin/login`. El nuevo enlace sustituye ambas
+  cosas.
+- Otra dirección en `Portal__AdminEmail`, y un reinicio, retira de inmediato al administrador anterior; el nuevo
+  recibe un enlace.
+- Una sesión termina tras una hora sin uso, y cinco intentos fallidos bloquean el inicio de sesión durante 15 minutos.
+- Para más protección, ponga en `Portal__AdminHost` un nombre de host propio, como `admin.portal.yourchurch.org`, y
+  haga que ese nombre apunte también al portal. Las páginas solo responden entonces en ese nombre, de modo que su
+  proxy inverso o cortafuegos puede limitar quién llega a ellas.
 
 ## 6. Claves y copias de seguridad
 

@@ -103,6 +103,8 @@ einen Abschnitt von einer Einstellung: `Smtp__Host` ist die Einstellung `Host` i
 | `Portal__MaxRegistrationsPerHour` | Höchstzahl neuer Registrierungen pro Stunde, für alle Besucher zusammen, damit ein offenes Portal nicht zum Versand vieler E-Mails missbraucht werden kann. Jede Adresse erhält außerdem höchstens 3 Konto-E-Mails pro Tag | `20` |
 | `Portal__Operator` | Wer dieses Portal betreibt, genannt in der Datenschutzerklärung | leer |
 | `Portal__PrivacyContact` | E-Mail-Adresse für Fragen zum Datenschutz, angezeigt in der Datenschutzerklärung | leer |
+| `Portal__AdminEmail` | Ihre eigene E-Mail-Adresse, für die Verwaltungsseiten unter `/admin` (siehe Abschnitt 5) | leer: keine Verwaltungsseiten |
+| `Portal__AdminHost` | Ein eigener Hostname für die Verwaltungsseiten, etwa `admin.portal.yourchurch.org` | leer: jeder Hostname des Portals |
 | `Portal__AllowPrivateAiAddresses` | `true` erlaubt Inhabern einen KI-Server in einem privaten Netzwerk, etwa Ollama neben dem Portal. Bei offener Registrierung ausgeschaltet lassen | `false` |
 | `Portal__MasterKey` | Der Schlüssel, der die verschlüsselten Dateien schützt (siehe Abschnitt 6) | im Datenordner erzeugt |
 | `Portal__MaxUploadMegabytes` | Die größte Datei, die hochgeladen werden kann | `1024` |
@@ -151,6 +153,45 @@ weiterhin Personen einladen.
 eigene Organisation; die Daten der Organisationen sind strikt getrennt. Füllen Sie `Portal__Operator` und
 `Portal__PrivacyContact` aus und vereinbaren Sie mit den Gemeinden, wie Sie mit ihren Daten umgehen (in der EU: ein
 Auftragsverarbeitungsvertrag).
+
+### Die Verwaltungsseiten
+
+Um den Gemeinden auf Ihrem Portal zu helfen, geben Sie sich die Verwaltungsseiten: Setzen Sie `Portal__AdminEmail` auf
+Ihre eigene E-Mail-Adresse und starten Sie neu. Die Seiten liegen unter `/admin`, zum Beispiel
+`https://portal.yourchurch.org/admin`. Ohne die Einstellung gibt es sie nicht.
+
+1. Beim Start sendet das Portal dieser Adresse einen Link. Dafür braucht es `Portal__PublicUrl` und einen
+   funktionierenden Mailserver; öffnen Sie sonst `/admin/login` und fordern Sie den Link dort an.
+2. Öffnen Sie den Link, wählen Sie ein Passwort und scannen Sie den QR-Code mit einer Authenticator-App auf Ihrem
+   Handy. Beides ist Pflicht.
+3. Melden Sie sich unter `/admin/login` mit der Adresse, dem Passwort und einem Code aus der App an.
+
+Was Sie dort tun können:
+
+- **Organisationen**: jede Organisation mit ihren Mitgliedern und ihrem Umfang sehen, sie umbenennen, sperren, löschen
+  und ihr Aktivitätsprotokoll lesen. Löschen funktioniert wie bei einem Inhaber: Nach 14 Tagen wird alles entfernt,
+  bis dahin können Sie oder ein Inhaber es abbrechen. Solange eine Organisation gesperrt ist, können ihre Mitglieder
+  das Portal nicht nutzen, ihre verknüpften Apps synchronisieren nicht und ihre geteilten Links sind aus; es wird
+  nichts gelöscht.
+- **Konten**: eine Person nach Name oder E-Mail-Adresse suchen, dem Konto eine andere E-Mail-Adresse geben, einen Link
+  zum Wählen eines neuen Passworts senden, die Zwei-Schritt-Verifizierung für jemanden ausschalten, der sein Handy
+  verloren hat, und eine Sperre nach Fehlversuchen aufheben. Ein Passwort sehen oder setzen Sie nie.
+- **E-Mail-Adressen**: eine Liste der Adressen der Inhaber oder aller, um über das Portal selbst zu schreiben.
+
+Gut zu wissen:
+
+- Der Administrator ist kein Mitglied einer Gemeinde. Die Seiten zeigen keine Abläufe, Lieder oder Dateien, und die
+  Anmeldung des Administrators öffnet sonst nichts im Portal.
+- Alles, was Sie ändern, steht im Aktivitätsprotokoll dieser Organisation, wo es ihre Inhaber als *Administrator des
+  Portals* lesen. Die Person erhält eine E-Mail, wenn ihre Adresse geändert oder die Zwei-Schritt-Verifizierung
+  ausgeschaltet wird.
+- Passwort oder Handy verloren? Wählen Sie *Link senden* unter `/admin/login`. Der neue Link ersetzt beides.
+- Eine andere Adresse in `Portal__AdminEmail` und ein Neustart entfernen den alten Administrator sofort; der neue
+  erhält einen Link.
+- Eine Sitzung endet nach einer Stunde ohne Nutzung, und fünf falsche Versuche sperren die Anmeldung für 15 Minuten.
+- Für zusätzlichen Schutz setzen Sie `Portal__AdminHost` auf einen eigenen Hostnamen, etwa
+  `admin.portal.yourchurch.org`, und lassen diesen Namen ebenfalls auf das Portal zeigen. Die Seiten antworten dann
+  nur unter diesem Namen, sodass Ihr Reverse-Proxy oder Ihre Firewall begrenzen kann, wer sie erreicht.
 
 ## 6. Schlüssel und Sicherungen
 

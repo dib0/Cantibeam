@@ -99,6 +99,8 @@ section from a setting: `Smtp__Host` is the setting `Host` in the section `Smtp`
 | `Portal__MaxRegistrationsPerHour` | The most new registrations in an hour, over all visitors together, so an open portal cannot be used to send many mails. Each address also gets at most 3 account e-mails a day | `20` |
 | `Portal__Operator` | Who runs this portal, named in the privacy statement | empty |
 | `Portal__PrivacyContact` | E-mail address for questions about privacy, shown in the privacy statement | empty |
+| `Portal__AdminEmail` | Your own e-mail address, to get the administration pages at `/admin` (see section 5) | empty: no administration pages |
+| `Portal__AdminHost` | A host name of its own for the administration pages, such as `admin.portal.yourchurch.org` | empty: every host name of the portal |
 | `Portal__AllowPrivateAiAddresses` | `true` lets owners use an AI server on a private network, such as Ollama next to the portal. Leave it off on a portal open to registration | `false` |
 | `Portal__MasterKey` | The key that protects the encrypted files (see section 6) | generated in the data folder |
 | `Portal__MaxUploadMegabytes` | The largest file that can be uploaded | `1024` |
@@ -144,6 +146,42 @@ Nobody can register a new organisation any more; owners can still invite people.
 **A portal for several churches:** leave registration on. Each church registers its own organisation; the data of
 organisations is strictly separated. Fill in `Portal__Operator` and `Portal__PrivacyContact`, and agree with the
 churches how you handle their data (in the EU: a data processing agreement).
+
+### The administration pages
+
+To help the churches on your portal, give yourself the administration pages: set `Portal__AdminEmail` to your own
+e-mail address and restart. The pages are at `/admin`, for example `https://portal.yourchurch.org/admin`. Without the
+setting they do not exist.
+
+1. When it starts, the portal mails that address a link. This needs `Portal__PublicUrl` and a working mail server;
+   otherwise open `/admin/login` and ask for the link there.
+2. Open the link, choose a password and scan the QR code with an authenticator app on your phone. Both are required.
+3. Sign in at `/admin/login` with the address, the password and a code from the app.
+
+What you can do there:
+
+- **Organisations**: see every organisation with its members and how much it holds, rename it, block it, delete it and
+  read its activity log. Deleting works as for an owner: everything is removed after 14 days, and until then you or an
+  owner can cancel it. While an organisation is blocked, its members cannot use the portal, its linked apps do not
+  sync and its shared links are off; nothing is removed.
+- **Accounts**: find a person by name or e-mail address, give the account another e-mail address, send a link to
+  choose a new password, turn off two-step verification for someone who lost their phone, and lift a lock-out. You
+  never see or set a password.
+- **E-mail addresses**: a list of the owners' addresses, or everyone's, to write to about the portal itself.
+
+Good to know:
+
+- The administrator is not a member of any church. The pages show no schedules, songs or files, and the
+  administrator's sign-in opens nothing else in the portal.
+- Everything you change is written to the activity log of that organisation, where its owners read it as *Portal
+  administrator*. The person gets an e-mail when their address is changed or two-step verification is turned off.
+- Lost your password or phone? Choose *Send the link* on `/admin/login`. The new link replaces both.
+- Another address in `Portal__AdminEmail`, and a restart, removes the old administrator at once; the new one gets a
+  link.
+- A session ends after an hour without use, and five wrong attempts lock the sign-in for 15 minutes.
+- For extra protection, set `Portal__AdminHost` to a host name of its own, such as `admin.portal.yourchurch.org`, and
+  point that name at the portal too. The pages then answer only on that name, so your reverse proxy or firewall can
+  limit who reaches them.
 
 ## 6. Keys and backups
 

@@ -103,6 +103,8 @@ Deux tirets bas séparent une section d'un paramètre : `Smtp__Host` est le para
 | `Portal__MaxRegistrationsPerHour` | Nombre maximal de nouvelles inscriptions par heure, pour tous les visiteurs ensemble, afin qu'un portail ouvert ne puisse pas servir à envoyer de nombreux e-mails. Chaque adresse reçoit en outre au plus 3 e-mails de compte par jour | `20` |
 | `Portal__Operator` | Qui gère ce portail, nommé dans la déclaration de confidentialité | vide |
 | `Portal__PrivacyContact` | Adresse e-mail pour les questions de confidentialité, affichée dans la déclaration de confidentialité | vide |
+| `Portal__AdminEmail` | Votre propre adresse e-mail, pour obtenir les pages d'administration sous `/admin` (voir la section 5) | vide : pas de pages d'administration |
+| `Portal__AdminHost` | Un nom d'hôte propre aux pages d'administration, par exemple `admin.portal.yourchurch.org` | vide : tous les noms d'hôte du portail |
 | `Portal__AllowPrivateAiAddresses` | `true` permet aux propriétaires d'utiliser un serveur d'IA sur un réseau privé, comme Ollama à côté du portail. À laisser désactivé sur un portail ouvert à l'inscription | `false` |
 | `Portal__MasterKey` | La clé qui protège les fichiers chiffrés (voir la section 6) | générée dans le dossier de données |
 | `Portal__MaxUploadMegabytes` | La taille maximale d'un fichier envoyé | `1024` |
@@ -151,6 +153,48 @@ personnes.
 les données des organisations sont strictement séparées. Renseignez `Portal__Operator` et `Portal__PrivacyContact`,
 et convenez avec les églises de la façon dont vous traitez leurs données (dans l'UE : un accord de traitement des
 données).
+
+### Les pages d'administration
+
+Pour aider les églises de votre portail, donnez-vous les pages d'administration : mettez votre propre adresse e-mail
+dans `Portal__AdminEmail` et redémarrez. Les pages se trouvent sous `/admin`, par exemple
+`https://portal.yourchurch.org/admin`. Sans ce réglage, elles n'existent pas.
+
+1. Au démarrage, le portail envoie un lien à cette adresse. Il faut pour cela `Portal__PublicUrl` et un serveur de
+   messagerie qui fonctionne ; sinon, ouvrez `/admin/login` et demandez-y le lien.
+2. Ouvrez le lien, choisissez un mot de passe et scannez le code QR avec une application d'authentification sur votre
+   téléphone. Les deux sont obligatoires.
+3. Connectez-vous sur `/admin/login` avec l'adresse, le mot de passe et un code de l'application.
+
+Ce que vous pouvez y faire :
+
+- **Organisations** : voir chaque organisation avec ses membres et ce qu'elle contient en volume, la renommer, la
+  bloquer, la supprimer et lire son journal d'activité. La suppression fonctionne comme pour un propriétaire : tout
+  est supprimé après 14 jours, et d'ici là vous ou un propriétaire pouvez l'annuler. Tant qu'une organisation est
+  bloquée, ses membres ne peuvent pas utiliser le portail, ses applications liées ne se synchronisent pas et ses liens
+  partagés sont désactivés ; rien n'est supprimé.
+- **Comptes** : trouver une personne par son nom ou son adresse e-mail, donner une autre adresse e-mail au compte,
+  envoyer un lien pour choisir un nouveau mot de passe, désactiver la vérification en deux étapes pour une personne
+  qui a perdu son téléphone, et lever un blocage de connexion. Vous ne voyez et ne définissez jamais de mot de passe.
+- **Adresses e-mail** : une liste des adresses des propriétaires, ou de tout le monde, pour écrire au sujet du portail
+  lui-même.
+
+Bon à savoir :
+
+- L'administrateur n'est membre d'aucune église. Les pages ne montrent ni déroulements, ni chants, ni fichiers, et la
+  connexion de l'administrateur n'ouvre rien d'autre dans le portail.
+- Tout ce que vous modifiez est inscrit dans le journal d'activité de l'organisation concernée, où ses propriétaires
+  le lisent sous *Administrateur du portail*. La personne reçoit un e-mail lorsque son adresse est modifiée ou que la
+  vérification en deux étapes est désactivée.
+- Mot de passe ou téléphone perdu ? Choisissez *Envoyer le lien* sur `/admin/login`. Le nouveau lien remplace les
+  deux.
+- Une autre adresse dans `Portal__AdminEmail`, puis un redémarrage, retire aussitôt l'ancien administrateur ; le
+  nouveau reçoit un lien.
+- Une session se termine après une heure sans utilisation, et cinq tentatives erronées bloquent la connexion pendant
+  15 minutes.
+- Pour une protection supplémentaire, donnez à `Portal__AdminHost` un nom d'hôte propre, par exemple
+  `admin.portal.yourchurch.org`, et faites aussi pointer ce nom vers le portail. Les pages ne répondent alors que sous
+  ce nom, ce qui permet à votre proxy inverse ou à votre pare-feu de limiter qui peut les atteindre.
 
 ## 6. Clés et sauvegardes
 

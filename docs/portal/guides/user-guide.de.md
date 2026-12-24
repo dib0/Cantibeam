@@ -407,6 +407,11 @@ entfernte Mitglieder, geänderte Rollen, verknüpfte und getrennte Apps, geände
 Jede Zeile nennt wann, wer und was. Nur Inhaber sehen dies. So prüfen Sie, dass niemand sonst ein Konto benutzt: Eine
 Anmeldung, die Sie nicht kennen, ist ein Grund, dieses Passwort zu ändern.
 
+Eine Zeile von *Administrator des Portals* ist etwas, das die Person, die das Portal betreibt, für Ihre Organisation
+getan hat, etwa einem Mitglied eine andere E-Mail-Adresse geben oder die Bestätigung in zwei Schritten für jemanden
+ausschalten, der sein Handy verloren hat. Meldet das Portal *Diese Organisation ist gesperrt*, hat diese Person die
+Organisation vorläufig geschlossen: Fragen Sie nach dem Grund. Solange sie gesperrt ist, wird nichts gelöscht.
+
 ### Die Organisation löschen
 
 *Organisation löschen* löscht alle Abläufe, Lieder, Dateien und Konten **nach 14 Tagen**. Bis dahin kann ein

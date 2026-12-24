@@ -412,6 +412,11 @@ supprimés. Chaque ligne indique quand, qui et quoi. Seuls les propriétaires la
 que personne d'autre n'utilise un compte : une connexion que vous ne reconnaissez pas est une raison de changer ce mot
 de passe.
 
+Une ligne de *Administrateur du portail* est une action que la personne qui gère le portail a faite pour votre
+organisation, par exemple donner une autre adresse e-mail à un membre ou désactiver la validation en deux étapes pour
+une personne qui a perdu son téléphone. Si le portail indique *Cette organisation est bloquée*, cette personne l'a
+fermée provisoirement : demandez-lui pourquoi. Rien n'est supprimé pendant le blocage.
+
 ### Supprimer l'organisation
 
 *Supprimer l'organisation* supprime tous les déroulements, chants, fichiers et comptes **au bout de 14 jours**.

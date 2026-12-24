@@ -397,6 +397,11 @@ en verwijderde leden, gewijzigde rollen, gekoppelde en ontkoppelde apps, gewijzi
 liturgieën. Elke regel zegt wanneer, wie en wat. Alleen eigenaren zien dit. Zo controleer je dat niemand anders een
 account gebruikt: een inlog die je niet herkent is een reden om dat wachtwoord te wijzigen.
 
+Een regel van *Beheerder van het portaal* is iets wat de persoon die het portaal beheert voor je organisatie deed,
+zoals een lid een ander e-mailadres geven of de verificatie in twee stappen uitzetten voor iemand die de telefoon
+kwijt is. Meldt het portaal *Deze organisatie is geblokkeerd*, dan heeft die persoon de organisatie voorlopig
+gesloten: vraag waarom. Er wordt niets verwijderd zolang de organisatie geblokkeerd is.
+
 ### De organisatie verwijderen
 
 *Organisatie verwijderen* verwijdert alle liturgieën, liederen, bestanden en accounts **na 14 dagen**. Tot die tijd

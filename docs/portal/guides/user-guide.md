@@ -371,6 +371,11 @@ roles, linked and unlinked apps, changed settings and deleted schedules. Each li
 owners see it. Use it to check that nobody else is using an account: a sign-in you do not recognise is a reason to
 change that password.
 
+A line by *Portal administrator* is something the person who runs the portal did for your organisation, such as giving
+a member another e-mail address or turning off two-step verification for someone who lost their phone. If the portal
+says *This organisation is blocked*, that person closed it for the time being: ask them why. Nothing is removed while
+it is blocked.
+
 ### Deleting the organisation
 
 *Delete the organisation* deletes all schedules, songs, files and accounts **after 14 days**. Until then, an owner

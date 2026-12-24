@@ -452,7 +452,7 @@ erDiagram
 
 | Entity | Holds | Notes |
 | --- | --- | --- |
-| `Organisation` | Name, language, retention days, wrapped data key, AI settings (key encrypted with the data key), AI assistants switch, change counter, deletion request | The unit of separation. |
+| `Organisation` | Name, language, retention days, wrapped data key, AI settings (key encrypted with the data key), AI assistants switch, change counter, deletion request, blocked since | The unit of separation. While blocked by the administrator or waiting for deletion, members, linked apps and shared links are refused. |
 | `PortalUser` | Identity account plus display name, language override, owner and "may link apps" flags | Belongs to exactly one organisation. |
 | `Invitation` | Address, token hash, expiry (7 days) | |
 | `PortalSchedule` | Date, title, status, items as schedule-format JSON, version, lock holder and expiry | Media items refer to `portal-file:<id>`. |
@@ -464,6 +464,7 @@ erDiagram
 | `AppLink`, `AppToken`, `AuthorisationCode` | Kind (desktop app or AI assistant), device or assistant name, client id, user, last seen; token and code hashes with expiry | Deleting a link deletes its tokens. Codes and refresh tokens only work for the client they were issued to. |
 | `OAuthClient` | Client id, name, registered redirect addresses, last use | AI systems that registered themselves; not tied to an organisation until a member approves one. Removed after 90 days unused. |
 | `AuditEntry` | Time, actor (id and name at the time), action, subject (an address, device or schedule) | The activity log owners see; kept for a year. |
+| `Administrator` | E-mail address, Argon2id password hash, authenticator secret (encrypted with the master key), set-up link hash and expiry, failed attempts and lock-out, last accepted code step, session stamp | Not tied to an organisation and not a `PortalUser`: the one account of the person who runs the portal, for `/admin` only. Its address comes from `Portal:AdminEmail`; a row with another address is removed at start. |
 | `JobLease` | Job name, holding instance, expiry | Not tied to an organisation. Lets one instance at a time run the retention job. |
 | `MailCount` | Kind (account mail or registration), SHA-256 of the address, time | Not tied to an organisation. Makes the mail limits hold across instances; kept a day. |
 
@@ -521,6 +522,10 @@ erDiagram
 | `OAuthMetadata` | Protected resource and authorization server metadata, and dynamic client registration. |
 | `SyncService` | The sync API's logic: song and usage cursors, file manifests, uploads, downloads, schedules for apps. |
 | `AuditLog` | The activity log: records sign-ins, lockouts, account, member, app link and settings changes and deleted schedules, in the same save as the action; lists them for owners. |
+| `AdministratorAccounts` | The administrator's account: made (and mailed a set-up link) or removed at start to match `Portal:AdminEmail`; set-up of password and authenticator app through the mailed link, which is also the recovery path; sign-in with address, password and TOTP code, locked for 15 minutes after five wrong attempts; a session stamp that signing out or a new set-up changes. |
+| `PortalAdministration` | What the administrator can do, each call checked against the configured address: list, rename, block and delete organisations (deletion uses the owners' 14-day restore period), read an organisation's activity log, give an account another e-mail address, mail a password link, remove two-step verification, lift a lock-out, and list e-mail addresses. Changes are added to the organisation's own activity log with the actor "Portal administrator". It has no call that reads schedules, songs or files. |
+| `AdminAccess`, `AdminGate` | The administrator's own cookie scheme (path `/admin`, SameSite strict, one hour idle), validated on every request against the account's stamp, and the middleware in front of `/admin`: 404 without `Portal:AdminEmail` or on another host than `Portal:AdminHost`, and only the sign-in and set-up pages open without a session. A member's cookie counts for nothing there, nor the administrator's elsewhere. |
+| `Totp` | RFC 6238 codes for the administrator's sign-in (members use ASP.NET Core Identity's). |
 | `MailThrottle` | At most three account mails per address a day and `MaxRegistrationsPerHour` registrations an hour, counted in the database (`MailCount`) for all instances together. |
 | `RetentionJob`, `JobLeases` | Hourly clean-up (S8), run by the instance that holds the job's lease in the database. |
 | `Uploads`, `FileUpload` | File uploads from the pages as streamed HTTP requests with the page's antiforgery token, with progress in the page. |

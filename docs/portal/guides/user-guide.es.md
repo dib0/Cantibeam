@@ -397,6 +397,11 @@ miembros invitados y quitados, roles cambiados, aplicaciones vinculadas y desvin
 programas eliminados. Cada línea indica cuándo, quién y qué. Solo los propietarios la ven. Sirve para comprobar que
 nadie más usa una cuenta: un inicio de sesión que no reconoce es un motivo para cambiar esa contraseña.
 
+Una línea de *Administrador del portal* es algo que la persona que gestiona el portal hizo para su organización, como
+dar a un miembro otra dirección de correo o desactivar la verificación en dos pasos para alguien que perdió el
+teléfono. Si el portal indica *Esta organización está bloqueada*, esa persona la cerró por el momento: pregúntele el
+motivo. No se elimina nada mientras está bloqueada.
+
 ### Eliminar la organización
 
 *Eliminar la organización* elimina todos los programas, canciones, archivos y cuentas **al cabo de 14 días**. Hasta

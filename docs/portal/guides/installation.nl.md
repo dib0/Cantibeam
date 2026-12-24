@@ -100,6 +100,8 @@ scheiden een sectie van een instelling: `Smtp__Host` is de instelling `Host` in 
 | `Portal__MaxRegistrationsPerHour` | Het maximale aantal nieuwe registraties per uur, voor alle bezoekers samen, zodat een open portaal niet gebruikt kan worden om veel mail te versturen. Elk adres krijgt daarnaast hoogstens 3 accountmails per dag | `20` |
 | `Portal__Operator` | Wie dit portaal beheert, genoemd in de privacyverklaring | leeg |
 | `Portal__PrivacyContact` | E-mailadres voor vragen over privacy, getoond in de privacyverklaring | leeg |
+| `Portal__AdminEmail` | Je eigen e-mailadres, voor de beheerpagina's op `/admin` (zie hoofdstuk 5) | leeg: geen beheerpagina's |
+| `Portal__AdminHost` | Een eigen hostnaam voor de beheerpagina's, zoals `admin.portal.yourchurch.org` | leeg: elke hostnaam van het portaal |
 | `Portal__AllowPrivateAiAddresses` | `true` laat eigenaren een AI-server op een privénetwerk gebruiken, zoals Ollama naast het portaal. Laat dit uit op een portaal met open registratie | `false` |
 | `Portal__MasterKey` | De sleutel die de versleutelde bestanden beschermt (zie paragraaf 6) | aangemaakt in de datamap |
 | `Portal__MaxUploadMegabytes` | Het grootste bestand dat geüpload kan worden | `1024` |
@@ -146,6 +148,45 @@ opnieuw. Niemand kan dan nog een nieuwe organisatie registreren; eigenaren kunne
 **Een portaal voor meerdere kerken:** laat registratie aan staan. Elke kerk registreert haar eigen organisatie; de
 gegevens van organisaties zijn strikt gescheiden. Vul `Portal__Operator` en `Portal__PrivacyContact` in, en spreek
 met de kerken af hoe je met hun gegevens omgaat (in de EU: een verwerkersovereenkomst).
+
+### De beheerpagina's
+
+Om de kerken op je portaal te helpen geef je jezelf de beheerpagina's: zet `Portal__AdminEmail` op je eigen
+e-mailadres en start opnieuw. De pagina's staan op `/admin`, bijvoorbeeld `https://portal.yourchurch.org/admin`.
+Zonder de instelling bestaan ze niet.
+
+1. Bij het starten mailt het portaal dat adres een link. Daarvoor zijn `Portal__PublicUrl` en een werkende mailserver
+   nodig; open anders `/admin/login` en vraag de link daar aan.
+2. Open de link, kies een wachtwoord en scan de QR-code met een authenticator-app op je telefoon. Beide zijn
+   verplicht.
+3. Log in op `/admin/login` met het adres, het wachtwoord en een code uit de app.
+
+Wat je daar kunt doen:
+
+- **Organisaties**: elke organisatie zien met haar leden en hoeveel ze bevat, de naam wijzigen, de organisatie
+  blokkeren of verwijderen en haar activiteitenlog lezen. Verwijderen werkt zoals bij een eigenaar: alles wordt na 14
+  dagen verwijderd, en tot dan kun jij of een eigenaar het annuleren. Zolang een organisatie geblokkeerd is, kunnen
+  haar leden het portaal niet gebruiken, synchroniseren haar gekoppelde apps niet en staan haar gedeelde links uit; er
+  wordt niets verwijderd.
+- **Accounts**: iemand zoeken op naam of e-mailadres, het account een ander e-mailadres geven, een link sturen om een
+  nieuw wachtwoord te kiezen, de tweestapsverificatie uitzetten voor iemand die de telefoon kwijt is, en een
+  buitensluiting opheffen. Een wachtwoord zie je nooit en stel je nooit in.
+- **E-mailadressen**: een lijst met de adressen van de eigenaren, of van iedereen, om te schrijven over het portaal
+  zelf.
+
+Goed om te weten:
+
+- De beheerder is geen lid van een kerk. De pagina's tonen geen liturgieën, liederen of bestanden, en de inlog van de
+  beheerder opent verder niets in het portaal.
+- Alles wat je wijzigt komt in het activiteitenlog van die organisatie, waar de eigenaren het lezen als *Beheerder van
+  het portaal*. De persoon krijgt een e-mail als het adres wordt gewijzigd of de tweestapsverificatie wordt uitgezet.
+- Wachtwoord of telefoon kwijt? Kies *Link versturen* op `/admin/login`. De nieuwe link vervangt beide.
+- Een ander adres in `Portal__AdminEmail`, en opnieuw starten, verwijdert de oude beheerder meteen; de nieuwe krijgt
+  een link.
+- Een sessie eindigt na een uur zonder gebruik, en vijf foute pogingen blokkeren het inloggen 15 minuten.
+- Voor extra bescherming zet je `Portal__AdminHost` op een eigen hostnaam, zoals `admin.portal.yourchurch.org`, en
+  laat je die naam ook naar het portaal wijzen. De pagina's antwoorden dan alleen op die naam, zodat je reverse proxy
+  of firewall kan beperken wie erbij kan.
 
 ## 6. Sleutels en back-ups
 
