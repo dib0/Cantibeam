@@ -29,6 +29,12 @@ public sealed record AssistantSongDetail(Guid Id, string Title, string Author, s
 /// <summary>A Bible or media file in the library.</summary>
 public sealed record AssistantFile(string Name, long Size, DateTimeOffset Modified);
 
+/// <summary>How often one song was used in a period; the dates are days in UTC, as yyyy-MM-dd.</summary>
+public sealed record AssistantSongUsage(string Title, string Author, string Ccli, string Copyright, int Times, string FirstUsed, string LastUsed);
+
+/// <summary>The song statistics of a period (both days included): one line per song, most used first.</summary>
+public sealed record AssistantUsageReport(string From, string To, int TotalUses, IReadOnlyList<AssistantSongUsage> Songs);
+
 /// <summary>A schedule in a list.</summary>
 public sealed record AssistantSchedule(Guid Id, string Date, string Title, string Status, int ItemCount, string? BeingEditedBy);
 
@@ -74,11 +80,12 @@ public sealed record AssistantItemSpec
 
 /// <summary>
 /// What an AI assistant may do through the MCP server, always as the member who connected it and with that
-/// member's rights: read the song, Bible and media library, add new songs, read schedules, create schedules, change
-/// their date, title and status, add items and move them. It can never delete or remove anything: every change keeps
-/// all existing items, songs it did not add are never changed, and there are no delete operations.
+/// member's rights: read the song, Bible and media library and the song statistics, add new songs, read schedules,
+/// create schedules, change their date, title and status, add items and move them. It can never delete or remove
+/// anything: every change keeps all existing items, songs it did not add are never changed, and there are no delete
+/// operations.
 /// </summary>
-public sealed class AssistantPlanner(SongLibraryService songs, LibraryService library, ScheduleService schedules)
+public sealed class AssistantPlanner(SongLibraryService songs, LibraryService library, ScheduleService schedules, TimeProvider clock)
 {
     /// <summary>The most songs a search returns.</summary>
     public const int MaxSongResults = 50;
@@ -158,6 +165,31 @@ public sealed class AssistantPlanner(SongLibraryService songs, LibraryService li
     /// <summary>The pictures and videos in the library ("images/..." and "videos/...").</summary>
     public Task<IReadOnlyList<AssistantFile>> ListMediaAsync(Guid userId, CancellationToken cancellationToken = default) =>
         ListFilesAsync(userId, LibraryFileKind.Media, cancellationToken);
+
+    /// <summary>
+    /// How often each song was used from <paramref name="from"/> to <paramref name="to"/> (both days included), as
+    /// the Song statistics page shows it. Without dates it is the last twelve months, as on that page.
+    /// </summary>
+    public async Task<AssistantUsageReport> SongUsageAsync(Guid userId, DateOnly? from, DateOnly? to, CancellationToken cancellationToken = default)
+    {
+        var last = to ?? DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
+        var first = from ?? last.AddYears(-1).AddDays(1);
+        if (last < first)
+        {
+            throw new AssistantException("to must not be before from.");
+        }
+
+        if (last == DateOnly.MaxValue)
+        {
+            throw new AssistantException("to is too far in the future.");
+        }
+
+        var summary = await Guard(() => library.UsageAsync(userId,
+            new DateTimeOffset(first.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero),
+            new DateTimeOffset(last.AddDays(1).ToDateTime(TimeOnly.MinValue), TimeSpan.Zero), cancellationToken)).ConfigureAwait(false);
+        return new AssistantUsageReport(Iso(first), Iso(last), summary.Sum(s => s.Times),
+            [.. summary.Select(s => new AssistantSongUsage(s.Title, s.Author, s.Ccli, s.Copyright, s.Times, IsoDay(s.FirstUsed), IsoDay(s.LastUsed)))]);
+    }
 
     /// <summary>The schedules from <paramref name="from"/> to <paramref name="to"/> (both optional), by date.</summary>
     public async Task<IReadOnlyList<AssistantSchedule>> ListSchedulesAsync(Guid userId, DateOnly? from, DateOnly? to, CancellationToken cancellationToken = default) =>
@@ -445,6 +477,8 @@ public sealed class AssistantPlanner(SongLibraryService songs, LibraryService li
     private static string NoSchedule(Guid id) => $"There is no schedule with id {id}.";
 
     private static string Iso(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+    private static string IsoDay(DateTimeOffset moment) => Iso(DateOnly.FromDateTime(moment.UtcDateTime));
 
     private static string Status(ScheduleStatus status) => status == ScheduleStatus.Final ? "final" : "draft";
 

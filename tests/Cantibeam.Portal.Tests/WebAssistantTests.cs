@@ -274,7 +274,7 @@ public sealed class WebAssistantTests
         using (listed)
         {
             var names = tools!["result"]!["tools"]!.AsArray().Select(t => t!["name"]!.GetValue<string>()).Order(StringComparer.Ordinal).ToList();
-            Assert.Equal(["add_schedule_items", "add_song", "create_schedule", "get_schedule", "get_song", "list_bibles", "list_media", "list_schedules", "move_schedule_item", "search_songs", "update_schedule"], names);
+            Assert.Equal(["add_schedule_items", "add_song", "create_schedule", "get_schedule", "get_song", "get_song_statistics", "list_bibles", "list_media", "list_schedules", "move_schedule_item", "search_songs", "update_schedule"], names);
             Assert.DoesNotContain(names, n => n.Contains("delete", StringComparison.Ordinal) || n.Contains("remove", StringComparison.Ordinal));
         }
 
@@ -283,6 +283,8 @@ public sealed class WebAssistantTests
         Assert.Contains("Blessed Assurance", Text(await CallAsync(web, token, "add_song", new { title = "Blessed Assurance", lyrics = "Blessed assurance", translations = new Dictionary<string, string> { ["Nederlands"] = "Gezegende zekerheid" } })), StringComparison.Ordinal);
         Assert.Equal("[]", Text(await CallAsync(web, token, "list_bibles", new { })));
         Assert.Equal("[]", Text(await CallAsync(web, token, "list_media", new { })));
+        Assert.Contains("\"from\":\"2026-01-01\",\"to\":\"2026-12-31\",\"totalUses\":0,\"songs\":[]", Text(await CallAsync(web, token, "get_song_statistics", new { from = "2026-01-01", to = "2026-12-31" })), StringComparison.Ordinal);
+        Assert.Contains("to must not be before from", Text(await CallAsync(web, token, "get_song_statistics", new { from = "2026-12-31", to = "2026-01-01" })), StringComparison.Ordinal);
 
         var created = await CallAsync(web, token, "create_schedule", new
         {

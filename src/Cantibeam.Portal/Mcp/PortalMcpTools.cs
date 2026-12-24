@@ -9,8 +9,8 @@ namespace Cantibeam.Portal.Mcp;
 
 /// <summary>
 /// The tools of the portal's MCP server. Each call acts as the member who connected the AI assistant, with that
-/// member's rights. The assistant can read the library and schedules, create schedules and add to them, but it has
-/// no way to delete or remove anything.
+/// member's rights. The assistant can read the library, the song statistics and schedules, create schedules and add
+/// to them, but it has no way to delete or remove anything.
 /// </summary>
 [McpServerToolType]
 public sealed class PortalMcpTools(IHttpContextAccessor http, AssistantPlanner planner)
@@ -30,6 +30,8 @@ public sealed class PortalMcpTools(IHttpContextAccessor http, AssistantPlanner p
         find instead of guessing. New schedules are drafts; set status final only when the user asks.
         add_song adds a song the library lacks, but only with lyrics the user gave you or asked you to add; never
         write lyrics from memory. It cannot change songs that are there.
+        get_song_statistics reports how often each song was used in a period, for copyright reporting (CCLI) or to
+        see what the church sings often.
         """;
 
     [McpServerTool(Name = "search_songs", ReadOnly = true, Idempotent = true)]
@@ -67,6 +69,14 @@ public sealed class PortalMcpTools(IHttpContextAccessor http, AssistantPlanner p
     [Description("Lists the pictures (images/...) and videos (videos/...) in the library. They are shared with the church computers; adding them to a schedule is done on the portal or in the Cantibeam app.")]
     public Task<IReadOnlyList<AssistantFile>> ListMedia(CancellationToken cancellationToken = default) =>
         Run(user => planner.ListMediaAsync(user, cancellationToken));
+
+    [McpServerTool(Name = "get_song_statistics", ReadOnly = true, Idempotent = true)]
+    [Description("Reports how often each song was used in services in a period, from all linked Cantibeam apps: title, author, CCLI number, copyright, times used and the first and last day. Most used first. For copyright reporting such as CCLI, or to see what is sung often. Songs that were not used in the period are not in it.")]
+    public Task<AssistantUsageReport> GetSongStatistics(
+        [Description("First day, as yyyy-MM-dd; leave empty for a year before the last day.")] string? from = null,
+        [Description("Last day, as yyyy-MM-dd; leave empty for today.")] string? to = null,
+        CancellationToken cancellationToken = default) =>
+        Run(user => planner.SongUsageAsync(user, OptionalDate(from, nameof(from)), OptionalDate(to, nameof(to)), cancellationToken));
 
     [McpServerTool(Name = "list_schedules", ReadOnly = true, Idempotent = true)]
     [Description("Lists the schedules by date, with their status (draft or final) and who is editing one on the portal, if anyone.")]

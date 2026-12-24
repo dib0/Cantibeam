@@ -522,6 +522,7 @@ Mitglied einen verbinden.
 | `search_songs`, `get_song` | Sucht Lieder nach Titel, Autor, CCLI-Nummer oder Text und liest eines |
 | `add_song` | Fügt ein neues Lied mit Text und Übersetzungen hinzu; vorhandene Lieder werden nie geändert |
 | `list_bibles`, `list_media` | Listet die Bibeln, Bilder und Videos der Bibliothek auf |
+| `get_song_statistics` | Meldet, wie oft jedes Lied in einem Zeitraum verwendet wurde, wie auf der Seite *Liedstatistik* |
 | `list_schedules`, `get_schedule` | Listet die Abläufe auf und liest einen |
 | `create_schedule` | Erstellt einen neuen Ablauf als Entwurf, mit Liedern, Bibelstellen, Texten, Countdowns und der Gottesdienstordnung |
 | `update_schedule` | Ändert Datum, Titel oder Status (Entwurf oder endgültig) |

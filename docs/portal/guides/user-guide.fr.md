@@ -529,6 +529,7 @@ membre peut en connecter un.
 | `search_songs`, `get_song` | Cherche les chants par titre, auteur, numéro CCLI ou paroles, et en lit un |
 | `add_song` | Ajoute un nouveau chant avec ses paroles et traductions ; les chants existants ne sont jamais modifiés |
 | `list_bibles`, `list_media` | Liste les Bibles, images et vidéos de la bibliothèque |
+| `get_song_statistics` | Indique combien de fois chaque chant a été utilisé pendant une période, comme sur la page *Statistiques des chants* |
 | `list_schedules`, `get_schedule` | Liste les déroulements et en lit un |
 | `create_schedule` | Crée un nouveau déroulement, comme brouillon, avec chants, passages bibliques, textes, comptes à rebours et le programme du culte |
 | `update_schedule` | Modifie la date, le titre ou le statut (brouillon ou définitif) |

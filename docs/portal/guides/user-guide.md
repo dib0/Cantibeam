@@ -475,6 +475,7 @@ An owner must first turn AI assistants on (see [AI assistants](#ai-assistants)).
 | `search_songs`, `get_song` | Searches the songs by title, author, CCLI number or lyrics, and reads one |
 | `add_song` | Adds a new song with its lyrics and translations; songs already there are never changed |
 | `list_bibles`, `list_media` | Lists the Bibles, pictures and videos in the library |
+| `get_song_statistics` | Reports how often each song was used in a period, as on the *Song statistics* page |
 | `list_schedules`, `get_schedule` | Lists the schedules and reads one |
 | `create_schedule` | Makes a new schedule, as a draft, with songs, Bible passages, texts, countdowns and the order of service |
 | `update_schedule` | Changes the date, title or status (draft or final) |

@@ -508,6 +508,7 @@ een koppelen.
 | `search_songs`, `get_song` | Zoekt liederen op titel, auteur, CCLI-nummer of tekst, en leest er een |
 | `add_song` | Voegt een nieuw lied toe met tekst en vertalingen; bestaande liederen worden nooit gewijzigd |
 | `list_bibles`, `list_media` | Somt de bijbels, afbeeldingen en video's in de bibliotheek op |
+| `get_song_statistics` | Meldt hoe vaak elk lied in een periode is gebruikt, zoals op de pagina *Liedstatistieken* |
 | `list_schedules`, `get_schedule` | Somt de liturgieën op en leest er een |
 | `create_schedule` | Maakt een nieuwe liturgie, als concept, met liederen, bijbelgedeelten, teksten, aftellers en de orde van dienst |
 | `update_schedule` | Wijzigt de datum, titel of status (concept of definitief) |

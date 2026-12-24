@@ -410,4 +410,43 @@ public sealed class AssistantTests
         Assert.Equal(ScheduleService.MaxItems, after.Items.Count);
         Assert.Null(after.LockedBy);
     }
+
+    [Fact]
+    public async Task An_assistant_reads_the_song_statistics_of_a_period()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        var planner = Planner(portal);
+        var now = portal.Portal.Now;
+        var today = DateOnly.FromDateTime(now.UtcDateTime);
+        static string Iso(DateOnly day) => day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+
+        Assert.Empty((await planner.SongUsageAsync(owner.Id, null, null, Ct)).Songs);
+
+        var (app, _) = await portal.LinkAppAsync(owner);
+        await portal.Sync.SyncUsageAsync(app, new UsageSyncRequest(0,
+        [
+            new SongUseDto(Guid.NewGuid(), null, "Silent Night", "Mohr", "27333", "Public domain", now.AddDays(-10)),
+            new SongUseDto(Guid.NewGuid(), null, "Silent Night", "Mohr", "27333", "Public domain", now.AddDays(-3)),
+            new SongUseDto(Guid.NewGuid(), null, "Blessed Assurance", "Crosby", string.Empty, string.Empty, now.AddDays(-3)),
+            new SongUseDto(Guid.NewGuid(), null, "Amazing Grace", "Newton", "22025", string.Empty, now.AddDays(-400)),
+        ]), Ct);
+
+        // Without dates: the last twelve months, as the Song statistics page starts with. Most used first.
+        var year = await planner.SongUsageAsync(owner.Id, null, null, Ct);
+        Assert.Equal((Iso(today.AddYears(-1).AddDays(1)), Iso(today), 3), (year.From, year.To, year.TotalUses));
+        Assert.Equal(["Silent Night", "Blessed Assurance"], year.Songs.Select(s => s.Title));
+        Assert.Equal(new AssistantSongUsage("Silent Night", "Mohr", "27333", "Public domain", 2, Iso(today.AddDays(-10)), Iso(today.AddDays(-3))), year.Songs[0]);
+
+        // Both days of the period count.
+        var day = await planner.SongUsageAsync(owner.Id, today.AddDays(-400), today.AddDays(-400), Ct);
+        Assert.Equal("Amazing Grace", Assert.Single(day.Songs).Title);
+        Assert.Equal(4, (await planner.SongUsageAsync(owner.Id, today.AddDays(-400), null, Ct)).TotalUses);
+        Assert.Equal(1, (await planner.SongUsageAsync(owner.Id, null, today.AddDays(-5), Ct)).TotalUses);
+
+        Assert.Equal("to must not be before from.",
+            (await Assert.ThrowsAsync<AssistantException>(() => planner.SongUsageAsync(owner.Id, today, today.AddDays(-1), Ct))).Message);
+        await Assert.ThrowsAsync<AssistantException>(() => planner.SongUsageAsync(owner.Id, null, DateOnly.MaxValue, Ct));
+        await Assert.ThrowsAsync<AssistantException>(() => planner.SongUsageAsync(Guid.NewGuid(), null, null, Ct));
+    }
 }

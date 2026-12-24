@@ -211,8 +211,9 @@ and the authorization server metadata (RFC 8414), registers itself at `/oauth/re
 with its redirect addresses) and opens `/oauth/authorize` with PKCE S256. The consent page shows the client's name
 and where the browser goes back to; on approval the member's code is exchanged at `/oauth/token` as for the
 desktop app. The link has the kind `Assistant`. Its tools (`PortalMcpTools`, through `AssistantPlanner`) run as the
-member: search and read songs, list Bibles and media, list and read schedules, create schedules, change their date,
-title and status, add items (song, Bible passage, text, countdown) and move them. There are no delete tools, and
+member: search and read songs, list Bibles and media, read the song statistics, list and read schedules, create
+schedules, change their date, title and status, add items (song, Bible passage, text, countdown) and move them.
+There are no delete tools, and
 every edit keeps all existing items: it takes the schedule's edit lock, inserts or moves, checks that no item went
 missing and saves with the version. Turning assistants off deletes their links; the switch is also checked on
 every call.
@@ -515,7 +516,7 @@ erDiagram
 | `SongLibraryService` | Songs, search, AI translation of lyrics. |
 | `LibraryService` | Bible and media files in the browser, usage statistics and CSV. |
 | `AppLinkService` | OAuth: client registration, request validation, codes, token exchange, rotation, authentication, link management, for the desktop app and AI assistants. |
-| `AssistantPlanner` | What an AI assistant may do, as its member: read the library and schedules, create schedules, change date, title and status, add and move items. Never removes anything. |
+| `AssistantPlanner` | What an AI assistant may do, as its member: read the library, the song statistics and schedules, create schedules, change date, title and status, add and move items. Never removes anything. |
 | `PortalMcpTools`, `McpAuthentication` | The MCP server's tools (ModelContextProtocol.AspNetCore, stateless HTTP) and the bearer check in front of `/mcp`, which accepts assistant tokens only. |
 | `OAuthMetadata` | Protected resource and authorization server metadata, and dynamic client registration. |
 | `SyncService` | The sync API's logic: song and usage cursors, file manifests, uploads, downloads, schedules for apps. |

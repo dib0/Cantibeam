@@ -509,6 +509,7 @@ cada miembro puede conectar uno.
 | `search_songs`, `get_song` | Busca canciones por título, autor, número CCLI o letra, y lee una |
 | `add_song` | Añade una canción nueva con su letra y traducciones; las canciones existentes nunca se modifican |
 | `list_bibles`, `list_media` | Lista las Biblias, imágenes y vídeos de la biblioteca |
+| `get_song_statistics` | Indica cuántas veces se usó cada canción en un periodo, como en la página *Estadísticas de canciones* |
 | `list_schedules`, `get_schedule` | Lista los programas y lee uno |
 | `create_schedule` | Crea un programa nuevo, como borrador, con canciones, pasajes bíblicos, textos, cuentas atrás y el orden del culto |
 | `update_schedule` | Cambia la fecha, el título o el estado (borrador o definitivo) |
