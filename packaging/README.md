@@ -3,7 +3,7 @@
 Two packages are made from the Linux build (`build/publish-linux.sh`) that is attached to each GitHub release:
 
 - `aur/PKGBUILD`: **cantibeam-bin** for Arch Linux and its derivatives, through the AUR. It uses the system's VLC.
-- `flatpak/io.github.dib0.Cantibeam.yml`: a Flatpak, for example for Flathub. It builds libVLC 3.0.21 itself and uses
+- `flatpak/io.github.dib0.Cantibeam.yml`: a Flatpak, for example for Flathub. It builds libVLC 3.0.24 itself and uses
   the runtime's full FFmpeg extension for video.
 
 `linux/cantibeam-mime.xml` registers `.cbschedule` files; the tarball, the AUR package and the Flatpak install it.
