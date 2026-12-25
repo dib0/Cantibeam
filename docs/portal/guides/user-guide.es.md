@@ -15,13 +15,14 @@ Cantibeam a él. La instalación de un portal se explica en la [guía de instala
 4. [Canciones](#canciones)
 5. [Biblias y medios](#biblias-y-medios)
 6. [Notas](#notas)
-7. [Estadísticas de canciones](#estadísticas-de-canciones)
-8. [Organización (para propietarios)](#organización-para-propietarios)
-9. [Su perfil y seguridad](#su-perfil-y-seguridad)
-10. [Vincular una aplicación de Cantibeam](#vincular-una-aplicación-de-cantibeam)
-11. [Conectar un asistente de IA](#conectar-un-asistente-de-ia)
-12. [Usar el portal con teclado o lector de pantalla](#usar-el-portal-con-teclado-o-lector-de-pantalla)
-13. [Privacidad](#privacidad)
+7. [Chat](#chat)
+8. [Estadísticas de canciones](#estadísticas-de-canciones)
+9. [Organización (para propietarios)](#organización-para-propietarios)
+10. [Su perfil y seguridad](#su-perfil-y-seguridad)
+11. [Vincular una aplicación de Cantibeam](#vincular-una-aplicación-de-cantibeam)
+12. [Conectar un asistente de IA](#conectar-un-asistente-de-ia)
+13. [Usar el portal con teclado o lector de pantalla](#usar-el-portal-con-teclado-o-lector-de-pantalla)
+14. [Privacidad](#privacidad)
 
 ## Primeros pasos
 
@@ -313,6 +314,56 @@ Las notas nuevas también llegan por correo: una nota para usted, y una nota en 
 vez o comentó. El correo tiene un botón para abrir sus notas o el programa. Para dejar de recibir estos correos,
 desmarque *Enviarme un correo cuando haya notas nuevas* en su perfil.
 
+## Chat
+
+En *Chat* escribe usted con las personas de su organización: con una sola persona o en un grupo. Los mensajes y los
+archivos se cifran en su propio ordenador o teléfono. El portal los transmite y los guarda, pero no puede leerlos.
+El chat también está en la aplicación Cantibeam para Android y iPhone, en *Chat*.
+
+### Su contraseña de chat
+
+La primera vez, el portal le pide: *Define una contraseña de chat*. Elija una contraseña de al menos 8 caracteres y elija *Empezar a chatear*.
+Introduce esta contraseña una vez en cada ordenador o teléfono en el que chatea.
+
+- La contraseña de chat no es su contraseña para iniciar sesión. El portal nunca la recibe, así que nadie puede
+  buscarla ni restablecerla por usted: guárdela en un gestor de contraseñas.
+- ¿La ha olvidado? Elija *He olvidado mi contraseña de chat* y elija una nueva. Los mensajes anteriores vuelven a poder leerse en cuanto
+  otro miembro de cada chat abre sus chats.
+- En un ordenador que comparte con otras personas, desmarque *Recordar en este ordenador*, o elija *Ajustes del chat* y después *Bloquear los chats en este ordenador*
+  cuando termine. En *Ajustes del chat* también cambia su contraseña de chat.
+
+### Chats y grupos
+
+- **Escribir a una persona**: elija *Nuevo chat* y elija la persona.
+- **Un grupo**: elija *Nuevo grupo*, póngale un nombre y marque los miembros. Usted es administrador de un grupo que
+  crea.
+- Escriba su mensaje y elija *Enviar*, o pulse Intro. Con *Compartir un archivo* envía un archivo, de 25 MB como máximo, salvo
+  que el portal esté configurado de otro modo. Las imágenes se muestran en el chat; los demás archivos se descargan.
+  Los archivos compartidos se guardan 90 días.
+- Elija *Eliminar* debajo de un mensaje suyo para eliminarlo para todos. Un administrador puede eliminar cualquier
+  mensaje del grupo.
+- El menú muestra cuántos mensajes no ha leído todavía. El portal no envía correo ni notificación sobre los
+  mensajes de chat: ve los mensajes nuevos al abrir el chat.
+
+Elija *Acerca de este chat* en un grupo para ver sus miembros. Un administrador puede cambiar el nombre del grupo, añadir
+miembros, quitar miembros, hacer administrador a otro miembro (*Hacer administrador*) y eliminar el grupo (*Eliminar el grupo para todos*).
+Cualquiera puede salir con *Salir del grupo*. Quien se añade más tarde no puede leer lo que se escribió antes.
+
+### Un grupo para un culto
+
+Un grupo puede pertenecer a un culto, para las personas que sirven ese día. En la página del programa elija
+*Chatear sobre este culto*: se rellenan el nombre del programa y los miembros que tienen una tarea. O elija el programa en
+*Para un culto* al crear un grupo. Un grupo así desaparece junto con su programa; el chat muestra qué día.
+
+### Qué privacidad tiene
+
+Solo los miembros de un chat pueden leer sus mensajes y archivos. El portal, y quien lo gestiona, puede ver quién
+está en qué chat, cómo se llaman los grupos y cuándo y cuánto se escribe, pero no qué.
+
+En *Acerca de este chat* cada miembro tiene un *Código de seguridad*. Para estar seguro de que nadie más puede leer, compare el código que ve
+de alguien con el código que esa persona ve de sí misma, en persona o por teléfono. Una línea en el chat avisa cuando
+alguien ha definido una nueva contraseña de chat; su código ha cambiado entonces.
+
 ## Estadísticas de canciones
 
 *Estadísticas de canciones*, en el menú bajo *Cantos*, muestra con qué
@@ -355,6 +406,8 @@ aplicaciones vinculadas y pueden desvincularlas.
 - **Idioma**: se usa para todas las personas que no han elegido un idioma propio, y para los correos electrónicos.
 - **Eliminar programas después de (días)**: los programas y sus archivos se eliminan este número de días después de
   su fecha.
+- **Logotipo o foto**: un logotipo o una foto de su iglesia. Se muestra en la barra de menú, en esta página y en la aplicación
+  Cantibeam para teléfonos. La imagen se reduce antes de enviarse. *Quitar el logotipo* lo quita.
 
 ### Servicio de IA
 
@@ -416,6 +469,9 @@ Abra el icono de perfil arriba a la derecha.
 
 Cambie *Tu nombre* e *Idioma*. Su dirección de correo electrónico no se puede cambiar; si hace falta, pida a un
 propietario que invite a su nueva dirección.
+
+En *Foto de perfil* elige una foto suya (*Elegir una imagen*). Los demás miembros de su organización la ven junto a su nombre en el
+chat. La imagen se reduce antes de enviarse; *Quitar la foto* la quita.
 
 ### Contraseña
 

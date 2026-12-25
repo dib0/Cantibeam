@@ -15,13 +15,14 @@ verbindt. Het installeren van een portaal staat in de [installatiehandleiding](i
 4. [Liederen](#liederen)
 5. [Bijbels & media](#bijbels--media)
 6. [Notities](#notities)
-7. [Liedstatistieken](#liedstatistieken)
-8. [Organisatie (voor eigenaren)](#organisatie-voor-eigenaren)
-9. [Je profiel en beveiliging](#je-profiel-en-beveiliging)
-10. [Een Cantibeam-app koppelen](#een-cantibeam-app-koppelen)
-11. [Een AI-assistent koppelen](#een-ai-assistent-koppelen)
-12. [Het portaal gebruiken met een toetsenbord of schermlezer](#het-portaal-gebruiken-met-een-toetsenbord-of-schermlezer)
-13. [Privacy](#privacy)
+7. [Chat](#chat)
+8. [Liedstatistieken](#liedstatistieken)
+9. [Organisatie (voor eigenaren)](#organisatie-voor-eigenaren)
+10. [Je profiel en beveiliging](#je-profiel-en-beveiliging)
+11. [Een Cantibeam-app koppelen](#een-cantibeam-app-koppelen)
+12. [Een AI-assistent koppelen](#een-ai-assistent-koppelen)
+13. [Het portaal gebruiken met een toetsenbord of schermlezer](#het-portaal-gebruiken-met-een-toetsenbord-of-schermlezer)
+14. [Privacy](#privacy)
 
 ## Aan de slag
 
@@ -314,6 +315,56 @@ Nieuwe notities komen ook per e-mail: een notitie aan jou, en een notitie bij ee
 laatst hebt gewijzigd of waar je een notitie bij schreef. De e-mail heeft een knop om je notities of de liturgie te
 openen. Wil je deze e-mails niet, zet dan *Mail me over nieuwe notities* in je profiel uit.
 
+## Chat
+
+Onder *Chat* schrijf je met de mensen in je organisatie: met één persoon, of in een groep. Berichten en bestanden
+worden op je eigen computer of telefoon versleuteld. Het portaal geeft ze door en bewaart ze, maar kan ze niet lezen.
+De chat zit ook in de Cantibeam-app voor Android en iPhone, onder *Chat*.
+
+### Je chatwachtwoord
+
+De eerste keer vraagt het portaal: *Stel een chatwachtwoord in*. Kies een wachtwoord van minstens 8 tekens en kies *Beginnen met chatten*. Je voert
+dit wachtwoord één keer in op elke computer of telefoon waarop je chat.
+
+- Het chatwachtwoord is niet je wachtwoord om in te loggen. Het portaal krijgt het nooit, dus niemand kan het voor
+  je opzoeken of opnieuw instellen: bewaar het in een wachtwoordmanager.
+- Vergeten? Kies *Ik ben mijn chatwachtwoord vergeten* en kies een nieuw wachtwoord. Eerdere berichten worden weer leesbaar zodra een ander
+  lid van elke chat de chats opent.
+- Op een computer die je met anderen deelt, zet je *Onthouden op deze computer* uit, of kies je *Chatinstellingen* en daarna *Chats op deze computer vergrendelen* als
+  je klaar bent. Onder *Chatinstellingen* wijzig je ook je chatwachtwoord.
+
+### Chats en groepen
+
+- **Aan één persoon schrijven**: kies *Nieuwe chat* en kies de persoon.
+- **Een groep**: kies *Nieuwe groep*, geef de groep een naam en vink de leden aan. Je bent beheerder van een groep die
+  je maakt.
+- Typ je bericht en kies *Versturen*, of druk op Enter. Met *Bestand delen* stuur je een bestand, van hoogstens 25 MB tenzij
+  het portaal anders is ingesteld. Afbeeldingen zie je in de chat; andere bestanden download je. Gedeelde bestanden
+  worden 90 dagen bewaard.
+- Kies *Verwijderen* onder een bericht van jezelf om het voor iedereen te verwijderen. Een beheerder kan elk bericht
+  in de groep verwijderen.
+- Het menu laat zien hoeveel berichten je nog niet hebt gelezen. Het portaal stuurt geen e-mail en geen melding
+  over chatberichten: je ziet nieuwe berichten als je de chat opent.
+
+Kies *Over deze chat* in een groep om de leden te zien. Een beheerder kan de groep een andere naam geven, leden toevoegen,
+leden verwijderen, een ander lid beheerder maken (*Beheerder maken*) en de groep verwijderen (*Groep voor iedereen verwijderen*). Iedereen
+kan de groep verlaten met *Groep verlaten*. Wie later wordt toegevoegd, kan niet lezen wat eerder is geschreven.
+
+### Een groep voor een dienst
+
+Een groep kan bij één dienst horen, voor de mensen die die dag meewerken. Kies op de pagina van de liturgie
+*Chatten over deze dienst*: de naam van de liturgie en de leden met een taak worden ingevuld. Of kies de liturgie bij
+*Voor een dienst* als je een groep maakt. Zo'n groep verdwijnt samen met de liturgie; de chat laat zien op welke dag.
+
+### Hoe privé is het
+
+Alleen de leden van een chat kunnen de berichten en bestanden lezen. Het portaal, en wie het beheert, kan zien wie in
+welke chat zit, hoe groepen heten, en wanneer en hoeveel er wordt geschreven, maar niet wat.
+
+Onder *Over deze chat* heeft elk lid een *Beveiligingscode*. Wil je zeker weten dat niemand kan meelezen, vergelijk dan de code die
+je bij iemand ziet met de code die diegene bij zichzelf ziet, in het echt of aan de telefoon. Een regel in de chat
+meldt het als iemand een nieuw chatwachtwoord heeft ingesteld; de code is dan veranderd.
+
 ## Liedstatistieken
 
 *Liedstatistieken*, in het menu onder *Liederen*, laat zien hoe vaak elk lied is
@@ -355,6 +406,8 @@ gekoppelde apps en kunnen die ontkoppelen.
 - **Taal**: wordt gebruikt voor iedereen die geen eigen taal heeft gekozen, en voor e-mails.
 - **Liturgieën verwijderen na (dagen)**: liturgieën en hun bestanden worden dit aantal dagen na hun datum
   verwijderd.
+- **Logo of foto**: een logo of een foto van je kerk. Het staat in de menubalk, op deze pagina en in de Cantibeam-app voor
+  telefoons. De afbeelding wordt verkleind voordat ze wordt verstuurd. Met *Logo verwijderen* haal je het weg.
 
 ### AI-dienst
 
@@ -415,6 +468,9 @@ Open het profielicoon rechtsboven.
 
 Wijzig *Je naam* en *Taal*. Je e-mailadres kun je niet wijzigen; vraag zo nodig een eigenaar om je nieuwe adres uit
 te nodigen.
+
+Onder *Profielfoto* kies je een foto van jezelf (*Kies een afbeelding*). De andere leden van je organisatie zien hem naast je naam
+in de chat. De afbeelding wordt verkleind voordat ze wordt verstuurd; met *Foto verwijderen* haal je hem weg.
 
 ### Wachtwoord
 

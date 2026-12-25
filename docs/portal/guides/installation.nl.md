@@ -105,6 +105,8 @@ scheiden een sectie van een instelling: `Smtp__Host` is de instelling `Host` in 
 | `Portal__AllowPrivateAiAddresses` | `true` laat eigenaren een AI-server op een privénetwerk gebruiken, zoals Ollama naast het portaal. Laat dit uit op een portaal met open registratie | `false` |
 | `Portal__MasterKey` | De sleutel die de versleutelde bestanden beschermt (zie paragraaf 6) | aangemaakt in de datamap |
 | `Portal__MaxUploadMegabytes` | Het grootste bestand dat geüpload kan worden | `1024` |
+| `Portal__MaxChatFileMegabytes` | Het grootste bestand dat leden in een chat kunnen delen | `25` |
+| `Portal__ChatFileDays` | Dagen dat een in een chat gedeeld bestand wordt bewaard; `0` bewaart ze | `90` |
 | `Portal__DataDirectory` | Waar de datamap staat | `/data` in Docker |
 | `Database__Provider` | `Sqlite`, `MySql` of `SqlServer` | `Sqlite` |
 | `Database__ConnectionString` | Hoe de databaseserver te bereiken is | een bestand in de datamap |

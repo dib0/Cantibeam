@@ -15,13 +15,14 @@ man ein Portal installiert, steht in der [Installationsanleitung](installation.d
 4. [Lieder](#lieder)
 5. [Bibeln & Medien](#bibeln--medien)
 6. [Notizen](#notizen)
-7. [Liedstatistik](#liedstatistik)
-8. [Organisation (für Inhaber)](#organisation-für-inhaber)
-9. [Ihr Profil und Sicherheit](#ihr-profil-und-sicherheit)
-10. [Eine Cantibeam-App verknüpfen](#eine-cantibeam-app-verknüpfen)
-11. [Einen KI-Assistenten verbinden](#einen-ki-assistenten-verbinden)
-12. [Das Portal mit Tastatur oder Screenreader benutzen](#das-portal-mit-tastatur-oder-screenreader-benutzen)
-13. [Datenschutz](#datenschutz)
+7. [Chat](#chat)
+8. [Liedstatistik](#liedstatistik)
+9. [Organisation (für Inhaber)](#organisation-für-inhaber)
+10. [Ihr Profil und Sicherheit](#ihr-profil-und-sicherheit)
+11. [Eine Cantibeam-App verknüpfen](#eine-cantibeam-app-verknüpfen)
+12. [Einen KI-Assistenten verbinden](#einen-ki-assistenten-verbinden)
+13. [Das Portal mit Tastatur oder Screenreader benutzen](#das-portal-mit-tastatur-oder-screenreader-benutzen)
+14. [Datenschutz](#datenschutz)
 
 ## Erste Schritte
 
@@ -322,6 +323,60 @@ geändert oder kommentiert haben. Die E-Mail hat eine Schaltfläche, um Ihre Not
 diese E-Mails nicht möchten, entfernen Sie in Ihrem Profil das Häkchen bei *Mir bei neuen Notizen eine E-Mail
 schicken*.
 
+## Chat
+
+Unter *Chat* schreiben Sie mit den Menschen in Ihrer Organisation: mit einer Person oder in einer Gruppe.
+Nachrichten und Dateien werden auf Ihrem eigenen Computer oder Telefon verschlüsselt. Das Portal leitet sie weiter
+und bewahrt sie auf, kann sie aber nicht lesen. Den Chat gibt es auch in der Cantibeam-App für Android und iPhone,
+unter *Chat*.
+
+### Ihr Chat-Passwort
+
+Beim ersten Mal bittet das Portal: *Lege ein Chat-Passwort fest*. Wählen Sie ein Passwort mit mindestens 8 Zeichen und wählen Sie
+*Mit dem Chatten beginnen*. Sie geben dieses Passwort einmal auf jedem Computer oder Telefon ein, auf dem Sie chatten.
+
+- Das Chat-Passwort ist nicht Ihr Passwort für die Anmeldung. Das Portal erhält es nie, also kann es niemand für
+  Sie nachschlagen oder zurücksetzen: Bewahren Sie es in einem Passwortmanager auf.
+- Vergessen? Wählen Sie *Ich habe mein Chat-Passwort vergessen* und wählen Sie ein neues. Frühere Nachrichten werden wieder lesbar, sobald ein
+  anderes Mitglied des jeweiligen Chats seine Chats öffnet.
+- Auf einem Computer, den Sie mit anderen teilen, schalten Sie *Auf diesem Computer merken* aus, oder wählen Sie *Chat-Einstellungen* und
+  dann *Chats auf diesem Computer sperren*, wenn Sie fertig sind. Unter *Chat-Einstellungen* ändern Sie auch Ihr Chat-Passwort.
+
+### Chats und Gruppen
+
+- **Einer Person schreiben**: Wählen Sie *Neuer Chat* und wählen Sie die Person.
+- **Eine Gruppe**: Wählen Sie *Neue Gruppe*, geben Sie ihr einen Namen und kreuzen Sie die Mitglieder an. Sie sind
+  Admin einer Gruppe, die Sie erstellen.
+- Tippen Sie Ihre Nachricht und wählen Sie *Senden*, oder drücken Sie die Eingabetaste. Mit *Datei teilen* senden Sie
+  eine Datei, von höchstens 25 MB, sofern das Portal nicht anders eingestellt ist. Bilder erscheinen im Chat; andere
+  Dateien laden Sie herunter. Geteilte Dateien werden 90 Tage aufbewahrt.
+- Wählen Sie *Löschen* unter einer eigenen Nachricht, um sie für alle zu entfernen. Ein Admin kann jede Nachricht
+  in der Gruppe entfernen.
+- Das Menü zeigt, wie viele Nachrichten Sie noch nicht gelesen haben. Das Portal sendet keine E-Mail und keine
+  Benachrichtigung über Chat-Nachrichten: Sie sehen neue Nachrichten, wenn Sie den Chat öffnen.
+
+Wählen Sie in einer Gruppe *Über diesen Chat*, um die Mitglieder zu sehen. Ein Admin kann die Gruppe umbenennen, Mitglieder
+hinzufügen, Mitglieder entfernen, ein anderes Mitglied zum Admin machen (*Zum Admin machen*) und die Gruppe löschen
+(*Gruppe für alle löschen*). Jeder kann die Gruppe mit *Gruppe verlassen* verlassen. Wer später hinzugefügt wird, kann nicht lesen, was
+vorher geschrieben wurde.
+
+### Eine Gruppe für einen Gottesdienst
+
+Eine Gruppe kann zu einem Gottesdienst gehören, für die Menschen, die an diesem Tag mitwirken. Wählen Sie auf der
+Seite des Ablaufs *Über diesen Gottesdienst chatten*: Der Name des Ablaufs und die Mitglieder mit einer Aufgabe werden eingetragen. Oder
+wählen Sie den Ablauf unter *Für einen Gottesdienst*, wenn Sie eine Gruppe erstellen. Eine solche Gruppe verschwindet zusammen
+mit ihrem Ablauf; der Chat zeigt, an welchem Tag.
+
+### Wie privat ist das
+
+Nur die Mitglieder eines Chats können dessen Nachrichten und Dateien lesen. Das Portal, und wer es betreibt, kann
+sehen, wer in welchem Chat ist, wie Gruppen heißen und wann und wie viel geschrieben wird, aber nicht was.
+
+Unter *Über diesen Chat* hat jedes Mitglied einen *Sicherheitscode*. Um sicher zu sein, dass niemand mitlesen kann, vergleichen Sie
+den Code, den Sie bei jemandem sehen, mit dem Code, den diese Person bei sich selbst sieht, persönlich oder am
+Telefon. Eine Zeile im Chat meldet, wenn jemand ein neues Chat-Passwort festgelegt hat; der Code hat sich dann
+geändert.
+
 ## Liedstatistik
 
 *Liedstatistik*, im Menü unter *Lieder*, zeigt, wie oft jedes Lied verwendet wurde,
@@ -362,6 +417,8 @@ ihre eigenen verknüpften Apps und können deren Verknüpfung aufheben.
 
 - **Sprache**: gilt für alle, die keine eigene Sprache gewählt haben, und für E-Mails.
 - **Abläufe löschen nach (Tagen)**: Abläufe und ihre Dateien werden so viele Tage nach ihrem Datum gelöscht.
+- **Logo oder Foto**: ein Logo oder ein Foto Ihrer Gemeinde. Es erscheint in der Menüleiste, auf dieser Seite und in der
+  Cantibeam-App für Telefone. Das Bild wird verkleinert, bevor es gesendet wird. *Logo entfernen* entfernt es.
 
 ### KI-Dienst
 
@@ -425,6 +482,9 @@ Inhaber *Organisation wiederherstellen* wählen. Während dieser 14 Tage kann ni
 
 Ändern Sie *Dein Name* und *Sprache*. Ihre E-Mail-Adresse lässt sich nicht ändern; bitten Sie bei Bedarf einen
 Inhaber, Ihre neue Adresse einzuladen.
+
+Unter *Profilfoto* wählen Sie ein Bild von sich (*Bild auswählen*). Die anderen Mitglieder Ihrer Organisation sehen es im Chat
+neben Ihrem Namen. Das Bild wird verkleinert, bevor es gesendet wird; *Foto entfernen* entfernt es.
 
 ### Passwort
 

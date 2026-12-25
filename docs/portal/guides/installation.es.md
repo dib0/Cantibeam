@@ -104,6 +104,8 @@ sección de un ajuste: `Smtp__Host` es el ajuste `Host` de la sección `Smtp`.
 | `Portal__AllowPrivateAiAddresses` | `true` permite a los propietarios usar un servidor de IA en una red privada, como Ollama junto al portal. Déjelo desactivado en un portal con registro abierto | `false` |
 | `Portal__MasterKey` | La clave que protege los archivos cifrados (vea la sección 6) | se genera en la carpeta de datos |
 | `Portal__MaxUploadMegabytes` | El archivo más grande que se puede subir | `1024` |
+| `Portal__MaxChatFileMegabytes` | El archivo más grande que los miembros pueden compartir en un chat | `25` |
+| `Portal__ChatFileDays` | Días que se guarda un archivo compartido en un chat; `0` los conserva | `90` |
 | `Portal__DataDirectory` | Dónde está la carpeta de datos | `/data` en Docker |
 | `Database__Provider` | `Sqlite`, `MySql` o `SqlServer` | `Sqlite` |
 | `Database__ConnectionString` | Cómo llegar al servidor de base de datos | un archivo en la carpeta de datos |

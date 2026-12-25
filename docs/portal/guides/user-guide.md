@@ -15,13 +15,14 @@ a portal is explained in the [installation guide](installation.md).
 4. [Songs](#songs)
 5. [Bibles & media](#bibles--media)
 6. [Notes](#notes)
-7. [Song statistics](#song-statistics)
-8. [Organisation (for owners)](#organisation-for-owners)
-9. [Your profile and security](#your-profile-and-security)
-10. [Linking a Cantibeam app](#linking-a-cantibeam-app)
-11. [Connecting an AI assistant](#connecting-an-ai-assistant)
-12. [Using the portal with a keyboard or screen reader](#using-the-portal-with-a-keyboard-or-screen-reader)
-13. [Privacy](#privacy)
+7. [Chat](#chat)
+8. [Song statistics](#song-statistics)
+9. [Organisation (for owners)](#organisation-for-owners)
+10. [Your profile and security](#your-profile-and-security)
+11. [Linking a Cantibeam app](#linking-a-cantibeam-app)
+12. [Connecting an AI assistant](#connecting-an-ai-assistant)
+13. [Using the portal with a keyboard or screen reader](#using-the-portal-with-a-keyboard-or-screen-reader)
+14. [Privacy](#privacy)
 
 ## Getting started
 
@@ -293,6 +294,55 @@ New notes are also sent by e-mail: a note to you, and a note on a schedule you m
 The e-mail has a button to open your notes or the schedule. To stop these e-mails, clear *E-mail me about new notes*
 in your profile.
 
+## Chat
+
+Under *Chat* you write with the people in your organisation: with one person, or in a group. Messages and files are
+encrypted on your own computer or phone. The portal passes them on and keeps them, but cannot read them. The chat is
+also in the Cantibeam app for Android and iPhone, under *Chat*.
+
+### Your chat password
+
+The first time, the portal asks you to Set a chat password. Choose one of at least 8 characters and choose *Start chatting*. You enter
+this password once on every computer or phone you chat on.
+
+- The chat password is not your password for signing in. The portal never receives it, so nobody can look it up
+  or reset it for you: keep it in a password manager.
+- Forgot it? Choose *I forgot my chat password* and choose a new one. Earlier messages become readable again as soon as another
+  member of each chat opens their chats.
+- On a computer you share with others, clear *Remember on this computer*, or choose *Chat settings* and then *Lock chats on this computer* when you are
+  done. Under *Chat settings* you also change your chat password.
+
+### Chats and groups
+
+- **Writing to one person**: choose *New chat* and choose the person.
+- **A group**: choose *New group*, give it a name and tick the members. You are the admin of a group you make.
+- Type your message and choose *Send*, or press Enter. With *Share a file* you send a file, of at most 25 MB unless
+  the portal is set up otherwise. Pictures show in the chat; other files are downloaded. Shared files are kept for
+  90 days.
+- Choose *Delete* under a message of your own to remove it for everyone. An admin can remove any message in the
+  group.
+- The menu shows how many messages you have not read. The portal sends no e-mail and no notification about chat
+  messages: you see new messages when you open the chat.
+
+Choose *About this chat* in a group to see its members. An admin can rename the group, add members, remove members, make
+another member admin (*Make admin*) and delete the group (*Delete the group for everyone*). Everyone can leave with *Leave the group*.
+Someone who is added later cannot read what was written before.
+
+### A group for a service
+
+A group can belong to one service, for the people who serve that day. On the schedule's page choose *Chat about this service*:
+the name of the schedule and the members who have a task are filled in. Or choose the schedule in *For a service*
+when you make a group. Such a group disappears together with its schedule; the chat shows on which day.
+
+### How private is it
+
+Only the members of a chat can read its messages and files. The portal, and whoever runs it, can see who is in
+which chat, the names of groups, and when and how much is written, but not what.
+
+Under *About this chat* every member has a *Security code*. To be sure nobody can read along, compare the code you see for someone
+with the code that person sees for themselves, in person or on the phone. A line in the chat tells you when someone
+set a new chat password; their code has then changed.
+
 ## Song statistics
 
 *Song statistics*, in the menu under *Songs*, shows how often each song was used,
@@ -330,6 +380,8 @@ computer from syncing at once. Members see and can unlink their own linked apps.
 
 - **Language**: used for everyone who has not chosen a language of their own, and for e-mails.
 - **Delete schedules after (days)**: schedules and their files are deleted this many days after their date.
+- **Logo or photo**: a logo or a photo of your church. It shows in the menu bar, on this page and in the Cantibeam app for
+  phones. The picture is made small before it is sent. *Remove logo* takes it away.
 
 ### AI service
 
@@ -389,6 +441,9 @@ Open the profile icon at the top right.
 
 Change *Your name* and *Language*. Your e-mail address cannot be changed; ask an owner to invite your new address
 if needed.
+
+Under *Profile photo* you choose a picture of yourself (*Choose a picture*). The other members of your organisation see it next
+to your name in the chat. The picture is made small before it is sent; *Remove photo* takes it away.
 
 ### Password
 

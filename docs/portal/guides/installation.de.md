@@ -108,6 +108,8 @@ einen Abschnitt von einer Einstellung: `Smtp__Host` ist die Einstellung `Host` i
 | `Portal__AllowPrivateAiAddresses` | `true` erlaubt Inhabern einen KI-Server in einem privaten Netzwerk, etwa Ollama neben dem Portal. Bei offener Registrierung ausgeschaltet lassen | `false` |
 | `Portal__MasterKey` | Der Schlüssel, der die verschlüsselten Dateien schützt (siehe Abschnitt 6) | im Datenordner erzeugt |
 | `Portal__MaxUploadMegabytes` | Die größte Datei, die hochgeladen werden kann | `1024` |
+| `Portal__MaxChatFileMegabytes` | Die größte Datei, die Mitglieder in einem Chat teilen können | `25` |
+| `Portal__ChatFileDays` | Tage, die eine im Chat geteilte Datei aufbewahrt wird; `0` behält sie | `90` |
 | `Portal__DataDirectory` | Wo der Datenordner liegt | `/data` in Docker |
 | `Database__Provider` | `Sqlite`, `MySql` oder `SqlServer` | `Sqlite` |
 | `Database__ConnectionString` | Wie der Datenbankserver erreicht wird | eine Datei im Datenordner |

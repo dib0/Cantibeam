@@ -108,6 +108,8 @@ Deux tirets bas séparent une section d'un paramètre : `Smtp__Host` est le para
 | `Portal__AllowPrivateAiAddresses` | `true` permet aux propriétaires d'utiliser un serveur d'IA sur un réseau privé, comme Ollama à côté du portail. À laisser désactivé sur un portail ouvert à l'inscription | `false` |
 | `Portal__MasterKey` | La clé qui protège les fichiers chiffrés (voir la section 6) | générée dans le dossier de données |
 | `Portal__MaxUploadMegabytes` | La taille maximale d'un fichier envoyé | `1024` |
+| `Portal__MaxChatFileMegabytes` | La taille maximale d'un fichier partagé dans une discussion | `25` |
+| `Portal__ChatFileDays` | Jours de conservation d'un fichier partagé dans une discussion ; `0` les conserve | `90` |
 | `Portal__DataDirectory` | L'emplacement du dossier de données | `/data` dans Docker |
 | `Database__Provider` | `Sqlite`, `MySql` ou `SqlServer` | `Sqlite` |
 | `Database__ConnectionString` | Comment joindre le serveur de base de données | un fichier dans le dossier de données |

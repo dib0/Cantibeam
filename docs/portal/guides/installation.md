@@ -104,6 +104,8 @@ section from a setting: `Smtp__Host` is the setting `Host` in the section `Smtp`
 | `Portal__AllowPrivateAiAddresses` | `true` lets owners use an AI server on a private network, such as Ollama next to the portal. Leave it off on a portal open to registration | `false` |
 | `Portal__MasterKey` | The key that protects the encrypted files (see section 6) | generated in the data folder |
 | `Portal__MaxUploadMegabytes` | The largest file that can be uploaded | `1024` |
+| `Portal__MaxChatFileMegabytes` | The largest file members can share in a chat | `25` |
+| `Portal__ChatFileDays` | Days a file shared in a chat is kept; `0` keeps them | `90` |
 | `Portal__DataDirectory` | Where the data folder is | `/data` in Docker |
 | `Database__Provider` | `Sqlite`, `MySql` or `SqlServer` | `Sqlite` |
 | `Database__ConnectionString` | How to reach the database server | a file in the data folder |

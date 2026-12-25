@@ -15,13 +15,14 @@ connecter Cantibeam. L'installation d'un portail est expliquée dans le [guide d
 4. [Chants](#chants)
 5. [Bibles et médias](#bibles-et-médias)
 6. [Notes](#notes)
-7. [Statistiques des chants](#statistiques-des-chants)
-8. [Organisation (pour les propriétaires)](#organisation-pour-les-propriétaires)
-9. [Votre profil et la sécurité](#votre-profil-et-la-sécurité)
-10. [Lier une application Cantibeam](#lier-une-application-cantibeam)
-11. [Connecter un assistant IA](#connecter-un-assistant-ia)
-12. [Utiliser le portail au clavier ou avec un lecteur d'écran](#utiliser-le-portail-au-clavier-ou-avec-un-lecteur-décran)
-13. [Confidentialité](#confidentialité)
+7. [Discussion](#discussion)
+8. [Statistiques des chants](#statistiques-des-chants)
+9. [Organisation (pour les propriétaires)](#organisation-pour-les-propriétaires)
+10. [Votre profil et la sécurité](#votre-profil-et-la-sécurité)
+11. [Lier une application Cantibeam](#lier-une-application-cantibeam)
+12. [Connecter un assistant IA](#connecter-un-assistant-ia)
+13. [Utiliser le portail au clavier ou avec un lecteur d'écran](#utiliser-le-portail-au-clavier-ou-avec-un-lecteur-décran)
+14. [Confidentialité](#confidentialité)
 
 ## Premiers pas
 
@@ -324,6 +325,59 @@ Les nouvelles notes sont aussi envoyées par e-mail : une note qui vous est adre
 que vous avez créé, modifié en dernier ou commenté. L'e-mail a un bouton pour ouvrir vos notes ou le déroulement. Pour
 ne plus recevoir ces e-mails, décochez *M'envoyer un e-mail pour les nouvelles notes* dans votre profil.
 
+## Discussion
+
+Sous *Discussion*, vous écrivez aux personnes de votre organisation : à une seule personne, ou dans un groupe. Les
+messages et les fichiers sont chiffrés sur votre propre ordinateur ou téléphone. Le portail les transmet et les
+conserve, mais ne peut pas les lire. La discussion se trouve aussi dans l'application Cantibeam pour Android et
+iPhone, sous *Discussion*.
+
+### Votre mot de passe de discussion
+
+La première fois, le portail vous demande : *Définir un mot de passe de discussion*. Choisissez un mot de passe d'au moins 8 caractères et
+choisissez *Commencer à discuter*. Vous saisissez ce mot de passe une fois sur chaque ordinateur ou téléphone où vous discutez.
+
+- Le mot de passe de discussion n'est pas votre mot de passe de connexion. Le portail ne le reçoit jamais, personne
+  ne peut donc le retrouver ni le réinitialiser pour vous : conservez-le dans un gestionnaire de mots de passe.
+- Oublié ? Choisissez *J'ai oublié mon mot de passe de discussion* et choisissez-en un nouveau. Les anciens messages redeviennent lisibles dès qu'un
+  autre membre de chaque discussion ouvre ses discussions.
+- Sur un ordinateur que vous partagez, décochez *Mémoriser sur cet ordinateur*, ou choisissez *Réglages de la discussion* puis *Verrouiller les discussions sur cet ordinateur* quand vous
+  avez terminé. Sous *Réglages de la discussion*, vous modifiez aussi votre mot de passe de discussion.
+
+### Discussions et groupes
+
+- **Écrire à une personne** : choisissez *Nouvelle discussion* et choisissez la personne.
+- **Un groupe** : choisissez *Nouveau groupe*, donnez-lui un nom et cochez les membres. Vous êtes administrateur d'un
+  groupe que vous créez.
+- Tapez votre message et choisissez *Envoyer*, ou appuyez sur Entrée. Avec *Partager un fichier*, vous envoyez un fichier, de
+  25 Mo au plus, sauf si le portail est réglé autrement. Les images s'affichent dans la discussion ; les autres
+  fichiers se téléchargent. Les fichiers partagés sont conservés 90 jours.
+- Choisissez *Supprimer* sous l'un de vos messages pour le supprimer pour tous. Un administrateur peut supprimer
+  tout message du groupe.
+- Le menu indique combien de messages vous n'avez pas encore lus. Le portail n'envoie ni e-mail ni notification
+  pour les messages : vous voyez les nouveaux messages en ouvrant la discussion.
+
+Choisissez *À propos de cette discussion* dans un groupe pour voir ses membres. Un administrateur peut renommer le groupe, ajouter des
+membres, en retirer, nommer un autre membre administrateur (*Nommer administrateur*) et supprimer le groupe (*Supprimer le groupe pour tous*).
+Chacun peut partir avec *Quitter le groupe*. Une personne ajoutée plus tard ne peut pas lire ce qui a été écrit avant.
+
+### Un groupe pour un culte
+
+Un groupe peut appartenir à un culte, pour les personnes qui servent ce jour-là. Sur la page du déroulement,
+choisissez *Discuter de ce culte* : le nom du déroulement et les membres qui ont une tâche sont remplis. Ou choisissez le
+déroulement dans *Pour un culte* quand vous créez un groupe. Un tel groupe disparaît avec son déroulement ; la
+discussion indique quel jour.
+
+### Quelle confidentialité
+
+Seuls les membres d'une discussion peuvent lire ses messages et ses fichiers. Le portail, et la personne qui le gère,
+peuvent voir qui est dans quelle discussion, le nom des groupes, et quand et combien on écrit, mais pas quoi.
+
+Sous *À propos de cette discussion*, chaque membre a un *Code de sécurité*. Pour être sûr que personne ne peut lire vos échanges, comparez le code
+que vous voyez pour quelqu'un avec le code que cette personne voit pour elle-même, en personne ou au téléphone. Une
+ligne dans la discussion signale qu'une personne a défini un nouveau mot de passe de discussion ; son code a alors
+changé.
+
 ## Statistiques des chants
 
 *Statistiques des chants*, dans le menu sous *Chants*, indique combien de
@@ -367,6 +421,8 @@ applications liées et peuvent les délier.
 - **Langue** : utilisée pour toutes les personnes qui n'ont pas choisi leur propre langue, et pour les e-mails.
 - **Supprimer les déroulements après (jours)** : les déroulements et leurs fichiers sont supprimés ce nombre de
   jours après leur date.
+- **Logo ou photo** : un logo ou une photo de votre église. Il s'affiche dans la barre de menu, sur cette page et dans
+  l'application Cantibeam pour téléphones. L'image est réduite avant d'être envoyée. *Retirer le logo* le retire.
 
 ### Service d'IA
 
@@ -431,6 +487,9 @@ Ouvrez l'icône de profil en haut à droite.
 
 Modifiez *Votre nom* et *Langue*. Votre adresse e-mail ne peut pas être modifiée ; si nécessaire, demandez à un
 propriétaire d'inviter votre nouvelle adresse.
+
+Sous *Photo de profil*, vous choisissez une photo de vous (*Choisir une image*). Les autres membres de votre organisation la voient à
+côté de votre nom dans la discussion. L'image est réduite avant d'être envoyée ; *Supprimer la photo* la retire.
 
 ### Mot de passe
 
