@@ -1,0 +1,86 @@
+@* Before the chats: choosing a chat password the first time, or entering it on this phone. *@
+@inject ChatSession Chat
+@inject MobileText Text
+
+<form class="card" @onsubmit="SubmitAsync" @onsubmit:preventDefault>
+    @if (Chat.Account?.Identity is null || resetting)
+    {
+        <h2>@(resetting ? Text.T("Set a new chat password") : Text.T("Set a chat password"))</h2>
+        <p class="hint">
+            @(resetting
+                ? Text.T("A new chat password makes new keys. Earlier messages become readable again once another member of each chat opens their chats.")
+                : Text.T("Chats are encrypted on your own device. Choose a chat password: you enter it once on every computer or phone you chat on. The portal never gets it, so nobody can look it up or reset it for you."))
+        </p>
+        <Messages Error="@error" />
+        <label for="chat-pw">@Text.T("Chat password")</label>
+        <input id="chat-pw" type="password" autocomplete="new-password" @bind="password" />
+        <label for="chat-pw2">@Text.T("Chat password again")</label>
+        <input id="chat-pw2" type="password" autocomplete="new-password" @bind="again" />
+        <div class="actions">
+            <button type="submit" class="btn btn-primary" disabled="@busy">@Text.T("Start chatting")</button>
+            @if (resetting)
+            {
+                <button type="button" class="btn" @onclick="() => resetting = false">@Text.T("Cancel")</button>
+            }
+        </div>
+    }
+    else
+    {
+        <h2>@Text.T("Enter your chat password")</h2>
+        <p class="hint">@Text.T("Your chats are encrypted. Enter your chat password once to read them on this phone.")</p>
+        <Messages Error="@error" />
+        <label for="chat-pw">@Text.T("Chat password")</label>
+        <input id="chat-pw" type="password" autocomplete="current-password" @bind="password" />
+        <div class="actions">
+            <button type="submit" class="btn btn-primary" disabled="@busy">@Text.T("Open my chats")</button>
+            <button type="button" class="btn" @onclick="() => { resetting = true; error = null; }">@Text.T("I forgot my chat password")</button>
+        </div>
+    }
+</form>
+
+@code {
+    private string password = string.Empty;
+    private string again = string.Empty;
+    private string? error;
+    private bool resetting;
+    private bool busy;
+
+    /// <summary>Called once the chats are open.</summary>
+    [Parameter]
+    public EventCallback Opened { get; set; }
+
+    private async Task SubmitAsync()
+    {
+        error = null;
+        busy = true;
+        try
+        {
+            if (Chat.Account?.Identity is null || resetting)
+            {
+                if (password != again)
+                {
+                    error = Text.T("The two passwords are not the same.");
+                    return;
+                }
+
+                await Chat.SetUpAsync(password, resetting);
+            }
+            else if (!await Chat.UnlockAsync(password))
+            {
+                error = Text.T("That is not your chat password.");
+                return;
+            }
+
+            password = again = string.Empty;
+            await Opened.InvokeAsync();
+        }
+        catch (PortalClientException ex)
+        {
+            error = Text.T(ex.Message);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

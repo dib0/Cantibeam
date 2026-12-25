@@ -1,0 +1,232 @@
+@page "/chat"
+@implements IDisposable
+@inject ChatSession Chat
+@* The member's chats, and starting one: with one member, or a group (optionally for a service). *@
+
+<header class="page-head">
+    <h1>@T("Chat")</h1>
+    @if (Chat.IsUnlocked && mode == Mode.List)
+    {
+        <div class="actions head-actions">
+            <button type="button" class="btn btn-small" @onclick="() => mode = Mode.Person">@T("New chat")</button>
+            <button type="button" class="btn btn-small" @onclick="() => StartGroup(null)">@T("New group")</button>
+        </div>
+    }
+</header>
+<Messages Error="@Error" />
+
+@if (!Loaded)
+{
+    <p class="loading" role="status">@T("Loading...")</p>
+}
+else if (Chat.Account is null)
+{
+    <button type="button" class="btn btn-wide" @onclick="() => RunAsync(LoadAsync)" disabled="@Busy">@T("Try again")</button>
+}
+else if (!Chat.IsUnlocked)
+{
+    <ChatGate Opened="OpenedAsync" />
+}
+else if (mode == Mode.Person)
+{
+    <p class="hint">@T("Who do you want to write to?")</p>
+    <ul class="rows">
+        @foreach (var person in people.Where(p => p.Id != Chat.Me))
+        {
+            <li>
+                <button type="button" class="row row-start" @onclick="() => DirectAsync(person)" disabled="@Busy">
+                    <Avatar Name="@person.Name" UserId="person.Id" PhotoVersion="person.PhotoVersion" />
+                    <span class="row-main">
+                        <span class="row-title">@person.Name</span>
+                        @if (person.PublicKey is null)
+                        {
+                            <span class="row-sub">@T("Has not set a chat password yet")</span>
+                        }
+                    </span>
+                </button>
+            </li>
+        }
+    </ul>
+    <button type="button" class="btn btn-wide" @onclick="() => mode = Mode.List">@T("Cancel")</button>
+}
+else if (mode == Mode.Group)
+{
+    <form class="card" @onsubmit="GroupAsync" @onsubmit:preventDefault>
+        <h2>@T("New group")</h2>
+        <label for="group-name">@T("Name of the group")</label>
+        <input id="group-name" type="text" maxlength="100" @bind="groupName" />
+        <label for="group-service">@T("For a service")</label>
+        <select id="group-service" value="@groupService" @onchange="e => ChooseService(Guid.TryParse(e.Value?.ToString(), out var id) ? id : null)">
+            <option value="">@T("No, a group that stays")</option>
+            @foreach (var service in services.Where(s => s.ConversationId is null))
+            {
+                <option value="@service.Id">@Day(service.Date) · @service.Title</option>
+            }
+        </select>
+        <p class="hint">@T("A group for a service disappears together with its schedule.")</p>
+        <fieldset class="checks">
+            <legend>@T("Members")</legend>
+            @foreach (var person in people.Where(p => p.Id != Chat.Me))
+            {
+                <label class="check">
+                    <input type="checkbox" checked="@chosen.Contains(person.Id)" @onchange="e => Choose(person.Id, e.Value is true)" />
+                    @person.Name
+                </label>
+            }
+        </fieldset>
+        <div class="actions">
+            <button type="submit" class="btn btn-primary" disabled="@Busy">@T("Create group")</button>
+            <button type="button" class="btn" @onclick="() => mode = Mode.List">@T("Cancel")</button>
+        </div>
+    </form>
+}
+else
+{
+    @if (chats.Count == 0)
+    {
+        <p class="empty">@T("No chats yet.")</p>
+        <p class="hint">@T("Messages and files are encrypted on your device. The portal cannot read them.")</p>
+    }
+    <ul class="rows">
+        @foreach (var chat in chats)
+        {
+            <li>
+                <a class="row row-start" href="chat/@chat.Id">
+                    <Avatar Name="@chat.Name" UserId="chat.OtherUserId" PhotoVersion="chat.PhotoVersion" />
+                    <span class="row-main row-grow">
+                        <span class="row-title">@chat.Name</span>
+                        @if (chat.ExpiresOn is { } expires)
+                        {
+                            <span class="row-sub">@F("Until {0}", Day(expires))</span>
+                        }
+                    </span>
+                    @if (chat.Unread > 0)
+                    {
+                        <span class="tab-count static">@chat.Unread<span class="visually-hidden"> @T("unread")</span></span>
+                    }
+                </a>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    private enum Mode { List, Person, Group }
+
+    private readonly CancellationTokenSource leaving = new();
+    private readonly HashSet<Guid> chosen = [];
+    private IReadOnlyList<ChatConversationDto> chats = [];
+    private IReadOnlyList<ChatPersonDto> people = [];
+    private IReadOnlyList<ChatServiceDto> services = [];
+    private Mode mode;
+    private string groupName = string.Empty;
+    private Guid? groupService;
+    private bool polling;
+
+    /// <summary>A service to open the temporary group of, or to make one for.</summary>
+    [SupplyParameterFromQuery(Name = "service")]
+    public Guid? Service { get; set; }
+
+    protected override async Task LoadAsync()
+    {
+        await Chat.StartAsync();
+        if (Chat.IsUnlocked)
+        {
+            await ReadAsync();
+        }
+    }
+
+    private Task OpenedAsync() => RunAsync(ReadAsync);
+
+    private async Task ReadAsync()
+    {
+        chats = await Chat.ListAsync();
+        var choices = await Chat.ChoicesAsync();
+        people = choices.People;
+        services = choices.Services;
+        if (Service is { } wanted && services.FirstOrDefault(s => s.Id == wanted) is { } service)
+        {
+            Service = null;
+            if (service.ConversationId is { } existing)
+            {
+                Navigation.NavigateTo($"chat/{existing}");
+                return;
+            }
+
+            StartGroup(service);
+        }
+
+        if (!polling)
+        {
+            polling = true;
+            _ = PollAsync();
+        }
+    }
+
+    // While the list is on screen it is read again every few seconds: there are no push messages.
+    private async Task PollAsync()
+    {
+        try
+        {
+            using var timer = new PeriodicTimer(Chat.PollInterval);
+            while (await timer.WaitForNextTickAsync(leaving.Token))
+            {
+                try
+                {
+                    chats = await Chat.ListAsync(leaving.Token);
+                    await InvokeAsync(StateHasChanged);
+                }
+                catch (PortalClientException)
+                {
+                    // The next round tries again.
+                }
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // The page was left.
+        }
+    }
+
+    private void StartGroup(ChatServiceDto? service)
+    {
+        chosen.Clear();
+        groupName = string.Empty;
+        mode = Mode.Group;
+        ChooseService(service?.Id);
+    }
+
+    private void ChooseService(Guid? id)
+    {
+        groupService = id;
+        if (services.FirstOrDefault(s => s.Id == id) is { } service)
+        {
+            groupName = groupName.Length == 0 ? service.Title : groupName;
+            chosen.UnionWith(service.MemberIds.Where(m => m != Chat.Me));
+        }
+    }
+
+    private void Choose(Guid id, bool on)
+    {
+        if (on)
+        {
+            chosen.Add(id);
+        }
+        else
+        {
+            chosen.Remove(id);
+        }
+    }
+
+    private Task DirectAsync(ChatPersonDto person) => RunAsync(async () =>
+        Navigation.NavigateTo($"chat/{await Chat.CreateAsync("direct", null, [person.Id], people)}"));
+
+    private Task GroupAsync() => RunAsync(async () =>
+        Navigation.NavigateTo($"chat/{await Chat.CreateAsync("group", groupName, chosen, people, groupService)}"));
+
+    public void Dispose()
+    {
+        leaving.Cancel();
+        leaving.Dispose();
+    }
+}

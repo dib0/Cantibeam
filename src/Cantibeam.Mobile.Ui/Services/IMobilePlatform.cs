@@ -19,6 +19,18 @@ public interface IMobilePlatform
     /// <summary>Opens an address in the phone's browser.</summary>
     Task OpenAsync(Uri address);
 
+    /// <summary>Lets the person choose a file to share; null when they chose none.</summary>
+    Task<PickedFile?> PickFileAsync();
+
+    /// <summary>
+    /// Lets the person choose a picture for their profile photo and answers it made small (a square of at most 256
+    /// pixels, as a JPEG); null when they chose none.
+    /// </summary>
+    Task<byte[]?> PickPhotoAsync();
+
+    /// <summary>Hands a file to the phone, to open or keep it with another app.</summary>
+    Task SaveFileAsync(string name, string contentType, byte[] data);
+
     /// <summary>A value kept in the phone's protected storage, or null.</summary>
     Task<string?> ReadAsync(string key);
 

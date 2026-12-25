@@ -10,6 +10,7 @@
         </div>
         <StatusBadge Status="s.Status" />
     </header>
+    <a class="btn btn-small" href="chat?service=@s.Id">@T("Chat about this service")</a>
     @if (s.LockedBy is { } editor)
     {
         <p class="alert alert-info">@F("{0} is editing this schedule on the portal. You can read it; changes wait until they are done.", editor)</p>

@@ -43,6 +43,49 @@ public sealed class PhonePlatform : IMobilePlatform
     public Task OpenAsync(Uri address) => Browser.Default.OpenAsync(address, BrowserLaunchMode.SystemPreferred);
 
     /// <inheritdoc />
+    public async Task<PickedFile?> PickFileAsync()
+    {
+        var chosen = await FilePicker.Default.PickAsync();
+        if (chosen is null)
+        {
+            return null;
+        }
+
+        await using var stream = await chosen.OpenReadAsync();
+        using var bytes = new MemoryStream();
+        await stream.CopyToAsync(bytes);
+        return new PickedFile(chosen.FileName, string.IsNullOrEmpty(chosen.ContentType) ? "application/octet-stream" : chosen.ContentType, bytes.ToArray());
+    }
+
+    /// <inheritdoc />
+    public async Task<byte[]?> PickPhotoAsync()
+    {
+        var chosen = (await MediaPicker.Default.PickPhotosAsync(new MediaPickerOptions { SelectionLimit = 1 })).FirstOrDefault();
+        if (chosen is null)
+        {
+            return null;
+        }
+
+        await using var stream = await chosen.OpenReadAsync();
+        // Made small on the phone: the portal keeps profile photos of at most 300 kB.
+        using var picture = Microsoft.Maui.Graphics.Platform.PlatformImage.FromStream(stream);
+        using var small = picture.Downsize(256, disposeOriginal: false);
+        return await small.AsBytesAsync(Microsoft.Maui.Graphics.ImageFormat.Jpeg, 0.85f);
+    }
+
+    /// <summary>Writes the file to the app's temporary folder and offers it to the phone's other apps, to open or keep.</summary>
+    public async Task SaveFileAsync(string name, string contentType, byte[] data)
+    {
+        var folder = Path.Combine(FileSystem.CacheDirectory, "shared");
+        Directory.CreateDirectory(folder);
+        // Only the file's own name: never a path from a message.
+        var safe = Path.GetFileName(name.Replace('\\', '/'));
+        var path = Path.Combine(folder, string.IsNullOrWhiteSpace(safe) ? "file" : safe);
+        await File.WriteAllBytesAsync(path, data);
+        await Share.Default.RequestAsync(new ShareFileRequest(safe, new ShareFile(path, contentType)));
+    }
+
+    /// <inheritdoc />
     public async Task<string?> ReadAsync(string key)
     {
         try

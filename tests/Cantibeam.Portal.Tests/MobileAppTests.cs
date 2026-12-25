@@ -56,6 +56,24 @@ internal sealed class TestPhone(WebFixture web) : IMobilePlatform
         return Task.CompletedTask;
     }
 
+    /// <summary>What the person chooses when the app asks for a file or a photo; null chooses none.</summary>
+    public PickedFile? File { get; set; }
+
+    public byte[]? Photo { get; set; }
+
+    /// <summary>The files the app handed to the phone.</summary>
+    public List<PickedFile> Saved { get; } = [];
+
+    public Task<PickedFile?> PickFileAsync() => Task.FromResult(File);
+
+    public Task<byte[]?> PickPhotoAsync() => Task.FromResult(Photo);
+
+    public Task SaveFileAsync(string name, string contentType, byte[] data)
+    {
+        Saved.Add(new PickedFile(name, contentType, data));
+        return Task.CompletedTask;
+    }
+
     public Task<string?> ReadAsync(string key) => Task.FromResult(Stored.GetValueOrDefault(key));
 
     public Task WriteAsync(string key, string? value)
@@ -90,6 +108,7 @@ public sealed partial class MobileAppTests
         app.Services.AddSingleton<IMobilePlatform>(phone);
         app.Services.AddSingleton<MobileText>();
         app.Services.AddSingleton<MobileSession>();
+        app.Services.AddSingleton<ChatSession>();
         return (app, phone, app.Services.GetRequiredService<MobileSession>());
     }
 
@@ -582,6 +601,7 @@ public sealed partial class MobileAppTests
         app.Services.AddSingleton<IMobilePlatform>(phone);
         app.Services.AddSingleton<MobileText>();
         app.Services.AddSingleton<MobileSession>();
+        app.Services.AddSingleton<ChatSession>();
         var home = app.Render<Home>();
         Wait(home, "The portal could not be reached.");
         Click(home, "Try again");

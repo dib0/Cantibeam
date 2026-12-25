@@ -1,0 +1,404 @@
+@page "/chat/{Id:guid}"
+@implements IDisposable
+@inject ChatSession Chat
+@inject IMobilePlatform Platform
+@* One chat: reading and writing, sharing files, and (under About) its members and settings. *@
+
+@if (chat?.Detail is { } detail)
+{
+    <header class="page-head chat-top">
+        <a class="btn btn-small" href="chat">@T("Back")</a>
+        <h1>@detail.Summary.Name</h1>
+        <button type="button" class="btn btn-small" @onclick="ToggleAboutAsync" aria-expanded="@about">@T("About")</button>
+    </header>
+    <p class="hint">
+        @(detail.Summary.ExpiresOn is { } expires
+            ? F("Disappears on {0}, with its service.", Day(expires))
+            : T("Messages and files are encrypted on your device. The portal cannot read them."))
+    </p>
+    <Messages Error="@Error" />
+
+    @if (about)
+    {
+        @if (IsGroup && detail.IsAdmin)
+        {
+            <form class="card" @onsubmit="RenameAsync" @onsubmit:preventDefault>
+                <label for="chat-name">@T("Name of the group")</label>
+                <input id="chat-name" type="text" maxlength="100" @bind="newName" />
+                <div class="actions"><button type="submit" class="btn btn-small" disabled="@Busy">@T("Rename")</button></div>
+            </form>
+        }
+        <h2>@T("Members")</h2>
+        <ul class="rows">
+            @foreach (var member in detail.Members)
+            {
+                <li class="member">
+                    <div class="row row-start">
+                        <Avatar Name="@member.Name" UserId="member.UserId" PhotoVersion="member.PhotoVersion" />
+                        <span class="row-main">
+                            <span class="row-title">
+                                @(member.UserId == Chat.Me ? F("{0} (you)", member.Name) : member.Name)
+                                @if (member.IsAdmin && IsGroup)
+                                {
+                                    <span class="badge">@T("Admin")</span>
+                                }
+                            </span>
+                            <span class="row-sub">
+                                @(member.PublicKey is { } key ? F("Security code: {0}", ChatCrypto.SecurityCode(key)) : T("Has not set a chat password yet"))
+                            </span>
+                        </span>
+                    </div>
+                    @if (IsGroup && detail.IsAdmin && member.UserId != Chat.Me)
+                    {
+                        <div class="actions">
+                            <button type="button" class="btn btn-small" @onclick="() => RunAsync(() => Chat.SetAdminAsync(chat, member.UserId, !member.IsAdmin))" disabled="@Busy">
+                                @(member.IsAdmin ? T("No longer admin") : T("Make admin"))
+                            </button>
+                            @if (sure == "remove" + member.UserId)
+                            {
+                                <button type="button" class="btn btn-small btn-danger" @onclick="() => RemoveAsync(member.UserId)" disabled="@Busy">@T("Yes, remove")</button>
+                            }
+                            else
+                            {
+                                <button type="button" class="btn btn-small" @onclick="@(() => sure = "remove" + member.UserId)">@T("Remove")</button>
+                            }
+                        </div>
+                    }
+                </li>
+            }
+        </ul>
+        <p class="hint">@T("Compare a security code with what the other person sees for themselves, in person or on the phone. The same code means nobody can read along.")</p>
+        @if (IsGroup && detail.IsAdmin && Outside.Count > 0)
+        {
+            <form class="card" @onsubmit="AddAsync" @onsubmit:preventDefault>
+                <label for="chat-add">@T("Add a member")</label>
+                <select id="chat-add" @bind="adding">
+                    @foreach (var person in Outside)
+                    {
+                        <option value="@person.Id">@person.Name</option>
+                    }
+                </select>
+                <div class="actions"><button type="submit" class="btn btn-small" disabled="@Busy">@T("Add")</button></div>
+            </form>
+        }
+        @if (IsGroup)
+        {
+            <div class="actions">
+                @if (sure == "leave")
+                {
+                    <button type="button" class="btn btn-danger" @onclick="LeaveAsync" disabled="@Busy">@T("Yes, leave")</button>
+                }
+                else
+                {
+                    <button type="button" class="btn" @onclick="@(() => sure = "leave")">@T("Leave the group")</button>
+                }
+                @if (detail.IsAdmin)
+                {
+                    @if (sure == "delete")
+                    {
+                        <button type="button" class="btn btn-danger" @onclick="DeleteAsync" disabled="@Busy">@T("Yes, delete")</button>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-danger" @onclick="@(() => sure = "delete")">@T("Delete the group for everyone")</button>
+                    }
+                }
+            </div>
+        }
+    }
+    else
+    {
+        @if (chat.HasEarlier)
+        {
+            <button type="button" class="btn btn-small btn-wide" @onclick="() => RunAsync(() => Chat.EarlierAsync(chat))" disabled="@Busy">@T("Earlier messages")</button>
+        }
+        <ol class="chat-lines" aria-live="polite">
+            @foreach (var line in chat.Lines)
+            {
+                var m = line.Message;
+                @if (m.Kind == "system")
+                {
+                    @if (SystemLine(m) is { } words)
+                    {
+                        <li class="chat-line system">@words</li>
+                    }
+                }
+                else
+                {
+                    var mine = m.SenderId == Chat.Me;
+                    <li class="chat-line @(mine ? "mine" : "theirs")" @key="m.Id">
+                        <div class="bubble">
+                            @if (IsGroup && !mine)
+                            {
+                                <span class="chat-sender">@m.SenderName</span>
+                            }
+                            @if (m.Deleted)
+                            {
+                                <p class="note-text hint">@T("This message was deleted.")</p>
+                            }
+                            else if (line.Content is not { } content)
+                            {
+                                <p class="note-text hint">
+                                    @(chat.HasKey(m.KeyVersion) ? T("This message cannot be read on this device.") : T("You can read and write here once another member of this chat opens their chats."))
+                                </p>
+                            }
+                            else
+                            {
+                                @if (content.File is { } file)
+                                {
+                                    @if (pictures.TryGetValue(file.Id, out var picture))
+                                    {
+                                        <img class="chat-picture" alt="@file.Name" src="@picture" />
+                                    }
+                                    <p class="chat-file">
+                                        <span class="row-title">@file.Name</span> <span class="row-sub">@Size(file.Size)</span>
+                                        <button type="button" class="btn btn-small" @onclick="() => OpenFileAsync(file)" disabled="@Busy">@T("Open")</button>
+                                    </p>
+                                }
+                                @if (!string.IsNullOrEmpty(content.Text))
+                                {
+                                    <p class="note-text">@content.Text</p>
+                                }
+                            }
+                            <span class="chat-time">
+                                @Moment(m.SentAt)
+                                @if (!m.Deleted && (mine || detail.IsAdmin))
+                                {
+                                    @if (sure == "message" + m.Id)
+                                    {
+                                        <button type="button" class="link" @onclick="() => DeleteMessageAsync(m.Id)">@T("Yes, delete")</button>
+                                    }
+                                    else
+                                    {
+                                        <button type="button" class="link" @onclick="@(() => sure = "message" + m.Id)">@T("Delete")</button>
+                                    }
+                                }
+                            </span>
+                        </div>
+                    </li>
+                }
+            }
+        </ol>
+        @if (chat.CanWrite)
+        {
+            <form class="composer" @onsubmit="SendAsync" @onsubmit:preventDefault>
+                <label for="chat-text" class="visually-hidden">@T("Message")</label>
+                <textarea id="chat-text" rows="2" maxlength="4000" placeholder="@T("Message")" @bind="text"></textarea>
+                <div class="actions">
+                    <button type="submit" class="btn btn-primary" disabled="@Busy">@T("Send")</button>
+                    <button type="button" class="btn" @onclick="ShareAsync" disabled="@Busy">@T("Share a file")</button>
+                </div>
+            </form>
+        }
+        else
+        {
+            <p class="hint">@T("You can read and write here once another member of this chat opens their chats.")</p>
+        }
+    }
+}
+else if (Loaded)
+{
+    <header class="page-head"><a class="btn btn-small" href="chat">@T("Back")</a></header>
+    <Messages Error="@Error" />
+}
+else
+{
+    <p class="loading" role="status">@T("Loading...")</p>
+}
+
+@code {
+    // Pictures up to this size are shown in the chat itself.
+    private const long PreviewBytes = 3 * 1024 * 1024;
+    private static readonly string[] PreviewTypes = ["image/jpeg", "image/png", "image/gif", "image/webp"];
+
+    private readonly CancellationTokenSource leaving = new();
+    private readonly Dictionary<Guid, string> pictures = [];
+    private readonly HashSet<Guid> asked = [];
+    private OpenChat? chat;
+    private IReadOnlyList<ChatPersonDto> people = [];
+    private bool about;
+    private string text = string.Empty;
+    private string newName = string.Empty;
+    private Guid adding;
+    private string? sure;
+
+    [Parameter]
+    public Guid Id { get; set; }
+
+    private bool IsGroup => chat?.Detail?.Summary.Kind == "group";
+
+    private List<ChatPersonDto> Outside => [.. people.Where(p => chat!.Detail!.Members.All(m => m.UserId != p.Id))];
+
+    protected override async Task LoadAsync()
+    {
+        await Chat.StartAsync();
+        if (!Chat.IsUnlocked)
+        {
+            Navigation.NavigateTo("chat");
+            return;
+        }
+
+        chat = await Chat.OpenAsync(Id);
+        newName = chat.Detail!.Summary.Name;
+        _ = PicturesAsync();
+        _ = PollAsync();
+    }
+
+    // There are no push messages: an open chat asks every few seconds whether there is news.
+    private async Task PollAsync()
+    {
+        try
+        {
+            using var timer = new PeriodicTimer(Chat.PollInterval);
+            while (await timer.WaitForNextTickAsync(leaving.Token))
+            {
+                try
+                {
+                    var row = (await Chat.ListAsync(leaving.Token)).FirstOrDefault(c => c.Id == Id);
+                    if (row is null)
+                    {
+                        // Removed from it, or it was deleted.
+                        await InvokeAsync(() => Navigation.NavigateTo("chat"));
+                        return;
+                    }
+
+                    if (chat is not null && await Chat.NewsAsync(chat, row.LastSeq, leaving.Token))
+                    {
+                        _ = PicturesAsync();
+                        await InvokeAsync(StateHasChanged);
+                    }
+                }
+                catch (PortalClientException)
+                {
+                    // The next round tries again.
+                }
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // The page was left.
+        }
+    }
+
+    // Shared pictures are decrypted and shown in the chat.
+    private async Task PicturesAsync()
+    {
+        var files = chat!.Lines.Select(l => l.Content?.File).OfType<ChatAttachment>()
+            .Where(f => f.Size <= PreviewBytes && PreviewTypes.Contains(f.Type) && asked.Add(f.Id)).ToList();
+        foreach (var file in files)
+        {
+            try
+            {
+                if (await Chat.FileAsync(file, leaving.Token) is { } data)
+                {
+                    pictures[file.Id] = $"data:{file.Type};base64,{Convert.ToBase64String(data)}";
+                    await InvokeAsync(StateHasChanged);
+                }
+            }
+            catch (Exception ex) when (ex is PortalClientException or OperationCanceledException)
+            {
+                // The picture stays a file to open.
+            }
+        }
+    }
+
+    private async Task SendAsync()
+    {
+        var words = text.Trim();
+        if (words.Length > 0 && await RunAsync(() => Chat.SendAsync(chat!, words)))
+        {
+            text = string.Empty;
+        }
+    }
+
+    private async Task ShareAsync()
+    {
+        if (await Platform.PickFileAsync() is { } file && await RunAsync(() => Chat.SendFileAsync(chat!, file, text.Trim())))
+        {
+            text = string.Empty;
+            _ = PicturesAsync();
+        }
+    }
+
+    private Task OpenFileAsync(ChatAttachment file) => RunAsync(async () =>
+    {
+        var data = await Chat.FileAsync(file) ?? throw new PortalClientException(PortalFailure.Refused, "This file is no longer available.");
+        await Platform.SaveFileAsync(file.Name, file.Type, data);
+    });
+
+    private async Task DeleteMessageAsync(Guid id)
+    {
+        sure = null;
+        await RunAsync(() => Chat.DeleteMessageAsync(chat!, id));
+    }
+
+    private async Task ToggleAboutAsync()
+    {
+        about = !about;
+        sure = null;
+        if (about && people.Count == 0)
+        {
+            await RunAsync(async () => people = (await Chat.ChoicesAsync()).People);
+            adding = Outside.FirstOrDefault()?.Id ?? Guid.Empty;
+        }
+    }
+
+    private Task RenameAsync() => RunAsync(() => Chat.RenameAsync(chat!, newName));
+
+    private async Task AddAsync()
+    {
+        if (Outside.FirstOrDefault(p => p.Id == adding) is { } person)
+        {
+            await RunAsync(() => Chat.AddMemberAsync(chat!, person));
+            adding = Outside.FirstOrDefault()?.Id ?? Guid.Empty;
+        }
+    }
+
+    private async Task RemoveAsync(Guid memberId)
+    {
+        sure = null;
+        await RunAsync(() => Chat.RemoveMemberAsync(chat!, memberId));
+        adding = Outside.FirstOrDefault()?.Id ?? Guid.Empty;
+    }
+
+    private async Task LeaveAsync()
+    {
+        if (await RunAsync(() => Chat.RemoveMemberAsync(chat!, Chat.Me)))
+        {
+            Navigation.NavigateTo("chat");
+        }
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (await RunAsync(() => Chat.DeleteAsync(Id)))
+        {
+            Navigation.NavigateTo("chat");
+        }
+    }
+
+    private string? SystemLine(ChatMessageDto m)
+    {
+        var who = m.SenderId == Chat.Me ? T("You") : m.SenderName;
+        return m.Event switch
+        {
+            ChatApi.Events.Created => F("{0} made the group {1}.", who, m.Subject),
+            ChatApi.Events.Added => F("{0} added {1}.", who, m.Subject),
+            ChatApi.Events.Removed => F("{0} removed {1}.", who, m.Subject),
+            ChatApi.Events.Left => F("{0} left the group.", m.Subject),
+            ChatApi.Events.Renamed => F("{0} named the group {1}.", who, m.Subject),
+            ChatApi.Events.NewKeys => F("{0} set a new chat password. Their security code changed.", m.Subject),
+            _ => null,
+        };
+    }
+
+    private string Size(long bytes) => bytes >= 1024 * 1024
+        ? (bytes / 1048576.0).ToString("0.0", Text.Culture) + " MB"
+        : Math.Max(1, bytes / 1024).ToString(Text.Culture) + " kB";
+
+    public void Dispose()
+    {
+        leaving.Cancel();
+        leaving.Dispose();
+    }
+}

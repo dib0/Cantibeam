@@ -1,0 +1,39 @@
+@* A member's profile photo, or the first letters of the name without one. *@
+@inject ChatSession Chat
+
+@if (address is not null)
+{
+    <img class="avatar @Class" alt="" src="@address" />
+}
+else
+{
+    <span class="avatar @Class" aria-hidden="true">@Letters</span>
+}
+
+@code {
+    private string? address;
+    private (Guid?, int) shown;
+
+    [Parameter, EditorRequired]
+    public string Name { get; set; } = string.Empty;
+
+    [Parameter]
+    public Guid? UserId { get; set; }
+
+    [Parameter]
+    public int PhotoVersion { get; set; }
+
+    [Parameter]
+    public string? Class { get; set; }
+
+    private string Letters => string.Concat(Name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => char.ToUpperInvariant(w[0])));
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (shown != (UserId, PhotoVersion))
+        {
+            shown = (UserId, PhotoVersion);
+            address = UserId is { } id ? await Chat.PhotoAsync(id, PhotoVersion) : null;
+        }
+    }
+}

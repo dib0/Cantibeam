@@ -2,22 +2,51 @@
 @* Who is signed in, the song statistics, the portal's own pages and signing out. *@
 
 <header class="page-head"><h1>@T("More")</h1></header>
-<Messages Error="@Error" />
+<Messages Error="@Error" Done="@Done" />
 
 @if (Session.Profile is { } profile)
 {
     <section class="card">
-        <p class="row-title">@profile.UserName</p>
-        <p class="row-sub">@profile.OrganisationName · @Session.PortalText</p>
+        <div class="row row-start">
+            <Avatar Name="@profile.UserName" UserId="profile.Id" PhotoVersion="@(Chat.Account?.PhotoVersion ?? 0)" Class="avatar-large" />
+            <span class="row-main">
+                <span class="row-title">@(Chat.Account?.Name ?? profile.UserName)</span>
+                <span class="row-sub">@profile.OrganisationName · @Session.PortalText</span>
+            </span>
+        </div>
+        @if (Chat.Account is { } account)
+        {
+            <form @onsubmit="RenameAsync" @onsubmit:preventDefault>
+                <label for="my-name">@T("Your name")</label>
+                <input id="my-name" type="text" maxlength="100" @bind="name" />
+                <div class="actions">
+                    <button type="submit" class="btn btn-small" disabled="@Busy">@T("Save name")</button>
+                    <button type="button" class="btn btn-small" @onclick="PhotoAsync" disabled="@Busy">@T("Choose a photo")</button>
+                    @if (account.PhotoVersion > 0)
+                    {
+                        <button type="button" class="btn btn-small" @onclick="() => RunAsync(() => Chat.RemovePhotoAsync())" disabled="@Busy">@T("Remove photo")</button>
+                    }
+                </div>
+            </form>
+        }
     </section>
 }
 
 <ul class="rows">
+    <li><a class="row" href="notes"><span class="row-main"><span class="row-title">@T("Notes")</span><span class="row-sub">@T("Short notes members leave each other.")</span></span></a></li>
     <li><a class="row" href="statistics"><span class="row-main"><span class="row-title">@T("Song statistics")</span><span class="row-sub">@T("How often each song was used.")</span></span></a></li>
     <li><button type="button" class="row" @onclick="@(() => OpenAsync(string.Empty))"><span class="row-main"><span class="row-title">@T("Open the portal")</span><span class="row-sub">@T("For Bibles and media, members, templates and your profile.")</span></span></button></li>
     <li><button type="button" class="row" @onclick="@(() => OpenAsync("privacy"))"><span class="row-main"><span class="row-title">@T("Privacy")</span></span></button></li>
 </ul>
 
+@if (Chat.IsUnlocked)
+{
+    <section class="card">
+        <h2>@T("Lock chats")</h2>
+        <p class="hint">@T("Removes your chat key from this phone. Next time you enter your chat password again.")</p>
+        <button type="button" class="btn" @onclick="Chat.LockAsync">@T("Lock chats")</button>
+    </section>
+}
 <section class="card">
     <h2>@T("Sign out")</h2>
     <p class="hint">@T("Unlinks this phone from the portal. Nothing on the portal is deleted.")</p>
@@ -39,7 +68,11 @@
     [Inject]
     private IMobilePlatform Platform { get; set; } = null!;
 
+    [Inject]
+    private ChatSession Chat { get; set; } = null!;
+
     private bool confirming;
+    private string name = string.Empty;
 
     private static string Version => typeof(More).Assembly.GetName().Version is { } v ? $"{v.Major}.{v.Minor}" : string.Empty;
 
@@ -48,6 +81,19 @@
         if (Session.Profile is null)
         {
             await Session.RememberAsync((await Client.OverviewAsync()).Profile);
+        }
+
+        await Chat.StartAsync();
+        name = Chat.Account?.Name ?? string.Empty;
+    }
+
+    private Task RenameAsync() => RunAsync(() => Chat.SetNameAsync(name), "Your name was saved.");
+
+    private async Task PhotoAsync()
+    {
+        if (await Platform.PickPhotoAsync() is { } picture)
+        {
+            await RunAsync(() => Chat.SetPhotoAsync(picture), "Your photo was saved.");
         }
     }
 

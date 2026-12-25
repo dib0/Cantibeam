@@ -23,6 +23,12 @@ public sealed class MobileSession(IMobilePlatform platform, HttpClient http, Mob
     /// <summary>The client of the member API; null while the app is not linked.</summary>
     public MemberClient? Client { get; private set; }
 
+    /// <summary>The client of the chat; null while the app is not linked.</summary>
+    public ChatClient? Chat { get; private set; }
+
+    /// <summary>Raised when the app became linked or unlinked; the menu shows only while it is linked.</summary>
+    public event Action? Changed;
+
     /// <summary>The portal's address as it was entered; the default until one is.</summary>
     public string PortalText { get; private set; } = DefaultPortal;
 
@@ -70,6 +76,8 @@ public sealed class MobileSession(IMobilePlatform platform, HttpClient http, Mob
         {
             _starting.Release();
         }
+
+        Changed?.Invoke();
     }
 
     /// <summary>
@@ -89,6 +97,7 @@ public sealed class MobileSession(IMobilePlatform platform, HttpClient http, Mob
         await platform.WriteAsync(PortalKey, PortalText);
         Open(portal);
         await Client!.AcceptTokensAsync(tokens, cancellationToken);
+        Changed?.Invoke();
     }
 
     /// <summary>
@@ -118,10 +127,13 @@ public sealed class MobileSession(IMobilePlatform platform, HttpClient http, Mob
     public async Task ForgetAsync()
     {
         await SaveAsync(null);
+        await platform.WriteAsync(ChatSession.KeyName, null); // The chat key belongs to the member who was linked.
         _portal?.Dispose();
         _portal = null;
         Client = null;
+        Chat = null;
         Profile = null;
+        Changed?.Invoke();
     }
 
     /// <summary>Notes who uses the app, and follows the language the portal uses for them.</summary>
@@ -157,5 +169,6 @@ public sealed class MobileSession(IMobilePlatform platform, HttpClient http, Mob
         _portal?.Dispose();
         _portal = MemberClient.ForMobile(http, portal, this);
         Client = new MemberClient(_portal);
+        Chat = new ChatClient(_portal);
     }
 }

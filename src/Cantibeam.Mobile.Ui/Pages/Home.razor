@@ -3,9 +3,15 @@
 
 @if (overview is { } o)
 {
-    <header class="page-head">
-        <p class="eyebrow">@o.Profile.OrganisationName</p>
-        <h1>@F("Hello {0}", o.Profile.UserName)</h1>
+    <header class="page-head home-head">
+        <div>
+            <p class="eyebrow">@o.Profile.OrganisationName</p>
+            <h1>@F("Hello {0}", o.Profile.UserName)</h1>
+        </div>
+        @if (logo is not null)
+        {
+            <img class="org-logo" alt="@o.Profile.OrganisationName" src="@logo" />
+        }
     </header>
     <Messages Error="@Error" />
 
@@ -87,11 +93,16 @@ else
 
 @code {
     private MemberOverviewDto? overview;
+    private string? logo;
+
+    [Inject]
+    private ChatSession Chat { get; set; } = null!;
 
     protected override async Task LoadAsync()
     {
         overview = await Client.OverviewAsync();
         await Session.RememberAsync(overview.Profile);
+        logo = await Chat.LogoAsync(overview.Profile.LogoVersion);
     }
 
     private Task ReloadAsync() => RunAsync(LoadAsync);

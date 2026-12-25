@@ -2,6 +2,8 @@
 @implements IDisposable
 @inject MobileText Text
 @inject MobileSession Session
+@inject ChatSession Chat
+@inject NavigationManager Navigation
 
 <div class="app">
     <main class="app-main">
@@ -13,16 +15,50 @@
             <NavLink class="tab" href="" Match="NavLinkMatch.All"><span class="tab-glyph" aria-hidden="true">◉</span>@Text.T("Overview")</NavLink>
             <NavLink class="tab" href="schedules"><span class="tab-glyph" aria-hidden="true">☰</span>@Text.T("Schedules")</NavLink>
             <NavLink class="tab" href="songs"><span class="tab-glyph" aria-hidden="true">♪</span>@Text.T("Songs")</NavLink>
-            <NavLink class="tab" href="notes"><span class="tab-glyph" aria-hidden="true">✉</span>@Text.T("Notes")</NavLink>
+            <NavLink class="tab" href="chat">
+                <span class="tab-glyph" aria-hidden="true">✉</span>
+                @Text.T("Chat")
+                @if (Chat.Unread > 0)
+                {
+                    <span class="tab-count">@Chat.Unread<span class="visually-hidden"> @Text.T("unread")</span></span>
+                }
+            </NavLink>
             <NavLink class="tab" href="more"><span class="tab-glyph" aria-hidden="true">⋯</span>@Text.T("More")</NavLink>
         </nav>
     }
 </div>
 
 @code {
-    protected override void OnInitialized() => Text.Changed += Refresh;
+    // The layout is drawn before the first page read the stored link, so it reads it too and draws the menu again
+    // when the app turns out to be linked (or becomes linked or unlinked later).
+    protected override async Task OnInitializedAsync()
+    {
+        Text.Changed += Refresh;
+        Session.Changed += Linked;
+        Chat.Changed += Refresh;
+        Navigation.LocationChanged += Moved;
+        await Session.StartAsync();
+        await CountAsync();
+    }
 
-    public void Dispose() => Text.Changed -= Refresh;
+    public void Dispose()
+    {
+        Text.Changed -= Refresh;
+        Session.Changed -= Linked;
+        Chat.Changed -= Refresh;
+        Navigation.LocationChanged -= Moved;
+    }
 
     private void Refresh() => _ = InvokeAsync(StateHasChanged);
+
+    private void Linked() => _ = InvokeAsync(async () =>
+    {
+        StateHasChanged();
+        await CountAsync();
+    });
+
+    // Unread chat messages are counted again on every move through the app.
+    private void Moved(object? sender, LocationChangedEventArgs e) => _ = InvokeAsync(CountAsync);
+
+    private Task CountAsync() => Session.IsLinked ? Chat.CountAsync() : Task.CompletedTask;
 }
