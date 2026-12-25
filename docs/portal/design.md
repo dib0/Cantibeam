@@ -41,9 +41,9 @@ a global query filter on it, so a forgotten `Where` cannot leak data between org
 ## Roles and rules
 
 - A user belongs to exactly one organisation. Removing a member deletes the account at once.
-- Owner: organisation settings, members, invitations, app links, retention, LLM key, deletion. There can be several
+- Owner: organisation settings and logo, members, invitations, app links, retention, LLM key, deletion. There can be several
   owners; the last owner cannot be demoted or removed.
-- Member: plans schedules, edits songs, writes notes; may link a Cantibeam app when an owner allowed it.
+- Member: plans schedules, edits songs, writes notes, chats; may link a Cantibeam app when an owner allowed it.
 - Deleting an organisation marks it; for 14 days an owner can restore it, after that a background job removes the
   data, the files and every account.
 
@@ -86,6 +86,62 @@ a global query filter on it, so a forgotten `Where` cannot leak data between org
   optional), downloads into the schedules folder (default `Documents\Cantibeam`) and opens it. The open schedule
   is sent to the portal only with *Send as draft*.
 
+## Chat (`/chat`, `/chat/api`, `/api/v1/member/chat`)
+
+Members of one organisation write each other, one to one or in groups, in the portal and in the mobile app.
+Messages and shared files are end-to-end encrypted: the portal stores and forwards them but cannot read them.
+
+- **Groups.** Any member makes a group and is its admin. Admins rename the group, add and remove members, make
+  other members admin and delete the group; every member may leave. When the last admin leaves, the member who is
+  longest in the group becomes admin; the last member leaving deletes the group. A direct chat is a chat of two
+  members and exists once for each pair.
+- **Groups for a service.** A group can be made for a schedule (from the schedule's page, *Chat about this
+  service*): its name and the members with a task are filled in. It is deleted when the schedule is deleted for
+  good (by hand from the trash, or by retention), and shows that day.
+- **Name and photo.** The name is the member's display name. A profile photo is a JPEG, PNG or WebP of at most
+  300 kB (checked by its first bytes), which the browser or phone scales to 256 pixels first. An owner sets a logo
+  or photo for the organisation in the same way (kept in shape, at most 512 pixels); it shows in the menu bar, on
+  the organisation's page and on the app's overview.
+- **Keys.** Each member has a P-256 key pair (ECDH), made on the device. The private key is encrypted with a key
+  from the member's **chat password** (PBKDF2-HMAC-SHA256, 600,000 iterations, AES-256-GCM) and kept by the portal
+  in that form, so every device of the member opens it with the chat password. The portal never gets the password
+  and cannot reset it. A browser keeps the opened key as a non-extractable key in IndexedDB (until *Lock chats*),
+  a phone in its protected storage (until locking or unlinking).
+- **Chat keys.** Each chat has an AES-256 key with a version. It is given to each member in an envelope: a
+  one-time P-256 key, ECDH with the member's public key, HKDF-SHA256, AES-256-GCM, bound to the chat and the
+  version. After a member leaves or is removed, the next device that writes makes a new key (version + 1) for
+  those who remain; someone added later cannot read what was written before. A member who has chat keys but not
+  the chat's key yet (they had no chat password when they were added, or set a new one) gets it from the first
+  other member's device that has it and is open.
+- **Messages** are AES-256-GCM under the chat's key, bound to the chat, the key version and the sender. Files are
+  encrypted on the device with a key of their own, which travels in the message; the portal stores the ciphertext
+  with the organisation's file encryption on top. Unsent uploads are removed after a day, files after
+  `Portal:ChatFileDays`.
+- **The chat page** is drawn by a script in the browser (`wwwroot/js/chat`), not by Blazor Server, so decrypted
+  text never passes the server. It calls `/chat/api` with the sign-in cookie and the antiforgery token; the app
+  calls the same routes under `/api/v1/member/chat` with its token. Both poll every few seconds while a chat is
+  open; there are no push notifications.
+- **Security code.** Each member's public key has a code of thirty digits. Two members who compare codes (in
+  person or on the phone) know that the portal did not hand out another key.
+
+What the portal can see: who is in which chat, group names, when and how much is written, the size of files.
+What this design does not give: messages are not signed and there is no forward secrecy (no ratchet), so someone
+who obtains a chat's key can read that version's messages; a portal that is taken over could hand a member a false
+public key or add a member, which shows as a line in the chat and in the security codes, but is not prevented. A
+forgotten chat password means new keys: earlier messages come back only when another member's device hands over
+the chat's keys.
+
+| Method and path (under both prefixes) | Purpose |
+| --- | --- |
+| `GET /me`, `PUT /identity`, `PUT /name`, `PUT`/`DELETE /photo`, `GET /photo/{userId}` | The member's chat account, keys, name and photo |
+| `GET`/`PUT /logo` | The organisation's logo (`PUT`: owners) |
+| `GET /choices` | Members to write to, coming services |
+| `GET`/`POST /conversations`, `GET`/`PATCH`/`DELETE /conversations/{id}` | Chats: list, make, read, rename, delete |
+| `POST /conversations/{id}/members`, `PATCH`/`DELETE /conversations/{id}/members/{memberId}` | Add, make admin, remove or leave |
+| `POST /conversations/{id}/keys` | Envelopes for a new key version, or for members who wait for the current one |
+| `GET`/`POST /conversations/{id}/messages`, `POST /conversations/{id}/read`, `DELETE /messages/{id}` | Read (paged), write, mark read, delete |
+| `POST /conversations/{id}/files`, `GET /files/{id}` | Encrypted files |
+
 ## Configuration
 
 `appsettings.json`, overridden by environment variables (`__` separates sections), for example:
@@ -96,6 +152,8 @@ a global query filter on it, so a forgotten `Where` cannot leak data between org
 | `Portal:PublicUrl` | `Portal__PublicUrl` | taken from the request |
 | `Portal:RegistrationEnabled` | `Portal__RegistrationEnabled` | `true` |
 | `Portal:MasterKey` | `Portal__MasterKey` | generated in `<data>/keys` |
+| `Portal:MaxChatFileMegabytes` | `Portal__MaxChatFileMegabytes` | `25` (the largest file shared in a chat) |
+| `Portal:ChatFileDays` | `Portal__ChatFileDays` | `90` (days a shared file is kept; `0` keeps them) |
 | `Database:Provider` | `Database__Provider` | `Sqlite` (`MySql`, `SqlServer`) |
 | `Database:ConnectionString` | `Database__ConnectionString` | `Data Source=<data>/portal.db` |
 | `Smtp:Host`, `Port`, `UserName`, `Password`, `From`, `Security` | `Smtp__Host` ... | none: mail is written to `<data>/mail` |

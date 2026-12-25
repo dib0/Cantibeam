@@ -15,6 +15,8 @@ Settings live in `appsettings.json` next to the application and can be overridde
 | `Portal:RegistrationEnabled` | `Portal__RegistrationEnabled` | `true` |
 | `Portal:MasterKey` | `Portal__MasterKey` | generated into `<data>/keys/master.key` |
 | `Portal:MaxUploadMegabytes` | `Portal__MaxUploadMegabytes` | `1024` |
+| `Portal:MaxChatFileMegabytes` | `Portal__MaxChatFileMegabytes` | `25` (the largest file members share in a chat) |
+| `Portal:ChatFileDays` | `Portal__ChatFileDays` | `90` (days a file shared in a chat is kept; `0` keeps them) |
 | `Portal:Operator` | `Portal__Operator` | empty (who runs the portal, named in the privacy statement) |
 | `Portal:PrivacyContact` | `Portal__PrivacyContact` | empty (e-mail address for privacy requests) |
 | `Portal:AdminEmail` | `Portal__AdminEmail` | empty: no administration pages (the address of the one administrator of `/admin`) |

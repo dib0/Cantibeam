@@ -234,6 +234,16 @@ notes and statistics; create schedules, change date, title and status, add, move
 write notes. An edit takes the schedule's edit lock for the length of the call and is refused while someone edits
 the schedule on the portal, so the app never holds a schedule and never overwrites an open editor.
 
+### S4c Chat
+
+Members write each other in the portal (`/chat`) and in the mobile app, one to one or in groups; a group can be made
+for a service and then disappears with its schedule. Messages and files are encrypted on the member's device
+(`ChatCrypto` in the app, `wwwroot/js/chat/crypto.js` in the browser; both read each other's output, which a shared
+set of test vectors checks). The member's private key is opened with a chat password the portal never gets;
+`ChatService` only stores public keys, wrapped keys, ciphertext and who is in which chat. The chat page is drawn by
+a script, not by Blazor Server, so decrypted text does not pass the server. Devices poll for news. The design, its
+routes and its limits are in `docs/portal/design.md`.
+
 ### S5 Sync
 
 Every 10 minutes and at start, `PortalSync` runs `SyncEngine`: songs and usage records are exchanged through
@@ -260,7 +270,8 @@ record and file by the `RetentionJob`.
 
 ### S8 Retention
 
-Every hour the `RetentionJob` removes schedules (with their notes and files) `RetentionDays` after their date,
+Every hour the `RetentionJob` removes schedules (with their notes, files and chat groups) `RetentionDays` after their date,
+files shared in a chat after `ChatFileDays`,
 organisations past their restore period, unconfirmed registrations, expired codes and tokens, tombstones older
 than 90 days, activity log entries older than a year, and registered AI clients that no link used for 90 days.
 
@@ -464,6 +475,15 @@ erDiagram
     PortalSchedule ||--o{ Note : "is about"
     PortalSchedule ||--o{ StoredFile : "media of"
     LibraryFile |o--o| StoredFile : content
+    Organisation ||--o{ ChatConversation : has
+    PortalSchedule |o--o{ ChatConversation : "group for"
+    ChatConversation ||--o{ ChatMember : has
+    ChatConversation ||--o{ ChatKey : "per member and version"
+    ChatConversation ||--o{ ChatMessage : holds
+    ChatConversation ||--o{ ChatFile : shares
+    PortalUser ||--o| ChatIdentity : has
+    PortalUser ||--o| ProfilePhoto : has
+    Organisation ||--o| OrganisationLogo : has
 ```
 
 | Entity | Holds | Notes |
@@ -473,6 +493,11 @@ erDiagram
 | `Invitation` | Address, token hash, expiry (7 days) | |
 | `PortalSchedule` | Date, title, status, items as schedule-format JSON, version, lock holder and expiry | Media items refer to `portal-file:<id>`. |
 | `Note` | Author, recipient, optional schedule, text (at most 4000 characters), read time | |
+| `ChatIdentity` | A member's public key, and the private key encrypted under the chat password (salt, iterations), version | The portal cannot open the private key. |
+| `ChatConversation`, `ChatMember` | Kind (group or direct), name, optional schedule, key version, "needs a new key" flag, last sequence number; per member: admin flag, last read | A direct chat exists once for each pair; a group for a schedule is deleted with it. |
+| `ChatKey` | The chat's key for one member in one version, as an envelope only that member can open | |
+| `ChatMessage`, `ChatFile` | Sequence number, sender, time, key version, ciphertext; a file's size and uploader | Lines of the portal itself (made, added, left) are plain. |
+| `ProfilePhoto`, `OrganisationLogo` | A small picture with its type and version | At most 300 kB. |
 | `LibrarySong` | The song (title, author, CCLI, lyrics, translations), modification time, change version, deleted flag | Keyed by (organisation, id) so restored libraries keep their ids. |
 | `LibraryFile` | Kind (Bible or media), name, size, SHA-256, modification time, change version, deleted flag | Content in a `StoredFile`. |
 | `SongUseRecord` | Song title, author, CCLI, copyright, time used, sending app link | Keyed by (organisation, device-made id), so a resend is harmless. |
@@ -869,6 +894,9 @@ folder in `CANTIBEAM_HOME`, or `data` beside the executable when a file named `p
 | Accounts, organisations, schedules, songs, notes, statistics | Database | Server access control; passwords as Argon2id (19 MiB, 2 iterations); tokens and codes as SHA-256 hashes; AI key encrypted with the organisation's data key |
 | Files (media, Bibles, presentations) | `<data>/organisations/<id>/files/*.bin` | AES-256-GCM in 64 KiB chunks, per-file nonce prefix, chunk index and last-chunk flag authenticated |
 | Data keys | Database (`Organisation.WrappedDataKey`) | AES-256-GCM with the master key |
+| Chat messages, chat keys, members' chat key pairs | Database | Encrypted on the members' devices (AES-256-GCM; P-256 ECDH envelopes; the private key under the member's chat password, PBKDF2-SHA256, 600,000 iterations); the portal holds no key that opens them |
+| Files shared in a chat | `<data>/organisations/<id>/files/*.bin` | Encrypted on the device, and with the organisation's file encryption on top |
+| Profile photos, the organisation's logo | Database | Server access control; at most 300 kB each |
 | Master key | `<data>/keys/master.key` (mode 600) or `Portal__MasterKey` | File system or secret store |
 | Cookie keys | `<data>/keys/dataprotection` | ASP.NET Core Data Protection |
 | Unsent mail (no SMTP) | `<data>/mail/*.eml` | File system; for test installations only |
@@ -928,6 +956,10 @@ only the lyrics page loosens it when the operator adds custom HTML.
   pages and downloads do not depend on it.
 - **Texts in the portal database are not encrypted separately** (only files and the AI key are); they rely on the
   protection of the database server and its backups.
+- **Chat is end-to-end encrypted, with limits.** The portal sees who writes whom and when, not what. Messages are
+  not signed and there is no forward secrecy; a portal that is taken over could hand out a false public key, which
+  members can detect by comparing security codes but which is not prevented. There are no push notifications: the
+  page and the app ask for news while they are open.
 - **The master key cannot be changed** (accepted risk). It wraps every organisation's data key; changing it makes
   stored files unreadable. Operators keep a copy of the key apart from the data backup and test restores.
 - **Last change wins** for songs edited in two places between two syncs.

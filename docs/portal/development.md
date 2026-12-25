@@ -47,6 +47,14 @@ stay on the portal's web pages.
   has the kind `Mobile`. Every member may link the app, also one who may not link a church computer. The refresh
   token is kept in the phone's protected storage. The link is listed under *Linked apps* and removed there, or by
   signing out in the app.
+- **Chat**: `ChatService` and `ChatEndpoints` (the same routes at `/chat/api` for the chat page and at
+  `/api/v1/member/chat` for the app). Messages are encrypted on the device: `ChatCrypto` in .NET and
+  `wwwroot/js/chat/crypto.js` in the browser must stay each other's mirror. `tests/remote-pages/chat-vectors.json`
+  holds vectors made by both; `ChatCryptoTests` and `chat-crypto.test.js` read them, so change both sides together
+  and never the format of what is already stored. The chat page (`wwwroot/js/chat/chat.js`) is drawn by script, not
+  by Blazor, so decrypted text does not pass the server; its texts come from `Chat.razor` (`Texts()`), and
+  `ChatComponentTests` checks that the script and that list ask for the same texts. The design is in
+  [design.md](design.md#chat-chat-chatapi-apiv1memberchat).
 - **Member API**: `/api/v1/member/*` (`MemberApi.cs`, `MemberPlanner`), for tokens of a mobile link only; a desktop
   or assistant token gets 403, and a mobile token gets 403 on the sync API and on `/mcp`. Everything runs as the
   member, through the same services as the pages. A change takes the schedule's edit lock for the length of the
