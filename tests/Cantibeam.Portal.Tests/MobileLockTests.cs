@@ -21,10 +21,19 @@ public sealed partial class MobileAppTests
         Assert.Equal(!locked, layout.Markup.Contains("class=\"tabs\"", StringComparison.Ordinal));
     });
 
+    // The More page once it read everything: before that it is drawn again, and a field found earlier is gone.
+    private static IRenderedComponent<More> LoadedMore(BunitContext app)
+    {
+        var more = app.Render<More>();
+        more.WaitForAssertion(() => Assert.NotNull(more.Find("#my-name")), TimeSpan.FromSeconds(20));
+        return more;
+    }
+
     private static async Task EnterAsync(IRenderedComponent<MainLayout> layout, string pin)
     {
-        layout.Find("#lock-pin").Change(pin);
-        await layout.Find("form.lock").SubmitAsync();
+        Set(layout, "#lock-pin", pin);
+        layout.WaitForAssertion(() => layout.Find("form.lock").Submit());
+        await Task.CompletedTask;
     }
 
     [Fact]
@@ -37,13 +46,14 @@ public sealed partial class MobileAppTests
         Locked(layout, false);
 
         // Setting the PIN code: 4 to 8 digits, twice the same.
-        var more = app.Render<More>();
+        var more = LoadedMore(app);
         Wait(more, "Ask for a PIN code when the app is opened");
         async Task SetAsync(string pin, string again)
         {
-            more.Find("#pin-new").Change(pin);
-            more.Find("#pin-again").Change(again);
-            await more.Find("#pin-new").Closest("form")!.SubmitAsync();
+            Set(more, "#pin-new", pin);
+            Set(more, "#pin-again", again);
+            more.WaitForAssertion(() => more.Find("#pin-new").Closest("form")!.Submit());
+            await Task.CompletedTask;
         }
 
         await SetAsync("123", "123");
@@ -74,19 +84,20 @@ public sealed partial class MobileAppTests
         Locked(layout, false);
 
         // The time is a setting: at once, or up to ten minutes.
-        more = app.Render<More>();
+        more = LoadedMore(app);
         Wait(more, "Lock the app");
         Assert.Equal(["At once when I leave the app", "After 1 minute", "After 2 minutes", "After 5 minutes", "After 10 minutes"],
             more.FindAll("#lock-after option").Select(o => o.TextContent));
-        more.Find("#lock-after").Change("10");
-        Assert.Equal((10, "10"), (appLock.Minutes, phone.Stored[AppLock.AfterKey]));
+        Set(more, "#lock-after", "10");
+        more.WaitForAssertion(() => Assert.Equal((10, "10"), (appLock.Minutes, phone.Stored.GetValueOrDefault(AppLock.AfterKey))));
         phone.LeaveFor(TimeSpan.FromMinutes(9));
         Locked(layout, false);
         phone.LeaveFor(TimeSpan.FromMinutes(10));
         Locked(layout, true);
         await EnterAsync(layout, "2580");
         Locked(layout, false);
-        more.Find("#lock-after").Change("0");
+        Set(more, "#lock-after", "0");
+        more.WaitForAssertion(() => Assert.Equal(0, appLock.Minutes));
         phone.LeaveFor(TimeSpan.Zero);
         Locked(layout, true);
         await appLock.SetMinutesAsync(7); // Not one of the choices.
@@ -119,11 +130,11 @@ public sealed partial class MobileAppTests
         Assert.False(phone.Stored.ContainsKey(AppLock.FailsKey));
 
         // Fingerprint or face: only on a phone that has one, and only after it recognised the person once.
-        more = app.Render<More>();
+        more = LoadedMore(app);
         Wait(more, "To open the app with your fingerprint or face, set one up in the phone's settings first.");
         Assert.False(await appLock.SetBiometricsAsync(true, "Unlock Cantibeam", "Cancel"));
         phone.HasBiometrics = true;
-        more = app.Render<More>();
+        more = LoadedMore(app);
         Wait(more, "Turn on fingerprint or face");
         phone.Recognised = false;
         Click(more, "Turn on fingerprint or face");
@@ -158,15 +169,16 @@ public sealed partial class MobileAppTests
         await UntilAsync(() => Task.FromResult(Address(app).EndsWith("/notes", StringComparison.Ordinal)));
 
         // Turning it off again, and removing the lock with the PIN code.
-        more = app.Render<More>();
+        more = LoadedMore(app);
         Click(more, "Turn off fingerprint or face");
         Wait(more, "Turn on fingerprint or face");
         Assert.False(phone.Stored.ContainsKey(AppLock.BiometricsKey));
         Assert.False(await appLock.UnlockWithBiometricsAsync("Unlock Cantibeam", "Cancel"));
         async Task RemoveAsync(string pin)
         {
-            more.Find("#pin-current").Change(pin);
-            await more.Find("#pin-current").Closest("form")!.SubmitAsync();
+            Set(more, "#pin-current", pin);
+            more.WaitForAssertion(() => more.Find("#pin-current").Closest("form")!.Submit());
+            await Task.CompletedTask;
         }
 
         await RemoveAsync("9999");

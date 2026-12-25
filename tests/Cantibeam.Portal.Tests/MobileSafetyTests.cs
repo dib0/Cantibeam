@@ -35,7 +35,7 @@ public sealed partial class MobileAppTests
         Click(view, "Report");
         Set(view, "#report-reason", "harassment");
         Set(view, "#report-details", "Please look at this");
-        await view.Find("form.card").SubmitAsync();
+        view.WaitForAssertion(() => view.Find("form.card").Submit());
         Wait(view, "Your report was sent.");
         Assert.Empty(view.FindAll("#report-reason"));
         var safety = web.Services.GetRequiredService<Cantibeam.Portal.Services.Chat.ChatSafety>();
@@ -46,7 +46,7 @@ public sealed partial class MobileAppTests
         // Without the text: the box is cleared.
         Click(view, "Report");
         view.WaitForAssertion(() => view.Find("#report-text").Change(false));
-        await view.Find("form.card").SubmitAsync();
+        view.WaitForAssertion(() => view.Find("form.card").Submit());
         await UntilAsync(async () => (await safety.ListReportsAsync(owner.Id, Ct)).Count == 2);
         report = (await safety.ListReportsAsync(owner.Id, Ct))[0];
         Assert.True(report.AboutMessage);
@@ -58,7 +58,7 @@ public sealed partial class MobileAppTests
         Click(view, "Report");
         Wait(view, "Report Mark Member");
         Assert.Empty(view.FindAll("#report-text"));
-        await view.Find("form.card").SubmitAsync();
+        view.WaitForAssertion(() => view.Find("form.card").Submit());
         await UntilAsync(async () => (await safety.ListReportsAsync(owner.Id, Ct)).Count == 3);
         Assert.False((await safety.ListReportsAsync(owner.Id, Ct))[0].AboutMessage);
 
