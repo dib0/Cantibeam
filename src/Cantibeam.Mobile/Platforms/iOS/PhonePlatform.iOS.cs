@@ -15,6 +15,25 @@ public sealed partial class PhonePlatform
     /// <summary>The name under which a notification carries its page.</summary>
     internal const string RouteKey = "route";
 
+    public partial Task<bool> CanUseBiometricsAsync()
+    {
+        using var context = new LocalAuthentication.LAContext();
+        return Task.FromResult(context.CanEvaluatePolicy(LocalAuthentication.LAPolicy.DeviceOwnerAuthenticationWithBiometrics, out _));
+    }
+
+    // Touch ID or Face ID; the phone's own screen has its own cancel button.
+    public async partial Task<bool> BiometricAsync(string title, string cancel)
+    {
+        using var context = new LocalAuthentication.LAContext { LocalizedCancelTitle = cancel };
+        if (!context.CanEvaluatePolicy(LocalAuthentication.LAPolicy.DeviceOwnerAuthenticationWithBiometrics, out _))
+        {
+            return false;
+        }
+
+        var (recognised, _) = await context.EvaluatePolicyAsync(LocalAuthentication.LAPolicy.DeviceOwnerAuthenticationWithBiometrics, title);
+        return recognised;
+    }
+
     public async partial Task<bool> AllowNotificationsAsync()
     {
         var (granted, _) = await UNUserNotificationCenter.Current.RequestAuthorizationAsync(UNAuthorizationOptions.Alert | UNAuthorizationOptions.Sound);

@@ -325,6 +325,10 @@ this password once on every computer or phone you chat on.
 - The Cantibeam app on your phone can show a notification for a new chat message or note: in the app, choose
   *More* and then *Turn on notifications*. The notification names the chat, never what the message says. While the app is closed
   the phone looks for news about every 15 minutes, so a notification can take a while.
+- The app can be locked: in the app, choose *More* and set a PIN code of 4 to 8 digits under *App lock*. After that you
+  can also turn on your fingerprint or face. Under *Lock the app* you choose when the app asks again: at once when you
+  leave it, or after 1, 2, 5 or 10 minutes. Forgot the PIN code? Choose *Forgot your PIN code?* on the lock and sign
+  out; you then link the phone again.
 
 Choose *About this chat* in a group to see its members. An admin can rename the group, add members, remove members, make
 another member admin (*Make admin*) and delete the group (*Delete the group for everyone*). Everyone can leave with *Leave the group*.

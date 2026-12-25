@@ -170,3 +170,8 @@ textarea { resize: vertical; }
 
 /* The message a report is about. */
 .report-quote { border-left: 3px solid var(--line, rgba(255,241,214,.14)); padding-left: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* The lock: alone on the screen. */
+.lock { margin-top: 18vh; }
+.lock h1 { margin: 0 0 14px; font-size: 1.3rem; }
+.lock .link { margin-top: 18px; }

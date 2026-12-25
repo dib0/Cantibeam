@@ -108,6 +108,38 @@ internal sealed class TestPhone(WebFixture web) : IMobilePlatform
         RouteRequested?.Invoke();
     }
 
+    /// <summary>The phone's clock, as the app lock reads it.</summary>
+    public ShiftedClock Clock { get; } = new();
+
+    /// <summary>True when the phone has a fingerprint or face set up.</summary>
+    public bool HasBiometrics { get; set; }
+
+    /// <summary>Whether the phone recognises the person who holds it.</summary>
+    public bool Recognised { get; set; } = true;
+
+    /// <summary>How often the app asked for a fingerprint or face.</summary>
+    public int BiometricPrompts { get; private set; }
+
+    public Task<bool> CanUseBiometricsAsync() => Task.FromResult(HasBiometrics);
+
+    public Task<bool> BiometricAsync(string title, string cancel)
+    {
+        BiometricPrompts++;
+        return Task.FromResult(HasBiometrics && Recognised);
+    }
+
+    public event Action? LeftApp;
+
+    public event Action? CameBack;
+
+    /// <summary>The person goes to another app, and comes back after <paramref name="away"/>.</summary>
+    public void LeaveFor(TimeSpan away)
+    {
+        LeftApp?.Invoke();
+        Clock.Advance(away);
+        CameBack?.Invoke();
+    }
+
     public Task<string?> ReadAsync(string key) => Task.FromResult(Stored.GetValueOrDefault(key));
 
     public Task WriteAsync(string key, string? value)
@@ -144,6 +176,8 @@ public sealed partial class MobileAppTests
         app.Services.AddSingleton<MobileSession>();
         app.Services.AddSingleton<ChatSession>();
         app.Services.AddSingleton<MobileNews>();
+        app.Services.AddSingleton<TimeProvider>(phone.Clock);
+        app.Services.AddSingleton<AppLock>();
         return (app, phone, app.Services.GetRequiredService<MobileSession>());
     }
 
@@ -638,6 +672,7 @@ public sealed partial class MobileAppTests
         app.Services.AddSingleton<MobileSession>();
         app.Services.AddSingleton<ChatSession>();
         app.Services.AddSingleton<MobileNews>();
+        app.Services.AddSingleton<AppLock>();
         var home = app.Render<Home>();
         Wait(home, "The portal could not be reached.");
         Click(home, "Try again");

@@ -1,0 +1,79 @@
+@* The whole screen while the app is locked: the PIN code, or the phone's fingerprint or face. *@
+@inject AppLock Lock
+@inject MobileText Text
+@inject MobileSession Session
+@inject MobileNews News
+@inject NavigationManager Navigation
+
+<form class="card lock" @onsubmit="UnlockAsync" @onsubmit:preventDefault>
+    <h1>@Text.T("Cantibeam is locked")</h1>
+    <Messages Error="@error" />
+    <label for="lock-pin">@Text.T("PIN code")</label>
+    <input id="lock-pin" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="@AppLock.MaxLength" @bind="pin" />
+    <div class="actions">
+        <button type="submit" class="btn btn-primary" disabled="@busy">@Text.T("Unlock")</button>
+        @if (Lock.UseBiometrics)
+        {
+            <button type="button" class="btn" @onclick="BiometricsAsync" disabled="@busy">@Text.T("Use fingerprint or face")</button>
+        }
+    </div>
+    @if (forgot)
+    {
+        <p class="hint">@Text.T("Sign out to remove the PIN code. This unlinks the phone from the portal; nothing on the portal is deleted.")</p>
+        <div class="actions">
+            <button type="button" class="btn btn-danger" @onclick="SignOutAsync" disabled="@busy">@Text.T("Yes, sign out")</button>
+            <button type="button" class="btn" @onclick="() => forgot = false">@Text.T("Cancel")</button>
+        </div>
+    }
+    else
+    {
+        <button type="button" class="link" @onclick="() => forgot = true">@Text.T("Forgot your PIN code?")</button>
+    }
+</form>
+
+@code {
+    private string pin = string.Empty;
+    private string? error;
+    private bool busy;
+    private bool forgot;
+
+    // The fingerprint or face is asked for at once, so the PIN code is only for when that does not work.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && Lock.UseBiometrics)
+        {
+            await BiometricsAsync();
+        }
+    }
+
+    private async Task UnlockAsync()
+    {
+        busy = true;
+        error = null;
+        var open = await Lock.UnlockAsync(pin);
+        pin = string.Empty;
+        busy = false;
+        if (!open)
+        {
+            error = Lock.WaitSeconds > 0 ? Text.F("Too many wrong attempts. Try again in {0} seconds.", Lock.WaitSeconds) : Text.T("Wrong PIN code.");
+        }
+    }
+
+    private async Task BiometricsAsync()
+    {
+        busy = true;
+        StateHasChanged();
+        await Lock.UnlockWithBiometricsAsync(Text.T("Unlock Cantibeam"), Text.T("Cancel"));
+        busy = false;
+        StateHasChanged();
+    }
+
+    private async Task SignOutAsync()
+    {
+        busy = true;
+        await News.TurnOffAsync();
+        await Session.SignOutAsync();
+        await Lock.ClearAsync();
+        Navigation.NavigateTo("welcome");
+    }
+}

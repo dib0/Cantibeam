@@ -360,6 +360,11 @@ choisissez *Commencer à discuter*. Vous saisissez ce mot de passe une fois sur 
   nouvelle note : dans l'application, choisissez *Plus* puis *Activer les notifications*. La notification nomme la discussion, jamais
   le contenu du message. Quand l'application est fermée, le téléphone vérifie environ toutes les 15 minutes s'il y a
   du nouveau ; une notification peut donc prendre un moment.
+- L'application peut être verrouillée : dans l'application, choisissez *Plus* et définissez un code PIN de 4 à 8 chiffres
+  sous *Verrouillage de l'application*. Vous pouvez ensuite activer aussi votre empreinte ou votre visage. Sous
+  *Verrouiller l'application*, vous choisissez quand l'application redemande le code : dès que vous la quittez, ou après
+  1, 2, 5 ou 10 minutes. Code PIN oublié ? Choisissez *Code PIN oublié ?* sur l'écran de verrouillage et déconnectez-vous ;
+  vous liez ensuite le téléphone à nouveau.
 
 Choisissez *À propos de cette discussion* dans un groupe pour voir ses membres. Un administrateur peut renommer le groupe, ajouter des
 membres, en retirer, nommer un autre membre administrateur (*Nommer administrateur*) et supprimer le groupe (*Supprimer le groupe pour tous*).

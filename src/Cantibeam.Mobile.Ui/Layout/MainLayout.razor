@@ -4,14 +4,23 @@
 @inject MobileSession Session
 @inject ChatSession Chat
 @inject MobileNews News
+@inject AppLock Lock
 @inject IMobilePlatform Platform
 @inject NavigationManager Navigation
 
 <div class="app">
     <main class="app-main">
-        @Body
+        @* Nothing of a page is drawn, or read from the portal, before the lock was read and while the app is locked. *@
+        @if (ready && Lock.IsLocked)
+        {
+            <LockScreen />
+        }
+        else if (ready)
+        {
+            @Body
+        }
     </main>
-    @if (Session.IsLinked)
+    @if (Session.IsLinked && ready && !Lock.IsLocked)
     {
         <nav class="tabs" aria-label="@Text.T("Menu")">
             <NavLink class="tab" href="" Match="NavLinkMatch.All"><span class="tab-glyph" aria-hidden="true">◉</span>@Text.T("Overview")</NavLink>
@@ -40,6 +49,9 @@
         Chat.Changed += Refresh;
         Navigation.LocationChanged += Moved;
         Platform.RouteRequested += Tapped;
+        Lock.Changed += Unlocked;
+        await Lock.StartAsync();
+        ready = true;
         await Session.StartAsync();
         await News.StartAsync();
         Look();
@@ -55,11 +67,21 @@
         Chat.Changed -= Refresh;
         Navigation.LocationChanged -= Moved;
         Platform.RouteRequested -= Tapped;
+        Lock.Changed -= Unlocked;
         closed.Cancel();
         closed.Dispose();
     }
 
+    private bool ready;
+
     private void Refresh() => _ = InvokeAsync(StateHasChanged);
+
+    // The app locked or opened: a notification that was tapped meanwhile opens its page once the app is open.
+    private void Unlocked() => _ = InvokeAsync(() =>
+    {
+        StateHasChanged();
+        Go();
+    });
 
     private void Linked() => _ = InvokeAsync(async () =>
     {
@@ -84,7 +106,7 @@
     // A tapped notification opens its page.
     private void Go()
     {
-        if (Session.IsLinked && Platform.TakeRoute() is { } route)
+        if (Session.IsLinked && !Lock.IsLocked && Platform.TakeRoute() is { } route)
         {
             Navigation.NavigateTo(route);
         }

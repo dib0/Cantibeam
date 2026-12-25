@@ -30,6 +30,73 @@ public sealed partial class PhonePlatform : IMobilePlatform
         }
     }
 
+    private static int _own;
+    private static bool _skipped;
+
+    private static event Action? Left;
+
+    private static event Action? Back;
+
+    /// <inheritdoc />
+    public event Action? LeftApp
+    {
+        add => Left += value;
+        remove => Left -= value;
+    }
+
+    /// <inheritdoc />
+    public event Action? CameBack
+    {
+        add => Back += value;
+        remove => Back -= value;
+    }
+
+    /// <summary>
+    /// The app went out of sight. Not counted while the app itself put something in front: the browser to sign in,
+    /// or the phone's screen to choose a file or a photo.
+    /// </summary>
+    internal static void Background()
+    {
+        if (_own > 0)
+        {
+            _skipped = true;
+            return;
+        }
+
+        Left?.Invoke();
+    }
+
+    /// <summary>The app is on screen again.</summary>
+    internal static void Foreground()
+    {
+        if (_skipped)
+        {
+            _skipped = false;
+            return;
+        }
+
+        Back?.Invoke();
+    }
+
+    private static async Task<T> OwnAsync<T>(Func<Task<T>> work)
+    {
+        Interlocked.Increment(ref _own);
+        try
+        {
+            return await work();
+        }
+        finally
+        {
+            Interlocked.Decrement(ref _own);
+        }
+    }
+
+    /// <inheritdoc />
+    public partial Task<bool> CanUseBiometricsAsync();
+
+    /// <inheritdoc />
+    public partial Task<bool> BiometricAsync(string title, string cancel);
+
     /// <inheritdoc />
     public partial Task<bool> AllowNotificationsAsync();
 
@@ -61,7 +128,7 @@ public sealed partial class PhonePlatform : IMobilePlatform
         ArgumentNullException.ThrowIfNull(callback);
         try
         {
-            var result = await WebAuthenticator.Default.AuthenticateAsync(new WebAuthenticatorOptions { Url = address, CallbackUrl = callback }, cancellationToken);
+            var result = await OwnAsync(() => WebAuthenticator.Default.AuthenticateAsync(new WebAuthenticatorOptions { Url = address, CallbackUrl = callback }, cancellationToken));
             var query = string.Join('&', result.Properties.Select(p => Uri.EscapeDataString(p.Key) + "=" + Uri.EscapeDataString(p.Value ?? string.Empty)));
             return new Uri(callback.OriginalString + "?" + query);
         }
@@ -78,7 +145,7 @@ public sealed partial class PhonePlatform : IMobilePlatform
     /// <inheritdoc />
     public async Task<PickedFile?> PickFileAsync()
     {
-        var chosen = await FilePicker.Default.PickAsync();
+        var chosen = await OwnAsync(() => FilePicker.Default.PickAsync());
         if (chosen is null)
         {
             return null;
@@ -93,7 +160,7 @@ public sealed partial class PhonePlatform : IMobilePlatform
     /// <inheritdoc />
     public async Task<byte[]?> PickPhotoAsync()
     {
-        var chosen = (await MediaPicker.Default.PickPhotosAsync(new MediaPickerOptions { SelectionLimit = 1 })).FirstOrDefault();
+        var chosen = (await OwnAsync(() => MediaPicker.Default.PickPhotosAsync(new MediaPickerOptions { SelectionLimit = 1 }))).FirstOrDefault();
         if (chosen is null)
         {
             return null;

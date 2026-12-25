@@ -347,6 +347,10 @@ Introduce esta contraseña una vez en cada ordenador o teléfono en el que chate
   nuevos: en la aplicación, elija *Más* y después *Activar las notificaciones*. La notificación nombra el chat, nunca lo que dice el
   mensaje. Con la aplicación cerrada, el teléfono comprueba más o menos cada 15 minutos si hay novedades, así que
   una notificación puede tardar un poco.
+- La aplicación se puede bloquear: en la aplicación, elija *Más* y establezca un código PIN de 4 a 8 cifras en *Bloqueo
+  de la aplicación*. Después también puede activar su huella o su rostro. En *Bloquear la aplicación* elige cuándo vuelve
+  a pedirlo: en cuanto sale de ella, o después de 1, 2, 5 o 10 minutos. ¿Ha olvidado el código PIN? Elija *¿Has olvidado
+  tu código PIN?* en el bloqueo y cierre sesión; después vincule el teléfono de nuevo.
 
 Elija *Acerca de este chat* en un grupo para ver sus miembros. Un administrador puede cambiar el nombre del grupo, añadir
 miembros, quitar miembros, hacer administrador a otro miembro (*Hacer administrador*) y eliminar el grupo (*Eliminar el grupo para todos*).

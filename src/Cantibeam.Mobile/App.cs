@@ -6,7 +6,14 @@ namespace Cantibeam.Mobile;
 /// <summary>The app: one window with one page.</summary>
 public sealed class App : Application
 {
-    protected override Window CreateWindow(IActivationState? activationState) => new(new MainPage()) { Title = "Cantibeam" };
+    protected override Window CreateWindow(IActivationState? activationState)
+    {
+        var window = new Window(new MainPage()) { Title = "Cantibeam" };
+        // Out of sight and back again: the app lock counts the time between the two.
+        window.Stopped += (_, _) => PhonePlatform.Background();
+        window.Resumed += (_, _) => PhonePlatform.Foreground();
+        return window;
+    }
 }
 
 /// <summary>The app's only page: a web view that shows the pages of Cantibeam.Mobile.Ui.</summary>

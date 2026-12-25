@@ -4,7 +4,7 @@
 | --- | --- |
 | System | Cantibeam: the desktop app, the Cantibeam Portal and the libraries they share |
 | View model | Kruchten's 4+1 view model: logical, process, development and physical views, tied together by scenarios |
-| Status | Describes the `Development` branch as of December 2026 (version 2027.3) |
+| Status | Describes the `Development` branch as of December 2026 (version 2027.4) |
 | Related | [portal/design.md](portal/design.md) (portal decisions and API), [portal/deployment.md](portal/deployment.md) (running the portal), [portal/development.md](portal/development.md) (working on the portal), [manual](manual) (the app's user manual) |
 
 ## 1. Introduction
@@ -233,6 +233,13 @@ which accepts tokens of mobile links only and runs every call as the member: rea
 notes and statistics; create schedules, change date, title and status, add, move and remove items, give tasks and
 write notes. An edit takes the schedule's edit lock for the length of the call and is refused while someone edits
 the schedule on the portal, so the app never holds a schedule and never overwrites an open editor.
+
+The member can put a lock on the app (`AppLock`): a PIN code of 4 to 8 digits, kept as a salted PBKDF2 hash in the
+phone's protected storage, and after that the phone's fingerprint or face (Android 11 and later, iOS). The app starts
+locked and locks again when it comes back after being out of sight for the time the member chose (at once, or 1, 2, 5
+or 10 minutes); while locked the layout draws only the lock, so no page loads. Wrong codes are slowed down after
+five. The lock keeps the pages from someone who holds the phone; it does not encrypt what the app stores, and
+signing out removes it.
 
 ### S4c Chat
 

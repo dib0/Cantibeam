@@ -358,6 +358,10 @@ Beim ersten Mal bittet das Portal: *Lege ein Chat-Passwort fest*. Wählen Sie ei
   Wählen Sie in der App *Mehr* und dann *Benachrichtigungen einschalten*. Die Benachrichtigung nennt den Chat, nie den Inhalt der Nachricht.
   Ist die App geschlossen, schaut das Telefon etwa alle 15 Minuten nach Neuem, eine Benachrichtigung kann also
   etwas dauern.
+- Die App lässt sich sperren: Wählen Sie in der App *Mehr* und legen Sie unter *App-Sperre* eine PIN mit 4 bis 8 Ziffern
+  fest. Danach können Sie auch Ihren Fingerabdruck oder Ihr Gesicht einschalten. Unter *Die App sperren* wählen Sie, wann
+  die App wieder fragt: sofort, wenn Sie sie verlassen, oder nach 1, 2, 5 oder 10 Minuten. PIN vergessen? Wählen Sie auf
+  der Sperre *PIN vergessen?* und melden Sie sich ab; danach verknüpfen Sie das Telefon erneut.
 
 Wählen Sie in einer Gruppe *Über diesen Chat*, um die Mitglieder zu sehen. Ein Admin kann die Gruppe umbenennen, Mitglieder
 hinzufügen, Mitglieder entfernen, ein anderes Mitglied zum Admin machen (*Zum Admin machen*) und die Gruppe löschen

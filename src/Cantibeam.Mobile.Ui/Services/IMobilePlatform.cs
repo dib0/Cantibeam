@@ -49,6 +49,21 @@ public interface IMobilePlatform
     /// <summary>The page of a notification the person tapped, once; null when there is none.</summary>
     string? TakeRoute();
 
+    /// <summary>True when the phone has a fingerprint or face set up that an app may ask for.</summary>
+    Task<bool> CanUseBiometricsAsync();
+
+    /// <summary>
+    /// Asks for the person's fingerprint or face, under <paramref name="title"/> and with a button that says
+    /// <paramref name="cancel"/>; true when the phone recognised them.
+    /// </summary>
+    Task<bool> BiometricAsync(string title, string cancel);
+
+    /// <summary>Raised when the app goes out of sight: the person went to another app or turned the screen off.</summary>
+    event Action? LeftApp;
+
+    /// <summary>Raised when the app is on screen again.</summary>
+    event Action? CameBack;
+
     /// <summary>A value kept in the phone's protected storage, or null.</summary>
     Task<string?> ReadAsync(string key);
 

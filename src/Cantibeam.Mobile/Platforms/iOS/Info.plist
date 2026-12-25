@@ -66,6 +66,8 @@
         </dict>
     </array>
     <!-- The app only talks to the portal over https, with standard encryption. -->
+    <key>NSFaceIDUsageDescription</key>
+    <string>Cantibeam uses Face ID to unlock the app when you turned that on.</string>
     <key>ITSAppUsesNonExemptEncryption</key>
     <false/>
     <key>XSAppIconAssets</key>

@@ -51,6 +51,50 @@
         <button type="button" class="btn" @onclick="NotifyAsync" disabled="@Busy">@T("Turn on notifications")</button>
     }
 </section>
+<section class="card">
+    <h2>@T("App lock")</h2>
+    @if (!Lock.IsSet)
+    {
+        <form @onsubmit="SetPinAsync" @onsubmit:preventDefault>
+            <p class="hint">@T("Ask for a PIN code when the app is opened, so that nobody else who holds your phone can look in. After that you can also use your fingerprint or face.")</p>
+            <label for="pin-new">@T("PIN code (4 to 8 digits)")</label>
+            <input id="pin-new" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="@AppLock.MaxLength" @bind="pin" />
+            <label for="pin-again">@T("PIN code again")</label>
+            <input id="pin-again" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="@AppLock.MaxLength" @bind="pinAgain" />
+            <div class="actions"><button type="submit" class="btn">@T("Set the PIN code")</button></div>
+        </form>
+    }
+    else
+    {
+        <p class="hint">@T("The app asks for your PIN code when it is opened, and when you come back to it after the time you choose here.")</p>
+        <label for="lock-after">@T("Lock the app")</label>
+        <select id="lock-after" value="@Lock.Minutes" @onchange="e => Lock.SetMinutesAsync(int.Parse((string)e.Value!, CultureInfo.InvariantCulture))">
+            @foreach (var minutes in AppLock.Choices)
+            {
+                <option value="@minutes" selected="@(minutes == Lock.Minutes)">@(minutes == 0 ? T("At once when I leave the app") : minutes == 1 ? T("After 1 minute") : F("After {0} minutes", minutes))</option>
+            }
+        </select>
+        <div class="actions">
+            @if (Lock.UseBiometrics)
+            {
+                <button type="button" class="btn" @onclick="() => BiometricsAsync(false)">@T("Turn off fingerprint or face")</button>
+            }
+            else if (biometrics)
+            {
+                <button type="button" class="btn" @onclick="() => BiometricsAsync(true)">@T("Turn on fingerprint or face")</button>
+            }
+        </div>
+        @if (!biometrics)
+        {
+            <p class="hint">@T("To open the app with your fingerprint or face, set one up in the phone's settings first.")</p>
+        }
+        <form @onsubmit="RemovePinAsync" @onsubmit:preventDefault>
+            <label for="pin-current">@T("Your PIN code, to remove the lock")</label>
+            <input id="pin-current" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="@AppLock.MaxLength" @bind="pin" />
+            <div class="actions"><button type="submit" class="btn">@T("Remove the PIN code")</button></div>
+        </form>
+    }
+</section>
 @if (Chat.IsUnlocked)
 {
     <section class="card">
@@ -86,7 +130,48 @@
     [Inject]
     private MobileNews News { get; set; } = null!;
 
+    [Inject]
+    private AppLock Lock { get; set; } = null!;
+
     private bool confirming;
+    private bool biometrics;
+    private string pin = string.Empty;
+    private string pinAgain = string.Empty;
+
+    private async Task SetPinAsync()
+    {
+        Done = null;
+        Error = !AppLock.IsValid(pin) ? T("Choose a PIN code of 4 to 8 digits.") : pin != pinAgain ? T("The PIN codes are not the same.") : null;
+        if (Error is null && await Lock.SetPinAsync(pin))
+        {
+            Done = T("The PIN code was set.");
+            pin = pinAgain = string.Empty;
+        }
+    }
+
+    private async Task RemovePinAsync()
+    {
+        Done = Error = null;
+        if (await Lock.RemoveAsync(pin))
+        {
+            Done = T("The PIN code was removed.");
+        }
+        else
+        {
+            Error = Lock.WaitSeconds > 0 ? F("Too many wrong attempts. Try again in {0} seconds.", Lock.WaitSeconds) : T("Wrong PIN code.");
+        }
+
+        pin = string.Empty;
+    }
+
+    private async Task BiometricsAsync(bool on)
+    {
+        Done = Error = null;
+        if (!await Lock.SetBiometricsAsync(on, T("Unlock Cantibeam"), T("Cancel")))
+        {
+            Error = T("Your fingerprint or face was not recognised.");
+        }
+    }
     private string name = string.Empty;
 
     private static string Version => typeof(More).Assembly.GetName().Version is { } v ? $"{v.Major}.{v.Minor}" : string.Empty;
@@ -100,6 +185,8 @@
 
         await Chat.StartAsync();
         await News.StartAsync();
+        await Lock.StartAsync();
+        biometrics = await Lock.CanUseBiometricsAsync();
         name = Chat.Account?.Name ?? string.Empty;
     }
 
@@ -134,6 +221,7 @@
     {
         await News.TurnOffAsync();
         await Session.SignOutAsync();
+        await Lock.ClearAsync(); // The lock belongs to the link.
         Navigation.NavigateTo("welcome");
     }
 }

@@ -348,6 +348,10 @@ dit wachtwoord één keer in op elke computer of telefoon waarop je chat.
 - De Cantibeam-app op je telefoon kan een melding tonen bij een nieuw chatbericht of een nieuwe notitie: kies in de
   app *Meer* en daarna *Meldingen aanzetten*. De melding noemt de chat, nooit wat er in het bericht staat. Als de app gesloten
   is, kijkt de telefoon ongeveer elk kwartier of er nieuws is, dus een melding kan even duren.
+- De app kan worden vergrendeld: kies in de app *Meer* en stel onder *App-vergrendeling* een pincode van 4 tot 8 cijfers
+  in. Daarna kun je ook je vingerafdruk of gezicht aanzetten. Bij *De app vergrendelen* kies je wanneer de app opnieuw
+  vraagt: direct als je de app verlaat, of na 1, 2, 5 of 10 minuten. Pincode vergeten? Kies *Pincode vergeten?* op de
+  vergrendeling en meld je af; daarna koppel je de telefoon opnieuw.
 
 Kies *Over deze chat* in een groep om de leden te zien. Een beheerder kan de groep een andere naam geven, leden toevoegen,
 leden verwijderen, een ander lid beheerder maken (*Beheerder maken*) en de groep verwijderen (*Groep voor iedereen verwijderen*). Iedereen
