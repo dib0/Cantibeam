@@ -24,7 +24,7 @@
     <ApplicationId>com.cantibeam.app</ApplicationId>
     <!-- Shown to people: the version of Cantibeam. The stores want a whole number that only goes up. -->
     <ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion>
-    <ApplicationVersion>20273</ApplicationVersion>
+    <ApplicationVersion>20274</ApplicationVersion>
 
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
