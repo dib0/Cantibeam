@@ -25,7 +25,7 @@ public static class MemberApi
 
 /// <summary>Who uses the app.</summary>
 /// <param name="Language">The language the portal uses for this member (en, nl, de, fr or es).</param>
-public sealed record MemberProfileDto(Guid Id, string UserName, string OrganisationName, bool IsOwner, string Language);
+public sealed record MemberProfileDto(Guid Id, string UserName, string OrganisationName, bool IsOwner, string Language, int LogoVersion = 0);
 
 /// <summary>A schedule in a list.</summary>
 /// <param name="LockedBy">The name of the person editing it on the portal, if anyone.</param>

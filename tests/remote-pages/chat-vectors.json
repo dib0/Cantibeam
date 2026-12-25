@@ -1,0 +1,42 @@
+{
+  "dotnet": {
+    "password": "Sälm 23 – grüße",
+    "identity": {
+      "publicKey": "BCcPDTo2R4SdmWirihkBhR+5LjVlx3ZPC2DqFITvFaXINEHBw6bd7Mtu9boXObrn+BEaVxmYcdAUR1CQDT0Y4fs=",
+      "wrappedPrivateKey": "uctzrgyX7bra1JelIpJF1w57Lhhfwqak3szdgGc/GGYCDD3dJu9RmTy5QrGxy6Pl83+ycqd2DDb3WpjzSNroF78i/uRGpL7YwDxxg4Yo+UpOivWFgQ49cSK0C3EoSj1jTEsofLYET8MdnSTUhm4zLDKzR8oX8OBzYWA4eux1EIn6TCyhoWFdUbGWEhqfqjxMRLrPaGt4TxnPc6pl2LGREwiApdnLOA==",
+      "salt": "jW3egrtQC6JeaoYoCrig1Q==",
+      "iterations": 100000
+    },
+    "privateKey": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgLuhOz7RMlt9atWyPbU4Qeb/nsoKHMRMiZnln/kHDdY+hRANCAAQnDw06NkeEnZloq4oZAYUfuS41Zcd2Twtg6hSE7xWlyDRBwcOm3ezLbvW6Fzm65/gRGlcZmHHQFEdQkA09GOH7",
+    "securityCode": "35685 48984 16119 32430 57502 19590",
+    "conversationId": "3f1c2b8e-5d4a-4c6f-9a1b-0e2d3c4b5a69",
+    "senderId": "9b2e7c11-aa02-4f3e-8d55-6c7f8e9d0a1b",
+    "version": 3,
+    "conversationKey": "8riM1eDDm4RvkTfTy+7iMqAHpcuZGD3ufobiIsQIe+E=",
+    "envelope": "BP2IiuDuKDs6dWtA7gDTeklfCBmLZRPTBc1UuOj1ch9skQ0+s2lsMUqVwtLUQPC1GhO1jLzVUMZUDl6ORqdT5nfdsmTQA/NRKB/b+lXT7CCnTFFi3Dhnbby3LER/OHHhVu6ZDlYgdYRzMRU9VY+dog7hIVzn8CBWuiO4teE=",
+    "text": "Zondag om 9:30 — ♪ psalm 100",
+    "body": "HVLy9KgAFfYu0BdygXbh0IhXd7rLOGP1G1GbKqTBr/SIxql7O7sZD3X+sEoGXKjI99jlXOT39bz7pJ3ntd4FkJYI2kLJ36ldd2a/DywMpr9w3EWxjSzILvWK9OIXvs2OjieWDwPpMKE4UYLpdS7zNNvp/yDKKQlmbq/pEIA/L9IVHfZDhsLAN8g5vquL+aEOqDfjqXb7Gt9RYwSiZwwFoq9cAeMW1F4gb1nPvvVcpGTYxCX5CHXaEJXRJxCbRvhCek473W8zjmgSnBJewkSUOczNRsU9NRtNc3O+yMKTBUoxfMm8WQxuPpwTkVuquiYxafcr",
+    "fileCipher": "gNFf9ILuuYFdGlIfPSIIOxSlDoBJOdcctyvFiwW6mUjhpIDLHJQN5u4mnjkZ5d37fQk=",
+    "filePlain": "QW1hemluZyBncmFjZSwgaG93IHN3ZWV0IHRoZSBzb3VuZA=="
+  },
+  "browser": {
+    "password": "Sälm 23 – grüße",
+    "identity": {
+      "publicKey": "BKRhOifeAXRHpgXIVNYF9qZwL/3PTwO0MJOlr73bYG+5JR9ZZeVLF+1740ZIZv72xca39rlkTXSCS2WV1GQ0zLA=",
+      "wrappedPrivateKey": "Na5hycsAFjUxXoNUSPJimEUv+S/b3y6bEwIjR4ZlfUnIbNn+Wb/fCccPllSELOOHijG35zp1OCXyU6E/Ga80e8Rcry89s8qHGavQZt+ENdRsFhQVHz8QirmgY5Va4D2783o9cgIYN/B3oOgDy70uUVWeKNrThT25odePZvSFhbpvbf8iZwDhnsW6BfYsxjsFmj0KSUXXESzifX0h0BUykAeq5r4tSQ==",
+      "salt": "eswdyAgQeIGgUlosXfTc2w==",
+      "iterations": 100000
+    },
+    "privateKey": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgNbwoA1/XaAo35PRCjRu7S3tCeJVoFAY1OvikXoxiIKShRANCAASkYTon3gF0R6YFyFTWBfamcC/9z08DtDCTpa+922BvuSUfWWXlSxfte+NGSGb+9sXGt/a5ZE10gktlldRkNMyw",
+    "securityCode": "88009 58022 30216 60650 00292 16556",
+    "conversationId": "3f1c2b8e-5d4a-4c6f-9a1b-0e2d3c4b5a69",
+    "senderId": "9b2e7c11-aa02-4f3e-8d55-6c7f8e9d0a1b",
+    "version": 3,
+    "conversationKey": "tT16ZGVt10l199de//QSANCXw4LBoeqtx6WnagXER0o=",
+    "envelope": "BE/A02Fh2RkOzHLSQRSZ6nNiYEF8DCipLgInGGgsLycdMGtq3Uo3rt+XnPQ82V5mzF5k8YeNkvUMICgbzRwUWZdd/fZhc+pAdFGcG63NpMtwZ+PTUxHS/BJvRcPnfNHqSHz1NgBdQ4sFQJxHsdOmUuXlNfHcBEA5WCfWJ48=",
+    "text": "Zondag om 9:30 — ♪ psalm 100",
+    "body": "GPGvYwIXnTLJnh9ki58fHFUfjoQscBFnFK1yQ82EigIP63hE4NsZQg3oPPitV2EUaLClNST9M76KxSV5zHEmHD+NuBxtnh6/7RVKLKbckMy4ZrM8LqxdZQPmJZcryBUy7Tdyj+R5ToyyZMWXJRe/W0+5zzhdp6PBKCXk/5P1R8iQXUMIS47SlqWe0oppyo3HBB5OJ0WD+a8TFsKoykxnkiEMXuvSLwRSb3GarWo55D+O3/hSmE/TBklPhCTuRyF8Ji02eF2ttBU70BASryrmwdPEjEydRwxidim1+9Syrdeg7ODAnZVCqw==",
+    "fileCipher": "qPl65dhoncDQHsIZMw3NxgZ28QJWW85BPNCk3Lew7SPmvG3kYKINlCr11PjGj1MkC9c=",
+    "filePlain": "QW1hemluZyBncmFjZSwgaG93IHN3ZWV0IHRoZSBzb3VuZA=="
+  }
+}
