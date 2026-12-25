@@ -31,6 +31,24 @@ public interface IMobilePlatform
     /// <summary>Hands a file to the phone, to open or keep it with another app.</summary>
     Task SaveFileAsync(string name, string contentType, byte[] data);
 
+    /// <summary>Asks the person whether the app may show notifications; false when they refuse or refused before.</summary>
+    Task<bool> AllowNotificationsAsync();
+
+    /// <summary>Shows a notification; tapping it opens the app at the notice's page.</summary>
+    void Notify(MobileNotice notice);
+
+    /// <summary>
+    /// Has the phone run <see cref="MobileNews.CheckAsync"/> now and then while the app is closed, or stops that.
+    /// The phone decides when: about every 15 minutes, less often while it saves its battery.
+    /// </summary>
+    void WatchForNews(bool enabled);
+
+    /// <summary>Raised when the person tapped a notification while the app was open; <see cref="TakeRoute"/> says which page.</summary>
+    event Action? RouteRequested;
+
+    /// <summary>The page of a notification the person tapped, once; null when there is none.</summary>
+    string? TakeRoute();
+
     /// <summary>A value kept in the phone's protected storage, or null.</summary>
     Task<string?> ReadAsync(string key);
 

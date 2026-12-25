@@ -74,6 +74,40 @@ internal sealed class TestPhone(WebFixture web) : IMobilePlatform
         return Task.CompletedTask;
     }
 
+    /// <summary>Whether the person lets the app show notifications.</summary>
+    public bool Allow { get; set; } = true;
+
+    /// <summary>The notifications the app showed.</summary>
+    public List<MobileNotice> Notices { get; } = [];
+
+    /// <summary>True while the phone checks for news with the app closed.</summary>
+    public bool Watching { get; private set; }
+
+    private string? _route;
+
+    public event Action? RouteRequested;
+
+    public Task<bool> AllowNotificationsAsync() => Task.FromResult(Allow);
+
+    public void Notify(MobileNotice notice)
+    {
+        lock (Notices)
+        {
+            Notices.Add(notice);
+        }
+    }
+
+    public void WatchForNews(bool enabled) => Watching = enabled;
+
+    public string? TakeRoute() => Interlocked.Exchange(ref _route, null);
+
+    /// <summary>The person taps a notification.</summary>
+    public void Tap(string route)
+    {
+        _route = route;
+        RouteRequested?.Invoke();
+    }
+
     public Task<string?> ReadAsync(string key) => Task.FromResult(Stored.GetValueOrDefault(key));
 
     public Task WriteAsync(string key, string? value)
@@ -109,6 +143,7 @@ public sealed partial class MobileAppTests
         app.Services.AddSingleton<MobileText>();
         app.Services.AddSingleton<MobileSession>();
         app.Services.AddSingleton<ChatSession>();
+        app.Services.AddSingleton<MobileNews>();
         return (app, phone, app.Services.GetRequiredService<MobileSession>());
     }
 
@@ -602,15 +637,21 @@ public sealed partial class MobileAppTests
         app.Services.AddSingleton<MobileText>();
         app.Services.AddSingleton<MobileSession>();
         app.Services.AddSingleton<ChatSession>();
+        app.Services.AddSingleton<MobileNews>();
         var home = app.Render<Home>();
         Wait(home, "The portal could not be reached.");
         Click(home, "Try again");
         home.WaitForAssertion(() => Assert.True(network.Calls >= 2), TimeSpan.FromSeconds(20));
         Assert.True(app.Services.GetRequiredService<MobileSession>().IsLinked);
 
+        // A check for news that cannot reach the portal shows nothing and tries again later.
+        phone.Stored["cantibeam.notify"] = "1";
+        Assert.Empty(await app.Services.GetRequiredService<MobileNews>().CheckAsync(Ct));
+
         // Signing out still forgets the link on the phone.
         await app.Services.GetRequiredService<MobileSession>().SignOutAsync(Ct);
         Assert.False(phone.Stored.ContainsKey("cantibeam.refresh"));
+        Assert.False(phone.Stored.ContainsKey("cantibeam.notify"));
     }
 
     private sealed class Unreachable : HttpMessageHandler

@@ -128,6 +128,8 @@ public sealed class MobileSession(IMobilePlatform platform, HttpClient http, Mob
     {
         await SaveAsync(null);
         await platform.WriteAsync(ChatSession.KeyName, null); // The chat key belongs to the member who was linked.
+        await platform.WriteAsync(MobileNews.OnKey, null); // And so do the notifications.
+        await platform.WriteAsync(MobileNews.SeenKey, null);
         _portal?.Dispose();
         _portal = null;
         Client = null;

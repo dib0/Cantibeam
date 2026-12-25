@@ -3,6 +3,8 @@
 @inject MobileText Text
 @inject MobileSession Session
 @inject ChatSession Chat
+@inject MobileNews News
+@inject IMobilePlatform Platform
 @inject NavigationManager Navigation
 
 <div class="app">
@@ -37,8 +39,13 @@
         Session.Changed += Linked;
         Chat.Changed += Refresh;
         Navigation.LocationChanged += Moved;
+        Platform.RouteRequested += Tapped;
         await Session.StartAsync();
+        await News.StartAsync();
+        Look();
+        Go();
         await CountAsync();
+        _ = WatchAsync();
     }
 
     public void Dispose()
@@ -47,6 +54,9 @@
         Session.Changed -= Linked;
         Chat.Changed -= Refresh;
         Navigation.LocationChanged -= Moved;
+        Platform.RouteRequested -= Tapped;
+        closed.Cancel();
+        closed.Dispose();
     }
 
     private void Refresh() => _ = InvokeAsync(StateHasChanged);
@@ -58,7 +68,47 @@
     });
 
     // Unread chat messages are counted again on every move through the app.
-    private void Moved(object? sender, LocationChangedEventArgs e) => _ = InvokeAsync(CountAsync);
+    private void Moved(object? sender, LocationChangedEventArgs e)
+    {
+        Look();
+        _ = InvokeAsync(CountAsync);
+    }
+
+    private readonly CancellationTokenSource closed = new();
+
+    // The page on screen: a chat that is open gets no notification.
+    private void Look() => News.Viewing = Navigation.ToBaseRelativePath(Navigation.Uri).Split('?')[0];
+
+    private void Tapped() => _ = InvokeAsync(Go);
+
+    // A tapped notification opens its page.
+    private void Go()
+    {
+        if (Session.IsLinked && Platform.TakeRoute() is { } route)
+        {
+            Navigation.NavigateTo(route);
+        }
+    }
+
+    // While the app is open it asks for news itself, far more often than the phone does for a closed app.
+    private async Task WatchAsync()
+    {
+        try
+        {
+            while (!closed.IsCancellationRequested)
+            {
+                await Task.Delay(News.Interval, closed.Token);
+                if (News.IsOn && Session.IsLinked && (await News.CheckAsync(closed.Token)).Count > 0)
+                {
+                    await InvokeAsync(CountAsync);
+                }
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // The app closed.
+        }
+    }
 
     private Task CountAsync() => Session.IsLinked ? Chat.CountAsync() : Task.CompletedTask;
 }

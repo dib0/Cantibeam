@@ -17,8 +17,8 @@
     <EnableDefaultCssItems>false</EnableDefaultCssItems>
     <!-- The MAUI packages take their version from the installed workload, not from Directory.Packages.props. -->
     <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
-    <!-- CA1711: iOS looks for the delegate classes by these names. -->
-    <NoWarn>$(NoWarn);CA1515;CA2007;CA1812;CA1711</NoWarn>
+    <!-- CA1711: iOS looks for the delegate classes by these names. CA1822: what the phone supplies is an interface, so its members are not static. -->
+    <NoWarn>$(NoWarn);CA1515;CA2007;CA1812;CA1711;CA1822</NoWarn>
 
     <ApplicationTitle>Cantibeam</ApplicationTitle>
     <ApplicationId>com.cantibeam.app</ApplicationId>

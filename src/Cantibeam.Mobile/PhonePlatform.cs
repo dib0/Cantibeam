@@ -4,8 +4,41 @@ using Cantibeam.Mobile.Ui.Services;
 namespace Cantibeam.Mobile;
 
 /// <summary>What the pages need from the phone, with the services .NET MAUI has for Android and iOS alike.</summary>
-public sealed class PhonePlatform : IMobilePlatform
+public sealed partial class PhonePlatform : IMobilePlatform
 {
+    private static string? _route;
+
+    private static event Action? Routed;
+
+    /// <inheritdoc />
+    public event Action? RouteRequested
+    {
+        add => Routed += value;
+        remove => Routed -= value;
+    }
+
+    /// <inheritdoc />
+    public string? TakeRoute() => Interlocked.Exchange(ref _route, null);
+
+    /// <summary>The person tapped a notification: the app opens that page, now or as soon as it has started.</summary>
+    internal static void Route(string? route)
+    {
+        if (!string.IsNullOrEmpty(route))
+        {
+            _route = route;
+            Routed?.Invoke();
+        }
+    }
+
+    /// <inheritdoc />
+    public partial Task<bool> AllowNotificationsAsync();
+
+    /// <inheritdoc />
+    public partial void Notify(MobileNotice notice);
+
+    /// <inheritdoc />
+    public partial void WatchForNews(bool enabled);
+
     /// <inheritdoc />
     public string DeviceName
     {

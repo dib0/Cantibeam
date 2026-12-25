@@ -1,0 +1,65 @@
+using System.Globalization;
+using BackgroundTasks;
+using Cantibeam.Mobile.Ui.Services;
+using Foundation;
+using UserNotifications;
+
+namespace Cantibeam.Mobile;
+
+/// <summary>Notifications on iOS.</summary>
+public sealed partial class PhonePlatform
+{
+    /// <summary>The name of the background check; also listed in Info.plist.</summary>
+    internal const string NewsTask = "com.cantibeam.app.news";
+
+    /// <summary>The name under which a notification carries its page.</summary>
+    internal const string RouteKey = "route";
+
+    public async partial Task<bool> AllowNotificationsAsync()
+    {
+        var (granted, _) = await UNUserNotificationCenter.Current.RequestAuthorizationAsync(UNAuthorizationOptions.Alert | UNAuthorizationOptions.Sound);
+        return granted;
+    }
+
+    public partial void Notify(MobileNotice notice)
+    {
+        ArgumentNullException.ThrowIfNull(notice);
+        using var content = new UNMutableNotificationContent
+        {
+            Title = notice.Title,
+            Body = notice.Text,
+            Sound = UNNotificationSound.Default,
+            UserInfo = NSDictionary.FromObjectAndKey(new NSString(notice.Route), new NSString(RouteKey)),
+        };
+        var request = UNNotificationRequest.FromIdentifier(notice.Id.ToString(CultureInfo.InvariantCulture), content, null);
+        UNUserNotificationCenter.Current.AddNotificationRequest(request, null);
+    }
+
+    public partial void WatchForNews(bool enabled)
+    {
+        if (!enabled)
+        {
+            BGTaskScheduler.Shared.Cancel(NewsTask);
+            return;
+        }
+
+        // iOS decides when it runs; this only says not sooner than in a quarter of an hour.
+        using var request = new BGAppRefreshTaskRequest(NewsTask) { EarliestBeginDate = NSDate.FromTimeIntervalSinceNow(15 * 60) };
+#pragma warning disable CA1422 // Its replacement only exists from iOS 27 on.
+        BGTaskScheduler.Shared.Submit(request, out _);
+#pragma warning restore CA1422
+    }
+}
+
+/// <summary>Shows notifications also while the app is open, and opens the page of one that is tapped.</summary>
+internal sealed class NoticeTaps : UNUserNotificationCenterDelegate
+{
+    public override void WillPresentNotification(UNUserNotificationCenter center, UNNotification notification, Action<UNNotificationPresentationOptions> completionHandler) =>
+        completionHandler(UNNotificationPresentationOptions.Banner | UNNotificationPresentationOptions.Sound);
+
+    public override void DidReceiveNotificationResponse(UNUserNotificationCenter center, UNNotificationResponse response, Action completionHandler)
+    {
+        PhonePlatform.Route(response.Notification.Request.Content.UserInfo[new NSString(PhonePlatform.RouteKey)]?.ToString());
+        completionHandler();
+    }
+}

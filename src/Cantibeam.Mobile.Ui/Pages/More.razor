@@ -39,6 +39,18 @@
     <li><button type="button" class="row" @onclick="@(() => OpenAsync("privacy"))"><span class="row-main"><span class="row-title">@T("Privacy")</span></span></button></li>
 </ul>
 
+<section class="card">
+    <h2>@T("Notifications")</h2>
+    <p class="hint">@T("A notification on this phone for new chat messages and notes. While the app is closed the phone looks for news about every 15 minutes, so it can take a while.")</p>
+    @if (News.IsOn)
+    {
+        <button type="button" class="btn" @onclick="() => RunAsync(News.TurnOffAsync)" disabled="@Busy">@T("Turn off notifications")</button>
+    }
+    else
+    {
+        <button type="button" class="btn" @onclick="NotifyAsync" disabled="@Busy">@T("Turn on notifications")</button>
+    }
+</section>
 @if (Chat.IsUnlocked)
 {
     <section class="card">
@@ -71,6 +83,9 @@
     [Inject]
     private ChatSession Chat { get; set; } = null!;
 
+    [Inject]
+    private MobileNews News { get; set; } = null!;
+
     private bool confirming;
     private string name = string.Empty;
 
@@ -84,7 +99,17 @@
         }
 
         await Chat.StartAsync();
+        await News.StartAsync();
         name = Chat.Account?.Name ?? string.Empty;
+    }
+
+    private async Task NotifyAsync()
+    {
+        var allowed = false;
+        if (await RunAsync(async () => allowed = await News.TurnOnAsync()) && !allowed)
+        {
+            Error = T("Notifications for Cantibeam are turned off in the phone's settings.");
+        }
     }
 
     private Task RenameAsync() => RunAsync(() => Chat.SetNameAsync(name), "Your name was saved.");
@@ -107,6 +132,7 @@
 
     private async Task SignOutAsync()
     {
+        await News.TurnOffAsync();
         await Session.SignOutAsync();
         Navigation.NavigateTo("welcome");
     }

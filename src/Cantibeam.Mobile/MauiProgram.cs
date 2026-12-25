@@ -17,6 +17,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<MobileText>();
         builder.Services.AddSingleton<MobileSession>();
         builder.Services.AddSingleton<ChatSession>();
+        builder.Services.AddSingleton<MobileNews>();
 
 #if DEBUG
         builder.Services.AddBlazorWebViewDeveloperTools();
