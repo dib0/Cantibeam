@@ -19,7 +19,7 @@ public sealed record StreamDeckActionChoice(string Action, string Label)
         "previous-item" => Loc.T("Previous item"),
         "next-item" => Loc.T("Next item"),
         "black" => Loc.T("Black screen"),
-        "hide" => Loc.T("Hide text"),
+        "hide" => Loc.T("Hide content"),
         "background" => Loc.T("Hide background"),
         "notices" => Loc.T("Hide notices"),
         "logo" => Loc.T("Logo"),

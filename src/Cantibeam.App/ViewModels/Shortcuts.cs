@@ -33,7 +33,7 @@ public sealed class ShortcutMap : INotifyPropertyChanged
         new("next-item", Loc.T("Next item"), string.Empty),
         new("previous-item", Loc.T("Previous item"), string.Empty),
         new("black", Loc.T("Black screen"), "Ctrl+B"),
-        new("hide", Loc.T("Hide text"), "Ctrl+T"),
+        new("hide", Loc.T("Hide content"), "Ctrl+T"),
         new("logo", Loc.T("Logo"), "Ctrl+L"),
         new("background", Loc.T("Hide background"), "Ctrl+Shift+T"),
         new("notices", Loc.T("Hide notices"), "Ctrl+Shift+N"),

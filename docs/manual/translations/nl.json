@@ -194,7 +194,7 @@
  },
  {
   "id": 129,
-  "text": "Live zetten (F5); Volgende dia (Page Down); Vorige dia (Page Up); Zwart scherm (Ctrl+B); Tekst verbergen (Ctrl+T); Logo (Ctrl+L); Live wissen; Bericht naar het podium...; Meldingen...; Projector tonen/verbergen (Ctrl+Shift+P)"
+  "text": "Live zetten (F5); Volgende dia (Page Down); Vorige dia (Page Up); Zwart scherm (Ctrl+B); Inhoud verbergen (Ctrl+T); Logo (Ctrl+L); Live wissen; Bericht naar het podium...; Meldingen...; Projector tonen/verbergen (Ctrl+Shift+P)"
  },
  {
   "id": 130,
@@ -1229,11 +1229,11 @@
  },
  {
   "id": 391,
-  "text": "Tekst verbergen (Ctrl+T)"
+  "text": "Inhoud verbergen (Ctrl+T)"
  },
  {
   "id": 392,
-  "text": "Toont alleen de achtergrond, zonder de woorden."
+  "text": "Toont alleen de achtergrond: geen woorden, afbeelding, presentatie of video."
  },
  {
   "id": 393,
@@ -1528,7 +1528,7 @@
  },
  {
   "id": 468,
-  "text": "<b>Afstandsbediening</b> (poort 1113, bijvoorbeeld https://192.168.0.120:1113/remote): volgende en vorige dia, zwart scherm, tekst verbergen, logo, en een tik op een dia of een onderdeel van de liturgie om het te tonen. Er is het wachtwoord voor nodig dat in Opties is ingesteld. De afstandsbediening heeft een eigen poort, zodat niets op de liedtekstpagina erbij kan; het oude adres op poort 1111 stuurt door naar het nieuwe."
+  "text": "<b>Afstandsbediening</b> (poort 1113, bijvoorbeeld https://192.168.0.120:1113/remote): volgende en vorige dia, zwart scherm, inhoud verbergen, logo, en een tik op een dia of een onderdeel van de liturgie om het te tonen. Er is het wachtwoord voor nodig dat in Opties is ingesteld. De afstandsbediening heeft een eigen poort, zodat niets op de liedtekstpagina erbij kan; het oude adres op poort 1111 stuurt door naar het nieuwe."
  },
  {
   "id": 469,
@@ -1548,7 +1548,7 @@
  },
  {
   "id": 473,
-  "text": "Bij Inhoud van de tekstpagina in Opties > Netwerk kies je wat de liedtekstpagina naast de tekst toont. Titel boven de tekst tonen toont bovenaan de titel van het live lied of onderdeel. Selectievakje Akkoorden aanbieden laat mensen akkoorden aanzetten; zonder dit vakje worden akkoorden nooit getoond, dus een lied wordt altijd getoond met de vertaling onder elke regel. Tekst als er niets wordt getoond, zoals een welkomstwoord, verschijnt voordat de dienst begint, na Wissen en terwijl het scherm zwart is of de tekst verborgen. Afbeeldingen en dia's van presentaties tonen staat standaard aan en toont ook de live foto, PowerPoint- of PDF-dia of bladmuziek op de telefoons. Video's zijn daar niet te zien, en van dia's die in Cantibeam zijn gemaakt alleen de woorden."
+  "text": "Bij Inhoud van de tekstpagina in Opties > Netwerk kies je wat de liedtekstpagina naast de tekst toont. Titel boven de tekst tonen toont bovenaan de titel van het live lied of onderdeel. Selectievakje Akkoorden aanbieden laat mensen akkoorden aanzetten; zonder dit vakje worden akkoorden nooit getoond, dus een lied wordt altijd getoond met de vertaling onder elke regel. Tekst als er niets wordt getoond, zoals een welkomstwoord, verschijnt voordat de dienst begint, na Wissen en terwijl het scherm zwart is of de inhoud verborgen. Afbeeldingen en dia's van presentaties tonen staat standaard aan en toont ook de live foto, PowerPoint- of PDF-dia of bladmuziek op de telefoons. Video's zijn daar niet te zien, en van dia's die in Cantibeam zijn gemaakt alleen de woorden."
  },
  {
   "id": 474,
@@ -1588,7 +1588,7 @@
  },
  {
   "id": 483,
-  "text": "<b>Bitfocus Companion</b>: importeer op de pagina Modules van Companion cantibeam-1.2.0.tgz van de releasepagina van Cantibeam, voeg een Cantibeam-verbinding toe en vul het adres, de poort en het token in. Companion biedt kant-en-klare knoppen, feedback voor Zwart scherm, Tekst verbergen, Logo, het live onderdeel en het podiumbericht, en variabelen zoals $(cantibeam:title)."
+  "text": "<b>Bitfocus Companion</b>: importeer op de pagina Modules van Companion cantibeam-1.2.0.tgz van de releasepagina van Cantibeam, voeg een Cantibeam-verbinding toe en vul het adres, de poort en het token in. Companion biedt kant-en-klare knoppen, feedback voor Zwart scherm, Inhoud verbergen, Logo, het live onderdeel en het podiumbericht, en variabelen zoals $(cantibeam:title)."
  },
  {
   "id": 484,
@@ -1596,7 +1596,7 @@
  },
  {
   "id": 485,
-  "text": "Zet voor de plug-in en Companion bij Opties > Netwerk de songtekstpagina en de afstandsbediening aan, vink De Stream Deck-plug-in, Bitfocus Companion en andere programma's het livebeeld laten bedienen met een token aan en druk op Kopiëren naast het Bedieningstoken. Vul in de instellingen van een willekeurige Cantibeam-toets het adres van de Cantibeam-computer in met de poort van de afstandsbediening, zoals 192.168.0.120:1113, en plak het token. De eerste keer onthouden de plug-in en Companion het certificaat van Cantibeam; de vingerafdruk die ze tonen, hoort gelijk te zijn aan die in Opties > Netwerk. Zwart scherm, Tekst verbergen, Logo, toetsen voor onderdelen en het podiumbericht lichten op zolang ze aan staan."
+  "text": "Zet voor de plug-in en Companion bij Opties > Netwerk de songtekstpagina en de afstandsbediening aan, vink De Stream Deck-plug-in, Bitfocus Companion en andere programma's het livebeeld laten bedienen met een token aan en druk op Kopiëren naast het Bedieningstoken. Vul in de instellingen van een willekeurige Cantibeam-toets het adres van de Cantibeam-computer in met de poort van de afstandsbediening, zoals 192.168.0.120:1113, en plak het token. De eerste keer onthouden de plug-in en Companion het certificaat van Cantibeam; de vingerafdruk die ze tonen, hoort gelijk te zijn aan die in Opties > Netwerk. Zwart scherm, Inhoud verbergen, Logo, toetsen voor onderdelen en het podiumbericht lichten op zolang ze aan staan."
  },
  {
   "id": 486,
@@ -2411,7 +2411,7 @@
  },
  {
   "id": 694,
-  "text": "Getoond op de liedtekstpagina voordat de dienst begint, na Wissen en terwijl het scherm zwart is of de tekst verborgen, bijvoorbeeld een welkomstwoord. Maximaal 1000 tekens; laat leeg om niets te tonen."
+  "text": "Getoond op de liedtekstpagina voordat de dienst begint, na Wissen en terwijl het scherm zwart is of de inhoud verborgen, bijvoorbeeld een welkomstwoord. Maximaal 1000 tekens; laat leeg om niets te tonen."
  },
  {
   "id": 696,
@@ -2457,7 +2457,7 @@
  },
  {
   "id": 706,
-  "text": "Wat elke toets doet, genummerd van links naar rechts vanaf de bovenste rij. Naar couplet of refrein heeft het deel nodig, zoals C, V2 of B; Naar onderdeel het nummer van het onderdeel in de liturgie; Bericht op podiumscherm de tekst voor het podiumscherm. Toetsen herstellen zet de standaardindeling terug: de bovenste rij gaat door onderdelen en dia's en wist het scherm, de tweede rij heeft Zwart scherm, Tekst verbergen, Logo, het couplet en het refrein, en de onderste rij zet onderdeel 1 tot en met 5 live."
+  "text": "Wat elke toets doet, genummerd van links naar rechts vanaf de bovenste rij. Naar couplet of refrein heeft het deel nodig, zoals C, V2 of B; Naar onderdeel het nummer van het onderdeel in de liturgie; Bericht op podiumscherm de tekst voor het podiumscherm. Toetsen herstellen zet de standaardindeling terug: de bovenste rij gaat door onderdelen en dia's en wist het scherm, de tweede rij heeft Zwart scherm, Inhoud verbergen, Logo, het couplet en het refrein, en de onderste rij zet onderdeel 1 tot en met 5 live."
  },
  {
   "id": 707,
@@ -2465,7 +2465,7 @@
  },
  {
   "id": 708,
-  "text": "Elke toets toont zijn symbool en naam. Zwart scherm wordt rood zolang het scherm zwart is, Tekst verbergen oranje zolang de tekst verborgen is en Logo blauw zolang het logo te zien is. Een toets voor een onderdeel toont de titel en wordt groen zolang dat onderdeel live is. Toetsen die nu niets kunnen doen, zijn gedimd."
+  "text": "Elke toets toont zijn symbool en naam. Zwart scherm wordt rood zolang het scherm zwart is, Inhoud verbergen oranje zolang de inhoud verborgen is en Logo blauw zolang het logo te zien is. Een toets voor een onderdeel toont de titel en wordt groen zolang dat onderdeel live is. Toetsen die nu niets kunnen doen, zijn gedimd."
  },
  {
   "id": 709,
@@ -2725,7 +2725,7 @@
  },
  {
   "id": 773,
-  "text": "Tekst verbergen, achtergrond houden"
+  "text": "Inhoud verbergen, achtergrond houden"
  },
  {
   "id": 774,

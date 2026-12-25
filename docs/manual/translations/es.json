@@ -194,7 +194,7 @@
  },
  {
   "id": 129,
-  "text": "Proyectar (F5); Diapositiva siguiente (Page Down); Diapositiva anterior (Page Up); Pantalla negra (Ctrl+B); Ocultar texto (Ctrl+T); Logotipo (Ctrl+L); Borrar proyección; Mensaje al escenario...; Avisos...; Mostrar/ocultar proyector (Ctrl+Shift+P)"
+  "text": "Proyectar (F5); Diapositiva siguiente (Page Down); Diapositiva anterior (Page Up); Pantalla negra (Ctrl+B); Ocultar contenido (Ctrl+T); Logotipo (Ctrl+L); Borrar proyección; Mensaje al escenario...; Avisos...; Mostrar/ocultar proyector (Ctrl+Shift+P)"
  },
  {
   "id": 130,
@@ -1229,11 +1229,11 @@
  },
  {
   "id": 391,
-  "text": "Ocultar texto (Ctrl+T)"
+  "text": "Ocultar contenido (Ctrl+T)"
  },
  {
   "id": 392,
-  "text": "Muestra solo el fondo, sin las palabras."
+  "text": "Muestra solo el fondo: sin palabras, imagen, presentación ni vídeo."
  },
  {
   "id": 393,
@@ -1528,7 +1528,7 @@
  },
  {
   "id": 468,
-  "text": "<b>Control remoto</b> (puerto 1113, por ejemplo https://192.168.0.120:1113/remote): diapositiva siguiente y anterior, pantalla negra, ocultar texto, logotipo, y un toque en cualquier diapositiva o elemento del programa para mostrarlo. Necesita la contraseña configurada en Opciones. Tiene su propio puerto, así que nada de la página de letras puede alcanzarlo; la dirección antigua en el puerto 1111 redirige a él."
+  "text": "<b>Control remoto</b> (puerto 1113, por ejemplo https://192.168.0.120:1113/remote): diapositiva siguiente y anterior, pantalla negra, ocultar contenido, logotipo, y un toque en cualquier diapositiva o elemento del programa para mostrarlo. Necesita la contraseña configurada en Opciones. Tiene su propio puerto, así que nada de la página de letras puede alcanzarlo; la dirección antigua en el puerto 1111 redirige a él."
  },
  {
   "id": 469,
@@ -1548,7 +1548,7 @@
  },
  {
   "id": 473,
-  "text": "En Contenido de la página de letras, dentro de Opciones > Red, usted elige lo que la página de letras muestra además de la letra. Mostrar el título sobre la letra muestra arriba el título de la canción o el elemento en directo. Ofrecer una casilla Acordes permite activar los acordes; sin ella nunca se muestran acordes, así que una canción siempre se muestra con su traducción bajo cada línea. Texto cuando no se muestra nada, como una bienvenida, aparece antes de que empiece el culto, después de Borrar y mientras la pantalla está en negro o el texto oculto. Mostrar imágenes y diapositivas de presentaciones, activado de forma predeterminada, muestra también en los teléfonos la foto, la diapositiva de PowerPoint o PDF o la partitura en directo. Los vídeos no se ven allí y, de las diapositivas hechas en Cantibeam, solo las palabras."
+  "text": "En Contenido de la página de letras, dentro de Opciones > Red, usted elige lo que la página de letras muestra además de la letra. Mostrar el título sobre la letra muestra arriba el título de la canción o el elemento en directo. Ofrecer una casilla Acordes permite activar los acordes; sin ella nunca se muestran acordes, así que una canción siempre se muestra con su traducción bajo cada línea. Texto cuando no se muestra nada, como una bienvenida, aparece antes de que empiece el culto, después de Borrar y mientras la pantalla está en negro o el contenido oculto. Mostrar imágenes y diapositivas de presentaciones, activado de forma predeterminada, muestra también en los teléfonos la foto, la diapositiva de PowerPoint o PDF o la partitura en directo. Los vídeos no se ven allí y, de las diapositivas hechas en Cantibeam, solo las palabras."
  },
  {
   "id": 474,
@@ -1588,7 +1588,7 @@
  },
  {
   "id": 483,
-  "text": "<b>Bitfocus Companion</b>: en la página Modules de Companion, importe cantibeam-1.2.0.tgz desde la página de versiones de Cantibeam, añada una conexión de Cantibeam y escriba la dirección, el puerto y el token. Companion ofrece botones listos para usar, indicaciones para Pantalla negra, Ocultar texto, Logotipo, el elemento en directo y el mensaje de escenario, y variables como $(cantibeam:title)."
+  "text": "<b>Bitfocus Companion</b>: en la página Modules de Companion, importe cantibeam-1.2.0.tgz desde la página de versiones de Cantibeam, añada una conexión de Cantibeam y escriba la dirección, el puerto y el token. Companion ofrece botones listos para usar, indicaciones para Pantalla negra, Ocultar contenido, Logotipo, el elemento en directo y el mensaje de escenario, y variables como $(cantibeam:title)."
  },
  {
   "id": 484,
@@ -1596,7 +1596,7 @@
  },
  {
   "id": 485,
-  "text": "Para el complemento y Companion, active la página de letras y el control remoto en Opciones > Red, marque Permitir que el complemento de Stream Deck, Bitfocus Companion y otras herramientas controlen la pantalla en directo con un token y pulse Copiar junto al Token de control. En los ajustes de cualquier tecla de Cantibeam, escriba la dirección del equipo de Cantibeam con el puerto del control remoto, como 192.168.0.120:1113, y pegue el token. La primera vez, el complemento y Companion recuerdan el certificado de Cantibeam; la huella que muestran debe coincidir con la de Opciones > Red. Pantalla negra, Ocultar texto, Logotipo, las teclas de elementos y el mensaje de escenario se iluminan mientras están activos."
+  "text": "Para el complemento y Companion, active la página de letras y el control remoto en Opciones > Red, marque Permitir que el complemento de Stream Deck, Bitfocus Companion y otras herramientas controlen la pantalla en directo con un token y pulse Copiar junto al Token de control. En los ajustes de cualquier tecla de Cantibeam, escriba la dirección del equipo de Cantibeam con el puerto del control remoto, como 192.168.0.120:1113, y pegue el token. La primera vez, el complemento y Companion recuerdan el certificado de Cantibeam; la huella que muestran debe coincidir con la de Opciones > Red. Pantalla negra, Ocultar contenido, Logotipo, las teclas de elementos y el mensaje de escenario se iluminan mientras están activos."
  },
  {
   "id": 486,
@@ -2411,7 +2411,7 @@
  },
  {
   "id": 694,
-  "text": "Se muestra en la página de letras antes de que empiece el culto, después de Borrar y mientras la pantalla está en negro o el texto oculto, por ejemplo una bienvenida. Hasta 1000 caracteres; déjelo vacío para no mostrar nada."
+  "text": "Se muestra en la página de letras antes de que empiece el culto, después de Borrar y mientras la pantalla está en negro o el contenido oculto, por ejemplo una bienvenida. Hasta 1000 caracteres; déjelo vacío para no mostrar nada."
  },
  {
   "id": 696,
@@ -2457,7 +2457,7 @@
  },
  {
   "id": 706,
-  "text": "Lo que hace cada tecla, numeradas de izquierda a derecha desde la fila superior. Ir a una sección necesita la sección, como C, V2 o B; Ir a un elemento el número del elemento en el programa; Mensaje en la pantalla de escenario el texto para la pantalla de escenario. Restablecer teclas vuelve a la distribución estándar: la fila superior recorre elementos y diapositivas y limpia la pantalla, la segunda fila tiene Pantalla negra, Ocultar texto, Logotipo, la estrofa y el estribillo, y la fila inferior pone en directo los elementos 1 a 5."
+  "text": "Lo que hace cada tecla, numeradas de izquierda a derecha desde la fila superior. Ir a una sección necesita la sección, como C, V2 o B; Ir a un elemento el número del elemento en el programa; Mensaje en la pantalla de escenario el texto para la pantalla de escenario. Restablecer teclas vuelve a la distribución estándar: la fila superior recorre elementos y diapositivas y limpia la pantalla, la segunda fila tiene Pantalla negra, Ocultar contenido, Logotipo, la estrofa y el estribillo, y la fila inferior pone en directo los elementos 1 a 5."
  },
  {
   "id": 707,
@@ -2465,7 +2465,7 @@
  },
  {
   "id": 708,
-  "text": "Cada tecla muestra su símbolo y su nombre. Pantalla negra se vuelve roja mientras la pantalla está en negro, Ocultar texto naranja mientras el texto está oculto y Logotipo azul mientras se muestra el logotipo. Una tecla de elemento muestra el título del elemento y se vuelve verde mientras ese elemento está en directo. Las teclas que ahora no pueden hacer nada aparecen atenuadas."
+  "text": "Cada tecla muestra su símbolo y su nombre. Pantalla negra se vuelve roja mientras la pantalla está en negro, Ocultar contenido naranja mientras el contenido está oculto y Logotipo azul mientras se muestra el logotipo. Una tecla de elemento muestra el título del elemento y se vuelve verde mientras ese elemento está en directo. Las teclas que ahora no pueden hacer nada aparecen atenuadas."
  },
  {
   "id": 709,
@@ -2725,7 +2725,7 @@
  },
  {
   "id": 773,
-  "text": "Ocultar el texto y mantener el fondo"
+  "text": "Ocultar el contenido y mantener el fondo"
  },
  {
   "id": 774,

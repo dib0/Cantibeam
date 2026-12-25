@@ -160,7 +160,7 @@ public sealed class MainWindowViewModelLiveTests
         vm.GoLiveCommand.Execute(null);
 
         vm.ToggleHideTextCommand.Execute(null);
-        Assert.Equal("Text hidden", vm.LiveControl.LiveStatus);
+        Assert.Equal("Content hidden", vm.LiveControl.LiveStatus);
         vm.ToggleHideTextCommand.Execute(null);
 
         vm.ToggleBlackCommand.Execute(null);

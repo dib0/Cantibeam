@@ -132,7 +132,7 @@ lists missing files, unplayable video, screens that are not connected and an uns
 ### A3 Run the live service
 
 Selecting an item builds its slides into Preview (`ScheduleItem.BuildSlides`). Going live hands them to
-`LiveController`, which owns black, hide text, the logo, Clear live with undo, the image-group slideshow timer, and
+`LiveController`, which owns black, hide content, the logo, Clear live with undo, the image-group slideshow timer, and
 the playback of video, audio and video backgrounds (`MediaPlayback`, LibVLC). `SlideView` draws every output, the
 projector, the stage view, the NDI picture and the thumbnails, from the same slide and theme, fitting the text and
 cross-fading. Keys from the keyboard or a presentation clicker step through the slides, and while a presentation is

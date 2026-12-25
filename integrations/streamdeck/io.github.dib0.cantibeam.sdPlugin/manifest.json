@@ -125,8 +125,8 @@
     },
     {
       "UUID": "io.github.dib0.cantibeam.hide",
-      "Name": "Hide text",
-      "Tooltip": "Hides or shows the text. Lit orange while the text is hidden.",
+      "Name": "Hide content",
+      "Tooltip": "Hides or shows the text, picture or presentation. Lit orange while the content is hidden.",
       "Icon": "imgs/actions/hide",
       "States": [
         {

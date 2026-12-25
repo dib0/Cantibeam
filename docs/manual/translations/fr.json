@@ -194,7 +194,7 @@
  },
  {
   "id": 129,
-  "text": "Passer en direct (F5) ; Diapositive suivante (Page Down) ; Diapositive précédente (Page Up) ; Écran noir (Ctrl+B) ; Masquer le texte (Ctrl+T) ; Logo (Ctrl+L) ; Effacer le direct ; Message pour la scène... ; Messages défilants... ; Afficher/masquer le projecteur (Ctrl+Shift+P)"
+  "text": "Passer en direct (F5) ; Diapositive suivante (Page Down) ; Diapositive précédente (Page Up) ; Écran noir (Ctrl+B) ; Masquer le contenu (Ctrl+T) ; Logo (Ctrl+L) ; Effacer le direct ; Message pour la scène... ; Messages défilants... ; Afficher/masquer le projecteur (Ctrl+Shift+P)"
  },
  {
   "id": 130,
@@ -1229,11 +1229,11 @@
  },
  {
   "id": 391,
-  "text": "Masquer le texte (Ctrl+T)"
+  "text": "Masquer le contenu (Ctrl+T)"
  },
  {
   "id": 392,
-  "text": "N'affiche que l'arrière-plan, sans les paroles."
+  "text": "N'affiche que l'arrière-plan : ni paroles, ni image, ni présentation, ni vidéo."
  },
  {
   "id": 393,
@@ -1528,7 +1528,7 @@
  },
  {
   "id": 468,
-  "text": "<b>Télécommande</b> (port 1113, par exemple https://192.168.0.120:1113/remote) : diapositive suivante et précédente, écran noir, masquer le texte, logo, et un appui sur n'importe quelle diapositive ou n'importe quel élément du déroulement pour l'afficher. Elle demande le mot de passe défini dans les Options. Elle a son propre port, si bien que rien sur la page des paroles ne peut l'atteindre ; l'ancienne adresse sur le port 1111 redirige vers elle."
+  "text": "<b>Télécommande</b> (port 1113, par exemple https://192.168.0.120:1113/remote) : diapositive suivante et précédente, écran noir, masquer le contenu, logo, et un appui sur n'importe quelle diapositive ou n'importe quel élément du déroulement pour l'afficher. Elle demande le mot de passe défini dans les Options. Elle a son propre port, si bien que rien sur la page des paroles ne peut l'atteindre ; l'ancienne adresse sur le port 1111 redirige vers elle."
  },
  {
   "id": 469,
@@ -1548,7 +1548,7 @@
  },
  {
   "id": 473,
-  "text": "Sous Contenu de la page des paroles, dans Options > Réseau, vous choisissez ce que la page des paroles affiche en plus des paroles. Afficher le titre au-dessus des paroles affiche en haut le titre du chant ou de l'élément en direct. Proposer une case Accords permet d'afficher les accords ; sans elle, les accords ne sont jamais affichés, et un chant est donc toujours affiché avec sa traduction sous chaque ligne. Texte quand rien n’est affiché, par exemple un mot d'accueil, apparaît avant le début du culte, après Effacer, et tant que l'écran est noir ou le texte masqué. Afficher les images et les diapositives des présentations, activé par défaut, montre aussi sur les téléphones la photo, la diapositive PowerPoint ou PDF ou la partition en direct. Les vidéos n'y sont pas affichées et, pour les diapositives créées dans Cantibeam, seulement les mots."
+  "text": "Sous Contenu de la page des paroles, dans Options > Réseau, vous choisissez ce que la page des paroles affiche en plus des paroles. Afficher le titre au-dessus des paroles affiche en haut le titre du chant ou de l'élément en direct. Proposer une case Accords permet d'afficher les accords ; sans elle, les accords ne sont jamais affichés, et un chant est donc toujours affiché avec sa traduction sous chaque ligne. Texte quand rien n’est affiché, par exemple un mot d'accueil, apparaît avant le début du culte, après Effacer, et tant que l'écran est noir ou le contenu masqué. Afficher les images et les diapositives des présentations, activé par défaut, montre aussi sur les téléphones la photo, la diapositive PowerPoint ou PDF ou la partition en direct. Les vidéos n'y sont pas affichées et, pour les diapositives créées dans Cantibeam, seulement les mots."
  },
  {
   "id": 474,
@@ -1588,7 +1588,7 @@
  },
  {
   "id": 483,
-  "text": "<b>Bitfocus Companion</b> : sur la page Modules de Companion, importez cantibeam-1.2.0.tgz depuis la page des versions de Cantibeam, ajoutez une connexion Cantibeam et saisissez l'adresse, le port et le jeton. Companion propose des boutons tout prêts, des retours pour Écran noir, Masquer le texte, Logo, l'élément en direct et le message de scène, et des variables comme $(cantibeam:title)."
+  "text": "<b>Bitfocus Companion</b> : sur la page Modules de Companion, importez cantibeam-1.2.0.tgz depuis la page des versions de Cantibeam, ajoutez une connexion Cantibeam et saisissez l'adresse, le port et le jeton. Companion propose des boutons tout prêts, des retours pour Écran noir, Masquer le contenu, Logo, l'élément en direct et le message de scène, et des variables comme $(cantibeam:title)."
  },
  {
   "id": 484,
@@ -1596,7 +1596,7 @@
  },
  {
   "id": 485,
-  "text": "Pour le plug-in et Companion, activez la page des paroles et la télécommande dans Options > Réseau, cochez Laisser le plug-in Stream Deck, Bitfocus Companion et d'autres outils piloter l'écran en direct avec un jeton et appuyez sur Copier à côté du Jeton de commande. Dans les réglages d'une touche Cantibeam quelconque, saisissez l'adresse de l'ordinateur de Cantibeam avec le port de la télécommande, par exemple 192.168.0.120:1113, et collez le jeton. La première fois, le plug-in et Companion mémorisent le certificat de Cantibeam ; l'empreinte affichée doit correspondre à celle de Options > Réseau. Écran noir, Masquer le texte, Logo, les touches d'éléments et le message de scène s'allument tant qu'ils sont actifs."
+  "text": "Pour le plug-in et Companion, activez la page des paroles et la télécommande dans Options > Réseau, cochez Laisser le plug-in Stream Deck, Bitfocus Companion et d'autres outils piloter l'écran en direct avec un jeton et appuyez sur Copier à côté du Jeton de commande. Dans les réglages d'une touche Cantibeam quelconque, saisissez l'adresse de l'ordinateur de Cantibeam avec le port de la télécommande, par exemple 192.168.0.120:1113, et collez le jeton. La première fois, le plug-in et Companion mémorisent le certificat de Cantibeam ; l'empreinte affichée doit correspondre à celle de Options > Réseau. Écran noir, Masquer le contenu, Logo, les touches d'éléments et le message de scène s'allument tant qu'ils sont actifs."
  },
  {
   "id": 486,
@@ -2411,7 +2411,7 @@
  },
  {
   "id": 694,
-  "text": "Affiché sur la page des paroles avant le début du culte, après Effacer, et tant que l'écran est noir ou le texte masqué, par exemple un mot d'accueil. Jusqu'à 1000 caractères ; laissez vide pour ne rien afficher."
+  "text": "Affiché sur la page des paroles avant le début du culte, après Effacer, et tant que l'écran est noir ou le contenu masqué, par exemple un mot d'accueil. Jusqu'à 1000 caractères ; laissez vide pour ne rien afficher."
  },
  {
   "id": 696,
@@ -2457,7 +2457,7 @@
  },
  {
   "id": 706,
-  "text": "Ce que fait chaque touche, numérotées de gauche à droite à partir de la rangée du haut. Aller à une section demande la section, par exemple C, V2 ou B ; Aller à un élément le numéro de l'élément dans le déroulement ; Message sur l'écran de scène le texte pour l'écran de scène. Réinitialiser les touches remet la disposition standard : la rangée du haut parcourt les éléments et les diapositives et efface l'écran, la deuxième rangée a Écran noir, Masquer le texte, Logo, le couplet et le refrain, et la rangée du bas met en direct les éléments 1 à 5."
+  "text": "Ce que fait chaque touche, numérotées de gauche à droite à partir de la rangée du haut. Aller à une section demande la section, par exemple C, V2 ou B ; Aller à un élément le numéro de l'élément dans le déroulement ; Message sur l'écran de scène le texte pour l'écran de scène. Réinitialiser les touches remet la disposition standard : la rangée du haut parcourt les éléments et les diapositives et efface l'écran, la deuxième rangée a Écran noir, Masquer le contenu, Logo, le couplet et le refrain, et la rangée du bas met en direct les éléments 1 à 5."
  },
  {
   "id": 707,
@@ -2465,7 +2465,7 @@
  },
  {
   "id": 708,
-  "text": "Chaque touche affiche son symbole et son nom. Écran noir devient rouge tant que l'écran est noir, Masquer le texte orange tant que le texte est masqué et Logo bleu tant que le logo s'affiche. Une touche d'élément affiche le titre de l'élément et devient verte tant que cet élément est en direct. Les touches qui ne peuvent rien faire pour l'instant sont assombries."
+  "text": "Chaque touche affiche son symbole et son nom. Écran noir devient rouge tant que l'écran est noir, Masquer le contenu orange tant que le contenu est masqué et Logo bleu tant que le logo s'affiche. Une touche d'élément affiche le titre de l'élément et devient verte tant que cet élément est en direct. Les touches qui ne peuvent rien faire pour l'instant sont assombries."
  },
  {
   "id": 709,
@@ -2725,7 +2725,7 @@
  },
  {
   "id": 773,
-  "text": "Masquer le texte, garder l'arrière-plan"
+  "text": "Masquer le contenu, garder l'arrière-plan"
  },
  {
   "id": 774,

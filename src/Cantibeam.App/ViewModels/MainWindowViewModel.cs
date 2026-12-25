@@ -492,8 +492,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         areCaptionsOn = Captions.IsOn,
         liveItem = Live.Item is { } live ? ScheduleItems.IndexOf(live) : -1,
         scheduleRevision = _scheduleRevision,
-        // A picture or a slide of a presentation, as long as the projector shows it too: Hide text does not hide it.
-        picture = _network.OfferPicture(LiveControl.IsBlack || LiveControl.IsLogoShown ? null : Live.CurrentSlide?.ImagePath),
+        // A picture or a slide of a presentation, as long as the projector shows it too.
+        picture = _network.OfferPicture(LiveControl.IsPictureCovered ? null : Live.CurrentSlide?.ImagePath),
         // The song's translations, for a phone that reads another one than the projector shows.
         translations = translationNames,
         slides = Live.Slides.Select((s, i) => new

@@ -7,7 +7,7 @@ public sealed record LiveButton(string Id, string Name)
     public static IReadOnlyList<LiveButton> All { get; } =
     [
         new("black", Loc.T("Black screen")),
-        new("hide-text", Loc.T("Hide text")),
+        new("hide-text", Loc.T("Hide content")),
         new("hide-background", Loc.T("Hide background")),
         new("hide-notices", Loc.T("Hide notices")),
         new("captions", Loc.T("Live captions")),

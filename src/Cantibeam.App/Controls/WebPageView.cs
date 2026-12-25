@@ -24,7 +24,7 @@ public sealed class WebPageView : Decorator
     /// <summary>The page to show; null for none.</summary>
     public string? Address { get => GetValue(AddressProperty); set => SetValue(AddressProperty, value); }
 
-    /// <summary>Whether a black screen or the logo takes the page's place.</summary>
+    /// <summary>Whether a black screen, the logo or Hide content takes the page's place.</summary>
     public bool IsCovered { get => GetValue(IsCoveredProperty); set => SetValue(IsCoveredProperty, value); }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)

@@ -70,7 +70,7 @@ The main window has four panels, left to right: **library** (songs, Bible, media
 | Page Up, Ctrl+Left | Previous slide |
 | Shift+letter (then a number) | Jump to a section of the live song: Shift+C chorus, Shift+V then 2 verse 2 |
 | B, period, Ctrl+B | Black screen (the live monitor then shows a large SCREEN BLACK sign; the projector shows only black) |
-| Ctrl+T | Hide text, keep the background |
+| Ctrl+T | Hide content: only the background shows, also instead of a picture, a presentation or a video |
 | Ctrl+L | Show the logo |
 | Esc (in the live panel) | Clear the live screen |
 | Ctrl+Z | Undo the last schedule change (add, remove, move, drop, song, announcement or timer edit) or Clear live, whichever came last |
@@ -158,7 +158,7 @@ Turn on phones and tablets under **Options > Network** to serve pages on the loc
 - `http://<address>:1111/` shows the live lyrics, optionally with chords, and live pictures, presentation slides and sheet music (this can be turned off). No password is needed.
 - `http://<address>:1111/stage` is the stage view for musicians and speakers: the live slide large, the next slide (or on the last slide the next item), the clock, how long the item and the service have been going, and the message sent from Projection > Message to the stage, as on the stage screen. It keeps the phone's screen on where the browser allows it. Like the lyrics page it needs no password, so anyone on the network can read the stage message.
 - `http://<address>:1111/ask` lets people send a question, once you turn that on in **Projection > Questions...**. Nothing is shown until you choose a question there; a slide with the QR code of the page can be added to the schedule.
-- `https://<address>:1113/remote` is a remote control: next and previous, black screen, hide text, and a tap on any slide or schedule item. It needs the password set in Options. It has a port of its own (a separate web origin), so nothing on the lyrics page can reach it; the old address `:1111/remote` forwards there. Both ports can be changed in Options.
+- `https://<address>:1113/remote` is a remote control: next and previous, black screen, hide content, and a tap on any slide or schedule item. It needs the password set in Options. It has a port of its own (a separate web origin), so nothing on the lyrics page can reach it; the old address `:1111/remote` forwards there. Both ports can be changed in Options.
 
 The remote control is encrypted (HTTPS) with a certificate Cantibeam makes itself and keeps in the data folder (encrypted for your Windows account). Because no public authority signed it, a phone warns the first time it opens the remote control; accept the warning once. Options shows the certificate's fingerprint to compare with what the phone shows. Encryption can be turned off under **Encrypt the remote control (HTTPS)**; the password can then be read on the network. The lyrics page stays plain HTTP on port 1111. Use a password you use nowhere else. Windows may ask to allow Cantibeam through the firewall the first time.
 
@@ -166,7 +166,7 @@ To add your own content to the lyrics page, such as a statistics script (Plausib
 
 On the lyrics page each phone picks its own reading style with the **Aa** button: one of the live song's translations (or none), only the translation, large or extra large text, high contrast, and an easy-to-read font for people with dyslexia. The choice is kept on that phone only.
 
-Under **Lyrics page content** you choose whether the page shows the title and offers the Chords check box. Without the check box chords are never shown, so a song is always shown with its translation under each line. **Text when nothing is shown** (for example a welcome) appears on the lyrics page before the service starts, after Clear, and while the screen is black or the text is hidden. Open pages change at once.
+Under **Lyrics page content** you choose whether the page shows the title and offers the Chords check box. Without the check box chords are never shown, so a song is always shown with its translation under each line. **Text when nothing is shown** (for example a welcome) appears on the lyrics page before the service starts, after Clear, and while the screen is black or the content is hidden. Open pages change at once.
 
 ### AI assistants
 

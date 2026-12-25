@@ -7,7 +7,7 @@ namespace Cantibeam.App.ViewModels;
 
 /// <summary>
 /// What output 2 shows: the live slide, with a theme of its own (such as Lower Third for a livestream) or the
-/// projector's, and with Black screen and the logo either applied or only hiding the text.
+/// projector's, and with Black screen and the logo either applied or only hiding the content.
 /// </summary>
 public sealed class Output2ViewModel : ObservableObject
 {
@@ -32,7 +32,7 @@ public sealed class Output2ViewModel : ObservableObject
 
     public bool ShowLogo => _settings.Output2FollowsBlack && _live.IsLogoShown;
 
-    /// <summary>Hide text; when Black and the logo do not apply here, they hide only the text.</summary>
+    /// <summary>Hide content; when Black and the logo do not apply here, they hide only the content and leave the background.</summary>
     public bool HideText => _live.IsTextHidden || (!_settings.Output2FollowsBlack && (_live.IsBlack || _live.IsLogoShown));
 
     /// <summary>The settings or the themes changed.</summary>

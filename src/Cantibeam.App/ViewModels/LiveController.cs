@@ -130,12 +130,12 @@ public sealed partial class LiveController : ViewModelBase, IDisposable
     }
 
     /// <summary>
-    /// Shows the next slide of the live slideshow, after the last one the first again when it loops. Black and
-    /// the logo hold it where it is. Returns whether it moved; at the end of a slideshow that does not loop, it stops.
+    /// Shows the next slide of the live slideshow, after the last one the first again when it loops. Black, the
+    /// logo and Hide content hold it where it is. Returns whether it moved; at the end of a slideshow that does not loop, it stops.
     /// </summary>
     public bool AdvanceSlideshow()
     {
-        if (Deck.Item is not TimedItem { IsSlideshow: true } timed || IsBlack || IsLogoShown)
+        if (Deck.Item is not TimedItem { IsSlideshow: true } timed || IsPictureCovered)
         {
             return false;
         }
@@ -170,8 +170,10 @@ public sealed partial class LiveController : ViewModelBase, IDisposable
     [NotifyPropertyChangedFor(nameof(IsPictureCovered))]
     public partial bool IsBlack { get; set; }
 
+    /// <summary>Hide content: only the theme's background shows, also instead of a picture, a presentation or a video.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(LiveStatus))]
+    [NotifyPropertyChangedFor(nameof(IsPictureCovered))]
     public partial bool IsTextHidden { get; set; }
 
     /// <summary>The theme's background (picture or video) is off: the text stays, on black.</summary>
@@ -199,8 +201,8 @@ public sealed partial class LiveController : ViewModelBase, IDisposable
     /// <summary>Plays the live theme's background video, silent and looping.</summary>
     public MediaPlayback BackgroundPlayback { get; } = new() { Loop = true, NoAudio = true };
 
-    /// <summary>Whether a black screen or the logo takes the picture's place.</summary>
-    public bool IsPictureCovered => IsBlack || IsLogoShown;
+    /// <summary>Whether a black screen, the logo or Hide content takes the picture's place.</summary>
+    public bool IsPictureCovered => IsBlack || IsLogoShown || IsTextHidden;
 
     /// <summary>True while the live slide is a video or audio item: shows the playback controls.</summary>
     public bool IsLiveMedia => Deck.CurrentSlide?.MediaPath is not null;
@@ -208,7 +210,7 @@ public sealed partial class LiveController : ViewModelBase, IDisposable
     public string LiveStatus =>
         IsBlack ? Loc.T("Screen is black") :
         IsLogoShown ? Loc.T("Logo shown") :
-        IsTextHidden ? Loc.T("Text hidden") :
+        IsTextHidden ? Loc.T("Content hidden") :
         IsBackgroundHidden && Deck.Item is not null ? Loc.F("Live: {0}  ({1}/{2}), background hidden", Deck.Title, Deck.SelectedIndex + 1, Deck.Slides.Count) :
         Deck.Item is null ? Loc.T("Nothing live") :
         Loc.F("Live: {0}  ({1}/{2})", Deck.Title, Deck.SelectedIndex + 1, Deck.Slides.Count);

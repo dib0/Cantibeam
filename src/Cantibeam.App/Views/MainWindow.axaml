@@ -109,7 +109,7 @@
           <MenuItem Header="_Black screen" Command="{Binding ToggleBlackCommand}" InputGesture="{Binding Shortcuts[black]}" >
             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Black}" /></MenuItem.Icon>
           </MenuItem>
-          <MenuItem Header="_Hide text" Command="{Binding ToggleHideTextCommand}" InputGesture="{Binding Shortcuts[hide]}" >
+          <MenuItem Header="_Hide content" Command="{Binding ToggleHideTextCommand}" InputGesture="{Binding Shortcuts[hide]}" >
             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.HideText}" /></MenuItem.Icon>
           </MenuItem>
           <MenuItem Header="Hide _background" Command="{Binding ToggleHideBackgroundCommand}" InputGesture="{Binding Shortcuts[background]}" >
@@ -691,7 +691,7 @@
             <Grid x:Name="LiveHeader" DockPanel.Dock="Top" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="6">
               <WrapPanel x:Name="LiveButtons" Grid.Column="1" ItemsAlignment="End" ItemSpacing="4" LineSpacing="4">
                 <ToggleButton Classes="danger square" Tag="black" AutomationProperties.Name="Black screen" ToolTip.Tip="Black screen (Ctrl+B)" IsChecked="{Binding LiveControl.IsBlack}"><PathIcon Data="{StaticResource Icon.Black}" /></ToggleButton>
-                <ToggleButton Classes="danger square" Tag="hide-text" AutomationProperties.Name="Hide text" ToolTip.Tip="Show background only (Ctrl+T)" IsChecked="{Binding LiveControl.IsTextHidden}"><PathIcon Data="{StaticResource Icon.HideText}" /></ToggleButton>
+                <ToggleButton Classes="danger square" Tag="hide-text" AutomationProperties.Name="Hide content" ToolTip.Tip="Show background only (Ctrl+T)" IsChecked="{Binding LiveControl.IsTextHidden}"><PathIcon Data="{StaticResource Icon.HideText}" /></ToggleButton>
                 <ToggleButton x:Name="HideBackgroundButton" Classes="danger square" Tag="hide-background" AutomationProperties.Name="Hide background" ToolTip.Tip="Show the text without the background picture or video (Ctrl+Shift+T)" IsChecked="{Binding LiveControl.IsBackgroundHidden}"><PathIcon Data="{StaticResource Icon.HideBackground}" /></ToggleButton>
                 <ToggleButton x:Name="HideNoticesButton" Classes="danger square" Tag="hide-notices" AutomationProperties.Name="Hide notices" ToolTip.Tip="Take the scrolling notices off the projector; they stay in the list (Ctrl+Shift+N)" IsChecked="{Binding LiveControl.AreNoticesHidden}"><PathIcon Data="{StaticResource Icon.HideNotices}" /></ToggleButton>
                 <ToggleButton x:Name="CaptionsButton" Classes="square" Tag="captions" AutomationProperties.Name="Live captions" ToolTip.Tip="Live captions of the microphone at the bottom of the projector (Ctrl+Shift+C)" IsChecked="{Binding Captions.IsOn, Mode=OneWay}" Command="{Binding ToggleCaptionsCommand}"><TextBlock Text="CC" FontWeight="Bold" FontSize="11" /></ToggleButton>

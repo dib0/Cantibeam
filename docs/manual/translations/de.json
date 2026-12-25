@@ -194,7 +194,7 @@
  },
  {
   "id": 129,
-  "text": "Live schalten (F5); Nächste Folie (Page Down); Vorherige Folie (Page Up); Schwarzbild (Ctrl+B); Text ausblenden (Ctrl+T); Logo (Ctrl+L); Live leeren; Nachricht an die Bühne...; Laufschriften...; Projektor ein/aus (Ctrl+Shift+P)"
+  "text": "Live schalten (F5); Nächste Folie (Page Down); Vorherige Folie (Page Up); Schwarzbild (Ctrl+B); Inhalt ausblenden (Ctrl+T); Logo (Ctrl+L); Live leeren; Nachricht an die Bühne...; Laufschriften...; Projektor ein/aus (Ctrl+Shift+P)"
  },
  {
   "id": 130,
@@ -1229,11 +1229,11 @@
  },
  {
   "id": 391,
-  "text": "Text ausblenden (Ctrl+T)"
+  "text": "Inhalt ausblenden (Ctrl+T)"
  },
  {
   "id": 392,
-  "text": "Zeigt nur den Hintergrund, ohne die Wörter."
+  "text": "Zeigt nur den Hintergrund: keine Wörter, kein Bild, keine Präsentation und kein Video."
  },
  {
   "id": 393,
@@ -1528,7 +1528,7 @@
  },
  {
   "id": 468,
-  "text": "<b>Fernbedienung</b> (Port 1113, zum Beispiel https://192.168.0.120:1113/remote): nächste und vorherige Folie, Schwarzbild, Text ausblenden, Logo und ein Tippen auf eine beliebige Folie oder ein Element im Ablauf, um es zu zeigen. Sie braucht das in den Optionen festgelegte Passwort. Sie hat einen eigenen Port, sodass nichts auf der Liedtextseite sie erreichen kann; die alte Adresse auf Port 1111 leitet zu ihr weiter."
+  "text": "<b>Fernbedienung</b> (Port 1113, zum Beispiel https://192.168.0.120:1113/remote): nächste und vorherige Folie, Schwarzbild, Inhalt ausblenden, Logo und ein Tippen auf eine beliebige Folie oder ein Element im Ablauf, um es zu zeigen. Sie braucht das in den Optionen festgelegte Passwort. Sie hat einen eigenen Port, sodass nichts auf der Liedtextseite sie erreichen kann; die alte Adresse auf Port 1111 leitet zu ihr weiter."
  },
  {
   "id": 469,
@@ -1548,7 +1548,7 @@
  },
  {
   "id": 473,
-  "text": "Unter Inhalt der Liedtextseite in Optionen > Netzwerk wählen Sie, was die Liedtextseite neben dem Text zeigt. Titel über dem Text anzeigen zeigt oben den Titel des live gezeigten Liedes oder Elements. Kontrollkästchen Akkorde anbieten lässt Besucher Akkorde einschalten; ohne das Kontrollkästchen werden nie Akkorde gezeigt, ein Lied erscheint also immer mit seiner Übersetzung unter jeder Zeile. Text, wenn nichts angezeigt wird, etwa ein Willkommensgruß, erscheint vor Beginn des Gottesdienstes, nach Leeren und solange der Bildschirm schwarz oder der Text ausgeblendet ist. Bilder und Folien von Präsentationen anzeigen ist standardmäßig eingeschaltet und zeigt auch das Foto, die PowerPoint- oder PDF-Folie oder die Noten, die live sind, auf den Telefonen. Videos sind dort nicht zu sehen, und von in Cantibeam erstellten Folien nur die Worte."
+  "text": "Unter Inhalt der Liedtextseite in Optionen > Netzwerk wählen Sie, was die Liedtextseite neben dem Text zeigt. Titel über dem Text anzeigen zeigt oben den Titel des live gezeigten Liedes oder Elements. Kontrollkästchen Akkorde anbieten lässt Besucher Akkorde einschalten; ohne das Kontrollkästchen werden nie Akkorde gezeigt, ein Lied erscheint also immer mit seiner Übersetzung unter jeder Zeile. Text, wenn nichts angezeigt wird, etwa ein Willkommensgruß, erscheint vor Beginn des Gottesdienstes, nach Leeren und solange der Bildschirm schwarz oder der Inhalt ausgeblendet ist. Bilder und Folien von Präsentationen anzeigen ist standardmäßig eingeschaltet und zeigt auch das Foto, die PowerPoint- oder PDF-Folie oder die Noten, die live sind, auf den Telefonen. Videos sind dort nicht zu sehen, und von in Cantibeam erstellten Folien nur die Worte."
  },
  {
   "id": 474,
@@ -1588,7 +1588,7 @@
  },
  {
   "id": 483,
-  "text": "<b>Bitfocus Companion</b>: Importieren Sie auf der Seite Modules von Companion cantibeam-1.2.0.tgz von der Release-Seite von Cantibeam, fügen Sie eine Cantibeam-Verbindung hinzu und tragen Sie die Adresse, den Port und das Token ein. Companion bietet fertige Tasten, Rückmeldungen für Schwarzbild, Text ausblenden, Logo, das Live-Element und die Bühnennachricht sowie Variablen wie $(cantibeam:title)."
+  "text": "<b>Bitfocus Companion</b>: Importieren Sie auf der Seite Modules von Companion cantibeam-1.2.0.tgz von der Release-Seite von Cantibeam, fügen Sie eine Cantibeam-Verbindung hinzu und tragen Sie die Adresse, den Port und das Token ein. Companion bietet fertige Tasten, Rückmeldungen für Schwarzbild, Inhalt ausblenden, Logo, das Live-Element und die Bühnennachricht sowie Variablen wie $(cantibeam:title)."
  },
  {
   "id": 484,
@@ -1596,7 +1596,7 @@
  },
  {
   "id": 485,
-  "text": "Schalten Sie für das Plugin und Companion unter Optionen > Netzwerk die Liedtextseite und die Fernbedienung ein, haken Sie Das Stream-Deck-Plugin, Bitfocus Companion und andere Programme das Livebild mit einem Token steuern lassen an und drücken Sie Kopieren neben dem Steuerungs-Token. Tragen Sie in den Einstellungen einer beliebigen Cantibeam-Taste die Adresse des Cantibeam-Computers mit dem Port der Fernbedienung ein, etwa 192.168.0.120:1113, und fügen Sie das Token ein. Beim ersten Mal merken sich das Plugin und Companion das Zertifikat von Cantibeam; der angezeigte Fingerabdruck sollte mit dem unter Optionen > Netzwerk übereinstimmen. Schwarzbild, Text ausblenden, Logo, Tasten für Elemente und die Bühnennachricht leuchten, solange sie eingeschaltet sind."
+  "text": "Schalten Sie für das Plugin und Companion unter Optionen > Netzwerk die Liedtextseite und die Fernbedienung ein, haken Sie Das Stream-Deck-Plugin, Bitfocus Companion und andere Programme das Livebild mit einem Token steuern lassen an und drücken Sie Kopieren neben dem Steuerungs-Token. Tragen Sie in den Einstellungen einer beliebigen Cantibeam-Taste die Adresse des Cantibeam-Computers mit dem Port der Fernbedienung ein, etwa 192.168.0.120:1113, und fügen Sie das Token ein. Beim ersten Mal merken sich das Plugin und Companion das Zertifikat von Cantibeam; der angezeigte Fingerabdruck sollte mit dem unter Optionen > Netzwerk übereinstimmen. Schwarzbild, Inhalt ausblenden, Logo, Tasten für Elemente und die Bühnennachricht leuchten, solange sie eingeschaltet sind."
  },
  {
   "id": 486,
@@ -2411,7 +2411,7 @@
  },
  {
   "id": 694,
-  "text": "Wird auf der Liedtextseite vor Beginn des Gottesdienstes, nach Leeren und solange der Bildschirm schwarz oder der Text ausgeblendet ist angezeigt, zum Beispiel ein Willkommensgruß. Bis zu 1000 Zeichen; leer lassen, um nichts anzuzeigen."
+  "text": "Wird auf der Liedtextseite vor Beginn des Gottesdienstes, nach Leeren und solange der Bildschirm schwarz oder der Inhalt ausgeblendet ist angezeigt, zum Beispiel ein Willkommensgruß. Bis zu 1000 Zeichen; leer lassen, um nichts anzuzeigen."
  },
  {
   "id": 696,
@@ -2457,7 +2457,7 @@
  },
  {
   "id": 706,
-  "text": "Was jede Taste tut, von links nach rechts ab der obersten Reihe nummeriert. Zu Strophe oder Refrain braucht den Teil, etwa C, V2 oder B; Zu Element die Nummer des Elements im Ablauf; Nachricht auf der Bühnenansicht den Text für die Bühnenansicht. Tasten zurücksetzen stellt die Standardbelegung wieder her: Die oberste Reihe blättert durch Elemente und Folien und leert den Bildschirm, die zweite Reihe hat Schwarzbild, Text ausblenden, Logo, die Strophe und den Refrain, und die unterste Reihe schaltet die Elemente 1 bis 5 live."
+  "text": "Was jede Taste tut, von links nach rechts ab der obersten Reihe nummeriert. Zu Strophe oder Refrain braucht den Teil, etwa C, V2 oder B; Zu Element die Nummer des Elements im Ablauf; Nachricht auf der Bühnenansicht den Text für die Bühnenansicht. Tasten zurücksetzen stellt die Standardbelegung wieder her: Die oberste Reihe blättert durch Elemente und Folien und leert den Bildschirm, die zweite Reihe hat Schwarzbild, Inhalt ausblenden, Logo, die Strophe und den Refrain, und die unterste Reihe schaltet die Elemente 1 bis 5 live."
  },
  {
   "id": 707,
@@ -2465,7 +2465,7 @@
  },
  {
   "id": 708,
-  "text": "Jede Taste zeigt ihr Symbol und ihren Namen. Schwarzbild wird rot, solange der Bildschirm schwarz ist, Text ausblenden orange, solange der Text ausgeblendet ist, und Logo blau, solange das Logo zu sehen ist. Eine Taste für ein Element zeigt dessen Titel und wird grün, solange das Element live ist. Tasten, die gerade nichts tun können, sind abgedunkelt."
+  "text": "Jede Taste zeigt ihr Symbol und ihren Namen. Schwarzbild wird rot, solange der Bildschirm schwarz ist, Inhalt ausblenden orange, solange der Inhalt ausgeblendet ist, und Logo blau, solange das Logo zu sehen ist. Eine Taste für ein Element zeigt dessen Titel und wird grün, solange das Element live ist. Tasten, die gerade nichts tun können, sind abgedunkelt."
  },
  {
   "id": 709,
@@ -2725,7 +2725,7 @@
  },
  {
   "id": 773,
-  "text": "Text ausblenden, Hintergrund behalten"
+  "text": "Inhalt ausblenden, Hintergrund behalten"
  },
  {
   "id": 774,

@@ -344,18 +344,15 @@ public sealed class SlideView : Control
         }
 
         DrawBackground(context, bounds, theme);
-        if (frame.Slide is not { } slide)
+        // Hide content leaves only the theme's background, whatever the slide is: text, a picture, a video.
+        if (frame.Slide is not { } slide || frame.HideText)
         {
             return;
         }
 
         if (slide.Design is { } design)
         {
-            if (!frame.HideText)
-            {
-                DrawDesign(context, bounds, design, theme, scale);
-            }
-
+            DrawDesign(context, bounds, design, theme, scale);
             return;
         }
 
@@ -405,11 +402,6 @@ public sealed class SlideView : Control
                 DrawCaption(context, bounds, scale, "♪  " + Path.GetFileName(audio));
             }
 
-            return;
-        }
-
-        if (frame.HideText)
-        {
             return;
         }
 

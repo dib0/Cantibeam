@@ -10,11 +10,11 @@ Controls [Cantibeam](https://github.com/dib0/Cantibeam), the free church present
 
 ### Actions
 
-Next and previous slide, Go to slide, Next and previous item, Go to item, Go to section of the live song (C, V2, B), Black screen, Hide text, Hide background, Hide notices, Logo, Clear, Stage message (variables allowed) and Clear stage message.
+Next and previous slide, Go to slide, Next and previous item, Go to item, Go to section of the live song (C, V2, B), Black screen, Hide content, Hide background, Hide notices, Logo, Clear, Stage message (variables allowed) and Clear stage message.
 
 ### Feedbacks
 
-Black screen is on, Text is hidden, Background is hidden, Notices are hidden, Logo is showing, Item is live and A stage message is showing.
+Black screen is on, Content is hidden, Background is hidden, Notices are hidden, Logo is showing, Item is live and A stage message is showing.
 
 ### Variables
 

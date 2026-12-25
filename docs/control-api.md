@@ -86,7 +86,7 @@ time** it mirrors the live screen continuously, for instance as a second input o
 | `item` | Puts schedule item `index` (from 0) live. |
 | `next-item`, `previous-item` | Puts the item after or before the live one live; with nothing live, the first item. |
 | `section` | Jumps to a section of the live song by its key in `text`: `C` (chorus), `V2`, `B`. |
-| `black`, `hide`, `logo` | Switch Black screen, Hide text and the logo on or off. |
+| `black`, `hide`, `logo` | Switch Black screen, Hide content and the logo on or off. Hide content leaves only the theme's background, also instead of a picture, a presentation or a video; the state calls it `isTextHidden`. |
 | `background`, `notices` | Switch Hide background (the text on black) and Hide notices on or off. |
 | `clear` | Clears the live screen. |
 | `captions` | Switches live captions on or off (it needs a speech recognition service in Options, AI). |

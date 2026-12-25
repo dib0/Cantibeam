@@ -201,7 +201,7 @@ public sealed class StreamDeckController : IDisposable
             "previous-item" => new(StreamDeckIcon.PreviousItem, Loc.T("Previous item"), null, StreamDeckTone.Normal),
             "next-item" => new(StreamDeckIcon.NextItem, Loc.T("Next item"), null, StreamDeckTone.Normal),
             "black" => new(StreamDeckIcon.Black, Loc.T("Black"), null, live.IsBlack ? StreamDeckTone.Black : StreamDeckTone.Normal),
-            "hide" => new(StreamDeckIcon.HideText, Loc.T("Hide text"), null, live.IsTextHidden ? StreamDeckTone.Warning : StreamDeckTone.Normal),
+            "hide" => new(StreamDeckIcon.HideText, Loc.T("Hide content"), null, live.IsTextHidden ? StreamDeckTone.Warning : StreamDeckTone.Normal),
             "background" => new(StreamDeckIcon.HideBackground, Loc.T("Background"), null, live.IsBackgroundHidden ? StreamDeckTone.Warning : StreamDeckTone.Normal),
             "notices" => new(StreamDeckIcon.HideNotices, Loc.T("Notices"), null, live.AreNoticesHidden ? StreamDeckTone.Warning : StreamDeckTone.Normal),
             "logo" => new(StreamDeckIcon.Logo, Loc.T("Logo"), null, live.IsLogoShown ? StreamDeckTone.Logo : _vm.CanShowLogo ? StreamDeckTone.Normal : StreamDeckTone.Dim),

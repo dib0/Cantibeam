@@ -340,7 +340,7 @@
             <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding LyricsPageIdleText}" AcceptsReturn="True" TextWrapping="Wrap" Height="80"
                      MaxLength="1000" PlaceholderText="For example: Welcome! The service starts at 10:00." />
             <TextBlock Grid.Row="5" Grid.Column="1" Classes="subtle" TextWrapping="Wrap"
-                       Text="Shown on the lyrics page before the service starts, after Clear, and while the screen is black or the text is hidden. Leave empty to show nothing." />
+                       Text="Shown on the lyrics page before the service starts, after Clear, and while the screen is black or the content is hidden. Leave empty to show nothing." />
           </Grid>
           </StackPanel>
         </ScrollViewer>

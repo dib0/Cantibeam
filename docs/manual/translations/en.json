@@ -194,7 +194,7 @@
  },
  {
   "id": 129,
-  "text": "Go live (F5); Next slide (Page Down); Previous slide (Page Up); Black screen (Ctrl+B); Hide text (Ctrl+T); Logo (Ctrl+L); Clear live; Message to the stage...; Notices...; Show/hide projector (Ctrl+Shift+P)"
+  "text": "Go live (F5); Next slide (Page Down); Previous slide (Page Up); Black screen (Ctrl+B); Hide content (Ctrl+T); Logo (Ctrl+L); Clear live; Message to the stage...; Notices...; Show/hide projector (Ctrl+Shift+P)"
  },
  {
   "id": 130,
@@ -1229,11 +1229,11 @@
  },
  {
   "id": 391,
-  "text": "Hide text (Ctrl+T)"
+  "text": "Hide content (Ctrl+T)"
  },
  {
   "id": 392,
-  "text": "Shows only the background, without the words."
+  "text": "Shows only the background: no words, picture, presentation or video."
  },
  {
   "id": 393,
@@ -1528,7 +1528,7 @@
  },
  {
   "id": 468,
-  "text": "<b>Remote control</b> (port 1113, for example https://192.168.0.120:1113/remote): next and previous slide, black screen, hide text, logo, and a tap on any slide or schedule item to show it. It needs the password set in Options. It has a port of its own, so nothing on the lyrics page can reach it; the old address on port 1111 forwards to it."
+  "text": "<b>Remote control</b> (port 1113, for example https://192.168.0.120:1113/remote): next and previous slide, black screen, hide content, logo, and a tap on any slide or schedule item to show it. It needs the password set in Options. It has a port of its own, so nothing on the lyrics page can reach it; the old address on port 1111 forwards to it."
  },
  {
   "id": 469,
@@ -1548,7 +1548,7 @@
  },
  {
   "id": 473,
-  "text": "Under Lyrics page content in Options > Network you choose what the lyrics page shows besides the lyrics. Show the title above the lyrics shows the title of the live song or item at the top. Offer a Chords check box lets people turn chords on; without it chords are never shown, so a song is always shown with its translation under each line. Text when nothing is shown, such as a welcome, appears before the service starts, after Clear, and while the screen is black or the text is hidden. Show pictures and slides of presentations, on by default, also shows the live photo, PowerPoint or PDF slide or sheet music on the phones. Videos are not shown there, and of slides made in Cantibeam only the words."
+  "text": "Under Lyrics page content in Options > Network you choose what the lyrics page shows besides the lyrics. Show the title above the lyrics shows the title of the live song or item at the top. Offer a Chords check box lets people turn chords on; without it chords are never shown, so a song is always shown with its translation under each line. Text when nothing is shown, such as a welcome, appears before the service starts, after Clear, and while the screen is black or the content is hidden. Show pictures and slides of presentations, on by default, also shows the live photo, PowerPoint or PDF slide or sheet music on the phones. Videos are not shown there, and of slides made in Cantibeam only the words."
  },
  {
   "id": 474,
@@ -1588,7 +1588,7 @@
  },
  {
   "id": 483,
-  "text": "<b>Bitfocus Companion</b>: on the Modules page of Companion, import cantibeam-1.2.0.tgz from the Cantibeam release page, add a Cantibeam connection and fill in the address, the port and the token. Companion offers ready-made buttons, feedbacks for Black screen, Hide text, Logo, the live item and the stage message, and variables such as $(cantibeam:title)."
+  "text": "<b>Bitfocus Companion</b>: on the Modules page of Companion, import cantibeam-1.2.0.tgz from the Cantibeam release page, add a Cantibeam connection and fill in the address, the port and the token. Companion offers ready-made buttons, feedbacks for Black screen, Hide content, Logo, the live item and the stage message, and variables such as $(cantibeam:title)."
  },
  {
   "id": 484,
@@ -1596,7 +1596,7 @@
  },
  {
   "id": 485,
-  "text": "For the plugin and Companion, turn on the lyrics page and remote control in Options > Network, tick Let the Stream Deck plugin, Bitfocus Companion and other tools control the live screen with a token and press Copy next to the Control token. In the settings of any Cantibeam key, fill in the address of the Cantibeam computer with the remote control port, such as 192.168.0.120:1113, and paste the token. The first time, the plugin and Companion remember Cantibeam's certificate; the fingerprint they show should match the one in Options > Network. Black screen, Hide text, Logo, item keys and the stage message light up while they are on."
+  "text": "For the plugin and Companion, turn on the lyrics page and remote control in Options > Network, tick Let the Stream Deck plugin, Bitfocus Companion and other tools control the live screen with a token and press Copy next to the Control token. In the settings of any Cantibeam key, fill in the address of the Cantibeam computer with the remote control port, such as 192.168.0.120:1113, and paste the token. The first time, the plugin and Companion remember Cantibeam's certificate; the fingerprint they show should match the one in Options > Network. Black screen, Hide content, Logo, item keys and the stage message light up while they are on."
  },
  {
   "id": 486,
@@ -2411,7 +2411,7 @@
  },
  {
   "id": 694,
-  "text": "Shown on the lyrics page before the service starts, after Clear, and while the screen is black or the text is hidden, for example a welcome. Up to 1000 characters; leave it empty to show nothing."
+  "text": "Shown on the lyrics page before the service starts, after Clear, and while the screen is black or the content is hidden, for example a welcome. Up to 1000 characters; leave it empty to show nothing."
  },
  {
   "id": 696,
@@ -2457,7 +2457,7 @@
  },
  {
   "id": 706,
-  "text": "What each key does, numbered left to right from the top row. Go to section needs the section, such as C, V2 or B; Go to item the item's number in the schedule; Stage message the text for the stage view. Reset keys puts back the standard layout: the top row moves through items and slides and clears the screen, the second row has Black screen, Hide text, Logo, the verse and the chorus, and the bottom row puts items 1 to 5 live."
+  "text": "What each key does, numbered left to right from the top row. Go to section needs the section, such as C, V2 or B; Go to item the item's number in the schedule; Stage message the text for the stage view. Reset keys puts back the standard layout: the top row moves through items and slides and clears the screen, the second row has Black screen, Hide content, Logo, the verse and the chorus, and the bottom row puts items 1 to 5 live."
  },
  {
   "id": 707,
@@ -2465,7 +2465,7 @@
  },
  {
   "id": 708,
-  "text": "Each key shows its symbol and name. Black screen turns red while the screen is black, Hide text orange while the text is hidden and Logo blue while the logo shows. An item key shows the item's title and turns green while that item is live. Keys that cannot do anything now are dimmed."
+  "text": "Each key shows its symbol and name. Black screen turns red while the screen is black, Hide content orange while the content is hidden and Logo blue while the logo shows. An item key shows the item's title and turns green while that item is live. Keys that cannot do anything now are dimmed."
  },
  {
   "id": 709,
@@ -2725,7 +2725,7 @@
  },
  {
   "id": 773,
-  "text": "Hide text, keep the background"
+  "text": "Hide content, keep the background"
  },
  {
   "id": 774,

@@ -508,6 +508,12 @@ public sealed class SlideViewTests : IDisposable
         UI.Pump();
         Assert.Equal(Colors.Lime, Render.Pixel(render.Capture(), 160, 90));
 
+        // Hide content takes the picture away too: only the theme's background is left.
+        view.HideText = true;
+        Assert.Equal(0, Render.CountNot(render.Capture(), Blue));
+        view.HideText = false;
+        Assert.Equal(Colors.Lime, Render.Pixel(render.Capture(), 160, 90));
+
         view.LogoPath = red;
         view.LogoSizePercent = 50;
         view.ShowLogo = true;

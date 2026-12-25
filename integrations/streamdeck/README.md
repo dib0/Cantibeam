@@ -11,7 +11,7 @@ Elgato program, you need no plugin: turn it on in Cantibeam under **Options > St
 | Previous slide, Next slide | The previous or next slide of the live item. | |
 | Previous item, Next item | Puts the item before or after the live one live. | |
 | Black screen | Black screen on or off. | red while black |
-| Hide text | Hides or shows the text. | orange while hidden |
+| Hide content | Hides or shows the text, picture or presentation; the background stays. | orange while hidden |
 | Hide background | The text without the background picture or video. | orange while hidden |
 | Hide notices | Takes the scrolling notices off the projector. | orange while hidden |
 | Logo | Shows or hides the logo. | blue while shown |

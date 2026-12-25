@@ -16,7 +16,7 @@ public enum StreamDeckTone
     /// <summary>Black screen is on.</summary>
     Black,
 
-    /// <summary>Hide text is on, or a stage message is showing.</summary>
+    /// <summary>Hide content is on, or a stage message is showing.</summary>
     Warning,
 
     /// <summary>The logo is showing.</summary>

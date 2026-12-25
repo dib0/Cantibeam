@@ -124,8 +124,8 @@ function render(state) {
   updateTranslations(state && state.translations);
   translationRow.classList.toggle('hidden', translationNames.length === 0);
   const slide = state && state.slides && state.index >= 0 ? state.slides[state.index] : null;
-  // Hide text hides words, not pictures: those stay on the projector too.
-  const shown = slide && !state.isBlack && (!state.isTextHidden || state.picture);
+  // Hide content hides the words and the pictures, as on the projector.
+  const shown = slide && !state.isBlack && !state.isTextHidden;
   titleEl.textContent = shown ? state.title || '' : '';
   titleEl.dir = 'auto';
   if (!shown) {
