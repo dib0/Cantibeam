@@ -386,7 +386,8 @@ public sealed partial class MobileAppTests
         Click(bandView, "Leave the group");
         Click(bandView, "Yes, leave");
         WaitAt(app, bandView, "/chat");
-        Assert.Single((await marks.Chat.GetAsync(band, Ct)).Members);
+        // An earlier page of this test that still looks for news may already have gone to the list: the portal decides.
+        await UntilAsync(async () => (await marks.Chat.GetAsync(band, Ct)).Members.Count == 1);
     }
 
     [Fact]
