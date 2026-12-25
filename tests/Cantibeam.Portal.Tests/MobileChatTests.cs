@@ -24,6 +24,8 @@ public sealed partial class MobileAppTests
 
         public ChatClient Chat { get; } = new(phone.Portal);
 
+        public MemberClient Member { get; } = new(phone.Portal);
+
         public async Task SetUpAsync(bool replace = false)
         {
             _keys = ChatCrypto.CreateIdentity("marks chat password", ChatApi.MinIterations);
@@ -170,6 +172,8 @@ public sealed partial class MobileAppTests
 
         // The app started again (the first one is no longer used): the key is still on the phone, nothing is asked.
         await marks.SayAsync(id, "One more");
+        // The first app is closed first: two apps that keep asking with one phone's link would end that link.
+        await app.DisposeAsync();
         var (again, _, restarted) = AppOn(web, phone);
         await using var _3 = again;
         var reopened = again.Render<Chats>();
