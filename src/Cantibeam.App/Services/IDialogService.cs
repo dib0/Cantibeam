@@ -72,6 +72,14 @@ public interface IDialogService
     Task<T?> RunWithProgressAsync<T>(string title, string firstStep, Func<Action<string>, CancellationToken, Task<T>> work)
         where T : class;
 
+    /// <summary>
+    /// Runs a longer task, such as a download, while a window shows a line of text and a progress bar, with a Cancel
+    /// button. The work reports the text and how far it is, from 0 to 1, or null while that is not known. Returns
+    /// the result, or null when the user cancelled; other exceptions are passed on.
+    /// </summary>
+    Task<T?> RunWithProgressBarAsync<T>(string title, string text, Func<Action<string, double?>, CancellationToken, Task<T>> work)
+        where T : class;
+
     /// <summary>Edits what an item does when it goes live and ends; null when cancelled.</summary>
     Task<ViewModels.ItemActionsViewModel?> EditItemActionsAsync(ViewModels.ItemActionsViewModel editor);
 

@@ -101,6 +101,9 @@ public sealed class DialogService(Window owner, AppServices services) : IDialogS
     public Task<T?> RunWithProgressAsync<T>(string title, string firstStep, Func<Action<string>, CancellationToken, Task<T>> work)
         where T : class => ProgressWindow.RunAsync(owner, title, firstStep, work);
 
+    public Task<T?> RunWithProgressBarAsync<T>(string title, string text, Func<Action<string, double?>, CancellationToken, Task<T>> work)
+        where T : class => ProgressBarWindow.RunAsync(owner, title, text, work);
+
     public async Task<bool> ShowOptionsAsync()
     {
         var screens = ProjectorHost.Describe(owner.Screens.All);

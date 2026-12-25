@@ -415,6 +415,47 @@ public sealed class DialogServiceTests
     });
 
     [Fact]
+    public Task Progress_bar_shows_how_far_and_stops_when_cancelled() => UI.Run(async () =>
+    {
+        using var h = await Harness.CreateAsync();
+        var shown = new TaskCompletionSource();
+        var go = new TaskCompletionSource();
+        var running = h.Dialogs.RunWithProgressBarAsync("Downloading", "Asking", async (report, token) =>
+        {
+            report("Halfway", 0.5);
+            shown.SetResult();
+            await go.Task.WaitAsync(token);
+            return "done";
+        });
+        await shown.Task;
+        var window = await Find.Dialog<ProgressBarWindow>(h.Owner);
+        var bar = window.GetLogicalDescendants().OfType<ProgressBar>().Single();
+        await UI.WaitFor(() => !bar.IsIndeterminate, what: "the progress");
+        Assert.Equal(50, bar.Value);
+        Assert.Equal("Halfway", window.GetLogicalDescendants().OfType<TextBlock>().Single(t => t.Name == "ProgressText").Text);
+        go.SetResult();
+        Assert.Equal("done", await running);
+
+        // Work that finishes before the window even opens closes it straight away.
+        Assert.Equal("quick", await ProgressBarWindow.RunAsync(h.Owner, "Quick", "Start", (_, _) => Task.FromResult("quick")));
+
+        var started = new TaskCompletionSource();
+        var stopped = h.Dialogs.RunWithProgressBarAsync<string>("Waiting", "Starting", async (_, token) =>
+        {
+            started.SetResult();
+            await Task.Delay(Timeout.Infinite, token);
+            return "never";
+        });
+        await started.Task;
+        window = await Find.Dialog<ProgressBarWindow>(h.Owner);
+        Assert.True(window.GetLogicalDescendants().OfType<ProgressBar>().Single().IsIndeterminate);
+        Find.Click(window, "Cancel");
+        Assert.Null(await stopped);
+
+        await Assert.ThrowsAsync<InvalidDataException>(() => h.Dialogs.RunWithProgressBarAsync<string>("Failing", "Starting", (_, _) => throw new InvalidDataException("bad")));
+    });
+
+    [Fact]
     public Task Options_are_applied_only_with_OK() => UI.Run(async () =>
     {
         using var h = await Harness.CreateAsync();

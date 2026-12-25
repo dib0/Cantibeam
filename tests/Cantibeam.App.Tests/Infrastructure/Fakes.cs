@@ -288,6 +288,29 @@ internal sealed class FakeDialogs : IDialogService
         }
     }
 
+    /// <summary>What the progress bar windows showed: the text and how far (0 to 1, null when unknown).</summary>
+    public List<(string Text, double? Fraction)> ProgressBar { get; } = [];
+
+    public async Task<T?> RunWithProgressBarAsync<T>(string title, string text, Func<Action<string, double?>, CancellationToken, Task<T>> work)
+        where T : class
+    {
+        ProgressBar.Add((text, null));
+        using var cancel = new CancellationTokenSource();
+        if (StopProgress)
+        {
+            await cancel.CancelAsync();
+        }
+
+        try
+        {
+            return await work((line, fraction) => { lock (ProgressBar) { ProgressBar.Add((line, fraction)); } }, cancel.Token);
+        }
+        catch (OperationCanceledException) when (cancel.IsCancellationRequested)
+        {
+            return null;
+        }
+    }
+
     /// <summary>Plays the browser: gets the address the app wanted to open.</summary>
     public Func<Uri, Task> OpenWebPage { get; set; } = _ => throw new InvalidOperationException("No browser in tests.");
 

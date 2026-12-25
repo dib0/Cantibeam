@@ -257,9 +257,15 @@ public sealed class ClientSyncTests
         Assert.Equal(2, (await app.Client.ListSchedulesAsync(today, today, includeDrafts: true, Ct)).Count);
 
         var folder = Path.Combine(app.Root, "Downloads");
-        var path = await PortalSync.DownloadScheduleAsync(app.Client, found, folder, Ct);
+        var reports = new List<DownloadProgress>();
+        var path = await PortalSync.DownloadScheduleAsync(app.Client, found, folder, new Reports(reports), Ct);
+
+        // The progress starts at nothing and ends at the whole file, whose size the portal says up front.
+        var size = new FileInfo(path).Length;
+        Assert.Equal(new DownloadProgress(0, size), reports[0]);
+        Assert.Equal(new DownloadProgress(size, size), reports[^1]);
         Assert.Equal($"{today:yyyy-MM-dd} Morning_ service.cbschedule", Path.GetFileName(path));
-        var second = await PortalSync.DownloadScheduleAsync(app.Client, found, folder, Ct);
+        var second = await PortalSync.DownloadScheduleAsync(app.Client, found, folder, cancellationToken: Ct);
         Assert.EndsWith(" (2).cbschedule", second, StringComparison.Ordinal);
         Assert.NotNull(await ScheduleFile.LoadAsync(path, Path.Combine(app.Root, "embedded"), Ct));
 
@@ -304,6 +310,12 @@ public sealed class ClientSyncTests
         Assert.Equal(PortalFailure.Unreachable, (await Assert.ThrowsAsync<PortalClientException>(() => offline.GetLinkAsync(Ct))).Failure);
         Assert.Throws<ArgumentException>(() => PortalClient.NormalisePortal(new Uri("ftp://example.org/")));
         Assert.Throws<ArgumentException>(() => new PortalClient(nowhere, new Uri("https://example.org/?q=1"), new MemoryTokens()));
+    }
+
+    // Not Progress<T>, which reports later on another thread.
+    private sealed class Reports(List<DownloadProgress> list) : IProgress<DownloadProgress>
+    {
+        public void Report(DownloadProgress value) => list.Add(value);
     }
 
     private static async Task<PortalUser> OwnerAsync(WebFixture web)

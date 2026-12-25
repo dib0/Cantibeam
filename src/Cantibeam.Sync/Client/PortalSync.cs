@@ -167,9 +167,9 @@ public sealed class PortalSync : IAsyncDisposable
 
     /// <summary>
     /// Downloads a schedule into <paramref name="folder"/> as "yyyy-MM-dd Title.cbschedule" (numbered when that
-    /// name is taken by another file) and returns the file's path.
+    /// name is taken by another file) and returns the file's path. <paramref name="progress"/> hears how much has come in.
     /// </summary>
-    public static async Task<string> DownloadScheduleAsync(PortalClient client, ScheduleSummaryDto schedule, string folder, CancellationToken cancellationToken = default)
+    public static async Task<string> DownloadScheduleAsync(PortalClient client, ScheduleSummaryDto schedule, string folder, IProgress<DownloadProgress>? progress = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(client);
         ArgumentNullException.ThrowIfNull(schedule);
@@ -186,7 +186,7 @@ public sealed class PortalSync : IAsyncDisposable
         {
             await using (var output = File.Create(temp))
             {
-                await client.DownloadScheduleAsync(schedule.Id, output, cancellationToken).ConfigureAwait(false);
+                await client.DownloadScheduleAsync(schedule.Id, output, progress, cancellationToken).ConfigureAwait(false);
             }
 
             File.Move(temp, path);

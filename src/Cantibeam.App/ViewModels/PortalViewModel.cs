@@ -222,8 +222,11 @@ public sealed partial class PortalViewModel : ViewModelBase
         string? path = null;
         await RunAsync(async () =>
         {
-            path = await _portal.DownloadScheduleAsync(entry.Schedule);
-            Status = Loc.F("Saved {0}.", Path.GetFileName(path));
+            path = await DownloadWithProgressAsync(_dialogs, _portal, entry.Schedule);
+            if (path is not null)
+            {
+                Status = Loc.F("Saved {0}.", Path.GetFileName(path));
+            }
         });
 
         if (path is not null)
@@ -231,6 +234,37 @@ public sealed partial class PortalViewModel : ViewModelBase
             await _openSchedule(path);
             ScheduleOpened?.Invoke(this, EventArgs.Empty);
         }
+    }
+
+    /// <summary>
+    /// Downloads a schedule from the portal while a window shows how far it is. Returns the file, or null when the
+    /// user cancelled. Throws <see cref="PortalClientException"/> and file errors.
+    /// </summary>
+    public static Task<string?> DownloadWithProgressAsync(IDialogService dialogs, PortalConnection portal, ScheduleSummaryDto schedule)
+    {
+        ArgumentNullException.ThrowIfNull(dialogs);
+        ArgumentNullException.ThrowIfNull(portal);
+        ArgumentNullException.ThrowIfNull(schedule);
+        return dialogs.RunWithProgressBarAsync(Loc.T("Downloading schedule"), Loc.F("Asking the portal for “{0}”...", schedule.Title), (report, token) =>
+        {
+            // Not Progress<T>: that would post each report to the thread pool, and they could arrive out of order.
+            var progress = new DownloadReporter(p => report(DownloadLine(schedule.Title, p), p.Total is > 0 ? (double)p.Received / p.Total.Value : null));
+            return portal.DownloadScheduleAsync(schedule, progress, token);
+        });
+    }
+
+    /// <summary>"Downloading “Morning service”: 3.2 of 12.5 MB", or without the total when the portal did not say it.</summary>
+    internal static string DownloadLine(string title, DownloadProgress progress)
+    {
+        static string Megabytes(long bytes) => (bytes / 1048576d).ToString("0.0", System.Globalization.CultureInfo.CurrentCulture);
+        return progress.Total is > 0
+            ? Loc.F("Downloading “{0}”: {1} of {2} MB", title, Megabytes(progress.Received), Megabytes(progress.Total.Value))
+            : Loc.F("Downloading “{0}”: {1} MB", title, Megabytes(progress.Received));
+    }
+
+    private sealed class DownloadReporter(Action<DownloadProgress> report) : IProgress<DownloadProgress>
+    {
+        public void Report(DownloadProgress value) => report(value);
     }
 
     private bool CanSend() => CanUseLink() && CanSendSchedule && SendDate is not null && !string.IsNullOrWhiteSpace(SendTitle);

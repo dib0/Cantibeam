@@ -55,11 +55,11 @@ public sealed class PortalConnection : IPortalTokenStore, IDisposable
         string.IsNullOrEmpty(path) ? null : _services.Settings.PortalSchedules.LastOrDefault(l => string.Equals(l.Path, Path.GetFullPath(path), PathComparison));
 
     /// <summary>Downloads a schedule into the download folder and remembers where it came from. Returns the file.</summary>
-    public async Task<string> DownloadScheduleAsync(ScheduleSummaryDto schedule, CancellationToken cancellationToken = default)
+    public async Task<string> DownloadScheduleAsync(ScheduleSummaryDto schedule, IProgress<DownloadProgress>? progress = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(schedule);
         var client = Client ?? throw new PortalClientException(PortalFailure.Unlinked, "This app is not linked to a portal.");
-        var path = await PortalSync.DownloadScheduleAsync(client, schedule, DownloadFolder, cancellationToken).ConfigureAwait(false);
+        var path = await PortalSync.DownloadScheduleAsync(client, schedule, DownloadFolder, progress, cancellationToken).ConfigureAwait(false);
         await RememberAsync(path, schedule).ConfigureAwait(false);
         return path;
     }

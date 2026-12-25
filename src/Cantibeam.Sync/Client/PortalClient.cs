@@ -218,12 +218,30 @@ public sealed class PortalClient : IDisposable
         await SendAsync(() => new HttpRequestMessage(HttpMethod.Get, Api(string.Create(CultureInfo.InvariantCulture, $"schedules?from={from:yyyy-MM-dd}&to={to:yyyy-MM-dd}&drafts={(includeDrafts ? "true" : "false")}"))),
             r => JsonAsync(r, SyncJsonContext.Default.ListScheduleSummaryDto, cancellationToken), cancellationToken).ConfigureAwait(false);
 
-    /// <summary>Downloads a schedule as a .cbschedule file into <paramref name="output"/>.</summary>
-    public Task DownloadScheduleAsync(Guid id, Stream output, CancellationToken cancellationToken = default) =>
+    /// <summary>
+    /// Downloads a schedule as a .cbschedule file into <paramref name="output"/>. <paramref name="progress"/> hears
+    /// how much has come in; the portal first puts the file together, so the first report can take a while.
+    /// </summary>
+    public Task DownloadScheduleAsync(Guid id, Stream output, IProgress<DownloadProgress>? progress = null, CancellationToken cancellationToken = default) =>
         SendAsync(() => new HttpRequestMessage(HttpMethod.Get, Api($"schedules/{id}/package")),
             async r =>
             {
-                await r.Content.CopyToAsync(output, cancellationToken).ConfigureAwait(false);
+                var total = r.Content.Headers.ContentLength;
+                var input = await r.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
+                await using (input.ConfigureAwait(false))
+                {
+                    var buffer = new byte[81920];
+                    long received = 0;
+                    progress?.Report(new DownloadProgress(received, total));
+                    int read;
+                    while ((read = await input.ReadAsync(buffer, cancellationToken).ConfigureAwait(false)) > 0)
+                    {
+                        await output.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
+                        received += read;
+                        progress?.Report(new DownloadProgress(received, total));
+                    }
+                }
+
                 return true;
             }, cancellationToken, HttpCompletionOption.ResponseHeadersRead);
 

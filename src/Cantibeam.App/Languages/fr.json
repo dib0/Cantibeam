@@ -1515,5 +1515,9 @@
   "The current schedule has unsaved changes. Do you want to save them?": "Le déroulement actuel contient des modifications non enregistrées. Voulez-vous les enregistrer ?",
   "Don't save": "Ne pas enregistrer",
   "Kept because their words or chords differ: {0}": "Conservés car leurs paroles ou accords diffèrent : {0}",
-  "The song library changed in the meantime and nothing was deleted. Look at the songs again.": "La bibliothèque de chants a changé entre-temps et rien n'a été supprimé. Vérifiez de nouveau les chants."
+  "The song library changed in the meantime and nothing was deleted. Look at the songs again.": "La bibliothèque de chants a changé entre-temps et rien n'a été supprimé. Vérifiez de nouveau les chants.",
+  "Downloading schedule": "Téléchargement du déroulement",
+  "Asking the portal for “{0}”...": "Demande de « {0} » au portail...",
+  "Downloading “{0}”: {1} of {2} MB": "Téléchargement de « {0} » : {1} sur {2} Mo",
+  "Downloading “{0}”: {1} MB": "Téléchargement de « {0} » : {1} Mo"
 }

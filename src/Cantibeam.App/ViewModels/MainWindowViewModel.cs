@@ -1789,7 +1789,10 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
 
         try
         {
-            await OpenScheduleFileAsync(await _portal.DownloadScheduleAsync(today));
+            if (await PortalViewModel.DownloadWithProgressAsync(_dialogs, _portal, today) is { } path)
+            {
+                await OpenScheduleFileAsync(path);
+            }
         }
         catch (Exception ex) when (ex is PortalClientException or IOException or UnauthorizedAccessException)
         {

@@ -88,6 +88,14 @@ public sealed class PortalViewModelTests
 
         Assert.Equal(1, opened);
         Assert.Equal("Welcome slide", Assert.Single(h.Vm.ScheduleItems).Title);
+
+        // The download showed its progress: first asking the portal, then how much has come in.
+        Assert.Equal((Loc.F("Asking the portal for “{0}”...", "Morning"), null), h.Dialogs.ProgressBar[0]);
+        Assert.StartsWith("Downloading “Morning”: ", h.Dialogs.ProgressBar[^1].Text, StringComparison.Ordinal);
+        Assert.Equal(1, h.Dialogs.ProgressBar[^1].Fraction);
+        Assert.Equal("Downloading “A”: " + 1.5.ToString("0.0", System.Globalization.CultureInfo.CurrentCulture) + " of " + 3.0.ToString("0.0", System.Globalization.CultureInfo.CurrentCulture) + " MB",
+            PortalViewModel.DownloadLine("A", new DownloadProgress(1572864, 3145728)));
+        Assert.Equal("Downloading “A”: " + 1.5.ToString("0.0", System.Globalization.CultureInfo.CurrentCulture) + " MB", PortalViewModel.DownloadLine("A", new DownloadProgress(1572864, null)));
         Assert.True(File.Exists(Path.Combine(h.Settings.PortalDownloadFolderOrDefault, $"{Today:yyyy-MM-dd} Morning{ScheduleFile.Extension}")));
     });
 
