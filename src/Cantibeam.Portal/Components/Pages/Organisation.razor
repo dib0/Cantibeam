@@ -319,6 +319,40 @@ else if (Vm.Organisation is not null)
                 }
             </section>
 
+            <section class="card" id="reports" aria-labelledby="reports-heading">
+                <h2 id="reports-heading">@T("Reports from the chat")</h2>
+                <p class="muted">@F("What members reported in the chat, the open reports first. You cannot open a chat: a report holds what the member who reported chose to send. Handled reports are deleted after {0} days, every report after a year. Only owners see this, and nobody sees a report about themselves.", (int)Cantibeam.Portal.Services.Chat.ChatSafety.HandledLifetime.TotalDays)</p>
+                @if (Vm.Reports.Count == 0)
+                {
+                    <p class="empty">@T("No reports.")</p>
+                }
+                @foreach (var r in Vm.Reports)
+                {
+                    <article class="report" @key="r.Id">
+                        <h3>@F("{0} reported {1}", r.ReporterName, r.ReportedName) @if (r.HandledAt is not null) { <span class="pill">@T("Handled")</span> }</h3>
+                        <dl class="facts">
+                            <dt>@T("When")</dt>
+                            <dd>@r.CreatedAt.ToLocalTime().ToString("g", System.Globalization.CultureInfo.CurrentCulture)</dd>
+                            <dt>@T("Where")</dt>
+                            <dd>@(r.ConversationName.Length > 0 ? F("In the group {0}", r.ConversationName) : T("In a chat between the two of them"))</dd>
+                            <dt>@T("Reason")</dt>
+                            <dd>@T(Cantibeam.Portal.Services.Chat.ChatSafety.ReasonText(r.Reason))</dd>
+                            @if (r.Details.Length > 0)
+                            {
+                                <dt>@T("Explanation")</dt>
+                                <dd class="report-text">@r.Details</dd>
+                            }
+                            @if (r.AboutMessage)
+                            {
+                                <dt>@T("The reported message")</dt>
+                                <dd class="report-text">@(r.Quote.Length > 0 ? r.Quote : T("Sent without its text."))</dd>
+                            }
+                        </dl>
+                        <button type="button" class="btn" disabled="@Vm.IsBusy" @onclick="() => Vm.SetReportHandledAsync(r.Id, r.HandledAt is null)">@(r.HandledAt is null ? T("Mark as handled") : T("Open again"))</button>
+                    </article>
+                }
+            </section>
+
             <section class="card" aria-labelledby="activity-heading">
                 <h2 id="activity-heading">@T("Activity")</h2>
                 <p class="muted">@T("Sign-ins, changes to accounts, members, linked apps and settings, and deleted schedules of the last year. Only owners see this.")</p>

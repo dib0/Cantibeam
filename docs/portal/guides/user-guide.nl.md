@@ -362,14 +362,12 @@ Een groep kan bij één dienst horen, voor de mensen die die dag meewerken. Kies
 ### Melden en blokkeren
 
 - **Melden**: kies *Melden* onder iemands bericht, of naast de naam onder *Over deze chat*. Kies wat er mis is en
-  geef als je wilt een toelichting. Een melding gaat naar de mensen die het portaal beheren, met je naam erbij.
-  Zij kunnen de chat niet lezen: ze zien het bericht alleen als je *De tekst van dit bericht meesturen* aangevinkt
-  laat. Op een portaal zonder beheerder gaat de melding per e-mail naar de eigenaren van je organisatie.
+  geef als je wilt een toelichting. Een melding gaat naar de eigenaren van je organisatie, met je naam erbij. Zij
+  kunnen de chat niet lezen: ze zien het bericht alleen als je *De tekst van dit bericht meesturen* aangevinkt
+  laat. Een eigenaar die je meldt, krijgt die melding niet te zien.
 - **Blokkeren**: kies *Blokkeren* naast iemands naam onder *Over deze chat*. Iemand die je blokkeert, kan je niet
   rechtstreeks schrijven, en je ziet de berichten van die persoon in groepen niet meer. Die persoon krijgt daar
   geen bericht van. Met *Deblokkeren* maak je het ongedaan.
-
-Een eigenaar kan een lid uit de organisatie verwijderen onder *Organisatie*.
 
 ### Hoe privé is het
 
@@ -456,6 +454,15 @@ Zet *Agenda* aan voor een agenda-feed met alle diensten, voor Google Agenda, Out
 agenda-app een agenda toe via een link (abonneren) en plak de *Agendalink*. Leden vinden de link op de pagina
 *Liturgieën* onder *Zet de diensten in je agenda*. Iedereen met de link ziet de datums, titels en onderdelen, dus deel
 hem alleen binnen de kerk; *Nieuwe link* beëindigt de oude link, en *Uitzetten* beëindigt hem meteen.
+
+### Meldingen uit de chat
+
+Hier lees je wat leden in de chat hebben gemeld, de open meldingen eerst. Je krijgt een e-mail bij een nieuwe
+melding; daarin staat de melding zelf niet. Een melding laat zien wie wie heeft gemeld, in welke groep, de reden, de
+toelichting en, als het lid die heeft meegestuurd, de tekst van het bericht. Je kunt geen chat openen waar je niet in
+zit. Praat met de betrokkenen, of verwijder een lid onder *Leden*, en kies daarna *Als afgehandeld markeren*.
+Afgehandelde meldingen worden na 90 dagen verwijderd, elke melding na een jaar. Een melding over jezelf zie je niet;
+de andere eigenaren wel.
 
 ### Activiteit
 

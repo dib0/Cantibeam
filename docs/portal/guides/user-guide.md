@@ -339,13 +339,11 @@ when you make a group. Such a group disappears together with its schedule; the c
 ### Reporting and blocking
 
 - **Report**: choose *Report* under someone's message, or next to their name under *About this chat*. Choose what is wrong
-  and add an explanation if you like. A report goes to the people who run the portal, with your name. They cannot
-  read the chat: they see the message only when you leave *Send the text of this message along* ticked. On a portal
-  without an administrator, the report is mailed to the owners of your organisation.
+  and add an explanation if you like. A report goes to the owners of your organisation, with your name. They cannot
+  read the chat: they see the message only when you leave *Send the text of this message along* ticked. An owner you
+  report does not get to see that report.
 - **Block**: choose *Block* next to someone's name under *About this chat*. Someone you block cannot write to you
   directly, and you no longer see their messages in groups. They are not told. *Unblock* undoes it.
-
-An owner can remove a member from the organisation under *Organisation*.
 
 ### How private is it
 
@@ -427,6 +425,14 @@ Turn on *Calendar* to get a calendar feed with every service, for Google Calenda
 app, add a calendar from a link (subscribe) and paste the *Calendar link*. Members find the link on the *Schedules*
 page under *Add the services to your calendar*. Anyone with the link sees the dates, titles and items, so share it
 only within the church; *New link* ends the old link, and *Turn off* ends it at once.
+
+### Reports from the chat
+
+Here you read what members reported in the chat, the open reports first. You get an e-mail when there is a new
+report; the e-mail holds none of it. A report shows who reported whom, in which group, the reason, the explanation
+and, when the member sent it along, the text of the message. You cannot open a chat you are not in. Talk to the
+people involved, or remove a member under *Members*, and then choose *Mark as handled*. Handled reports are deleted
+after 90 days, every report after a year. You do not see a report about yourself; the other owners do.
 
 ### Activity
 

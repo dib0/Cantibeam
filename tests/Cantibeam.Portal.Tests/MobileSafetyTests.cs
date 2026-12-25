@@ -29,52 +29,38 @@ public sealed partial class MobileAppTests
         Assert.Empty(view.FindAll("#report-reason"));
         Click(view, "Report");
         Wait(view, "Report Mark Member");
-        Wait(view, "A report goes to the people who run this portal, with your name.");
+        Wait(view, "A report goes to the owners of your organisation, with your name.");
         Click(view, "Cancel");
         view.WaitForAssertion(() => Assert.Empty(view.FindAll("#report-reason")));
         Click(view, "Report");
         Set(view, "#report-reason", "harassment");
         Set(view, "#report-details", "Please look at this");
-        var mails = web.Mail.Sent.Count;
         await view.Find("form.card").SubmitAsync();
         Wait(view, "Your report was sent.");
         Assert.Empty(view.FindAll("#report-reason"));
-
-        // This portal has no administrator: the owners get the report itself.
-        var mail = Assert.Single(web.Mail.Sent.Skip(mails));
-        Assert.Equal("olivia@example.org", mail.To);
-        Assert.Null(mail.Link);
-        foreach (var expected in new[]
-                 {
-                     "Olivia Owner reported Mark Member in the chat. Reason: Harassment or bullying.", "Group: Band", "Explanation: Please look at this",
-                     "The reported message: Rude words", "As an owner you can remove a member under Organisation.",
-                 })
-        {
-            Assert.Contains(expected, mail.Text, StringComparison.Ordinal);
-        }
+        var safety = web.Services.GetRequiredService<Cantibeam.Portal.Services.Chat.ChatSafety>();
+        var report = Assert.Single(await safety.ListReportsAsync(owner.Id, Ct));
+        Assert.Equal(("Olivia Owner", "Mark Member", "Band", "harassment", "Please look at this", "Rude words"),
+            (report.ReporterName, report.ReportedName, report.ConversationName, report.Reason, report.Details, report.Quote));
 
         // Without the text: the box is cleared.
         Click(view, "Report");
         view.WaitForAssertion(() => view.Find("#report-text").Change(false));
-        mails = web.Mail.Sent.Count;
         await view.Find("form.card").SubmitAsync();
-        view.WaitForAssertion(() => Assert.Equal(mails + 1, web.Mail.Sent.Count), TimeSpan.FromSeconds(20));
-        Assert.DoesNotContain("Rude words", web.Mail.Sent[^1].Text, StringComparison.Ordinal);
-        Assert.Contains("Reason: Spam.", web.Mail.Sent[^1].Text, StringComparison.Ordinal);
+        await UntilAsync(async () => (await safety.ListReportsAsync(owner.Id, Ct)).Count == 2);
+        report = (await safety.ListReportsAsync(owner.Id, Ct))[0];
+        Assert.True(report.AboutMessage);
+        Assert.Equal(("spam", string.Empty), (report.Reason, report.Quote));
 
-        // The member as such, from About; a report on an owner does not go to that owner.
+        // The member as such, from About.
         Click(view, "About");
         Wait(view, "Someone you block cannot write to you directly");
         Click(view, "Report");
         Wait(view, "Report Mark Member");
         Assert.Empty(view.FindAll("#report-text"));
-        mails = web.Mail.Sent.Count;
         await view.Find("form.card").SubmitAsync();
-        view.WaitForAssertion(() => Assert.Equal(mails + 1, web.Mail.Sent.Count), TimeSpan.FromSeconds(20));
-        Assert.DoesNotContain("The reported message", web.Mail.Sent[^1].Text, StringComparison.Ordinal);
-        mails = web.Mail.Sent.Count;
-        await marks.Chat.ReportAsync(new ChatReportRequest(band, owner.Id, null, "other"), Ct);
-        Assert.Equal(mails, web.Mail.Sent.Count);
+        await UntilAsync(async () => (await safety.ListReportsAsync(owner.Id, Ct)).Count == 3);
+        Assert.False((await safety.ListReportsAsync(owner.Id, Ct))[0].AboutMessage);
 
         // Blocking: the member's messages in the group are left out on this phone.
         Click(view, "Block");

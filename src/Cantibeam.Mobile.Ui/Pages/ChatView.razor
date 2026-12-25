@@ -22,7 +22,7 @@
     {
         <form class="card" @onsubmit="ReportAsync" @onsubmit:preventDefault>
             <h2>@F("Report {0}", target.Name)</h2>
-            <p class="hint">@T("A report goes to the people who run this portal, with your name. They cannot read the chat: they see only what you send here.")</p>
+            <p class="hint">@T("A report goes to the owners of your organisation, with your name. They cannot read the chat: they see only what you send here.")</p>
             <label for="report-reason">@T("What is wrong?")</label>
             <select id="report-reason" @bind="reason">
                 <option value="spam">@T("Spam")</option>

@@ -242,8 +242,8 @@ for a service and then disappears with its schedule. Messages and files are encr
 set of test vectors checks). The member's private key is opened with a chat password the portal never gets;
 `ChatService` only stores public keys, wrapped keys, ciphertext and who is in which chat. The chat page is drawn by
 a script, not by Blazor Server, so decrypted text does not pass the server. Devices poll for news. A member can block another
-member and report a member or a message; reports (`ChatSafety`) go to the portal administrator's *Reports* page
-and by mail. The design, its
+member and report a member or a message; reports (`ChatSafety`) go to the organisation's owners, on the
+Organisation page and by mail. The design, its
 routes and its limits are in `docs/portal/design.md`.
 
 ### S5 Sync

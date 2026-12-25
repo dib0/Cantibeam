@@ -1,6 +1,7 @@
 using Cantibeam.Core.Settings;
 using Cantibeam.Portal.Infrastructure;
 using Cantibeam.Portal.Services;
+using Cantibeam.Portal.Services.Chat;
 using Cantibeam.Portal.Services.Organisations;
 using Cantibeam.Portal.Services.Security;
 using Cantibeam.Portal.Services.Sync;
@@ -14,7 +15,7 @@ namespace Cantibeam.Portal.ViewModels;
 /// Everyone sees it; only owners change it (the services refuse others, the page hides the controls).
 /// </summary>
 public sealed partial class OrganisationViewModel(
-    CurrentUser user, OrganisationService organisations, MemberService members, AppLinkService links, AuditLog audit, SharingService sharing) : ViewModelBase(user)
+    CurrentUser user, OrganisationService organisations, MemberService members, AppLinkService links, AuditLog audit, SharingService sharing, ChatSafety safety) : ViewModelBase(user)
 {
     /// <summary>The path of the calendar feed (after the portal address), or null when it is off.</summary>
     [ObservableProperty]
@@ -164,6 +165,15 @@ public sealed partial class OrganisationViewModel(
     /// <summary>Asks to delete the organisation; it can be restored for 14 days.</summary>
     public Task RequestDeletionAsync() => ActAsync(id => organisations.RequestDeletionAsync(id), "The organisation will be deleted. You can restore it until then.");
 
+    /// <summary>What members reported in the chat, the open reports first (owners only).</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<ChatReportView> Reports { get; set; } = [];
+
+    /// <summary>Marks a report from the chat as handled, or opens it again.</summary>
+    public Task SetReportHandledAsync(Guid reportId, bool handled) => handled
+        ? ActAsync(id => safety.SetReportHandledAsync(id, reportId, true), "The report is marked as handled.")
+        : ActAsync(id => safety.SetReportHandledAsync(id, reportId, false), "The report is open again.");
+
     public Task RestoreAsync() => ActAsync(id => organisations.RestoreAsync(id), "The organisation was restored.");
 
     private async Task ActAsync(Func<Guid, Task> action, string done)
@@ -202,6 +212,7 @@ public sealed partial class OrganisationViewModel(
         Invitations = IsOwner ? await members.ListInvitationsAsync(id).ConfigureAwait(false) : [];
         Links = await links.ListAsync(id).ConfigureAwait(false);
         Activity = IsOwner ? await audit.ListAsync(id).ConfigureAwait(false) : [];
+        Reports = IsOwner ? await safety.ListReportsAsync(id).ConfigureAwait(false) : [];
         CalendarLink = await sharing.CalendarLinkAsync(id).ConfigureAwait(false);
     }
 }

@@ -376,14 +376,12 @@ discussion indique quel jour.
 
 - **Signaler** : choisissez *Signaler* sous le message d'une personne, ou à côté de son nom dans *À propos de cette
   discussion*. Choisissez ce qui ne va pas et ajoutez une explication si vous le souhaitez. Un signalement est envoyé
-  aux personnes qui gèrent le portail, avec votre nom. Elles ne peuvent pas lire la discussion : elles ne voient le
-  message que si vous laissez *Joindre le texte de ce message* coché. Sur un portail sans administrateur, le
-  signalement est envoyé par e-mail aux propriétaires de votre organisation.
+  aux propriétaires de votre organisation, avec votre nom. Ils ne peuvent pas lire la discussion : ils ne voient le
+  message que si vous laissez *Joindre le texte de ce message* coché. Un propriétaire que vous signalez ne voit pas
+  ce signalement.
 - **Bloquer** : choisissez *Bloquer* à côté du nom d'une personne dans *À propos de cette discussion*. Une personne
   que vous bloquez ne peut plus vous écrire directement, et vous ne voyez plus ses messages dans les groupes. Elle
   n'en est pas informée. *Débloquer* annule le blocage.
-
-Un propriétaire peut retirer un membre de l'organisation sous *Organisation*.
 
 ### Quelle confidentialité
 
@@ -475,6 +473,15 @@ téléphone : dans l'application de calendrier, ajoutez un calendrier à partir 
 du calendrier*. Les membres trouvent le lien sur la page *Déroulements* sous *Ajouter les cultes à votre calendrier*.
 Toute personne ayant le lien voit les dates, les titres et les éléments : partagez-le seulement au sein de l'église ;
 *Nouveau lien* met fin à l'ancien lien, et *Désactiver* y met fin immédiatement.
+
+### Signalements de la discussion
+
+Vous lisez ici ce que les membres ont signalé dans la discussion, les signalements ouverts d'abord. Vous recevez un
+e-mail à chaque nouveau signalement ; l'e-mail n'en contient rien. Un signalement indique qui a signalé qui, dans quel
+groupe, le motif, l'explication et, si le membre l'a joint, le texte du message. Vous ne pouvez pas ouvrir une
+discussion dont vous ne faites pas partie. Parlez aux personnes concernées, ou retirez un membre sous *Membres*, puis
+choisissez *Marquer comme traité*. Les signalements traités sont supprimés après 90 jours, tout signalement après un
+an. Vous ne voyez pas un signalement qui vous concerne ; les autres propriétaires le voient.
 
 ### Activité
 

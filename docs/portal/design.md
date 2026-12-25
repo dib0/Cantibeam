@@ -132,11 +132,11 @@ Messages and shared files are end-to-end encrypted: the portal stores and forwar
 - **Reporting.** A member can report another member of a chat, or one of their messages (`ChatReport`): a reason
   (spam, harassment, inappropriate, other), an optional explanation and, only when the reporter leaves the box
   ticked, the message's text, which the reporter's device decrypted and sends in the clear. The portal cannot
-  check that text against the message. A report goes to the portal administrator: it shows under *Reports* on the
-  administration pages and a mail without the report's content says there is one. A portal without an
-  administrator mails the report itself to the organisation's owners, except an owner who is the one reported;
-  the report is stored either way. A member sends at most 10 reports a day. Handled reports are deleted after
-  90 days, every report after a year.
+  check that text against the message. A report goes to the organisation's owners: it shows under *Reports from
+  the chat* on the Organisation page, and a mail without the report's content tells them there is one. An owner
+  who is reported gets no mail about it, does not see that report and cannot mark it; with no other owner,
+  nobody reads it. The portal administrator has no part in this. A member sends at most 10 reports a day.
+  Handled reports are deleted after 90 days, every report after a year.
 
 What the portal can see: who is in which chat, group names, when and how much is written, the size of files.
 What this design does not give: messages are not signed and there is no forward secrecy (no ratchet), so someone

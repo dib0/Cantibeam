@@ -175,12 +175,6 @@ Wat je daar kunt doen:
   buitensluiting opheffen. Een wachtwoord zie je nooit en stel je nooit in.
 - **E-mailadressen**: een lijst met de adressen van de eigenaren, of van iedereen, om te schrijven over het portaal
   zelf.
-- **Meldingen**: wat leden in de chat hebben gemeld. Je krijgt een e-mail bij een nieuwe melding; daarin staat de
-  melding zelf niet. Een melding laat zien wie wie heeft gemeld, in welke groep, de reden, de toelichting en, als
-  het lid die heeft meegestuurd, de tekst van het bericht. Je kunt geen chat openen. Doe wat nodig is via de
-  organisatie of het account, of vraag de eigenaren van de organisatie het lid te verwijderen, en kies daarna
-  *Als afgehandeld markeren*. Afgehandelde meldingen worden na 90 dagen verwijderd, elke melding na een jaar.
-  Zonder beheerpagina's gaan meldingen per e-mail naar de eigenaren van de organisatie.
 
 Goed om te weten:
 

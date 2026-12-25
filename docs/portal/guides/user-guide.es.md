@@ -361,14 +361,12 @@ Un grupo puede pertenecer a un culto, para las personas que sirven ese día. En 
 ### Denunciar y bloquear
 
 - **Denunciar**: elija *Denunciar* debajo del mensaje de alguien, o junto a su nombre en *Acerca de este chat*. Elija
-  qué está mal y añada una explicación si lo desea. Una denuncia llega a las personas que gestionan el portal, con
+  qué está mal y añada una explicación si lo desea. Una denuncia llega a los propietarios de su organización, con
   su nombre. No pueden leer el chat: solo ven el mensaje si deja marcada la casilla *Enviar también el texto de este
-  mensaje*. En un portal sin administrador, la denuncia se envía por correo a los propietarios de su organización.
+  mensaje*. Un propietario al que usted denuncia no llega a ver esa denuncia.
 - **Bloquear**: elija *Bloquear* junto al nombre de alguien en *Acerca de este chat*. Alguien a quien bloquea no
   puede escribirle directamente, y usted deja de ver sus mensajes en los grupos. Esa persona no recibe ningún
   aviso. Con *Desbloquear* lo deshace.
-
-Un propietario puede quitar a un miembro de la organización en *Organización*.
 
 ### Qué privacidad tiene
 
@@ -456,6 +454,15 @@ aplicación de calendario, añada un calendario desde un enlace (suscribirse) y 
 miembros encuentran el enlace en la página *Programas* en *Añade los cultos a tu calendario*. Cualquiera con el enlace
 ve las fechas, los títulos y los elementos, así que compártalo solo dentro de la iglesia; *Enlace nuevo* termina el
 enlace antiguo, y *Desactivar* lo termina de inmediato.
+
+### Denuncias del chat
+
+Aquí lee lo que los miembros han denunciado en el chat, primero las denuncias abiertas. Recibe un correo cuando hay
+una denuncia nueva; el correo no contiene nada de ella. Una denuncia muestra quién denunció a quién, en qué grupo, el
+motivo, la explicación y, si el miembro lo envió, el texto del mensaje. No puede abrir un chat en el que no está.
+Hable con las personas implicadas, o quite a un miembro en *Miembros*, y elija después *Marcar como gestionada*. Las
+denuncias gestionadas se eliminan a los 90 días, y toda denuncia al cabo de un año. No ve una denuncia sobre usted;
+los demás propietarios sí.
 
 ### Actividad
 

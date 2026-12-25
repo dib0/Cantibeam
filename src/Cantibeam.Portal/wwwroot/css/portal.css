@@ -422,3 +422,7 @@ main:has(.chat) { --wrap: 1440px; }
 /* Reporting in the chat, and the reports on the administration pages. */
 .chat-quote { margin: 0 0 8px; padding: 8px 12px; border-left: 3px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere; }
 .report-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* A report from the chat on the Organisation page. */
+.report + .report { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 18px; }
+.report h3 { margin: 0 0 10px; font-size: 1rem; }

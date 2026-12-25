@@ -375,14 +375,12 @@ mit ihrem Ablauf; der Chat zeigt, an welchem Tag.
 
 - **Melden**: Wählen Sie *Melden* unter der Nachricht einer Person oder neben ihrem Namen unter *Über diesen Chat*.
   Wählen Sie aus, was nicht stimmt, und fügen Sie bei Bedarf eine Erläuterung hinzu. Eine Meldung geht an die
-  Menschen, die das Portal betreiben, mit Ihrem Namen. Sie können den Chat nicht lesen: Sie sehen die Nachricht
-  nur, wenn Sie *Den Text dieser Nachricht mitschicken* angekreuzt lassen. Auf einem Portal ohne Administrator
-  geht die Meldung per E-Mail an die Inhaber Ihrer Organisation.
-- **Blockieren**: Wählen Sie *Sperren* neben dem Namen einer Person unter *Über diesen Chat*. Wen Sie blockieren,
-  der kann Ihnen nicht direkt schreiben, und Sie sehen seine Nachrichten in Gruppen nicht mehr. Die Person wird
-  nicht benachrichtigt. Mit *Blockierung aufheben* machen Sie es rückgängig.
-
-Ein Inhaber kann ein Mitglied unter *Organisation* aus der Organisation entfernen.
+  Inhaber Ihrer Organisation, mit Ihrem Namen. Sie können den Chat nicht lesen: Sie sehen die Nachricht nur, wenn
+  Sie *Den Text dieser Nachricht mitschicken* angekreuzt lassen. Ein Inhaber, den Sie melden, bekommt diese
+  Meldung nicht zu sehen.
+- **Blockieren**: Wählen Sie *Sperren* (in der App *Blockieren*) neben dem Namen einer Person unter *Über diesen
+  Chat*. Wen Sie blockieren, der kann Ihnen nicht direkt schreiben, und Sie sehen seine Nachrichten in Gruppen
+  nicht mehr. Die Person wird nicht benachrichtigt. Mit *Blockierung aufheben* machen Sie es rückgängig.
 
 ### Wie privat ist das
 
@@ -472,6 +470,15 @@ oder ein Telefon: Fügen Sie in der Kalender-App einen Kalender über einen Link
 *Kalender-Link* ein. Mitglieder finden den Link auf der Seite *Abläufe* unter *Die Gottesdienste in deinen Kalender
 übernehmen*. Alle mit dem Link sehen Daten, Titel und Elemente, teilen Sie ihn also nur in der Gemeinde; *Neuer Link*
 beendet den alten Link, und *Ausschalten* beendet ihn sofort.
+
+### Meldungen aus dem Chat
+
+Hier lesen Sie, was Mitglieder im Chat gemeldet haben, die offenen Meldungen zuerst. Sie erhalten eine E-Mail, wenn
+es eine neue Meldung gibt; die E-Mail enthält die Meldung selbst nicht. Eine Meldung zeigt, wer wen gemeldet hat, in
+welcher Gruppe, den Grund, die Erläuterung und, wenn das Mitglied ihn mitgeschickt hat, den Text der Nachricht. Sie
+können keinen Chat öffnen, in dem Sie nicht sind. Sprechen Sie mit den Beteiligten oder entfernen Sie ein Mitglied
+unter *Mitglieder*, und wählen Sie dann *Als erledigt markieren*. Erledigte Meldungen werden nach 90 Tagen gelöscht,
+jede Meldung nach einem Jahr. Eine Meldung über Sie selbst sehen Sie nicht; die anderen Inhaber schon.
 
 ### Aktivität
 

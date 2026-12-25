@@ -576,7 +576,7 @@ public sealed class ViewModelTests
         await using var portal = await PortalFixture.CreateAsync();
         var owner = await portal.RegisterAsync();
         var member = await portal.AddMemberAsync(owner);
-        var vm = new OrganisationViewModel(FixedAuthentication.For(owner), portal.Organisations, portal.Members, portal.Links, portal.Get<AuditLog>(), portal.Sharing);
+        var vm = new OrganisationViewModel(FixedAuthentication.For(owner), portal.Organisations, portal.Members, portal.Links, portal.Get<AuditLog>(), portal.Sharing, portal.Get<Cantibeam.Portal.Services.Chat.ChatSafety>());
         await vm.LoadAsync();
         Assert.True(vm.IsOwner);
         Assert.False(vm.DeletionPending);
@@ -659,7 +659,7 @@ public sealed class ViewModelTests
         await using var portal = await PortalFixture.CreateAsync();
         var owner = await portal.RegisterAsync();
         var member = await portal.AddMemberAsync(owner);
-        var vm = new OrganisationViewModel(FixedAuthentication.For(member), portal.Organisations, portal.Members, portal.Links, portal.Get<AuditLog>(), portal.Sharing);
+        var vm = new OrganisationViewModel(FixedAuthentication.For(member), portal.Organisations, portal.Members, portal.Links, portal.Get<AuditLog>(), portal.Sharing, portal.Get<Cantibeam.Portal.Services.Chat.ChatSafety>());
         await vm.LoadAsync();
         Assert.False(vm.IsOwner);
         Assert.Empty(vm.Invitations);
@@ -674,7 +674,7 @@ public sealed class ViewModelTests
         await using var portal = await PortalFixture.CreateAsync();
         var owner = await portal.RegisterAsync();
         var member = await portal.AddMemberAsync(owner);
-        var vm = new OrganisationViewModel(FixedAuthentication.For(owner), portal.Organisations, portal.Members, portal.Links, portal.Get<AuditLog>(), portal.Sharing);
+        var vm = new OrganisationViewModel(FixedAuthentication.For(owner), portal.Organisations, portal.Members, portal.Links, portal.Get<AuditLog>(), portal.Sharing, portal.Get<Cantibeam.Portal.Services.Chat.ChatSafety>());
         await vm.LoadAsync();
         Assert.False(vm.Organisation!.McpEnabled);
 
@@ -683,7 +683,7 @@ public sealed class ViewModelTests
         Assert.Equal("AI assistants are turned on.", vm.Status);
 
         // A member without the right to link apps now sees the linked apps, for their assistants.
-        var memberVm = new OrganisationViewModel(FixedAuthentication.For(member), portal.Organisations, portal.Members, portal.Links, portal.Get<AuditLog>(), portal.Sharing);
+        var memberVm = new OrganisationViewModel(FixedAuthentication.For(member), portal.Organisations, portal.Members, portal.Links, portal.Get<AuditLog>(), portal.Sharing, portal.Get<Cantibeam.Portal.Services.Chat.ChatSafety>());
         await memberVm.LoadAsync();
         Assert.True(memberVm.ShowsLinks);
         await memberVm.SetAssistantsAsync(false);
