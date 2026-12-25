@@ -241,7 +241,9 @@ for a service and then disappears with its schedule. Messages and files are encr
 (`ChatCrypto` in the app, `wwwroot/js/chat/crypto.js` in the browser; both read each other's output, which a shared
 set of test vectors checks). The member's private key is opened with a chat password the portal never gets;
 `ChatService` only stores public keys, wrapped keys, ciphertext and who is in which chat. The chat page is drawn by
-a script, not by Blazor Server, so decrypted text does not pass the server. Devices poll for news. The design, its
+a script, not by Blazor Server, so decrypted text does not pass the server. Devices poll for news. A member can block another
+member and report a member or a message; reports (`ChatSafety`) go to the portal administrator's *Reports* page
+and by mail. The design, its
 routes and its limits are in `docs/portal/design.md`.
 
 ### S5 Sync
@@ -272,6 +274,7 @@ record and file by the `RetentionJob`.
 
 Every hour the `RetentionJob` removes schedules (with their notes, files and chat groups) `RetentionDays` after their date,
 files shared in a chat after `ChatFileDays`,
+reports from the chat 90 days after they were handled and after a year at the latest,
 organisations past their restore period, unconfirmed registrations, expired codes and tokens, tombstones older
 than 90 days, activity log entries older than a year, and registered AI clients that no link used for 90 days.
 
@@ -484,6 +487,8 @@ erDiagram
     PortalUser ||--o| ChatIdentity : has
     PortalUser ||--o| ProfilePhoto : has
     Organisation ||--o| OrganisationLogo : has
+    PortalUser ||--o{ ChatBlock : blocks
+    Organisation ||--o{ ChatReport : has
 ```
 
 | Entity | Holds | Notes |

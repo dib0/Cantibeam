@@ -372,6 +372,19 @@ choisissez *Discuter de ce culte* : le nom du déroulement et les membres qui on
 déroulement dans *Pour un culte* quand vous créez un groupe. Un tel groupe disparaît avec son déroulement ; la
 discussion indique quel jour.
 
+### Signaler et bloquer
+
+- **Signaler** : choisissez *Signaler* sous le message d'une personne, ou à côté de son nom dans *À propos de cette
+  discussion*. Choisissez ce qui ne va pas et ajoutez une explication si vous le souhaitez. Un signalement est envoyé
+  aux personnes qui gèrent le portail, avec votre nom. Elles ne peuvent pas lire la discussion : elles ne voient le
+  message que si vous laissez *Joindre le texte de ce message* coché. Sur un portail sans administrateur, le
+  signalement est envoyé par e-mail aux propriétaires de votre organisation.
+- **Bloquer** : choisissez *Bloquer* à côté du nom d'une personne dans *À propos de cette discussion*. Une personne
+  que vous bloquez ne peut plus vous écrire directement, et vous ne voyez plus ses messages dans les groupes. Elle
+  n'en est pas informée. *Débloquer* annule le blocage.
+
+Un propriétaire peut retirer un membre de l'organisation sous *Organisation*.
+
 ### Quelle confidentialité
 
 Seuls les membres d'une discussion peuvent lire ses messages et ses fichiers. Le portail, et la personne qui le gère,

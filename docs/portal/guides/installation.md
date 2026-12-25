@@ -170,6 +170,12 @@ What you can do there:
   choose a new password, turn off two-step verification for someone who lost their phone, and lift a lock-out. You
   never see or set a password.
 - **E-mail addresses**: a list of the owners' addresses, or everyone's, to write to about the portal itself.
+- **Reports**: what members reported in the chat. You get an e-mail when there is a new report; the e-mail holds
+  none of it. A report shows who reported whom, in which group, the reason, the explanation and, when the member
+  sent it along, the text of the message. You cannot open a chat. Act through the organisation or the account, or
+  ask the organisation's owners to remove the member, then choose *Mark as handled*. Handled reports are deleted
+  after 90 days, every report after a year. Without administration pages, reports are mailed to the owners of the
+  organisation instead.
 
 Good to know:
 

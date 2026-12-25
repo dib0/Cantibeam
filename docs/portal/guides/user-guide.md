@@ -336,6 +336,17 @@ A group can belong to one service, for the people who serve that day. On the sch
 the name of the schedule and the members who have a task are filled in. Or choose the schedule in *For a service*
 when you make a group. Such a group disappears together with its schedule; the chat shows on which day.
 
+### Reporting and blocking
+
+- **Report**: choose *Report* under someone's message, or next to their name under *About this chat*. Choose what is wrong
+  and add an explanation if you like. A report goes to the people who run the portal, with your name. They cannot
+  read the chat: they see the message only when you leave *Send the text of this message along* ticked. On a portal
+  without an administrator, the report is mailed to the owners of your organisation.
+- **Block**: choose *Block* next to someone's name under *About this chat*. Someone you block cannot write to you
+  directly, and you no longer see their messages in groups. They are not told. *Unblock* undoes it.
+
+An owner can remove a member from the organisation under *Organisation*.
+
 ### How private is it
 
 Only the members of a chat can read its messages and files. The portal, and whoever runs it, can see who is in

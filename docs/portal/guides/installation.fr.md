@@ -180,6 +180,12 @@ Ce que vous pouvez y faire :
   qui a perdu son téléphone, et lever un blocage de connexion. Vous ne voyez et ne définissez jamais de mot de passe.
 - **Adresses e-mail** : une liste des adresses des propriétaires, ou de tout le monde, pour écrire au sujet du portail
   lui-même.
+- **Signalements** : ce que les membres ont signalé dans la discussion. Vous recevez un e-mail à chaque nouveau
+  signalement ; l'e-mail n'en contient rien. Un signalement indique qui a signalé qui, dans quel groupe, le motif,
+  l'explication et, si le membre l'a joint, le texte du message. Vous ne pouvez pas ouvrir une discussion. Agissez
+  via l'organisation ou le compte, ou demandez aux propriétaires de l'organisation de retirer le membre, puis
+  choisissez *Marquer comme traité*. Les signalements traités sont supprimés après 90 jours, tout signalement après
+  un an. Sans pages d'administration, les signalements sont envoyés par e-mail aux propriétaires de l'organisation.
 
 Bon à savoir :
 

@@ -179,6 +179,13 @@ Was Sie dort tun können:
   zum Wählen eines neuen Passworts senden, die Zwei-Schritt-Verifizierung für jemanden ausschalten, der sein Handy
   verloren hat, und eine Sperre nach Fehlversuchen aufheben. Ein Passwort sehen oder setzen Sie nie.
 - **E-Mail-Adressen**: eine Liste der Adressen der Inhaber oder aller, um über das Portal selbst zu schreiben.
+- **Meldungen**: was Mitglieder im Chat gemeldet haben. Sie erhalten eine E-Mail, wenn es eine neue Meldung gibt;
+  die E-Mail enthält die Meldung selbst nicht. Eine Meldung zeigt, wer wen gemeldet hat, in welcher Gruppe, den
+  Grund, die Erläuterung und, wenn das Mitglied ihn mitgeschickt hat, den Text der Nachricht. Sie können keinen
+  Chat öffnen. Handeln Sie über die Organisation oder das Konto, oder bitten Sie die Inhaber der Organisation, das
+  Mitglied zu entfernen, und wählen Sie dann *Als erledigt markieren*. Erledigte Meldungen werden nach 90 Tagen
+  gelöscht, jede Meldung nach einem Jahr. Ohne Verwaltungsseiten gehen Meldungen per E-Mail an die Inhaber der
+  Organisation.
 
 Gut zu wissen:
 

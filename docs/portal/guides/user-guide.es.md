@@ -358,6 +358,18 @@ Un grupo puede pertenecer a un culto, para las personas que sirven ese día. En 
 *Chatear sobre este culto*: se rellenan el nombre del programa y los miembros que tienen una tarea. O elija el programa en
 *Para un culto* al crear un grupo. Un grupo así desaparece junto con su programa; el chat muestra qué día.
 
+### Denunciar y bloquear
+
+- **Denunciar**: elija *Denunciar* debajo del mensaje de alguien, o junto a su nombre en *Acerca de este chat*. Elija
+  qué está mal y añada una explicación si lo desea. Una denuncia llega a las personas que gestionan el portal, con
+  su nombre. No pueden leer el chat: solo ven el mensaje si deja marcada la casilla *Enviar también el texto de este
+  mensaje*. En un portal sin administrador, la denuncia se envía por correo a los propietarios de su organización.
+- **Bloquear**: elija *Bloquear* junto al nombre de alguien en *Acerca de este chat*. Alguien a quien bloquea no
+  puede escribirle directamente, y usted deja de ver sus mensajes en los grupos. Esa persona no recibe ningún
+  aviso. Con *Desbloquear* lo deshace.
+
+Un propietario puede quitar a un miembro de la organización en *Organización*.
+
 ### Qué privacidad tiene
 
 Solo los miembros de un chat pueden leer sus mensajes y archivos. El portal, y quien lo gestiona, puede ver quién

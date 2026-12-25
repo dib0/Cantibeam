@@ -371,6 +371,19 @@ Seite des Ablaufs *Über diesen Gottesdienst chatten*: Der Name des Ablaufs und 
 wählen Sie den Ablauf unter *Für einen Gottesdienst*, wenn Sie eine Gruppe erstellen. Eine solche Gruppe verschwindet zusammen
 mit ihrem Ablauf; der Chat zeigt, an welchem Tag.
 
+### Melden und blockieren
+
+- **Melden**: Wählen Sie *Melden* unter der Nachricht einer Person oder neben ihrem Namen unter *Über diesen Chat*.
+  Wählen Sie aus, was nicht stimmt, und fügen Sie bei Bedarf eine Erläuterung hinzu. Eine Meldung geht an die
+  Menschen, die das Portal betreiben, mit Ihrem Namen. Sie können den Chat nicht lesen: Sie sehen die Nachricht
+  nur, wenn Sie *Den Text dieser Nachricht mitschicken* angekreuzt lassen. Auf einem Portal ohne Administrator
+  geht die Meldung per E-Mail an die Inhaber Ihrer Organisation.
+- **Blockieren**: Wählen Sie *Sperren* neben dem Namen einer Person unter *Über diesen Chat*. Wen Sie blockieren,
+  der kann Ihnen nicht direkt schreiben, und Sie sehen seine Nachrichten in Gruppen nicht mehr. Die Person wird
+  nicht benachrichtigt. Mit *Blockierung aufheben* machen Sie es rückgängig.
+
+Ein Inhaber kann ein Mitglied unter *Organisation* aus der Organisation entfernen.
+
 ### Wie privat ist das
 
 Nur die Mitglieder eines Chats können dessen Nachrichten und Dateien lesen. Das Portal, und wer es betreibt, kann

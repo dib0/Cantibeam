@@ -174,6 +174,12 @@ Lo que puede hacer allí:
   teléfono y levantar un bloqueo de inicio de sesión. Nunca ve ni establece una contraseña.
 - **Direcciones de correo electrónico**: una lista de las direcciones de los propietarios, o de todos, para escribir
   sobre el propio portal.
+- **Denuncias**: lo que los miembros han denunciado en el chat. Recibe un correo cuando hay una denuncia nueva; el
+  correo no contiene nada de ella. Una denuncia muestra quién denunció a quién, en qué grupo, el motivo, la
+  explicación y, si el miembro lo envió, el texto del mensaje. No puede abrir un chat. Actúe a través de la
+  organización o la cuenta, o pida a los propietarios de la organización que quiten al miembro, y elija después
+  *Marcar como gestionada*. Las denuncias gestionadas se eliminan a los 90 días, y toda denuncia al cabo de un año.
+  Sin páginas de administración, las denuncias se envían por correo a los propietarios de la organización.
 
 Conviene saber:
 

@@ -125,6 +125,19 @@ Messages and shared files are end-to-end encrypted: the portal stores and forwar
 - **Security code.** Each member's public key has a code of thirty digits. Two members who compare codes (in
   person or on the phone) know that the portal did not hand out another key.
 
+- **Blocking.** A member can block another member of the organisation (`ChatBlock`). Neither can then start a
+  direct chat with the other or write in the one they have. In groups nothing changes on the portal: the
+  blocker's own devices leave the blocked member's messages out. The blocked member is not told, but gets a
+  refusal when writing directly.
+- **Reporting.** A member can report another member of a chat, or one of their messages (`ChatReport`): a reason
+  (spam, harassment, inappropriate, other), an optional explanation and, only when the reporter leaves the box
+  ticked, the message's text, which the reporter's device decrypted and sends in the clear. The portal cannot
+  check that text against the message. A report goes to the portal administrator: it shows under *Reports* on the
+  administration pages and a mail without the report's content says there is one. A portal without an
+  administrator mails the report itself to the organisation's owners, except an owner who is the one reported;
+  the report is stored either way. A member sends at most 10 reports a day. Handled reports are deleted after
+  90 days, every report after a year.
+
 What the portal can see: who is in which chat, group names, when and how much is written, the size of files.
 What this design does not give: messages are not signed and there is no forward secrecy (no ratchet), so someone
 who obtains a chat's key can read that version's messages; a portal that is taken over could hand a member a false
@@ -142,6 +155,8 @@ the chat's keys.
 | `POST /conversations/{id}/keys` | Envelopes for a new key version, or for members who wait for the current one |
 | `GET`/`POST /conversations/{id}/messages`, `POST /conversations/{id}/read`, `DELETE /messages/{id}` | Read (paged), write, mark read, delete |
 | `POST /conversations/{id}/files`, `GET /files/{id}` | Encrypted files |
+| `PUT`/`DELETE /blocks/{userId}` | Block a member, or take the block away |
+| `POST /reports` | Report a member of a chat, or a message |
 
 ## Configuration
 

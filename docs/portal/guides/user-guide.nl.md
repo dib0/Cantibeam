@@ -359,6 +359,18 @@ Een groep kan bij één dienst horen, voor de mensen die die dag meewerken. Kies
 *Chatten over deze dienst*: de naam van de liturgie en de leden met een taak worden ingevuld. Of kies de liturgie bij
 *Voor een dienst* als je een groep maakt. Zo'n groep verdwijnt samen met de liturgie; de chat laat zien op welke dag.
 
+### Melden en blokkeren
+
+- **Melden**: kies *Melden* onder iemands bericht, of naast de naam onder *Over deze chat*. Kies wat er mis is en
+  geef als je wilt een toelichting. Een melding gaat naar de mensen die het portaal beheren, met je naam erbij.
+  Zij kunnen de chat niet lezen: ze zien het bericht alleen als je *De tekst van dit bericht meesturen* aangevinkt
+  laat. Op een portaal zonder beheerder gaat de melding per e-mail naar de eigenaren van je organisatie.
+- **Blokkeren**: kies *Blokkeren* naast iemands naam onder *Over deze chat*. Iemand die je blokkeert, kan je niet
+  rechtstreeks schrijven, en je ziet de berichten van die persoon in groepen niet meer. Die persoon krijgt daar
+  geen bericht van. Met *Deblokkeren* maak je het ongedaan.
+
+Een eigenaar kan een lid uit de organisatie verwijderen onder *Organisatie*.
+
 ### Hoe privé is het
 
 Alleen de leden van een chat kunnen de berichten en bestanden lezen. Het portaal, en wie het beheert, kan zien wie in
