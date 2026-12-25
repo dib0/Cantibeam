@@ -306,6 +306,34 @@ public sealed class ChatSession(MobileSession session, IMobilePlatform platform)
         return await Client.DownloadFileAsync(file.Id, cancellationToken) is { } cipher ? ChatCrypto.DecryptFile(cipher, file.Key, file.Iv) : null;
     }
 
+    /// <summary>True when this member blocks <paramref name="userId"/>: their messages are left out.</summary>
+    public bool IsBlocked(Guid userId) => Account?.Blocked?.Contains(userId) == true;
+
+    /// <summary>Blocks a member, or takes the block away.</summary>
+    public async Task SetBlockedAsync(Guid userId, bool blocked, CancellationToken cancellationToken = default)
+    {
+        if (blocked)
+        {
+            await Client.BlockAsync(userId, cancellationToken);
+        }
+        else
+        {
+            await Client.UnblockAsync(userId, cancellationToken);
+        }
+
+        Account = await Client.AccountAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Reports a member of the chat, or one of their messages, to the people who run the portal.
+    /// <paramref name="quote"/> is the message's text, which the portal cannot read itself; null leaves it out.
+    /// </summary>
+    public Task ReportAsync(OpenChat chat, Guid userId, Guid? messageId, string reason, string? details, string? quote, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(chat);
+        return Client.ReportAsync(new ChatReportRequest(chat.Id, userId, messageId, reason, details, messageId is null ? null : quote), cancellationToken);
+    }
+
     public async Task DeleteMessageAsync(OpenChat chat, Guid messageId, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(chat);

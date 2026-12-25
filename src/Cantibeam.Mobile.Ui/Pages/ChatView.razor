@@ -16,7 +16,33 @@
             ? F("Disappears on {0}, with its service.", Day(expires))
             : T("Messages and files are encrypted on your device. The portal cannot read them."))
     </p>
-    <Messages Error="@Error" />
+    <Messages Error="@Error" Done="@Done" />
+
+    @if (reporting is { } target)
+    {
+        <form class="card" @onsubmit="ReportAsync" @onsubmit:preventDefault>
+            <h2>@F("Report {0}", target.Name)</h2>
+            <p class="hint">@T("A report goes to the people who run this portal, with your name. They cannot read the chat: they see only what you send here.")</p>
+            <label for="report-reason">@T("What is wrong?")</label>
+            <select id="report-reason" @bind="reason">
+                <option value="spam">@T("Spam")</option>
+                <option value="harassment">@T("Harassment or bullying")</option>
+                <option value="inappropriate">@T("Inappropriate content")</option>
+                <option value="other">@T("Something else")</option>
+            </select>
+            <label for="report-details">@T("Explanation (optional)")</label>
+            <textarea id="report-details" rows="3" maxlength="1000" @bind="details"></textarea>
+            @if (!string.IsNullOrEmpty(target.Text))
+            {
+                <p class="note-text report-quote">@target.Text</p>
+                <label class="check"><input id="report-text" type="checkbox" @bind="withText" /> @T("Send the text of this message along")</label>
+            }
+            <div class="actions">
+                <button type="submit" class="btn btn-primary" disabled="@Busy">@T("Send the report")</button>
+                <button type="button" class="btn" @onclick="() => reporting = null">@T("Cancel")</button>
+            </div>
+        </form>
+    }
 
     @if (about)
     {
@@ -48,26 +74,34 @@
                             </span>
                         </span>
                     </div>
-                    @if (IsGroup && detail.IsAdmin && member.UserId != Chat.Me)
+                    @if (member.UserId != Chat.Me)
                     {
                         <div class="actions">
-                            <button type="button" class="btn btn-small" @onclick="() => RunAsync(() => Chat.SetAdminAsync(chat, member.UserId, !member.IsAdmin))" disabled="@Busy">
-                                @(member.IsAdmin ? T("No longer admin") : T("Make admin"))
+                            @if (IsGroup && detail.IsAdmin)
+                            {
+                                <button type="button" class="btn btn-small" @onclick="() => RunAsync(() => Chat.SetAdminAsync(chat, member.UserId, !member.IsAdmin))" disabled="@Busy">
+                                    @(member.IsAdmin ? T("No longer admin") : T("Make admin"))
+                                </button>
+                                @if (sure == "remove" + member.UserId)
+                                {
+                                    <button type="button" class="btn btn-small btn-danger" @onclick="() => RemoveAsync(member.UserId)" disabled="@Busy">@T("Yes, remove")</button>
+                                }
+                                else
+                                {
+                                    <button type="button" class="btn btn-small" @onclick="@(() => sure = "remove" + member.UserId)">@T("Remove")</button>
+                                }
+                            }
+                            <button type="button" class="btn btn-small" @onclick="() => RunAsync(() => Chat.SetBlockedAsync(member.UserId, !Chat.IsBlocked(member.UserId)))" disabled="@Busy">
+                                @(Chat.IsBlocked(member.UserId) ? T("Unblock") : T("Block"))
                             </button>
-                            @if (sure == "remove" + member.UserId)
-                            {
-                                <button type="button" class="btn btn-small btn-danger" @onclick="() => RemoveAsync(member.UserId)" disabled="@Busy">@T("Yes, remove")</button>
-                            }
-                            else
-                            {
-                                <button type="button" class="btn btn-small" @onclick="@(() => sure = "remove" + member.UserId)">@T("Remove")</button>
-                            }
+                            <button type="button" class="btn btn-small" @onclick="() => StartReport(member.UserId, member.Name, null, null)">@T("Report")</button>
                         </div>
                     }
                 </li>
             }
         </ul>
         <p class="hint">@T("Compare a security code with what the other person sees for themselves, in person or on the phone. The same code means nobody can read along.")</p>
+        <p class="hint">@T("Someone you block cannot write to you directly, and you no longer see their messages in groups.")</p>
         @if (IsGroup && detail.IsAdmin && Outside.Count > 0)
         {
             <form class="card" @onsubmit="AddAsync" @onsubmit:preventDefault>
@@ -126,6 +160,11 @@
                 else
                 {
                     var mine = m.SenderId == Chat.Me;
+                    @if (!mine && m.SenderId is { } blockedSender && Chat.IsBlocked(blockedSender))
+                    {
+                        <li class="chat-line theirs" @key="m.Id"><div class="bubble"><p class="note-text hint">@T("A message from someone you blocked.")</p></div></li>
+                        continue;
+                    }
                     <li class="chat-line @(mine ? "mine" : "theirs")" @key="m.Id">
                         <div class="bubble">
                             @if (IsGroup && !mine)
@@ -172,6 +211,10 @@
                                     {
                                         <button type="button" class="link" @onclick="@(() => sure = "message" + m.Id)">@T("Delete")</button>
                                     }
+                                }
+                                @if (!m.Deleted && !mine && m.SenderId is { } sender)
+                                {
+                                    <button type="button" class="link" @onclick="() => StartReport(sender, m.SenderName, m.Id, line.Content)">@T("Report")</button>
                                 }
                             </span>
                         </div>
@@ -221,6 +264,32 @@ else
     private string newName = string.Empty;
     private Guid adding;
     private string? sure;
+    private ReportTarget? reporting;
+    private string reason = "spam";
+    private string details = string.Empty;
+    private bool withText = true;
+
+    private sealed record ReportTarget(Guid UserId, string Name, Guid? MessageId, string? Text);
+
+    private void StartReport(Guid userId, string name, Guid? messageId, ChatContent? content)
+    {
+        // What the message says: its text, or the name of the file it carries.
+        var words = content is null ? null : string.IsNullOrEmpty(content.Text) ? content.File?.Name : content.Text;
+        reporting = new ReportTarget(userId, name, messageId, words);
+        reason = "spam";
+        details = string.Empty;
+        withText = true;
+        Done = null;
+    }
+
+    private async Task ReportAsync()
+    {
+        if (reporting is { } target
+            && await RunAsync(() => Chat.ReportAsync(chat!, target.UserId, target.MessageId, reason, details, withText ? target.Text : null), "Your report was sent."))
+        {
+            reporting = null;
+        }
+    }
 
     [Parameter]
     public Guid Id { get; set; }

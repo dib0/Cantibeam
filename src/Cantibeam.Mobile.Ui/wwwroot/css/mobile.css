@@ -167,3 +167,6 @@ textarea { resize: vertical; }
 .member .actions { margin: 0 0 10px; }
 .home-head { align-items: center; }
 .org-logo { flex: none; height: 48px; width: auto; max-width: 120px; object-fit: contain; border-radius: 8px; }
+
+/* The message a report is about. */
+.report-quote { border-left: 3px solid var(--line, rgba(255,241,214,.14)); padding-left: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
