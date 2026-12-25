@@ -13,7 +13,12 @@ using MailMessage = Cantibeam.Portal.Services.Mail.MailMessage;
 namespace Cantibeam.Portal.Services.Administration;
 
 /// <summary>The portal in numbers, for the administrator's first page.</summary>
-public sealed record PortalTotals(int Organisations, int Accounts, int Blocked, int BeingDeleted);
+public sealed record PortalTotals(int Organisations, int Accounts, int Blocked, int BeingDeleted, int OpenReports = 0);
+
+/// <summary>A report a member made in the chat, as the administrator reads it.</summary>
+public sealed record AdminReport(
+    Guid Id, DateTimeOffset CreatedAt, Guid OrganisationId, string OrganisationName, string ReporterName, Guid ReportedUserId, string ReportedName,
+    string ConversationName, bool AboutMessage, string Reason, string Details, string Quote, DateTimeOffset? HandledAt);
 
 /// <summary>An organisation in the administrator's list.</summary>
 public sealed record AdminOrganisationRow(Guid Id, string Name, int Members, DateTimeOffset CreatedAt, DateTimeOffset? BlockedAt, DateTimeOffset? DeletionDueAt);
@@ -58,7 +63,33 @@ public sealed class PortalAdministration(
             await db.Organisations.CountAsync(cancellationToken).ConfigureAwait(false),
             await db.Users.CountAsync(cancellationToken).ConfigureAwait(false),
             await db.Organisations.CountAsync(o => o.BlockedAt != null, cancellationToken).ConfigureAwait(false),
-            await db.Organisations.CountAsync(o => o.DeletionRequestedAt != null, cancellationToken).ConfigureAwait(false));
+            await db.Organisations.CountAsync(o => o.DeletionRequestedAt != null, cancellationToken).ConfigureAwait(false),
+            await db.ChatReports.IgnoreQueryFilters().CountAsync(r => r.HandledAt == null, cancellationToken).ConfigureAwait(false));
+    }
+
+    /// <summary>
+    /// The reports members made in the chat: the open ones first, each group newest first. A report holds what the
+    /// reporter chose to send; the administrator cannot open the chat it is about.
+    /// </summary>
+    public async Task<IReadOnlyList<AdminReport>> ListReportsAsync(Guid adminId, CancellationToken cancellationToken = default)
+    {
+        await accounts.RequireAsync(adminId, cancellationToken).ConfigureAwait(false);
+        await using var db = portal.Unscoped();
+        // Over all organisations, so without the filter that keeps a context to one of them.
+        var reports = await db.ChatReports.IgnoreQueryFilters().AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false);
+        return [.. reports.OrderBy(r => r.HandledAt is not null).ThenByDescending(r => r.CreatedAt).Take(ListLimit).Select(r => new AdminReport(
+            r.Id, r.CreatedAt, r.OrganisationId, r.OrganisationName, r.ReporterName, r.ReportedUserId, r.ReportedName, r.ConversationName, r.MessageId is not null,
+            r.Reason, r.Details, r.Quote, r.HandledAt))];
+    }
+
+    /// <summary>Marks a report as handled, or opens it again.</summary>
+    public async Task SetReportHandledAsync(Guid adminId, Guid reportId, bool handled, CancellationToken cancellationToken = default)
+    {
+        await accounts.RequireAsync(adminId, cancellationToken).ConfigureAwait(false);
+        await using var db = portal.Unscoped();
+        var report = await db.ChatReports.IgnoreQueryFilters().SingleOrDefaultAsync(r => r.Id == reportId, cancellationToken).ConfigureAwait(false) ?? throw PortalException.NotFound();
+        report.HandledAt = handled ? report.HandledAt ?? portal.Now : null;
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>The organisations whose name holds <paramref name="query"/> (all of them when it is empty), by name.</summary>

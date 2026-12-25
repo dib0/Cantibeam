@@ -109,6 +109,10 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options, I
 
     public DbSet<ChatFile> ChatFiles => Set<ChatFile>();
 
+    public DbSet<ChatBlock> ChatBlocks => Set<ChatBlock>();
+
+    public DbSet<ChatReport> ChatReports => Set<ChatReport>();
+
     /// <summary>Leases on background jobs, so one instance at a time runs each.</summary>
     public DbSet<JobLease> JobLeases => Set<JobLease>();
 
@@ -211,6 +215,12 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options, I
             e.HasIndex(m => new { m.ConversationId, m.Seq }).IsUnique();
         });
         builder.Entity<ChatFile>().HasIndex(f => new { f.OrganisationId, f.ConversationId });
+        builder.Entity<ChatBlock>(e =>
+        {
+            e.HasIndex(b => new { b.UserId, b.BlockedUserId }).IsUnique();
+            e.HasIndex(b => new { b.OrganisationId, b.BlockedUserId });
+        });
+        builder.Entity<ChatReport>().HasIndex(r => new { r.HandledAt, r.CreatedAt });
         builder.Entity<Note>(e =>
         {
             e.HasIndex(n => new { n.OrganisationId, n.RecipientId });

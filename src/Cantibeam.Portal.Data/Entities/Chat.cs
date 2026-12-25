@@ -237,3 +237,79 @@ public sealed class ChatFile : IOrganisationOwned
     /// <summary>True once a message was sent with it; a file never sent is removed after a day.</summary>
     public bool Sent { get; set; }
 }
+
+/// <summary>
+/// One member blocks another: neither can write to the other in a direct chat, and the member who blocked no longer
+/// sees the other's messages in groups (their own devices leave them out).
+/// </summary>
+public sealed class ChatBlock : IOrganisationOwned
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+
+    public Guid OrganisationId { get; set; }
+
+    /// <summary>Who blocks.</summary>
+    public Guid UserId { get; set; }
+
+    /// <summary>Who is blocked.</summary>
+    public Guid BlockedUserId { get; set; }
+
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+}
+
+/// <summary>
+/// A member reported another member, or one of their messages, to the people who run the portal. The names are
+/// copied, so the report can still be read after a member or a chat is gone. <see cref="Quote"/> is what the
+/// reporter's own device sent along: the portal cannot read a chat message itself.
+/// </summary>
+public sealed class ChatReport : IOrganisationOwned
+{
+    public const int MaxNameLength = 200;
+
+    public const int MaxDetailsLength = 1000;
+
+    public const int MaxQuoteLength = 4000;
+
+    public Guid Id { get; set; } = Guid.NewGuid();
+
+    public Guid OrganisationId { get; set; }
+
+    [MaxLength(MaxNameLength)]
+    public string OrganisationName { get; set; } = string.Empty;
+
+    public Guid ReporterId { get; set; }
+
+    [MaxLength(MaxNameLength)]
+    public string ReporterName { get; set; } = string.Empty;
+
+    public Guid ReportedUserId { get; set; }
+
+    [MaxLength(MaxNameLength)]
+    public string ReportedName { get; set; } = string.Empty;
+
+    public Guid ConversationId { get; set; }
+
+    /// <summary>The group's name; empty for a chat between two members.</summary>
+    [MaxLength(MaxNameLength)]
+    public string ConversationName { get; set; } = string.Empty;
+
+    /// <summary>The reported message; null when the member as such was reported.</summary>
+    public Guid? MessageId { get; set; }
+
+    /// <summary>One of the reasons the chat offers: spam, harassment, inappropriate or other.</summary>
+    [MaxLength(20)]
+    public string Reason { get; set; } = string.Empty;
+
+    /// <summary>What the reporter wrote about it.</summary>
+    [MaxLength(MaxDetailsLength)]
+    public string Details { get; set; } = string.Empty;
+
+    /// <summary>The text of the reported message, as the reporter's device read it; empty when none was sent along.</summary>
+    [MaxLength(MaxQuoteLength)]
+    public string Quote { get; set; } = string.Empty;
+
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+
+    /// <summary>When the administrator marked it as handled; null while it is open.</summary>
+    public DateTimeOffset? HandledAt { get; set; }
+}

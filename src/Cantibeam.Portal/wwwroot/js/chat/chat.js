@@ -137,6 +137,7 @@ class Chat {
   async begin() {
     try {
       this.account = await this.json('GET', '/me');
+      this.blocked = new Set(this.account.blocked || []);
       const identity = this.account.identity;
       if (!identity) {
         this.showPassword('setup');
@@ -579,6 +580,11 @@ class Chat {
         continue;
       }
       const mine = m.senderId === this.me;
+      if (!mine && this.blocked.has(m.senderId)) {
+        // Someone this member blocked: the message is left out, only its place shows.
+        nodes.push(el('li', { class: 'chat-msg theirs' }, el('div', { class: 'chat-bubble' }, el('p', { class: 'chat-text hint' }, t.blockedMessage))));
+        continue;
+      }
       const content = cur.contents.get(m.id);
       const bubble = el('div', { class: 'chat-bubble' }, group && !mine && el('span', { class: 'chat-sender' }, m.senderName));
       if (m.deleted) {
@@ -604,6 +610,10 @@ class Chat {
           }
         } }, t.delete);
         foot.append(' · ', remove);
+      }
+      if (!m.deleted && !mine && m.senderId) {
+        foot.append(' · ', el('button', { type: 'button', class: 'link-button', onclick: () =>
+          this.showReport(cur, { userId: m.senderId, name: m.senderName, messageId: m.id, text: content ? content.t || (content.f ? content.f.n : '') : '' }) }, t.report));
       }
       bubble.append(foot);
       nodes.push(el('li', { class: 'chat-msg ' + (mine ? 'mine' : 'theirs') }, bubble));
@@ -837,10 +847,13 @@ class Chat {
         el('span', { class: 'chat-row-main' },
           el('span', { class: 'chat-row-name' }, m.userId === this.me ? fmt(t.youNamed, m.name) : m.name, m.isAdmin && el('span', { class: 'pill' }, t.admin)),
           el('span', { class: 'chat-row-sub' }, code ? `${t.securityCode}: ${code}` : t.noKeyYet)),
-        group && detail.isAdmin && m.userId !== this.me && el('span', { class: 'actions' },
-          el('button', { type: 'button', class: 'btn btn-small', onclick: () => act(() => this.json('PATCH', `/conversations/${cur.id}/members/${m.userId}`, { isAdmin: !m.isAdmin })) },
+        m.userId !== this.me && el('span', { class: 'actions' },
+          group && detail.isAdmin && el('button', { type: 'button', class: 'btn btn-small', onclick: () => act(() => this.json('PATCH', `/conversations/${cur.id}/members/${m.userId}`, { isAdmin: !m.isAdmin })) },
             m.isAdmin ? t.removeAdmin : t.makeAdmin),
-          sure(t.remove, () => act(() => this.json('DELETE', `/conversations/${cur.id}/members/${m.userId}`))))));
+          group && detail.isAdmin && sure(t.remove, () => act(() => this.json('DELETE', `/conversations/${cur.id}/members/${m.userId}`))),
+          el('button', { type: 'button', class: 'btn btn-small', onclick: () => act(() => this.setBlocked(m.userId, !this.blocked.has(m.userId))) },
+            this.blocked.has(m.userId) ? t.unblock : t.block),
+          el('button', { type: 'button', class: 'btn btn-small', onclick: () => this.showReport(cur, { userId: m.userId, name: m.name }) }, t.report))));
     }
     const body = [note];
     if (detail.summary.expiresOn) {
@@ -851,7 +864,7 @@ class Chat {
       body.push(el('form', { class: 'field chat-inline', onsubmit: (event) => { event.preventDefault(); act(() => this.json('PATCH', `/conversations/${cur.id}`, { name: name.value })); } },
         el('label', { for: 'chat-rename' }, t.groupName), name, el('button', { type: 'submit', class: 'btn btn-small' }, t.rename)));
     }
-    body.push(el('h3', null, t.members), el('ul', { class: 'chat-rows' }, rows), el('p', { class: 'hint' }, t.securityHint));
+    body.push(el('h3', null, t.members), el('ul', { class: 'chat-rows' }, rows), el('p', { class: 'hint' }, t.securityHint), el('p', { class: 'hint' }, t.blockHint));
     if (group && detail.isAdmin) {
       const inside = detail.members.map((m) => m.userId);
       const outside = this.people.filter((p) => !inside.includes(p.id));
@@ -876,6 +889,66 @@ class Chat {
     this.pane.replaceChildren(
       el('header', { class: 'chat-head' }, el('button', { type: 'button', class: 'btn btn-small', onclick: () => this.renderChat(cur) }, t.back), el('h2', null, detail.summary.name)),
       el('div', { class: 'chat-panel' }, ...body));
+  }
+
+  // --- Blocking and reporting -----------------------------------------------------------------------------------
+
+  async setBlocked(userId, blocked) {
+    await this.json(blocked ? 'PUT' : 'DELETE', `/blocks/${userId}`);
+    if (blocked) {
+      this.blocked.add(userId);
+    } else {
+      this.blocked.delete(userId);
+    }
+  }
+
+  // Reports a member, or one message of theirs, to the people who run the portal. The portal cannot read a
+  // message, so its text only goes along when the person leaves that ticked.
+  showReport(cur, target) {
+    const t = this.t;
+    const note = el('div');
+    const reason = el('select', { id: 'chat-report-reason' },
+      [['spam', t.reasonSpam], ['harassment', t.reasonHarassment], ['inappropriate', t.reasonInappropriate], ['other', t.reasonOther]]
+        .map(([value, text]) => el('option', { value }, text)));
+    const details = el('textarea', { id: 'chat-report-details', rows: 3, maxlength: 1000 });
+    const withText = el('input', { id: 'chat-report-text', type: 'checkbox', checked: true });
+    const send = el('button', { type: 'submit', class: 'btn btn-primary' }, t.sendReport);
+    const back = () => this.renderChat(cur);
+    const form = el('form', { class: 'chat-form', onsubmit: async (event) => {
+      event.preventDefault();
+      send.disabled = true;
+      try {
+        await this.json('POST', '/reports', {
+          conversationId: cur.id, userId: target.userId, messageId: target.messageId || null, reason: reason.value, details: details.value,
+          quote: target.messageId && target.text && withText.checked ? target.text : null });
+        const done = [el('p', { class: 'alert alert-ok', role: 'status' }, t.reportSent)];
+        if (!this.blocked.has(target.userId)) {
+          const block = el('button', { type: 'button', class: 'btn', onclick: async () => {
+            try {
+              await this.setBlocked(target.userId, true);
+              back();
+            } catch (error) {
+              note.replaceChildren(this.alert(error));
+            }
+          } }, fmt(t.blockNamed, target.name));
+          done.push(el('p', { class: 'hint' }, t.blockHint), el('div', { class: 'actions' }, block));
+        }
+        form.replaceWith(note, ...done);
+      } catch (error) {
+        send.disabled = false;
+        note.replaceChildren(this.alert(error));
+      }
+    } },
+      el('p', { class: 'hint' }, t.reportIntro),
+      el('div', { class: 'field' }, el('label', { for: 'chat-report-reason' }, t.reportReason), reason),
+      el('div', { class: 'field' }, el('label', { for: 'chat-report-details' }, t.reportDetails), details),
+      target.messageId && target.text && el('div', { class: 'field' },
+        el('blockquote', { class: 'chat-quote' }, target.text),
+        el('label', { class: 'check' }, withText, ' ', t.reportWithText)),
+      el('div', { class: 'actions' }, send));
+    this.pane.replaceChildren(
+      el('header', { class: 'chat-head' }, el('button', { type: 'button', class: 'btn btn-small', onclick: back }, t.back), el('h2', null, fmt(t.reportTitle, target.name))),
+      el('div', { class: 'chat-panel' }, note, form));
   }
 
   // --- Settings -------------------------------------------------------------------------------------------------

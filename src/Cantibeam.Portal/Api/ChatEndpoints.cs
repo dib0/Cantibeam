@@ -83,6 +83,26 @@ public static class ChatEndpoints
             await organisations.SetLogoAsync(user(http), http.Request.Body, http.RequestAborted).ConfigureAwait(false);
             return Results.NoContent();
         });
+        api.MapPut("/blocks/{userId:guid}", async (HttpContext http, Guid userId, ChatSafety safety) =>
+        {
+            await safety.BlockAsync(user(http), userId, http.RequestAborted).ConfigureAwait(false);
+            return Results.NoContent();
+        });
+        api.MapDelete("/blocks/{userId:guid}", async (HttpContext http, Guid userId, ChatSafety safety) =>
+        {
+            await safety.UnblockAsync(user(http), userId, http.RequestAborted).ConfigureAwait(false);
+            return Results.NoContent();
+        });
+        api.MapPost("/reports", async (HttpContext http, ChatSafety safety) =>
+        {
+            if (await ReadAsync(http, json.ChatReportRequest).ConfigureAwait(false) is not { } request)
+            {
+                return Results.BadRequest();
+            }
+
+            await safety.ReportAsync(user(http), request, new Uri($"{http.Request.Scheme}://{http.Request.Host}/"), http.RequestAborted).ConfigureAwait(false);
+            return Results.NoContent();
+        });
         api.MapGet("/choices", async (HttpContext http, ChatService chat) =>
             Results.Json(await chat.ChoicesAsync(user(http), http.RequestAborted).ConfigureAwait(false), json.ChatChoicesDto));
 

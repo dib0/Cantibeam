@@ -92,6 +92,17 @@ public sealed class ChatClient(PortalClient portal)
 
     public Task DeleteMessageAsync(Guid messageId, CancellationToken cancellationToken = default) => DeleteAsync($"messages/{messageId}", cancellationToken);
 
+    /// <summary>Blocks a member: no direct messages either way, and their messages in groups are left out on this member's devices.</summary>
+    public Task BlockAsync(Guid userId, CancellationToken cancellationToken = default) =>
+        portal.SendAsync(() => new HttpRequestMessage(HttpMethod.Put, Api($"blocks/{userId}")), _ => Task.FromResult(true), cancellationToken);
+
+    public Task UnblockAsync(Guid userId, CancellationToken cancellationToken = default) => DeleteAsync($"blocks/{userId}", cancellationToken);
+
+    /// <summary>Reports a member or a message to the people who run the portal.</summary>
+    public Task ReportAsync(ChatReportRequest request, CancellationToken cancellationToken = default) =>
+        portal.SendAsync(() => new HttpRequestMessage(HttpMethod.Post, Api("reports")) { Content = JsonContent.Create(request, Json.ChatReportRequest) },
+            _ => Task.FromResult(true), cancellationToken);
+
     /// <summary>The logo of the member's organisation with its content type; null without one.</summary>
     public async Task<(byte[] Data, string ContentType)?> LogoAsync(int version, CancellationToken cancellationToken = default)
     {

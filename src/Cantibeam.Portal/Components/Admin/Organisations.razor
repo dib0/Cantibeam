@@ -6,6 +6,10 @@
 @if (totals is not null && list is not null)
 {
     <p class="muted">@F("{0} organisations with {1} accounts; {2} blocked, {3} being deleted.", totals.Organisations, totals.Accounts, totals.Blocked, totals.BeingDeleted)</p>
+    @if (totals.OpenReports > 0)
+    {
+        <p><a href="/admin/reports">@F("{0} open reports from the chat", totals.OpenReports)</a></p>
+    }
     <form method="get" action="/admin" class="toolbar" role="search">
         <div class="field">
             <label for="q">@T("Search by name")</label>

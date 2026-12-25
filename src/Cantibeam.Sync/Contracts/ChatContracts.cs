@@ -14,6 +14,12 @@ public static class ChatApi
     /// <summary>The fewest PBKDF2 rounds a device may use for the key made from the chat password.</summary>
     public const int MinIterations = 100_000;
 
+    /// <summary>What can be wrong with a member or a message that is reported.</summary>
+    public static readonly IReadOnlyList<string> ReportReasons = ["spam", "harassment", "inappropriate", "other"];
+
+    /// <summary>The most reports one member can send in a day.</summary>
+    public const int ReportsPerDay = 10;
+
     /// <summary>The most messages one request returns.</summary>
     public const int PageSize = 50;
 
@@ -36,7 +42,17 @@ public static class ChatApi
 public sealed record ChatIdentityDto(string PublicKey, string WrappedPrivateKey, string Salt, int Iterations, int Version = 0);
 
 /// <summary>Who uses the chat, their keys (null until a chat password was set) and the limits of the portal.</summary>
-public sealed record ChatAccountDto(Guid UserId, string Name, int PhotoVersion, ChatIdentityDto? Identity, long MaxFileBytes, int FileDays);
+/// <param name="Blocked">The members this member blocks: their devices leave these members' messages out.</param>
+public sealed record ChatAccountDto(
+    Guid UserId, string Name, int PhotoVersion, ChatIdentityDto? Identity, long MaxFileBytes, int FileDays, IReadOnlyList<Guid>? Blocked = null);
+
+/// <summary>
+/// Reports a member of a chat, or one of their messages there, to the people who run the portal.
+/// </summary>
+/// <param name="Reason">One of <see cref="ChatApi.ReportReasons"/>.</param>
+/// <param name="Details">What the reporter wants to say about it.</param>
+/// <param name="Quote">The text of the reported message as the reporter's device read it; the portal cannot read it itself.</param>
+public sealed record ChatReportRequest(Guid ConversationId, Guid UserId, Guid? MessageId, string Reason, string? Details = null, string? Quote = null);
 
 /// <summary>Sets or replaces the member's chat keys. <see cref="Replace"/> must be true to put a new key pair over an existing one.</summary>
 public sealed record SetIdentityRequest(string PublicKey, string WrappedPrivateKey, string Salt, int Iterations, bool Replace = false);
@@ -144,5 +160,6 @@ public sealed record ChatNameRequest(string Name);
 [JsonSerializable(typeof(ChatReadRequest))]
 [JsonSerializable(typeof(ChatFileDto))]
 [JsonSerializable(typeof(ChatNameRequest))]
+[JsonSerializable(typeof(ChatReportRequest))]
 [JsonSerializable(typeof(MemberErrorDto))]
 public sealed partial class ChatJsonContext : JsonSerializerContext;

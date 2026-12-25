@@ -418,3 +418,7 @@ main:has(.chat) { --wrap: 1440px; }
 /* The organisation's own logo or photo: in the menu bar and on its page. */
 .org-logo { height: 36px; width: auto; max-width: 140px; object-fit: contain; border-radius: 8px; }
 .org-logo-large { height: 72px; max-width: 220px; }
+
+/* Reporting in the chat, and the reports on the administration pages. */
+.chat-quote { margin: 0 0 8px; padding: 8px 12px; border-left: 3px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere; }
+.report-text { white-space: pre-wrap; overflow-wrap: anywhere; }

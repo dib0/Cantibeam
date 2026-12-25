@@ -1,0 +1,63 @@
+@page "/admin/reports"
+
+<PageName Text="@T("Reports")" />
+<h1>@T("Reports")</h1>
+<Messages Error="@Error" Status="@Status" />
+<p class="muted">@F("What members reported in the chat, the open reports first. You cannot open a chat: a report holds what the member who reported chose to send. To act, look at the organisation or the account; an organisation's owners can remove a member. Handled reports are deleted after {0} days, every report after a year.", (int)ChatSafety.HandledLifetime.TotalDays)</p>
+@if (reports is not null)
+{
+    @if (reports.Count == 0)
+    {
+        <p class="empty">@T("No reports.")</p>
+    }
+    @foreach (var r in reports)
+    {
+        <section class="card" aria-labelledby="@("report-" + r.Id)">
+            <h2 id="@("report-" + r.Id)">@F("{0} reported {1}", r.ReporterName, r.ReportedName) @if (r.HandledAt is not null) { <span class="pill">@T("Handled")</span> }</h2>
+            <dl class="facts">
+                <dt>@T("When")</dt>
+                <dd>@When(r.CreatedAt)</dd>
+                <dt>@T("Organisation")</dt>
+                <dd><a href="/admin/organisations/@r.OrganisationId">@r.OrganisationName</a></dd>
+                <dt>@T("Reported account")</dt>
+                <dd><a href="/admin/accounts/@r.ReportedUserId">@r.ReportedName</a></dd>
+                <dt>@T("Where")</dt>
+                <dd>@(r.ConversationName.Length > 0 ? F("In the group {0}", r.ConversationName) : T("In a chat between the two of them"))</dd>
+                <dt>@T("Reason")</dt>
+                <dd>@T(ChatSafety.ReasonText(r.Reason))</dd>
+                @if (r.Details.Length > 0)
+                {
+                    <dt>@T("Explanation")</dt>
+                    <dd class="report-text">@r.Details</dd>
+                }
+                @if (r.AboutMessage)
+                {
+                    <dt>@T("The reported message")</dt>
+                    <dd class="report-text">@(r.Quote.Length > 0 ? r.Quote : T("Sent without its text."))</dd>
+                }
+            </dl>
+            <form method="post" @formname="@("report-" + r.Id)" @onsubmit="() => SetAsync(r.Id, r.HandledAt is null)">
+                <AntiforgeryToken />
+                <button type="submit" class="btn">@(r.HandledAt is null ? T("Mark as handled") : T("Open again"))</button>
+            </form>
+        </section>
+    }
+}
+
+@code {
+    private IReadOnlyList<AdminReport>? reports;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private Task<bool> LoadAsync() => ActAsync(async () => reports = await Administration.ListReportsAsync(Admin.Id, Aborted));
+
+    private async Task SetAsync(Guid id, bool handled)
+    {
+        if (await ActAsync(() => Administration.SetReportHandledAsync(Admin.Id, id, handled, Aborted)))
+        {
+            var done = handled ? T("The report is marked as handled.") : T("The report is open again.");
+            await LoadAsync();
+            Status = done;
+        }
+    }
+}

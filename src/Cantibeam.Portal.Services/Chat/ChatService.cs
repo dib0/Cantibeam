@@ -40,9 +40,10 @@ public sealed class ChatService(PortalDb portal, OrganisationFiles files, IOptio
         await using var _ = db.ConfigureAwait(false);
         var identity = await db.ChatIdentities.AsNoTracking().SingleOrDefaultAsync(i => i.UserId == userId, cancellationToken).ConfigureAwait(false);
         var photo = await db.ProfilePhotos.Where(p => p.UserId == userId).Select(p => (int?)p.Version).SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        var blocked = await db.ChatBlocks.AsNoTracking().Where(b => b.UserId == userId).Select(b => b.BlockedUserId).ToListAsync(cancellationToken).ConfigureAwait(false);
         return new ChatAccountDto(user.Id, user.DisplayName, photo ?? 0,
             identity is null ? null : new ChatIdentityDto(identity.PublicKey, identity.WrappedPrivateKey, identity.Salt, identity.Iterations, identity.Version),
-            MaxFileBytes, Math.Max(0, options.Value.ChatFileDays));
+            MaxFileBytes, Math.Max(0, options.Value.ChatFileDays), blocked);
     }
 
     /// <summary>
@@ -235,6 +236,11 @@ public sealed class ChatService(PortalDb portal, OrganisationFiles files, IOptio
             if (known.Count != others.Count)
             {
                 throw PortalException.NotFound();
+            }
+
+            if (direct)
+            {
+                await ChatSafety.RequireNoBlockAsync(db, userId, others[0], cancellationToken).ConfigureAwait(false);
             }
 
             var directKey = direct ? DirectKeyOf(userId, others[0]) : null;
@@ -495,6 +501,13 @@ public sealed class ChatService(PortalDb portal, OrganisationFiles files, IOptio
                 return sent.ConversationId == conversationId && sent.SenderId == userId ? Message(sent, user.DisplayName) : throw PortalException.Forbidden();
             }
 
+            if (conversation.Kind == ChatKind.Direct)
+            {
+                var other = await db.ChatMembers.AsNoTracking().Where(m => m.ConversationId == conversationId && m.UserId != userId).Select(m => m.UserId)
+                    .FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+                await ChatSafety.RequireNoBlockAsync(db, userId, other, cancellationToken).ConfigureAwait(false);
+            }
+
             if (conversation.NeedsRekey || request.KeyVersion != conversation.KeyVersion)
             {
                 throw PortalException.Conflict("This chat changed in the meantime. Try again.");
@@ -669,6 +682,7 @@ public sealed class ChatService(PortalDb portal, OrganisationFiles files, IOptio
         await db.ChatKeys.Where(k => k.UserId == member.Id).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
         await db.ChatIdentities.Where(i => i.UserId == member.Id).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
         await db.ProfilePhotos.Where(p => p.UserId == member.Id).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+        await ChatSafety.RemoveUserAsync(db, member.Id, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Deletes every chat row of the context's organisation (the organisation itself is being removed).</summary>
@@ -681,6 +695,8 @@ public sealed class ChatService(PortalDb portal, OrganisationFiles files, IOptio
         await db.ChatConversations.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
         await db.ChatIdentities.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
         await db.ProfilePhotos.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+        await db.ChatBlocks.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+        await db.ChatReports.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
     }
 
     private static async Task DeleteConversationsAsync(PortalDbContext db, OrganisationFiles files, List<Guid> ids, CancellationToken cancellationToken)
