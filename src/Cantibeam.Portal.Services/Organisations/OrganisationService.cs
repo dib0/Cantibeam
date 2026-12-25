@@ -16,7 +16,7 @@ namespace Cantibeam.Portal.Services.Organisations;
 /// <param name="McpEnabled">True when members may connect AI assistants to the MCP server.</param>
 public sealed record OrganisationView(
     Guid Id, string Name, string Language, int RetentionDays, string AiProvider, string AiModel, string AiBaseUrl, bool HasAiKey,
-    DateTimeOffset? DeletionDueAt, bool ViewerIsOwner, bool McpEnabled = false);
+    DateTimeOffset? DeletionDueAt, bool ViewerIsOwner, bool McpEnabled = false, int LogoVersion = 0);
 
 /// <summary>The settings an owner can change.</summary>
 public sealed record OrganisationSettings(string Name, string Language, int RetentionDays);
@@ -119,7 +119,61 @@ public sealed class OrganisationService(
         var user = await db.Users.Include(u => u.Organisation).SingleOrDefaultAsync(u => u.Id == userId, cancellationToken).ConfigureAwait(false)
                    ?? throw PortalException.Forbidden();
         var o = user.Organisation!;
-        return new OrganisationView(o.Id, o.Name, o.Language, o.RetentionDays, o.AiProvider, o.AiModel, o.AiBaseUrl, o.AiApiKeyProtected.Length > 0, o.DeletionDueAt, user.IsOwner, o.McpEnabled);
+        var logo = await db.OrganisationLogos.IgnoreQueryFilters().Where(l => l.OrganisationId == o.Id).Select(l => (int?)l.Version)
+            .SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        return new OrganisationView(o.Id, o.Name, o.Language, o.RetentionDays, o.AiProvider, o.AiModel, o.AiBaseUrl, o.AiApiKeyProtected.Length > 0, o.DeletionDueAt, user.IsOwner, o.McpEnabled,
+            logo ?? 0);
+    }
+
+    /// <summary>
+    /// Sets the organisation's logo or photo (owners only): a JPEG, PNG or WebP picture of at most
+    /// <see cref="ProfilePhoto.MaxBytes"/>, which the owner's browser scaled down. Returns its version.
+    /// </summary>
+    public async Task<int> SetLogoAsync(Guid userId, Stream content, CancellationToken cancellationToken = default)
+    {
+        var (data, type) = await Chat.ChatService.ReadPictureAsync(content, cancellationToken).ConfigureAwait(false);
+        var (db, user) = await portal.OpenForMemberAsync(userId, ownerOnly: true, cancellationToken).ConfigureAwait(false);
+        await using var _ = db.ConfigureAwait(false);
+        var logo = await db.OrganisationLogos.SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        if (logo is null)
+        {
+            logo = new OrganisationLogo { OrganisationId = user.OrganisationId, Version = 0 };
+            db.OrganisationLogos.Add(logo);
+        }
+
+        logo.Data = data;
+        logo.ContentType = type;
+        logo.Version++;
+        audit.Add(db, user.OrganisationId, user, AuditAction.SettingsChanged);
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return logo.Version;
+    }
+
+    /// <summary>Removes the organisation's logo (owners only).</summary>
+    public async Task RemoveLogoAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        var (db, user) = await portal.OpenForMemberAsync(userId, ownerOnly: true, cancellationToken).ConfigureAwait(false);
+        await using var _ = db.ConfigureAwait(false);
+        await db.OrganisationLogos.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+        audit.Add(db, user.OrganisationId, user, AuditAction.SettingsChanged);
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>The logo of the member's organisation, for any of its members; null without one.</summary>
+    public async Task<Chat.PhotoContent?> LogoAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        var (db, _) = await portal.OpenForMemberAsync(userId, ownerOnly: false, cancellationToken).ConfigureAwait(false);
+        await using var __ = db.ConfigureAwait(false);
+        var logo = await db.OrganisationLogos.AsNoTracking().SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        return logo is null ? null : new Chat.PhotoContent(logo.Data, logo.ContentType);
+    }
+
+    /// <summary>The version of the logo of the member's organisation; 0 without one.</summary>
+    public async Task<int> LogoVersionAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        var (db, _) = await portal.OpenForMemberAsync(userId, ownerOnly: false, cancellationToken).ConfigureAwait(false);
+        await using var __ = db.ConfigureAwait(false);
+        return await db.OrganisationLogos.Select(l => (int?)l.Version).SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false) ?? 0;
     }
 
     /// <summary>Changes the name, language and schedule retention (owners only).</summary>
@@ -303,6 +357,8 @@ public sealed class OrganisationService(
         {
             // Filtered to this organisation by the context, so these cannot touch another one.
             await db.Notes.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+            await Chat.ChatService.DeleteAllAsync(db, cancellationToken).ConfigureAwait(false);
+            await db.OrganisationLogos.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
             await db.AuditEntries.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
             await db.Schedules.IgnoreQueryFilters().Where(s => s.OrganisationId == organisationId).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false); // Also those in the trash.
             await db.ScheduleTemplates.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);

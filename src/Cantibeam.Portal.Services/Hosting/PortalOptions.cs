@@ -29,6 +29,12 @@ public sealed class PortalOptions
     /// <summary>The largest file that can be uploaded, in megabytes.</summary>
     public int MaxUploadMegabytes { get; set; } = 1024;
 
+    /// <summary>The largest file that can be shared in a chat, in megabytes. Devices encrypt a file in memory, so keep it modest.</summary>
+    public int MaxChatFileMegabytes { get; set; } = 25;
+
+    /// <summary>How many days a file shared in a chat is kept; its message stays. 0 keeps files as long as their chat.</summary>
+    public int ChatFileDays { get; set; } = 90;
+
     /// <summary>
     /// True to let owners use an AI server on a private network (such as Ollama on the church's own network). Off by
     /// default: on a portal open to registration, it would let anyone make the portal connect into its own network.

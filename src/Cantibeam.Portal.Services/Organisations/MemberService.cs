@@ -25,7 +25,7 @@ public sealed record InvitationInfo(string OrganisationName, string Email, strin
 public sealed record ProfileView(Guid Id, string DisplayName, string Email, string? Language, string EffectiveLanguage, bool IsOwner, bool MayLinkApps, string OrganisationName, bool AssistantsEnabled = false, bool NoteMails = true);
 
 /// <summary>Members, invitations, owners and the members' own profiles.</summary>
-public sealed class MemberService(PortalDb portal, UserManager<PortalUser> users, IMailSender mail, MailThrottle throttle, AuditLog audit, ILogger<MemberService> logger)
+public sealed class MemberService(PortalDb portal, UserManager<PortalUser> users, IMailSender mail, MailThrottle throttle, AuditLog audit, Storage.OrganisationFiles files, ILogger<MemberService> logger)
 {
     /// <summary>The members of the user's organisation, owners first.</summary>
     public async Task<IReadOnlyList<MemberView>> ListAsync(Guid userId, CancellationToken cancellationToken = default)
@@ -206,7 +206,7 @@ public sealed class MemberService(PortalDb portal, UserManager<PortalUser> users
 
     /// <summary>
     /// Removes a member from the organisation (owners only): the account is deleted at once, with the member's
-    /// app links and notes. Schedules they made stay. The last owner cannot be removed.
+    /// app links, notes, chat keys and chats with one other member. Schedules they made and what they wrote in groups stay. The last owner cannot be removed.
     /// </summary>
     public async Task RemoveAsync(Guid userId, Guid memberId, CancellationToken cancellationToken = default)
     {
@@ -218,6 +218,7 @@ public sealed class MemberService(PortalDb portal, UserManager<PortalUser> users
             throw PortalException.Invalid("An organisation needs at least one owner. Make someone else owner first.");
         }
 
+        await Chat.ChatService.RemoveUserAsync(db, files, member, portal.Now, cancellationToken).ConfigureAwait(false);
         await db.AppLinks.Where(l => l.UserId == memberId).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
         await db.Notes.Where(n => n.AuthorId == memberId || n.RecipientId == memberId).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
         await db.Schedules.Where(s => s.LockedById == memberId)

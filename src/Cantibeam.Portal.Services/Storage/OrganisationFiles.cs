@@ -75,6 +75,17 @@ public sealed class OrganisationFiles(KeyRing keys, EncryptedFileStore store, IO
         "application/zip",
     };
 
+    /// <summary>
+    /// Stores content that has no record of its own in <see cref="StoredFile"/> (a file shared in a chat, which the
+    /// member's device already encrypted) under <paramref name="fileId"/>. Returns its size.
+    /// </summary>
+    public async Task<long> WriteAsync(Organisation organisation, Guid fileId, Stream content, long maxBytes, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(organisation);
+        var key = keys.UnwrapDataKey(organisation.WrappedDataKey);
+        return (await store.WriteAsync(organisation.Id, key, fileId, content, maxBytes, cancellationToken).ConfigureAwait(false)).Size;
+    }
+
     /// <summary>The decrypted content of a file, or null when it is missing.</summary>
     public Stream? Open(Organisation organisation, Guid fileId)
     {

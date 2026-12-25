@@ -92,6 +92,23 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options, I
     /// <summary>The account of the person who runs the portal (not a member of any organisation).</summary>
     public DbSet<Administrator> Administrators => Set<Administrator>();
 
+    /// <summary>The chat keys of members who set a chat password.</summary>
+    public DbSet<ChatIdentity> ChatIdentities => Set<ChatIdentity>();
+
+    public DbSet<ProfilePhoto> ProfilePhotos => Set<ProfilePhoto>();
+
+    public DbSet<OrganisationLogo> OrganisationLogos => Set<OrganisationLogo>();
+
+    public DbSet<ChatConversation> ChatConversations => Set<ChatConversation>();
+
+    public DbSet<ChatMember> ChatMembers => Set<ChatMember>();
+
+    public DbSet<ChatKey> ChatKeys => Set<ChatKey>();
+
+    public DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();
+
+    public DbSet<ChatFile> ChatFiles => Set<ChatFile>();
+
     /// <summary>Leases on background jobs, so one instance at a time runs each.</summary>
     public DbSet<JobLease> JobLeases => Set<JobLease>();
 
@@ -176,6 +193,24 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options, I
             e.HasIndex(a => new { a.OrganisationId, a.At });
         });
         builder.Entity<Administrator>().HasIndex(a => a.Email).IsUnique();
+        builder.Entity<ChatConversation>(e =>
+        {
+            e.Property(c => c.Kind).HasConversion<string>().HasMaxLength(20);
+            e.HasIndex(c => new { c.OrganisationId, c.DirectKey }).IsUnique();
+            e.HasIndex(c => new { c.OrganisationId, c.ScheduleId });
+        });
+        builder.Entity<ChatMember>(e =>
+        {
+            e.HasIndex(m => new { m.ConversationId, m.UserId }).IsUnique();
+            e.HasIndex(m => new { m.OrganisationId, m.UserId });
+        });
+        builder.Entity<ChatKey>().HasIndex(k => new { k.ConversationId, k.UserId, k.Version }).IsUnique();
+        builder.Entity<ChatMessage>(e =>
+        {
+            e.Property(m => m.Kind).HasConversion<string>().HasMaxLength(20);
+            e.HasIndex(m => new { m.ConversationId, m.Seq }).IsUnique();
+        });
+        builder.Entity<ChatFile>().HasIndex(f => new { f.OrganisationId, f.ConversationId });
         builder.Entity<Note>(e =>
         {
             e.HasIndex(n => new { n.OrganisationId, n.RecipientId });

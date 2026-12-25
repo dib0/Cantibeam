@@ -16,7 +16,7 @@ namespace Cantibeam.Portal.Services.Mobile;
 /// </summary>
 public sealed class MemberPlanner(
     MemberService members, ScheduleService schedules, RoleService roles, NoteService notes, SharingService sharing,
-    SongLibraryService songs, LibraryService library, AssistantPlanner items, TimeProvider clock)
+    SongLibraryService songs, LibraryService library, AssistantPlanner items, OrganisationService organisations, TimeProvider clock)
 {
     /// <summary>How many coming schedules, tasks and unread notes the overview shows.</summary>
     public const int OverviewRows = 5;
@@ -25,7 +25,8 @@ public sealed class MemberPlanner(
     public async Task<MemberProfileDto> ProfileAsync(Guid userId, CancellationToken cancellationToken = default)
     {
         var profile = await members.GetProfileAsync(userId, cancellationToken).ConfigureAwait(false);
-        return new MemberProfileDto(profile.Id, profile.DisplayName, profile.OrganisationName, profile.IsOwner, profile.EffectiveLanguage);
+        return new MemberProfileDto(profile.Id, profile.DisplayName, profile.OrganisationName, profile.IsOwner, profile.EffectiveLanguage,
+            await organisations.LogoVersionAsync(userId, cancellationToken).ConfigureAwait(false));
     }
 
     /// <summary>The app's first page: the coming services, the member's tasks and unread notes.</summary>

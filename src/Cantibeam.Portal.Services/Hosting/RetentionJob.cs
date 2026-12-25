@@ -61,6 +61,7 @@ public sealed class RetentionJob(IServiceScopeFactory scopes, JobLeases leases, 
         await services.GetRequiredService<AuditLog>().PurgeAsync(cancellationToken).ConfigureAwait(false);
         await services.GetRequiredService<AppLinkService>().PurgeUnusedClientsAsync(cancellationToken).ConfigureAwait(false);
         await services.GetRequiredService<MailThrottle>().PurgeAsync(cancellationToken).ConfigureAwait(false);
+        await services.GetRequiredService<Chat.ChatService>().PurgeFilesAsync(cancellationToken).ConfigureAwait(false);
         var portal = services.GetRequiredService<PortalDb>();
         var now = clock.GetUtcNow();
         int tokens;

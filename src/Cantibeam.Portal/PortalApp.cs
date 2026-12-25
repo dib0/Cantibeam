@@ -150,6 +150,7 @@ public static class PortalApp
         app.MapMcp(McpAuthentication.Path).DisableAntiforgery().RequireRateLimiting(RateLimits.Api);
         app.MapSyncApi();
         app.MapMemberApi();
+        app.MapChatApi();
         app.MapDownloads();
         app.MapUploads();
         app.MapPublicLinks();
