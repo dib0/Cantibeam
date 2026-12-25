@@ -354,8 +354,12 @@ choisissez *Commencer à discuter*. Vous saisissez ce mot de passe une fois sur 
   fichiers se téléchargent. Les fichiers partagés sont conservés 90 jours.
 - Choisissez *Supprimer* sous l'un de vos messages pour le supprimer pour tous. Un administrateur peut supprimer
   tout message du groupe.
-- Le menu indique combien de messages vous n'avez pas encore lus. Le portail n'envoie ni e-mail ni notification
-  pour les messages : vous voyez les nouveaux messages en ouvrant la discussion.
+- Le menu indique combien de messages vous n'avez pas encore lus. Le portail n'envoie pas d'e-mail pour les
+  messages de discussion.
+- L'application Cantibeam sur votre téléphone peut afficher une notification pour un nouveau message ou une
+  nouvelle note : dans l'application, choisissez *Plus* puis *Activer les notifications*. La notification nomme la discussion, jamais
+  le contenu du message. Quand l'application est fermée, le téléphone vérifie environ toutes les 15 minutes s'il y a
+  du nouveau ; une notification peut donc prendre un moment.
 
 Choisissez *À propos de cette discussion* dans un groupe pour voir ses membres. Un administrateur peut renommer le groupe, ajouter des
 membres, en retirer, nommer un autre membre administrateur (*Nommer administrateur*) et supprimer le groupe (*Supprimer le groupe pour tous*).

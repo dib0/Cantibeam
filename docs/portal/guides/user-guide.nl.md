@@ -343,8 +343,11 @@ dit wachtwoord één keer in op elke computer of telefoon waarop je chat.
   worden 90 dagen bewaard.
 - Kies *Verwijderen* onder een bericht van jezelf om het voor iedereen te verwijderen. Een beheerder kan elk bericht
   in de groep verwijderen.
-- Het menu laat zien hoeveel berichten je nog niet hebt gelezen. Het portaal stuurt geen e-mail en geen melding
-  over chatberichten: je ziet nieuwe berichten als je de chat opent.
+- Het menu laat zien hoeveel berichten je nog niet hebt gelezen. Het portaal stuurt geen e-mail over
+  chatberichten.
+- De Cantibeam-app op je telefoon kan een melding tonen bij een nieuw chatbericht of een nieuwe notitie: kies in de
+  app *Meer* en daarna *Meldingen aanzetten*. De melding noemt de chat, nooit wat er in het bericht staat. Als de app gesloten
+  is, kijkt de telefoon ongeveer elk kwartier of er nieuws is, dus een melding kan even duren.
 
 Kies *Over deze chat* in een groep om de leden te zien. Een beheerder kan de groep een andere naam geven, leden toevoegen,
 leden verwijderen, een ander lid beheerder maken (*Beheerder maken*) en de groep verwijderen (*Groep voor iedereen verwijderen*). Iedereen

@@ -352,8 +352,12 @@ Beim ersten Mal bittet das Portal: *Lege ein Chat-Passwort fest*. Wählen Sie ei
   Dateien laden Sie herunter. Geteilte Dateien werden 90 Tage aufbewahrt.
 - Wählen Sie *Löschen* unter einer eigenen Nachricht, um sie für alle zu entfernen. Ein Admin kann jede Nachricht
   in der Gruppe entfernen.
-- Das Menü zeigt, wie viele Nachrichten Sie noch nicht gelesen haben. Das Portal sendet keine E-Mail und keine
-  Benachrichtigung über Chat-Nachrichten: Sie sehen neue Nachrichten, wenn Sie den Chat öffnen.
+- Das Menü zeigt, wie viele Nachrichten Sie noch nicht gelesen haben. Das Portal sendet keine E-Mail über
+  Chat-Nachrichten.
+- Die Cantibeam-App auf Ihrem Telefon kann bei einer neuen Chat-Nachricht oder Notiz eine Benachrichtigung zeigen:
+  Wählen Sie in der App *Mehr* und dann *Benachrichtigungen einschalten*. Die Benachrichtigung nennt den Chat, nie den Inhalt der Nachricht.
+  Ist die App geschlossen, schaut das Telefon etwa alle 15 Minuten nach Neuem, eine Benachrichtigung kann also
+  etwas dauern.
 
 Wählen Sie in einer Gruppe *Über diesen Chat*, um die Mitglieder zu sehen. Ein Admin kann die Gruppe umbenennen, Mitglieder
 hinzufügen, Mitglieder entfernen, ein anderes Mitglied zum Admin machen (*Zum Admin machen*) und die Gruppe löschen

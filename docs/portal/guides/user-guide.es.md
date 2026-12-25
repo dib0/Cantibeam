@@ -342,8 +342,11 @@ Introduce esta contraseña una vez en cada ordenador o teléfono en el que chate
   Los archivos compartidos se guardan 90 días.
 - Elija *Eliminar* debajo de un mensaje suyo para eliminarlo para todos. Un administrador puede eliminar cualquier
   mensaje del grupo.
-- El menú muestra cuántos mensajes no ha leído todavía. El portal no envía correo ni notificación sobre los
-  mensajes de chat: ve los mensajes nuevos al abrir el chat.
+- El menú muestra cuántos mensajes no ha leído todavía. El portal no envía correo sobre los mensajes de chat.
+- La aplicación Cantibeam de su teléfono puede mostrar una notificación cuando hay un mensaje de chat o una nota
+  nuevos: en la aplicación, elija *Más* y después *Activar las notificaciones*. La notificación nombra el chat, nunca lo que dice el
+  mensaje. Con la aplicación cerrada, el teléfono comprueba más o menos cada 15 minutos si hay novedades, así que
+  una notificación puede tardar un poco.
 
 Elija *Acerca de este chat* en un grupo para ver sus miembros. Un administrador puede cambiar el nombre del grupo, añadir
 miembros, quitar miembros, hacer administrador a otro miembro (*Hacer administrador*) y eliminar el grupo (*Eliminar el grupo para todos*).

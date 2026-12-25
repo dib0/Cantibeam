@@ -321,8 +321,10 @@ this password once on every computer or phone you chat on.
   90 days.
 - Choose *Delete* under a message of your own to remove it for everyone. An admin can remove any message in the
   group.
-- The menu shows how many messages you have not read. The portal sends no e-mail and no notification about chat
-  messages: you see new messages when you open the chat.
+- The menu shows how many messages you have not read. The portal sends no e-mail about chat messages.
+- The Cantibeam app on your phone can show a notification for a new chat message or note: in the app, choose
+  *More* and then *Turn on notifications*. The notification names the chat, never what the message says. While the app is closed
+  the phone looks for news about every 15 minutes, so a notification can take a while.
 
 Choose *About this chat* in a group to see its members. An admin can rename the group, add members, remove members, make
 another member admin (*Make admin*) and delete the group (*Delete the group for everyone*). Everyone can leave with *Leave the group*.

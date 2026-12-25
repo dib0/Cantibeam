@@ -958,8 +958,9 @@ only the lyrics page loosens it when the operator adds custom HTML.
   protection of the database server and its backups.
 - **Chat is end-to-end encrypted, with limits.** The portal sees who writes whom and when, not what. Messages are
   not signed and there is no forward secrecy; a portal that is taken over could hand out a false public key, which
-  members can detect by comparing security codes but which is not prevented. There are no push notifications: the
-  page and the app ask for news while they are open.
+  members can detect by comparing security codes but which is not prevented. Nothing is pushed: the page and the app ask
+  for news while they are open, and for its notifications the app also asks about every 15 minutes while it is
+  closed, so a notification can be that late.
 - **The master key cannot be changed** (accepted risk). It wraps every organisation's data key; changing it makes
   stored files unreadable. Operators keep a copy of the key apart from the data backup and test restores.
 - **Last change wins** for songs edited in two places between two syncs.

@@ -120,7 +120,8 @@ Messages and shared files are end-to-end encrypted: the portal stores and forwar
 - **The chat page** is drawn by a script in the browser (`wwwroot/js/chat`), not by Blazor Server, so decrypted
   text never passes the server. It calls `/chat/api` with the sign-in cookie and the antiforgery token; the app
   calls the same routes under `/api/v1/member/chat` with its token. Both poll every few seconds while a chat is
-  open; there are no push notifications.
+  open. Nothing is pushed: for notifications the app asks the portal for news itself, every 30 seconds while it
+  is open and about every 15 minutes (the phone decides) while it is closed, and shows the chat's name and a count.
 - **Security code.** Each member's public key has a code of thirty digits. Two members who compare codes (in
   person or on the phone) know that the portal did not hand out another key.
 

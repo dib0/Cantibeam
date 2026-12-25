@@ -55,6 +55,14 @@ stay on the portal's web pages.
   by Blazor, so decrypted text does not pass the server; its texts come from `Chat.razor` (`Texts()`), and
   `ChatComponentTests` checks that the script and that list ask for the same texts. The design is in
   [design.md](design.md#chat-chat-chatapi-apiv1memberchat).
+- **Notifications in the app**: nothing is pushed. `MobileNews` (in `Cantibeam.Mobile.Ui`) asks the portal for the
+  chat list and the unread notes, compares them with what it saw last time (kept on the phone) and has the phone
+  show a notification for what is new: the chat's name and a count, never a message's text. The open app runs it
+  every 30 seconds from `MainLayout`; with the app closed Android runs it from a `JobService` (`NewsJob`, about
+  every 15 minutes) and iOS from a background refresh task. So the portal needs no Firebase or Apple push account,
+  and a self-hosted portal works the same. The price is the delay; real push would mean a push account of the
+  app's publisher, device tokens on the portal and a relay for self-hosted portals. The iOS part compiles but was
+  never run on a device.
 - **Member API**: `/api/v1/member/*` (`MemberApi.cs`, `MemberPlanner`), for tokens of a mobile link only; a desktop
   or assistant token gets 403, and a mobile token gets 403 on the sync API and on `/mcp`. Everything runs as the
   member, through the same services as the pages. A change takes the schedule's edit lock for the length of the
