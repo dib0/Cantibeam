@@ -4,6 +4,10 @@
 
 @* Wide screens show the links in a row; narrow ones fold them into a Menu disclosure (a native one, so it also
    works on the account pages, which have no live connection). CSS shows one of the two. *@
+@if (Vm.Organisation is { LogoVersion: > 0 } organisation)
+{
+    <img class="org-logo" src="@($"{Cantibeam.Portal.Api.ChatEndpoints.WebPath}/logo?v={organisation.LogoVersion}")" alt="@organisation.Name" title="@organisation.Name" />
+}
 <nav class="nav" aria-label="@T("Main")">
     @Links(false)
 </nav>
@@ -13,9 +17,9 @@
             <path d="M4 7h16M4 12h16M4 17h16" />
         </svg>
         <span class="nav-compact-label">@T("Menu")</span>
-        @if (Vm.UnreadNotes > 0)
+        @if (Vm.UnreadNotes + Vm.UnreadChats > 0)
         {
-            <span class="badge" aria-hidden="true">@Vm.UnreadNotes</span>
+            <span class="badge" aria-hidden="true">@(Vm.UnreadNotes + Vm.UnreadChats)</span>
         }
     </summary>
     <div class="menu-panel">
@@ -52,6 +56,7 @@
 
 @code {
     private string? email;
+    private string lastPath = "/";
 
     /// <summary>Whether the page shown is one of the Songs pages: the song library or the song statistics.</summary>
     private bool InSongs
@@ -103,6 +108,13 @@
                 <span class="badge">@Vm.UnreadNotes<span class="visually-hidden"> @T("unread")</span></span>
             }
         </NavLink>
+        <NavLink href="/chat">
+            @T("Chat")
+            @if (Vm.UnreadChats > 0)
+            {
+                <span class="badge">@Vm.UnreadChats<span class="visually-hidden"> @T("unread")</span></span>
+            }
+        </NavLink>
         <NavLink href="/organisation">@T("Organisation")</NavLink>
     </text>;
 
@@ -117,11 +129,22 @@
         }
 
         Vm.PropertyChanged += OnChanged;
+        lastPath = new Uri(Navigation.Uri).AbsolutePath;
         Navigation.LocationChanged += OnLocationChanged;
         await Vm.InitializeAsync();
     }
 
-    private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => InvokeAsync(StateHasChanged);
+    // Leaving the chat or the notes counts again: what was read there is no longer unread.
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => InvokeAsync(async () =>
+    {
+        var left = lastPath;
+        lastPath = new Uri(e.Location).AbsolutePath;
+        StateHasChanged();
+        if (left != lastPath && (left.StartsWith("/chat", StringComparison.Ordinal) || left.StartsWith("/notes", StringComparison.Ordinal)))
+        {
+            await Vm.InitializeAsync();
+        }
+    });
 
     private void OnChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) => InvokeAsync(StateHasChanged);
 

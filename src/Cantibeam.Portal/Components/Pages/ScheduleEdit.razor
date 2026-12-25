@@ -51,6 +51,7 @@
                     <button type="button" class="btn" @onclick="() => Vm.SetStatusAsync(ScheduleStatus.Draft)" disabled="@Vm.IsBusy">@T("Back to draft")</button>
                 }
                 <a class="btn" href="/download/schedule/@schedule.Id" download title="@T("A file to open in the Cantibeam app on a computer.")">@T("Download for Cantibeam")</a>
+                <a class="btn" href="/chat?service=@schedule.Id" title="@T("A chat group for this service. It disappears together with the schedule.")">@T("Chat about this service")</a>
                 <details class="save-template">
                     <summary class="btn">@T("Save as template")</summary>
                     <form class="save-template-form" @onsubmit="SaveTemplateAsync">

@@ -5,10 +5,16 @@
 @inherits ViewModelPage<OrganisationViewModel>
 @using Cantibeam.Core.Settings
 @inject NavigationManager Navigation
+@inject IJSRuntime JS
+@inject AntiforgeryStateProvider Antiforgery
 @inject Microsoft.Extensions.Options.IOptions<Cantibeam.Portal.Services.Hosting.PortalOptions> Options
 
 <PageName Text="@T("Organisation")" />
 <div class="page-head">
+    @if (Vm.Organisation is { LogoVersion: > 0 } shown)
+    {
+        <img class="org-logo org-logo-large" src="@LogoAddress(shown.LogoVersion)" alt="@T("Logo")" />
+    }
     <div>
         <h1>@(Vm.Organisation?.Name ?? T("Organisation"))</h1>
         @if (!Vm.IsOwner && !Vm.DeletionPending)
@@ -194,6 +200,15 @@ else if (Vm.Organisation is not null)
             <div class="grid-2">
                 <section class="card" aria-labelledby="settings-heading">
                     <h2 id="settings-heading">@T("Settings")</h2>
+                    <div class="field">
+                        <label for="org-logo">@T("Logo or photo")</label>
+                        <input id="org-logo" type="file" accept="image/jpeg,image/png,image/webp" @ref="logo" @onchange="SendLogoAsync" disabled="@Vm.IsBusy" aria-describedby="org-logo-hint" />
+                        <p class="hint" id="org-logo-hint">@T("Shown to the members in the portal and in the app. The picture is made small before it is sent.")</p>
+                        @if (Vm.Organisation.LogoVersion > 0)
+                        {
+                            <button type="button" class="btn btn-small" @onclick="Vm.RemoveLogoAsync" disabled="@Vm.IsBusy">@T("Remove logo")</button>
+                        }
+                    </div>
                     <form @onsubmit="Vm.SaveSettingsAsync">
                         <div class="field">
                             <label for="org-name">@T("Name")</label>
@@ -341,6 +356,25 @@ else if (Vm.Organisation is not null)
 }
 
 @code {
+    private ElementReference logo;
+
+    private static string LogoAddress(int version) => $"{Cantibeam.Portal.Api.ChatEndpoints.WebPath}/logo?v={version}";
+
+    // The page's script makes the picture small (its shape kept) and sends it; the answer is empty when it worked.
+    private async Task SendLogoAsync()
+    {
+        var token = Antiforgery.GetAntiforgeryToken()?.Value ?? string.Empty;
+        var problem = await JS.InvokeAsync<string?>("cantibeam.photo", logo, Cantibeam.Portal.Api.ChatEndpoints.WebPath + "/logo", token, 512, false);
+        if (problem is null)
+        {
+            await Vm.LogoChangedAsync();
+        }
+        else
+        {
+            Vm.LogoFailed(problem);
+        }
+    }
+
     protected override Task LoadAsync() => Vm.LoadAsync();
 
     private Uri PortalAddress => Options.Value.PublicBase(new Uri(Navigation.BaseUri));

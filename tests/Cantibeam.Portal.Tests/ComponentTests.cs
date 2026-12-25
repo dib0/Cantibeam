@@ -39,6 +39,7 @@ public sealed class ComponentTests
         services.AddSingleton(portal.Schedules);
         services.AddSingleton(portal.Songs);
         services.AddSingleton(portal.Notes);
+        services.AddSingleton(portal.Get<Cantibeam.Portal.Services.Chat.ChatService>());
         services.AddSingleton(portal.Sharing);
         services.AddSingleton(portal.Roles);
         services.AddSingleton(portal.Members);

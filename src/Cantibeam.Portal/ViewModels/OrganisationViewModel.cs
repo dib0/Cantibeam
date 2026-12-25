@@ -74,6 +74,23 @@ public sealed partial class OrganisationViewModel(
     public bool IsOwner => Organisation?.ViewerIsOwner == true;
 
     /// <summary>True while the organisation waits to be deleted: only restoring is possible.</summary>
+    /// <summary>Reads the organisation again after the page's script sent a new logo.</summary>
+    public Task LogoChangedAsync() => RunAsync(async id => Organisation = await organisations.GetAsync(id).ConfigureAwait(false), "The logo was saved.");
+
+    /// <summary>Removes the organisation's logo.</summary>
+    public Task RemoveLogoAsync() => RunAsync(async id =>
+    {
+        await organisations.RemoveLogoAsync(id).ConfigureAwait(false);
+        Organisation = await organisations.GetAsync(id).ConfigureAwait(false);
+    }, "The logo was removed.");
+
+    /// <summary>Shows why the page's script could not send a logo: the portal's own reason, already translated.</summary>
+    public void LogoFailed(string? reason)
+    {
+        Status = null;
+        Error = string.IsNullOrWhiteSpace(reason) ? PortalText.T("The photo could not be saved. Choose another picture.") : reason;
+    }
+
     public bool DeletionPending => Organisation?.DeletionDueAt is not null;
 
     public Task LoadAsync() => RunAsync(LoadAsync);

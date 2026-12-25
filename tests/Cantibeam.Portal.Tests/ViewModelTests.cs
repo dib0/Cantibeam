@@ -528,16 +528,37 @@ public sealed class ViewModelTests
         await memberNotes.MarkReadAsync(Guid.NewGuid());
         Assert.Null(memberNotes.Error);
 
-        var menu = new NavMenuViewModel(user, portal.Notes);
+        var menu = new NavMenuViewModel(user, portal.Notes, portal.Get<Cantibeam.Portal.Services.Chat.ChatService>(), portal.Organisations);
         await menu.InitializeAsync();
         Assert.Equal(0, menu.UnreadNotes);
+        Assert.Equal(0, menu.UnreadChats);
+        Assert.Equal(0, menu.Organisation!.LogoVersion);
 
         var dashboard = new DashboardViewModel(user, portal.Members, portal.Schedules, portal.Notes, portal.Portal, portal.Library, portal.Links, portal.Roles);
         await dashboard.InitializeAsync();
         Assert.Equal("Olivia Owner", dashboard.Profile!.DisplayName);
 
-        var profile = new ProfileViewModel(user, portal.Members);
+        var chat = portal.Get<Cantibeam.Portal.Services.Chat.ChatService>();
+        var profile = new ProfileViewModel(user, portal.Members, chat);
         await profile.LoadAsync();
+        // The profile photo: the page's script sends it, the page then reads its version; or says why it was refused.
+        Assert.Equal(0, profile.PhotoVersion);
+        using (var picture = new MemoryStream([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3]))
+        {
+            await chat.SetPhotoAsync(await user.IdAsync(), picture, Ct);
+        }
+
+        await profile.PhotoChangedAsync();
+        Assert.Equal(1, profile.PhotoVersion);
+        Assert.Equal("Your photo was saved.", profile.Status);
+        profile.PhotoFailed("Too large.");
+        Assert.Equal("Too large.", profile.Error);
+        Assert.Null(profile.Status);
+        profile.PhotoFailed(" ");
+        Assert.Equal("The photo could not be saved. Choose another picture.", profile.Error);
+        await profile.RemovePhotoAsync();
+        Assert.Equal(0, profile.PhotoVersion);
+        Assert.Null(profile.Error);
         Assert.Empty(profile.Language);
         profile.DisplayName = "Olivia O.";
         Assert.False(await profile.SaveAsync());
@@ -568,6 +589,23 @@ public sealed class ViewModelTests
         vm.RetentionDays = 30;
         await vm.SaveSettingsAsync();
         Assert.Equal(("St. Example's", 30), (vm.Organisation!.Name, vm.Organisation.RetentionDays));
+
+        // The logo: the page's script sends it, the page then reads the organisation again; or says why it was refused.
+        using (var picture = new MemoryStream([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3]))
+        {
+            await portal.Organisations.SetLogoAsync(owner.Id, picture, Ct);
+        }
+
+        await vm.LogoChangedAsync();
+        Assert.Equal(1, vm.Organisation.LogoVersion);
+        Assert.Equal("The logo was saved.", vm.Status);
+        vm.LogoFailed("Too large.");
+        Assert.Equal("Too large.", vm.Error);
+        vm.LogoFailed(null);
+        Assert.Equal("The photo could not be saved. Choose another picture.", vm.Error);
+        await vm.RemoveLogoAsync();
+        Assert.Equal(0, vm.Organisation.LogoVersion);
+        Assert.Equal("The logo was removed.", vm.Status);
         vm.RetentionDays = 0;
         await vm.SaveSettingsAsync();
         Assert.NotNull(vm.Error);
@@ -697,7 +735,7 @@ public sealed class ViewModelTests
         var nobody = new CurrentUser(new FixedAuthentication(null));
         await Assert.ThrowsAsync<UnauthorizedAccessException>(nobody.IdAsync);
         Assert.Null(CurrentUser.IdOf(null));
-        var menu = new NavMenuViewModel(nobody, portal.Notes);
+        var menu = new NavMenuViewModel(nobody, portal.Notes, portal.Get<Cantibeam.Portal.Services.Chat.ChatService>(), portal.Organisations);
         await Assert.ThrowsAsync<UnauthorizedAccessException>(menu.InitializeAsync);
         Assert.False(menu.IsBusy);
     }

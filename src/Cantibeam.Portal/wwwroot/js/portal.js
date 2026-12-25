@@ -79,3 +79,59 @@ document.addEventListener('click', (event) => {
     window.print();
   }
 });
+
+// A profile photo or an organisation's logo: the chosen picture is made small in the browser, so the portal never
+// stores a large one. A profile photo is cut square (256 pixels) and sent as a JPEG; a logo keeps its shape and its
+// transparency (a PNG), unless that is too heavy: then it becomes a JPEG on white. Answers null when it worked, else
+// the portal's reason (or an empty text without one).
+window.cantibeam.photo = async (input, url, token, size = 256, square = true) => {
+  const file = input.files && input.files[0];
+  input.value = '';
+  if (!file) {
+    return '';
+  }
+
+  try {
+    const picture = await createImageBitmap(file);
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('2d');
+    const draw = (background) => {
+      if (square) {
+        const side = Math.min(picture.width, picture.height);
+        canvas.width = canvas.height = size;
+        if (background) {
+          context.fillStyle = background;
+          context.fillRect(0, 0, size, size);
+        }
+        context.drawImage(picture, (picture.width - side) / 2, (picture.height - side) / 2, side, side, 0, 0, size, size);
+      } else {
+        const scale = Math.min(1, size / Math.max(picture.width, picture.height));
+        canvas.width = Math.max(1, Math.round(picture.width * scale));
+        canvas.height = Math.max(1, Math.round(picture.height * scale));
+        if (background) {
+          context.fillStyle = background;
+          context.fillRect(0, 0, canvas.width, canvas.height);
+        }
+        context.drawImage(picture, 0, 0, canvas.width, canvas.height);
+      }
+    };
+    const as = (type, quality) => new Promise((resolve) => canvas.toBlob(resolve, type, quality));
+    let blob = null;
+    if (!square) {
+      draw(null);
+      blob = await as('image/png');
+    }
+    if (!blob || blob.size > 250 * 1024) {
+      draw('#ffffff');
+      blob = await as('image/jpeg', 0.85);
+    }
+    const answer = await fetch(url, { method: 'PUT', headers: { RequestVerificationToken: token, 'Content-Type': blob.type }, body: blob, credentials: 'same-origin' });
+    if (answer.ok) {
+      return null;
+    }
+
+    return (await answer.json().catch(() => ({}))).message || '';
+  } catch {
+    return '';
+  }
+};

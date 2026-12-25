@@ -1,0 +1,147 @@
+@page "/chat"
+@attribute [Authorize]
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@inject AntiforgeryStateProvider Antiforgery
+@inject Cantibeam.Portal.Infrastructure.CurrentUser User
+@* The chat. This page only hands an empty element, the texts and the antiforgery token to the page's script
+   (wwwroot/js/chat/chat.js), which draws everything: messages are decrypted in the browser and must not pass
+   through the server on their way to the screen, as they would if the server drew this page. *@
+
+<PageName Text="@T("Chat")" />
+<div class="page-head">
+    <div>
+        <p class="eyebrow">@T("Your organisation")</p>
+        <h1>@T("Chat")</h1>
+    </div>
+</div>
+<div id="chat-root" @ref="root"></div>
+<noscript><p class="alert alert-error">@T("The chat needs JavaScript: your messages are decrypted in your browser.")</p></noscript>
+
+@code {
+    private ElementReference root;
+    private IJSObjectReference? module;
+
+    /// <summary>A service to open the temporary group of, or to make one for.</summary>
+    [SupplyParameterFromQuery(Name = "service")]
+    public Guid? Service { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        var me = await User.IdAsync();
+        module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/chat/chat.js");
+        await module.InvokeVoidAsync("start", root, new
+        {
+            api = Cantibeam.Portal.Api.ChatEndpoints.WebPath,
+            token = Antiforgery.GetAntiforgeryToken()?.Value ?? string.Empty,
+            me,
+            locale = Current,
+            service = Service,
+            texts = Texts(),
+        });
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (module is not null)
+        {
+            try
+            {
+                await module.InvokeVoidAsync("stop");
+                await module.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+                // The browser is gone; so is the script.
+            }
+        }
+    }
+
+    /// <summary>Every text the script shows, in the person's language.</summary>
+    internal static Dictionary<string, string> Texts() => new(StringComparer.Ordinal)
+    {
+        ["failed"] = T("That did not work. Try again."),
+        ["loading"] = T("Loading..."),
+        ["chats"] = T("Chats"),
+        ["setupTitle"] = T("Set a chat password"),
+        ["setupIntro"] = T("Chats are encrypted on your own device. Choose a chat password: you enter it once on every computer or phone you chat on. The portal never gets it, so nobody can look it up or reset it for you."),
+        ["password"] = T("Chat password"),
+        ["passwordAgain"] = T("Chat password again"),
+        ["passwordShort"] = T("Use at least 8 characters."),
+        ["passwordDiffer"] = T("The two passwords are not the same."),
+        ["start"] = T("Start chatting"),
+        ["unlockTitle"] = T("Enter your chat password"),
+        ["unlockIntro"] = T("Your chats are encrypted. Enter your chat password to read them on this computer."),
+        ["remember"] = T("Remember on this computer"),
+        ["unlock"] = T("Open my chats"),
+        ["wrongPassword"] = T("That is not your chat password."),
+        ["forgot"] = T("I forgot my chat password"),
+        ["resetTitle"] = T("Set a new chat password"),
+        ["resetIntro"] = T("A new chat password makes new keys. Earlier messages become readable again once another member of each chat opens their chats."),
+        ["newPassword"] = T("New chat password"),
+        ["currentPassword"] = T("Current chat password"),
+        ["changePassword"] = T("Change chat password"),
+        ["passwordChanged"] = T("Your chat password was changed."),
+        ["cancel"] = T("Cancel"),
+        ["newChat"] = T("New chat"),
+        ["newGroup"] = T("New group"),
+        ["settings"] = T("Chat settings"),
+        ["noChats"] = T("No chats yet."),
+        ["choose"] = T("Choose a chat, or start one."),
+        ["encrypted"] = T("Messages and files are encrypted on your device. The portal cannot read them."),
+        ["back"] = T("Back"),
+        ["unread"] = T("unread"),
+        ["message"] = T("Message"),
+        ["send"] = T("Send"),
+        ["attach"] = T("Share a file"),
+        ["sending"] = T("Sending {0}..."),
+        ["earlier"] = T("Earlier messages"),
+        ["deleted"] = T("This message was deleted."),
+        ["unreadable"] = T("This message cannot be read on this device."),
+        ["waitingKey"] = T("You can read and write here once another member of this chat opens their chats."),
+        ["download"] = T("Download"),
+        ["fileGone"] = T("This file is no longer available."),
+        ["fileTooLarge"] = T("This file is too large: at most {0} MB."),
+        ["delete"] = T("Delete"),
+        ["confirmDelete"] = T("Yes, delete"),
+        ["confirm"] = T("Yes, I am sure"),
+        ["you"] = T("You"),
+        ["youNamed"] = T("{0} (you)"),
+        ["sysCreated"] = T("{0} made the group {1}."),
+        ["sysAdded"] = T("{0} added {1}."),
+        ["sysRemoved"] = T("{0} removed {1}."),
+        ["sysLeft"] = T("{0} left the group."),
+        ["sysRenamed"] = T("{0} named the group {1}."),
+        ["sysNewKeys"] = T("{0} set a new chat password. Their security code changed."),
+        ["pickPerson"] = T("Who do you want to write to?"),
+        ["noKeyYet"] = T("Has not set a chat password yet"),
+        ["groupName"] = T("Name of the group"),
+        ["members"] = T("Members"),
+        ["forService"] = T("For a service"),
+        ["noService"] = T("No, a group that stays"),
+        ["serviceHint"] = T("A group for a service disappears together with its schedule."),
+        ["create"] = T("Create group"),
+        ["expires"] = T("Disappears on {0}, with its service."),
+        ["expiresShort"] = T("Until {0}"),
+        ["info"] = T("About this chat"),
+        ["admin"] = T("Admin"),
+        ["makeAdmin"] = T("Make admin"),
+        ["removeAdmin"] = T("No longer admin"),
+        ["remove"] = T("Remove"),
+        ["addMember"] = T("Add a member"),
+        ["add"] = T("Add"),
+        ["rename"] = T("Rename"),
+        ["leave"] = T("Leave the group"),
+        ["deleteGroup"] = T("Delete the group for everyone"),
+        ["securityCode"] = T("Security code"),
+        ["securityHint"] = T("Compare a security code with what the other person sees for themselves, in person or on the phone. The same code means nobody can read along."),
+        ["lock"] = T("Lock chats on this computer"),
+        ["lockHint"] = T("Removes your chat key from this computer. Next time you enter your chat password again."),
+        ["profile"] = T("Your name and photo"),
+    };
+}

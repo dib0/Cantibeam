@@ -2,6 +2,8 @@
 @attribute [Authorize]
 @inherits ViewModelPage<ProfileViewModel>
 @inject NavigationManager Navigation
+@inject IJSRuntime JS
+@inject AntiforgeryStateProvider Antiforgery
 
 <PageName Text="@T("Profile")" />
 <div class="page-head">
@@ -44,9 +46,44 @@
             </div>
         </form>
     </section>
+    <section class="card narrow" style="margin-inline:0">
+        <h2>@T("Profile photo")</h2>
+        <p class="hint">@T("The other members of your organisation see it next to your name in the chat.")</p>
+        <div class="photo-row">
+            @if (Vm.PhotoVersion > 0)
+            {
+                <img class="chat-avatar chat-avatar-large" alt="@T("Your photo")" src="@($"{Cantibeam.Portal.Api.ChatEndpoints.WebPath}/photo/{me.Id}?v={Vm.PhotoVersion}")" />
+            }
+            <div class="field">
+                <label for="photo">@T("Choose a picture")</label>
+                <input id="photo" type="file" accept="image/jpeg,image/png,image/webp" @ref="photo" @onchange="SendPhotoAsync" disabled="@Vm.IsBusy" />
+            </div>
+            @if (Vm.PhotoVersion > 0)
+            {
+                <button type="button" class="btn btn-small" @onclick="Vm.RemovePhotoAsync" disabled="@Vm.IsBusy">@T("Remove photo")</button>
+            }
+        </div>
+    </section>
 }
 
 @code {
+    private ElementReference photo;
+
+    // The page's script makes the picture small and square and sends it; the answer is empty when it worked.
+    private async Task SendPhotoAsync()
+    {
+        var token = Antiforgery.GetAntiforgeryToken()?.Value ?? string.Empty;
+        var problem = await JS.InvokeAsync<string?>("cantibeam.photo", photo, Cantibeam.Portal.Api.ChatEndpoints.WebPath + "/photo", token);
+        if (problem is null)
+        {
+            await Vm.PhotoChangedAsync();
+        }
+        else
+        {
+            Vm.PhotoFailed(problem);
+        }
+    }
+
     protected override Task LoadAsync() => Vm.LoadAsync();
 
     private async Task SaveAsync()
