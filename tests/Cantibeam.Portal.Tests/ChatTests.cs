@@ -115,6 +115,42 @@ public sealed class ChatTests
     private static async Task<PortalErrorKind> RefusedAsync(Func<Task> action) => (await Assert.ThrowsAsync<PortalException>(action)).Kind;
 
     [Fact]
+    public async Task Two_devices_that_give_a_waiting_member_the_key_at_the_same_moment_both_succeed()
+    {
+        var (portal, chat, olivia, mark, nora) = await StartAsync();
+        await using var _ = portal;
+        var groups = new List<ChatConversationDetailDto>();
+        for (var i = 0; i < 12; i++)
+        {
+            groups.Add(await olivia.GroupAsync("Band " + i, [mark, nora]));
+        }
+
+        // Nora sets her chat password, and two devices that are open see her waiting in every group.
+        await nora.SetUpAsync();
+        foreach (var group in groups)
+        {
+            var id = group.Summary.Id;
+            var key = olivia.KeyOf(group)!;
+            ChatKeysRequest Request() => new(1, new Dictionary<Guid, string> { [nora.Id] = ChatCrypto.WrapKey(key, nora.PublicKey, id, 1) });
+            var all = Task.WhenAll(
+                Task.Run(() => chat.PutKeysAsync(olivia.Id, id, Request(), Ct), Ct),
+                Task.Run(() => chat.PutKeysAsync(mark.Id, id, Request(), Ct), Ct),
+                Task.Run(() => chat.PutKeysAsync(olivia.Id, id, Request(), Ct), Ct),
+                Task.Run(() => chat.PutKeysAsync(mark.Id, id, Request(), Ct), Ct));
+            // The one that comes second waits a moment before it looks again; the test's clock only moves by hand.
+            while (!all.IsCompleted)
+            {
+                portal.Clock.Advance(TimeSpan.FromMilliseconds(100));
+                await Task.Delay(5, Ct);
+            }
+
+            var answers = await all;
+            Assert.All(answers, a => Assert.All(a.Members, m => Assert.True(m.HasKey)));
+            Assert.Equal(key, nora.KeyOf(await chat.GetAsync(nora.Id, id, Ct)));
+        }
+    }
+
+    [Fact]
     public async Task Chat_keys_open_only_with_the_chat_password_and_can_be_changed_or_replaced()
     {
         var (portal, chat, olivia, mark, _) = await StartAsync();

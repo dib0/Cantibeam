@@ -745,7 +745,8 @@ public sealed class ChatService(PortalDb portal, OrganisationFiles files, IOptio
     }
 
     // Loads the chat as its member (admins only when asked), applies a change and answers the chat as it is then.
-    // Tried again when someone wrote a message at the same moment.
+    // Tried again when someone wrote a message at the same moment, or saved the same thing first (two devices that
+    // give a waiting member the chat's key): the second look then finds it done.
     private async Task<ChatConversationDetailDto> ChangeAsync(
         Guid userId, Guid conversationId, bool adminOnly, Func<PortalDbContext, PortalUser, ChatConversation, ChatMember, Task> change, CancellationToken cancellationToken)
     {
@@ -765,7 +766,7 @@ public sealed class ChatService(PortalDb portal, OrganisationFiles files, IOptio
                 await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
                 return await DetailAsync(db, user, conversation, me, cancellationToken).ConfigureAwait(false);
             }
-            catch (DbUpdateConcurrencyException) when (attempt < 5)
+            catch (DbUpdateException) when (attempt < 5)
             {
                 await Task.Delay(TimeSpan.FromMilliseconds(15 * attempt), portal.Clock, cancellationToken).ConfigureAwait(false);
             }
