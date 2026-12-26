@@ -39,6 +39,9 @@ public enum AppLinkKind
 
     /// <summary>The Cantibeam mobile app: shows a member what the portal's pages show, on a phone.</summary>
     Mobile,
+
+    /// <summary>A chat bridge (to Matrix, say): reads and writes the chats of the member who linked it, and nothing else.</summary>
+    Bridge,
 }
 
 /// <summary>A Cantibeam app or AI assistant linked to an organisation. Deleting it revokes its tokens.</summary>

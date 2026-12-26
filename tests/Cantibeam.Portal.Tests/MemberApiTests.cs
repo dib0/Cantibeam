@@ -223,6 +223,91 @@ public sealed class MemberApiTests
         Assert.Equal(HttpStatusCode.Unauthorized, await StatusAsync(browser, "/api/v1/member/overview", "made-up"));
     }
 
+    [Fact]
+    public async Task A_chat_bridge_is_linked_with_a_code_from_the_consent_page_and_reaches_the_chats_only()
+    {
+        await using var web = await WebFixture.CreateAsync();
+        await web.RegisterAsync();
+        var owner = await OwnerAsync(web);
+        var mark = await AddMemberAsync(web, owner);
+        Assert.False(mark.MayLinkApps);
+        var verifier = new string('b', 50);
+        var authorize = $"/oauth/authorize?client_id={MemberApi.BridgeClientId}&redirect_uri={Uri.EscapeDataString(MemberApi.BridgeRedirect)}&response_type=code" +
+            $"&code_challenge={Secrets.PkceChallenge(verifier)}&code_challenge_method=S256&device_name=Matrix";
+
+        var (status, page) = await web.GetAsync(authorize);
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.Contains("A chat bridge asks to use the chat of St. Example as you.", page, StringComparison.Ordinal);
+
+        // Saying no leaves nothing behind, and there is no address to send the answer to.
+        using var denied = await web.PostFormAsync(authorize, "consent", new Dictionary<string, string> { ["Decision"] = "deny" });
+        Assert.Equal(HttpStatusCode.OK, denied.StatusCode);
+        Assert.Contains("Nothing was linked", await denied.Content.ReadAsStringAsync(Ct), StringComparison.Ordinal);
+
+        // Saying yes shows the code, for the member to hand to the bridge.
+        using var consent = await web.PostFormAsync(authorize, "consent", new Dictionary<string, string> { ["Decision"] = "allow", ["Device"] = "My Matrix" });
+        Assert.Equal(HttpStatusCode.OK, consent.StatusCode);
+        var shown = System.Text.RegularExpressions.Regex.Match(await consent.Content.ReadAsStringAsync(Ct), "id=\"bridge-code\"[^>]*>([^<]+)<");
+        Assert.True(shown.Success);
+
+        using var browser = new HttpClient(web.Services.GetRequiredService<IServer>() is TestServer server ? server.CreateHandler() : throw new InvalidOperationException()) { BaseAddress = FakePhone.PortalAddress };
+        using var exchanged = await browser.PostAsync(new Uri("/oauth/token", UriKind.Relative), new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["grant_type"] = "authorization_code", ["code"] = shown.Groups[1].Value.Trim(), ["code_verifier"] = verifier,
+            ["redirect_uri"] = MemberApi.BridgeRedirect, ["client_id"] = MemberApi.BridgeClientId,
+        }), Ct);
+        Assert.Equal(HttpStatusCode.OK, exchanged.StatusCode);
+        var bridge = (await System.Net.Http.Json.HttpContentJsonExtensions.ReadFromJsonAsync(exchanged.Content, SyncJsonContext.Default.TokenResponseDto, Ct))!;
+        var link = Assert.Single(await WithAsync<AppLinkService, IReadOnlyList<AppLinkView>>(web, l => l.ListAsync(owner.Id, Ct)));
+        Assert.Equal((AppLinkKind.Bridge, "My Matrix"), (link.Kind, link.DeviceName));
+        Assert.Contains("Chat bridge", (await web.GetAsync("/organisation")).Html, StringComparison.Ordinal);
+
+        // The chats, and nothing else a member can do.
+        Assert.Equal(HttpStatusCode.OK, await StatusAsync(browser, "/api/v1/member/chat/me", bridge.AccessToken));
+        Assert.Equal(HttpStatusCode.OK, await StatusAsync(browser, "/api/v1/member/chat/conversations", bridge.AccessToken));
+        Assert.Equal(HttpStatusCode.Forbidden, await StatusAsync(browser, "/api/v1/member/overview", bridge.AccessToken));
+        Assert.Equal(HttpStatusCode.Forbidden, await StatusAsync(browser, "/api/v1/member/schedules", bridge.AccessToken));
+        Assert.Equal(HttpStatusCode.Forbidden, await StatusAsync(browser, "/api/v1/link", bridge.AccessToken));
+
+        // Its refresh token is its own client's, and a bridge's code only ever goes to the page.
+        using var wrongClient = await browser.PostAsync(new Uri("/oauth/token", UriKind.Relative), new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["grant_type"] = "refresh_token", ["refresh_token"] = bridge.RefreshToken, ["client_id"] = MemberApi.MobileClientId,
+        }), Ct);
+        Assert.Equal(HttpStatusCode.Unauthorized, wrongClient.StatusCode);
+        var elsewhere = authorize.Replace(Uri.EscapeDataString(MemberApi.BridgeRedirect), Uri.EscapeDataString("https://evil.example/cb"), StringComparison.Ordinal);
+        Assert.Contains("This link request is not valid", (await web.GetAsync(elsewhere)).Html, StringComparison.Ordinal);
+
+        // Every member may link a bridge to their own chats, and the bridge unlinks itself.
+        var marks = await WithAsync<AppLinkService, TokenResponseDto>(web, async links =>
+        {
+            var code = await links.CreateCodeAsync(mark.Id, "Mark's Matrix", MemberApi.BridgeRedirect, Secrets.PkceChallenge(verifier), MemberApi.BridgeClientId, Ct);
+            return await links.ExchangeCodeAsync(code, verifier, MemberApi.BridgeRedirect, MemberApi.BridgeClientId, Ct);
+        });
+        Assert.Equal(HttpStatusCode.OK, await StatusAsync(browser, "/api/v1/member/chat/me", marks.AccessToken));
+        using var unlink = new HttpRequestMessage(HttpMethod.Delete, new Uri("/api/v1/member/link", UriKind.Relative));
+        unlink.Headers.Authorization = WebFixture.Bearer(marks.AccessToken);
+        using var unlinked = await browser.SendAsync(unlink, Ct);
+        Assert.Equal(HttpStatusCode.NoContent, unlinked.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, await StatusAsync(browser, "/api/v1/member/chat/me", marks.AccessToken));
+    }
+
+    [Theory]
+    [InlineData("GET", "/api/v1/member/chat/conversations", true)]
+    [InlineData("POST", "/API/v1/member/chat/conversations/1/messages", true)]
+    [InlineData("DELETE", "/api/v1/member/link", true)]
+    [InlineData("GET", "/api/v1/member/link", false)]
+    [InlineData("GET", "/api/v1/member/chatter", false)]
+    [InlineData("GET", "/api/v1/member/schedules", false)]
+    [InlineData("DELETE", "/api/v1/member/schedules/1", false)]
+    public void A_chat_bridge_reaches_the_chat_calls_and_its_own_link(string method, string path, bool expected)
+    {
+        var context = new Microsoft.AspNetCore.Http.DefaultHttpContext();
+        context.Request.Method = method;
+        context.Request.Path = path;
+        Assert.Equal(expected, Api.MemberApiEndpoints.IsForBridge(context.Request));
+    }
+
     private static async Task<HttpStatusCode> StatusAsync(HttpClient client, string path, string? token)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(path, UriKind.Relative));

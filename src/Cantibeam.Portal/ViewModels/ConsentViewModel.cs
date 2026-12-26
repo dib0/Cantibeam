@@ -26,10 +26,21 @@ public sealed partial class ConsentViewModel(CurrentUser user, AppLinkService li
     public bool ForAssistant => Request?.Kind == Data.Entities.AppLinkKind.Assistant;
 
     /// <summary>True when the signed-in member may approve this request.</summary>
-    public bool MayApprove => Profile is not null && (ForAssistant ? Profile.AssistantsEnabled : ForMobile || Profile.MayLinkApps);
+    public bool MayApprove => Profile is not null && (ForAssistant ? Profile.AssistantsEnabled : ForMobile || ForBridge || Profile.MayLinkApps);
 
     /// <summary>True for the mobile app's request: every member may link the app on their own phone.</summary>
     public bool ForMobile => Request?.Kind == Data.Entities.AppLinkKind.Mobile;
+
+    /// <summary>True for a chat bridge's request: every member may link a bridge to their own chats.</summary>
+    public bool ForBridge => Request?.Kind == Data.Entities.AppLinkKind.Bridge;
+
+    /// <summary>The code of an approved chat bridge, for the member to hand to the bridge.</summary>
+    [ObservableProperty]
+    public partial string? BridgeCode { get; set; }
+
+    /// <summary>True when the member said no to a chat bridge: there is no address to send that answer to.</summary>
+    [ObservableProperty]
+    public partial bool BridgeDenied { get; set; }
 
     public async Task LoadAsync(string? clientId, string? redirectUri, string? responseType, string? challenge, string? method)
     {
@@ -58,6 +69,12 @@ public sealed partial class ConsentViewModel(CurrentUser user, AppLinkService li
         }).ConfigureAwait(false);
         return target;
     }
+
+    /// <summary>Approves a chat bridge: its code is shown on the page, because a bridge has no address to go to.</summary>
+    public Task ApproveBridgeAsync(string deviceName, string challenge) =>
+        RunAsync(async id => BridgeCode = await links.CreateCodeAsync(
+            id, string.IsNullOrWhiteSpace(deviceName) ? "Matrix" : deviceName.Trim(), Cantibeam.Sync.Contracts.MemberApi.BridgeRedirect, challenge,
+            Cantibeam.Sync.Contracts.MemberApi.BridgeClientId).ConfigureAwait(false));
 
     /// <summary>The URI that tells the app the user said no.</summary>
     public static string Deny(string redirectUri, string? state) => Redirect(redirectUri, ("error", "access_denied"), ("state", state));

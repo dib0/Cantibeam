@@ -16,12 +16,15 @@ namespace Cantibeam.Portal.Api;
 /// <summary>
 /// The member API for the Cantibeam mobile app (<c>/api/v1/member</c>). Every call needs the app's access token as a
 /// bearer token; the member and the organisation come from the token, never from the request. Only a mobile app's
-/// token is accepted: a desktop app's or an AI assistant's token gets 403.
+/// token is accepted: a desktop app's or an AI assistant's token gets 403. A chat bridge's token works for the chat
+/// calls and for unlinking itself, and gets 403 everywhere else.
 /// </summary>
 public static class MemberApiEndpoints
 {
     private const string AppKey = "Cantibeam.Member";
     private const string LanguageKey = "Cantibeam.Member.Language";
+    private const string BridgeChatPath = "/api/" + SyncApi.ApiVersion + "/member/chat";
+    private const string BridgeLinkPath = "/api/" + SyncApi.ApiVersion + "/member/link";
 
     public static void MapMemberApi(this IEndpointRouteBuilder routes)
     {
@@ -168,6 +171,10 @@ public static class MemberApiEndpoints
 
     // Checks the bearer token and answers refused actions with the right status code and, for the member to read, the
     // reason in the member's language.
+    internal static bool IsForBridge(HttpRequest request) =>
+        request.Path.StartsWithSegments(BridgeChatPath, StringComparison.OrdinalIgnoreCase)
+        || (HttpMethods.IsDelete(request.Method) && request.Path.Equals(BridgeLinkPath, StringComparison.OrdinalIgnoreCase));
+
     private static async ValueTask<object?> AuthenticateMemberAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
     {
         var http = context.HttpContext;
@@ -180,8 +187,9 @@ public static class MemberApiEndpoints
             return Results.Unauthorized();
         }
 
-        // Only the mobile app works as a member here: a desktop app syncs, an AI assistant uses the MCP server.
-        if (app.Kind != AppLinkKind.Mobile)
+        // Only the mobile app works as a member here: a desktop app syncs, an AI assistant uses the MCP server. A chat
+        // bridge was linked for the chats alone.
+        if (app.Kind != AppLinkKind.Mobile && !(app.Kind == AppLinkKind.Bridge && IsForBridge(http.Request)))
         {
             http.Response.Headers.WWWAuthenticate = "Bearer error=\"insufficient_scope\"";
             return Results.StatusCode(StatusCodes.Status403Forbidden);

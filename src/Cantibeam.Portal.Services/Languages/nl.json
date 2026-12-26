@@ -858,5 +858,14 @@
   "Reports from the chat": "Meldingen uit de chat",
   "What members reported in the chat, the open reports first. You cannot open a chat: a report holds what the member who reported chose to send. Handled reports are deleted after {0} days, every report after a year. Only owners see this, and nobody sees a report about themselves.": "Wat leden in de chat hebben gemeld, de open meldingen eerst. Je kunt geen chat openen: een melding bevat wat het lid dat meldde heeft meegestuurd. Afgehandelde meldingen worden na {0} dagen verwijderd, elke melding na een jaar. Alleen eigenaren zien dit, en niemand ziet een melding over zichzelf.",
   "Reports from the chat: who reported whom, the reason, and what the person who reported sent along. The owners of your organisation read them. They are deleted 90 days after they were handled, and after a year at the latest. Whom you block is stored too, to keep their messages from you.": "Meldingen uit de chat: wie wie heeft gemeld, de reden en wat degene die meldde heeft meegestuurd. De eigenaren van je organisatie lezen ze. Ze worden 90 dagen na afhandeling verwijderd, en uiterlijk na een jaar. Wie je blokkeert wordt ook opgeslagen, om hun berichten bij je weg te houden.",
-  "{0} reported {1} in the chat. Reason: {2}. The report is on the Organisation page.": "{0} heeft {1} gemeld in de chat. Reden: {2}. De melding staat op de pagina Organisatie."
+  "{0} reported {1} in the chat. Reason: {2}. The report is on the Organisation page.": "{0} heeft {1} gemeld in de chat. Reden: {2}. De melding staat op de pagina Organisatie.",
+  "The bridge is approved. Copy this code and give it to the bridge:": "De bridge is goedgekeurd. Kopieer deze code en geef hem aan de bridge:",
+  "The code works once, for two minutes. After that you can close this page.": "De code werkt één keer, twee minuten lang. Daarna kun je deze pagina sluiten.",
+  "Nothing was linked. You can close this page.": "Er is niets gekoppeld. Je kunt deze pagina sluiten.",
+  "A chat bridge asks to use the chat of {0} as you.": "Een chatbridge vraagt om de chat van {0} te gebruiken, als jij.",
+  "Once linked, it passes your chats on to another chat system, such as Matrix, and sends what you write there. It reaches your chats only, and reads them once you give it your chat password. Only link a bridge you run yourself or trust. You can unlink it at any time under Linked apps.": "Na het koppelen geeft hij je chats door aan een ander chatsysteem, zoals Matrix, en verstuurt hij wat je daar schrijft. Hij kan alleen bij je chats, en leest ze zodra je hem je chatwachtwoord geeft. Koppel alleen een bridge die je zelf beheert of vertrouwt. Je kunt hem altijd ontkoppelen onder Gekoppelde apps.",
+  "Name of this bridge": "Naam van deze bridge",
+  "Link the bridge": "Bridge koppelen",
+  "Chat bridge": "Chatbridge",
+  "Unlink {0}? The bridge stops passing your chats on at once.": "{0} ontkoppelen? De bridge geeft je chats meteen niet meer door."
 }

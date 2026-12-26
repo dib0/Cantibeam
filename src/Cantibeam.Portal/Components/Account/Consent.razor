@@ -38,6 +38,34 @@
             </div>
         </form>
     }
+    else if (Vm.BridgeCode is not null)
+    {
+        <p>@T("The bridge is approved. Copy this code and give it to the bridge:")</p>
+        <p><code class="address" id="bridge-code">@Vm.BridgeCode</code></p>
+        <p class="muted">@T("The code works once, for two minutes. After that you can close this page.")</p>
+    }
+    else if (Vm.BridgeDenied)
+    {
+        <p class="alert alert-info">@T("Nothing was linked. You can close this page.")</p>
+    }
+    else if (Vm.Profile is not null && Vm.ForBridge)
+    {
+        <p>@F("A chat bridge asks to use the chat of {0} as you.", Vm.Profile.OrganisationName)</p>
+        <p class="muted">@T("Once linked, it passes your chats on to another chat system, such as Matrix, and sends what you write there. It reaches your chats only, and reads them once you give it your chat password. Only link a bridge you run yourself or trust. You can unlink it at any time under Linked apps.")</p>
+        <Messages Error="@Vm.Error" />
+        <form method="post" @formname="consent" @onsubmit="SubmitAsync">
+            <AntiforgeryToken />
+            <div class="field">
+                <label for="device">@T("Name of this bridge")</label>
+                <input id="device" name="Device" value="@(Device ?? DeviceName ?? "Matrix")" maxlength="100" />
+                <p class="hint">@T("So you can tell your linked apps apart.")</p>
+            </div>
+            <div class="actions field">
+                <button type="submit" name="Decision" value="allow" class="btn btn-primary">@T("Link the bridge")</button>
+                <button type="submit" name="Decision" value="deny" class="btn">@T("Cancel")</button>
+            </div>
+        </form>
+    }
     else if (Vm.Profile is not null && Vm.ForMobile)
     {
         <p>@F("The Cantibeam app on your phone asks to connect to {0} as you.", Vm.Profile.OrganisationName)</p>
@@ -121,6 +149,21 @@
     {
         if (Vm.RequestError is not null || RedirectUri is null || Challenge is null)
         {
+            return;
+        }
+
+        if (Vm.ForBridge)
+        {
+            // A bridge has no address to answer to: the answer stays on this page.
+            if (Decision == "allow")
+            {
+                await Vm.ApproveBridgeAsync(Device ?? DeviceName ?? string.Empty, Challenge);
+            }
+            else
+            {
+                Vm.BridgeDenied = true;
+            }
+
             return;
         }
 

@@ -858,5 +858,14 @@
   "Reports from the chat": "Meldungen aus dem Chat",
   "What members reported in the chat, the open reports first. You cannot open a chat: a report holds what the member who reported chose to send. Handled reports are deleted after {0} days, every report after a year. Only owners see this, and nobody sees a report about themselves.": "Was Mitglieder im Chat gemeldet haben, die offenen Meldungen zuerst. Du kannst keinen Chat öffnen: Eine Meldung enthält, was das meldende Mitglied mitgeschickt hat. Erledigte Meldungen werden nach {0} Tagen gelöscht, jede Meldung nach einem Jahr. Nur Eigentümer sehen dies, und niemand sieht eine Meldung über sich selbst.",
   "Reports from the chat: who reported whom, the reason, and what the person who reported sent along. The owners of your organisation read them. They are deleted 90 days after they were handled, and after a year at the latest. Whom you block is stored too, to keep their messages from you.": "Meldungen aus dem Chat: wer wen gemeldet hat, der Grund und was die meldende Person mitgeschickt hat. Die Eigentümer deiner Organisation lesen sie. Sie werden 90 Tage nach der Erledigung gelöscht, spätestens nach einem Jahr. Wen du blockierst, wird ebenfalls gespeichert, um dessen Nachrichten von dir fernzuhalten.",
-  "{0} reported {1} in the chat. Reason: {2}. The report is on the Organisation page.": "{0} hat {1} im Chat gemeldet. Grund: {2}. Die Meldung steht auf der Seite Organisation."
+  "{0} reported {1} in the chat. Reason: {2}. The report is on the Organisation page.": "{0} hat {1} im Chat gemeldet. Grund: {2}. Die Meldung steht auf der Seite Organisation.",
+  "The bridge is approved. Copy this code and give it to the bridge:": "Die Bridge ist genehmigt. Kopiere diesen Code und gib ihn der Bridge:",
+  "The code works once, for two minutes. After that you can close this page.": "Der Code gilt einmal, zwei Minuten lang. Danach kannst du diese Seite schließen.",
+  "Nothing was linked. You can close this page.": "Es wurde nichts verknüpft. Du kannst diese Seite schließen.",
+  "A chat bridge asks to use the chat of {0} as you.": "Eine Chat-Bridge möchte den Chat von {0} in deinem Namen nutzen.",
+  "Once linked, it passes your chats on to another chat system, such as Matrix, and sends what you write there. It reaches your chats only, and reads them once you give it your chat password. Only link a bridge you run yourself or trust. You can unlink it at any time under Linked apps.": "Nach dem Verknüpfen gibt sie deine Chats an ein anderes Chatsystem wie Matrix weiter und sendet, was du dort schreibst. Sie erreicht nur deine Chats und liest sie, sobald du ihr dein Chat-Passwort gibst. Verknüpfe nur eine Bridge, die du selbst betreibst oder der du vertraust. Du kannst sie jederzeit unter Verknüpfte Apps trennen.",
+  "Name of this bridge": "Name dieser Bridge",
+  "Link the bridge": "Bridge verknüpfen",
+  "Chat bridge": "Chat-Bridge",
+  "Unlink {0}? The bridge stops passing your chats on at once.": "{0} trennen? Die Bridge gibt deine Chats sofort nicht mehr weiter."
 }

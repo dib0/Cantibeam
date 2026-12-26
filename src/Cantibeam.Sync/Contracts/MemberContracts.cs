@@ -19,6 +19,15 @@ public static class MemberApi
     /// </summary>
     public const string MobileRedirect = "cantibeam://link";
 
+    /// <summary>The OAuth client id of a chat bridge (a public client: it has no secret).</summary>
+    public const string BridgeClientId = "cantibeam-bridge";
+
+    /// <summary>
+    /// The redirect address of a chat bridge. A bridge runs on a server and has no address a browser can go to, so
+    /// the portal shows the code and the member hands it to the bridge.
+    /// </summary>
+    public const string BridgeRedirect = "urn:ietf:wg:oauth:2.0:oob";
+
     /// <summary>The most songs a search returns.</summary>
     public const int MaxSongs = 50;
 }

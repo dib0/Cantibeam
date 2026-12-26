@@ -858,5 +858,14 @@
   "Reports from the chat": "Denuncias del chat",
   "What members reported in the chat, the open reports first. You cannot open a chat: a report holds what the member who reported chose to send. Handled reports are deleted after {0} days, every report after a year. Only owners see this, and nobody sees a report about themselves.": "Lo que los miembros han denunciado en el chat, primero las denuncias abiertas. No puedes abrir un chat: una denuncia contiene lo que el miembro que denunció decidió enviar. Las denuncias gestionadas se eliminan a los {0} días, y toda denuncia al cabo de un año. Solo los propietarios ven esto, y nadie ve una denuncia sobre sí mismo.",
   "Reports from the chat: who reported whom, the reason, and what the person who reported sent along. The owners of your organisation read them. They are deleted 90 days after they were handled, and after a year at the latest. Whom you block is stored too, to keep their messages from you.": "Denuncias del chat: quién denunció a quién, el motivo y lo que envió la persona que denunció. Los propietarios de tu organización las leen. Se eliminan 90 días después de gestionarse y, como máximo, al cabo de un año. También se guarda a quién bloqueas, para apartar sus mensajes de ti.",
-  "{0} reported {1} in the chat. Reason: {2}. The report is on the Organisation page.": "{0} ha denunciado a {1} en el chat. Motivo: {2}. La denuncia está en la página Organización."
+  "{0} reported {1} in the chat. Reason: {2}. The report is on the Organisation page.": "{0} ha denunciado a {1} en el chat. Motivo: {2}. La denuncia está en la página Organización.",
+  "The bridge is approved. Copy this code and give it to the bridge:": "La pasarela está aprobada. Copia este código y dáselo a la pasarela:",
+  "The code works once, for two minutes. After that you can close this page.": "El código funciona una vez, durante dos minutos. Después puedes cerrar esta página.",
+  "Nothing was linked. You can close this page.": "No se ha vinculado nada. Puedes cerrar esta página.",
+  "A chat bridge asks to use the chat of {0} as you.": "Una pasarela de chat pide usar el chat de {0} en tu nombre.",
+  "Once linked, it passes your chats on to another chat system, such as Matrix, and sends what you write there. It reaches your chats only, and reads them once you give it your chat password. Only link a bridge you run yourself or trust. You can unlink it at any time under Linked apps.": "Una vez vinculada, pasa tus chats a otro sistema de chat, como Matrix, y envía lo que escribes allí. Solo accede a tus chats, y los lee cuando le das tu contraseña de chat. Vincula solo una pasarela que gestiones tú o en la que confíes. Puedes desvincularla en cualquier momento en Aplicaciones vinculadas.",
+  "Name of this bridge": "Nombre de esta pasarela",
+  "Link the bridge": "Vincular la pasarela",
+  "Chat bridge": "Pasarela de chat",
+  "Unlink {0}? The bridge stops passing your chats on at once.": "¿Desvincular {0}? La pasarela deja de pasar tus chats al instante."
 }

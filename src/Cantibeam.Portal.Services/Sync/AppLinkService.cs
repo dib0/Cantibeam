@@ -120,6 +120,18 @@ public sealed class AppLinkService(PortalDb portal, AuditLog audit, ILogger<AppL
             return new ConsentRequest(AppLinkKind.Mobile, "Cantibeam", string.Empty);
         }
 
+        if (clientId == MemberApi.BridgeClientId)
+        {
+            // A bridge has no address at all: its code is shown to the member, who hands it over.
+            if (redirectUri != MemberApi.BridgeRedirect)
+            {
+                throw new OAuthException("invalid_request", "The redirect address is not a chat bridge's.");
+            }
+
+            CheckCodeRequest(responseType, codeChallenge, codeChallengeMethod);
+            return new ConsentRequest(AppLinkKind.Bridge, "Cantibeam", string.Empty);
+        }
+
         var client = await FindClientAsync(clientId, cancellationToken).ConfigureAwait(false)
                      ?? throw new OAuthException("unauthorized_client", "Unknown client.");
         if (redirectUri is null || !client.RedirectUriList.Contains(redirectUri, StringComparer.Ordinal))
@@ -531,21 +543,23 @@ public sealed class AppLinkService(PortalDb portal, AuditLog audit, ILogger<AppL
     }
 
     // Desktop apps need the right to link apps; assistants need the organisation to have turned them on. The mobile
-    // app shows a member what the portal's pages show them, so every member may use it.
+    // app shows a member what the portal's pages show them, so every member may use it; a chat bridge only reaches
+    // the member's own chats, so the same goes for it.
     private static bool MayUse(PortalUser user, AppLinkKind kind) =>
         user.Organisation is { IsOpen: true } organisation
         && kind switch
         {
             AppLinkKind.Assistant => organisation.McpEnabled,
-            AppLinkKind.Mobile => true,
+            AppLinkKind.Mobile or AppLinkKind.Bridge => true,
             _ => user.MayLinkApps,
         };
 
-    // The two apps of Cantibeam itself have a fixed client id; any other is a registered AI client.
+    // The two apps of Cantibeam itself and a chat bridge have a fixed client id; any other is a registered AI client.
     private static AppLinkKind KindOf(string? clientId) => clientId switch
     {
         SyncApi.DesktopClientId => AppLinkKind.Desktop,
         MemberApi.MobileClientId => AppLinkKind.Mobile,
+        MemberApi.BridgeClientId => AppLinkKind.Bridge,
         _ => AppLinkKind.Assistant,
     };
 
@@ -553,6 +567,7 @@ public sealed class AppLinkService(PortalDb portal, AuditLog audit, ILogger<AppL
     {
         AppLinkKind.Assistant => link.ClientId,
         AppLinkKind.Mobile => MemberApi.MobileClientId,
+        AppLinkKind.Bridge => MemberApi.BridgeClientId,
         _ => SyncApi.DesktopClientId,
     };
 
