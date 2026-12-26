@@ -197,6 +197,9 @@ Op een telefoon staan de toevoegpanelen onder de lijst. Een balk onderaan het sc
 wijzigingen ongedaan maken* binnen bereik, een korte melding bevestigt elk onderdeel dat je toevoegt, en als iets niet
 kan worden toegevoegd, staat de reden in dat paneel, bij wat je typte.
 
+Afbeeldingen, video's, muziek, PDF- en PowerPoint-bestanden op je telefoon kun je ook vanuit een andere app toevoegen,
+door ze met de Cantibeam-app te delen: zie *Chats en groepen* onder *Chat*.
+
 ### Gereed of concept
 
 Is de liturgie klaar, kies dan *Gereed melden*. De status verandert dan van *Concept* in *Gereed*, en vanaf dat moment
@@ -352,6 +355,15 @@ dit wachtwoord één keer in op elke computer of telefoon waarop je chat.
   in. Daarna kun je ook je vingerafdruk of gezicht aanzetten. Bij *De app vergrendelen* kies je wanneer de app opnieuw
   vraagt: direct als je de app verlaat, of na 1, 2, 5 of 10 minuten. Pincode vergeten? Kies *Pincode vergeten?* op de
   vergrendeling en meld je af; daarna koppel je de telefoon opnieuw.
+- Bestanden uit een andere app op je telefoon kunnen rechtstreeks naar een liturgie of een chat. Selecteer in die app
+  (je foto's of je bestanden, bijvoorbeeld) een of meer bestanden, kies voor delen en kies *Cantibeam*. De app opent
+  *Delen met Cantibeam* met de bestanden die je deelde. Tik op een liturgie onder *Toevoegen aan een liturgie* om ze
+  achteraan in die liturgie te zetten: dat kan met afbeeldingen, video's, muziek, PDF- en PowerPoint-bestanden, en
+  niet terwijl iemand de liturgie bewerkt. Of tik op een chat onder *In een chat sturen*, eventueel nadat je bij *Een
+  bericht erbij* een bericht hebt getypt; de bestanden worden versleuteld zoals elk bestand in een chat, en geen ervan
+  mag groter zijn dan een chat toestaat. Met *Annuleren* wordt er niets gedeeld. Per keer kun je hoogstens 20
+  bestanden en samen 100 MB delen. Op een iPhone werkt dit voor bestanden, zoals die in de app Bestanden, maar niet
+  voor foto's die je vanuit de app Foto's deelt.
 
 Kies *Over deze chat* in een groep om de leden te zien. Een beheerder kan de groep een andere naam geven, leden toevoegen,
 leden verwijderen, een ander lid beheerder maken (*Beheerder maken*) en de groep verwijderen (*Groep voor iedereen verwijderen*). Iedereen

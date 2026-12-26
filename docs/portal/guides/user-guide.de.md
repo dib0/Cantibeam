@@ -202,6 +202,9 @@ Auf einem Telefon stehen die Hinzufügen-Felder unter der Liste. Eine Leiste unt
 *Meine Änderungen rückgängig machen* in Reichweite, eine kurze Meldung bestätigt jedes hinzugefügte Element, und wenn
 etwas nicht hinzugefügt werden kann, steht der Grund in diesem Feld, neben Ihrer Eingabe.
 
+Bilder, Videos, Musik, PDF- und PowerPoint-Dateien auf Ihrem Telefon können Sie auch aus einer anderen App hinzufügen,
+indem Sie sie mit der Cantibeam-App teilen: siehe *Chats und Gruppen* unter *Chat*.
+
 ### Bereit oder Entwurf
 
 Wenn der Ablauf fertig ist, wählen Sie *Als bereit markieren*. Der Status wechselt dann von *Entwurf* zu *Bereit*, und
@@ -362,6 +365,15 @@ Beim ersten Mal bittet das Portal: *Lege ein Chat-Passwort fest*. Wählen Sie ei
   fest. Danach können Sie auch Ihren Fingerabdruck oder Ihr Gesicht einschalten. Unter *Die App sperren* wählen Sie, wann
   die App wieder fragt: sofort, wenn Sie sie verlassen, oder nach 1, 2, 5 oder 10 Minuten. PIN vergessen? Wählen Sie auf
   der Sperre *PIN vergessen?* und melden Sie sich ab; danach verknüpfen Sie das Telefon erneut.
+- Dateien aus einer anderen App auf Ihrem Telefon können direkt in einen Ablauf oder einen Chat. Wählen Sie in dieser
+  App (zum Beispiel Ihre Fotos oder Ihre Dateien) eine oder mehrere Dateien aus, wählen Sie Teilen und dann
+  *Cantibeam*. Die App öffnet *Mit Cantibeam teilen* mit den geteilten Dateien. Tippen Sie unter *Zu einem Ablauf
+  hinzufügen* auf einen Ablauf, um sie an dessen Ende zu setzen: Das geht mit Bildern, Videos, Musik, PDF- und
+  PowerPoint-Dateien, und nicht, während jemand den Ablauf bearbeitet. Oder tippen Sie unter *In einem Chat senden*
+  auf einen Chat, wenn Sie möchten, nachdem Sie bei *Eine Nachricht dazu* eine Nachricht geschrieben haben; die
+  Dateien werden verschlüsselt wie jede Datei in einem Chat, und keine darf größer sein, als ein Chat erlaubt. Mit
+  *Abbrechen* wird nichts geteilt. Auf einmal lassen sich höchstens 20 Dateien und zusammen 100 MB teilen. Auf einem
+  iPhone geht das mit Dateien, etwa aus der App Dateien, aber nicht mit Bildern, die aus der App Fotos geteilt werden.
 
 Wählen Sie in einer Gruppe *Über diesen Chat*, um die Mitglieder zu sehen. Ein Admin kann die Gruppe umbenennen, Mitglieder
 hinzufügen, Mitglieder entfernen, ein anderes Mitglied zum Admin machen (*Zum Admin machen*) und die Gruppe löschen

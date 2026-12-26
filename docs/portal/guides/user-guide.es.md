@@ -196,6 +196,9 @@ En un teléfono, los paneles para añadir están debajo de la lista. Una barra e
 mantiene *Hecho* y *Deshacer mis cambios* a mano, un mensaje breve confirma cada elemento que añade, y cuando algo no
 se puede añadir, el motivo aparece en ese panel, junto a lo que escribió.
 
+Las imágenes, los vídeos, la música y los archivos PDF y PowerPoint de su teléfono también se pueden añadir desde otra
+aplicación, compartiéndolos con la aplicación Cantibeam: consulte *Chats y grupos* en *Chat*.
+
 ### Listo o borrador
 
 Cuando el programa esté listo, elija *Marcar como listo*. El estado pasa entonces de *Borrador* a *Listo*, y a partir
@@ -351,6 +354,15 @@ Introduce esta contraseña una vez en cada ordenador o teléfono en el que chate
   de la aplicación*. Después también puede activar su huella o su rostro. En *Bloquear la aplicación* elige cuándo vuelve
   a pedirlo: en cuanto sale de ella, o después de 1, 2, 5 o 10 minutos. ¿Ha olvidado el código PIN? Elija *¿Has olvidado
   tu código PIN?* en el bloqueo y cierre sesión; después vincule el teléfono de nuevo.
+- Los archivos de otra aplicación de su teléfono pueden ir directamente a un programa o a un chat. En esa aplicación
+  (sus fotos o sus archivos, por ejemplo), seleccione uno o varios archivos, elija compartirlos y elija *Cantibeam*.
+  La aplicación abre *Compartir con Cantibeam* con los archivos compartidos. Toque un programa en *Añadir a un
+  programa* para ponerlos al final de ese programa: sirve para imágenes, vídeos, música y archivos PDF y PowerPoint, y
+  no mientras alguien está editando el programa. O toque un chat en *Enviar en un chat*, después de escribir un
+  mensaje en *Un mensaje para acompañarlo* si lo desea; los archivos se cifran como cualquier archivo de un chat, y
+  ninguno puede ser mayor de lo que admite un chat. *Cancelar* no comparte nada. De una vez se pueden compartir como
+  máximo 20 archivos y 100 MB en total. En un iPhone esto funciona con archivos, como los de la aplicación Archivos,
+  pero no con imágenes compartidas desde la aplicación Fotos.
 
 Elija *Acerca de este chat* en un grupo para ver sus miembros. Un administrador puede cambiar el nombre del grupo, añadir
 miembros, quitar miembros, hacer administrador a otro miembro (*Hacer administrador*) y eliminar el grupo (*Eliminar el grupo para todos*).

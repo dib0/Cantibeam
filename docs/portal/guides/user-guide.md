@@ -185,6 +185,9 @@ On a phone the add panels sit below the list. A bar at the bottom of the screen 
 reach, a short message confirms each item you add, and when something cannot be added, the reason appears in that
 panel, next to what you typed.
 
+Pictures, videos, music, PDF and PowerPoint files on your phone can also be added from another app, by sharing them
+with the Cantibeam app: see *Chats and groups* under *Chat*.
+
 ### Ready or draft
 
 When the schedule is ready, choose *Mark as ready*. The status then changes from *Draft* to *Ready*, and from then on
@@ -329,6 +332,14 @@ this password once on every computer or phone you chat on.
   can also turn on your fingerprint or face. Under *Lock the app* you choose when the app asks again: at once when you
   leave it, or after 1, 2, 5 or 10 minutes. Forgot the PIN code? Choose *Forgot your PIN code?* on the lock and sign
   out; you then link the phone again.
+- Files from another app on your phone can go straight to a schedule or a chat. In that app (your photos or your
+  files, for example), select one or more files, choose to share them and pick *Cantibeam*. The app opens *Share with
+  Cantibeam* with the files you shared. Tap a schedule under *Add to a schedule* to put them at the end of that
+  schedule: this works for pictures, videos, music, PDF and PowerPoint files, and not while someone is editing the
+  schedule. Or tap a chat under *Send in a chat*, after typing a message in *A message to go with it* if you like; the
+  files are encrypted like every file in a chat, and none may be larger than a chat allows. *Cancel* shares nothing.
+  One share takes at most 20 files and 100 MB together. On an iPhone this works for files, such as those in the Files
+  app, but not for pictures shared from the Photos app.
 
 Choose *About this chat* in a group to see its members. An admin can rename the group, add members, remove members, make
 another member admin (*Make admin*) and delete the group (*Delete the group for everyone*). Everyone can leave with *Leave the group*.

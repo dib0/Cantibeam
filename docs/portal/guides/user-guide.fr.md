@@ -203,6 +203,10 @@ Sur un téléphone, les panneaux d'ajout se trouvent sous la liste. Une barre en
 *Annuler mes modifications* à portée de main, un court message confirme chaque élément ajouté, et quand quelque chose
 ne peut pas être ajouté, la raison apparaît dans ce panneau, à côté de votre saisie.
 
+Les images, les vidéos, la musique, les fichiers PDF et PowerPoint de votre téléphone peuvent aussi être ajoutés
+depuis une autre application, en les partageant avec l'application Cantibeam : voir *Discussions et groupes* sous
+*Discussion*.
+
 ### Prêt ou brouillon
 
 Quand le déroulement est prêt, choisissez *Marquer comme prêt*. Le statut passe alors de *Brouillon* à *Prêt*, et à
@@ -365,6 +369,16 @@ choisissez *Commencer à discuter*. Vous saisissez ce mot de passe une fois sur 
   *Verrouiller l'application*, vous choisissez quand l'application redemande le code : dès que vous la quittez, ou après
   1, 2, 5 ou 10 minutes. Code PIN oublié ? Choisissez *Code PIN oublié ?* sur l'écran de verrouillage et déconnectez-vous ;
   vous liez ensuite le téléphone à nouveau.
+- Les fichiers d'une autre application de votre téléphone peuvent aller directement dans un déroulement ou une
+  discussion. Dans cette application (vos photos ou vos fichiers, par exemple), sélectionnez un ou plusieurs fichiers,
+  choisissez de les partager, puis choisissez *Cantibeam*. L'application ouvre *Partager avec Cantibeam* avec les
+  fichiers partagés. Touchez un déroulement sous *Ajouter à un déroulement* pour les placer à la fin de ce déroulement
+  : cela vaut pour les images, les vidéos, la musique, les fichiers PDF et PowerPoint, et pas pendant que quelqu'un
+  modifie le déroulement. Ou touchez une discussion sous *Envoyer dans une discussion*, après avoir écrit un message
+  dans *Un message pour l'accompagner* si vous le souhaitez ; les fichiers sont chiffrés comme tout fichier d'une
+  discussion, et aucun ne peut dépasser la taille qu'une discussion accepte. *Annuler* ne partage rien. Un partage
+  prend au plus 20 fichiers et 100 Mo en tout. Sur un iPhone, cela fonctionne pour les fichiers, comme ceux de
+  l'application Fichiers, mais pas pour les images partagées depuis l'application Photos.
 
 Choisissez *À propos de cette discussion* dans un groupe pour voir ses membres. Un administrateur peut renommer le groupe, ajouter des
 membres, en retirer, nommer un autre membre administrateur (*Nommer administrateur*) et supprimer le groupe (*Supprimer le groupe pour tous*).
