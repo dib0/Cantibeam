@@ -392,13 +392,15 @@ public sealed partial class MobileAppTests
         Assert.Equal(["Song", "Bible passage", "Announcement", "Countdown", "Order of service"], page.FindAll(".item-kind").Select(k => k.TextContent));
 
         // Opening the song shows its words; the chords only when asked for.
+        // The click may still be on its way when the next line runs, on a slow machine: wait for what it shows.
         page.FindAll(".item-head")[0].Click();
-        Assert.Contains("Amazing grace, how sweet the sound", page.Markup, StringComparison.Ordinal);
+        Wait(page, "Amazing grace, how sweet the sound");
         Assert.Contains("key G", page.Markup, StringComparison.Ordinal);
         Assert.Empty(page.FindAll(".chord-line"));
         Click(page, "With chords");
-        Assert.Single(page.FindAll(".chord-line"));
+        page.WaitForAssertion(() => Assert.Single(page.FindAll(".chord-line")), TimeSpan.FromSeconds(20));
         Click(page, "Without chords");
+        page.WaitForAssertion(() => Assert.Empty(page.FindAll(".chord-line")), TimeSpan.FromSeconds(20));
         Assert.Contains($"songs/{grace}", page.Markup, StringComparison.Ordinal);
 
         // Down and up again, then the passage is read and removed after asking.
@@ -623,8 +625,8 @@ public sealed partial class MobileAppTests
         Assert.Matches(@"Cantibeam \d{4}\.\d+", more.Markup);
 
         // The portal's own pages open in the phone's browser.
-        more.FindAll("button.row")[0].Click();
-        more.FindAll("button.row")[1].Click();
+        await more.FindAll("button.row")[0].ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs());
+        await more.FindAll("button.row")[1].ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs());
         Assert.Equal([new Uri(Portal + "/"), new Uri(Portal + "/privacy")], phone.Opened);
 
         // A refusal comes from the portal in the member's language and is shown as it is.
