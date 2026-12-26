@@ -737,7 +737,7 @@
  },
  {
   "id": 267,
-  "text": "Een PDF- of PowerPoint-bestand. Elke pagina wordt een dia. PowerPoint-bestanden worden omgezet door Microsoft PowerPoint als dat is geïnstalleerd, en anders door LibreOffice; het resultaat wordt bewaard, dus dit gebeurt maar één keer. Wil je maar een paar dia's gebruiken, selecteer dan de presentatie in de liturgie, kies <b>Onderdeel bewerken</b> en vink ze aan, of typ de nummers in de gewenste volgorde, zoals 1-3, 5. Klik met rechts op een dia in het voorbeeld om die naar een eigen onderdeel te kopiëren of om de presentatie daar te splitsen, zodat je een deel ergens anders in de liturgie kunt zetten. <b>Onderdeel kopiëren</b> in het rechtsklikmenu van de liturgie herhaalt een heel onderdeel. Sprekersnotities in een PowerPoint-bestand ziet de bediener in het voorbeeld- en livepaneel; ze komen nooit op de projector."
+  "text": "Een PDF- of PowerPoint-bestand. Elke pagina wordt een dia. PowerPoint-bestanden worden omgezet door Microsoft PowerPoint als dat is geïnstalleerd, en anders door LibreOffice; het resultaat wordt bewaard, dus dit gebeurt maar één keer. Wil je maar een paar dia's gebruiken, selecteer dan de presentatie in de liturgie, kies <b>Onderdeel bewerken</b> en vink ze aan, of typ de nummers in de gewenste volgorde, zoals 1-3, 5. Sleep een dia uit het voorbeeld naar een plek in de liturgie om er daar een eigen onderdeel van te maken; de presentatie houdt de dia ook. Klik met rechts op een dia in het voorbeeld om die naar een eigen onderdeel te kopiëren of om de presentatie daar te splitsen, zodat je een deel ergens anders in de liturgie kunt zetten. <b>Onderdeel kopiëren</b> in het rechtsklikmenu van de liturgie herhaalt een heel onderdeel. Sprekersnotities in een PowerPoint-bestand ziet de bediener in het voorbeeld- en livepaneel; ze komen nooit op de projector."
  },
  {
   "id": 268,
@@ -991,7 +991,7 @@
  },
  {
   "id": 332,
-  "text": "Selecteer een onderdeel en druk op de potloodknop onder de liturgie om een lied, een mededeling, een aftelklok of een afbeeldingengroep te wijzigen. Sleep een onderdeel, of gebruik de pijlknoppen (Alt+Up, Alt+Down), om de volgorde te veranderen, en de prullenbakknop (Delete) om een onderdeel te verwijderen. Klik met de rechtermuisknop op een onderdeel voor dezelfde opdrachten en Live zetten. Een lied dat je hier wijzigt, verandert alleen in deze liturgie: de liedbibliotheek houdt haar eigen versie. Vink in de liededitor <b>Het lied ook in de bibliotheek wijzigen</b> aan om de wijziging ook daar op te slaan."
+  "text": "Selecteer een onderdeel en druk op de potloodknop onder de liturgie om een lied, een mededeling, een aftelklok of een afbeeldingengroep te wijzigen. Sleep een onderdeel, of gebruik de pijlknoppen (Alt+Up, Alt+Down), om de volgorde te veranderen, en de prullenbakknop (Delete) om een onderdeel te verwijderen. Klik met de rechtermuisknop op een onderdeel voor dezelfde opdrachten en Live zetten. Met <b>Naam wijzigen...</b> in dat menu (F2) geef je een onderdeel een eigen naam, zoals Preek voor een presentatie die de naam van het bestand toont; met een lege naam komt de naam van het bestand terug. Een lied en een bijbelgedeelte houden hun eigen naam. Een lied dat je hier wijzigt, verandert alleen in deze liturgie: de liedbibliotheek houdt haar eigen versie. Vink in de liededitor <b>Het lied ook in de bibliotheek wijzigen</b> aan om de wijziging ook daar op te slaan."
  },
  {
   "id": 333,
@@ -2817,124 +2817,132 @@
  },
  {
   "id": 796,
-  "text": "Delete"
+  "text": "F2"
  },
  {
   "id": 797,
-  "text": "Het gekozen onderdeel uit de liturgie verwijderen"
+  "text": "Het gekozen onderdeel van de liturgie een andere naam geven"
  },
  {
   "id": 798,
-  "text": "Ctrl+N"
+  "text": "Delete"
  },
  {
   "id": 799,
-  "text": "Nieuw lied"
+  "text": "Het gekozen onderdeel uit de liturgie verwijderen"
  },
  {
   "id": 800,
-  "text": "Ctrl+O, Ctrl+S, Ctrl+Shift+S"
+  "text": "Ctrl+N"
  },
  {
   "id": 801,
-  "text": "Liturgie openen, opslaan, opslaan als"
+  "text": "Nieuw lied"
+ },
+ {
+  "id": 802,
+  "text": "Ctrl+O, Ctrl+S, Ctrl+Shift+S"
  },
  {
   "id": 803,
+  "text": "Liturgie openen, opslaan, opslaan als"
+ },
+ {
+  "id": 805,
   "text": "15. Waar je gegevens staan"
  },
  {
-  "id": 804,
+  "id": 806,
   "text": "Platform",
   "style": "b"
  },
  {
-  "id": 805,
+  "id": 807,
   "text": "Map",
   "style": "b"
  },
  {
-  "id": 806,
+  "id": 808,
   "text": "Windows"
  },
  {
-  "id": 807,
+  "id": 809,
   "text": "%APPDATA%\\Cantibeam (meestal C:\\Users\\<name>\\AppData\\Roaming\\Cantibeam)"
  },
  {
-  "id": 808,
+  "id": 810,
   "text": "Linux"
  },
  {
-  "id": 809,
+  "id": 811,
   "text": "~/.config/Cantibeam"
  },
  {
-  "id": 810,
+  "id": 812,
   "text": "macOS"
  },
  {
-  "id": 811,
+  "id": 813,
   "text": "~/Library/Application Support/Cantibeam"
  },
  {
-  "id": 813,
+  "id": 815,
   "text": "De map bevat de liederendatabase (cantibeam.db), settings.json, de mappen bibles en media, opgeslagen liturgieën, logbestanden, het certificaat van de afstandsbediening en de map recovery met kopieën van niet-opgeslagen werk (hoofdstuk 7). Maak er een back-up van om je liederen veilig te houden (zie Back-ups hieronder). Een onverwachte fout sluit Cantibeam of de projector niet af: hij wordt getoond in de statusbalk, toegevoegd aan de lijst met problemen (hoofdstuk 2) en weggeschreven naar een bestand met de datum in de map logs (<b>Help > Logmap openen</b>). Logbestanden ouder dan 30 dagen worden verwijderd."
  },
  {
-  "id": 814,
+  "id": 816,
   "text": "Draagbaar gebruik"
  },
  {
-  "id": 815,
+  "id": 817,
   "text": "Wil je alles ergens anders bewaren, bijvoorbeeld op een USB-stick, zet dan een leeg bestand met de naam portable naast het programmabestand van Cantibeam; de gegevens worden dan naast het programma opgeslagen. Je kunt ook de omgevingsvariabele CANTIBEAM_HOME instellen op de map die je wilt."
  },
  {
-  "id": 816,
+  "id": 818,
   "text": "Back-ups"
  },
  {
-  "id": 817,
+  "id": 819,
   "text": "Cantibeam maakt telkens bij het starten een back-up van de bibliotheek, een paar seconden nadat het hoofdvenster opent. De tien nieuwste automatische back-ups worden bewaard in de map backups in de gegevensmap, samen met de nieuwste van elk van de laatste zeven dagen en vier weken; oudere worden verwijderd. Hoeveel er worden bewaard, en de map, stel je in bij Opties > Algemeen onder Back-ups. Een map op een andere schijf of in de cloud houdt ze ook veilig als deze computer uitvalt. Zolang de bibliotheek nog leeg is, wordt er niets opgeslagen."
  },
  {
-  "id": 818,
+  "id": 820,
   "text": "Wil je zelf een back-up maken, kies dan Bestand > Bibliotheek back-uppen... en kies waar het zip-bestand moet komen, bijvoorbeeld op een USB-stick of in een cloudmap; het moet buiten de gegevensmap staan, behalve in de map backups daarvan. De back-up bevat de liederendatabase, de instellingen, de bijbels, de media, afbeeldingen uit geopende liturgieën en de map schedules. De database wordt veilig gekopieerd, dus je kunt een back-up maken terwijl Cantibeam draait. Logbestanden, bestanden die opnieuw kunnen worden gemaakt en kopieën van niet-opgeslagen werk worden overgeslagen."
  },
  {
-  "id": 819,
+  "id": 821,
   "text": "AI-sleutels, de API.Bible-sleutel en het token voor assistenten zitten niet in de back-up, dus een verloren USB-stick geeft niemand je sleutels. Bij terugzetten blijven de sleutels die deze computer al heeft behouden; vul ze op een andere computer opnieuw in bij Opties. Ook het certificaat van de afstandsbediening wordt overgeslagen; Cantibeam maakt een nieuw certificaat, en telefoons waarschuwen er dan nog één keer voor."
  },
  {
-  "id": 820,
+  "id": 822,
   "text": "Wil je teruggaan naar een back-up, kies dan Bestand > Back-up terugzetten... Het venster toont de back-ups in de back-upmap, nieuwste eerst; Ander back-upbestand... opent er een die ergens anders is opgeslagen, zoals op een USB-stick. Kies een back-up en druk op Terugzetten... Nadat je hebt bevestigd, sluit Cantibeam af, zet het de liederen, instellingen, bijbels, media en liturgieën uit de back-up terug en start het opnieuw. Wat er eerst was, wordt vooraf bewaard als back-up van voor het terugzetten, dus terugzetten kun je op dezelfde manier ongedaan maken."
  },
  {
-  "id": 821,
+  "id": 823,
   "text": "Als de liederendatabase zo beschadigd is dat ze niet meer opent, zet Cantibeam haar bij het starten opzij en zet de liederen terug uit de nieuwste back-up die wel opent; bijbels, media en instellingen blijven zoals ze zijn. Zonder zo'n back-up start het met een lege bibliotheek. Een melding zegt wat er gebeurd is, en bij die start wordt geen automatische back-up gemaakt, zodat de goede back-ups blijven."
  },
  {
-  "id": 822,
+  "id": 824,
   "text": "Liederen exporteren"
  },
  {
-  "id": 823,
+  "id": 825,
   "text": "Wil je je liederen meenemen naar een ander programma, of ze in een leesbare vorm bewaren, kies dan <b>Bibliotheek > Liederen exporteren</b> en daarna <b>Als OpenLyrics (OpenLP en andere)...</b> of <b>Als ChordPro...</b>, en kies een map. Elk lied in de bibliotheek wordt een eigen bestand, met de titel en auteur als naam. OpenLyrics-bestanden bewaren de titel, auteurs, copyright, het CCLI-nummer, de toonsoort, notities, volgorde en vertalingen; ChordPro-bestanden bewaren de belangrijkste gegevens en de tekst. In beide worden akkoorden in de tekst geschreven, zoals in [G]Amazing [C]grace. Cantibeam leest beide formaten weer in met Bestand > Liederen uit andere programma's importeren...."
  },
  {
-  "id": 824,
+  "id": 826,
   "text": "16. Hulp en feedback"
  },
  {
-  "id": 825,
+  "id": 827,
   "text": "Een probleem gevonden of een suggestie? Open een issue op de projectpagina van Cantibeam op GitHub, https://github.com/dib0/Cantibeam (<b>Help > Over Cantibeam</b> toont het adres ook), en beschrijf stap voor stap hoe het probleem ontstaat na het starten van Cantibeam. Hoe meer details, hoe makkelijker het te verhelpen is."
  },
  {
-  "id": 826,
+  "id": 828,
   "text": "Als er een nieuwe versie van Cantibeam uitkomt, meldt Cantibeam dat bij het starten en biedt het aan de downloadpagina op GitHub te openen. Wil je dat het niet meer zoekt, zet dan de optie uit in <b>Extra > Opties > Updates</b> (hoofdstuk 13). Nieuwe versies staan altijd op de Releases-pagina van het project."
  },
  {
-  "id": 827,
+  "id": 829,
   "text": "Cantibeam is vrije software onder de GNU General Public License v3.0. Het is een .NET-versie van Quelea, en heeft het ontwerp, de formaten en jaren praktijkervaring te danken aan Quelea en iedereen die eraan heeft bijgedragen."
  }
 ]

@@ -737,7 +737,7 @@
  },
  {
   "id": 267,
-  "text": "Un fichier PDF ou PowerPoint. Chaque page devient une diapositive. Les fichiers PowerPoint sont convertis par Microsoft PowerPoint s'il est installé, sinon par LibreOffice ; le résultat est conservé, donc la conversion n'a lieu qu'une fois. Pour n'utiliser que quelques diapositives, sélectionnez la présentation dans le déroulement, choisissez <b>Modifier l'élément</b> et cochez-les, ou tapez leurs numéros dans l'ordre voulu, par exemple 1-3, 5. Cliquez avec le bouton droit sur une diapositive de l'aperçu pour la copier dans un élément à part ou pour séparer la présentation à cet endroit, afin de déplacer une partie ailleurs dans le déroulement. <b>Copier l'élément</b>, dans le menu contextuel du déroulement, répète un élément entier. Les notes de l'orateur d'un fichier PowerPoint s'affichent pour l'opérateur dans les panneaux Aperçu et Direct, jamais sur le projecteur."
+  "text": "Un fichier PDF ou PowerPoint. Chaque page devient une diapositive. Les fichiers PowerPoint sont convertis par Microsoft PowerPoint s'il est installé, sinon par LibreOffice ; le résultat est conservé, donc la conversion n'a lieu qu'une fois. Pour n'utiliser que quelques diapositives, sélectionnez la présentation dans le déroulement, choisissez <b>Modifier l'élément</b> et cochez-les, ou tapez leurs numéros dans l'ordre voulu, par exemple 1-3, 5. Faites glisser une diapositive de l'aperçu vers un endroit du déroulement pour en faire là un élément à part ; la présentation garde aussi la diapositive. Cliquez avec le bouton droit sur une diapositive de l'aperçu pour la copier dans un élément à part ou pour séparer la présentation à cet endroit, afin de déplacer une partie ailleurs dans le déroulement. <b>Copier l'élément</b>, dans le menu contextuel du déroulement, répète un élément entier. Les notes de l'orateur d'un fichier PowerPoint s'affichent pour l'opérateur dans les panneaux Aperçu et Direct, jamais sur le projecteur."
  },
  {
   "id": 268,
@@ -991,7 +991,7 @@
  },
  {
   "id": 332,
-  "text": "Sélectionnez un élément et appuyez sur le bouton crayon sous le déroulement pour modifier un chant, une annonce, un compte à rebours ou un groupe d'images. Faites glisser un élément, ou utilisez les boutons fléchés (Alt+Up, Alt+Down), pour changer l'ordre, et le bouton corbeille (Delete) pour retirer un élément. Cliquez avec le bouton droit sur un élément pour obtenir les mêmes commandes et Passer en direct. Un chant modifié ici change uniquement dans ce déroulement : la bibliothèque de chants garde sa propre version. Cochez <b>Modifier aussi le chant dans la bibliothèque</b> dans l'éditeur de chants pour y enregistrer aussi la modification."
+  "text": "Sélectionnez un élément et appuyez sur le bouton crayon sous le déroulement pour modifier un chant, une annonce, un compte à rebours ou un groupe d'images. Faites glisser un élément, ou utilisez les boutons fléchés (Alt+Up, Alt+Down), pour changer l'ordre, et le bouton corbeille (Delete) pour retirer un élément. Cliquez avec le bouton droit sur un élément pour obtenir les mêmes commandes et Passer en direct. <b>Renommer...</b>, dans ce menu (F2), donne à un élément un nom de votre choix, par exemple Prédication pour une présentation qui affiche le nom de son fichier ; un nom vide rétablit le nom du fichier. Un chant et un passage biblique gardent leur propre nom. Un chant modifié ici change uniquement dans ce déroulement : la bibliothèque de chants garde sa propre version. Cochez <b>Modifier aussi le chant dans la bibliothèque</b> dans l'éditeur de chants pour y enregistrer aussi la modification."
  },
  {
   "id": 333,
@@ -2817,124 +2817,132 @@
  },
  {
   "id": 796,
-  "text": "Delete"
+  "text": "F2"
  },
  {
   "id": 797,
-  "text": "Retirer l'élément sélectionné du déroulement"
+  "text": "Renommer l'élément sélectionné du déroulement"
  },
  {
   "id": 798,
-  "text": "Ctrl+N"
+  "text": "Delete"
  },
  {
   "id": 799,
-  "text": "Nouveau chant"
+  "text": "Retirer l'élément sélectionné du déroulement"
  },
  {
   "id": 800,
-  "text": "Ctrl+O, Ctrl+S, Ctrl+Shift+S"
+  "text": "Ctrl+N"
  },
  {
   "id": 801,
-  "text": "Ouvrir, enregistrer, enregistrer le déroulement sous"
+  "text": "Nouveau chant"
+ },
+ {
+  "id": 802,
+  "text": "Ctrl+O, Ctrl+S, Ctrl+Shift+S"
  },
  {
   "id": 803,
+  "text": "Ouvrir, enregistrer, enregistrer le déroulement sous"
+ },
+ {
+  "id": 805,
   "text": "15. Emplacement de vos données"
  },
  {
-  "id": 804,
+  "id": 806,
   "text": "Plateforme",
   "style": "b"
  },
  {
-  "id": 805,
+  "id": 807,
   "text": "Dossier",
   "style": "b"
  },
  {
-  "id": 806,
+  "id": 808,
   "text": "Windows"
  },
  {
-  "id": 807,
+  "id": 809,
   "text": "%APPDATA%\\Cantibeam (en général C:\\Users\\<name>\\AppData\\Roaming\\Cantibeam)"
  },
  {
-  "id": 808,
+  "id": 810,
   "text": "Linux"
  },
  {
-  "id": 809,
+  "id": 811,
   "text": "~/.config/Cantibeam"
  },
  {
-  "id": 810,
+  "id": 812,
   "text": "macOS"
  },
  {
-  "id": 811,
+  "id": 813,
   "text": "~/Library/Application Support/Cantibeam"
  },
  {
-  "id": 813,
+  "id": 815,
   "text": "Le dossier contient la base de chants (cantibeam.db), settings.json, les dossiers bibles et media, les déroulements enregistrés, les fichiers journaux, le certificat de la télécommande et le dossier recovery avec les copies du travail non enregistré (chapitre 7). Sauvegardez-le pour mettre vos chants à l'abri (voir Sauvegardes ci-dessous). Une erreur inattendue ne ferme ni Cantibeam ni la projection : elle est affichée dans la barre d'état, ajoutée à la liste des problèmes (chapitre 2) et écrite dans un fichier daté du dossier logs (<b>Aide > Ouvrir le dossier des journaux</b>). Les journaux de plus de 30 jours sont supprimés."
  },
  {
-  "id": 814,
+  "id": 816,
   "text": "Utilisation portable"
  },
  {
-  "id": 815,
+  "id": 817,
   "text": "Pour tout garder ailleurs, par exemple sur une clé USB, placez un fichier vide nommé portable à côté du fichier programme de Cantibeam ; les données sont alors enregistrées à côté du programme. Vous pouvez aussi définir la variable d'environnement CANTIBEAM_HOME sur le dossier de votre choix."
  },
  {
-  "id": 816,
+  "id": 818,
   "text": "Sauvegardes"
  },
  {
-  "id": 817,
+  "id": 819,
   "text": "Cantibeam crée une sauvegarde de la bibliothèque à chaque démarrage, quelques secondes après l'ouverture de la fenêtre principale. Les dix sauvegardes automatiques les plus récentes sont conservées dans le dossier backups du dossier de données, avec la plus récente de chacun des sept derniers jours et des quatre dernières semaines ; les autres sont supprimées. Le nombre de sauvegardes conservées et le dossier se règlent dans Options > Général, sous Sauvegardes. Un dossier sur un autre disque ou dans le cloud les protège si cet ordinateur tombe en panne. Rien n'est enregistré tant que la bibliothèque est vide."
  },
  {
-  "id": 818,
+  "id": 820,
   "text": "Pour faire vous-même une sauvegarde, choisissez Fichier > Sauvegarder la bibliothèque... et indiquez où enregistrer le fichier zip, par exemple sur une clé USB ou dans un dossier cloud ; il doit se trouver hors du dossier de données, à l'exception de son dossier backups. La sauvegarde contient la base de chants, les réglages, les Bibles, les médias, les images des déroulements ouverts et le dossier des déroulements. La base de données est copiée de façon sûre : vous pouvez donc sauvegarder pendant que Cantibeam est ouvert. Les fichiers journaux, les fichiers reconstructibles et les copies du travail non enregistré sont exclus."
  },
  {
-  "id": 819,
+  "id": 821,
   "text": "Les clés d'IA, la clé API.Bible et le jeton de l'assistant ne sont pas dans la sauvegarde : une clé USB perdue ne donne donc vos clés à personne. Une restauration garde les clés déjà présentes sur cet ordinateur ; sur un autre ordinateur, saisissez-les à nouveau dans les Options. Le certificat de la télécommande est également exclu ; Cantibeam en crée un nouveau, et les téléphones affichent alors un avertissement une nouvelle fois."
  },
  {
-  "id": 820,
+  "id": 822,
   "text": "Pour revenir à une sauvegarde, choisissez Fichier > Restaurer une sauvegarde... La fenêtre liste les sauvegardes du dossier des sauvegardes, les plus récentes en premier ; Autre fichier de sauvegarde... en ouvre une enregistrée ailleurs, par exemple sur une clé USB. Choisissez une sauvegarde et appuyez sur Restaurer... Après votre confirmation, Cantibeam se ferme, met en place les chants, réglages, Bibles, médias et déroulements de la sauvegarde, puis redémarre. L'état précédent est d'abord enregistré comme sauvegarde Avant une restauration, si bien qu'une restauration peut être annulée de la même façon."
  },
  {
-  "id": 821,
+  "id": 823,
   "text": "Si la base de données des chants est si endommagée qu'elle ne s'ouvre plus, Cantibeam la met de côté au démarrage et remet en place les chants de la sauvegarde la plus récente qui s'ouvre ; les Bibles, médias et réglages restent tels quels. Sans une telle sauvegarde, il démarre avec une bibliothèque vide. Un message indique ce qui s'est passé, et aucune sauvegarde automatique n'est faite à ce démarrage, si bien que les bonnes sauvegardes restent."
  },
  {
-  "id": 822,
+  "id": 824,
   "text": "Exporter des chants"
  },
  {
-  "id": 823,
+  "id": 825,
   "text": "Pour emporter vos chants dans un autre logiciel, ou les conserver sous une forme lisible, choisissez <b>Bibliothèque > Exporter les chants</b>, puis <b>En OpenLyrics (OpenLP et autres)...</b> ou <b>En ChordPro...</b>, et choisissez un dossier. Chaque chant de la bibliothèque devient un fichier distinct, nommé d'après son titre et son auteur. Les fichiers OpenLyrics conservent le titre, les auteurs, le copyright, le numéro CCLI, la tonalité, les notes, l'ordre et les traductions ; les fichiers ChordPro conservent les informations principales et les paroles. Dans les deux cas, les accords sont écrits dans le texte, comme dans [G]Amazing [C]grace. Cantibeam relit les deux formats avec Fichier > Importer des chants d'autres logiciels...."
  },
  {
-  "id": 824,
+  "id": 826,
   "text": "16. Aide et commentaires"
  },
  {
-  "id": 825,
+  "id": 827,
   "text": "Vous avez trouvé un problème ou avez une suggestion ? Ouvrez un ticket (issue) sur la page du projet Cantibeam sur GitHub, https://github.com/dib0/Cantibeam (<b>Aide > À propos de Cantibeam</b> affiche aussi l'adresse), et décrivez, étape par étape, comment reproduire le problème après le démarrage de Cantibeam. Plus il y a de détails, plus la correction est facile."
  },
  {
-  "id": 826,
+  "id": 828,
   "text": "Quand une nouvelle version de Cantibeam sort, Cantibeam vous le signale au démarrage et propose d'ouvrir sa page de téléchargement sur GitHub. Pour qu'il ne recherche plus, décochez l'option dans <b>Outils > Options > Mises à jour</b> (chapitre 13). Les nouvelles versions se trouvent toujours sur la page Releases du projet."
  },
  {
-  "id": 827,
+  "id": 829,
   "text": "Cantibeam est un logiciel libre sous licence GNU General Public License v3.0. C'est un portage de Quelea, et il doit sa conception, ses formats et des années d'expérience concrète à Quelea et à tous ceux qui y ont contribué."
  }
 ]

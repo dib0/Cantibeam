@@ -737,7 +737,7 @@
  },
  {
   "id": 267,
-  "text": "Un archivo PDF o de PowerPoint. Cada página se convierte en una diapositiva. Los archivos de PowerPoint los convierte Microsoft PowerPoint si está instalado, y si no, LibreOffice; el resultado se guarda, así que esto solo ocurre una vez. Para usar solo algunas diapositivas, seleccione la presentación en el programa, elija <b>Editar elemento</b> y márquelas, o escriba sus números en el orden que quiera, por ejemplo 1-3, 5. Haga clic con el botón derecho en una diapositiva de la vista previa para copiarla a un elemento propio o para dividir ahí la presentación, y así mover una parte a otro lugar del programa. <b>Copiar elemento</b>, en el menú contextual del programa, repite un elemento entero. Las notas del orador de un archivo de PowerPoint las ve el operador en los paneles de vista previa y en vivo, nunca aparecen en el proyector."
+  "text": "Un archivo PDF o de PowerPoint. Cada página se convierte en una diapositiva. Los archivos de PowerPoint los convierte Microsoft PowerPoint si está instalado, y si no, LibreOffice; el resultado se guarda, así que esto solo ocurre una vez. Para usar solo algunas diapositivas, seleccione la presentación en el programa, elija <b>Editar elemento</b> y márquelas, o escriba sus números en el orden que quiera, por ejemplo 1-3, 5. Arrastre una diapositiva de la vista previa a un lugar del programa para convertirla allí en un elemento propio; la presentación conserva también la diapositiva. Haga clic con el botón derecho en una diapositiva de la vista previa para copiarla a un elemento propio o para dividir ahí la presentación, y así mover una parte a otro lugar del programa. <b>Copiar elemento</b>, en el menú contextual del programa, repite un elemento entero. Las notas del orador de un archivo de PowerPoint las ve el operador en los paneles de vista previa y en vivo, nunca aparecen en el proyector."
  },
  {
   "id": 268,
@@ -991,7 +991,7 @@
  },
  {
   "id": 332,
-  "text": "Seleccione un elemento y pulse el botón del lápiz bajo el programa para cambiar un canto, un anuncio, una cuenta atrás o un grupo de imágenes. Arrastre un elemento, o use los botones de flecha (Alt+Up, Alt+Down), para cambiar el orden, y el botón de la papelera (Delete) para quitar un elemento. Haga clic con el botón derecho en un elemento para ver los mismos comandos y Proyectar. Un canto que cambie aquí cambia solo en este programa: la biblioteca de cantos conserva su propia versión. Marque <b>Cambiar también el canto en la biblioteca</b> en el editor de cantos para guardar el cambio también allí."
+  "text": "Seleccione un elemento y pulse el botón del lápiz bajo el programa para cambiar un canto, un anuncio, una cuenta atrás o un grupo de imágenes. Arrastre un elemento, o use los botones de flecha (Alt+Up, Alt+Down), para cambiar el orden, y el botón de la papelera (Delete) para quitar un elemento. Haga clic con el botón derecho en un elemento para ver los mismos comandos y Proyectar. <b>Cambiar el nombre...</b>, en ese menú (F2), da a un elemento un nombre propio, por ejemplo Sermón para una presentación que muestra el nombre de su archivo; un nombre vacío recupera el nombre del archivo. Un canto y un pasaje bíblico conservan su propio nombre. Un canto que cambie aquí cambia solo en este programa: la biblioteca de cantos conserva su propia versión. Marque <b>Cambiar también el canto en la biblioteca</b> en el editor de cantos para guardar el cambio también allí."
  },
  {
   "id": 333,
@@ -2817,124 +2817,132 @@
  },
  {
   "id": 796,
-  "text": "Delete"
+  "text": "F2"
  },
  {
   "id": 797,
-  "text": "Quitar el elemento seleccionado del programa"
+  "text": "Cambiar el nombre del elemento seleccionado del programa"
  },
  {
   "id": 798,
-  "text": "Ctrl+N"
+  "text": "Delete"
  },
  {
   "id": 799,
-  "text": "Nuevo canto"
+  "text": "Quitar el elemento seleccionado del programa"
  },
  {
   "id": 800,
-  "text": "Ctrl+O, Ctrl+S, Ctrl+Shift+S"
+  "text": "Ctrl+N"
  },
  {
   "id": 801,
-  "text": "Abrir, guardar, guardar programa como"
+  "text": "Nuevo canto"
+ },
+ {
+  "id": 802,
+  "text": "Ctrl+O, Ctrl+S, Ctrl+Shift+S"
  },
  {
   "id": 803,
+  "text": "Abrir, guardar, guardar programa como"
+ },
+ {
+  "id": 805,
   "text": "15. Dónde se guardan sus datos"
  },
  {
-  "id": 804,
+  "id": 806,
   "text": "Plataforma",
   "style": "b"
  },
  {
-  "id": 805,
+  "id": 807,
   "text": "Carpeta",
   "style": "b"
  },
  {
-  "id": 806,
+  "id": 808,
   "text": "Windows"
  },
  {
-  "id": 807,
+  "id": 809,
   "text": "%APPDATA%\\Cantibeam (normalmente C:\\Users\\<nombre>\\AppData\\Roaming\\Cantibeam)"
  },
  {
-  "id": 808,
+  "id": 810,
   "text": "Linux"
  },
  {
-  "id": 809,
+  "id": 811,
   "text": "~/.config/Cantibeam"
  },
  {
-  "id": 810,
+  "id": 812,
   "text": "macOS"
  },
  {
-  "id": 811,
+  "id": 813,
   "text": "~/Library/Application Support/Cantibeam"
  },
  {
-  "id": 813,
+  "id": 815,
   "text": "La carpeta contiene la base de datos de cantos (cantibeam.db), settings.json, las carpetas bibles y media, los programas guardados, los archivos de registro, el certificado del control remoto y la carpeta recovery con copias del trabajo sin guardar (capítulo 7). Haga copias de seguridad de ella para proteger sus cantos (consulte Copias de seguridad más abajo). Un error inesperado no cierra Cantibeam ni el proyector: se muestra en la barra de estado, se añade a la lista de problemas (capítulo 2) y se escribe en un archivo con fecha en la carpeta logs (<b>Ayuda > Abrir carpeta de registros</b>). Los registros de más de 30 días se eliminan."
  },
  {
-  "id": 814,
+  "id": 816,
   "text": "Uso portátil"
  },
  {
-  "id": 815,
+  "id": 817,
   "text": "Para guardarlo todo en otro sitio, por ejemplo en una memoria USB, coloque un archivo vacío llamado portable junto al archivo del programa Cantibeam; los datos se guardan entonces junto al programa. También puede asignar a la variable de entorno CANTIBEAM_HOME la carpeta que desee."
  },
  {
-  "id": 816,
+  "id": 818,
   "text": "Copias de seguridad"
  },
  {
-  "id": 817,
+  "id": 819,
   "text": "Cantibeam hace una copia de seguridad de la biblioteca cada vez que se inicia, unos segundos después de que se abra la ventana principal. Las diez copias automáticas más recientes se conservan en la carpeta backups de la carpeta de datos, junto con la más reciente de cada uno de los últimos siete días y cuatro semanas; las más antiguas se eliminan. Cuántas se conservan, y la carpeta, se configuran en Opciones > General, en Copias de seguridad. Una carpeta en otro disco o en la nube las protege si este equipo falla. No se guarda nada mientras la biblioteca siga vacía."
  },
  {
-  "id": 818,
+  "id": 820,
   "text": "Para hacer usted mismo una copia de seguridad, elija Archivo > Hacer copia de seguridad de la biblioteca... y elija dónde guardar el archivo zip, por ejemplo en una memoria USB o en una carpeta en la nube; debe estar fuera de la carpeta de datos, salvo su carpeta backups. La copia contiene la base de datos de cantos, los ajustes, las Biblias, los archivos multimedia, las imágenes de los programas abiertos y la carpeta de programas. La base de datos se copia de forma segura, así que puede hacer la copia mientras Cantibeam está abierto. Se omiten los archivos de registro, los archivos que se pueden regenerar y las copias del trabajo sin guardar."
  },
  {
-  "id": 819,
+  "id": 821,
   "text": "Las claves de IA, la clave de API.Bible y el token del asistente no están en la copia, así que una memoria USB perdida no da a nadie sus claves. Una restauración conserva las claves que ya tiene este equipo; en otro equipo, introdúzcalas de nuevo en Opciones. El certificado del control remoto también se omite; Cantibeam crea uno nuevo, y los teléfonos vuelven a mostrar un aviso una vez."
  },
  {
-  "id": 820,
+  "id": 822,
   "text": "Para volver a una copia de seguridad, elija Archivo > Restaurar copia de seguridad... La ventana muestra las copias de la carpeta de copias, de la más reciente a la más antigua; Otro archivo de copia... abre una guardada en otro lugar, como una memoria USB. Elija una copia y pulse Restaurar... Tras confirmar, Cantibeam se cierra, coloca los cantos, ajustes, Biblias, archivos multimedia y programas de la copia, y se reinicia. Lo que había antes se guarda primero como copia anterior a la restauración, así que una restauración se puede deshacer de la misma forma."
  },
  {
-  "id": 821,
+  "id": 823,
   "text": "Si la base de datos de cantos está tan dañada que no se puede abrir, Cantibeam la aparta al iniciarse y coloca los cantos de la copia más reciente que sí se abre; las Biblias, los archivos multimedia y los ajustes se quedan como están. Sin una copia así, se inicia con una biblioteca vacía. Un mensaje indica qué ha pasado, y en ese inicio no se hace ninguna copia automática, así que las copias buenas se conservan."
  },
  {
-  "id": 822,
+  "id": 824,
   "text": "Exportar cantos"
  },
  {
-  "id": 823,
+  "id": 825,
   "text": "Para llevar sus cantos a otro programa, o para conservarlos en un formato legible, elija <b>Biblioteca > Exportar canciones</b> y luego <b>Como OpenLyrics (OpenLP y otros)...</b> o <b>Como ChordPro...</b>, y elija una carpeta. Cada canto de la biblioteca se convierte en un archivo propio, con el nombre de su título y su autor. Los archivos OpenLyrics conservan el título, los autores, el copyright, el número CCLI, la tonalidad, las notas, el orden y las traducciones; los archivos ChordPro conservan los datos principales y la letra. En ambos, los acordes se escriben dentro de la línea, como en [G]Amazing [C]grace. Cantibeam vuelve a leer ambos formatos con Archivo > Importar cantos de otros programas...."
  },
  {
-  "id": 824,
+  "id": 826,
   "text": "16. Ayuda y comentarios"
  },
  {
-  "id": 825,
+  "id": 827,
   "text": "¿Ha encontrado un problema o tiene una sugerencia? Abra una incidencia (issue) en la página del proyecto Cantibeam en GitHub, https://github.com/dib0/Cantibeam (<b>Ayuda > Acerca de Cantibeam</b> también muestra la dirección), y describa, paso a paso, cómo provocar el problema después de iniciar Cantibeam. Cuantos más detalles, más fácil será corregirlo."
  },
  {
-  "id": 826,
+  "id": 828,
   "text": "Cuando sale una nueva versión de Cantibeam, Cantibeam se lo indica al iniciarse y le ofrece abrir su página de descarga en GitHub. Para que deje de buscar, desmarque la opción en <b>Herramientas > Opciones > Actualizaciones</b> (capítulo 13). Las nuevas versiones están siempre en la página Releases del proyecto."
  },
  {
-  "id": 827,
+  "id": 829,
   "text": "Cantibeam es software libre bajo la GNU General Public License v3.0. Es una adaptación de Quelea, y debe su diseño, sus formatos y años de experiencia práctica a Quelea y a todas las personas que han contribuido a él."
  }
 ]

@@ -737,7 +737,7 @@
  },
  {
   "id": 267,
-  "text": "Eine PDF- oder PowerPoint-Datei. Jede Seite wird eine Folie. PowerPoint-Dateien werden von Microsoft PowerPoint umgewandelt, wenn es installiert ist, sonst von LibreOffice; das Ergebnis wird aufbewahrt, sodass dies nur einmal geschieht. Um nur einige Folien zu verwenden, wählen Sie die Präsentation im Ablauf aus, wählen Sie <b>Element bearbeiten</b> und haken Sie die Folien an, oder schreiben Sie ihre Nummern in der gewünschten Reihenfolge, etwa 1-3, 5. Klicken Sie in der Vorschau mit der rechten Maustaste auf eine Folie, um sie in ein eigenes Element zu kopieren oder die Präsentation dort zu teilen, damit Sie einen Teil an eine andere Stelle im Ablauf setzen können. <b>Element kopieren</b> im Rechtsklickmenü des Ablaufs wiederholt ein ganzes Element. Vortragsnotizen einer PowerPoint-Datei sieht die Bedienung in der Vorschau und im Live-Bereich, nie erscheinen sie auf dem Projektor."
+  "text": "Eine PDF- oder PowerPoint-Datei. Jede Seite wird eine Folie. PowerPoint-Dateien werden von Microsoft PowerPoint umgewandelt, wenn es installiert ist, sonst von LibreOffice; das Ergebnis wird aufbewahrt, sodass dies nur einmal geschieht. Um nur einige Folien zu verwenden, wählen Sie die Präsentation im Ablauf aus, wählen Sie <b>Element bearbeiten</b> und haken Sie die Folien an, oder schreiben Sie ihre Nummern in der gewünschten Reihenfolge, etwa 1-3, 5. Ziehen Sie eine Folie aus der Vorschau an eine Stelle im Ablauf, um dort ein eigenes Element daraus zu machen; die Präsentation behält die Folie ebenfalls. Klicken Sie in der Vorschau mit der rechten Maustaste auf eine Folie, um sie in ein eigenes Element zu kopieren oder die Präsentation dort zu teilen, damit Sie einen Teil an eine andere Stelle im Ablauf setzen können. <b>Element kopieren</b> im Rechtsklickmenü des Ablaufs wiederholt ein ganzes Element. Vortragsnotizen einer PowerPoint-Datei sieht die Bedienung in der Vorschau und im Live-Bereich, nie erscheinen sie auf dem Projektor."
  },
  {
   "id": 268,
@@ -991,7 +991,7 @@
  },
  {
   "id": 332,
-  "text": "Wählen Sie ein Element aus und drücken Sie die Stift-Schaltfläche unter dem Ablauf, um ein Lied, eine Ankündigung, einen Countdown oder eine Bildergruppe zu ändern. Ziehen Sie ein Element oder verwenden Sie die Pfeil-Schaltflächen (Alt+Up, Alt+Down), um die Reihenfolge zu ändern, und die Papierkorb-Schaltfläche (Delete), um ein Element zu entfernen. Ein Rechtsklick auf ein Element bietet dieselben Befehle und Live schalten. Ein Lied, das Sie hier ändern, ändert sich nur in diesem Ablauf: Die Liedbibliothek behält ihre eigene Fassung. Aktivieren Sie im Liededitor <b>Das Lied auch in der Bibliothek ändern</b>, um die Änderung auch dort zu speichern."
+  "text": "Wählen Sie ein Element aus und drücken Sie die Stift-Schaltfläche unter dem Ablauf, um ein Lied, eine Ankündigung, einen Countdown oder eine Bildergruppe zu ändern. Ziehen Sie ein Element oder verwenden Sie die Pfeil-Schaltflächen (Alt+Up, Alt+Down), um die Reihenfolge zu ändern, und die Papierkorb-Schaltfläche (Delete), um ein Element zu entfernen. Ein Rechtsklick auf ein Element bietet dieselben Befehle und Live schalten. Mit <b>Umbenennen...</b> in diesem Menü (F2) geben Sie einem Element einen eigenen Namen, etwa Predigt für eine Präsentation, die den Namen ihrer Datei zeigt; ein leerer Name bringt den Dateinamen zurück. Ein Lied und eine Bibelstelle behalten ihren eigenen Namen. Ein Lied, das Sie hier ändern, ändert sich nur in diesem Ablauf: Die Liedbibliothek behält ihre eigene Fassung. Aktivieren Sie im Liededitor <b>Das Lied auch in der Bibliothek ändern</b>, um die Änderung auch dort zu speichern."
  },
  {
   "id": 333,
@@ -2817,124 +2817,132 @@
  },
  {
   "id": 796,
-  "text": "Delete"
+  "text": "F2"
  },
  {
   "id": 797,
-  "text": "Das ausgewählte Element aus dem Ablauf entfernen"
+  "text": "Das ausgewählte Element im Ablauf umbenennen"
  },
  {
   "id": 798,
-  "text": "Ctrl+N"
+  "text": "Delete"
  },
  {
   "id": 799,
-  "text": "Neues Lied"
+  "text": "Das ausgewählte Element aus dem Ablauf entfernen"
  },
  {
   "id": 800,
-  "text": "Ctrl+O, Ctrl+S, Ctrl+Shift+S"
+  "text": "Ctrl+N"
  },
  {
   "id": 801,
-  "text": "Ablauf öffnen, speichern, speichern unter"
+  "text": "Neues Lied"
+ },
+ {
+  "id": 802,
+  "text": "Ctrl+O, Ctrl+S, Ctrl+Shift+S"
  },
  {
   "id": 803,
+  "text": "Ablauf öffnen, speichern, speichern unter"
+ },
+ {
+  "id": 805,
   "text": "15. Wo Ihre Daten gespeichert sind"
  },
  {
-  "id": 804,
+  "id": 806,
   "text": "Plattform",
   "style": "b"
  },
  {
-  "id": 805,
+  "id": 807,
   "text": "Ordner",
   "style": "b"
  },
  {
-  "id": 806,
+  "id": 808,
   "text": "Windows"
  },
  {
-  "id": 807,
+  "id": 809,
   "text": "%APPDATA%\\Cantibeam (meist C:\\Users\\<name>\\AppData\\Roaming\\Cantibeam)"
  },
  {
-  "id": 808,
+  "id": 810,
   "text": "Linux"
  },
  {
-  "id": 809,
+  "id": 811,
   "text": "~/.config/Cantibeam"
  },
  {
-  "id": 810,
+  "id": 812,
   "text": "macOS"
  },
  {
-  "id": 811,
+  "id": 813,
   "text": "~/Library/Application Support/Cantibeam"
  },
  {
-  "id": 813,
+  "id": 815,
   "text": "Der Ordner enthält die Liederdatenbank (cantibeam.db), settings.json, die Ordner bibles und media, gespeicherte Abläufe, Protokolldateien, das Zertifikat der Fernbedienung und den Ordner recovery mit Kopien ungespeicherter Arbeit (Kapitel 7). Sichern Sie ihn, um Ihre Lieder zu schützen (siehe Sicherungen unten). Ein unerwarteter Fehler schließt weder Cantibeam noch den Projektor: Er wird in der Statusleiste gezeigt, zur Liste der Probleme hinzugefügt (Kapitel 2) und in eine datierte Datei im Ordner logs geschrieben (<b>Hilfe > Protokollordner öffnen</b>). Protokolle, die älter als 30 Tage sind, werden entfernt."
  },
  {
-  "id": 814,
+  "id": 816,
   "text": "Portable Nutzung"
  },
  {
-  "id": 815,
+  "id": 817,
   "text": "Um alles an einem anderen Ort aufzubewahren, zum Beispiel auf einem USB-Stick, legen Sie eine leere Datei namens portable neben die Programmdatei von Cantibeam; die Daten werden dann neben dem Programm gespeichert. Alternativ setzen Sie die Umgebungsvariable CANTIBEAM_HOME auf den gewünschten Ordner."
  },
  {
-  "id": 816,
+  "id": 818,
   "text": "Sicherungen"
  },
  {
-  "id": 817,
+  "id": 819,
   "text": "Cantibeam erstellt bei jedem Start eine Sicherung der Bibliothek, einige Sekunden nachdem sich das Hauptfenster öffnet. Die zehn neuesten automatischen Sicherungen werden im Ordner backups im Datenordner aufbewahrt, dazu die neueste jedes der letzten sieben Tage und vier Wochen; ältere werden gelöscht. Wie viele aufbewahrt werden und der Ordner werden unter Optionen > Allgemein bei Sicherungen eingestellt. Ein Ordner auf einem anderen Laufwerk oder in der Cloud schützt sie auch, wenn dieser Computer ausfällt. Solange die Bibliothek noch leer ist, wird nichts gesichert."
  },
  {
-  "id": 818,
+  "id": 820,
   "text": "Um selbst eine Sicherung zu erstellen, wählen Sie Datei > Bibliothek sichern... und wählen Sie, wo die ZIP-Datei gespeichert werden soll, zum Beispiel auf einem USB-Stick oder in einem Cloud-Ordner; sie muss außerhalb des Datenordners liegen, abgesehen von dessen Ordner backups. Die Sicherung enthält die Liederdatenbank, Einstellungen, Bibeln, Medien, Bilder aus geöffneten Abläufen und den Ordner schedules. Die Datenbank wird sicher kopiert, sodass Sie sichern können, während Cantibeam läuft. Protokolldateien, wiederherstellbare Dateien und Kopien ungespeicherter Arbeit werden ausgelassen."
  },
  {
-  "id": 819,
+  "id": 821,
   "text": "KI-Schlüssel, der API.Bible-Schlüssel und das Token für Assistenten sind nicht in der Sicherung, sodass ein verlorener USB-Stick niemandem Ihre Schlüssel gibt. Eine Wiederherstellung behält die Schlüssel, die dieser Computer bereits hat; auf einem anderen Computer geben Sie sie in den Optionen erneut ein. Das Zertifikat der Fernbedienung wird ebenfalls ausgelassen; Cantibeam erstellt ein neues, und Telefone warnen dann noch einmal davor."
  },
  {
-  "id": 820,
+  "id": 822,
   "text": "Um zu einer Sicherung zurückzukehren, wählen Sie Datei > Sicherung wiederherstellen... Das Fenster listet die Sicherungen im Sicherungsordner auf, die neuesten zuerst; Andere Sicherungsdatei... öffnet eine an einem anderen Ort gespeicherte, etwa auf einem USB-Stick. Wählen Sie eine Sicherung und drücken Sie Wiederherstellen... Nach Ihrer Bestätigung schließt sich Cantibeam, setzt Lieder, Einstellungen, Bibeln, Medien und Abläufe aus der Sicherung ein und startet neu. Der vorherige Stand wird zuerst als Sicherung vor einer Wiederherstellung gespeichert, sodass eine Wiederherstellung auf dieselbe Weise rückgängig gemacht werden kann."
  },
  {
-  "id": 821,
+  "id": 823,
   "text": "Ist die Liederdatenbank so beschädigt, dass sie sich nicht öffnen lässt, legt Cantibeam sie beim Start beiseite und setzt die Lieder aus der neuesten Sicherung ein, die sich öffnen lässt; Bibeln, Medien und Einstellungen bleiben, wie sie sind. Ohne eine solche Sicherung startet es mit einer leeren Bibliothek. Eine Meldung sagt, was geschehen ist, und bei diesem Start wird keine automatische Sicherung erstellt, sodass die guten Sicherungen erhalten bleiben."
  },
  {
-  "id": 822,
+  "id": 824,
   "text": "Lieder exportieren"
  },
  {
-  "id": 823,
+  "id": 825,
   "text": "Um Ihre Lieder in ein anderes Programm mitzunehmen oder sie in lesbarer Form aufzubewahren, wählen Sie <b>Bibliothek > Lieder exportieren</b> und dann <b>Als OpenLyrics (OpenLP und andere)...</b> oder <b>Als ChordPro...</b> und wählen Sie einen Ordner. Jedes Lied der Bibliothek wird eine eigene Datei, benannt nach Titel und Autor. OpenLyrics-Dateien behalten Titel, Autoren, Copyright, CCLI-Nummer, Tonart, Notizen, Reihenfolge und Übersetzungen; ChordPro-Dateien behalten die wichtigsten Angaben und den Liedtext. In beiden werden Akkorde in den Text geschrieben, wie in [G]Amazing [C]grace. Cantibeam liest beide Formate mit Datei > Lieder aus anderen Programmen importieren... wieder ein."
  },
  {
-  "id": 824,
+  "id": 826,
   "text": "16. Hilfe und Rückmeldungen"
  },
  {
-  "id": 825,
+  "id": 827,
   "text": "Haben Sie ein Problem gefunden oder einen Vorschlag? Eröffnen Sie ein Issue auf der Projektseite von Cantibeam auf GitHub, https://github.com/dib0/Cantibeam (<b>Hilfe > Über Cantibeam</b> zeigt die Adresse ebenfalls), und beschreiben Sie Schritt für Schritt, wie das Problem nach dem Start von Cantibeam auftritt. Je mehr Details, desto leichter lässt es sich beheben."
  },
  {
-  "id": 826,
+  "id": 828,
   "text": "Wenn eine neue Version von Cantibeam erscheint, meldet Cantibeam das beim Start und bietet an, die Downloadseite auf GitHub zu öffnen. Soll es nicht mehr suchen, schalten Sie die Option unter <b>Extras > Optionen > Updates</b> aus (Kapitel 13). Neue Versionen stehen immer auf der Releases-Seite des Projekts."
  },
  {
-  "id": 827,
+  "id": 829,
   "text": "Cantibeam ist freie Software unter der GNU General Public License v3.0. Es ist eine Portierung von Quelea und verdankt sein Design, seine Formate und jahrelange Praxiserfahrung Quelea und allen, die dazu beigetragen haben."
  }
 ]

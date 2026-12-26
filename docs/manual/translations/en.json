@@ -737,7 +737,7 @@
  },
  {
   "id": 267,
-  "text": "A PDF or PowerPoint file. Each page becomes a slide. PowerPoint files are converted by Microsoft PowerPoint when it is installed, otherwise by LibreOffice; the result is kept, so this happens only once. To use only some of the slides, select the presentation in the schedule, choose <b>Edit item</b> and tick them, or type their numbers in the order you want, such as 1-3, 5. Right-click a slide in the preview to copy it to an item of its own or to split the presentation there, so that you can move a part elsewhere in the schedule. <b>Copy item</b> in the schedule's right-click menu repeats a whole item. Speaker notes in a PowerPoint file are shown to the operator in the preview and live panels, never on the projector."
+  "text": "A PDF or PowerPoint file. Each page becomes a slide. PowerPoint files are converted by Microsoft PowerPoint when it is installed, otherwise by LibreOffice; the result is kept, so this happens only once. To use only some of the slides, select the presentation in the schedule, choose <b>Edit item</b> and tick them, or type their numbers in the order you want, such as 1-3, 5. Drag a slide from the preview to a place in the schedule to make it an item of its own there; the presentation keeps the slide too. Right-click a slide in the preview to copy it to an item of its own or to split the presentation there, so that you can move a part elsewhere in the schedule. <b>Copy item</b> in the schedule's right-click menu repeats a whole item. Speaker notes in a PowerPoint file are shown to the operator in the preview and live panels, never on the projector."
  },
  {
   "id": 268,
@@ -991,7 +991,7 @@
  },
  {
   "id": 332,
-  "text": "Select an item and press the pencil button under the schedule to change a song, an announcement, a countdown or a group of pictures. Drag an item, or use the arrow buttons (Alt+Up, Alt+Down), to change the order and the bin button (Delete) to remove an item. Right-click an item for the same commands and Go live. A song you change here changes in this schedule only: the song library keeps its own version. Tick <b>Change the song in the library too</b> in the song editor to save the change there as well."
+  "text": "Select an item and press the pencil button under the schedule to change a song, an announcement, a countdown or a group of pictures. Drag an item, or use the arrow buttons (Alt+Up, Alt+Down), to change the order and the bin button (Delete) to remove an item. Right-click an item for the same commands and Go live. <b>Rename...</b> in that menu (F2) gives an item a name of your own, such as Sermon for a presentation that shows the name of its file; an empty name brings the name of the file back. A song and a Bible passage keep their own names. A song you change here changes in this schedule only: the song library keeps its own version. Tick <b>Change the song in the library too</b> in the song editor to save the change there as well."
  },
  {
   "id": 333,
@@ -2817,124 +2817,132 @@
  },
  {
   "id": 796,
-  "text": "Delete"
+  "text": "F2"
  },
  {
   "id": 797,
-  "text": "Remove the selected schedule item"
+  "text": "Rename the selected schedule item"
  },
  {
   "id": 798,
-  "text": "Ctrl+N"
+  "text": "Delete"
  },
  {
   "id": 799,
-  "text": "New song"
+  "text": "Remove the selected schedule item"
  },
  {
   "id": 800,
-  "text": "Ctrl+O, Ctrl+S, Ctrl+Shift+S"
+  "text": "Ctrl+N"
  },
  {
   "id": 801,
-  "text": "Open, save, save schedule as"
+  "text": "New song"
+ },
+ {
+  "id": 802,
+  "text": "Ctrl+O, Ctrl+S, Ctrl+Shift+S"
  },
  {
   "id": 803,
+  "text": "Open, save, save schedule as"
+ },
+ {
+  "id": 805,
   "text": "15. Where your data is stored"
  },
  {
-  "id": 804,
+  "id": 806,
   "text": "Platform",
   "style": "b"
  },
  {
-  "id": 805,
+  "id": 807,
   "text": "Folder",
   "style": "b"
  },
  {
-  "id": 806,
+  "id": 808,
   "text": "Windows"
  },
  {
-  "id": 807,
+  "id": 809,
   "text": "%APPDATA%\\Cantibeam (usually C:\\Users\\<name>\\AppData\\Roaming\\Cantibeam)"
  },
  {
-  "id": 808,
+  "id": 810,
   "text": "Linux"
  },
  {
-  "id": 809,
+  "id": 811,
   "text": "~/.config/Cantibeam"
  },
  {
-  "id": 810,
+  "id": 812,
   "text": "macOS"
  },
  {
-  "id": 811,
+  "id": 813,
   "text": "~/Library/Application Support/Cantibeam"
  },
  {
-  "id": 813,
+  "id": 815,
   "text": "The folder holds the song database (cantibeam.db), settings.json, the bibles and media folders, saved schedules, log files, the remote control’s certificate and the recovery folder with copies of unsaved work (chapter 7). Back it up to keep your songs safe (see Backups below). An unexpected error does not close Cantibeam or the projector: it is shown in the status bar, added to the problems list (chapter 2) and written to a dated file in the logs folder (<b>Help > Open log folder</b>). Logs older than 30 days are removed."
  },
  {
-  "id": 814,
+  "id": 816,
   "text": "Portable use"
  },
  {
-  "id": 815,
+  "id": 817,
   "text": "To keep everything somewhere else, for example on a USB stick, place an empty file named portable next to the Cantibeam program file; the data is then stored next to the program. Alternatively, set the environment variable CANTIBEAM_HOME to the folder you want."
  },
  {
-  "id": 816,
+  "id": 818,
   "text": "Backups"
  },
  {
-  "id": 817,
+  "id": 819,
   "text": "Cantibeam makes a backup of the library each time it starts, a few seconds after the main window opens. The ten newest automatic backups are kept in the backups folder in the data folder, together with the newest of each of the last seven days and four weeks; older ones are deleted. How many are kept, and the folder, are set in Options > General under Backups. A folder on another disk or a cloud drive keeps them safe when this computer fails. Nothing is saved while the library is still empty."
  },
  {
-  "id": 818,
+  "id": 820,
   "text": "To make a backup yourself, choose File > Back up library... and pick where to save the zip file, for example on a USB stick or in a cloud folder; it must be outside the data folder, apart from its backups folder. The backup holds the song database, settings, Bibles, media, pictures from opened schedules and the schedules folder. The database is copied safely, so you can back up while Cantibeam is running. Log files, rebuildable files and copies of unsaved work are left out."
  },
  {
-  "id": 819,
+  "id": 821,
   "text": "AI keys, the API.Bible key and the assistant token are not in the backup, so a lost USB stick gives nobody your keys. A restore keeps the keys this computer already has; on another computer, enter them again in Options. The remote control’s certificate is also left out; Cantibeam makes a new one, and phones then warn about it once more."
  },
  {
-  "id": 820,
+  "id": 822,
   "text": "To go back to a backup, choose File > Restore backup... The window lists the backups in the backup folder, newest first; Other backup file... opens one saved elsewhere, such as on a USB stick. Choose a backup and press Restore... After you confirm, Cantibeam closes, puts the songs, settings, Bibles, media and schedules from the backup in place, and starts again. What was there before is first saved as a backup before restore, so a restore can be undone the same way."
  },
  {
-  "id": 821,
+  "id": 823,
   "text": "If the song database is damaged so badly that it cannot be opened, Cantibeam moves it aside at the start and puts back the songs from the newest backup that opens; Bibles, media and settings stay as they are. Without such a backup it starts with an empty library. A message says which happened, and no automatic backup is made on that start, so the good backups stay."
  },
  {
-  "id": 822,
+  "id": 824,
   "text": "Exporting songs"
  },
  {
-  "id": 823,
+  "id": 825,
   "text": "To take your songs to another program, or to keep them in a readable form, choose <b>Library > Export songs</b> and then <b>As OpenLyrics (OpenLP and others)...</b> or <b>As ChordPro...</b>, and pick a folder. Every song in the library becomes a file of its own, named after its title and author. OpenLyrics files keep the title, authors, copyright, CCLI number, key, notes, sequence and translations; ChordPro files keep the main details and the lyrics. In both, chords are written inline, as in [G]Amazing [C]grace. Cantibeam reads both formats back with File > Import songs from other programs...."
  },
  {
-  "id": 824,
+  "id": 826,
   "text": "16. Help and feedback"
  },
  {
-  "id": 825,
+  "id": 827,
   "text": "Found a problem or have a suggestion? Open an issue on the Cantibeam project page on GitHub, https://github.com/dib0/Cantibeam (<b>Help > About Cantibeam</b> shows the address too), and describe, step by step, how to make the problem happen after starting Cantibeam. The more detail, the easier it is to fix."
  },
  {
-  "id": 826,
+  "id": 828,
   "text": "When a new version of Cantibeam is released, Cantibeam tells you when it starts and offers to open its download page on GitHub. To stop it looking, untick the option in <b>Tools > Options > Updates</b> (chapter 13). New versions are always on the Releases page of the project."
  },
  {
-  "id": 827,
+  "id": 829,
   "text": "Cantibeam is free software under the GNU General Public License v3.0. It is a port of Quelea, and owes its design, formats and years of real-world experience to Quelea and everyone who contributed to it."
  }
 ]
