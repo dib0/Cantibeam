@@ -1519,5 +1519,9 @@
   "Downloading schedule": "Descargando el programa",
   "Asking the portal for “{0}”...": "Solicitando «{0}» al portal...",
   "Downloading “{0}”: {1} of {2} MB": "Descargando «{0}»: {1} de {2} MB",
-  "Downloading “{0}”: {1} MB": "Descargando «{0}»: {1} MB"
+  "Downloading “{0}”: {1} MB": "Descargando «{0}»: {1} MB",
+  "Rename": "Cambiar el nombre",
+  "Rename...": "Cambiar el nombre...",
+  "Rename schedule item": "Cambiar el nombre de un elemento del programa",
+  "Leave the name empty to show the name of the file again.": "Sin nombre, se muestra de nuevo el nombre del archivo."
 }

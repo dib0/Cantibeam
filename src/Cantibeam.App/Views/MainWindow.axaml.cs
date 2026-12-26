@@ -58,6 +58,9 @@ public partial class MainWindow : Window
         EnableDrag(MediaList, e => ItemUnder(e) as MediaFile);
         EnableDrag(ScheduleList, e => ItemUnder(e) as ScheduleItem);
         EnableDrag(BiblePreview, _ => ViewModel?.PassageItem());
+
+        // One slide of a presentation, dragged from the preview to a place in the schedule, becomes an item of its own.
+        EnableDrag(PreviewList, e => ViewModel is { IsPresentationPreviewed: true } && ItemUnder(e) is Slide { Number: > 0 } slide ? slide : null);
         LibraryTabs.SelectionChanged += async (_, e) =>
         {
             // SelectionChanged bubbles up from the lists inside the tabs: only a tab change reads the folder again.
@@ -650,6 +653,10 @@ public partial class MainWindow : Window
                 vm.GoLiveCommand.Execute(null);
                 e.Handled = true;
                 break;
+            case Key.F2 when vm.RenameItemCommand.CanExecute(null):
+                vm.RenameItemCommand.Execute(null);
+                e.Handled = true;
+                break;
         }
     }
 
@@ -810,6 +817,9 @@ public partial class MainWindow : Window
                     break;
                 case MediaFile file when MainWindowViewModel.ItemForFile(file.Path) is { } media:
                     vm.InsertItem(media, index);
+                    break;
+                case Slide slide when vm.SlideItem(slide) is { } part:
+                    vm.InsertItem(part, index);
                     break;
             }
 

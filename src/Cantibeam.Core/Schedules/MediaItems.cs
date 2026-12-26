@@ -1,6 +1,6 @@
 namespace Cantibeam.Core.Schedules;
 
-public sealed class ImageItem(string path) : ScheduleItem
+public sealed class ImageItem(string path) : ScheduleItem, INamedItem
 {
     public string Path { get; } = path;
 
@@ -11,7 +11,19 @@ public sealed class ImageItem(string path) : ScheduleItem
     /// <summary>The name the file had when it was added; a schedule file stores media under made-up names.</summary>
     public string FileName { get; init; } = System.IO.Path.GetFileName(path);
 
-    public override string Title => FileName;
+    public override string Title => Name;
+
+    private string? _name;
+
+    /// <summary>The name in the schedule: the user's own, or else the file's name. An empty name gives the file's name back.</summary>
+    public string Name
+    {
+        get => _name ?? FileName;
+        set => SetOwnName(ref _name, value, FileName);
+    }
+
+    /// <summary>The name the user gave the item; null when it goes by the file's name.</summary>
+    public string? OwnName => _name;
 
     public override IReadOnlyList<Slide> BuildSlides(SlideOptions options) =>
         [new Slide { Label = Title, ImagePath = Path }];
@@ -43,7 +55,7 @@ public abstract class TimedItem : ScheduleItem
 }
 
 /// <summary>Several pictures in one schedule item, one slide each (Quelea's image group).</summary>
-public sealed class ImageGroupItem(string title, IReadOnlyList<string> paths) : TimedItem
+public sealed class ImageGroupItem(string title, IReadOnlyList<string> paths) : TimedItem, INamedItem
 {
     public IReadOnlyList<string> Paths { get; } = paths;
 
@@ -69,7 +81,7 @@ public sealed class ImageGroupItem(string title, IReadOnlyList<string> paths) : 
         [.. Paths.Select((p, i) => new Slide { Label = i < FileNames.Count ? FileNames[i] : System.IO.Path.GetFileName(p), ImagePath = p })];
 }
 
-public sealed class VideoItem(string path) : ScheduleItem
+public sealed class VideoItem(string path) : ScheduleItem, INamedItem
 {
     public string Path { get; } = path;
 
@@ -82,14 +94,26 @@ public sealed class VideoItem(string path) : ScheduleItem
     /// <summary>The name the file had when it was added; a schedule file stores media under made-up names.</summary>
     public string FileName { get; init; } = System.IO.Path.GetFileName(path);
 
-    public override string Title => FileName;
+    public override string Title => Name;
+
+    private string? _name;
+
+    /// <summary>The name in the schedule: the user's own, or else the file's name. An empty name gives the file's name back.</summary>
+    public string Name
+    {
+        get => _name ?? FileName;
+        set => SetOwnName(ref _name, value, FileName);
+    }
+
+    /// <summary>The name the user gave the item; null when it goes by the file's name.</summary>
+    public string? OwnName => _name;
 
     public override IReadOnlyList<Slide> BuildSlides(SlideOptions options) =>
         [new Slide { Label = Title, VideoPath = Path }];
 }
 
 /// <summary>Music or another sound file. The projector keeps showing the theme background while it plays.</summary>
-public sealed class AudioItem(string path) : ScheduleItem
+public sealed class AudioItem(string path) : ScheduleItem, INamedItem
 {
     public string Path { get; } = path;
 
@@ -102,7 +126,19 @@ public sealed class AudioItem(string path) : ScheduleItem
     /// <summary>The name the file had when it was added; a schedule file stores media under made-up names.</summary>
     public string FileName { get; init; } = System.IO.Path.GetFileName(path);
 
-    public override string Title => FileName;
+    public override string Title => Name;
+
+    private string? _name;
+
+    /// <summary>The name in the schedule: the user's own, or else the file's name. An empty name gives the file's name back.</summary>
+    public string Name
+    {
+        get => _name ?? FileName;
+        set => SetOwnName(ref _name, value, FileName);
+    }
+
+    /// <summary>The name the user gave the item; null when it goes by the file's name.</summary>
+    public string? OwnName => _name;
 
     public override IReadOnlyList<Slide> BuildSlides(SlideOptions options) =>
         [new Slide { Label = Title, AudioPath = Path }];
@@ -112,7 +148,7 @@ public sealed class AudioItem(string path) : ScheduleItem
 /// A PDF or PowerPoint presentation. The program renders its pages to pictures (<see cref="Pages"/>)
 /// after it is added or opened; until then, or when that fails, one slide says so.
 /// </summary>
-public sealed class PresentationItem(string path) : TimedItem
+public sealed class PresentationItem(string path) : TimedItem, INamedItem
 {
     public string Path { get; } = path;
 
@@ -123,7 +159,19 @@ public sealed class PresentationItem(string path) : TimedItem
     /// <summary>The name the file had when it was added; a schedule file stores media under made-up names.</summary>
     public string FileName { get; init; } = System.IO.Path.GetFileName(path);
 
-    public override string Title => SlideNumbers is { } chosen ? CoreText.F("{0} (slides {1})", FileName, chosen) : FileName;
+    /// <summary>The user's own name for it, or else the file's name, with the slides when only some are shown.</summary>
+    public override string Title => _name ?? (SlideNumbers is { } chosen ? CoreText.F("{0} (slides {1})", FileName, chosen) : FileName);
+    private string? _name;
+
+    /// <summary>The name in the schedule: the user's own, or else the file's name. An empty name gives the file's name back.</summary>
+    public string Name
+    {
+        get => _name ?? FileName;
+        set => SetOwnName(ref _name, value, FileName);
+    }
+
+    /// <summary>The name the user gave the item; null when it goes by the file's name.</summary>
+    public string? OwnName => _name;
 
     /// <summary>
     /// The slides to show, such as "1-3, 5", so one presentation can be used in several places with other slides; null
@@ -183,7 +231,7 @@ public sealed class PresentationItem(string path) : TimedItem
 }
 
 /// <summary>Free text, for announcements or a custom slide. Blank lines separate slides.</summary>
-public sealed class TextItem(string title, string text) : TimedItem
+public sealed class TextItem(string title, string text) : TimedItem, INamedItem
 {
     public string Name { get; set; } = title;
 

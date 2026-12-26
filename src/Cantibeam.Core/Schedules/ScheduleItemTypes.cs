@@ -118,8 +118,8 @@ public static class ScheduleItemTypes
             Kind = ScheduleItemKind.Image, Id = "image", ItemClass = typeof(ImageItem), DisplayName = () => CoreText.T("Picture"), Icon = "Icon.Image", Glyph = "▣",
             Extensions = [".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp"],
             FromFile = static path => new ImageItem(path),
-            Write = static (item, o, media) => WriteFile(o, media, ((ImageItem)item).Path, ((ImageItem)item).FileName),
-            Read = static (o, media) => Text(o, "path") is { } path ? new ImageItem(media(path)) { FileName = StoredName(Text(o, "name"), path) } : null,
+            Write = static (item, o, media) => WriteFile(o, media, ((ImageItem)item).Path, ((ImageItem)item).FileName, ((ImageItem)item).OwnName),
+            Read = static (o, media) => Text(o, "path") is { } path ? new ImageItem(media(path)) { FileName = StoredName(Text(o, "name"), path), Name = Text(o, "title") ?? string.Empty } : null,
         },
         new()
         {
@@ -153,16 +153,16 @@ public static class ScheduleItemTypes
             Kind = ScheduleItemKind.Video, Id = "video", ItemClass = typeof(VideoItem), DisplayName = () => CoreText.T("Video"), Icon = "Icon.Video", Glyph = "▶",
             Extensions = [".mp4", ".mkv", ".mov", ".avi", ".webm", ".wmv", ".m4v", ".mpg", ".mpeg"],
             FromFile = static path => new VideoItem(path),
-            Write = static (item, o, media) => WriteFile(o, media, ((VideoItem)item).Path, ((VideoItem)item).FileName),
-            Read = static (o, media) => Text(o, "path") is { } path ? new VideoItem(media(path)) { FileName = StoredName(Text(o, "name"), path) } : null,
+            Write = static (item, o, media) => WriteFile(o, media, ((VideoItem)item).Path, ((VideoItem)item).FileName, ((VideoItem)item).OwnName),
+            Read = static (o, media) => Text(o, "path") is { } path ? new VideoItem(media(path)) { FileName = StoredName(Text(o, "name"), path), Name = Text(o, "title") ?? string.Empty } : null,
         },
         new()
         {
             Kind = ScheduleItemKind.Audio, Id = "audio", ItemClass = typeof(AudioItem), DisplayName = () => CoreText.T("Audio"), Icon = "Icon.Audio",
             Extensions = [".mp3", ".wav", ".ogg", ".flac", ".m4a", ".aac", ".wma", ".opus"],
             FromFile = static path => new AudioItem(path),
-            Write = static (item, o, media) => WriteFile(o, media, ((AudioItem)item).Path, ((AudioItem)item).FileName),
-            Read = static (o, media) => Text(o, "path") is { } path ? new AudioItem(media(path)) { FileName = StoredName(Text(o, "name"), path) } : null,
+            Write = static (item, o, media) => WriteFile(o, media, ((AudioItem)item).Path, ((AudioItem)item).FileName, ((AudioItem)item).OwnName),
+            Read = static (o, media) => Text(o, "path") is { } path ? new AudioItem(media(path)) { FileName = StoredName(Text(o, "name"), path), Name = Text(o, "title") ?? string.Empty } : null,
         },
         new()
         {
@@ -172,12 +172,12 @@ public static class ScheduleItemTypes
             Write = static (item, o, media) =>
             {
                 var presentation = (PresentationItem)item;
-                WriteFile(o, media, presentation.Path, presentation.FileName);
+                WriteFile(o, media, presentation.Path, presentation.FileName, presentation.OwnName);
                 Put(o, "slides", presentation.SlideNumbers);
                 WriteTiming(o, presentation);
             },
             Read = static (o, media) => Text(o, "path") is { } path
-                ? new PresentationItem(media(path)) { FileName = StoredName(Text(o, "name"), path), SlideNumbers = Text(o, "slides"), AdvanceSeconds = Number(o, "advanceSeconds"), Loop = Flag(o, "loop") }
+                ? new PresentationItem(media(path)) { FileName = StoredName(Text(o, "name"), path), Name = Text(o, "title") ?? string.Empty, SlideNumbers = Text(o, "slides"), AdvanceSeconds = Number(o, "advanceSeconds"), Loop = Flag(o, "loop") }
                 : null,
         },
         new()
@@ -363,10 +363,12 @@ public static class ScheduleItemTypes
         return item;
     }
 
-    private static void WriteFile(JsonObject o, Func<string, string> media, string path, string name)
+    // The file under the name it had, and the name the user gave the item, if any.
+    private static void WriteFile(JsonObject o, Func<string, string> media, string path, string name, string? ownName)
     {
         o["path"] = media(path);
         o["name"] = name;
+        Put(o, "title", ownName);
     }
 
     // The stored name, kept to a bare file name; older files have none, so the media file's own name is used.

@@ -1,3 +1,4 @@
+using Cantibeam.App.Services;
 using Cantibeam.Core.Schedules;
 using CommunityToolkit.Mvvm.Input;
 
@@ -27,10 +28,42 @@ public sealed partial class MainWindowViewModel
     [RelayCommand(CanExecute = nameof(CanCopySlide))]
     private void CopySlide()
     {
-        if (Preview.Item is PresentationItem item && Preview.CurrentSlide is { Number: > 0 } slide && Part(item, [slide.Number]) is { } part)
+        if (SlideItem(Preview.CurrentSlide) is { } part)
         {
             AddItem(part);
         }
+    }
+
+    /// <summary>
+    /// A new item that shows only <paramref name="slide"/> of the presentation in the preview, to put somewhere in the
+    /// schedule (a slide dragged there); null when the preview shows something else.
+    /// </summary>
+    public ScheduleItem? SlideItem(Slide? slide) =>
+        Preview.Item is PresentationItem { IsReady: true } item && slide is { Number: > 0 } ? Part(item, [slide.Number]) : null;
+
+    private bool CanRenameItem() => SelectedScheduleItem is INamedItem;
+
+    /// <summary>
+    /// Gives the selected item another name in the schedule, such as “Sermon” for a presentation that shows its file
+    /// name. An item named after its file gets that name back with an empty one; other items keep the name they had.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanRenameItem))]
+    private async Task RenameItemAsync()
+    {
+        if (SelectedScheduleItem is not { } item || item is not INamedItem named)
+        {
+            return;
+        }
+
+        var ofFile = item is ImageItem or VideoItem or AudioItem or PresentationItem;
+        var before = named.Name;
+        var answer = await _dialogs.AskNameAsync(Loc.T("Rename"), Loc.T("Name in the schedule"), before, ofFile ? Loc.T("Leave the name empty to show the name of the file again.") : null);
+        if (answer?.Trim() is not { } after || (after.Length == 0 && !ofFile) || string.Equals(after, before, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        Document.Edit(item, () => named.Name = before, () => named.Name = after);
     }
 
     /// <summary>The slide chosen in the preview and those after it become an item of their own, which can be moved to another place.</summary>
@@ -85,7 +118,10 @@ public sealed partial class MainWindowViewModel
         }
     }
 
-    /// <summary>A copy of a presentation with some of its slides. What happens when it goes live stays with the first part.</summary>
+    /// <summary>
+    /// A copy of a presentation with some of its slides. What happens when it goes live stays with the first part, and
+    /// so does a name the user gave it: the part says which slides of the file it shows.
+    /// </summary>
     private static PresentationItem? Part(PresentationItem item, IReadOnlyList<int> slides)
     {
         if (ScheduleItemTypes.Copy(item) is not PresentationItem part)
@@ -94,6 +130,7 @@ public sealed partial class MainWindowViewModel
         }
 
         part.Actions = [];
+        part.Name = string.Empty;
         part.SlideNumbers = SlideSelection.Format(slides);
         part.Notes = item.Notes;
         part.Pages = item.Pages;

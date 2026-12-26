@@ -4,7 +4,7 @@ namespace Cantibeam.Core.Schedules;
 /// A web address in the schedule: a live stream or video file that VLC plays (HLS, RTSP, RTMP, SRT), or a web page
 /// or YouTube video that a browser on the projector shows.
 /// </summary>
-public sealed class WebItem(string title, string address) : ScheduleItem
+public sealed class WebItem(string title, string address) : ScheduleItem, INamedItem
 {
     private static readonly string[] StreamSchemes = ["rtsp", "rtsps", "rtmp", "rtmps", "srt", "udp", "rtp", "mms"];
     private static readonly string[] StreamExtensions = [".m3u8", ".mpd", ".ts", ".mp4", ".webm", ".mkv", ".mov", ".mp3", ".aac", ".ogg", ".m4a"];

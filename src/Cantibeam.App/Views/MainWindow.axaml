@@ -562,6 +562,9 @@
                   <MenuItem Header="Edit item" Command="{Binding EditScheduleItemCommand}">
                     <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Edit}" /></MenuItem.Icon>
                   </MenuItem>
+                  <MenuItem x:Name="RenameItemMenu" Header="Rename..." Command="{Binding RenameItemCommand}" InputGesture="F2">
+                    <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Edit}" /></MenuItem.Icon>
+                  </MenuItem>
                   <MenuItem Header="Copy item" Command="{Binding CopyItemCommand}">
                     <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Add}" /></MenuItem.Icon>
                   </MenuItem>

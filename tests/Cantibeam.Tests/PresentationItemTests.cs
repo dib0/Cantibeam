@@ -91,4 +91,47 @@ public sealed class PresentationItemTests : IDisposable
         Assert.Equal("%PDF-1.4", await File.ReadAllTextAsync(loaded.Path, ct));
         Assert.Empty(loaded.Pages);
     }
+
+    [Fact]
+    public async Task A_name_of_its_own_replaces_the_file_name_and_is_kept_in_the_schedule_file()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var source = Path.Combine(_dir, "2026-12-27 v3 final.pptx");
+        await File.WriteAllTextAsync(source, "x", ct);
+        var item = new PresentationItem(source) { SlideNumbers = "2-4" };
+        Assert.Equal(("2026-12-27 v3 final.pptx", (string?)null, "2026-12-27 v3 final.pptx (slides 2-4)"), (item.Name, item.OwnName, item.Title));
+
+        var changed = new List<string?>();
+        item.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+        item.Name = "  Sermon  ";
+        Assert.Equal(("Sermon", "Sermon", "Sermon"), (item.Name, item.OwnName, item.Title));
+        Assert.Equal(["Name", "Title"], changed);
+
+        // The same goes for the other items that are named after their file.
+        var picture = new ImageItem(Path.Combine(_dir, "IMG_0412.jpg")) { Name = "Welcome" };
+        var video = new VideoItem(Path.Combine(_dir, "clip.mp4")) { Name = "Mission film" };
+        var audio = new AudioItem(Path.Combine(_dir, "track 7.mp3")) { Name = "Music before the service" };
+        Assert.Equal(["Welcome", "Mission film", "Music before the service"], [picture.Title, video.Title, audio.Title]);
+        Assert.Equal("Welcome", Assert.Single(picture.BuildSlides(new SlideOptions())).Label);
+
+        // A copy and the schedule file keep the name, next to the name of the file.
+        var copy = Assert.IsType<PresentationItem>(ScheduleItemTypes.Copy(item));
+        Assert.Equal(("Sermon", "2026-12-27 v3 final.pptx"), (copy.Title, copy.FileName));
+        var schedule = new Schedule();
+        schedule.Items.Add(item);
+        schedule.Items.Add(new PresentationItem(source));
+        var path = Path.Combine(_dir, "named.cbschedule");
+        await ScheduleFile.SaveAsync(schedule, path, embedMedia: true, ct);
+        var loaded = (await ScheduleFile.LoadAsync(path, Path.Combine(_dir, "media"), ct)).Items.Cast<PresentationItem>().ToList();
+        Assert.Equal(["Sermon", "2026-12-27 v3 final.pptx"], loaded.Select(i => i.Title));
+        Assert.Equal(["Sermon", null], loaded.Select(i => i.OwnName));
+        Assert.Equal(["Welcome", "Mission film", "Music before the service"],
+            new ScheduleItem[] { picture, video, audio }.Select(i => ScheduleItemTypes.Copy(i)!.Title));
+
+        // An empty name, or the file's own, gives the file's name back.
+        item.Name = " ";
+        Assert.Equal((null, "2026-12-27 v3 final.pptx (slides 2-4)"), (item.OwnName, item.Title));
+        item.Name = "2026-12-27 v3 final.pptx";
+        Assert.Null(item.OwnName);
+    }
 }

@@ -83,6 +83,18 @@ internal sealed class FakeDialogs : IDialogService
     /// <summary>Answers to "save the changes?"; without one, <see cref="ConfirmResults"/> says whether they can be lost.</summary>
     public Queue<UnsavedChoice> SaveChoices { get; } = new();
 
+    /// <summary>The names typed when asked for one; null is Cancel, and so is nothing left.</summary>
+    public Queue<string?> Names { get; } = new();
+
+    /// <summary>What was asked: the name to start from, and the line of explanation.</summary>
+    public List<(string Name, string? Hint)> NameQuestions { get; } = [];
+
+    public Task<string?> AskNameAsync(string title, string label, string name, string? hint = null)
+    {
+        NameQuestions.Add((name, hint));
+        return Task.FromResult(Names.TryDequeue(out var answer) ? answer : null);
+    }
+
     public async Task<UnsavedChoice> AskToSaveAsync(string title, string message)
     {
         if (SaveChoices.TryDequeue(out var choice))

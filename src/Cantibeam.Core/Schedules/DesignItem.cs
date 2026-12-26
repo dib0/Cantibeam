@@ -91,7 +91,7 @@ public sealed record DesignPage(IReadOnlyList<DesignElement> Elements)
 }
 
 /// <summary>Slides made in Cantibeam itself, with text boxes, pictures and shapes anywhere on the screen.</summary>
-public sealed class DesignItem(string title, IReadOnlyList<DesignPage> pages) : TimedItem
+public sealed class DesignItem(string title, IReadOnlyList<DesignPage> pages) : TimedItem, INamedItem
 {
     public const int MaxPages = 100;
     public const int MaxElements = 100;

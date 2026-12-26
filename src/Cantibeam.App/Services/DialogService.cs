@@ -43,6 +43,8 @@ public sealed class DialogService(Window owner, AppServices services) : IDialogS
 
     public Task<UnsavedChoice> AskToSaveAsync(string title, string message) => MessageWindow.AskToSaveAsync(owner, title, message);
 
+    public Task<string?> AskNameAsync(string title, string label, string name, string? hint = null) => new NameWindow(title, label, name, hint).ShowDialog<string?>(owner);
+
     public async Task<Song?> EditSongAsync(Song song)
     {
         var vm = await SongEditorAsync(song);

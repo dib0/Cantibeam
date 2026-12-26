@@ -306,4 +306,83 @@ public class SlideshowTests
         Assert.StartsWith("Each picture shows for 1 seconds; after the last one", vm.Summary, StringComparison.Ordinal);
         Assert.Equal(15, new SlideshowViewModel("x", 15, true).Seconds);
     }
+
+    [Fact]
+    public Task A_slide_dragged_from_the_preview_becomes_an_item_where_it_is_dropped() => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        var vm = h.Vm;
+        var deck = Deck(h);
+        vm.InsertItem(deck, 0);
+        vm.InsertItem(new TextItem("Welcome", "Good morning"), 0);
+        vm.SelectedScheduleItem = deck;
+        Assert.True(vm.IsPresentationPreviewed);
+
+        // The third slide, dropped above the first item; the presentation keeps all its slides.
+        var part = Assert.IsType<PresentationItem>(vm.SlideItem(vm.Preview.Slides[2]));
+        vm.InsertItem(part, 0);
+        Assert.Equal(["news.pdf (slides 3)", "Welcome", "news.pdf"], vm.ScheduleItems.Select(i => i.Title));
+        Assert.Same(part, vm.SelectedScheduleItem);
+        Assert.Equal(deck.Pages[2], Assert.Single(vm.Preview.Slides).ImagePath);
+        Assert.Null(deck.SlideNumbers);
+        vm.UndoCommand.Execute(null);
+        Assert.Equal(["Welcome", "news.pdf"], vm.ScheduleItems.Select(i => i.Title));
+
+        // Slides of other items are not dragged: there is nothing to take apart.
+        vm.SelectedScheduleItem = vm.ScheduleItems[0];
+        Assert.False(vm.IsPresentationPreviewed);
+        Assert.Null(vm.SlideItem(vm.Preview.Slides[0]));
+        Assert.Null(vm.SlideItem(null));
+    });
+
+    [Fact]
+    public Task An_item_gets_a_name_of_its_own_in_the_schedule() => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        var vm = h.Vm;
+        Assert.False(vm.RenameItemCommand.CanExecute(null));
+        var deck = Deck(h);
+        vm.InsertItem(deck, 0);
+        Assert.True(vm.RenameItemCommand.CanExecute(null));
+
+        h.Dialogs.Names.Enqueue(" Sermon ");
+        await vm.RenameItemCommand.ExecuteAsync(null);
+        Assert.Equal(("news.pdf", "Leave the name empty to show the name of the file again."), h.Dialogs.NameQuestions[^1]);
+        Assert.Equal("Sermon", vm.ScheduleItems[0].Title);
+        Assert.Same(deck, vm.SelectedScheduleItem);
+        Assert.True(vm.Document.IsModified);
+
+        // A slide taken out of it says which slide of the file it is.
+        vm.Preview.SelectedIndex = 1;
+        vm.CopySlideCommand.Execute(null);
+        Assert.Equal(["Sermon", "news.pdf (slides 2)"], vm.ScheduleItems.Select(i => i.Title));
+        vm.UndoCommand.Execute(null);
+
+        vm.UndoCommand.Execute(null);
+        Assert.Equal("news.pdf", vm.ScheduleItems[0].Title);
+        vm.RedoCommand.Execute(null);
+        Assert.Equal("Sermon", vm.ScheduleItems[0].Title);
+
+        // Cancel and the same name change nothing; an empty name gives the file's name back.
+        vm.SelectedScheduleItem = deck;
+        await vm.RenameItemCommand.ExecuteAsync(null);
+        h.Dialogs.Names.Enqueue("Sermon");
+        await vm.RenameItemCommand.ExecuteAsync(null);
+        Assert.Equal(("Sermon", "Edit “news.pdf”"), (deck.Title, vm.Document.UndoDescription));
+        h.Dialogs.Names.Enqueue(string.Empty);
+        await vm.RenameItemCommand.ExecuteAsync(null);
+        Assert.Equal(("news.pdf", (string?)null), (deck.Title, deck.OwnName));
+
+        // An announcement is renamed too, but keeps its name when none is given; a song is called what it is.
+        var text = new TextItem("Welcome", "Good morning");
+        vm.InsertItem(text, 0);
+        h.Dialogs.Names.Enqueue("  ");
+        await vm.RenameItemCommand.ExecuteAsync(null);
+        Assert.Equal(("Welcome", (string?)null), (text.Title, h.Dialogs.NameQuestions[^1].Hint));
+        h.Dialogs.Names.Enqueue("Notices");
+        await vm.RenameItemCommand.ExecuteAsync(null);
+        Assert.Equal("Notices", vm.ScheduleItems[0].Title);
+        vm.InsertItem(new SongItem(new Cantibeam.Core.Songs.Song { Title = "Amazing Grace", Lyrics = "Amazing grace" }), 0);
+        Assert.False(vm.RenameItemCommand.CanExecute(null));
+    });
 }

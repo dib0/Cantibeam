@@ -68,7 +68,7 @@ public sealed record CountdownSpec
     }
 }
 
-public sealed class CountdownItem(string title, CountdownSpec spec) : ScheduleItem
+public sealed class CountdownItem(string title, CountdownSpec spec) : ScheduleItem, INamedItem
 {
     public string Name { get; set; } = title;
 

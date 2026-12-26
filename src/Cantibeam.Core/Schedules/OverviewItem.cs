@@ -5,7 +5,7 @@ namespace Cantibeam.Core.Schedules;
 /// congregation sees what is coming. As a hymn board (liedbord) it shows only the songs, by song book, number and
 /// the verses chosen: "Psalm 42: 1, 3". It follows the schedule, so it is always up to date.
 /// </summary>
-public sealed class OverviewItem(string title) : ScheduleItem
+public sealed class OverviewItem(string title) : ScheduleItem, INamedItem
 {
     /// <summary>The most lines on one overview slide; a longer schedule is spread evenly over more slides.</summary>
     public const int MaxLinesPerSlide = 12;

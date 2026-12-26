@@ -375,7 +375,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     public SlideDeckViewModel Live => LiveControl.Deck;
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(RemoveFromScheduleCommand), nameof(MoveUpCommand), nameof(MoveDownCommand), nameof(GoLiveCommand), nameof(GoLiveAtCommand), nameof(EditScheduleItemCommand), nameof(EditItemActionsCommand), nameof(ToggleSheetMusicCommand), nameof(ChooseSheetMusicCommand), nameof(CopyItemCommand))]
+    [NotifyCanExecuteChangedFor(nameof(RemoveFromScheduleCommand), nameof(MoveUpCommand), nameof(MoveDownCommand), nameof(GoLiveCommand), nameof(GoLiveAtCommand), nameof(EditScheduleItemCommand), nameof(EditItemActionsCommand), nameof(ToggleSheetMusicCommand), nameof(ChooseSheetMusicCommand), nameof(CopyItemCommand), nameof(RenameItemCommand))]
     [NotifyPropertyChangedFor(nameof(IsSheetMusicShown))]
     public partial ScheduleItem? SelectedScheduleItem { get; set; }
 

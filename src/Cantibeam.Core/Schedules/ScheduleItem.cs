@@ -47,6 +47,16 @@ public sealed record SlideOptions
     public IReadOnlyList<ScheduleItem> ScheduleItems { get; init; } = [];
 }
 
+/// <summary>
+/// An item the user can give a name of their own in the schedule. A song and a Bible passage are not: they are called
+/// what they are.
+/// </summary>
+public interface INamedItem
+{
+    /// <summary>The name in the schedule. For an item named after its file, an empty name gives the file's name back.</summary>
+    string Name { get; set; }
+}
+
 /// <summary>An entry in the order of service.</summary>
 public abstract class ScheduleItem : System.ComponentModel.INotifyPropertyChanged
 {
@@ -72,6 +82,20 @@ public abstract class ScheduleItem : System.ComponentModel.INotifyPropertyChange
                 field = value;
                 PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(Problem)));
             }
+        }
+    }
+
+    /// <summary>
+    /// Keeps the name the user gave an item that is named after its file: a blank name, or the file's own, is none.
+    /// </summary>
+    protected void SetOwnName(ref string? field, string? value, string fileName)
+    {
+        var name = string.IsNullOrWhiteSpace(value) || string.Equals(value.Trim(), fileName, StringComparison.Ordinal) ? null : value.Trim();
+        if (!string.Equals(field, name, StringComparison.Ordinal))
+        {
+            field = name;
+            OnPropertyChanged(nameof(INamedItem.Name));
+            OnPropertyChanged(nameof(Title));
         }
     }
 

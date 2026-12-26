@@ -1519,5 +1519,9 @@
   "Downloading schedule": "Téléchargement du déroulement",
   "Asking the portal for “{0}”...": "Demande de « {0} » au portail...",
   "Downloading “{0}”: {1} of {2} MB": "Téléchargement de « {0} » : {1} sur {2} Mo",
-  "Downloading “{0}”: {1} MB": "Téléchargement de « {0} » : {1} Mo"
+  "Downloading “{0}”: {1} MB": "Téléchargement de « {0} » : {1} Mo",
+  "Rename": "Renommer",
+  "Rename...": "Renommer...",
+  "Rename schedule item": "Renommer un élément du déroulement",
+  "Leave the name empty to show the name of the file again.": "Sans nom, le nom du fichier est affiché à nouveau."
 }

@@ -21,6 +21,7 @@ public partial class ShortcutsWindow : Window
         ("Space, Esc", "In the Live panel: next slide, clear live"),
         ("Shift+F10", "Menu of the selected song or schedule item"),
         ("Alt+Up, Alt+Down", "Move schedule item"),
+        ("F2", "Rename schedule item"),
         ("Delete", "Remove schedule item"),
     ];
 

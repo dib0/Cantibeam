@@ -632,4 +632,31 @@ public sealed class DialogServiceTests
         queleaWindow.Close();
         Assert.False(queleaWindow.IsVisible);
     });
+
+    [Fact]
+    public Task The_name_window_returns_what_was_typed_and_nothing_on_cancel() => UI.Run(async () =>
+    {
+        using var h = await Harness.CreateAsync();
+        var asked = h.Dialogs.AskNameAsync("Rename", "Name in the schedule", "news.pptx", "Leave the name empty to show the name of the file again.");
+        var window = await Find.Dialog<NameWindow>(h.Owner);
+        Assert.Equal("Rename", window.Title);
+        var box = Assert.Single(window.GetLogicalDescendants().OfType<TextBox>());
+        Assert.Equal("news.pptx", box.Text);
+        Assert.Contains(window.GetLogicalDescendants().OfType<TextBlock>(), t => t.Text == "Leave the name empty to show the name of the file again.");
+        box.Text = "Sermon";
+        Find.Click(window, "OK");
+        Assert.Equal("Sermon", await asked);
+
+        // An emptied box is an answer too; Cancel is none.
+        asked = h.Dialogs.AskNameAsync("Rename", "Name in the schedule", "Sermon");
+        window = await Find.Dialog<NameWindow>(h.Owner);
+        Assert.Single(window.GetLogicalDescendants().OfType<TextBlock>(), t => t.Text is { Length: > 0 } text && text != "OK" && text != "Cancel");
+        Assert.Single(window.GetLogicalDescendants().OfType<TextBox>()).Text = null;
+        Find.Click(window, "OK");
+        Assert.Equal(string.Empty, await asked);
+
+        asked = h.Dialogs.AskNameAsync("Rename", "Name in the schedule", "Sermon");
+        Find.Click(await Find.Dialog<NameWindow>(h.Owner), "Cancel");
+        Assert.Null(await asked);
+    });
 }

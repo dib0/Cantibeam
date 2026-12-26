@@ -1519,5 +1519,9 @@
   "Downloading schedule": "Liturgie downloaden",
   "Asking the portal for “{0}”...": "“{0}” opvragen bij het portaal...",
   "Downloading “{0}”: {1} of {2} MB": "“{0}” downloaden: {1} van {2} MB",
-  "Downloading “{0}”: {1} MB": "“{0}” downloaden: {1} MB"
+  "Downloading “{0}”: {1} MB": "“{0}” downloaden: {1} MB",
+  "Rename": "Naam wijzigen",
+  "Rename...": "Naam wijzigen...",
+  "Rename schedule item": "Onderdeel van de liturgie een andere naam geven",
+  "Leave the name empty to show the name of the file again.": "Laat de naam leeg om weer de naam van het bestand te tonen."
 }
