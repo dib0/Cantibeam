@@ -123,6 +123,34 @@ public sealed class ClientErrorTests
     }
 
     [Fact]
+    public async Task Every_upload_says_what_its_bytes_are()
+    {
+        // Without a type Android calls the body a web form, and a firewall in front of the portal blocks the picture.
+        var types = new List<string?>();
+        var (client, _, _) = Client(r =>
+        {
+            types.Add(r.Content?.Headers.ContentType?.ToString());
+            return new HttpResponseMessage(HttpStatusCode.BadRequest);
+        });
+        var chat = new ChatClient(client);
+        byte[] jpeg = [0xFF, 0xD8, 0xFF, 0xE0, 1, 2];
+        byte[] png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1];
+        byte[] webp = [.. "RIFF"u8, 0, 0, 0, 0, .. "WEBP"u8, 1];
+
+        await FailsAsync(() => chat.SetPhotoAsync(jpeg, Ct));
+        await FailsAsync(() => chat.SetPhotoAsync(png, Ct));
+        await FailsAsync(() => chat.SetPhotoAsync(webp, Ct));
+        await FailsAsync(() => chat.SetPhotoAsync([1, 2, 3], Ct));
+        await FailsAsync(() => chat.UploadFileAsync(Guid.NewGuid(), [1, 2, 3], Ct));
+        await FailsAsync(() => client.UploadFileAsync(LibraryFileKind.Media, "images/a.png", () => new MemoryStream(png), DateTimeOffset.UtcNow, Ct));
+        await FailsAsync(() => client.UploadScheduleAsync(() => new MemoryStream([1]), new DateOnly(2027, 1, 3), "Service", Ct));
+        await FailsAsync(() => client.ReplaceScheduleAsync(Guid.NewGuid(), 1, () => new MemoryStream([1]), Ct));
+
+        Assert.Equal(["image/jpeg", "image/png", "image/webp", "application/octet-stream", "application/octet-stream",
+            "application/octet-stream", "application/octet-stream", "application/octet-stream"], types);
+    }
+
+    [Fact]
     public async Task Token_refresh_failures_are_told_apart()
     {
         async Task<PortalClientException> RefreshFails(Func<HttpResponseMessage> token)

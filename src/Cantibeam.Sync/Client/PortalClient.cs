@@ -187,13 +187,24 @@ public sealed class PortalClient : IDisposable
                 return true;
             }, cancellationToken, HttpCompletionOption.ResponseHeadersRead);
 
+    /// <summary>
+    /// Names what a body of plain bytes is. Without a type, Android's own HTTP stack calls every body a web form
+    /// ("application/x-www-form-urlencoded"), and a firewall in front of the portal then reads a picture as form
+    /// fields and blocks the request.
+    /// </summary>
+    internal static HttpContent Binary(HttpContent content, string type = "application/octet-stream")
+    {
+        content.Headers.ContentType = new MediaTypeHeaderValue(type);
+        return content;
+    }
+
     /// <summary>Uploads a library file; <paramref name="openContent"/> is called again if the request has to be repeated.</summary>
     public async Task<LibraryFileDto> UploadFileAsync(LibraryFileKind kind, string name, Func<Stream> openContent, DateTimeOffset modified, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(openContent);
         var list = await SendAsync(() =>
         {
-            var request = new HttpRequestMessage(HttpMethod.Put, Api($"library/{KindPath(kind)}/{EscapePath(kind, name)}")) { Content = new StreamContent(openContent()) };
+            var request = new HttpRequestMessage(HttpMethod.Put, Api($"library/{KindPath(kind)}/{EscapePath(kind, name)}")) { Content = Binary(new StreamContent(openContent())) };
             request.Headers.Add("X-Modified", modified.ToString("O", CultureInfo.InvariantCulture));
             return request;
         }, r => JsonAsync(r, SyncJsonContext.Default.ListLibraryFileDto, cancellationToken), cancellationToken).ConfigureAwait(false);
@@ -252,7 +263,7 @@ public sealed class PortalClient : IDisposable
         ArgumentException.ThrowIfNullOrWhiteSpace(title);
         return SendAsync(() => new HttpRequestMessage(HttpMethod.Post, Api(string.Create(CultureInfo.InvariantCulture, $"schedules?date={date:yyyy-MM-dd}&title={Uri.EscapeDataString(title.Trim())}")))
         {
-            Content = new StreamContent(openFile()),
+            Content = Binary(new StreamContent(openFile())),
         }, r => JsonAsync(r, SyncJsonContext.Default.ScheduleSummaryDto, cancellationToken), cancellationToken);
     }
 
@@ -266,7 +277,7 @@ public sealed class PortalClient : IDisposable
         ArgumentNullException.ThrowIfNull(openFile);
         return SendAsync(() => new HttpRequestMessage(HttpMethod.Put, Api(string.Create(CultureInfo.InvariantCulture, $"schedules/{id}/package?version={version}")))
         {
-            Content = new StreamContent(openFile()),
+            Content = Binary(new StreamContent(openFile())),
         }, r => JsonAsync(r, SyncJsonContext.Default.ScheduleSummaryDto, cancellationToken), cancellationToken);
     }
 

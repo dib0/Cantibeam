@@ -25,8 +25,17 @@ public sealed class ChatClient(PortalClient portal)
 
     /// <summary>Sets the profile photo: a small JPEG, PNG or WebP picture.</summary>
     public Task<ChatAccountDto> SetPhotoAsync(byte[] picture, CancellationToken cancellationToken = default) =>
-        portal.SendAsync(() => new HttpRequestMessage(HttpMethod.Put, Api("photo")) { Content = new ByteArrayContent(picture) },
+        portal.SendAsync(() => new HttpRequestMessage(HttpMethod.Put, Api("photo")) { Content = PortalClient.Binary(new ByteArrayContent(picture), PictureType(picture)) },
             r => ReadAsync(r, Json.ChatAccountDto, cancellationToken), cancellationToken);
+
+    /// <summary>The kind of picture, read from its first bytes; plain bytes when it is none the portal takes.</summary>
+    internal static string PictureType(ReadOnlySpan<byte> picture) => picture switch
+    {
+        [0xFF, 0xD8, 0xFF, ..] => "image/jpeg",
+        [0x89, (byte)'P', (byte)'N', (byte)'G', ..] => "image/png",
+        [(byte)'R', (byte)'I', (byte)'F', (byte)'F', _, _, _, _, (byte)'W', (byte)'E', (byte)'B', (byte)'P', ..] => "image/webp",
+        _ => "application/octet-stream",
+    };
 
     public Task RemovePhotoAsync(CancellationToken cancellationToken = default) => DeleteAsync("photo", cancellationToken);
 
@@ -121,7 +130,7 @@ public sealed class ChatClient(PortalClient portal)
 
     /// <summary>Uploads a file that is already encrypted, to send in a message next.</summary>
     public Task<ChatFileDto> UploadFileAsync(Guid id, byte[] cipher, CancellationToken cancellationToken = default) =>
-        portal.SendAsync(() => new HttpRequestMessage(HttpMethod.Post, Api($"conversations/{id}/files")) { Content = new ByteArrayContent(cipher) },
+        portal.SendAsync(() => new HttpRequestMessage(HttpMethod.Post, Api($"conversations/{id}/files")) { Content = PortalClient.Binary(new ByteArrayContent(cipher)) },
             r => ReadAsync(r, Json.ChatFileDto, cancellationToken), cancellationToken);
 
     /// <summary>The encrypted content of a shared file; null when the portal no longer has it.</summary>
