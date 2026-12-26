@@ -401,6 +401,12 @@ Fill in an e-mail address under *Invite someone by e-mail* and choose *Send invi
 
 *Linked apps* shows every Cantibeam computer that is linked, who linked it and when it last synced. *Unlink* stops a
 computer from syncing at once. Members see and can unlink their own linked apps.
+A chat bridge passes a member's chats on to another chat system, such as Matrix (see
+[matrix-cantibeam](https://github.com/dib0/matrix-cantibeam)). Every member can link one to their own chats: the
+bridge gives a link, the portal asks for approval and shows a code, and the member gives that code and their chat
+password to the bridge. A bridge reaches that member's chats and nothing else. It is listed here as *Chat bridge*;
+*Unlink* stops it at once. Mind that the messages are readable on the bridge's server, and are stored by the other
+chat system from there on.
 
 ### Settings
 

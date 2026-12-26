@@ -429,6 +429,12 @@ trek je er een in.
 *Gekoppelde apps* toont elke gekoppelde Cantibeam-computer, wie hem heeft gekoppeld en wanneer hij voor het laatst
 heeft gesynchroniseerd. *Ontkoppelen* laat een computer meteen stoppen met synchroniseren. Leden zien hun eigen
 gekoppelde apps en kunnen die ontkoppelen.
+Een chatbridge geeft de chats van een lid door aan een ander chatsysteem, zoals Matrix (zie
+[matrix-cantibeam](https://github.com/dib0/matrix-cantibeam)). Elk lid kan er een koppelen aan de eigen chats: de
+bridge geeft een link, het portaal vraagt om goedkeuring en toont een code, en het lid geeft die code en het eigen
+chatwachtwoord aan de bridge. Een bridge kan bij de chats van dat lid en bij niets anders. Hij staat hier als
+*Chatbridge*; *Ontkoppelen* stopt hem meteen. Let op: de berichten zijn leesbaar op de server van de bridge, en worden
+vanaf daar door het andere chatsysteem bewaard.
 
 ### Instellingen
 

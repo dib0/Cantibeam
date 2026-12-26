@@ -429,6 +429,12 @@ han aceptado; *Retirar* anula una.
 *Aplicaciones vinculadas* muestra cada ordenador de Cantibeam vinculado, quién lo vinculó y cuándo se sincronizó por
 última vez. *Desvincular* hace que un ordenador deje de sincronizarse inmediatamente. Los miembros ven sus propias
 aplicaciones vinculadas y pueden desvincularlas.
+Una pasarela de chat pasa los chats de un miembro a otro sistema de chat, como Matrix (véase
+[matrix-cantibeam](https://github.com/dib0/matrix-cantibeam)). Cada miembro puede vincular una a sus propios chats: la
+pasarela da un enlace, el portal pide la aprobación y muestra un código, y el miembro da ese código y su contraseña de
+chat a la pasarela. Una pasarela accede a los chats de ese miembro y a nada más. Aparece aquí como *Pasarela de chat*;
+*Desvincular* la detiene al instante. Ten en cuenta que los mensajes se pueden leer en el servidor de la pasarela, y
+que a partir de ahí los guarda el otro sistema de chat.
 
 ### Ajustes
 

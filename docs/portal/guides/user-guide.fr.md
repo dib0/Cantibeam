@@ -449,6 +449,12 @@ est valable 7 jours. *Invitations en attente* affiche les invitations qui n'ont 
 *Applications liées* affiche chaque ordinateur Cantibeam lié, qui l'a lié et quand il s'est synchronisé pour la
 dernière fois. *Délier* empêche immédiatement un ordinateur de se synchroniser. Les membres voient leurs propres
 applications liées et peuvent les délier.
+Une passerelle de discussion transmet les discussions d'un membre à un autre système de discussion, comme Matrix (voir
+[matrix-cantibeam](https://github.com/dib0/matrix-cantibeam)). Chaque membre peut en lier une à ses propres
+discussions : la passerelle donne un lien, le portail demande l'approbation et affiche un code, et le membre donne ce
+code et son mot de passe de discussion à la passerelle. Une passerelle n'accède qu'aux discussions de ce membre. Elle
+figure ici comme *Passerelle de discussion* ; *Délier* l'arrête immédiatement. Attention : les messages sont lisibles
+sur le serveur de la passerelle, et sont ensuite conservés par l'autre système de discussion.
 
 ### Réglages
 

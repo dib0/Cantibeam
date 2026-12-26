@@ -443,6 +443,12 @@ Einladung ist 7 Tage gültig. *Offene Einladungen* zeigt die Einladungen, die no
 *Verknüpfte Apps* zeigt jeden verknüpften Cantibeam-Computer, wer ihn verknüpft hat und wann er zuletzt
 synchronisiert hat. *Verknüpfung aufheben* beendet die Synchronisierung eines Computers sofort. Mitglieder sehen
 ihre eigenen verknüpften Apps und können deren Verknüpfung aufheben.
+Eine Chat-Bridge gibt die Chats eines Mitglieds an ein anderes Chatsystem wie Matrix weiter (siehe
+[matrix-cantibeam](https://github.com/dib0/matrix-cantibeam)). Jedes Mitglied kann eine mit den eigenen Chats
+verknüpfen: Die Bridge gibt einen Link, das Portal bittet um Zustimmung und zeigt einen Code, und das Mitglied gibt
+diesen Code und das eigene Chat-Passwort der Bridge. Eine Bridge erreicht die Chats dieses Mitglieds und sonst nichts.
+Sie steht hier als *Chat-Bridge*; *Verknüpfung aufheben* beendet sie sofort. Beachte: Die Nachrichten sind auf dem
+Server der Bridge lesbar und werden von dort an vom anderen Chatsystem gespeichert.
 
 ### Einstellungen
 
