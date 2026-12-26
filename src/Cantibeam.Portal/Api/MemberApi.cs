@@ -61,6 +61,9 @@ public static class MemberApiEndpoints
             await ReadAsync(http, json.NewItemRequest).ConfigureAwait(false) is { } request
                 ? Results.Json(await planner.AddItemAsync(User(http), id, request, http.RequestAborted).ConfigureAwait(false), json.MemberScheduleDetailDto)
                 : Results.BadRequest());
+        // A file shared from the phone: the body is the file itself, its name is in the address.
+        api.MapPost("/schedules/{id:guid}/files", async (HttpContext http, Guid id, MemberPlanner planner, [FromQuery] string? name) =>
+            Results.Json(await planner.AddFileAsync(User(http), id, http.Request.Body, name, http.Request.ContentType, http.RequestAborted).ConfigureAwait(false), json.MemberScheduleDetailDto));
         api.MapPost("/schedules/{id:guid}/items/move", async (HttpContext http, Guid id, MemberPlanner planner) =>
             await ReadAsync(http, json.MoveItemRequest).ConfigureAwait(false) is { } request
                 ? Results.Json(await planner.MoveItemAsync(User(http), id, request.From, request.To, http.RequestAborted).ConfigureAwait(false), json.MemberScheduleDetailDto)

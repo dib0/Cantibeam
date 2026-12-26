@@ -65,6 +65,31 @@
             <string>Editor</string>
         </dict>
     </array>
+    <!--
+        Files from other apps: "Open in Cantibeam" in the share sheet hands the app a copy, and the app asks which
+        schedule or chat it goes to.
+    -->
+    <key>CFBundleDocumentTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeName</key>
+            <string>File</string>
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+            <key>LSHandlerRank</key>
+            <string>Alternate</string>
+            <key>LSItemContentTypes</key>
+            <array>
+                <string>public.image</string>
+                <string>public.audiovisual-content</string>
+                <string>com.adobe.pdf</string>
+                <string>public.presentation</string>
+                <string>public.data</string>
+            </array>
+        </dict>
+    </array>
+    <key>LSSupportsOpeningDocumentsInPlace</key>
+    <false/>
     <!-- The app only talks to the portal over https, with standard encryption. -->
     <key>NSFaceIDUsageDescription</key>
     <string>Cantibeam uses Face ID to unlock the app when you turned that on.</string>

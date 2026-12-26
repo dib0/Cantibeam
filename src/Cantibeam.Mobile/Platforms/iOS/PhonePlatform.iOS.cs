@@ -9,6 +9,58 @@ namespace Cantibeam.Mobile;
 /// <summary>Notifications on iOS.</summary>
 public sealed partial class PhonePlatform
 {
+    /// <summary>
+    /// Another app opened a file in Cantibeam (iOS put a copy in the app's Inbox folder). False for anything that is
+    /// not a file, such as the address the portal answers to after signing in.
+    /// </summary>
+    internal static bool Opened(Foundation.NSUrl? url)
+    {
+        if (url is not { IsFileUrl: true, Path: { } path })
+        {
+            return false;
+        }
+
+        _ = Task.Run(async () =>
+        {
+            byte[]? data = null;
+            var scoped = url.StartAccessingSecurityScopedResource();
+            try
+            {
+                await using var stream = File.OpenRead(path);
+                data = await ReadSharedAsync(stream);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // The page says the file could not be read.
+            }
+            finally
+            {
+                if (scoped)
+                {
+                    url.StopAccessingSecurityScopedResource();
+                }
+            }
+
+            try
+            {
+                // The copy iOS made for the app has done its work.
+                if (path.Contains("/Inbox/", StringComparison.Ordinal))
+                {
+                    File.Delete(path);
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // It stays until iOS clears it.
+            }
+
+            var name = Path.GetFileName(path);
+            var type = UniformTypeIdentifiers.UTType.CreateFromExtension(Path.GetExtension(name).TrimStart('.'))?.PreferredMimeType;
+            MainThread.BeginInvokeOnMainThread(() => Receive([(name, type, data)]));
+        });
+        return true;
+    }
+
     /// <summary>The name of the background check; also listed in Info.plist.</summary>
     internal const string NewsTask = "com.cantibeam.app.news";
 

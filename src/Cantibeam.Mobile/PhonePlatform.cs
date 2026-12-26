@@ -30,6 +30,62 @@ public sealed partial class PhonePlatform : IMobilePlatform
         }
     }
 
+    private static readonly List<PickedFile> SharedFiles = [];
+    private static int _sharedCount;
+
+    /// <inheritdoc />
+    public IReadOnlyList<PickedFile> TakeSharedFiles()
+    {
+        lock (SharedFiles)
+        {
+            PickedFile[] taken = [.. SharedFiles];
+            SharedFiles.Clear();
+            return taken;
+        }
+    }
+
+    /// <summary>
+    /// Another app shared files with Cantibeam: the app opens the page that asks where they go, now or as soon as
+    /// it has started and is unlocked. A file that could not be read comes without content, and the page says so.
+    /// Files that come before the page took the earlier ones join them.
+    /// </summary>
+    internal static void Receive(IEnumerable<(string? Name, string? ContentType, byte[]? Data)> files)
+    {
+        lock (SharedFiles)
+        {
+            foreach (var (name, contentType, data) in files)
+            {
+                // Only the file's own name: never a path from another app.
+                var safe = Path.GetFileName((name ?? string.Empty).Replace('\\', '/'));
+                SharedFiles.Add(new PickedFile(string.IsNullOrWhiteSpace(safe) ? "file" : safe, string.IsNullOrEmpty(contentType) ? "application/octet-stream" : contentType, data ?? []));
+            }
+        }
+
+        Route(string.Create(CultureInfo.InvariantCulture, $"{IMobilePlatform.ShareRoute}?n={Interlocked.Increment(ref _sharedCount)}"));
+    }
+
+    /// <summary>
+    /// Reads a shared file into memory; null when it is more than <paramref name="room"/> bytes, which is what the
+    /// files read before it left of what the app takes.
+    /// </summary>
+    internal static async Task<byte[]?> ReadSharedAsync(Stream stream, long room = IMobilePlatform.MaxSharedBytes)
+    {
+        using var bytes = new MemoryStream();
+        var buffer = new byte[81920];
+        int read;
+        while ((read = await stream.ReadAsync(buffer)) > 0)
+        {
+            if (bytes.Length + read > room)
+            {
+                return null;
+            }
+
+            bytes.Write(buffer, 0, read);
+        }
+
+        return bytes.ToArray();
+    }
+
     private static int _own;
     private static bool _skipped;
 

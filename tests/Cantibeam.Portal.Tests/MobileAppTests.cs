@@ -108,6 +108,23 @@ internal sealed class TestPhone(WebFixture web) : IMobilePlatform
         RouteRequested?.Invoke();
     }
 
+    private readonly List<PickedFile> _shared = [];
+    private int _sharedCount;
+
+    public IReadOnlyList<PickedFile> TakeSharedFiles()
+    {
+        PickedFile[] taken = [.. _shared];
+        _shared.Clear();
+        return taken;
+    }
+
+    /// <summary>The person shares one or more files with Cantibeam from another app.</summary>
+    public void ShareWithCantibeam(params PickedFile[] files)
+    {
+        _shared.AddRange(files);
+        Tap($"{IMobilePlatform.ShareRoute}?n={++_sharedCount}");
+    }
+
     /// <summary>The phone's clock, as the app lock reads it.</summary>
     public ShiftedClock Clock { get; } = new();
 

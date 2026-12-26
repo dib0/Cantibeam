@@ -1,0 +1,228 @@
+@page "/share"
+@inject ChatSession Chat
+@inject IMobilePlatform Platform
+@* Files shared with Cantibeam from another app: the person chooses the schedule or the chat they go to. *@
+
+<header class="page-head">
+    <h1>@T("Share with Cantibeam")</h1>
+</header>
+<Messages Error="@Error" />
+
+@if (!Loaded)
+{
+    <p class="loading" role="status">@T("Loading...")</p>
+}
+else if (files.Count == 0)
+{
+    <p class="empty">@T("There is no file to share.")</p>
+    <a class="btn btn-wide" href="">@T("Close")</a>
+}
+else if (Usable.Count == 0)
+{
+    <ul class="rows">
+        @foreach (var file in files)
+        {
+            <li><span class="row"><span class="row-main"><span class="row-title">@file.Name</span></span></span></li>
+        }
+    </ul>
+    <p class="alert alert-error" role="alert">@T("These files could not be read, or they are too large to share.")</p>
+    <a class="btn btn-wide" href="">@T("Close")</a>
+}
+else
+{
+    <ul class="rows shared-files">
+        @foreach (var file in files)
+        {
+            <li>
+                <span class="row">
+                    <span class="row-main">
+                        <span class="row-title">@file.Name</span>
+                        <span class="row-sub">@(file.Data.Length == 0 ? T("Could not be read, or too large to share") : Size(file.Data.Length))</span>
+                    </span>
+                </span>
+            </li>
+        }
+    </ul>
+    @if (Busy)
+    {
+        <p class="loading" role="status">@T("Sending...")</p>
+    }
+
+    <h2>@T("Add to a schedule")</h2>
+    @if (Fitting.Count == 0)
+    {
+        <p class="hint">@T("A schedule takes pictures, videos, music, PDF and PowerPoint files. These files can go to a chat.")</p>
+    }
+    else if (schedules.Count == 0)
+    {
+        <p class="empty">@T("No schedules planned yet.")</p>
+    }
+    else
+    {
+        @if (Fitting.Count < Usable.Count)
+        {
+            <p class="hint">@T("Only the pictures, videos, music, PDF and PowerPoint files are added to a schedule.")</p>
+        }
+        <ul class="rows">
+            @foreach (var schedule in schedules)
+            {
+                <li>
+                    <button type="button" class="row row-start" @onclick="() => ToScheduleAsync(schedule)" disabled="@Busy">
+                        <span class="row-main">
+                            <span class="row-title">@schedule.Title</span>
+                            <span class="row-sub">
+                                @Day(schedule.Date)
+                                @if (schedule.LockedBy is { } editor)
+                                {
+                                    <text> · @F("{0} is editing", editor)</text>
+                                }
+                            </span>
+                        </span>
+                    </button>
+                </li>
+            }
+        </ul>
+    }
+
+    <h2>@T("Send in a chat")</h2>
+    @if (Chat.Account is null)
+    {
+        <button type="button" class="btn btn-wide" @onclick="() => RunAsync(ChatsAsync)" disabled="@Busy">@T("Try again")</button>
+    }
+    else if (!Chat.IsUnlocked)
+    {
+        <ChatGate Opened="() => RunAsync(ChatsAsync)" />
+    }
+    else if (chats.Count == 0)
+    {
+        <p class="empty">@T("No chats yet.")</p>
+    }
+    else
+    {
+        <label for="share-text" class="visually-hidden">@T("A message to go with it")</label>
+        <textarea id="share-text" rows="2" maxlength="4000" placeholder="@T("A message to go with it")" @bind="text"></textarea>
+        <ul class="rows">
+            @foreach (var chat in chats)
+            {
+                <li>
+                    <button type="button" class="row row-start" @onclick="() => ToChatAsync(chat)" disabled="@Busy">
+                        <Avatar Name="@chat.Name" UserId="chat.OtherUserId" PhotoVersion="chat.PhotoVersion" />
+                        <span class="row-main">
+                            <span class="row-title">@chat.Name</span>
+                        </span>
+                    </button>
+                </li>
+            }
+        </ul>
+    }
+
+    <a class="btn btn-wide" href="">@T("Cancel")</a>
+}
+
+@code {
+    private readonly List<PickedFile> files = [];
+    private IReadOnlyList<MemberScheduleDto> schedules = [];
+    private IReadOnlyList<ChatConversationDto> chats = [];
+    private string text = string.Empty;
+    private int shown;
+
+    /// <summary>Counts what was shared since the app started, so more files show this page anew.</summary>
+    [SupplyParameterFromQuery(Name = "n")]
+    public int Number { get; set; }
+
+    // The files the phone could read.
+    private List<PickedFile> Usable => [.. files.Where(f => f.Data.Length > 0)];
+
+    // Those of them a schedule can show.
+    private List<PickedFile> Fitting => [.. Usable.Where(f => Cantibeam.Core.Schedules.ScheduleItemTypes.ForFile(f.Name) is not null)];
+
+    protected override async Task LoadAsync()
+    {
+        if (Take() && Usable.Count > 0)
+        {
+            await ListAsync();
+        }
+    }
+
+    // More files were shared while this page was open: they join the ones that wait here.
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Loaded && Number != shown && Take() && Usable.Count > 0)
+        {
+            await RunAsync(ListAsync);
+        }
+    }
+
+    private bool Take()
+    {
+        shown = Number;
+        var taken = Platform.TakeSharedFiles();
+        files.AddRange(taken);
+        return taken.Count > 0;
+    }
+
+    private async Task ListAsync()
+    {
+        schedules = Fitting.Count > 0 ? await Client.SchedulesAsync(DateOnly.FromDateTime(DateTime.Today)) : [];
+        await ChatsAsync();
+    }
+
+    // The chats are a second thing to ask the portal: without them the files can still go to a schedule.
+    private async Task ChatsAsync()
+    {
+        try
+        {
+            if (Chat.Account is null)
+            {
+                await Chat.StartAsync();
+            }
+
+            chats = Chat.IsUnlocked ? await Chat.ListAsync() : [];
+        }
+        catch (PortalClientException ex) when (ex.Failure != PortalFailure.Unlinked && Fitting.Count > 0)
+        {
+            chats = [];
+        }
+    }
+
+    // One file after the other, in the order they were shared. A file that went is taken off the list, so trying
+    // again after a refusal sends only what is left.
+    private async Task ToScheduleAsync(MemberScheduleDto schedule)
+    {
+        if (await RunAsync(async () =>
+            {
+                foreach (var file in Fitting)
+                {
+                    await Client.AddFileAsync(schedule.Id, file.Name, file.ContentType, file.Data);
+                    files.Remove(file);
+                }
+            }))
+        {
+            files.Clear();
+            Navigation.NavigateTo($"schedules/{schedule.Id}");
+        }
+    }
+
+    // The message goes with the first file; without files left it would have nothing to go with.
+    private async Task ToChatAsync(ChatConversationDto chat)
+    {
+        if (await RunAsync(async () =>
+            {
+                var open = await Chat.OpenAsync(chat.Id);
+                foreach (var file in Usable)
+                {
+                    await Chat.SendFileAsync(open, file, text.Trim());
+                    files.Remove(file);
+                    text = string.Empty;
+                }
+            }))
+        {
+            files.Clear();
+            Navigation.NavigateTo($"chat/{chat.Id}");
+        }
+    }
+
+    private string Size(long bytes) => bytes < 1024 * 1024
+        ? F("{0} kB", Math.Max(1, bytes / 1024))
+        : F("{0} MB", (bytes / (1024d * 1024)).ToString("0.#", Text.Culture));
+}

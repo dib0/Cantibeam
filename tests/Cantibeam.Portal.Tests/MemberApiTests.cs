@@ -391,6 +391,58 @@ public sealed class MemberApiTests
     }
 
     [Fact]
+    public async Task A_file_shared_from_the_phone_is_added_to_a_schedule()
+    {
+        await using var web = await WebFixture.CreateAsync();
+        await web.RegisterAsync();
+        var owner = await OwnerAsync(web);
+        var mark = await AddMemberAsync(web, owner);
+        using var phone = await FakePhone.LinkedAsync(web, mark.Id);
+        var id = (await phone.Client.CreateScheduleAsync(new NewScheduleRequest(new DateOnly(2027, 3, 7), "Morning service"), Ct)).Id;
+        await phone.Client.AddItemAsync(id, new NewItemRequest("text", Text: "Welcome"), Ct);
+        byte[] png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3, 4];
+
+        // A picture goes to the end, under its own name: a folder from the phone, or a type it made up, changes nothing.
+        var detail = await phone.Client.AddFileAsync(id, "/storage/emulated/0/DCIM/Flowers & candles.png", "not a type", png, Ct);
+        Assert.Equal(["text", "image"], detail.Items.Select(i => i.Kind));
+        Assert.Equal("Flowers & candles.png", detail.Items[1].Title);
+        Assert.Null(detail.LockedBy);
+        var stored = await WithAsync<ScheduleService, ScheduleDetail>(web, s => s.GetAsync(owner.Id, id, Ct));
+        var (path, name) = ScheduleService.FileOf(stored.Items[1]);
+        Assert.Equal("Flowers & candles.png", name);
+        var fileId = Cantibeam.Portal.Services.Storage.OrganisationFiles.FileIdOf(path)!.Value;
+        var opened = await WithAsync<ScheduleService, (Stream Content, string FileName, string ContentType)?>(web, s => s.OpenFileAsync(owner.Id, id, fileId, Ct));
+        await using (var content = opened!.Value.Content)
+        {
+            using var bytes = new MemoryStream();
+            await content.CopyToAsync(bytes, Ct);
+            Assert.Equal(png, bytes.ToArray());
+        }
+
+        // A PDF becomes a presentation.
+        Assert.Equal("presentation", (await phone.Client.AddFileAsync(id, "Order.pdf", "application/pdf", "%PDF-1.4"u8.ToArray(), Ct)).Items[^1].Kind);
+
+        // What Cantibeam cannot show is refused, with nothing kept and the schedule left free.
+        foreach (var other in new[] { "notes.txt", "", "program.exe" })
+        {
+            var refused = await Assert.ThrowsAsync<PortalClientException>(() => phone.Client.AddFileAsync(id, other, "text/plain", [1, 2, 3], Ct));
+            Assert.Equal(PortalFailure.Refused, refused.Failure);
+            Assert.Contains("cannot show this kind of file", refused.Message, StringComparison.Ordinal);
+        }
+
+        Assert.Equal(3, (await phone.Client.ScheduleAsync(id, Ct)).Items.Count);
+        Assert.Equal(PortalFailure.Refused, (await Assert.ThrowsAsync<PortalClientException>(() => phone.Client.AddFileAsync(Guid.NewGuid(), "a.png", "image/png", png, Ct))).Failure);
+
+        // While someone edits the schedule on the portal the file waits.
+        await WithAsync<ScheduleService, LockResult>(web, s => s.AcquireLockAsync(owner.Id, id, Ct));
+        var busy = await Assert.ThrowsAsync<PortalClientException>(() => phone.Client.AddFileAsync(id, "later.png", "image/png", png, Ct));
+        Assert.Equal(PortalFailure.Changed, busy.Failure);
+        Assert.Contains("Olivia Owner", busy.Message, StringComparison.Ordinal);
+        await WithAsync<ScheduleService>(web, s => s.ReleaseLockAsync(owner.Id, id, Ct));
+        Assert.Equal(4, (await phone.Client.AddFileAsync(id, "later.png", "image/png", png, Ct)).Items.Count);
+    }
+
+    [Fact]
     public async Task Refusals_come_in_the_members_language_and_never_break_someone_elses_editing()
     {
         await using var web = await WebFixture.CreateAsync();

@@ -39,8 +39,9 @@ dotnet test --project tests/Cantibeam.Portal.Tests --coverage --coverage-output-
 The app for Android and iOS shows a member the overview, the schedules (with the words and chords of the songs),
 who does what, the notes, the songs and the song statistics, and lets them plan: make a schedule, add songs, Bible
 passages, announcements, countdowns and the order of service, move and remove items, set the date, title and
-status, give tasks and write notes. Uploading files, editing songs, templates, the organisation and the profile
-stay on the portal's web pages.
+status, give tasks and write notes. A file shared with Cantibeam from another app on the phone goes to the schedule
+or the chat the member chooses (`Share.razor`; `ShareActivity` on Android, the document types in `Info.plist` on
+iOS). Editing songs, templates, the organisation and the profile stay on the portal's web pages.
 
 - **Linking**: the app opens the phone's browser on `/oauth/authorize` with the fixed client id `cantibeam-mobile`,
   the redirect address `cantibeam://link` and PKCE S256 (`MobileLinker`). The member signs in and approves; the link

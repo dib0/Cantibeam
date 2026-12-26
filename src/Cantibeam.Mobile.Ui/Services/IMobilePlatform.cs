@@ -49,6 +49,21 @@ public interface IMobilePlatform
     /// <summary>The page of a notification the person tapped, once; null when there is none.</summary>
     string? TakeRoute();
 
+    /// <summary>The page that asks where a file shared with Cantibeam goes; the phone opens it as it does a notification's.</summary>
+    public const string ShareRoute = "share";
+
+    /// <summary>
+    /// The files the person shared with Cantibeam from another app, once; none when there are none. A file the phone
+    /// could not read, or one that no longer fits in <see cref="MaxSharedBytes"/>, comes without content.
+    /// </summary>
+    IReadOnlyList<PickedFile> TakeSharedFiles();
+
+    /// <summary>The most the app takes from another app in one go, all files together: they are held in memory while they are sent.</summary>
+    public const int MaxSharedBytes = 100 * 1024 * 1024;
+
+    /// <summary>The most files the app takes from another app in one go.</summary>
+    public const int MaxSharedFiles = 20;
+
     /// <summary>True when the phone has a fingerprint or face set up that an app may ask for.</summary>
     Task<bool> CanUseBiometricsAsync();
 

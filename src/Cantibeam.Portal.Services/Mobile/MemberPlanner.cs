@@ -132,6 +132,27 @@ public sealed class MemberPlanner(
         }, cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// Stores a file the member shared from the phone (a picture, video, music file, PDF or presentation) and adds it
+    /// to the end of a schedule.
+    /// </summary>
+    public async Task<MemberScheduleDetailDto> AddFileAsync(
+        Guid userId, Guid scheduleId, Stream content, string? fileName, string? contentType, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        // Only the file's own name: never a folder from the phone.
+        var name = Path.GetFileName((fileName ?? string.Empty).Replace('\\', '/')).Trim();
+        if (ScheduleItemTypes.ForFile(name) is null)
+        {
+            // Said before the schedule is taken for editing, and before anything of the file is kept.
+            throw PortalException.Invalid("Cantibeam cannot show this kind of file. Add pictures, videos, music, PDF or PowerPoint files.");
+        }
+
+        return await EditAsync(userId, scheduleId, async (_, current) =>
+            current.Add(await schedules.AddFileAsync(userId, scheduleId, content, name, contentType, cancellationToken).ConfigureAwait(false)),
+            cancellationToken).ConfigureAwait(false);
+    }
+
     /// <summary>Moves the item at position <paramref name="from"/> to position <paramref name="to"/> (both from 1).</summary>
     public Task<MemberScheduleDetailDto> MoveItemAsync(Guid userId, Guid scheduleId, int from, int to, CancellationToken cancellationToken = default) =>
         EditAsync(userId, scheduleId, (_, current) =>
@@ -253,8 +274,16 @@ public sealed class MemberPlanner(
     // Takes the edit lock, applies the change and saves, then gives the lock back: one short edit, so the app never
     // holds a schedule while the phone is in a pocket. Refused while someone edits the schedule on the portal, the
     // member included, whose open editor would otherwise lose the change.
+    private Task<MemberScheduleDetailDto> EditAsync(
+        Guid userId, Guid scheduleId, Action<EditableDetail, List<ScheduleItem>> change, CancellationToken cancellationToken) =>
+        EditAsync(userId, scheduleId, (detail, current) =>
+        {
+            change(detail, current);
+            return Task.CompletedTask;
+        }, cancellationToken);
+
     private async Task<MemberScheduleDetailDto> EditAsync(
-        Guid userId, Guid scheduleId, Action<EditableDetail, List<ScheduleItem>> change, CancellationToken cancellationToken)
+        Guid userId, Guid scheduleId, Func<EditableDetail, List<ScheduleItem>, Task> change, CancellationToken cancellationToken)
     {
         var before = await schedules.GetAsync(userId, scheduleId, cancellationToken).ConfigureAwait(false);
         if (before.LockedByMe)
@@ -273,7 +302,7 @@ public sealed class MemberPlanner(
             var detail = await schedules.GetAsync(userId, scheduleId, cancellationToken).ConfigureAwait(false);
             var current = detail.Items.ToList();
             var editable = new EditableDetail(detail.Date, detail.Title, detail.Status);
-            change(editable, current);
+            await change(editable, current).ConfigureAwait(false);
             await schedules.SaveAsync(userId, scheduleId, locked.Version, editable.Date, editable.Title, editable.Status, current, cancellationToken).ConfigureAwait(false);
         }
         finally

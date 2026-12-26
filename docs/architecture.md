@@ -234,6 +234,14 @@ notes and statistics; create schedules, change date, title and status, add, move
 write notes. An edit takes the schedule's edit lock for the length of the call and is refused while someone edits
 the schedule on the portal, so the app never holds a schedule and never overwrites an open editor.
 
+Cantibeam is one of the apps files can be shared with on the phone, one or several at a time (Android:
+`ShareActivity`, for pictures, video, sound and documents; iOS: *Open in Cantibeam*, through the document types in
+`Info.plist`). The phone reads the files, at most 20 and 100 MB together, and the app opens its *Share with
+Cantibeam* page (`Share.razor`), behind the app lock like every page. There the member chooses a coming schedule,
+and each file is uploaded and added as its last item (`POST /api/v1/member/schedules/{id}/files`, only the kinds of
+file Cantibeam can show), or a chat, and each file is encrypted on the phone and sent as any other chat file, with
+a message the member may write along with the first.
+
 The member can put a lock on the app (`AppLock`): a PIN code of 4 to 8 digits, kept as a salted PBKDF2 hash in the
 phone's protected storage, and after that the phone's fingerprint or face (Android 11 and later, iOS). The app starts
 locked and locks again when it comes back after being out of sight for the time the member chose (at once, or 1, 2, 5

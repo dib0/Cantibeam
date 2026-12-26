@@ -47,6 +47,22 @@ public sealed class MemberClient(PortalClient portal)
     public Task<MemberScheduleDetailDto> AddItemAsync(Guid scheduleId, NewItemRequest request, CancellationToken cancellationToken = default) =>
         SendAsync(HttpMethod.Post, $"schedules/{scheduleId}/items", request, Json.NewItemRequest, Json.MemberScheduleDetailDto, cancellationToken);
 
+    /// <summary>
+    /// Adds a file from the phone to the end of a schedule: a picture, video, music file, PDF or presentation.
+    /// </summary>
+    public Task<MemberScheduleDetailDto> AddFileAsync(Guid scheduleId, string name, string? contentType, byte[] data, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        // A type the phone made up is not worth a refused request: the portal goes by the file's name anyway.
+        var type = System.Net.Http.Headers.MediaTypeHeaderValue.TryParse(contentType, out var known) ? known.MediaType! : "application/octet-stream";
+        return portal.SendAsync(
+            () => new HttpRequestMessage(HttpMethod.Post, Api($"schedules/{scheduleId}/files?name={Uri.EscapeDataString(name ?? string.Empty)}"))
+            {
+                Content = PortalClient.Binary(new ByteArrayContent(data), type),
+            },
+            r => ReadAsync(r, Json.MemberScheduleDetailDto, cancellationToken), cancellationToken);
+    }
+
     public Task<MemberScheduleDetailDto> MoveItemAsync(Guid scheduleId, int from, int to, CancellationToken cancellationToken = default) =>
         SendAsync(HttpMethod.Post, $"schedules/{scheduleId}/items/move", new MoveItemRequest(from, to), Json.MoveItemRequest, Json.MemberScheduleDetailDto, cancellationToken);
 
