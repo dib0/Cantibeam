@@ -151,7 +151,7 @@ te openen of te sluiten.
 
 | Onderdeel | Hoe |
 | --- | --- |
-| Lied | Typ een deel van de titel, de auteur, het CCLI-nummer of de tekst in *Liederenbibliotheek doorzoeken*, de gevonden liederen verschijnen terwijl je typt (of druk op Enter); kies daarna *Toevoegen* naast het lied. *Voorbeeld* toont eerst de tekst, zodat je kunt controleren of het het goede lied is. Staat het lied er niet tussen? Open *Staat het lied er niet tussen? Voeg een nieuw lied toe* (als er niets gevonden is, opent *„...” toevoegen als nieuw lied* het met je zoekterm als titel), vul de titel en de tekst in en kies *Toevoegen aan de bibliotheek en de liturgie*: het lied wordt meteen in de liederenbibliotheek opgeslagen. Staat er al een lied in de bibliotheek dat erop lijkt, zoals dezelfde titel met een tikfout of dezelfde eerste regel, dan zie je dat eerst: kies *Deze toevoegen* om dat te gebruiken, of *Die van mij toch toevoegen*. |
+| Lied | Typ een deel van de titel, de auteur, het CCLI-nummer of de tekst in *Liederenbibliotheek doorzoeken*, de gevonden liederen verschijnen terwijl je typt (of druk op Enter); kies daarna *Toevoegen* naast het lied. *Voorbeeld* toont eerst de tekst, zodat je kunt controleren of het het goede lied is. Staat het lied er niet tussen? Open *Staat het lied er niet tussen? Voeg een nieuw lied toe* (als er niets gevonden is, opent *„...” toevoegen als nieuw lied* het met je zoekterm als titel), vul de titel en de tekst in en kies *Toevoegen aan de bibliotheek en de liturgie*: het lied wordt meteen in de liederenbibliotheek opgeslagen. Staat er al een lied in de bibliotheek dat erop lijkt, zoals dezelfde titel met een tikfout of dezelfde eerste regel, dan zie je dat eerst: kies *Deze toevoegen* om dat te gebruiken, of *Die van mij toch toevoegen*. Als een eigenaar een AI-dienst heeft ingesteld, staat onder het zoekveld *Liederen voorstellen bij een thema (AI)*: vul het *Thema van de dienst* in, en als je wilt wensen, en kies *Liederen voorstellen*. De AI-dienst kiest hooguit tien liederen uit jullie eigen bibliotheek, elk met een reden; met *Toevoegen* zet je er een in de liturgie. De dienst krijgt het thema, je wensen en de titel en eerste regels van elk lied, en kan zich in een lied vergissen: lees het voordat je het gebruikt. De Cantibeam-app voor Android en iPhone heeft hetzelfde onder *Aan de liturgie toevoegen* > *Lied*. |
 | Bijbelgedeelte | Typ een tekstverwijzing met de Engelse boeknaam, zoals *John 3:16-18* of *Psalm 23*, en kies *Toevoegen*. Staan er meerdere bijbels in de bibliotheek, kies dan eerst de *Bijbel*. Is er nog geen, voeg er dan een toe op de pagina *Bijbels & media*. |
 | Mededeling | Typ de tekst en kies *Toevoegen*. *Beginnen met een kant-en-klare tekst* vult het votum en de groet, de collecte of de zegen in; pas ze aan zoals je wilt. |
 | Aftelklok | Vul het aantal minuten in en kies *Toevoegen*. |
@@ -446,7 +446,7 @@ vanaf daar door het andere chatsysteem bewaard.
 
 ### AI-dienst
 
-Voor het automatisch vertalen van liederen kies je een *Dienst*, eventueel een *Model*, en vul je de *API-sleutel*
+Voor het automatisch vertalen van liederen en het voorstellen van liederen bij een thema kies je een *Dienst*, eventueel een *Model*, en vul je de *API-sleutel*
 van die dienst in. Voor een dienst op je eigen netwerk kies je *Anders (OpenAI-compatibel)* en vul je het *Adres*
 in. De sleutel wordt versleuteld opgeslagen en nooit meer getoond; *Sleutel verwijderen* verwijdert hem.
 

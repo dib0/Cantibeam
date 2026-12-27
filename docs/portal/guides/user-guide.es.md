@@ -154,7 +154,7 @@ o cerrarla.
 
 | Elemento | Cómo |
 | --- | --- |
-| Canción | Escriba parte del título, el autor, el número CCLI o la letra en *Buscar en la biblioteca de canciones*, las canciones encontradas aparecen mientras escribe (o pulse Intro); elija después *Añadir* junto a la canción. *Vista previa* muestra antes la letra, para comprobar que es la correcta. ¿No está en la biblioteca? Abra *¿No está en la biblioteca? Añada una canción nueva* (cuando no se encuentra nada, *Añadir «...» como canción nueva* lo abre con lo que buscó como título), escriba el título y la letra y elija *Añadir a la biblioteca y al programa*: la canción se guarda de inmediato en la biblioteca de canciones. Si la biblioteca tiene una canción que parece igual, como el mismo título con una errata o la misma primera línea, se muestra primero: elija *Añadir esta* para usarla, o *Añadir la mía de todos modos*. |
+| Canción | Escriba parte del título, el autor, el número CCLI o la letra en *Buscar en la biblioteca de canciones*, las canciones encontradas aparecen mientras escribe (o pulse Intro); elija después *Añadir* junto a la canción. *Vista previa* muestra antes la letra, para comprobar que es la correcta. ¿No está en la biblioteca? Abra *¿No está en la biblioteca? Añada una canción nueva* (cuando no se encuentra nada, *Añadir «...» como canción nueva* lo abre con lo que buscó como título), escriba el título y la letra y elija *Añadir a la biblioteca y al programa*: la canción se guarda de inmediato en la biblioteca de canciones. Si la biblioteca tiene una canción que parece igual, como el mismo título con una errata o la misma primera línea, se muestra primero: elija *Añadir esta* para usarla, o *Añadir la mía de todos modos*. Cuando un propietario ha configurado un servicio de IA, bajo la búsqueda está *Sugerir canciones para un tema (IA)*: rellene el *Tema del culto*, y deseos si quiere, y elija *Sugerir canciones*. El servicio de IA elige como máximo diez canciones de su propia biblioteca, cada una con un motivo; con *Añadir* pone una en el programa. El servicio recibe el tema, sus deseos y el título y las primeras líneas de cada canción, y puede equivocarse con una canción: léala antes de usarla. La aplicación Cantibeam para Android y iPhone ofrece lo mismo en *Añadir al programa* > *Canción*. |
 | Pasaje bíblico | Escriba una referencia con el nombre inglés del libro, por ejemplo *John 3:16-18* o *Psalm 23*, y elija *Añadir*. Si la biblioteca tiene varias Biblias, elija primero la *Biblia*. Si aún no hay ninguna, añada una en la página *Biblias y medios*. |
 | Aviso | Escriba el texto y elija *Añadir*. *Empezar con un texto preparado* rellena la invocación y el saludo, la ofrenda o la bendición; cámbielos como quiera. |
 | Cuenta atrás | Rellene el número de minutos y elija *Añadir*. |
@@ -446,7 +446,7 @@ que a partir de ahí los guarda el otro sistema de chat.
 
 ### Servicio de IA
 
-Para la traducción automática de canciones, elija un *Servicio*, si lo desea un *Modelo*, y rellene la *Clave de API*
+Para la traducción automática de canciones y para sugerir canciones para un tema, elija un *Servicio*, si lo desea un *Modelo*, y rellene la *Clave de API*
 de ese servicio. Para un servicio en su propia red, elija *Otro (compatible con OpenAI)* y rellene su *Dirección*. La
 clave se guarda cifrada y no se vuelve a mostrar nunca; *Quitar la clave* la elimina.
 

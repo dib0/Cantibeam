@@ -146,7 +146,7 @@ it.
 
 | Item | How |
 | --- | --- |
-| Song | Type part of the title, author, CCLI number or words in *Search the song library*, the songs found appear while you type (or press Enter), then choose *Add* next to the song. *Preview* shows its lyrics first, to check it is the right one. Not in the library? Open *Not in the library? Add a new song* (when nothing is found, *Add “...” as a new song* opens it with what you searched for as the title), fill in the title and lyrics and choose *Add to the library and the schedule*: the song is saved in the song library straight away. If the library has a song that looks the same, such as the same title with a typo or the same first line, it is shown first: choose *Add this one* to use it, or *Add mine anyway*. |
+| Song | Type part of the title, author, CCLI number or words in *Search the song library*, the songs found appear while you type (or press Enter), then choose *Add* next to the song. *Preview* shows its lyrics first, to check it is the right one. Not in the library? Open *Not in the library? Add a new song* (when nothing is found, *Add “...” as a new song* opens it with what you searched for as the title), fill in the title and lyrics and choose *Add to the library and the schedule*: the song is saved in the song library straight away. If the library has a song that looks the same, such as the same title with a typo or the same first line, it is shown first: choose *Add this one* to use it, or *Add mine anyway*. When an owner set up an AI service, *Suggest songs for a theme (AI)* is below the search: fill in the *Theme of the service*, and wishes if you like, and choose *Suggest songs*. The AI service chooses up to ten songs from your own library, each with a reason, to add with *Add*. It gets the theme, your wishes and the title and first lines of every song, and it can be wrong about a song: read it before you use it. The Cantibeam app for Android and iPhone has the same under *Add to the schedule* > *Song*. |
 | Bible passage | Type a reference with the English book name, such as *John 3:16-18* or *Psalm 23*, and choose *Add*. With more than one Bible in the library, choose the *Bible* first. With none yet, add one on the *Bibles & media* page. |
 | Announcement | Type the text and choose *Add*. *Start from a ready-made text* fills in the votum and greeting, the collection or the blessing, to change as you like. |
 | Countdown | Fill in the number of minutes and choose *Add*. |
@@ -417,7 +417,7 @@ chat system from there on.
 
 ### AI service
 
-For automatic translation of songs, choose a *Service*, optionally a *Model*, and fill in the *API key* from that
+For automatic translation of songs and for suggesting songs for a theme, choose a *Service*, optionally a *Model*, and fill in the *API key* from that
 service. For a service on your own network, choose *Other (OpenAI-compatible)* and fill in its *Address*. The key is
 stored encrypted and is never shown again; *Remove the key* deletes it.
 
