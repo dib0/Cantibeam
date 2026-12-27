@@ -124,7 +124,6 @@
   "Projector screen": "Écran de projection",
   "Stage view screen": "Écran de scène",
   "Application theme": "Thème du logiciel",
-  "Fade (ms)": "Fondu (ms)",
   "Show chords on the stage view": "Afficher les accords sur l'écran de scène",
   "TEXT": "TEXTE",
   "Default song theme": "Thème par défaut des chants",
@@ -1545,5 +1544,9 @@
   "Songs looked at: {0} of {1}...": "Chants examinés : {0} sur {1}...",
   "No songs in the library fit this theme.": "Aucun chant de la bibliothèque ne convient à ce thème.",
   "Songs suggested: {0}": "Chants proposés : {0}",
-  "Added to the schedule: {0}": "Ajouté au déroulement : {0}"
+  "Added to the schedule: {0}": "Ajouté au déroulement : {0}",
+  "Fade (0.5 s)": "Fondu (0,5 s)",
+  "Calm fade (1.2 s)": "Fondu calme (1,2 s)",
+  "Very slow fade (3 s)": "Fondu très lent (3 s)",
+  "How one slide changes into the next on the projector: at once, or fading from quick to slow. A theme can have a transition of its own.": "Comment une diapositive passe à la suivante sur le projecteur : immédiatement, ou en fondu de rapide à lent. Un thème peut avoir sa propre transition."
 }

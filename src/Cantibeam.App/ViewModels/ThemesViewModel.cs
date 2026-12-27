@@ -293,6 +293,18 @@ public sealed record TransitionChoice(int? Milliseconds, string Label)
         new(2000, Loc.T("Slow fade (2 s)")),
     ];
 
+    /// <summary>The transitions for all slides, in Options: no fade, or one that takes a time.</summary>
+    public static IReadOnlyList<TransitionChoice> Times { get; } =
+    [
+        Standard[1],
+        Standard[2],
+        new(500, Loc.T("Fade (0.5 s)")),
+        Standard[3],
+        new(1200, Loc.T("Calm fade (1.2 s)")),
+        Standard[4],
+        new(3000, Loc.T("Very slow fade (3 s)")),
+    ];
+
     /// <summary>A fade time read from a theme file that is not one of the standard ones.</summary>
     public static TransitionChoice Other(int milliseconds) => new(milliseconds, Loc.F("Fade of {0} ms", milliseconds));
 }

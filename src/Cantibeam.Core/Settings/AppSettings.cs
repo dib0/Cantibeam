@@ -144,7 +144,7 @@ public sealed class AppSettings
     public NoticePosition NoticePosition { get; set; } = NoticePosition.Bottom;
 
     /// <summary>Fade duration in milliseconds when changing slides; 0 disables.</summary>
-    public int FadeMilliseconds { get; set; } = 250;
+    public int FadeMilliseconds { get; set; } = 300;
 
     /// <summary>How long video and audio fade out when they stop (another item goes live, or Clear), in milliseconds.</summary>
     public int MediaFadeOutMilliseconds { get; set; } = 1000;

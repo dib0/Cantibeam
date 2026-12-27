@@ -246,7 +246,7 @@ public sealed class OptionsViewModelTests
         vm.SongFooterFirstSlideOnly = true;
         vm.CapitaliseFirstLetter = true;
         vm.ChurchCcliNumber = " 123 ";
-        vm.FadeMilliseconds = 5000;
+        vm.FadeMilliseconds = 9000;
         vm.MinFontSize = 120;
         vm.MaxFontSize = 60;
         vm.ClearLiveOnRemove = false;
@@ -282,7 +282,7 @@ public sealed class OptionsViewModelTests
         Assert.True(settings.SongFooterFirstSlideOnly);
         Assert.True(settings.CapitaliseFirstLetter);
         Assert.Equal("123", settings.ChurchCcliNumber);
-        Assert.Equal(3000, settings.FadeMilliseconds);
+        Assert.Equal(5000, settings.FadeMilliseconds);
         Assert.Equal(60, settings.MinFontSize);
         Assert.Equal(120, settings.MaxFontSize);
         Assert.False(settings.ClearLiveOnRemove);
@@ -326,7 +326,7 @@ public sealed class OptionsViewModelTests
         Assert.Null(settings.LyricsPageCustomHtml);
         Assert.Null(settings.TranslationPrompt);
         Assert.Equal(8, settings.MaxLinesPerSlide);
-        Assert.Equal(250, settings.FadeMilliseconds);
+        Assert.Equal(300, settings.FadeMilliseconds);
         Assert.Equal(24, settings.MinFontSize);
         Assert.Equal(96, settings.MaxFontSize);
         Assert.Equal(50, settings.LogoSizePercent);
@@ -680,4 +680,32 @@ public sealed class OptionsViewModelTests
         Assert.Equal(32, new OptionsViewModel(settings, [], [], []).StreamDeckKeys.Count);
     }
 
+
+    [Fact]
+    public void The_transition_between_slides_is_off_or_a_fade_from_quick_to_slow()
+    {
+        var settings = new AppSettings();
+        var vm = Create(settings);
+        Assert.Equal((300, "Quick fade (0.3 s)"), (vm.Transition.Milliseconds, vm.Transition.Label));
+        Assert.Equal([0, 300, 500, 800, 1200, 2000, 3000], vm.Transitions.Select(t => t.Milliseconds));
+
+        // A longer one, and none at all.
+        var changed = new List<string?>();
+        vm.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+        vm.Transition = vm.Transitions[5];
+        Assert.Contains(nameof(vm.Transition), changed);
+        vm.Apply();
+        Assert.Equal(2000, settings.FadeMilliseconds);
+        vm.Transition = vm.Transitions[0];
+        vm.Apply();
+        Assert.Equal((0, "Cut (no fade)"), (settings.FadeMilliseconds, vm.Transition.Label));
+
+        // A list that goes away sets nothing; a time from an older version stays in the list as it is.
+        vm.Transition = null!;
+        Assert.Equal(0, vm.Transition.Milliseconds);
+        var old = Create(new AppSettings { FadeMilliseconds = 250 });
+        Assert.Equal((250, "Fade of 250 ms", 8), (old.Transition.Milliseconds, old.Transition.Label, old.Transitions.Count));
+        old.Transition = old.Transitions[2];
+        Assert.Equal((500, 7), (old.Transition.Milliseconds, old.Transitions.Count));
+    }
 }

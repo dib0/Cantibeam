@@ -264,7 +264,30 @@ public sealed partial class OptionsViewModel : ViewModelBase
     [ObservableProperty] public partial bool CapitaliseFirstLetter { get; set; }
     [ObservableProperty] public partial string ChurchCcliNumber { get; set; }
     [ObservableProperty] public partial bool LogSongUsage { get; set; }
-    [ObservableProperty] public partial decimal? FadeMilliseconds { get; set; }
+    /// <summary>How long one slide takes to fade into the next, in milliseconds; 0 changes at once.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Transition), nameof(Transitions))]
+    public partial decimal? FadeMilliseconds { get; set; }
+
+    /// <summary>The transitions to choose from: none, or a fade from quick to slow, and the time in use when it is another.</summary>
+    public IReadOnlyList<TransitionChoice> Transitions =>
+        TransitionChoice.Times.Any(t => t.Milliseconds == FadeTime) ? TransitionChoice.Times : [.. TransitionChoice.Times, TransitionChoice.Other(FadeTime)];
+
+    /// <summary>The transition between slides, as a choice in <see cref="Transitions"/>.</summary>
+    public TransitionChoice Transition
+    {
+        get => Transitions.First(t => t.Milliseconds == FadeTime);
+        set
+        {
+            // A drop-down whose list goes away (the window being taken down) sets null: the choice stays.
+            if (value?.Milliseconds is { } time)
+            {
+                FadeMilliseconds = time;
+            }
+        }
+    }
+
+    private int FadeTime => (int)Math.Clamp(FadeMilliseconds ?? 300, 0, Core.Themes.Theme.MaxFadeMilliseconds);
 
     [ObservableProperty] public partial decimal? MediaFadeOutMilliseconds { get; set; }
     [ObservableProperty] public partial decimal? MinFontSize { get; set; }
@@ -977,7 +1000,7 @@ public sealed partial class OptionsViewModel : ViewModelBase
         _settings.AutoBackupFolder = string.IsNullOrWhiteSpace(AutoBackupFolder) ? null : AutoBackupFolder.Trim();
         _settings.HiddenLiveButtons = [.. LiveButtonChoices.Where(b => !b.IsShown).Select(b => b.Id)];
         _settings.NoticePosition = NoticePositionChoice.Value;
-        _settings.FadeMilliseconds = (int)Math.Clamp(FadeMilliseconds ?? 250, 0, 3000);
+        _settings.FadeMilliseconds = FadeTime;
         _settings.MediaFadeOutMilliseconds = (int)Math.Clamp(MediaFadeOutMilliseconds ?? 1000, 0, 5000);
         var min = (double)Math.Clamp(MinFontSize ?? 24, 8, 200);
         var max = (double)Math.Clamp(MaxFontSize ?? 96, 8, 400);

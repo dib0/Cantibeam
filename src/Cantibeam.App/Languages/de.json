@@ -124,7 +124,6 @@
   "Projector screen": "Projektionsbildschirm",
   "Stage view screen": "Bildschirm für die Bühnenansicht",
   "Application theme": "Farbschema des Programms",
-  "Fade (ms)": "Überblendung (ms)",
   "Show chords on the stage view": "Akkorde in der Bühnenansicht zeigen",
   "TEXT": "TEXT",
   "Default song theme": "Standarddesign für Lieder",
@@ -1545,5 +1544,9 @@
   "Songs looked at: {0} of {1}...": "Durchgesehene Lieder: {0} von {1}...",
   "No songs in the library fit this theme.": "Kein Lied in der Bibliothek passt zu diesem Thema.",
   "Songs suggested: {0}": "Vorgeschlagene Lieder: {0}",
-  "Added to the schedule: {0}": "Zum Ablauf hinzugefügt: {0}"
+  "Added to the schedule: {0}": "Zum Ablauf hinzugefügt: {0}",
+  "Fade (0.5 s)": "Überblenden (0,5 s)",
+  "Calm fade (1.2 s)": "Ruhiges Überblenden (1,2 s)",
+  "Very slow fade (3 s)": "Sehr langsames Überblenden (3 s)",
+  "How one slide changes into the next on the projector: at once, or fading from quick to slow. A theme can have a transition of its own.": "Wie eine Folie auf dem Projektor in die nächste übergeht: sofort oder überblendend von schnell bis langsam. Ein Design kann einen eigenen Übergang haben."
 }

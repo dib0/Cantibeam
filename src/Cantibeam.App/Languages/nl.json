@@ -124,7 +124,6 @@
   "Projector screen": "Projectiescherm",
   "Stage view screen": "Podiumscherm",
   "Application theme": "Thema van het programma",
-  "Fade (ms)": "Overgang (ms)",
   "Show chords on the stage view": "Akkoorden tonen op het podiumscherm",
   "TEXT": "TEKST",
   "Default song theme": "Standaardthema voor liederen",
@@ -1545,5 +1544,9 @@
   "Songs looked at: {0} of {1}...": "Liederen bekeken: {0} van {1}...",
   "No songs in the library fit this theme.": "Geen liederen in de bibliotheek passen bij dit thema.",
   "Songs suggested: {0}": "Voorgestelde liederen: {0}",
-  "Added to the schedule: {0}": "Toegevoegd aan de liturgie: {0}"
+  "Added to the schedule: {0}": "Toegevoegd aan de liturgie: {0}",
+  "Fade (0.5 s)": "Overvloeien (0,5 s)",
+  "Calm fade (1.2 s)": "Rustig overvloeien (1,2 s)",
+  "Very slow fade (3 s)": "Zeer langzaam overvloeien (3 s)",
+  "How one slide changes into the next on the projector: at once, or fading from quick to slow. A theme can have a transition of its own.": "Hoe de ene dia op het projectiescherm overgaat in de volgende: direct, of overvloeiend van snel tot langzaam. Een thema kan een eigen overgang hebben."
 }
