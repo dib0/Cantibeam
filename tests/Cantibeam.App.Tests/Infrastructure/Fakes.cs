@@ -236,6 +236,15 @@ internal sealed class FakeDialogs : IDialogService
         return Task.CompletedTask;
     }
 
+    /// <summary>What the song suggestions were opened with: the AI service, and how a song gets into the schedule.</summary>
+    public List<(Cantibeam.Core.Settings.AiConfig Ai, Action<Song> Add)> SongSuggestionsShown { get; } = [];
+
+    public Task ShowSongSuggestionsAsync(Cantibeam.Core.Settings.AiConfig ai, Action<Song> add)
+    {
+        SongSuggestionsShown.Add((ai, add));
+        return Task.CompletedTask;
+    }
+
     public int SongDetailsShown { get; private set; }
 
     public Task ShowSongDetailsAsync()

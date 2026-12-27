@@ -104,6 +104,9 @@ public interface IDialogService
     /// <summary>Looks for details that songs lack, such as the author and the CCLI number, to go through and save.</summary>
     Task ShowSongDetailsAsync();
 
+    /// <summary>Asks the AI service which songs of the library fit a theme; <paramref name="add"/> puts one in the schedule.</summary>
+    Task ShowSongSuggestionsAsync(Core.Settings.AiConfig ai, Action<Song> add);
+
     /// <summary>Shows the reports window, opened on <paramref name="kind"/>.</summary>
     Task ShowReportsAsync(Core.Reports.ReportKind kind);
 

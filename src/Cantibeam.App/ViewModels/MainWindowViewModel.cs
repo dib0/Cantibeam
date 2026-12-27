@@ -2258,6 +2258,16 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private Task ShowSongDetailsAsync() => _dialogs.ShowSongDetailsAsync();
 
+    /// <summary>Library > Suggest songs for a theme: the AI service chooses from the library; a chosen song goes to the end of the schedule.</summary>
+    [RelayCommand]
+    private async Task SuggestSongsAsync()
+    {
+        if (await _ai.RequireAsync() is { } ai)
+        {
+            await _dialogs.ShowSongSuggestionsAsync(ai, song => AddItem(new SongItem(song)));
+        }
+    }
+
     [RelayCommand]
     private Task ShowSongUsageAsync() => _dialogs.ShowSongUsageAsync();
 

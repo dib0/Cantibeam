@@ -1,0 +1,51 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Cantibeam.App.ViewModels"
+        x:Class="Cantibeam.App.Views.SongSuggestionsWindow"
+        x:DataType="vm:SongSuggestionsViewModel"
+        Title="Suggest songs for a theme" Width="760" Height="640" MinWidth="520" MinHeight="400"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <DockPanel Margin="16">
+    <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,10">
+      <TextBlock TextWrapping="Wrap" Text="The AI service chooses, from the songs in your library, the ones that fit the theme of the service." />
+      <TextBlock Text="Theme of the service" />
+      <TextBox x:Name="ThemeBox" Text="{Binding Theme}" MaxLength="200" AutomationProperties.Name="Theme of the service" PlaceholderText="Such as: forgiveness, Psalm 23, harvest thanksgiving">
+        <TextBox.KeyBindings>
+          <KeyBinding Gesture="Enter" Command="{Binding SuggestCommand}" />
+        </TextBox.KeyBindings>
+      </TextBox>
+      <TextBlock Text="Extra wishes (optional)" />
+      <TextBox x:Name="ExtraBox" Text="{Binding Extra}" MaxLength="500" AutomationProperties.Name="Extra wishes (optional)" PlaceholderText="Such as: also for children, a quiet song after the sermon">
+        <TextBox.KeyBindings>
+          <KeyBinding Gesture="Enter" Command="{Binding SuggestCommand}" />
+        </TextBox.KeyBindings>
+      </TextBox>
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button x:Name="SuggestButton" Classes="accent" Content="Suggest songs" Command="{Binding SuggestCommand}" IsVisible="{Binding !SuggestCommand.IsRunning}" />
+        <Button Content="Stop" Command="{Binding SuggestCancelCommand}" IsVisible="{Binding SuggestCommand.IsRunning}" />
+      </StackPanel>
+      <TextBlock Classes="subtle" TextWrapping="Wrap"
+                 Text="The theme, your wishes and the title and first lines of every song go to the AI service from the options. It only chooses from your own songs, but it can be wrong about what a song is about: read a song before you use it." />
+    </StackPanel>
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+      <Button DockPanel.Dock="Right" IsCancel="True" Click="OnClose"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Close}" /><TextBlock Text="Close" /></StackPanel></Button>
+      <TextBlock x:Name="StatusText" Text="{Binding Status}" TextWrapping="Wrap" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,16,0" AutomationProperties.LiveSetting="Polite" />
+    </DockPanel>
+    <ListBox x:Name="SuggestionList" ItemsSource="{Binding Suggestions}" AutomationProperties.Name="Songs suggested">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="vm:SuggestedSong">
+          <DockPanel>
+            <Button DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0" Content="Add to schedule" AutomationProperties.Name="{Binding}"
+                    Command="{Binding $parent[ListBox].((vm:SongSuggestionsViewModel)DataContext).AddCommand}" CommandParameter="{Binding}" />
+            <PathIcon DockPanel.Dock="Right" Data="{StaticResource Icon.Check}" IsVisible="{Binding IsAdded}" VerticalAlignment="Center" Margin="12,0,0,0" ToolTip.Tip="In the schedule" />
+            <StackPanel Spacing="2">
+              <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{Binding Detail}" Classes="subtle" FontSize="12" IsVisible="{Binding HasDetail}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{Binding Reason}" TextWrapping="Wrap" IsVisible="{Binding HasReason}" />
+            </StackPanel>
+          </DockPanel>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </DockPanel>
+</Window>

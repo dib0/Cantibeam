@@ -246,6 +246,12 @@ public sealed class DialogService(Window owner, AppServices services) : IDialogS
         await window.ShowDialog<bool>(owner);
     }
 
+    public async Task ShowSongSuggestionsAsync(Core.Settings.AiConfig ai, Action<Song> add)
+    {
+        var window = new SongSuggestionsWindow { DataContext = new SongSuggestionsViewModel(services.Songs, ai, add) };
+        await window.ShowDialog<bool>(owner);
+    }
+
     public async Task ShowReportsAsync(Core.Reports.ReportKind kind)
     {
         var vm = new ReportsViewModel(services.Songs, this, kind, services.Settings.DefaultReportPeriod, services.Settings.ChurchCcliNumber);
