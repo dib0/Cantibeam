@@ -152,6 +152,8 @@ public sealed partial class MobileAppTests
         Wait(view, "Hello Olivia");
 
         // Forgotten: a new password makes new keys. What was written cannot be read until Mark's phone hands over the key.
+        // The chat page is left first, as on a phone: still open, it holds the chat's key and would hand it to the new keys itself.
+        await app.DisposeComponentsAsync();
         await chat.LockAsync();
         page = app.Render<Chats>();
         Click(page, "I forgot my chat password");
