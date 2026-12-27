@@ -70,6 +70,22 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
     [ObservableProperty]
     public partial IReadOnlyList<SongListItem> SongResults { get; set; } = [];
 
+    /// <summary>Whether the organisation has an AI service, so songs can be suggested for a theme.</summary>
+    [ObservableProperty]
+    public partial bool CanSuggestSongs { get; set; }
+
+    /// <summary>True while the AI service is choosing songs.</summary>
+    [ObservableProperty]
+    public partial bool IsSuggesting { get; set; }
+
+    /// <summary>Why the AI service gave no songs, translated; null when it did.</summary>
+    [ObservableProperty]
+    public partial string? SuggestionError { get; set; }
+
+    /// <summary>The songs the AI service chose for a theme; null before it was asked.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<SuggestedSong>? SongSuggestions { get; set; }
+
     /// <summary>The text of the last song search, so the page can say when nothing was found; null before any search.</summary>
     [ObservableProperty]
     public partial string? SearchedQuery { get; set; }
@@ -92,6 +108,7 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
         {
             Show(await schedules.GetAsync(id, scheduleId).ConfigureAwait(false));
             await LoadLibrarySongsAsync(id).ConfigureAwait(false);
+            CanSuggestSongs = await songs.HasAiAsync(id).ConfigureAwait(false);
             Comments = await notes.ListCommentsAsync(id, scheduleId).ConfigureAwait(false);
             ShareLink = await sharing.ShareLinkAsync(id, scheduleId).ConfigureAwait(false);
             Roles = await roles.ListAsync(id, scheduleId).ConfigureAwait(false);
@@ -710,6 +727,36 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
         PreviewSongId = null;
         PreviewSong = null;
     });
+
+    /// <summary>
+    /// Asks the organisation's AI service which songs of the library fit a theme; <paramref name="extra"/> holds more
+    /// wishes. The answer can take a while, so the editor is not held busy meanwhile: it keeps saving and renewing its lock.
+    /// </summary>
+    public async Task<bool> SuggestSongsAsync(string? theme, string? extra)
+    {
+        if (IsSuggesting)
+        {
+            return false;
+        }
+
+        IsSuggesting = true;
+        SuggestionError = null;
+        SongSuggestions = null;
+        try
+        {
+            SongSuggestions = await songs.SuggestAsync(await User.IdAsync().ConfigureAwait(false), theme, extra).ConfigureAwait(false);
+            return true;
+        }
+        catch (PortalException ex)
+        {
+            SuggestionError = PortalText.Message(ex);
+            return false;
+        }
+        finally
+        {
+            IsSuggesting = false;
+        }
+    }
 
     /// <summary>Forgets the last search, as when the search field is emptied.</summary>
     public void ClearSearch()

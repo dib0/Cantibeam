@@ -582,4 +582,31 @@ public sealed class MemberApiTests
         using var patched = await raw.SendAsync(patch, Ct);
         Assert.Equal(HttpStatusCode.BadRequest, patched.StatusCode);
     }
+
+    [Fact]
+    public async Task The_phone_asks_for_songs_that_fit_a_theme_when_the_organisation_has_an_ai_service()
+    {
+        await using var web = await WebFixture.CreateAsync(settings: new Dictionary<string, string?> { ["Portal:AllowPrivateAiAddresses"] = "true" });
+        await web.RegisterAsync();
+        var owner = await OwnerAsync(web);
+        var grace = await WithAsync<SongLibraryService, Guid>(web, s => s.SaveAsync(owner.Id, new Song { Title = "Amazing Grace", Author = "John Newton", SongBook = "Hymns", SongNumber = "12", Lyrics = "Amazing grace" }, Ct));
+        using var phone = await FakePhone.LinkedAsync(web, owner.Id, "Olivia's phone");
+        var client = phone.Client;
+
+        // Without an AI service the app does not offer it, and the portal refuses with the reason.
+        Assert.False((await client.OverviewAsync(Ct)).Profile.HasAi);
+        var refused = await Assert.ThrowsAsync<PortalClientException>(() => client.SuggestSongsAsync("Grace", cancellationToken: Ct));
+        Assert.StartsWith("Suggesting songs needs an AI service.", refused.Message, StringComparison.Ordinal);
+
+        using var ai = new FakeAiServer("""{"songs":[{"id":1,"score":9,"reason":"Sings of grace."}]}""");
+        await WithAsync<OrganisationService, bool>(web, async o =>
+        {
+            await o.UpdateAiAsync(owner.Id, new AiSettings("Custom", "test", ai.BaseUrl, null), Ct);
+            return true;
+        });
+        Assert.True((await client.OverviewAsync(Ct)).Profile.HasAi);
+        var found = Assert.Single(await client.SuggestSongsAsync("Grace", "for children", Ct));
+        Assert.Equal(new MemberSuggestionDto(grace, "Amazing Grace", "John Newton", "Hymns 12", "Sings of grace."), found);
+        await Assert.ThrowsAsync<PortalClientException>(() => client.SuggestSongsAsync(" ", cancellationToken: Ct));
+    }
 }

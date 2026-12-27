@@ -35,7 +35,8 @@ public static class MauiProgram
             })));
 #endif
         // One of each for the whole app: the link with the portal outlives every page.
-        builder.Services.AddSingleton(_ => new HttpClient { Timeout = TimeSpan.FromSeconds(30) });
+        // Long enough for the portal's AI service to choose songs, which can take a minute.
+        builder.Services.AddSingleton(_ => new HttpClient { Timeout = TimeSpan.FromSeconds(100) });
         builder.Services.AddSingleton<IMobilePlatform, PhonePlatform>();
         builder.Services.AddSingleton<MobileText>();
         builder.Services.AddSingleton<MobileSession>();

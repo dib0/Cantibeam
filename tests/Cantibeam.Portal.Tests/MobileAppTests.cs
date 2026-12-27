@@ -864,4 +864,48 @@ public sealed partial class MobileAppTests
 
     [GeneratedRegex(@"\{\d+(?::[^}]+)?\}")]
     private static partial Regex PlaceholderRegex();
+
+    [Fact]
+    public async Task Songs_are_suggested_for_a_theme_on_the_schedule_page()
+    {
+        await using var web = await WebFixture.CreateAsync(settings: new Dictionary<string, string?> { ["Portal:AllowPrivateAiAddresses"] = "true" });
+        await web.RegisterAsync();
+        var owner = await OwnerAsync(web);
+        await AddSongAsync(web, owner.Id);
+        using var ai = new FakeAiServer("""{"songs":[{"id":1,"score":9,"reason":"Sings of grace."}]}""");
+        await WithAsync<Cantibeam.Portal.Services.Organisations.OrganisationService, object?>(web, async o =>
+        {
+            await o.UpdateAiAsync(owner.Id, new Cantibeam.Portal.Services.Organisations.AiSettings("Custom", "test", ai.BaseUrl, null), Ct);
+            return null;
+        });
+
+        // The app hears at the start that the organisation has an AI service.
+        var (app, _, session) = AppOn(web);
+        await using var _1 = app;
+        await session.StartAsync();
+        await session.LinkAsync(Portal, Ct);
+        var id = (await session.Client!.CreateScheduleAsync(new NewScheduleRequest(new DateOnly(2027, 3, 7), "Morning service"), Ct)).Id;
+
+        var page = app.Render<Schedule>(p => p.Add(s => s.Id, id));
+        Wait(page, "This schedule is empty.");
+        Set(page, "#add-kind", "song");
+        Wait(page, "Suggest songs for a theme (AI)");
+
+        // Without a theme the portal says what is missing.
+        Click(page, "Suggest songs");
+        Wait(page, "Enter the theme of the service.");
+        Set(page, "#suggest-theme", "Grace");
+        Set(page, "#suggest-extra", "for children");
+        Click(page, "Suggest songs");
+        Wait(page, "Sings of grace.");
+        Assert.Contains("Hymns 12", page.Find("#songs-suggested").TextContent, StringComparison.Ordinal);
+        Click(page, "Add");
+        Wait(page, "Added to the schedule.");
+        page.WaitForAssertion(() => Assert.Single(page.FindAll("li.item")), TimeSpan.FromSeconds(20));
+
+        // Nothing that fits is said too.
+        ai.Reply = """{"songs":[]}""";
+        Click(page, "Suggest songs");
+        Wait(page, "No songs in the library fit this theme.");
+    }
 }

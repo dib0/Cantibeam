@@ -137,6 +137,43 @@
                     {
                         <p class="empty">@T("No songs found.")</p>
                     }
+                    @* With an AI service set up on the portal, it chooses songs of the library that fit a theme. *@
+                    @if (Session.Profile is { HasAi: true })
+                    {
+                        <details class="suggest">
+                            <summary>@T("Suggest songs for a theme (AI)")</summary>
+                            <label for="suggest-theme">@T("Theme of the service")</label>
+                            <input id="suggest-theme" type="text" maxlength="200" @bind="suggestTheme" />
+                            <label for="suggest-extra">@T("Extra wishes (optional)")</label>
+                            <input id="suggest-extra" type="text" maxlength="500" @bind="suggestExtra" />
+                            <p class="hint">@T("The theme, your wishes and the title and first lines of every song go to the AI service of your organisation. It only chooses from your own songs, but it can be wrong about a song: read it before you use it.")</p>
+                            <button type="button" class="btn" id="suggest-songs" @onclick="SuggestSongsAsync" disabled="@Busy">@T("Suggest songs")</button>
+                            @if (suggesting)
+                            {
+                                <p class="hint" role="status">@T("The AI service is choosing songs. This can take a minute.")</p>
+                            }
+                            @if (suggestions is { Count: 0 })
+                            {
+                                <p class="empty">@T("No songs in the library fit this theme.")</p>
+                            }
+                            else if (suggestions is not null)
+                            {
+                                <ul class="rows" id="songs-suggested">
+                                    @foreach (var song in suggestions)
+                                    {
+                                        <li class="row">
+                                            <span class="row-main">
+                                                <span class="row-title">@song.Title</span>
+                                                <span class="row-sub">@string.Join(" · ", new[] { song.Reference, song.Author }.Where(t => !string.IsNullOrWhiteSpace(t)))</span>
+                                                <span class="row-sub">@song.Reason</span>
+                                            </span>
+                                            <button type="button" class="btn btn-small btn-primary" @onclick="() => AddAsync(new NewItemRequest(Kind, SongId: song.Id, Verses: Blank(addVerses)))" disabled="@Busy">@T("Add")</button>
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                        </details>
+                    }
                     break;
                 case "bible":
                     @if (choices is { Bibles.Count: 0 })
@@ -388,6 +425,30 @@ else
         {
             addVerses = addReference = addTitle = addText = string.Empty;
             opened = null;
+        }
+    }
+
+    private string suggestTheme = string.Empty;
+    private string suggestExtra = string.Empty;
+    private bool suggesting;
+    private IReadOnlyList<MemberSuggestionDto>? suggestions;
+
+    // Asks the portal's AI service which songs of the library fit the theme.
+    private async Task SuggestSongsAsync()
+    {
+        suggestions = null;
+        suggesting = true;
+        try
+        {
+            IReadOnlyList<MemberSuggestionDto>? found = null;
+            if (await RunAsync(async () => found = await Client.SuggestSongsAsync(suggestTheme, Blank(suggestExtra))))
+            {
+                suggestions = found;
+            }
+        }
+        finally
+        {
+            suggesting = false;
         }
     }
 

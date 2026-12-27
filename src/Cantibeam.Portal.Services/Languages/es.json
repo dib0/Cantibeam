@@ -867,5 +867,12 @@
   "Name of this bridge": "Nombre de esta pasarela",
   "Link the bridge": "Vincular la pasarela",
   "Chat bridge": "Pasarela de chat",
-  "Unlink {0}? The bridge stops passing your chats on at once.": "¿Desvincular {0}? La pasarela deja de pasar tus chats al instante."
+  "Unlink {0}? The bridge stops passing your chats on at once.": "¿Desvincular {0}? La pasarela deja de pasar tus chats al instante.",
+  "Suggest songs for a theme (AI)": "Sugerir canciones para un tema (IA)",
+  "The AI service is choosing songs. This can take a minute.": "El servicio de IA está eligiendo canciones. Puede tardar un minuto.",
+  "{0} songs suggested.": "{0} canciones sugeridas.",
+  "Enter the theme of the service.": "Introduce el tema del culto.",
+  "Suggesting songs needs an AI service. An owner can set one up in the organisation settings.": "Sugerir canciones requiere un servicio de IA. Un propietario puede configurarlo en los ajustes de la organización.",
+  "Suggesting songs did not work: {0}": "No se pudieron sugerir canciones: {0}",
+  "For example “forgiveness”, with as a wish “also a song for children”. The theme, your wishes and the title and first lines of every song go to the AI service of your organisation. It only chooses from your own songs, but it can be wrong about a song: read it before you use it.": "Por ejemplo «el perdón», con el deseo «también una canción para niños». El tema, tus deseos y el título y las primeras líneas de cada canción se envían al servicio de IA de tu organización. Solo elige entre vuestras propias canciones, pero puede equivocarse con una canción: léela antes de usarla."
 }

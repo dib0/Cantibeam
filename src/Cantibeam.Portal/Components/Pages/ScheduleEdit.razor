@@ -379,6 +379,54 @@
                         <p class="muted" role="status">@T("No songs found.")</p>
                         <p><button type="button" class="btn btn-small" id="add-as-new" @onclick="StartNewSong">@F("Add “{0}” as a new song", Vm.SearchedQuery)</button></p>
                     }
+                    @* With an AI service set up, it chooses songs of the library that fit the theme of the service. *@
+                    @if (Vm.CanSuggestSongs)
+                    {
+                        <details class="new-song suggest-songs">
+                            <summary>@T("Suggest songs for a theme (AI)")</summary>
+                            <form @onsubmit="SuggestSongsAsync">
+                                <div class="field">
+                                    <label for="suggest-theme">@T("Theme of the service")</label>
+                                    <input id="suggest-theme" type="text" @bind="suggestTheme" maxlength="200" autocomplete="off" aria-describedby="suggest-hint" />
+                                </div>
+                                <div class="field">
+                                    <label for="suggest-extra">@T("Extra wishes (optional)")</label>
+                                    <input id="suggest-extra" type="text" @bind="suggestExtra" maxlength="500" autocomplete="off" aria-describedby="suggest-hint" />
+                                    <p class="hint" id="suggest-hint">@T("For example “forgiveness”, with as a wish “also a song for children”. The theme, your wishes and the title and first lines of every song go to the AI service of your organisation. It only chooses from your own songs, but it can be wrong about a song: read it before you use it.")</p>
+                                </div>
+                                <button type="submit" class="btn" id="suggest-songs" disabled="@Vm.IsSuggesting">@T("Suggest songs")</button>
+                            </form>
+                            @if (Vm.IsSuggesting)
+                            {
+                                <p class="muted" role="status">@T("The AI service is choosing songs. This can take a minute.")</p>
+                            }
+                            <PanelAlert Text="@Vm.SuggestionError" />
+                            @if (Vm.SongSuggestions is { Count: 0 })
+                            {
+                                <p class="muted" role="status">@T("No songs in the library fit this theme.")</p>
+                            }
+                            else if (Vm.SongSuggestions is { } suggestions)
+                            {
+                                <p class="visually-hidden" role="status">@F("{0} songs suggested.", suggestions.Count)</p>
+                                <ul class="item-list" id="songs-suggested" aria-label="@T("Songs suggested")">
+                                    @foreach (var suggestion in suggestions)
+                                    {
+                                        <li class="item">
+                                            <span class="item-glyph" aria-hidden="true">♫</span>
+                                            <span><span class="item-title">@suggestion.Song.Title</span><br /><span class="item-kind">@string.Join(" · ", new[] { suggestion.Song.Reference, suggestion.Song.Author }.Where(t => !string.IsNullOrWhiteSpace(t)))</span></span>
+                                            <span class="item-actions">
+                                                <button type="button" class="btn btn-small" @onclick="() => AddSongAsync(suggestion.Song)" aria-label="@F("Add {0}", suggestion.Song.Title)">@T("Add")</button>
+                                            </span>
+                                            @if (suggestion.Reason.Length > 0)
+                                            {
+                                                <p class="suggest-reason">@suggestion.Reason</p>
+                                            }
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                        </details>
+                    }
                     @* A song that is not in the library can be written here, without leaving the schedule. *@
                     <details class="new-song" open="@newSongOpen">
                         <summary>@T("Not in the library? Add a new song")</summary>
@@ -1036,6 +1084,11 @@
         newSongOpen = false;
         Vm.SimilarSongs = [];
     }
+
+    private string suggestTheme = string.Empty;
+    private string suggestExtra = string.Empty;
+
+    private Task SuggestSongsAsync() => Vm.SuggestSongsAsync(suggestTheme, suggestExtra);
 
     private async Task AddSongAsync(SongListItem song)
     {

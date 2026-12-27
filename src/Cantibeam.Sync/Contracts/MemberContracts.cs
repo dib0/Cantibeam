@@ -34,7 +34,8 @@ public static class MemberApi
 
 /// <summary>Who uses the app.</summary>
 /// <param name="Language">The language the portal uses for this member (en, nl, de, fr or es).</param>
-public sealed record MemberProfileDto(Guid Id, string UserName, string OrganisationName, bool IsOwner, string Language, int LogoVersion = 0);
+/// <param name="HasAi">Whether the organisation has an AI service set up, so the app can offer what needs one; a portal from before that says nothing, which is no.</param>
+public sealed record MemberProfileDto(Guid Id, string UserName, string OrganisationName, bool IsOwner, string Language, int LogoVersion = 0, bool HasAi = false);
 
 /// <summary>A schedule in a list.</summary>
 /// <param name="LockedBy">The name of the person editing it on the portal, if anyone.</param>
@@ -126,6 +127,13 @@ public sealed record NewCommentRequest(string Text);
 /// <summary>A new note to a member, optionally about a schedule.</summary>
 public sealed record NewNoteRequest(Guid RecipientId, string Text, Guid? ScheduleId = null);
 
+/// <summary>Asks which songs of the library fit a theme; <see cref="Extra"/> holds more wishes, such as "for children".</summary>
+public sealed record SongSuggestionRequest(string Theme, string? Extra = null);
+
+/// <summary>A song of the library that fits the theme, with the AI service's reason in the member's language.</summary>
+/// <param name="Reference">Song book and number ("Opwekking 733"), or empty.</param>
+public sealed record MemberSuggestionDto(Guid Id, string Title, string Author, string Reference, string Reason);
+
 /// <summary>Why a request was refused, in the member's language.</summary>
 public sealed record MemberErrorDto(string Message);
 
@@ -146,5 +154,7 @@ public sealed record MemberErrorDto(string Message);
 [JsonSerializable(typeof(NewRoleRequest))]
 [JsonSerializable(typeof(NewCommentRequest))]
 [JsonSerializable(typeof(NewNoteRequest))]
+[JsonSerializable(typeof(SongSuggestionRequest))]
+[JsonSerializable(typeof(List<MemberSuggestionDto>))]
 [JsonSerializable(typeof(MemberErrorDto))]
 public sealed partial class MemberJsonContext : JsonSerializerContext;

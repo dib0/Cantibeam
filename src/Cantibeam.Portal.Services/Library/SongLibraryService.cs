@@ -11,6 +11,9 @@ using Microsoft.EntityFrameworkCore;
 namespace Cantibeam.Portal.Services.Library;
 
 /// <summary>A song in a list.</summary>
+/// <summary>A song of the library that fits a theme, with the AI service's reason in one sentence.</summary>
+public sealed record SuggestedSong(SongListItem Song, string Reason);
+
 public sealed record SongListItem(Guid Id, string Title, string Author, string Ccli, string SongBook = "", string SongNumber = "")
 {
     /// <summary>"Opwekking 733"; empty without a book and number.</summary>
@@ -300,10 +303,56 @@ public sealed class SongLibraryService(PortalDb portal, OrganisationService orga
     }
 
     /// <summary>True when the user's organisation has an AI service set up, so automatic translation can be offered.</summary>
-    public async Task<bool> CanTranslateAsync(Guid userId, CancellationToken cancellationToken = default)
+    public Task<bool> CanTranslateAsync(Guid userId, CancellationToken cancellationToken = default) => HasAiAsync(userId, cancellationToken);
+
+    /// <summary>True when the user's organisation has an AI service set up, with its key, so what needs one can be offered.</summary>
+    public async Task<bool> HasAiAsync(Guid userId, CancellationToken cancellationToken = default)
     {
         var organisationId = await organisations.OrganisationOfAsync(userId, cancellationToken).ConfigureAwait(false);
         return await organisations.GetAiConfigAsync(organisationId, cancellationToken).ConfigureAwait(false) is not null;
+    }
+
+    /// <summary>
+    /// The songs of the library that fit <paramref name="theme"/>, best first, chosen by the organisation's AI service
+    /// from the titles and first lines; <paramref name="extra"/> holds more wishes. The reasons are written in
+    /// <paramref name="language"/> (a language code), or in the language of the request.
+    /// </summary>
+    public async Task<IReadOnlyList<SuggestedSong>> SuggestAsync(Guid userId, string? theme, string? extra, string? language = null, CancellationToken cancellationToken = default)
+    {
+        var wanted = OrganisationService.RequireText(theme, 200, "Enter the theme of the service."); // SongSuggester.MaxThemeLength
+        var wishes = extra?.Trim() ?? string.Empty;
+        if (wishes.Length > SongSuggester.MaxExtraLength)
+        {
+            throw PortalException.Invalid("Use at most {0} characters.", SongSuggester.MaxExtraLength);
+        }
+
+        List<(SongListItem Song, string Lyrics)> all;
+        await using (var db = await MemberDbAsync(userId, cancellationToken).ConfigureAwait(false))
+        {
+            all = [.. (await db.Songs.AsNoTracking().Where(s => !s.Deleted).OrderBy(s => s.Title)
+                    .Select(s => new { s.Id, s.Title, s.Author, s.Ccli, s.SongBook, s.SongNumber, s.Lyrics }).ToListAsync(cancellationToken).ConfigureAwait(false))
+                .Select(s => (new SongListItem(s.Id, s.Title, s.Author, s.Ccli, s.SongBook, s.SongNumber), s.Lyrics))];
+        }
+
+        var organisationId = await organisations.OrganisationOfAsync(userId, cancellationToken).ConfigureAwait(false);
+        var config = await organisations.GetAiConfigAsync(organisationId, cancellationToken).ConfigureAwait(false)
+                     ?? throw PortalException.Invalid("Suggesting songs needs an AI service. An owner can set one up in the organisation settings.");
+        if (all.Count == 0)
+        {
+            return [];
+        }
+
+        var code = PortalText.Normalise(language ?? PortalText.Current);
+        try
+        {
+            var found = await SongSuggester.SuggestAsync(config, wanted, wishes, [.. all.Select(s => new SongCandidate(s.Song.Title, SongSuggester.FirstLines(s.Lyrics)))],
+                PortalText.Languages.First(l => l.Code == code).Name, cancellationToken: cancellationToken).ConfigureAwait(false);
+            return [.. found.Select(s => new SuggestedSong(all[s.Index].Song, s.Reason))];
+        }
+        catch (AiException ex)
+        {
+            throw new PortalException(PortalErrorKind.Invalid, "Suggesting songs did not work: {0}", ex.Message);
+        }
     }
 
     /// <summary>

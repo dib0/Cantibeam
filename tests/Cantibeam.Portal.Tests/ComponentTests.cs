@@ -946,6 +946,53 @@ public sealed class ComponentTests
     [InlineData(0, "", "a.mp4 did not arrive: the connection was lost. Try again.")]
     public void A_refused_upload_is_explained(int status, string answer, string expected) =>
         Assert.Equal(expected, FileUpload.Message("a.mp4", status, answer, 5));
+    [Fact]
+    public async Task Songs_are_suggested_for_a_theme_in_the_schedule_editor()
+    {
+        await using var portal = await PortalFixture.CreateAsync(NoteAndSongTests.AllowLocalAi);
+        var owner = await portal.RegisterAsync();
+        await portal.Songs.SaveAsync(owner.Id, new Song { Title = "Amazing Grace", Author = "John Newton", Lyrics = "Amazing grace, how sweet the sound" }, Ct);
+        var id = await portal.Schedules.CreateAsync(owner.Id, new DateOnly(2026, 12, 20), "Morning service", cancellationToken: Ct);
+
+        // Without an AI service the editor does not offer it.
+        using (var plain = Context(portal, owner))
+        {
+            IRenderedComponent<IComponent> before = plain.Render<ScheduleEdit>(p => p.Add(x => x.Id, id));
+            before.WaitForAssertion(() => Assert.Equal("Morning service", before.Find("h1").TextContent));
+            Retry(before, () => Button(before, "Edit").Click());
+            before.WaitForAssertion(() => Assert.NotNull(before.Find("#song-query")));
+            Assert.Empty(before.FindAll("#suggest-theme"));
+            Retry(before, () => Button(before, "Done").Click());
+            before.WaitForAssertion(() => Assert.Empty(before.FindAll("#song-query")));
+        }
+
+        using var ai = new FakeAiServer("""{"songs":[{"id":1,"score":9,"reason":"Sings of grace."}]}""");
+        await portal.Organisations.UpdateAiAsync(owner.Id, new Cantibeam.Portal.Services.Organisations.AiSettings("Custom", "test", ai.BaseUrl, null), Ct);
+        using var context = Context(portal, owner);
+        IRenderedComponent<IComponent> page = context.Render<ScheduleEdit>(p => p.Add(x => x.Id, id));
+        void Act(Action action) => Retry(page, action);
+        page.WaitForAssertion(() => Assert.Equal("Morning service", page.Find("h1").TextContent));
+        Act(() => Button(page, "Edit").Click());
+        page.WaitForAssertion(() => Assert.NotNull(page.Find("#suggest-theme")));
+
+        // A theme is needed.
+        Act(() => page.Find(".suggest-songs form").Submit());
+        page.WaitForAssertion(() => Assert.Contains("Enter the theme of the service.", page.Markup, StringComparison.Ordinal), TimeSpan.FromSeconds(10));
+
+        Act(() => page.Find("#suggest-theme").Change("Grace"));
+        Act(() => page.Find("#suggest-extra").Change("for children"));
+        Act(() => page.Find(".suggest-songs form").Submit());
+        page.WaitForAssertion(() => Assert.Contains("Sings of grace.", page.Markup, StringComparison.Ordinal), TimeSpan.FromSeconds(10));
+        Assert.Contains("John Newton", page.Find("#songs-suggested").TextContent, StringComparison.Ordinal);
+        Assert.DoesNotContain("Enter the theme of the service.", page.Markup, StringComparison.Ordinal);
+        page.WaitForAssertion(() => Labelled(page, "Add Amazing Grace").Click());
+        page.WaitForAssertion(() => Assert.Contains("Amazing Grace was added.", page.Markup, StringComparison.Ordinal), TimeSpan.FromSeconds(10));
+
+        // Nothing that fits is said too.
+        ai.Reply = """{"songs":[]}""";
+        Act(() => page.Find(".suggest-songs form").Submit());
+        page.WaitForAssertion(() => Assert.Contains("No songs in the library fit this theme.", page.Markup, StringComparison.Ordinal), TimeSpan.FromSeconds(10));
+    }
 }
 
 /// <summary>The antiforgery token a page would get from the server.</summary>

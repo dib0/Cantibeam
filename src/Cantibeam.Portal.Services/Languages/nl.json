@@ -867,5 +867,12 @@
   "Name of this bridge": "Naam van deze bridge",
   "Link the bridge": "Bridge koppelen",
   "Chat bridge": "Chatbridge",
-  "Unlink {0}? The bridge stops passing your chats on at once.": "{0} ontkoppelen? De bridge geeft je chats meteen niet meer door."
+  "Unlink {0}? The bridge stops passing your chats on at once.": "{0} ontkoppelen? De bridge geeft je chats meteen niet meer door.",
+  "Suggest songs for a theme (AI)": "Liederen voorstellen bij een thema (AI)",
+  "The AI service is choosing songs. This can take a minute.": "De AI-dienst kiest liederen. Dit kan een minuut duren.",
+  "{0} songs suggested.": "{0} liederen voorgesteld.",
+  "Enter the theme of the service.": "Vul het thema van de dienst in.",
+  "Suggesting songs needs an AI service. An owner can set one up in the organisation settings.": "Voor het voorstellen van liederen is een AI-dienst nodig. Een eigenaar kan die instellen bij de instellingen van de organisatie.",
+  "Suggesting songs did not work: {0}": "Liederen voorstellen is niet gelukt: {0}",
+  "For example “forgiveness”, with as a wish “also a song for children”. The theme, your wishes and the title and first lines of every song go to the AI service of your organisation. It only chooses from your own songs, but it can be wrong about a song: read it before you use it.": "Bijvoorbeeld “vergeving”, met als wens “ook een lied voor kinderen”. Het thema, je wensen en de titel en eerste regels van elk lied gaan naar de AI-dienst van je organisatie. Die kiest alleen uit jullie eigen liederen, maar kan zich in een lied vergissen: lees het voordat je het gebruikt."
 }

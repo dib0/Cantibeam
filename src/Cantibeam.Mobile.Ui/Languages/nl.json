@@ -296,5 +296,12 @@
   "{0} removed {1}.": "{0} heeft {1} verwijderd.",
   "{0} set a new chat password. Their security code changed.": "{0} heeft een nieuw chatwachtwoord ingesteld. De beveiligingscode is veranderd.",
   "{0} times": "{0} keer",
-  "{0} uses of {1} songs.": "{0} keer gebruikt, {1} liederen."
+  "{0} uses of {1} songs.": "{0} keer gebruikt, {1} liederen.",
+  "Suggest songs for a theme (AI)": "Liederen voorstellen bij een thema (AI)",
+  "The AI service is choosing songs. This can take a minute.": "De AI-dienst kiest liederen. Dit kan een minuut duren.",
+  "Theme of the service": "Thema van de dienst",
+  "Extra wishes (optional)": "Extra wensen (niet verplicht)",
+  "Suggest songs": "Liederen voorstellen",
+  "No songs in the library fit this theme.": "Geen liederen in de bibliotheek passen bij dit thema.",
+  "The theme, your wishes and the title and first lines of every song go to the AI service of your organisation. It only chooses from your own songs, but it can be wrong about a song: read it before you use it.": "Het thema, je wensen en de titel en eerste regels van elk lied gaan naar de AI-dienst van je organisatie. Die kiest alleen uit jullie eigen liederen, maar kan zich in een lied vergissen: lees het voordat je het gebruikt."
 }

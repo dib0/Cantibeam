@@ -14,6 +14,7 @@ public sealed class SongSuggesterTests
         var song = new Song { Title = "Amazing Grace", Lyrics = "Verse 1\nG       C\nAmazing {b}grace{/b}, how sweet the sound\nThat saved a wretch like me\nI once was lost\n\nChorus\nSing" };
         Assert.Equal(new SongCandidate("Amazing Grace", "Amazing grace, how sweet the sound / That saved a wretch like me"), SongSuggester.Candidate(song));
         Assert.Equal(string.Empty, SongSuggester.FirstLines(string.Empty));
+        Assert.Equal(200, SongSuggester.MaxThemeLength); // The portal checks a theme against this length as a number.
         Assert.Equal(120, SongSuggester.FirstLines(new string('x', 300)).Length);
 
         SongCandidate[] songs = [new("One", "First"), new("Two\nlines", string.Empty), new("Three", "Third")];
@@ -39,21 +40,23 @@ public sealed class SongSuggesterTests
     {
         var ct = TestContext.Current.CancellationToken;
         SongCandidate[] songs = [.. Enumerable.Range(1, SongSuggester.BatchSize + 2).Select(i => new SongCandidate($"Song {i}", $"Line {i}"))];
-        using var server = new FakeAiServer(
-            FakeAiServer.OpenAiText("""{"songs":[{"id":3,"score":6,"reason":"Fits."},{"id":1,"score":8,"reason":"Fits well."}]}"""),
-            FakeAiServer.OpenAiText("""Here you go: {"songs":[{"id":2,"score":9,"reason":"Fits best."},{"id":3,"score":10}]}"""));
+        // The parts are asked about at the same time, so either can get either answer: both get the same one.
+        var reply = FakeAiServer.OpenAiText("""Here you go: {"songs":[{"id":2,"score":9,"reason":"Fits best."},{"id":1,"score":8,"reason":"Fits well."}]}""");
+        using var server = new FakeAiServer(reply, reply);
         var config = new AiConfig(AiProvider.Custom, null, "test", server.OpenAiBase);
         var seen = new List<int>();
-        var found = await SongSuggester.SuggestAsync(config, "Grace", "not too slow", songs, "Dutch", 2, new Immediate(seen.Add), ct);
+        var found = await SongSuggester.SuggestAsync(config, "Grace", "not too slow", songs, "Dutch", 3, new Immediate(seen.Add), ct);
 
-        Assert.Equal([new SongSuggestion(SongSuggester.BatchSize + 1, 9, "Fits best."), new SongSuggestion(0, 8, "Fits well.")], found);
-        Assert.Equal([SongSuggester.BatchSize, SongSuggester.BatchSize + 2], seen);
+        Assert.Equal([new SongSuggestion(1, 9, "Fits best."), new SongSuggestion(SongSuggester.BatchSize + 1, 9, "Fits best."), new SongSuggestion(0, 8, "Fits well.")], found);
+        Assert.Equal((2, SongSuggester.BatchSize + 2), (seen.Count, seen.Max()));
         Assert.Equal(2, server.Requests.Count);
-        Assert.Contains("at most 2", server.Requests[0].Body, StringComparison.Ordinal);
-        Assert.Contains("written in Dutch", server.Requests[0].Body, StringComparison.Ordinal);
-        Assert.Contains($"{SongSuggester.BatchSize}. Song {SongSuggester.BatchSize} | Line {SongSuggester.BatchSize}", server.Requests[0].Body, StringComparison.Ordinal);
-        Assert.Contains($"2. Song {SongSuggester.BatchSize + 2}", server.Requests[1].Body, StringComparison.Ordinal);
-        Assert.DoesNotContain("3. Song", server.Requests[1].Body, StringComparison.Ordinal);
+        var first = server.Requests.Single(r => r.Body.Contains("1. Song 1 ", StringComparison.Ordinal)).Body;
+        var second = server.Requests.Single(r => r.Body.Contains($"1. Song {SongSuggester.BatchSize + 1} ", StringComparison.Ordinal)).Body;
+        Assert.Contains("at most 3", first, StringComparison.Ordinal);
+        Assert.Contains("written in Dutch", first, StringComparison.Ordinal);
+        Assert.Contains($"{SongSuggester.BatchSize}. Song {SongSuggester.BatchSize} | Line {SongSuggester.BatchSize}", first, StringComparison.Ordinal);
+        Assert.Contains($"2. Song {SongSuggester.BatchSize + 2}", second, StringComparison.Ordinal);
+        Assert.DoesNotContain("3. Song", second, StringComparison.Ordinal);
 
         // No songs, no question; no theme, no answer.
         Assert.Empty(await SongSuggester.SuggestAsync(config, "Grace", null, [], string.Empty, cancellationToken: ct));

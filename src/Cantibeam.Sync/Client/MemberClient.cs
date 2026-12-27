@@ -100,6 +100,13 @@ public sealed class MemberClient(PortalClient portal)
     public Task<MemberSongDetailDto> SongAsync(Guid id, CancellationToken cancellationToken = default) =>
         GetAsync($"songs/{id}", Json.MemberSongDetailDto, cancellationToken);
 
+    /// <summary>
+    /// The songs of the library that fit a theme, best first, chosen by the organisation's AI service; only when the
+    /// profile says the organisation has one. The answer can take a while.
+    /// </summary>
+    public async Task<IReadOnlyList<MemberSuggestionDto>> SuggestSongsAsync(string theme, string? extra = null, CancellationToken cancellationToken = default) =>
+        await SendAsync(HttpMethod.Post, "songs/suggestions", new SongSuggestionRequest(theme, extra), Json.SongSuggestionRequest, Json.ListMemberSuggestionDto, cancellationToken).ConfigureAwait(false);
+
     /// <summary>How often each song was used in a period; without dates the last twelve months.</summary>
     public Task<MemberUsageDto> UsageAsync(DateOnly? from = null, DateOnly? to = null, CancellationToken cancellationToken = default) =>
         GetAsync("usage" + Period(from, to), Json.MemberUsageDto, cancellationToken);

@@ -296,5 +296,12 @@
   "{0} removed {1}.": "{0} quitó a {1}.",
   "{0} set a new chat password. Their security code changed.": "{0} definió una nueva contraseña de chat. Su código de seguridad ha cambiado.",
   "{0} times": "{0} veces",
-  "{0} uses of {1} songs.": "{0} usos de {1} canciones."
+  "{0} uses of {1} songs.": "{0} usos de {1} canciones.",
+  "Suggest songs for a theme (AI)": "Sugerir canciones para un tema (IA)",
+  "The AI service is choosing songs. This can take a minute.": "El servicio de IA está eligiendo canciones. Puede tardar un minuto.",
+  "Theme of the service": "Tema del culto",
+  "Extra wishes (optional)": "Otros deseos (opcional)",
+  "Suggest songs": "Sugerir canciones",
+  "No songs in the library fit this theme.": "Ninguna canción de la biblioteca encaja con este tema.",
+  "The theme, your wishes and the title and first lines of every song go to the AI service of your organisation. It only chooses from your own songs, but it can be wrong about a song: read it before you use it.": "El tema, tus deseos y el título y las primeras líneas de cada canción se envían al servicio de IA de tu organización. Solo elige entre vuestras propias canciones, pero puede equivocarse con una canción: léela antes de usarla."
 }

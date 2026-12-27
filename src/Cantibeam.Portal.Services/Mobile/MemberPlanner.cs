@@ -26,7 +26,8 @@ public sealed class MemberPlanner(
     {
         var profile = await members.GetProfileAsync(userId, cancellationToken).ConfigureAwait(false);
         return new MemberProfileDto(profile.Id, profile.DisplayName, profile.OrganisationName, profile.IsOwner, profile.EffectiveLanguage,
-            await organisations.LogoVersionAsync(userId, cancellationToken).ConfigureAwait(false));
+            await organisations.LogoVersionAsync(userId, cancellationToken).ConfigureAwait(false),
+            await songs.HasAiAsync(userId, cancellationToken).ConfigureAwait(false));
     }
 
     /// <summary>The app's first page: the coming services, the member's tasks and unread notes.</summary>
@@ -228,6 +229,15 @@ public sealed class MemberPlanner(
         var found = (await songs.SearchAsync(userId, query, cancellationToken).ConfigureAwait(false)).Take(MemberApi.MaxSongs).ToList();
         var used = await songs.LastUsedAsync(userId, [.. found.Select(s => s.Id)], cancellationToken).ConfigureAwait(false);
         return [.. found.Select(s => new MemberSongDto(s.Id, s.Title, s.Author, s.Ccli, s.Reference, used.TryGetValue(s.Id, out var at) ? at : null))];
+    }
+
+    /// <summary>The songs of the library that fit a theme, chosen by the organisation's AI service, with reasons in the member's language.</summary>
+    public async Task<List<MemberSuggestionDto>> SuggestSongsAsync(Guid userId, SongSuggestionRequest request, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var profile = await members.GetProfileAsync(userId, cancellationToken).ConfigureAwait(false);
+        var found = await songs.SuggestAsync(userId, request.Theme, request.Extra, profile.EffectiveLanguage, cancellationToken).ConfigureAwait(false);
+        return [.. found.Select(s => new MemberSuggestionDto(s.Song.Id, s.Song.Title, s.Song.Author, s.Song.Reference, s.Reason))];
     }
 
     /// <summary>A song with its lyrics, in the order its sections are sung.</summary>

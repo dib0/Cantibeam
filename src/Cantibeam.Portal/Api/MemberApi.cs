@@ -121,6 +121,11 @@ public static class MemberApiEndpoints
             Results.Json(await planner.SongsAsync(User(http), query, http.RequestAborted).ConfigureAwait(false), json.ListMemberSongDto));
         api.MapGet("/songs/{id:guid}", async (HttpContext http, Guid id, MemberPlanner planner) =>
             Results.Json(await planner.SongAsync(User(http), id, http.RequestAborted).ConfigureAwait(false), json.MemberSongDetailDto));
+        api.MapPost("/songs/suggestions", async (HttpContext http, MemberPlanner planner) =>
+            await ReadAsync(http, json.SongSuggestionRequest).ConfigureAwait(false) is { } request
+                ? Results.Json(await planner.SuggestSongsAsync(User(http), request, http.RequestAborted).ConfigureAwait(false), json.ListMemberSuggestionDto)
+                : Results.BadRequest());
+
         // Chats: the same calls the portal's own chat page uses.
         ChatEndpoints.Map(api.MapGroup("/chat"), User);
 

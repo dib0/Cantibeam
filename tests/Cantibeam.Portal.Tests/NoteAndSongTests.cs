@@ -246,6 +246,45 @@ public sealed class NoteAndSongTests
     }
 
     [Fact]
+    public async Task Songs_of_the_library_are_suggested_for_a_theme_by_the_ai_service()
+    {
+        await using var portal = await PortalFixture.CreateAsync(AllowLocalAi);
+        var owner = await portal.RegisterAsync();
+        Assert.False(await portal.Songs.HasAiAsync(owner.Id, Ct));
+        using var ai = new FakeAiServer("""{"songs":[{"id":2,"score":9,"reason":"Zingt over genade."},{"id":7,"score":10,"reason":"Not in the library."}]}""");
+        await portal.Organisations.UpdateAiAsync(owner.Id, new AiSettings("Custom", "test", ai.BaseUrl, null), Ct);
+        Assert.True(await portal.Songs.HasAiAsync(owner.Id, Ct));
+
+        // An empty library is not sent anywhere.
+        Assert.Empty(await portal.Songs.SuggestAsync(owner.Id, "Grace", null, cancellationToken: Ct));
+
+        await portal.Songs.SaveAsync(owner.Id, new Song { Title = "Holy, holy, holy", Lyrics = "Holy, holy, holy! Lord God Almighty" }, Ct);
+        var grace = await portal.Songs.SaveAsync(owner.Id, new Song { Title = "Amazing Grace", Author = "John Newton", SongBook = "Hymns", SongNumber = "12", Lyrics = "Verse 1\nAmazing grace, how sweet the sound" }, Ct);
+        var removed = await portal.Songs.SaveAsync(owner.Id, new Song { Title = "Gone", Lyrics = "Gone" }, Ct);
+        await portal.Songs.DeleteAsync(owner.Id, removed, Ct);
+
+        // Songs go by title, so the second is "Holy, holy, holy"; what is not in the library never comes back.
+        var found = Assert.Single(await portal.Songs.SuggestAsync(owner.Id, " Holiness ", "for children", "nl", Ct));
+        Assert.Equal(("Holy, holy, holy", "Zingt over genade."), (found.Song.Title, found.Reason));
+        ai.Reply = """{"songs":[{"id":1,"score":8,"reason":"Fits."}]}""";
+        found = Assert.Single(await portal.Songs.SuggestAsync(owner.Id, "Grace", null, cancellationToken: Ct));
+        Assert.Equal((grace, "Hymns 12", "John Newton"), (found.Song.Id, found.Song.Reference, found.Song.Author));
+
+        // A theme is needed, of a sensible length; and an answer that is no list says so.
+        await Assert.ThrowsAsync<PortalException>(() => portal.Songs.SuggestAsync(owner.Id, " ", null, cancellationToken: Ct));
+        await Assert.ThrowsAsync<PortalException>(() => portal.Songs.SuggestAsync(owner.Id, new string('x', 201), null, cancellationToken: Ct));
+        await Assert.ThrowsAsync<PortalException>(() => portal.Songs.SuggestAsync(owner.Id, "Grace", new string('x', 501), cancellationToken: Ct));
+        ai.Reply = "Sure! Here it is.";
+        var failed = await Assert.ThrowsAsync<PortalException>(() => portal.Songs.SuggestAsync(owner.Id, "Grace", null, cancellationToken: Ct));
+        Assert.Equal("Suggesting songs did not work: {0}", failed.Message);
+
+        // Without an AI service it says where to set one up.
+        await portal.Organisations.UpdateAiAsync(owner.Id, new AiSettings(string.Empty, string.Empty, string.Empty, null), Ct);
+        var none = await Assert.ThrowsAsync<PortalException>(() => portal.Songs.SuggestAsync(owner.Id, "Grace", null, cancellationToken: Ct));
+        Assert.StartsWith("Suggesting songs needs an AI service.", none.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Ai_servers_on_the_portals_own_network_are_refused_unless_allowed()
     {
         await using var portal = await PortalFixture.CreateAsync();

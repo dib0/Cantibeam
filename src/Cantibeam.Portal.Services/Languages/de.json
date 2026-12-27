@@ -867,5 +867,12 @@
   "Name of this bridge": "Name dieser Bridge",
   "Link the bridge": "Bridge verknüpfen",
   "Chat bridge": "Chat-Bridge",
-  "Unlink {0}? The bridge stops passing your chats on at once.": "{0} trennen? Die Bridge gibt deine Chats sofort nicht mehr weiter."
+  "Unlink {0}? The bridge stops passing your chats on at once.": "{0} trennen? Die Bridge gibt deine Chats sofort nicht mehr weiter.",
+  "Suggest songs for a theme (AI)": "Lieder zu einem Thema vorschlagen (KI)",
+  "The AI service is choosing songs. This can take a minute.": "Der KI-Dienst wählt Lieder aus. Das kann eine Minute dauern.",
+  "{0} songs suggested.": "{0} Lieder vorgeschlagen.",
+  "Enter the theme of the service.": "Gib das Thema des Gottesdienstes ein.",
+  "Suggesting songs needs an AI service. An owner can set one up in the organisation settings.": "Für Liedvorschläge wird ein KI-Dienst benötigt. Ein Eigentümer kann ihn in den Einstellungen der Organisation einrichten.",
+  "Suggesting songs did not work: {0}": "Lieder vorschlagen hat nicht funktioniert: {0}",
+  "For example “forgiveness”, with as a wish “also a song for children”. The theme, your wishes and the title and first lines of every song go to the AI service of your organisation. It only chooses from your own songs, but it can be wrong about a song: read it before you use it.": "Zum Beispiel „Vergebung“, mit dem Wunsch „auch ein Lied für Kinder“. Das Thema, deine Wünsche sowie Titel und erste Zeilen jedes Liedes gehen an den KI-Dienst deiner Organisation. Er wählt nur aus euren eigenen Liedern, kann sich bei einem Lied aber irren: Lies es, bevor du es verwendest."
 }

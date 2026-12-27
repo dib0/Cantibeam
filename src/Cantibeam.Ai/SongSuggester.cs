@@ -22,6 +22,9 @@ public static class SongSuggester
     /// <summary>How many songs go in one question; a larger library is asked about in parts.</summary>
     public const int BatchSize = 400;
 
+    /// <summary>How many parts of a large library are asked about at the same time.</summary>
+    public const int MaxParallel = 3;
+
     /// <summary>How many suggestions come back unless asked otherwise.</summary>
     public const int DefaultCount = 10;
 
@@ -86,14 +89,17 @@ public static class SongSuggester
 
         count = Math.Clamp(count, 1, MaxCount);
         var instructions = string.Format(CultureInfo.InvariantCulture, InstructionsFormat, count, string.IsNullOrWhiteSpace(language) ? "English" : language.Trim());
-        var found = new List<SongSuggestion>();
-        for (var start = 0; start < songs.Count; start += BatchSize)
+        var parts = new IReadOnlyList<SongSuggestion>[(songs.Count + BatchSize - 1) / BatchSize];
+        var done = 0;
+        await Parallel.ForEachAsync(Enumerable.Range(0, parts.Length), new ParallelOptions { MaxDegreeOfParallelism = MaxParallel, CancellationToken = cancellationToken }, async (part, token) =>
         {
+            var start = part * BatchSize;
             var size = Math.Min(BatchSize, songs.Count - start);
-            var reply = await AiClient.CompleteAsync(config, instructions, Question(theme, extra, songs, start, size), null, cancellationToken).ConfigureAwait(false);
-            found.AddRange(Read(AiClient.ParseJsonObject(reply), start, size));
-            progress?.Report(start + size);
-        }
+            var reply = await AiClient.CompleteAsync(config, instructions, Question(theme, extra, songs, start, size), null, token).ConfigureAwait(false);
+            parts[part] = Read(AiClient.ParseJsonObject(reply), start, size);
+            progress?.Report(Interlocked.Add(ref done, size));
+        }).ConfigureAwait(false);
+        var found = parts.SelectMany(p => p);
 
         // Each part gave its own best songs; the best of them all stay. A stable sort keeps the service's order within a score.
         return [.. found.OrderByDescending(s => s.Score).Take(count)];
