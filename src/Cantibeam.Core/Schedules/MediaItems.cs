@@ -192,6 +192,43 @@ public sealed class PresentationItem(string path) : TimedItem, INamedItem
         }
     }
 
+    /// <summary>The longest name a slide can have.</summary>
+    public const int MaxSlideNameLength = 200;
+
+    /// <summary>
+    /// The names the user gave slides, by the slide's number in the file, such as "Welcome" for slide 1; a slide
+    /// without one is called by its number. Blank names are left out.
+    /// </summary>
+    public IReadOnlyDictionary<int, string> SlideNames
+    {
+        get;
+        set => field = (value ?? throw new ArgumentNullException(nameof(value)))
+            .Where(n => n.Key > 0 && !string.IsNullOrWhiteSpace(n.Value))
+            .ToDictionary(n => n.Key, n => n.Value.Trim() is { Length: > MaxSlideNameLength } name ? name[..MaxSlideNameLength] : n.Value.Trim());
+    } = new Dictionary<int, string>();
+
+    /// <summary>What slide <paramref name="slide"/> of the file is called: the user's name for it, or else "Slide 3".</summary>
+    public string SlideName(int slide) => SlideNames.TryGetValue(slide, out var name) ? name : NumberName(slide);
+
+    /// <summary>What a slide is called by its number alone.</summary>
+    public static string NumberName(int slide) => CoreText.F("Slide {0}", slide);
+
+    /// <summary>
+    /// <see cref="SlideNames"/> with slide <paramref name="slide"/> called <paramref name="name"/>; a blank name, or
+    /// the one it has by its number, takes the slide's own name away.
+    /// </summary>
+    public IReadOnlyDictionary<int, string> WithSlideName(int slide, string? name)
+    {
+        var names = SlideNames.ToDictionary(n => n.Key, n => n.Value);
+        names.Remove(slide);
+        if (slide > 0 && name?.Trim() is { Length: > 0 } given && !string.Equals(given, NumberName(slide), StringComparison.Ordinal))
+        {
+            names[slide] = given;
+        }
+
+        return names;
+    }
+
     /// <summary>The speaker notes by slide number, for the operator; filled in with <see cref="Pages"/>.</summary>
     public IReadOnlyDictionary<int, string> Notes { get; set; } = new Dictionary<int, string>();
 
@@ -217,16 +254,22 @@ public sealed class PresentationItem(string path) : TimedItem, INamedItem
         var shown = SlidesShown;
         return shown.Count == 0
             ? [new Slide { Label = Title, Lines = [Title, CoreText.T("The file has none of the chosen slides.")], IsProse = true }]
-            : [.. shown.SelectMany(n => pages[n]).Select(p => new Slide { Label = CoreText.F("Slide {0}", p.Number.Label), ImagePath = p.Page, Number = p.Number.Slide, Notes = Notes.GetValueOrDefault(p.Number.Slide, string.Empty) })];
+            : [.. shown.SelectMany(n => pages[n]).Select(p => new Slide { Label = LabelOf(p.Number), ImagePath = p.Page, Number = p.Number.Slide, Notes = Notes.GetValueOrDefault(p.Number.Slide, string.Empty) })];
     }
 
+    // "Slide 3", or "Slide 3.2" for a step of it; with a name of its own "Welcome", or "Welcome (2)".
+    private string LabelOf((int Slide, int Step, string Label) number) =>
+        !SlideNames.TryGetValue(number.Slide, out var name) ? CoreText.F("Slide {0}", number.Label)
+        : number.Step > 0 ? $"{name} ({number.Step})"
+        : name;
+
     // A slide that changes on a click has a picture for each step, named 003-1, 003-2 and so on: slide 3.1, 3.2.
-    private static (int Slide, string Label) SlideOf(string page, int index)
+    private static (int Slide, int Step, string Label) SlideOf(string page, int index)
     {
         var parts = System.IO.Path.GetFileNameWithoutExtension(page).Split('-');
         return parts.Length == 2 && int.TryParse(parts[0], System.Globalization.CultureInfo.InvariantCulture, out var slide) && int.TryParse(parts[1], System.Globalization.CultureInfo.InvariantCulture, out var step)
-            ? (slide, $"{slide}.{step}")
-            : parts.Length == 1 && int.TryParse(parts[0], System.Globalization.CultureInfo.InvariantCulture, out var whole) ? (whole, $"{whole}") : (index + 1, $"{index + 1}");
+            ? (slide, step, $"{slide}.{step}")
+            : parts.Length == 1 && int.TryParse(parts[0], System.Globalization.CultureInfo.InvariantCulture, out var whole) ? (whole, 0, $"{whole}") : (index + 1, 0, $"{index + 1}");
     }
 }
 

@@ -66,6 +66,36 @@ public sealed partial class MainWindowViewModel
         Document.Edit(item, () => named.Name = before, () => named.Name = after);
     }
 
+    private bool CanRenameSlide() => IsPresentationPreviewed && ScheduleItems.Contains(Preview.Item!);
+
+    /// <summary>
+    /// Gives the slide chosen in the preview a name, such as “Welcome” in place of “Slide 1”; the lists of the preview
+    /// and of what is live show it. An empty name gives the slide its number back.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanRenameSlide))]
+    private async Task RenameSlideAsync()
+    {
+        if (!CanRenameSlide() || Preview.Item is not PresentationItem item || Preview.CurrentSlide is not { Number: var slide })
+        {
+            return;
+        }
+
+        var answer = await _dialogs.AskNameAsync(Loc.T("Rename slide"), Loc.T("Name of the slide"), item.SlideName(slide), Loc.T("Leave the name empty to show the number of the slide again."));
+        if (answer is null)
+        {
+            return;
+        }
+
+        var before = item.SlideNames;
+        var after = item.WithSlideName(slide, answer);
+        if (string.Equals(after.GetValueOrDefault(slide), before.GetValueOrDefault(slide), StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        Document.Edit(item, () => item.SlideNames = before, () => item.SlideNames = after);
+    }
+
     /// <summary>The slide chosen in the preview and those after it become an item of their own, which can be moved to another place.</summary>
     [RelayCommand(CanExecute = nameof(CanSplitPresentation))]
     private void SplitPresentation()

@@ -673,6 +673,9 @@
                   <MenuItem Header="Choose slides..." Command="{Binding EditScheduleItemCommand}">
                     <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Edit}" /></MenuItem.Icon>
                   </MenuItem>
+                  <MenuItem x:Name="RenameSlideMenu" Header="Rename slide..." Command="{Binding RenameSlideCommand}" InputGesture="F2">
+                    <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Edit}" /></MenuItem.Icon>
+                  </MenuItem>
                   <MenuItem Header="Copy this slide to an item of its own" Command="{Binding CopySlideCommand}">
                     <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Add}" /></MenuItem.Icon>
                   </MenuItem>

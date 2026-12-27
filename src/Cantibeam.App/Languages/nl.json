@@ -1522,6 +1522,10 @@
   "Downloading “{0}”: {1} MB": "“{0}” downloaden: {1} MB",
   "Rename": "Naam wijzigen",
   "Rename...": "Naam wijzigen...",
-  "Rename schedule item": "Onderdeel van de liturgie een andere naam geven",
-  "Leave the name empty to show the name of the file again.": "Laat de naam leeg om weer de naam van het bestand te tonen."
+  "Rename schedule item, or a presentation's slide in the preview": "Onderdeel van de liturgie een andere naam geven, of een dia van een presentatie in het voorbeeld",
+  "Leave the name empty to show the name of the file again.": "Laat de naam leeg om weer de naam van het bestand te tonen.",
+  "Rename slide...": "Naam van dia wijzigen...",
+  "Rename slide": "Naam van dia wijzigen",
+  "Name of the slide": "Naam van de dia",
+  "Leave the name empty to show the number of the slide again.": "Laat de naam leeg om weer het nummer van de dia te tonen."
 }

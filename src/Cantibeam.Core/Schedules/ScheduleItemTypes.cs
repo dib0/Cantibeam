@@ -174,10 +174,16 @@ public static class ScheduleItemTypes
                 var presentation = (PresentationItem)item;
                 WriteFile(o, media, presentation.Path, presentation.FileName, presentation.OwnName);
                 Put(o, "slides", presentation.SlideNumbers);
+                if (presentation.SlideNames.Count > 0)
+                {
+                    o["slideNames"] = new JsonObject(presentation.SlideNames.OrderBy(n => n.Key)
+                        .Select(n => KeyValuePair.Create(n.Key.ToString(CultureInfo.InvariantCulture), (JsonNode?)JsonValue.Create(n.Value))));
+                }
+
                 WriteTiming(o, presentation);
             },
             Read = static (o, media) => Text(o, "path") is { } path
-                ? new PresentationItem(media(path)) { FileName = StoredName(Text(o, "name"), path), Name = Text(o, "title") ?? string.Empty, SlideNumbers = Text(o, "slides"), AdvanceSeconds = Number(o, "advanceSeconds"), Loop = Flag(o, "loop") }
+                ? new PresentationItem(media(path)) { FileName = StoredName(Text(o, "name"), path), Name = Text(o, "title") ?? string.Empty, SlideNumbers = Text(o, "slides"), SlideNames = SlideNames(o), AdvanceSeconds = Number(o, "advanceSeconds"), Loop = Flag(o, "loop") }
                 : null,
         },
         new()
@@ -369,6 +375,24 @@ public static class ScheduleItemTypes
         o["path"] = media(path);
         o["name"] = name;
         Put(o, "title", ownName);
+    }
+
+    // The names of a presentation's slides, stored by slide number; anything else in there is left out.
+    private static Dictionary<int, string> SlideNames(JsonObject o)
+    {
+        var names = new Dictionary<int, string>();
+        if (o["slideNames"] is JsonObject stored)
+        {
+            foreach (var (key, value) in stored)
+            {
+                if (int.TryParse(key, NumberStyles.None, CultureInfo.InvariantCulture, out var slide) && value is JsonValue v && v.TryGetValue<string>(out var name))
+                {
+                    names[slide] = name;
+                }
+            }
+        }
+
+        return names;
     }
 
     // The stored name, kept to a bare file name; older files have none, so the media file's own name is used.

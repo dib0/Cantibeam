@@ -1522,6 +1522,10 @@
   "Downloading “{0}”: {1} MB": "Téléchargement de « {0} » : {1} Mo",
   "Rename": "Renommer",
   "Rename...": "Renommer...",
-  "Rename schedule item": "Renommer un élément du déroulement",
-  "Leave the name empty to show the name of the file again.": "Sans nom, le nom du fichier est affiché à nouveau."
+  "Rename schedule item, or a presentation's slide in the preview": "Renommer un élément du déroulement, ou une diapositive d'une présentation dans l'aperçu",
+  "Leave the name empty to show the name of the file again.": "Sans nom, le nom du fichier est affiché à nouveau.",
+  "Rename slide...": "Renommer la diapositive...",
+  "Rename slide": "Renommer la diapositive",
+  "Name of the slide": "Nom de la diapositive",
+  "Leave the name empty to show the number of the slide again.": "Sans nom, le numéro de la diapositive est affiché à nouveau."
 }

@@ -41,6 +41,7 @@ public partial class MainWindow : Window
         SongList.AddHandler(KeyDownEvent, OnSongListKeyDown, RoutingStrategies.Tunnel);
         MediaList.AddHandler(KeyDownEvent, OnMediaListKeyDown, RoutingStrategies.Tunnel);
         ScheduleList.AddHandler(KeyDownEvent, OnScheduleKeyDown, RoutingStrategies.Tunnel);
+        PreviewList.AddHandler(KeyDownEvent, OnPreviewListKeyDown, RoutingStrategies.Tunnel);
 
         // A right click selects the item under the pointer first, so its menu acts on that item.
         SongList.AddHandler(PointerPressedEvent, SelectOnRightClick, RoutingStrategies.Tunnel);
@@ -566,8 +567,19 @@ public partial class MainWindow : Window
             return;
         }
 
+        vm.RenameSlideCommand.NotifyCanExecuteChanged();
         vm.CopySlideCommand.NotifyCanExecuteChanged();
         vm.SplitPresentationCommand.NotifyCanExecuteChanged();
+    }
+
+    // F2 in the preview's list names the chosen slide of a presentation.
+    private void OnPreviewListKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.F2 && ViewModel is { } vm && vm.RenameSlideCommand.CanExecute(null))
+        {
+            vm.RenameSlideCommand.Execute(null);
+            e.Handled = true;
+        }
     }
 
     private void OnPreviewDoubleTapped(object? sender, TappedEventArgs e) => ViewModel?.GoLiveCommand.Execute(null);

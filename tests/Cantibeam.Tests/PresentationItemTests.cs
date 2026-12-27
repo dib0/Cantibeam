@@ -134,4 +134,46 @@ public sealed class PresentationItemTests : IDisposable
         item.Name = "2026-12-27 v3 final.pptx";
         Assert.Null(item.OwnName);
     }
+
+    [Fact]
+    public async Task Slides_get_names_of_their_own_which_the_schedule_file_and_a_copy_keep()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var source = Path.Combine(_dir, "service.pptx");
+        await File.WriteAllTextAsync(source, "x", ct);
+        var item = new PresentationItem(source) { Pages = ["001.png", "002-1.png", "002-2.png", "003.png"] };
+        Assert.Equal(("Slide 2", "Slide 3"), (item.SlideName(2), PresentationItem.NumberName(3)));
+
+        item.SlideNames = item.WithSlideName(1, "  Welcome ");
+        item.SlideNames = item.WithSlideName(2, "Notices");
+        Assert.Equal(["Welcome", "Notices (1)", "Notices (2)", "Slide 3"], item.BuildSlides(new SlideOptions()).Select(s => s.Label));
+        Assert.Equal("Welcome", item.SlideName(1));
+
+        // The name belongs to the slide of the file, whichever slides are shown.
+        item.SlideNumbers = "3, 1";
+        Assert.Equal(["Slide 3", "Welcome"], item.BuildSlides(new SlideOptions()).Select(s => s.Label));
+        item.SlideNumbers = null;
+
+        // A copy and the schedule file keep the names.
+        var copy = Assert.IsType<PresentationItem>(ScheduleItemTypes.Copy(item));
+        Assert.Equal([(1, "Welcome"), (2, "Notices")], copy.SlideNames.OrderBy(n => n.Key).Select(n => (n.Key, n.Value)));
+        var schedule = new Schedule();
+        schedule.Items.Add(item);
+        schedule.Items.Add(new PresentationItem(source));
+        var path = Path.Combine(_dir, "slides.cbschedule");
+        await ScheduleFile.SaveAsync(schedule, path, embedMedia: true, ct);
+        var loaded = (await ScheduleFile.LoadAsync(path, Path.Combine(_dir, "media"), ct)).Items.Cast<PresentationItem>().ToList();
+        Assert.Equal(["Notices", "Welcome"], loaded[0].SlideNames.Values.Order());
+        Assert.Empty(loaded[1].SlideNames);
+
+        // An empty name, or the one the slide has by its number, gives the number back.
+        Assert.Equal([2], item.WithSlideName(1, " ").Keys);
+        Assert.Equal([1], item.WithSlideName(2, "Slide 2").Keys);
+        Assert.Equal([1, 2], item.WithSlideName(0, "Nothing").Keys.Order());
+
+        // Names that make no sense are left out, and a very long one is cut.
+        item.SlideNames = new Dictionary<int, string> { [0] = "No slide", [3] = "  ", [4] = new string('x', 300) };
+        Assert.Equal((4, PresentationItem.MaxSlideNameLength), (Assert.Single(item.SlideNames).Key, item.SlideNames[4].Length));
+        Assert.Throws<ArgumentNullException>(() => item.SlideNames = null!);
+    }
 }

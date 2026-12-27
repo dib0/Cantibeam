@@ -385,4 +385,55 @@ public class SlideshowTests
         vm.InsertItem(new SongItem(new Cantibeam.Core.Songs.Song { Title = "Amazing Grace", Lyrics = "Amazing grace" }), 0);
         Assert.False(vm.RenameItemCommand.CanExecute(null));
     });
+
+    [Fact]
+    public Task A_slide_of_a_presentation_gets_a_name_shown_in_the_preview_and_live() => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        var vm = h.Vm;
+        Assert.False(vm.RenameSlideCommand.CanExecute(null));
+        var deck = Deck(h);
+        vm.InsertItem(deck, 0);
+        vm.SelectedScheduleItem = deck;
+        vm.GoLiveCommand.Execute(null);
+        vm.SelectedScheduleItem = deck;
+        vm.Preview.SelectedIndex = 1;
+        Assert.True(vm.RenameSlideCommand.CanExecute(null));
+
+        h.Dialogs.Names.Enqueue(" Welcome ");
+        await vm.RenameSlideCommand.ExecuteAsync(null);
+        Assert.Equal(("Slide 2", "Leave the name empty to show the number of the slide again."), h.Dialogs.NameQuestions[^1]);
+        Assert.Equal(["Slide 1", "Welcome", "Slide 3", "Slide 4"], vm.Preview.Slides.Select(s => s.Label));
+        Assert.Equal(["Slide 1", "Welcome", "Slide 3", "Slide 4"], vm.Live.Slides.Select(s => s.Label));
+        Assert.Equal(1, vm.Preview.SelectedIndex);
+        Assert.True(vm.Document.IsModified);
+
+        // The slide keeps its name in an item of its own.
+        vm.CopySlideCommand.Execute(null);
+        Assert.Equal("Welcome", Assert.Single(vm.ScheduleItems[1].BuildSlides(new SlideOptions())).Label);
+        vm.UndoCommand.Execute(null);
+
+        vm.UndoCommand.Execute(null);
+        Assert.Equal("Slide 2", vm.Preview.Slides[1].Label);
+        vm.RedoCommand.Execute(null);
+        Assert.Equal("Welcome", vm.Live.Slides[1].Label);
+
+        // Cancel and the same name change nothing; an empty name gives the number back.
+        var steps = vm.Document.UndoDescription;
+        vm.Preview.SelectedIndex = 1;
+        await vm.RenameSlideCommand.ExecuteAsync(null);
+        h.Dialogs.Names.Enqueue("Welcome");
+        await vm.RenameSlideCommand.ExecuteAsync(null);
+        Assert.Equal(("Welcome", "Welcome"), (h.Dialogs.NameQuestions[^1].Name, deck.SlideName(2)));
+        Assert.Equal(steps, vm.Document.UndoDescription);
+        h.Dialogs.Names.Enqueue(string.Empty);
+        await vm.RenameSlideCommand.ExecuteAsync(null);
+        Assert.Empty(deck.SlideNames);
+        Assert.Equal("Slide 2", vm.Preview.Slides[1].Label);
+
+        // The slides of other items have no names to change.
+        vm.InsertItem(new TextItem("Welcome", "Good morning"), 0);
+        Assert.False(vm.RenameSlideCommand.CanExecute(null));
+        await vm.RenameSlideCommand.ExecuteAsync(null);
+    });
 }

@@ -1522,6 +1522,10 @@
   "Downloading “{0}”: {1} MB": "Descargando «{0}»: {1} MB",
   "Rename": "Cambiar el nombre",
   "Rename...": "Cambiar el nombre...",
-  "Rename schedule item": "Cambiar el nombre de un elemento del programa",
-  "Leave the name empty to show the name of the file again.": "Sin nombre, se muestra de nuevo el nombre del archivo."
+  "Rename schedule item, or a presentation's slide in the preview": "Cambiar el nombre de un elemento del programa, o de una diapositiva de una presentación en la vista previa",
+  "Leave the name empty to show the name of the file again.": "Sin nombre, se muestra de nuevo el nombre del archivo.",
+  "Rename slide...": "Cambiar el nombre de la diapositiva...",
+  "Rename slide": "Cambiar el nombre de la diapositiva",
+  "Name of the slide": "Nombre de la diapositiva",
+  "Leave the name empty to show the number of the slide again.": "Sin nombre, se muestra de nuevo el número de la diapositiva."
 }
