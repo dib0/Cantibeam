@@ -678,8 +678,34 @@ public partial class MainWindow : Window
 
     private static readonly DataFormat<LibraryDrag> DragFormat = DataFormat.CreateInProcessFormat<LibraryDrag>("cantibeam-schedule-item");
 
+    /// <summary>
+    /// Says that a drag is one of Cantibeam's own. macOS ends the app when a dragged item has nothing to put on
+    /// its pasteboard, and <see cref="DragFormat"/> never leaves the process, so this goes along with it.
+    /// </summary>
+    private static readonly DataFormat<string> DragMarkerFormat = DataFormat.CreateStringApplicationFormat("cantibeam-schedule-item");
+
     /// <summary>What is being dragged: a song summary, a media file, a new or an existing schedule item.</summary>
     private sealed record LibraryDrag(object Payload);
+
+    /// <summary>What a drag of <paramref name="drag"/> carries.</summary>
+    private static DataTransfer DragData(LibraryDrag drag)
+    {
+        var item = new DataTransferItem();
+        item.Set(DragFormat, drag);
+        item.Set(DragMarkerFormat, "1");
+        var data = new DataTransfer();
+        data.Add(item);
+        return data;
+    }
+
+    /// <summary>The drag that started in this window and is still going on.</summary>
+    private LibraryDrag? _activeDrag;
+
+    /// <summary>What is dragged over or dropped on the schedule, when it is one of Cantibeam's own drags.</summary>
+    private LibraryDrag? DragOf(DragEventArgs e) =>
+        e.DataTransfer.TryGetValue(DragFormat)
+        // Where the system hands the drop back without what stayed in the process, the marker still comes along.
+        ?? (e.DataTransfer.Contains(DragMarkerFormat) ? _activeDrag : null);
 
     private PointerPressedEventArgs? _dragPress;
     private Control? _dragSource;
@@ -718,10 +744,21 @@ public partial class MainWindow : Window
             }
 
             _dragPress = null;
-            var data = new DataTransfer();
-            data.Add(DataTransferItem.Create(DragFormat, new LibraryDrag(payload)));
-            await DragDrop.DoDragDropAsync(press, data, payload is ScheduleItem item && ViewModel?.ScheduleItems.Contains(item) == true ? DragDropEffects.Move : DragDropEffects.Copy);
-            DropLine.IsVisible = false;
+            var drag = new LibraryDrag(payload);
+            _activeDrag = drag;
+            try
+            {
+                await DragDrop.DoDragDropAsync(press, DragData(drag), payload is ScheduleItem item && ViewModel?.ScheduleItems.Contains(item) == true ? DragDropEffects.Move : DragDropEffects.Copy);
+            }
+            finally
+            {
+                if (ReferenceEquals(_activeDrag, drag))
+                {
+                    _activeDrag = null;
+                }
+
+                DropLine.IsVisible = false;
+            }
         }, RoutingStrategies.Tunnel, handledEventsToo: true);
 
         source.AddHandler(PointerReleasedEvent, (_, _) => _dragPress = null, RoutingStrategies.Tunnel, handledEventsToo: true);
@@ -787,7 +824,7 @@ public partial class MainWindow : Window
 
     private void OnScheduleDragOver(object? sender, DragEventArgs e)
     {
-        var drag = e.DataTransfer.TryGetValue(DragFormat);
+        var drag = DragOf(e);
         if (drag is null && !e.DataTransfer.Contains(DataFormat.File))
         {
             e.DragEffects = DragDropEffects.None;
@@ -814,7 +851,7 @@ public partial class MainWindow : Window
         }
 
         var index = DropIndex(e, out _);
-        if (e.DataTransfer.TryGetValue(DragFormat) is { } drag)
+        if (DragOf(e) is { } drag)
         {
             switch (drag.Payload)
             {

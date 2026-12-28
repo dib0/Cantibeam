@@ -941,12 +941,16 @@ public sealed class MainWindowTests
     private static DataTransfer InternalDrag(object payload)
     {
         const System.Reflection.BindingFlags Private = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static;
-        var format = typeof(MainWindow).GetField("DragFormat", Private)!.GetValue(null)!;
         var dragType = typeof(MainWindow).GetNestedType("LibraryDrag", System.Reflection.BindingFlags.NonPublic)!;
-        var create = typeof(DataTransferItem).GetMethods().Single(m => m.Name == nameof(DataTransferItem.Create) && m.IsGenericMethodDefinition && m.GetParameters() is [var f, var v] && f.ParameterType.IsGenericType && f.ParameterType.GetGenericTypeDefinition() == typeof(DataFormat<>) && v.ParameterType.IsGenericParameter).MakeGenericMethod(dragType);
-        var data = new DataTransfer();
-        data.Add((DataTransferItem)create.Invoke(null, [format, Activator.CreateInstance(dragType, payload)])!);
-        return data;
+        return (DataTransfer)typeof(MainWindow).GetMethod("DragData", Private)!.Invoke(null, [Activator.CreateInstance(dragType, payload)])!;
+    }
+
+    [Fact]
+    public void A_drag_carries_something_that_can_leave_the_process()
+    {
+        // macOS ends the app when a dragged item has nothing for its pasteboard, and an in-process format is not put there.
+        var item = Assert.Single(InternalDrag(new object()).Items);
+        Assert.Contains(item.Formats, f => f.Kind != DataFormatKind.InProcess);
     }
 
     [Fact]
