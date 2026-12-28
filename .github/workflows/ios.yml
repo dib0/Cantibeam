@@ -65,13 +65,42 @@ jobs:
           xcrun simctl boot "$device"
           xcrun simctl bootstatus "$device" -b
           xcrun simctl install "$device" "$app"
-          xcrun simctl launch "$device" com.cantibeam.app
+          # Prints "com.cantibeam.app: <process number>"; a simulator's processes are processes of this Mac.
+          pid="$(xcrun simctl launch "$device" com.cantibeam.app | tee /dev/stderr | awk '{print $NF}')"
           sleep 30
           xcrun simctl io "$device" screenshot ios-simulator.png
-          # A running app has a process number in the first column; one that ended has a dash or is gone.
-          if ! xcrun simctl spawn "$device" launchctl list | grep 'UIKitApplication:com.cantibeam.app' | grep -qE '^[0-9]+'; then
+          if ! ps -p "$pid" -o pid=,etime=,comm=; then
             echo "::error::The app did not stay open in the simulator"
-            xcrun simctl spawn "$device" launchctl list | grep -i cantibeam || true
+            # Why: what the app logged, and the crash report, in the artifact and in short on the run's page.
+            xcrun simctl spawn "$device" log show --last 3m --style compact --predicate 'process == "Cantibeam.Mobile"' > ios-app.log 2>&1 || true
+            grep -iE 'exception|unhandled|fatal|abort' ios-app.log | tail -15 > ios-app-errors.txt || true
+            if [ -s ios-app-errors.txt ]; then echo "::error title=What the app logged::$(sed 's/%/%25/g' ios-app-errors.txt | awk '{printf "%s%%0A", $0}')"; fi
+            report="$(ls -t ~/Library/Logs/DiagnosticReports/Cantibeam.Mobile*.ips 2>/dev/null | head -1)"
+            if [ -n "$report" ]; then
+              cp "$report" ios-crash.ips
+              python3 - "$report" > ios-crash.txt <<'PY' || true
+          import json, sys
+          lines = open(sys.argv[1], encoding="utf-8", errors="replace").read().split("\n", 1)
+          report = json.loads(lines[1])
+          print("exception:", json.dumps(report.get("exception")))
+          print("termination:", json.dumps(report.get("termination")))
+          print("asi:", json.dumps(report.get("asi")))
+          images = report.get("usedImages", [])
+          def show(frames):
+              for frame in frames[:25]:
+                  print("  ", images[frame["imageIndex"]].get("name", "?"), frame.get("symbol", ""))
+          if report.get("lastExceptionBacktrace"):
+              print("last exception:")
+              show(report["lastExceptionBacktrace"])
+          for thread in report.get("threads", []):
+              if thread.get("triggered"):
+                  print("crashed thread:")
+                  show(thread.get("frames", []))
+          PY
+              echo "::error title=Crash report::$(sed 's/%/%25/g' ios-crash.txt | awk '{printf "%s%%0A", $0}')"
+            else
+              echo "::warning::No crash report was written for the app"
+            fi
             exit 1
           fi
           echo "The app is running in the simulator"
@@ -83,4 +112,7 @@ jobs:
           path: |
             ios-simulator.png
             cantibeam-ios-simulator.zip
+            ios-app.log
+            ios-crash.ips
+            ios-crash.txt
           if-no-files-found: ignore
