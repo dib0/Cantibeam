@@ -60,13 +60,44 @@ jobs:
           app="$(find src/Cantibeam.Mobile/bin/Release/net11.0-ios/iossimulator-arm64 -maxdepth 1 -name '*.app' | head -1)"
           if [ -z "$app" ]; then echo "::error::The build made no .app"; exit 1; fi
           echo "Built $app"
-          device="$(xcrun simctl list devices available | grep -E '^ +iPhone' | head -1 | grep -oE '[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}')"
-          if [ -z "$device" ]; then echo "::error::No iPhone simulator on this image"; xcrun simctl list devices; exit 1; fi
-          xcrun simctl boot "$device"
-          xcrun simctl bootstatus "$device" -b
-          xcrun simctl install "$device" "$app"
+          # Runs one part with a limit in minutes, and says on the run's page how long it took.
+          part() {
+            local name="$1" limit="$2" start=$SECONDS; shift 2
+            "$@" & local job=$!
+            while kill -0 "$job" 2>/dev/null; do
+              if [ $((SECONDS - start)) -gt $((limit * 60)) ]; then
+                kill "$job" 2>/dev/null || true
+                echo "::error::$name took longer than $limit minutes"
+                exit 1
+              fi
+              sleep 5
+            done
+            wait "$job" || { echo "::error::$name failed"; exit 1; }
+            echo "::notice::$name took $((SECONDS - start)) seconds"
+          }
+          # An iPhone of the iOS version this Xcode builds for: a simulator of another version may still have to be prepared.
+          sdk="$(xcrun --sdk iphonesimulator --show-sdk-version)"
+          part "Listing the simulators" 10 sh -c 'xcrun simctl list devices available -j > simulators.json'
+          chosen="$(python3 - "$sdk" <<'PY'
+          import json, sys
+          want = "iOS-" + sys.argv[1].replace(".", "-")
+          runtimes = json.load(open("simulators.json"))["devices"]
+          for key in sorted((k for k in runtimes if ".SimRuntime.iOS-" in k), key=lambda k: (not k.endswith(want), k)):
+              for device in runtimes[key]:
+                  if device["name"].startswith("iPhone"):
+                      print(device["udid"], key.rsplit(".", 1)[-1], device["name"])
+                      sys.exit()
+          PY
+          )"
+          device="${chosen%% *}"
+          if [ -z "$device" ]; then echo "::error::No iPhone simulator on this image"; cat simulators.json; exit 1; fi
+          echo "::notice::Simulator: ${chosen#* } (the SDK is iOS $sdk)"
+          part "Starting the simulator" 20 sh -c 'xcrun simctl boot "$0" && xcrun simctl bootstatus "$0" -b' "$device"
+          part "Installing the app" 10 xcrun simctl install "$device" "$app"
           # Prints "com.cantibeam.app: <process number>"; a simulator's processes are processes of this Mac.
-          pid="$(xcrun simctl launch "$device" com.cantibeam.app | tee /dev/stderr | awk '{print $NF}')"
+          part "Starting the app" 5 sh -c 'xcrun simctl launch "$0" com.cantibeam.app > launch.txt' "$device"
+          cat launch.txt
+          pid="$(awk '{print $NF}' launch.txt)"
           sleep 30
           xcrun simctl io "$device" screenshot ios-simulator.png
           if ! ps -p "$pid" -o pid=,etime=,comm=; then
@@ -75,7 +106,7 @@ jobs:
             xcrun simctl spawn "$device" log show --last 3m --style compact --predicate 'process == "Cantibeam.Mobile"' > ios-app.log 2>&1 || true
             grep -iE 'exception|unhandled|fatal|abort' ios-app.log | tail -15 > ios-app-errors.txt || true
             if [ -s ios-app-errors.txt ]; then echo "::error title=What the app logged::$(sed 's/%/%25/g' ios-app-errors.txt | awk '{printf "%s%%0A", $0}')"; fi
-            report="$(ls -t ~/Library/Logs/DiagnosticReports/Cantibeam.Mobile*.ips 2>/dev/null | head -1)"
+            report="$(ls -t ~/Library/Logs/DiagnosticReports/Cantibeam.Mobile*.ips 2>/dev/null | head -1 || true)"
             if [ -n "$report" ]; then
               cp "$report" ios-crash.ips
               python3 - "$report" > ios-crash.txt <<'PY' || true
