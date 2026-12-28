@@ -1,0 +1,86 @@
+name: iOS
+
+# Builds the mobile app for the iPhone simulator, unsigned, and starts it there once. It shows that the app
+# compiles, packages and opens on iOS; it makes nothing for a real iPhone or the App Store, which need a
+# signing certificate. Runs when the mobile app or this file changes, or by hand from the Actions tab.
+on:
+  push:
+    branches: [main, Development]
+    paths:
+      - 'src/Cantibeam.Mobile/**'
+      - 'src/Cantibeam.Mobile.Ui/**'
+      - '.github/workflows/ios.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  simulator:
+    # The image with Xcode 27: macos-latest stops at Xcode 26, which is too old for the iOS workload of .NET 11.
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      # actions/checkout cannot fetch from SHA-256 repositories (this one is), so fetch with git directly.
+      - name: Check out
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          auth="$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '[:space:]')"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 origin "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      # The project has an Android target too, and restoring it needs that workload even when only iOS is built.
+      - name: Install the MAUI workloads
+        run: dotnet workload install maui-ios maui-android
+      # The iOS workload is made for one Xcode version, and the image's default is another.
+      - name: Select the Xcode the iOS workload asks for
+        run: |
+          props="$(find "$(dirname "$(command -v dotnet)")/packs" "${DOTNET_ROOT:-/nonexistent}/packs" -path '*Microsoft.iOS.Sdk.net11.0_*' -name 'Microsoft.iOS.Sdk.Versions.props' 2>/dev/null | sort | tail -1)"
+          if [ -z "$props" ]; then echo "::error::The iOS workload for .NET 11 was not found"; exit 1; fi
+          xcode="$(sed -n 's:.*<RecommendedXcodeVersion>\(.*\)</RecommendedXcodeVersion>.*:\1:p' "$props" | head -1)"
+          echo "The iOS workload ($props) asks for Xcode $xcode"
+          if [ ! -d "/Applications/Xcode_$xcode.app" ]; then
+            echo "::error::This image has no Xcode $xcode. It has: $(ls -d /Applications/Xcode_*.app | tr '\n' ' ')"
+            exit 1
+          fi
+          sudo xcode-select -s "/Applications/Xcode_$xcode.app"
+          xcodebuild -version
+      - name: Build for the simulator
+        run: dotnet build src/Cantibeam.Mobile/Cantibeam.Mobile.csproj -f net11.0-ios -c Release -p:RuntimeIdentifier=iossimulator-arm64
+      - name: Start the app in a simulator
+        run: |
+          app="$(find src/Cantibeam.Mobile/bin/Release/net11.0-ios/iossimulator-arm64 -maxdepth 1 -name '*.app' | head -1)"
+          if [ -z "$app" ]; then echo "::error::The build made no .app"; exit 1; fi
+          echo "Built $app"
+          device="$(xcrun simctl list devices available | grep -E '^ +iPhone' | head -1 | grep -oE '[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}')"
+          if [ -z "$device" ]; then echo "::error::No iPhone simulator on this image"; xcrun simctl list devices; exit 1; fi
+          xcrun simctl boot "$device"
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl install "$device" "$app"
+          xcrun simctl launch "$device" com.cantibeam.app
+          sleep 30
+          xcrun simctl io "$device" screenshot ios-simulator.png
+          # A running app has a process number in the first column; one that ended has a dash or is gone.
+          if ! xcrun simctl spawn "$device" launchctl list | grep 'UIKitApplication:com.cantibeam.app' | grep -qE '^[0-9]+'; then
+            echo "::error::The app did not stay open in the simulator"
+            xcrun simctl spawn "$device" launchctl list | grep -i cantibeam || true
+            exit 1
+          fi
+          echo "The app is running in the simulator"
+          ditto -c -k --keepParent "$app" cantibeam-ios-simulator.zip
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: cantibeam-ios-simulator
+          path: |
+            ios-simulator.png
+            cantibeam-ios-simulator.zip
+          if-no-files-found: ignore
