@@ -267,6 +267,12 @@ build/publish-linux.sh
 
 # macOS (on a Mac, which signs the app ad hoc): Cantibeam.app zipped in artifacts/
 build/publish-macos.sh "" osx-arm64
+
+# Everything this computer can build, for one release, in artifacts/latest (emptied first): the installer,
+# the Linux tarballs for x64 and ARM64, the Stream Deck plugin, the Companion module and the Android app
+# (an AAB for Google Play and an APK when CANTIBEAM_ANDROID_KEYSTORE, CANTIBEAM_ANDROID_KEY_ALIAS and
+# CANTIBEAM_ANDROID_KEYSTORE_PASSWORD name your upload key; a test APK with the debug key without them)
+pwsh build/build-release.ps1
 ```
 
 To sign `Cantibeam.exe`, the installer and its uninstaller, give a code-signing certificate; its password is read from the environment, never from the command line. This needs the Windows SDK's signtool and NSIS 3.08 or later. Without a certificate the build is unsigned and Windows SmartScreen warns about the installer; `-RequireSigning` makes a release build fail instead.

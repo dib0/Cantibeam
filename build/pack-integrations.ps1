@@ -5,10 +5,13 @@
     Writes artifacts/integrations/Cantibeam.streamDeckPlugin, which the Elgato Stream Deck program installs on a
     double-click (a zip of the plugin folder), and cantibeam-<version>.tgz, which Companion imports on its Modules
     page. The tests of both run first.
+.PARAMETER Output
+    Folder for both files. Defaults to artifacts/integrations.
 #>
+param([string]$Output)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
-$output = "$root\artifacts\integrations"
+$output = if ($Output) { $Output } else { "$root\artifacts\integrations" }
 New-Item -ItemType Directory -Force $output | Out-Null
 
 node --test "$root/integrations/streamdeck/test/*.test.js"

@@ -1,12 +1,16 @@
 #!/usr/bin/env bash
 # Publishes Cantibeam for Linux as a single self-contained binary and packs it with a
-# desktop entry and icon. Usage: build/publish-linux.sh [version] [rid]   (rid: linux-x64 or linux-arm64)
+# desktop entry and icon. Usage: build/publish-linux.sh [version] [rid] [folder]
+# (rid: linux-x64 or linux-arm64; folder: where the tarball goes, artifacts by default)
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 version="${1:-$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' "$root/Directory.Build.props" | head -1)}"
 rid="${2:-linux-x64}"
 out="$root/artifacts/publish/$rid"
-pkg="$root/artifacts/cantibeam-$version-$rid"
+dest="${3:-$root/artifacts}"
+# Through cd, so a Windows path (C:/...) becomes one that tar does not take for another computer.
+mkdir -p "$dest" && dest="$(cd "$dest" && pwd)"
+pkg="$dest/cantibeam-$version-$rid"
 
 dotnet publish "$root/src/Cantibeam.App/Cantibeam.App.csproj" -c Release -r "$rid" -o "$out" -p:Version="$version"
 
@@ -48,6 +52,6 @@ command -v vlc >/dev/null || echo "For video and audio, install VLC as well (for
 INSTALL
 chmod 755 "$pkg/install.sh"
 
-tar -C "$root/artifacts" -czf "$pkg.tar.gz" "$(basename "$pkg")"
-(cd "$root/artifacts" && sha256sum "$(basename "$pkg").tar.gz" > "$(basename "$pkg").tar.gz.sha256")
+tar -C "$dest" -czf "$pkg.tar.gz" "$(basename "$pkg")"
+(cd "$dest" && sha256sum "$(basename "$pkg").tar.gz" > "$(basename "$pkg").tar.gz.sha256")
 echo "Built $pkg.tar.gz"

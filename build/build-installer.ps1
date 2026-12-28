@@ -5,6 +5,8 @@
   Version number, e.g. 2027.4. Defaults to the <Version> in Directory.Build.props.
 .PARAMETER MakeNsis
   Path to makensis.exe. Defaults to makensis on PATH or the standard install location.
+.PARAMETER Output
+  Folder for the installer. Defaults to artifacts/installer.
 .PARAMETER CertificateFile
   A code-signing certificate (.pfx) to sign Cantibeam.exe, the installer and its uninstaller with. Its
   password is read from the environment variable CANTIBEAM_SIGN_PASSWORD. See sign.ps1.
@@ -19,6 +21,7 @@
 param(
     [string]$Version,
     [string]$MakeNsis,
+    [string]$Output,
     [string]$CertificateFile,
     [string]$CertificateThumbprint,
     [switch]$RequireSigning
@@ -45,7 +48,7 @@ if (-not $sign) {
 }
 
 $publish = "$root\artifacts\publish\win-x64"
-$output = "$root\artifacts\installer"
+$output = if ($Output) { $Output } else { "$root\artifacts\installer" }
 New-Item -ItemType Directory -Force $output | Out-Null
 
 dotnet publish "$root\src\Cantibeam.App\Cantibeam.App.csproj" -c Release -r win-x64 -o $publish -p:Version=$Version
