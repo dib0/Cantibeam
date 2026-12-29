@@ -13,6 +13,10 @@ public class MainActivity : MauiAppCompatActivity
 {
     protected override void OnCreate(Android.OS.Bundle? savedInstanceState)
     {
+        // The pages run under the status bar and the navigation bar on every Android, as Android 15 and later
+        // make them do anyway. The pages are dark whatever the phone's theme, so the bars' icons are always light.
+        var bars = AndroidX.Activity.SystemBarStyle.Dark(Android.Graphics.Color.Transparent);
+        AndroidX.Activity.EdgeToEdge.Enable(this, bars, bars);
         base.OnCreate(savedInstanceState);
         PhonePlatform.Route(Intent?.GetStringExtra(PhonePlatform.RouteExtra));
     }

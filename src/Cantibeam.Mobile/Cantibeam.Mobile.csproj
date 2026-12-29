@@ -30,6 +30,14 @@
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
   </PropertyGroup>
 
+  <!--
+    A release leaves out the Java code the app never uses and shortens the names in the rest (R8). Google Play
+    asks for it, and mapping.txt beside the app turns the short names in a crash report back into the real ones.
+  -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release' and $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+    <AndroidLinkTool>r8</AndroidLinkTool>
+  </PropertyGroup>
+
   <ItemGroup>
     <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#0a0c15" />
     <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#090b13" BaseSize="128,128" />
