@@ -109,17 +109,27 @@ jobs:
           launcher=$!
           # Whether the app itself runs is asked of the simulator: the command above may hang, or leave at once,
           # whatever the app does.
-          running() { xcrun simctl spawn "$device" launchctl list 2>/dev/null | grep -q 'com\.cantibeam\.app'; }
+          # An app in a simulator is a process of this Mac, so the Mac is asked: that answers at once, where asking
+          # through the simulator took so long on a shared Mac that this step ran out of time.
+          running() { pgrep -f 'Cantibeam\.Mobile\.app/' > /dev/null; }
+          # Runs a command that may hang for at most this many seconds, and goes on whatever it did.
+          briefly() {
+            local limit="$1"; shift
+            "$@" & local job=$!
+            for _ in $(seq 1 "$limit"); do kill -0 "$job" 2>/dev/null || break; sleep 1; done
+            kill "$job" 2>/dev/null || true
+            wait "$job" 2>/dev/null || true
+          }
           # A first start on a shared Mac is slow: look for a minute and a half whether the app comes, and stays.
           seen=0
           for _ in $(seq 1 18); do
             sleep 5
             if running; then seen=$((seen + 1)); elif [ "$seen" -gt 0 ]; then break; fi
           done
-          xcrun simctl io "$device" screenshot ios-simulator.png || true
+          briefly 60 xcrun simctl io "$device" screenshot ios-simulator.png
           if running; then
             echo "::notice::The app is running in the simulator (seen for about $((seen * 5)) seconds)"
-            xcrun simctl terminate "$device" com.cantibeam.app || true
+            briefly 30 xcrun simctl terminate "$device" com.cantibeam.app
             kill "$launcher" 2>/dev/null || true
             exit 0
           fi
