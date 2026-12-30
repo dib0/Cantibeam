@@ -131,6 +131,12 @@ public sealed class MobileSession(IMobilePlatform platform, HttpClient http, Mob
         await platform.WriteAsync(ChatSession.KeyName, null); // The chat key belongs to the member who was linked.
         await platform.WriteAsync(MobileNews.OnKey, null); // And so do the notifications.
         await platform.WriteAsync(MobileNews.SeenKey, null);
+        foreach (var kept in await KeptIdsAsync())
+        {
+            await platform.WriteFileAsync(FileOf(kept), null); // The schedules kept for reading belong to that member's church.
+        }
+
+        await platform.WriteAsync(KeptKey, null);
         _portal?.Dispose();
         _portal = null;
         Client = null;
@@ -150,6 +156,68 @@ public sealed class MobileSession(IMobilePlatform platform, HttpClient http, Mob
             await platform.WriteAsync(LanguageKey, text.Language);
         }
     }
+
+    /// <summary>How many schedules the phone keeps to read without a connection: the ones opened last.</summary>
+    public const int KeptSchedules = 8;
+
+    private const string KeptKey = "cantibeam.kept";
+
+    /// <summary>
+    /// A schedule from the portal, kept on the phone for when there is no connection; without one, the schedule as
+    /// it was when the phone last read it (<c>Kept</c> is then true). Throws as the client does when there is
+    /// neither.
+    /// </summary>
+    public async Task<(MemberScheduleDetailDto Schedule, bool Kept)> ScheduleAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var read = await Client!.ScheduleAsync(id, cancellationToken);
+            await KeepAsync(read);
+            return (read, false);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or PortalClientException { Failure: PortalFailure.Unreachable })
+        {
+            if (await platform.ReadFileAsync(FileOf(id)) is { } kept)
+            {
+                try
+                {
+                    if (System.Text.Json.JsonSerializer.Deserialize(kept, MemberJsonContext.Default.MemberScheduleDetailDto) is { } schedule)
+                    {
+                        return (schedule, true);
+                    }
+                }
+                catch (System.Text.Json.JsonException)
+                {
+                    // A file that was cut off: as if nothing was kept.
+                }
+            }
+
+            throw;
+        }
+    }
+
+    /// <summary>Keeps a schedule the app just read or changed, for reading without a connection.</summary>
+    public async Task KeepAsync(MemberScheduleDetailDto schedule)
+    {
+        ArgumentNullException.ThrowIfNull(schedule);
+        await platform.WriteFileAsync(FileOf(schedule.Id), System.Text.Json.JsonSerializer.Serialize(schedule, MemberJsonContext.Default.MemberScheduleDetailDto));
+        var ids = await KeptIdsAsync();
+        ids.Remove(schedule.Id);
+        ids.Add(schedule.Id);
+        while (ids.Count > KeptSchedules)
+        {
+            await platform.WriteFileAsync(FileOf(ids[0]), null);
+            ids.RemoveAt(0);
+        }
+
+        await platform.WriteAsync(KeptKey, string.Join(';', ids.Select(i => i.ToString("N"))));
+    }
+
+    private async Task<List<Guid>> KeptIdsAsync() =>
+        [.. (await platform.ReadAsync(KeptKey) ?? string.Empty).Split(';', StringSplitOptions.RemoveEmptyEntries)
+            .Select(t => Guid.TryParseExact(t, "N", out var id) ? id : Guid.Empty).Where(i => i != Guid.Empty).Distinct()];
+
+    private static string FileOf(Guid id) => "schedule-" + id.ToString("N") + ".json";
 
     private SheetViews? _sheets;
 

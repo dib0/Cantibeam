@@ -1,0 +1,30 @@
+@* A member's own answer to a task: what they said, and the buttons to say yes or no (or the other one after all). *@
+@using Cantibeam.Portal.Data.Entities
+
+@if (Answer == RoleAnswer.Accepted)
+{
+    <span class="pill pill-final">@T("You do it")</span>
+    <button type="button" class="btn btn-small" @onclick="() => OnAnswer.InvokeAsync(false)" disabled="@Disabled" aria-label="@F("I cannot do {0} after all", Name)">@T("I cannot after all")</button>
+}
+else if (Answer == RoleAnswer.Declined)
+{
+    <span class="pill pill-lock">@T("You cannot")</span>
+    <button type="button" class="btn btn-small" @onclick="() => OnAnswer.InvokeAsync(true)" disabled="@Disabled" aria-label="@F("I do {0} after all", Name)">@T("I can after all")</button>
+}
+else
+{
+    <button type="button" class="btn btn-small btn-primary" @onclick="() => OnAnswer.InvokeAsync(true)" disabled="@Disabled" aria-label="@F("I do {0}", Name)">@T("I will do it")</button>
+    <button type="button" class="btn btn-small" @onclick="() => OnAnswer.InvokeAsync(false)" disabled="@Disabled" aria-label="@F("I cannot do {0}", Name)">@T("I cannot")</button>
+}
+
+@code {
+    [Parameter] public RoleAnswer Answer { get; set; }
+
+    /// <summary>The task, for the buttons' names to a screen reader.</summary>
+    [Parameter, EditorRequired] public string Name { get; set; } = string.Empty;
+
+    [Parameter] public bool Disabled { get; set; }
+
+    /// <summary>True for yes, false for no.</summary>
+    [Parameter] public EventCallback<bool> OnAnswer { get; set; }
+}

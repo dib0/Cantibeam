@@ -67,6 +67,18 @@ public sealed class SharingService(PortalDb portal, KeyRing keys)
             : new SharedSchedule(schedule.Date, schedule.Title, organisation.Name, organisation.Language, ScheduleFile.ItemsFromJson(schedule.ItemsJson, p => p));
     }
 
+    /// <summary>A schedule of the member's own organisation, as the shared page gets it: for the booklet to print.</summary>
+    public async Task<SharedSchedule> GetForMemberAsync(Guid userId, Guid scheduleId, CancellationToken cancellationToken = default)
+    {
+        var (db, user) = await portal.OpenForMemberAsync(userId, ownerOnly: false, cancellationToken).ConfigureAwait(false);
+        await using (db.ConfigureAwait(false))
+        {
+            var schedule = await db.Schedules.AsNoTracking().SingleOrDefaultAsync(s => s.Id == scheduleId && s.DeletedAt == null, cancellationToken).ConfigureAwait(false)
+                           ?? throw PortalException.NotFound();
+            return new SharedSchedule(schedule.Date, schedule.Title, user.Organisation!.Name, user.Organisation.Language, ScheduleFile.ItemsFromJson(schedule.ItemsJson, p => p));
+        }
+    }
+
     /// <summary>The path of the organisation's calendar feed, or null when it is off.</summary>
     public async Task<string?> CalendarLinkAsync(Guid userId, CancellationToken cancellationToken = default)
     {

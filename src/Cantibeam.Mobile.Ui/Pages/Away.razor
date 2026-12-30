@@ -1,0 +1,77 @@
+@page "/away"
+@* The days on which the member cannot take a task. *@
+
+<header class="page-head">
+    <div>
+        <p class="eyebrow"><a href="more">@T("More")</a></p>
+        <h1>@T("Days I am away")</h1>
+    </div>
+</header>
+<Messages Error="@Error" Done="@Done" />
+<p class="hint">@T("Whoever plans a service sees that you are away that day, not why.")</p>
+
+@if (Loaded)
+{
+    @if (away.Count == 0)
+    {
+        <p class="empty">@T("You noted no days away.")</p>
+    }
+    <ul class="rows" id="away-list">
+        @foreach (var period in away)
+        {
+            <li class="row">
+                <span class="row-main">
+                    <span class="row-title">@(period.From == period.To ? LongDay(period.From) : F("{0} to {1}", Day(period.From), LongDay(period.To)))</span>
+                    @if (period.Reason.Length > 0)
+                    {
+                        <span class="row-sub">@period.Reason</span>
+                    }
+                </span>
+                <button type="button" class="btn btn-small" @onclick="() => RemoveAsync(period.Id)" disabled="@Busy" aria-label="@F("Remove {0}", Day(period.From))">×</button>
+            </li>
+        }
+    </ul>
+    <form class="card" @onsubmit="AddAsync" @onsubmit:preventDefault>
+        <label for="away-from">@T("First day")</label>
+        <input id="away-from" type="date" @bind="from" />
+        <label for="away-to">@T("Last day")</label>
+        <input id="away-to" type="date" @bind="to" />
+        <p class="hint">@T("Leave the last day empty for one day.")</p>
+        <label for="away-reason">@T("Reason (only you see it)")</label>
+        <input id="away-reason" type="text" maxlength="200" @bind="reason" />
+        <button type="submit" class="btn btn-primary" disabled="@Busy">@T("Add")</button>
+    </form>
+}
+else
+{
+    <p class="loading" role="status">@T("Loading...")</p>
+}
+
+@code {
+    private IReadOnlyList<MemberAwayDto> away = [];
+    private DateOnly? from;
+    private DateOnly? to;
+    private string reason = string.Empty;
+
+    protected override async Task LoadAsync() => away = await Client.AwayAsync();
+
+    private async Task AddAsync()
+    {
+        if (from is not { } first)
+        {
+            Error = T("Choose the first day.");
+            return;
+        }
+
+        if (await RunAsync(async () => away = await Client.AddAwayAsync(first, to ?? first, reason), "Noted."))
+        {
+            (from, to, reason) = (null, null, string.Empty);
+        }
+    }
+
+    private Task RemoveAsync(Guid id) => RunAsync(async () =>
+    {
+        await Client.RemoveAwayAsync(id);
+        away = await Client.AwayAsync();
+    });
+}

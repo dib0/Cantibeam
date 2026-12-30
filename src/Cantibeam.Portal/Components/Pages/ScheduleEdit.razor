@@ -5,6 +5,7 @@
 @using Cantibeam.Portal.Services.Hosting
 @using Cantibeam.Portal.Services.Storage
 @using Cantibeam.Core.Lyrics
+@using Cantibeam.Portal.Data.Entities
 @inject IOptions<PortalOptions> Options
 @inject IJSRuntime JS
 @inject NavigationManager Navigation
@@ -60,6 +61,18 @@
                         <p class="hint">@T("Songs, Bible passages, texts, countdowns and the order of service go into the template; pictures, videos, music and presentations do not.")</p>
                         <button type="submit" class="btn btn-small btn-primary" disabled="@Vm.IsBusy">@T("Save template")</button>
                     </form>
+                </details>
+                <details class="save-template" id="booklet">
+                    <summary class="btn">@T("Print for musicians")</summary>
+                    <div class="save-template-form share-box">
+                        <p class="hint">@T("A file with the order of service and then every song on a page of its own, to print or pass on. The Word file can be changed first.")</p>
+                        <div class="actions">
+                            <a class="btn btn-small" href="/download/schedule/@schedule.Id/booklet.pdf" download>@T("PDF")</a>
+                            <a class="btn btn-small" href="/download/schedule/@schedule.Id/booklet.pdf?chords=true" download>@T("PDF with chords")</a>
+                            <a class="btn btn-small" href="/download/schedule/@schedule.Id/booklet.docx" download>@T("Word")</a>
+                            <a class="btn btn-small" href="/download/schedule/@schedule.Id/booklet.docx?chords=true" download>@T("Word with chords")</a>
+                        </div>
+                    </div>
                 </details>
                 <details class="save-template share">
                     <summary class="btn">@T("Share")</summary>
@@ -607,6 +620,33 @@
     </div>
 }
 
+@if (Vm.Schedule is not null && Vm.Proposals.Count > 0)
+{
+    <section class="card" aria-labelledby="proposals-heading" style="margin-top:28px">
+        <h2 id="proposals-heading">@T("Proposed songs")</h2>
+        <p class="hint">@(Vm.IsEditing ? T("Add puts the song at the end of the schedule.") : T("Members proposed these songs for this service. Choose Edit to add one."))</p>
+        <ul class="item-list" id="proposals">
+            @foreach (var proposal in Vm.Proposals)
+            {
+                <li class="item" @key="proposal.Id">
+                    <span class="item-glyph" aria-hidden="true">♪</span>
+                    <span>
+                        <a class="item-title" href="/songs/@proposal.SongId">@proposal.Title</a><br />
+                        <span class="item-kind">@F("Proposed by {0}", proposal.ProposedBy)@(proposal.Note.Length > 0 ? ": " + proposal.Note : null)</span>
+                    </span>
+                    <span class="item-actions">
+                        @if (Vm.IsEditing)
+                        {
+                            <button type="button" class="btn btn-small" @onclick="() => Vm.AcceptProposalAsync(proposal)" disabled="@Vm.IsBusy" aria-label="@F("Add {0}", proposal.Title)">@T("Add")</button>
+                        }
+                        <button type="button" class="icon-btn" @onclick="() => Vm.RemoveProposalAsync(proposal.Id)" disabled="@Vm.IsBusy" aria-label="@F("Set the proposal of {0} aside", proposal.Title)"><Icon Name="remove" /></button>
+                    </span>
+                </li>
+            }
+        </ul>
+    </section>
+}
+
 @if (Vm.Schedule is not null)
 {
     <section class="card roles" aria-labelledby="roles-heading" style="margin-top:28px">
@@ -622,8 +662,31 @@
                 {
                     <li class="item" @key="role.Id">
                         <span class="item-glyph" aria-hidden="true">✓</span>
-                        <span><span class="item-title">@role.Role</span><br /><span class="item-kind">@role.PersonName@(role.Mine ? " " + T("(you)") : null)</span></span>
+                        <span>
+                            <span class="item-title">@role.Role</span><br />
+                            <span class="item-kind">@role.PersonName@(role.Mine ? " " + T("(you)") : null)</span>
+                            @if (role.Away)
+                            {
+                                <span class="pill pill-lock">@T("Away that day")</span>
+                            }
+                            @if (!role.Mine && role.Answer == RoleAnswer.Accepted)
+                            {
+                                <span class="pill pill-final">@T("Does it")</span>
+                            }
+                            else if (!role.Mine && role.Answer == RoleAnswer.Declined)
+                            {
+                                <span class="pill pill-lock">@T("Cannot")</span>
+                            }
+                            else if (!role.Mine && role.UserId is not null)
+                            {
+                                <span class="pill pill-draft">@T("No answer yet")</span>
+                            }
+                        </span>
                         <span class="item-actions">
+                            @if (role.Mine)
+                            {
+                                <RoleAnswerButtons Answer="role.Answer" Name="@role.Role" Disabled="Vm.IsBusy" OnAnswer="accepted => Vm.AnswerRoleAsync(role.Id, accepted)" />
+                            }
                             <button type="button" class="icon-btn" @onclick="() => Vm.RemoveRoleAsync(role.Id)" aria-label="@F("Remove {0}: {1}", role.Role, role.PersonName)"><Icon Name="remove" /></button>
                         </span>
                     </li>
@@ -647,7 +710,7 @@
                     <option value="">@T("Choose a member")</option>
                     @foreach (var person in Vm.People)
                     {
-                        <option value="@person.Id">@person.Name</option>
+                        <option value="@person.Id">@person.Name@(Vm.Away.Contains(person.Id) ? " (" + T("Away that day") + ")" : null)</option>
                     }
                     <option value="other">@T("Someone without an account")</option>
                 </select>

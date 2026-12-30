@@ -18,7 +18,7 @@ namespace Cantibeam.Portal.ViewModels;
 /// page renews it every <see cref="RenewInterval"/> while open, saves each change a moment after it is made
 /// (<see cref="AutosaveAsync"/>), and gives the lock up when the user is done, undoes the changes or leaves.
 /// </summary>
-public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleService schedules, SongLibraryService songs, LibraryService library, NoteService notes, SharingService sharing, RoleService roles) : ViewModelBase(user)
+public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleService schedules, SongLibraryService songs, LibraryService library, NoteService notes, SharingService sharing, RoleService roles, AvailabilityService availability, ProposalService proposals) : ViewModelBase(user)
 {
     /// <summary>How often an open editor renews its lock (the lock itself lasts two minutes).</summary>
     public static readonly TimeSpan RenewInterval = TimeSpan.FromSeconds(30);
@@ -115,8 +115,46 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
             ShareLink = await sharing.ShareLinkAsync(id, scheduleId).ConfigureAwait(false);
             Roles = await roles.ListAsync(id, scheduleId).ConfigureAwait(false);
             People = await roles.PeopleAsync(id).ConfigureAwait(false);
+            Proposals = await proposals.ListAsync(id, scheduleId).ConfigureAwait(false);
+            Away = Schedule is { } shown ? await availability.AwayOnAsync(id, shown.Date).ConfigureAwait(false) : Away;
         });
     }
+
+    /// <summary>The members who noted that they are away on the day of this service.</summary>
+    [ObservableProperty]
+    public partial IReadOnlySet<Guid> Away { get; set; } = new HashSet<Guid>();
+
+    /// <summary>The songs members proposed for this service.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<ProposalView> Proposals { get; set; } = [];
+
+    /// <summary>The user says yes or no to a task of theirs.</summary>
+    public Task<bool> AnswerRoleAsync(Guid roleId, bool accepted) => RunAsync(async id =>
+    {
+        await roles.AnswerAsync(id, roleId, accepted).ConfigureAwait(false);
+        Roles = await roles.ListAsync(id, _id).ConfigureAwait(false);
+    });
+
+    /// <summary>Adds a proposed song to the schedule (while editing); the proposal then goes.</summary>
+    public async Task<bool> AcceptProposalAsync(ProposalView proposal)
+    {
+        ArgumentNullException.ThrowIfNull(proposal);
+        if (!IsEditing)
+        {
+            return false;
+        }
+
+        var count = Items.Count;
+        await AddSongAsync(proposal.SongId).ConfigureAwait(false);
+        return Items.Count > count && await RemoveProposalAsync(proposal.Id).ConfigureAwait(false);
+    }
+
+    /// <summary>Sets a proposal aside.</summary>
+    public Task<bool> RemoveProposalAsync(Guid proposalId) => RunAsync(async id =>
+    {
+        await proposals.RemoveAsync(id, proposalId).ConfigureAwait(false);
+        Proposals = await proposals.ListAsync(id, _id).ConfigureAwait(false);
+    });
 
     // The library's current version of each song in the schedule, by its library id.
     private Dictionary<Guid, Song> _librarySongs = [];

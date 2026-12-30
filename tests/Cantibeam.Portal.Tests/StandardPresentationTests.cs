@@ -19,7 +19,7 @@ public sealed class StandardPresentationTests
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     private static ScheduleEditorViewModel Editor(PortalFixture portal, PortalUser user) =>
-        new(FixedAuthentication.For(user), portal.Schedules, portal.Songs, portal.Library, portal.Notes, portal.Sharing, portal.Roles);
+        new(FixedAuthentication.For(user), portal.Schedules, portal.Songs, portal.Library, portal.Notes, portal.Sharing, portal.Roles, portal.Availability, portal.Proposals);
 
     private static async Task<byte[]> BytesAsync(Stream content)
     {

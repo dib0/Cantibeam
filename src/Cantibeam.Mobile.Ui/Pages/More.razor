@@ -33,6 +33,8 @@
 }
 
 <ul class="rows">
+    <li><a class="row" href="remote"><span class="row-main"><span class="row-title">@T("Remote control")</span><span class="row-sub">@T("Next slide, black screen and more on the church computer.")</span></span></a></li>
+    <li><a class="row" href="away"><span class="row-main"><span class="row-title">@T("Days I am away")</span><span class="row-sub">@T("So nobody plans you in when you are not there.")</span></span></a></li>
     <li><a class="row" href="notes"><span class="row-main"><span class="row-title">@T("Notes")</span><span class="row-sub">@T("Short notes members leave each other.")</span></span></a></li>
     <li><a class="row" href="statistics"><span class="row-main"><span class="row-title">@T("Song statistics")</span><span class="row-sub">@T("How often each song was used.")</span></span></a></li>
     <li><button type="button" class="row" @onclick="@(() => OpenAsync(string.Empty))"><span class="row-main"><span class="row-title">@T("Open the portal")</span><span class="row-sub">@T("For Bibles and media, members, templates and your profile.")</span></span></button></li>
@@ -41,7 +43,7 @@
 
 <section class="card">
     <h2>@T("Notifications")</h2>
-    <p class="hint">@T("A notification on this phone for new chat messages and notes. While the app is closed the phone looks for news about every 15 minutes, so it can take a while.")</p>
+    <p class="hint">@T("A notification on this phone for new chat messages and notes, for a new task, a reminder two days before it, and a change in a service you have a task in. While the app is closed the phone looks for news about every 15 minutes, so it can take a while.")</p>
     @if (News.IsOn)
     {
         <button type="button" class="btn" @onclick="() => RunAsync(News.TurnOffAsync)" disabled="@Busy">@T("Turn off notifications")</button>

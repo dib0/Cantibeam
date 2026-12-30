@@ -33,6 +33,12 @@ public static class MemberApi
 
     /// <summary>The <see cref="NewItemRequest.Type"/> that adds a copy of a standard presentation.</summary>
     public const string PresentationItem = "presentation";
+
+    /// <summary>The answer of a member who does a task.</summary>
+    public const string Accepted = "accepted";
+
+    /// <summary>The answer of a member who cannot do a task.</summary>
+    public const string Declined = "declined";
 }
 
 /// <summary>Who uses the app.</summary>
@@ -45,7 +51,30 @@ public sealed record MemberProfileDto(Guid Id, string UserName, string Organisat
 public sealed record MemberScheduleDto(Guid Id, DateOnly Date, string Title, ScheduleStatus Status, int ItemCount, string? LockedBy);
 
 /// <summary>A task of the member in a coming service.</summary>
-public sealed record MemberTaskDto(Guid ScheduleId, DateOnly Date, string Title, string Role);
+/// <param name="RoleId">The task itself, to answer it; null from an older portal, which knows no answers.</param>
+/// <param name="Answer">What the member said to it: "" (nothing yet), "accepted" or "declined".</param>
+/// <param name="Modified">When the schedule was last changed; null from an older portal.</param>
+/// <param name="ChangedByMe">True when the member made the schedule's last change.</param>
+public sealed record MemberTaskDto(
+    Guid ScheduleId, DateOnly Date, string Title, string Role, Guid? RoleId = null, string Answer = "", DateTimeOffset? Modified = null, bool ChangedByMe = false);
+
+/// <summary>Days on which the member is away, both included.</summary>
+public sealed record MemberAwayDto(Guid Id, DateOnly From, DateOnly To, string Reason);
+
+/// <summary>New days away.</summary>
+public sealed record NewAwayRequest(DateOnly From, DateOnly To, string? Reason = null);
+
+/// <summary>The member's answer to a task: true for yes, false for no, null for nothing yet.</summary>
+public sealed record RoleAnswerRequest(bool? Accepted);
+
+/// <summary>A song a member proposes for a service.</summary>
+public sealed record MemberProposalDto(Guid Id, Guid SongId, string Title, string Author, string Reference, string ProposedBy, string Note, bool Mine);
+
+/// <summary>Proposes a song of the library for a service.</summary>
+public sealed record NewProposalRequest(Guid SongId, string? Note = null);
+
+/// <summary>The member's own note with a song; an empty text removes it.</summary>
+public sealed record SongNoteRequest(string? Text);
 
 /// <summary>A note between two members, optionally about a schedule.</summary>
 public sealed record MemberNoteDto(
@@ -68,21 +97,27 @@ public sealed record MemberSectionDto(string Title, IReadOnlyList<string> Lines,
 /// <param name="SongId">The library song of a song item, when it is linked to one.</param>
 /// <param name="CanBeStandard">True for a presentation that is not a standard presentation of the library (or no longer the same as it), so it can be made one.</param>
 /// <param name="Links">The web addresses to listen to a song or practise it; null for other items and from an older portal.</param>
+/// <param name="MyNote">The member's own note with the song; null when there is none.</param>
 public sealed record MemberItemDto(
     int Position, string Kind, string Title, string Detail, string Text, IReadOnlyList<MemberSectionDto> Sections, Guid? SongId = null, string Key = "",
-    bool CanBeStandard = false, IReadOnlyList<string>? Links = null);
+    bool CanBeStandard = false, IReadOnlyList<string>? Links = null, string? MyNote = null);
 
 /// <summary>A task in a service and who does it.</summary>
-public sealed record MemberRoleDto(Guid Id, string Role, Guid? UserId, string PersonName, bool Mine);
+/// <param name="Answer">What the member said to it: "" (nothing yet), "accepted" or "declined"; null from an older portal.</param>
+/// <param name="Away">True when the member noted that they are away that day.</param>
+public sealed record MemberRoleDto(Guid Id, string Role, Guid? UserId, string PersonName, bool Mine, string? Answer = null, bool Away = false);
 
 /// <summary>A note on a schedule, for everyone who plans it.</summary>
 public sealed record MemberCommentDto(Guid Id, string AuthorName, string Text, DateTimeOffset CreatedAt, bool Mine);
 
 /// <summary>A schedule with everything the app shows of it.</summary>
 /// <param name="ShareLink">The path of its read-only share link, when it is shared.</param>
+/// <param name="Proposals">The songs members proposed for this service; null from an older portal, which has none.</param>
+/// <param name="Away">The members who are away on the day of the service; null from an older portal.</param>
 public sealed record MemberScheduleDetailDto(
     Guid Id, DateOnly Date, string Title, ScheduleStatus Status, string? LockedBy, DateTimeOffset Modified, string ModifiedBy,
-    IReadOnlyList<MemberItemDto> Items, IReadOnlyList<MemberRoleDto> Roles, IReadOnlyList<MemberCommentDto> Comments, string? ShareLink = null);
+    IReadOnlyList<MemberItemDto> Items, IReadOnlyList<MemberRoleDto> Roles, IReadOnlyList<MemberCommentDto> Comments, string? ShareLink = null,
+    IReadOnlyList<MemberProposalDto>? Proposals = null, IReadOnlyList<Guid>? Away = null);
 
 /// <summary>A member, to give a task or send a note to.</summary>
 public sealed record MemberPersonDto(Guid Id, string Name);
@@ -101,9 +136,12 @@ public sealed record MemberSongDto(Guid Id, string Title, string Author, string 
 
 /// <summary>A song with its lyrics.</summary>
 /// <param name="Links">The web addresses to listen to the song or practise it; null from an older portal.</param>
+/// <param name="MyNote">The member's own note with the song; null when there is none.</param>
+/// <param name="CanNote">True when the portal keeps a member's own notes; false from an older portal.</param>
 public sealed record MemberSongDetailDto(
     Guid Id, string Title, string Author, string Ccli, string Copyright, string Reference, string Key, string Capo, string Notes,
-    IReadOnlyList<MemberSectionDto> Sections, IReadOnlyList<string> Translations, DateTimeOffset? LastUsed = null, IReadOnlyList<string>? Links = null);
+    IReadOnlyList<MemberSectionDto> Sections, IReadOnlyList<string> Translations, DateTimeOffset? LastUsed = null, IReadOnlyList<string>? Links = null,
+    string? MyNote = null, bool CanNote = false);
 
 /// <summary>How often one song was used in a period.</summary>
 public sealed record MemberSongUsageDto(string Title, string Author, string Ccli, int Times, DateTimeOffset LastUsed);
@@ -166,4 +204,9 @@ public sealed record MemberErrorDto(string Message);
 [JsonSerializable(typeof(SongSuggestionRequest))]
 [JsonSerializable(typeof(List<MemberSuggestionDto>))]
 [JsonSerializable(typeof(MemberErrorDto))]
+[JsonSerializable(typeof(List<MemberAwayDto>))]
+[JsonSerializable(typeof(NewAwayRequest))]
+[JsonSerializable(typeof(RoleAnswerRequest))]
+[JsonSerializable(typeof(NewProposalRequest))]
+[JsonSerializable(typeof(SongNoteRequest))]
 public sealed partial class MemberJsonContext : JsonSerializerContext;

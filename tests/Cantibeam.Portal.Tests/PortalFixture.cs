@@ -78,6 +78,12 @@ public sealed class PortalFixture : IAsyncDisposable
 
     public RoleService Roles => Get<RoleService>();
 
+    public AvailabilityService Availability => Get<AvailabilityService>();
+
+    public SongNoteService SongNotes => Get<SongNoteService>();
+
+    public ProposalService Proposals => Get<ProposalService>();
+
     public SongLibraryService Songs => Get<SongLibraryService>();
 
     public LibraryService Library => Get<LibraryService>();

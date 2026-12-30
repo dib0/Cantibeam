@@ -1,4 +1,6 @@
+using System.Globalization;
 using Cantibeam.Portal.Infrastructure;
+using Microsoft.AspNetCore.Mvc;
 using Cantibeam.Portal.Services.Hosting;
 using Cantibeam.Portal.Services.Planning;
 using Microsoft.Extensions.Options;
@@ -21,6 +23,20 @@ public static class PublicLinks
 
             http.Response.Headers.CacheControl = "private, max-age=900";
             return Results.Text(calendar, "text/calendar; charset=utf-8");
+        }).AllowAnonymous().WithoutStatusPages().RequireRateLimiting(RateLimits.Api);
+
+        // The shared schedule as a file to print or pass on, for whoever has the share link.
+        routes.MapGet("/share/{id:guid}/{token}/booklet.{format}", async (HttpContext http, Guid id, string token, string format, SharingService sharing, [FromQuery] bool chords = false) =>
+        {
+            if (!Booklets.IsFormat(format) || await sharing.GetSharedAsync(id, token, http.RequestAborted).ConfigureAwait(false) is not { } shared)
+            {
+                return Results.NotFound();
+            }
+
+            // The organisation's language, as on the shared page.
+            CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = new CultureInfo(shared.Language);
+            http.Response.Headers.CacheControl = "private, no-store";
+            return Booklets.File(shared, format, chords);
         }).AllowAnonymous().WithoutStatusPages().RequireRateLimiting(RateLimits.Api);
     }
 }

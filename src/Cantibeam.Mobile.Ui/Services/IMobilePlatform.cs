@@ -79,6 +79,19 @@ public interface IMobilePlatform
     /// <summary>Raised when the app is on screen again.</summary>
     event Action? CameBack;
 
+    /// <summary>Keeps the screen from turning off while the person reads along (the songs of a service), or lets it again.</summary>
+    void KeepScreenOn(bool awake);
+
+    /// <summary>
+    /// A text kept in a file of the app's own folder on the phone, or null: for what is too large for the protected
+    /// storage, such as a schedule to read without a connection. <paramref name="name"/> has letters, digits, a dot
+    /// and a hyphen only.
+    /// </summary>
+    Task<string?> ReadFileAsync(string name);
+
+    /// <summary>Keeps a text in a file of the app's own folder; null removes the file.</summary>
+    Task WriteFileAsync(string name, string? text);
+
     /// <summary>A value kept in the phone's protected storage, or null.</summary>
     Task<string?> ReadAsync(string key);
 

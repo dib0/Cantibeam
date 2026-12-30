@@ -1,0 +1,202 @@
+@page "/remote"
+@implements IDisposable
+@* The live screen of Cantibeam on the church computer, driven from the phone over the church's own network. *@
+
+<header class="page-head">
+    <div>
+        <p class="eyebrow"><a href="more">@T("More")</a></p>
+        <h1>@T("Remote control")</h1>
+    </div>
+</header>
+<Messages Error="@Error" Done="@Done" />
+
+@if (!Loaded)
+{
+    <p class="loading" role="status">@T("Loading...")</p>
+}
+else if (!Control.IsSetUp || changing)
+{
+    <form class="card" @onsubmit="SetUpAsync" @onsubmit:preventDefault>
+        <p class="hint">@T("In Cantibeam on the church computer, open Options > Network: turn on the remote control and control with a token. The address and the token are shown there. The phone must be on the same network.")</p>
+        <label for="remote-address">@T("Address of the church computer")</label>
+        <input id="remote-address" type="url" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="192.168.1.20" @bind="address" />
+        <label for="remote-token">@T("Control token")</label>
+        <input id="remote-token" type="password" autocomplete="off" @bind="token" />
+        <div class="actions">
+            <button type="submit" class="btn btn-primary" disabled="@working">@T("Connect")</button>
+            @if (changing)
+            {
+                <button type="button" class="btn" @onclick="() => changing = false">@T("Cancel")</button>
+            }
+        </div>
+    </form>
+}
+else
+{
+    <section class="card remote-now" aria-live="polite">
+        @if (state is { } now)
+        {
+            <p class="eyebrow">@(now.LiveItem < 0 ? T("Nothing is live") : now.IsBlack ? T("Black screen") : now.IsContentHidden ? T("Content hidden") : now.IsLogoShown ? T("Logo") : T("Live"))</p>
+            <h2 id="remote-title">@(now.LiveItem < 0 ? "—" : now.Title)</h2>
+            @if (now.LiveItem >= 0 && now.Index >= 0 && now.Index < now.Slides.Count)
+            {
+                var slide = now.Slides[now.Index];
+                <p class="row-sub">@slide.Label · @F("{0} of {1}", now.Index + 1, now.Slides.Count)</p>
+                <p class="passage" id="remote-slide">@string.Join("\n", slide.Lines)</p>
+            }
+        }
+        else
+        {
+            <p class="empty">@T("Waiting for the church computer...")</p>
+        }
+    </section>
+    <div class="remote-keys">
+        <button type="button" class="btn remote-key" id="remote-previous" @onclick="@(() => SendAsync("previous"))" disabled="@working">← @T("Previous")</button>
+        <button type="button" class="btn btn-primary remote-key" id="remote-next" @onclick="@(() => SendAsync("next"))" disabled="@working">@T("Next") →</button>
+    </div>
+    <div class="actions">
+        <button type="button" class="btn btn-small" @onclick="@(() => SendAsync("previous-item"))" disabled="@working">@T("Previous item")</button>
+        <button type="button" class="btn btn-small" @onclick="@(() => SendAsync("next-item"))" disabled="@working">@T("Next item")</button>
+        <button type="button" class="btn btn-small" id="remote-black" @onclick="@(() => SendAsync("black"))" disabled="@working" aria-pressed="@(state?.IsBlack == true ? "true" : "false")">@T("Black screen")</button>
+        <button type="button" class="btn btn-small" @onclick="@(() => SendAsync("hide"))" disabled="@working" aria-pressed="@(state?.IsContentHidden == true ? "true" : "false")">@T("Hide content")</button>
+        <button type="button" class="btn btn-small" @onclick="@(() => SendAsync("logo"))" disabled="@working" aria-pressed="@(state?.IsLogoShown == true ? "true" : "false")">@T("Logo")</button>
+    </div>
+    @if (state is { Schedule.Count: > 0 } shown)
+    {
+        <section aria-labelledby="remote-schedule">
+            <h2 id="remote-schedule">@T("Items")</h2>
+            <ol class="items" id="remote-items">
+                @for (var i = 0; i < shown.Schedule.Count; i++)
+                {
+                    var index = i;
+                    <li class="item @(index == shown.LiveItem ? "item-open" : null)">
+                        <button type="button" class="item-head" @onclick="@(() => SendAsync("item", index))" disabled="@working" aria-current="@(index == shown.LiveItem ? "true" : null)">
+                            <span class="row-title">@shown.Schedule[index].Title</span>
+                            @if (index == shown.LiveItem)
+                            {
+                                <span class="row-sub">@T("Live")</span>
+                            }
+                        </button>
+                    </li>
+                }
+            </ol>
+        </section>
+    }
+    <p class="hint">@F("Connected to {0}. Commands go straight to that computer, over this network.", Control.Address?.Authority)</p>
+    <div class="actions">
+        <button type="button" class="btn btn-small" @onclick="Change">@T("Another computer")</button>
+        <button type="button" class="btn btn-small" id="remote-forget" @onclick="ForgetAsync">@T("Forget this computer")</button>
+    </div>
+}
+
+@code {
+    [Inject]
+    private RemoteControl Control { get; set; } = null!;
+
+    /// <summary>How often the page asks the computer what it shows.</summary>
+    public static TimeSpan Interval { get; set; } = TimeSpan.FromSeconds(2);
+
+    private readonly CancellationTokenSource _closed = new();
+    private RemoteState? state;
+    private string address = string.Empty;
+    private string token = string.Empty;
+    private bool changing;
+    private bool working;
+
+    // The remote control needs the church's network, not the portal.
+    protected override bool NeedsLink => false;
+
+    protected override async Task LoadAsync()
+    {
+        await Control.StartAsync();
+        if (Control.IsSetUp)
+        {
+            await ReadAsync();
+            _ = WatchAsync();
+        }
+    }
+
+    private async Task SetUpAsync()
+    {
+        if (await TryAsync(async () => state = await Control.SetUpAsync(address, token)))
+        {
+            (changing, token) = (false, string.Empty);
+            _ = WatchAsync();
+        }
+    }
+
+    private async Task SendAsync(string action, int? index = null)
+    {
+        if (await TryAsync(() => Control.CommandAsync(action, index, _closed.Token)))
+        {
+            await ReadAsync();
+        }
+    }
+
+    private Task ReadAsync() => TryAsync(async () => state = await Control.StateAsync(_closed.Token));
+
+    private void Change()
+    {
+        address = Control.Address?.Authority ?? string.Empty;
+        changing = true;
+    }
+
+    private async Task ForgetAsync()
+    {
+        await Control.ForgetAsync();
+        (state, address, token, Error) = (null, string.Empty, string.Empty, null);
+    }
+
+    // Keeps the page in step with the computer while it is open.
+    private async Task WatchAsync()
+    {
+        try
+        {
+            while (!_closed.IsCancellationRequested)
+            {
+                await Task.Delay(Interval, _closed.Token);
+                if (Control.IsSetUp && !working && !changing)
+                {
+                    await ReadAsync();
+                    await InvokeAsync(StateHasChanged);
+                }
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (ObjectDisposedException)
+        {
+        }
+    }
+
+    private async Task<bool> TryAsync(Func<Task> work)
+    {
+        working = true;
+        try
+        {
+            await work();
+            Error = null;
+            return true;
+        }
+        catch (RemoteException ex)
+        {
+            Error = T(ex.Message);
+            return false;
+        }
+        catch (OperationCanceledException)
+        {
+            return false;
+        }
+        finally
+        {
+            working = false;
+        }
+    }
+
+    public void Dispose()
+    {
+        _closed.Cancel();
+        _closed.Dispose();
+    }
+}

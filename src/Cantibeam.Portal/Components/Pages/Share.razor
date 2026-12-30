@@ -32,6 +32,8 @@ else
                 {
                     <a class="btn" href="@($"share/{Id}/{Token}?chords=true")">@T("With chords")</a>
                 }
+                <a class="btn" id="booklet-pdf" href="@($"share/{Id}/{Token}/booklet.pdf{(Chords ? "?chords=true" : null)}")" download title="@T("The order of service, then every song on a page of its own.")">@T("Download as PDF")</a>
+                <a class="btn" id="booklet-word" href="@($"share/{Id}/{Token}/booklet.docx{(Chords ? "?chords=true" : null)}")" download title="@T("The order of service, then every song on a page of its own.")">@T("Download as Word")</a>
                 <button type="button" class="btn btn-primary" data-print>@T("Print or save as PDF")</button>
             </div>
         </header>

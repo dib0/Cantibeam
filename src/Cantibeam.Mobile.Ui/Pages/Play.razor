@@ -1,0 +1,152 @@
+@page "/schedules/{Id:guid}/play"
+@implements IDisposable
+@inject Microsoft.JSInterop.IJSRuntime JS
+@* Reading along during the service or the rehearsal: one item at a time, large, with the screen kept on. Swipe or
+   use the arrows to go to the next item. The schedule is the one the phone kept, so it works without a connection. *@
+
+@if (schedule is { } s && s.Items.Count > 0)
+{
+    var item = s.Items[at];
+    <div class="play" @ontouchstart="TouchStart" @ontouchend="TouchEndAsync">
+        <header class="play-head">
+            <a class="btn btn-small" href="schedules/@s.Id" aria-label="@T("Back to the schedule")">×</a>
+            <span class="play-where" role="status">@F("{0} of {1}", at + 1, s.Items.Count)</span>
+            @if (HasChords(item))
+            {
+                <button type="button" class="btn btn-small" @onclick="() => chords = !chords" aria-pressed="@(chords ? "true" : "false")">@(chords ? T("Without chords") : T("With chords"))</button>
+            }
+            <button type="button" class="btn btn-small" id="play-scroll" @onclick="ToggleScrollAsync" aria-pressed="@(scrolling ? "true" : "false")">@(scrolling ? T("Stop scrolling") : T("Scroll by itself"))</button>
+        </header>
+        @if (scrolling)
+        {
+            <div class="actions play-speed">
+                <button type="button" class="btn btn-small" @onclick="() => SpeedAsync(-1)" disabled="@(speed <= 1)" aria-label="@T("Slower")">−</button>
+                <span>@F("Speed {0}", speed)</span>
+                <button type="button" class="btn btn-small" @onclick="() => SpeedAsync(1)" disabled="@(speed >= MaxSpeed)" aria-label="@T("Faster")">+</button>
+            </div>
+        }
+        <article class="play-item lyrics" id="play-item">
+            <h1>@item.Title</h1>
+            @if (item.Detail.Length > 0 || item.Key.Length > 0)
+            {
+                <p class="row-sub">@item.Detail@(item.Detail.Length > 0 && item.Key.Length > 0 ? " · " : null)@(item.Key.Length > 0 ? F("key {0}", item.Key) : null)</p>
+            }
+            @if (item.MyNote is { Length: > 0 } myNote)
+            {
+                <p class="my-note"><strong>@T("My note")</strong> @myNote</p>
+            }
+            @if (item.Sections.Count > 0)
+            {
+                <SongSheet Sections="item.Sections" Chords="chords" Key="@item.Key" SongId="item.SongId" @key="item.Position" />
+            }
+            else if (item.Text.Length > 0)
+            {
+                <p class="passage">@item.Text</p>
+            }
+        </article>
+        <nav class="play-nav" aria-label="@T("Items")">
+            <button type="button" class="btn" id="play-previous" @onclick="() => GoAsync(at - 1)" disabled="@(at == 0)">← @(at > 0 ? s.Items[at - 1].Title : null)</button>
+            <button type="button" class="btn btn-primary" id="play-next" @onclick="() => GoAsync(at + 1)" disabled="@(at == s.Items.Count - 1)">@(at < s.Items.Count - 1 ? s.Items[at + 1].Title : null) →</button>
+        </nav>
+    </div>
+}
+else if (Loaded)
+{
+    <header class="page-head"><h1>@T("Schedules")</h1></header>
+    <Messages Error="@Error" />
+    @if (schedule is not null)
+    {
+        <p class="empty">@T("This schedule is empty.")</p>
+    }
+    <a class="btn btn-wide" href="schedules/@Id">@T("Back to the schedule")</a>
+}
+else
+{
+    <p class="loading" role="status">@T("Loading...")</p>
+}
+
+@code {
+    private const int MaxSpeed = 9;
+
+    [Inject]
+    private IMobilePlatform Platform { get; set; } = null!;
+
+    private MemberScheduleDetailDto? schedule;
+    private int at;
+    private bool chords;
+    private bool scrolling;
+    private int speed = 3;
+    private double touchX;
+    private double touchY;
+
+    [Parameter]
+    public Guid Id { get; set; }
+
+    /// <summary>The item to start at (from 1), as the schedule page gives it.</summary>
+    [SupplyParameterFromQuery(Name = "item")]
+    public int? Start { get; set; }
+
+    protected override async Task LoadAsync()
+    {
+        (schedule, _) = await Session.ScheduleAsync(Id);
+        at = Math.Clamp((Start ?? 1) - 1, 0, Math.Max(0, schedule.Items.Count - 1));
+        // Musicians read with chords: on at once when the service has any.
+        chords = schedule.Items.Any(HasChords);
+        Platform.KeepScreenOn(true);
+    }
+
+    private static bool HasChords(MemberItemDto item) => item.Sections.Any(s => s.Chords.Any(c => !string.IsNullOrWhiteSpace(c)));
+
+    private async Task GoAsync(int to)
+    {
+        if (schedule is null || to < 0 || to >= schedule.Items.Count)
+        {
+            return;
+        }
+
+        at = to;
+        await Microsoft.JSInterop.JSRuntimeExtensions.InvokeVoidAsync(JS, "cantibeamMobile.top");
+    }
+
+    private void TouchStart(TouchEventArgs e)
+    {
+        if (e.ChangedTouches.Length > 0)
+        {
+            (touchX, touchY) = (e.ChangedTouches[0].ClientX, e.ChangedTouches[0].ClientY);
+        }
+    }
+
+    // A swipe to the left is the next item, to the right the one before; reading up and down is no swipe.
+    private Task TouchEndAsync(TouchEventArgs e)
+    {
+        if (e.ChangedTouches.Length == 0)
+        {
+            return Task.CompletedTask;
+        }
+
+        var dx = e.ChangedTouches[0].ClientX - touchX;
+        var dy = e.ChangedTouches[0].ClientY - touchY;
+        return Math.Abs(dx) > 70 && Math.Abs(dx) > Math.Abs(dy) * 2 ? GoAsync(dx < 0 ? at + 1 : at - 1) : Task.CompletedTask;
+    }
+
+    private async Task ToggleScrollAsync()
+    {
+        scrolling = !scrolling;
+        await Microsoft.JSInterop.JSRuntimeExtensions.InvokeVoidAsync(JS, "cantibeamMobile.scroll", scrolling ? Pixels : 0);
+    }
+
+    private async Task SpeedAsync(int step)
+    {
+        speed = Math.Clamp(speed + step, 1, MaxSpeed);
+        await Microsoft.JSInterop.JSRuntimeExtensions.InvokeVoidAsync(JS, "cantibeamMobile.scroll", Pixels);
+    }
+
+    // Pixels a second: 3 is a slow song on a phone held upright.
+    private int Pixels => speed * 6;
+
+    public void Dispose()
+    {
+        Platform.KeepScreenOn(false);
+        _ = Microsoft.JSInterop.JSRuntimeExtensions.InvokeVoidAsync(JS, "cantibeamMobile.scroll", 0);
+    }
+}

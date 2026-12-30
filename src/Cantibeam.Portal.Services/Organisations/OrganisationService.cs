@@ -385,6 +385,9 @@ public sealed class OrganisationService(
             await db.ScheduleTemplates.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
             await db.ScheduleComments.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
             await db.ScheduleRoles.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+            await db.Unavailabilities.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+            await db.SongNotes.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+            await db.SongProposals.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
             await db.LibraryFiles.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
             await db.StoredFiles.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
             await db.Songs.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);

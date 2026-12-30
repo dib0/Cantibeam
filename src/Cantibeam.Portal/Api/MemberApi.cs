@@ -85,6 +85,43 @@ public static class MemberApiEndpoints
             await planner.RemoveRoleAsync(User(http), id, http.RequestAborted).ConfigureAwait(false);
             return Results.NoContent();
         });
+        // The member's own yes or no to a task.
+        api.MapPost("/roles/{id:guid}/answer", async (HttpContext http, Guid id, MemberPlanner planner) =>
+        {
+            if (await ReadAsync(http, json.RoleAnswerRequest).ConfigureAwait(false) is not { } request)
+            {
+                return Results.BadRequest();
+            }
+
+            await planner.AnswerRoleAsync(User(http), id, request.Accepted, http.RequestAborted).ConfigureAwait(false);
+            return Results.NoContent();
+        });
+
+        // The days on which the member is away.
+        api.MapGet("/away", async (HttpContext http, MemberPlanner planner) =>
+            Results.Json(await planner.AwayAsync(User(http), http.RequestAborted).ConfigureAwait(false), json.ListMemberAwayDto));
+        api.MapPost("/away", async (HttpContext http, MemberPlanner planner) =>
+            await ReadAsync(http, json.NewAwayRequest).ConfigureAwait(false) is { } request
+                ? Results.Json(await planner.AddAwayAsync(User(http), request, http.RequestAborted).ConfigureAwait(false), json.ListMemberAwayDto)
+                : Results.BadRequest());
+        api.MapDelete("/away/{id:guid}", async (HttpContext http, Guid id, MemberPlanner planner) =>
+        {
+            await planner.RemoveAwayAsync(User(http), id, http.RequestAborted).ConfigureAwait(false);
+            return Results.NoContent();
+        });
+
+        // Songs that members propose for a service.
+        api.MapPost("/schedules/{id:guid}/proposals", async (HttpContext http, Guid id, MemberPlanner planner) =>
+            await ReadAsync(http, json.NewProposalRequest).ConfigureAwait(false) is { } request
+                ? Results.Json(await planner.ProposeAsync(User(http), id, request, http.RequestAborted).ConfigureAwait(false), json.MemberScheduleDetailDto)
+                : Results.BadRequest());
+        api.MapPost("/proposals/{id:guid}/accept", async (HttpContext http, Guid id, MemberPlanner planner) =>
+            Results.Json(await planner.AcceptProposalAsync(User(http), id, http.RequestAborted).ConfigureAwait(false), json.MemberScheduleDetailDto));
+        api.MapDelete("/proposals/{id:guid}", async (HttpContext http, Guid id, MemberPlanner planner) =>
+        {
+            await planner.RemoveProposalAsync(User(http), id, http.RequestAborted).ConfigureAwait(false);
+            return Results.NoContent();
+        });
 
         api.MapPost("/schedules/{id:guid}/comments", async (HttpContext http, Guid id, MemberPlanner planner, IOptions<PortalOptions> options) =>
             await ReadAsync(http, json.NewCommentRequest).ConfigureAwait(false) is { } request
@@ -123,6 +160,10 @@ public static class MemberApiEndpoints
             Results.Json(await planner.SongsAsync(User(http), query, http.RequestAborted).ConfigureAwait(false), json.ListMemberSongDto));
         api.MapGet("/songs/{id:guid}", async (HttpContext http, Guid id, MemberPlanner planner) =>
             Results.Json(await planner.SongAsync(User(http), id, http.RequestAborted).ConfigureAwait(false), json.MemberSongDetailDto));
+        api.MapPut("/songs/{id:guid}/note", async (HttpContext http, Guid id, MemberPlanner planner) =>
+            await ReadAsync(http, json.SongNoteRequest).ConfigureAwait(false) is { } request
+                ? Results.Json(await planner.SaveSongNoteAsync(User(http), id, request.Text, http.RequestAborted).ConfigureAwait(false), json.MemberSongDetailDto)
+                : Results.BadRequest());
         api.MapPost("/songs/suggestions", async (HttpContext http, MemberPlanner planner) =>
             await ReadAsync(http, json.SongSuggestionRequest).ConfigureAwait(false) is { } request
                 ? Results.Json(await planner.SuggestSongsAsync(User(http), request, http.RequestAborted).ConfigureAwait(false), json.ListMemberSuggestionDto)

@@ -17,7 +17,8 @@ namespace Cantibeam.Portal.Services.Mobile;
 /// </summary>
 public sealed class MemberPlanner(
     MemberService members, ScheduleService schedules, RoleService roles, NoteService notes, SharingService sharing,
-    SongLibraryService songs, LibraryService library, AssistantPlanner items, OrganisationService organisations, TimeProvider clock)
+    SongLibraryService songs, LibraryService library, AssistantPlanner items, OrganisationService organisations, TimeProvider clock,
+    AvailabilityService availability, SongNoteService songNotes, ProposalService proposals)
 {
     /// <summary>How many coming schedules, tasks and unread notes the overview shows.</summary>
     public const int OverviewRows = 5;
@@ -40,7 +41,7 @@ public sealed class MemberPlanner(
         var tasks = await roles.MyTasksAsync(userId, OverviewRows, cancellationToken).ConfigureAwait(false);
         var unread = (await notes.ListAsync(userId, null, cancellationToken).ConfigureAwait(false)).Where(n => n.ToMe && !n.IsRead).Take(OverviewRows);
         return new MemberOverviewDto(profile, today, [.. coming.Take(OverviewRows).Select(Schedule)],
-            [.. tasks.Select(t => new MemberTaskDto(t.ScheduleId, t.Date, t.Title, t.Role))], [.. unread.Select(Note)]);
+            [.. tasks.Select(t => new MemberTaskDto(t.ScheduleId, t.Date, t.Title, t.Role, t.RoleId, Answer(t.Answer), t.Modified, t.ChangedByMe))], [.. unread.Select(Note)]);
     }
 
     /// <summary>The schedules from <paramref name="from"/> on (all when null), by date.</summary>
@@ -58,12 +59,75 @@ public sealed class MemberPlanner(
         var tasks = await roles.ListAsync(userId, scheduleId, cancellationToken).ConfigureAwait(false);
         var comments = await notes.ListCommentsAsync(userId, scheduleId, cancellationToken).ConfigureAwait(false);
         var link = await sharing.ShareLinkAsync(userId, scheduleId, cancellationToken).ConfigureAwait(false);
+        var proposed = await proposals.ListAsync(userId, scheduleId, cancellationToken).ConfigureAwait(false);
+        var away = await availability.AwayOnAsync(userId, detail.Date, cancellationToken).ConfigureAwait(false);
+        var myNotes = await songNotes.GetAsync(userId,
+            [.. detail.Items.OfType<SongItem>().Select(s => s.Song.SyncId).Where(id => id != Guid.Empty)], cancellationToken).ConfigureAwait(false);
         return new MemberScheduleDetailDto(
             detail.Id, detail.Date, detail.Title, detail.Status, detail.LockedByMe ? null : detail.LockedBy, detail.Modified, detail.ModifiedBy,
-            [.. detail.Items.Select((item, i) => Item(item, i + 1) with { CanBeStandard = CanBeStandard(item, detail, standards) })],
-            [.. tasks.Select(r => new MemberRoleDto(r.Id, r.Role, r.UserId, r.PersonName, r.Mine))],
+            [.. detail.Items.Select((item, i) => Item(item, i + 1) with
+            {
+                CanBeStandard = CanBeStandard(item, detail, standards),
+                MyNote = item is SongItem song && myNotes.TryGetValue(song.Song.SyncId, out var note) ? note : null,
+            })],
+            [.. tasks.Select(r => new MemberRoleDto(r.Id, r.Role, r.UserId, r.PersonName, r.Mine, Answer(r.Answer), r.Away))],
             [.. comments.Select(c => new MemberCommentDto(c.Id, c.AuthorName, c.Text, c.CreatedAt, c.Mine))],
-            link);
+            link,
+            [.. proposed.Select(p => new MemberProposalDto(p.Id, p.SongId, p.Title, p.Author, p.Reference, p.ProposedBy, p.Note, p.Mine))],
+            [.. away]);
+    }
+
+    private static string Answer(Data.Entities.RoleAnswer answer) => answer switch
+    {
+        Data.Entities.RoleAnswer.Accepted => MemberApi.Accepted,
+        Data.Entities.RoleAnswer.Declined => MemberApi.Declined,
+        _ => string.Empty,
+    };
+
+    /// <summary>The member says yes or no to a task of theirs (null: nothing yet). Answers the schedule it is in.</summary>
+    public async Task AnswerRoleAsync(Guid userId, Guid roleId, bool? accepted, CancellationToken cancellationToken = default) =>
+        await roles.AnswerAsync(userId, roleId, accepted, cancellationToken).ConfigureAwait(false);
+
+    /// <summary>The member's days away that are not over yet.</summary>
+    public async Task<List<MemberAwayDto>> AwayAsync(Guid userId, CancellationToken cancellationToken = default) =>
+        [.. (await availability.MineAsync(userId, cancellationToken).ConfigureAwait(false)).Select(a => new MemberAwayDto(a.Id, a.From, a.To, a.Reason))];
+
+    /// <summary>Notes days on which the member is away; answers all of them.</summary>
+    public async Task<List<MemberAwayDto>> AddAwayAsync(Guid userId, NewAwayRequest request, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        await availability.AddAsync(userId, request.From, request.To, request.Reason, cancellationToken).ConfigureAwait(false);
+        return await AwayAsync(userId, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Removes days away of the member.</summary>
+    public Task RemoveAwayAsync(Guid userId, Guid id, CancellationToken cancellationToken = default) => availability.RemoveAsync(userId, id, cancellationToken);
+
+    /// <summary>Proposes a song of the library for a service.</summary>
+    public async Task<MemberScheduleDetailDto> ProposeAsync(Guid userId, Guid scheduleId, NewProposalRequest request, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        await proposals.ProposeAsync(userId, scheduleId, request.SongId, request.Note, cancellationToken).ConfigureAwait(false);
+        return await ScheduleAsync(userId, scheduleId, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Adds a proposed song to the end of its schedule; the proposal then goes.</summary>
+    public async Task<MemberScheduleDetailDto> AcceptProposalAsync(Guid userId, Guid proposalId, CancellationToken cancellationToken = default)
+    {
+        var (scheduleId, songId) = await proposals.FindAsync(userId, proposalId, cancellationToken).ConfigureAwait(false);
+        await AddItemAsync(userId, scheduleId, new NewItemRequest("song", SongId: songId), cancellationToken).ConfigureAwait(false);
+        await proposals.RemoveAsync(userId, proposalId, cancellationToken).ConfigureAwait(false);
+        return await ScheduleAsync(userId, scheduleId, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Sets a proposal aside.</summary>
+    public Task RemoveProposalAsync(Guid userId, Guid proposalId, CancellationToken cancellationToken = default) => proposals.RemoveAsync(userId, proposalId, cancellationToken);
+
+    /// <summary>Keeps the member's own note with a song; an empty text removes it. Answers the song.</summary>
+    public async Task<MemberSongDetailDto> SaveSongNoteAsync(Guid userId, Guid songId, string? text, CancellationToken cancellationToken = default)
+    {
+        await songNotes.SaveAsync(userId, songId, text, cancellationToken).ConfigureAwait(false);
+        return await SongAsync(userId, songId, cancellationToken).ConfigureAwait(false);
     }
 
     // A presentation with a file of the schedule, when the library has no standard presentation of that name (as a
@@ -309,7 +373,8 @@ public sealed class MemberPlanner(
         return new MemberSongDetailDto(
             songId, song.Title, song.Author, song.Ccli, song.Copyright, song.Reference, song.Key, song.Capo, song.Notes,
             [.. song.GetSectionsInSequence().Select(Section)], [.. song.Translations.Keys.Order(StringComparer.CurrentCultureIgnoreCase)],
-            used.TryGetValue(songId, out var at) ? at : null, Addresses(song));
+            used.TryGetValue(songId, out var at) ? at : null, Addresses(song),
+            await songNotes.GetAsync(userId, songId, cancellationToken).ConfigureAwait(false) is { Length: > 0 } note ? note : null, CanNote: true);
     }
 
     /// <summary>

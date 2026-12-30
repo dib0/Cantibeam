@@ -746,6 +746,7 @@ public sealed class ScheduleService(PortalDb portal, OrganisationFiles files, Au
         await db.Notes.Where(n => n.ScheduleId == schedule.Id).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
         await db.ScheduleComments.Where(c => c.ScheduleId == schedule.Id).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
         await db.ScheduleRoles.Where(r => r.ScheduleId == schedule.Id).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+        await db.SongProposals.Where(p => p.ScheduleId == schedule.Id).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
         // The temporary chat groups made for this service go with it.
         await Chat.ChatService.DeleteForScheduleAsync(db, files, schedule.Id, cancellationToken).ConfigureAwait(false);
         db.StoredFiles.RemoveRange(own);

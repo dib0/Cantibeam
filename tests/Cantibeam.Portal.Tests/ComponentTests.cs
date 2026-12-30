@@ -43,6 +43,9 @@ public sealed class ComponentTests
         services.AddSingleton(portal.Get<Cantibeam.Portal.Services.Chat.ChatSafety>());
         services.AddSingleton(portal.Sharing);
         services.AddSingleton(portal.Roles);
+        services.AddSingleton(portal.Availability);
+        services.AddSingleton(portal.Proposals);
+        services.AddSingleton(portal.SongNotes);
         services.AddSingleton(portal.Members);
         services.AddSingleton(portal.Organisations);
         services.AddSingleton(portal.Links);
@@ -133,6 +136,52 @@ public sealed class ComponentTests
         Retry(page, () => Labelled(page, "Use the library version of Silent Night").Click());
         page.WaitForAssertion(() => Assert.Contains("Silent Night now has the library version.", page.Markup, StringComparison.Ordinal));
         Assert.DoesNotContain("library is different", page.Markup, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Tasks_are_answered_days_away_noted_and_proposals_taken_on_the_pages()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        var member = await portal.AddMemberAsync(owner, "mark@example.org", "Mark Member");
+        var today = DateOnly.FromDateTime(portal.Clock.GetUtcNow().UtcDateTime);
+        var id = await portal.Schedules.CreateAsync(owner.Id, today.AddDays(5), "Advent", cancellationToken: Ct);
+        var song = await portal.Songs.SaveAsync(owner.Id, new Song { Title = "Joy to the World", Lyrics = "Joy" }, Ct);
+        await portal.Roles.AddAsync(owner.Id, id, "Sound", member.Id, null, Ct);
+        await portal.Proposals.ProposeAsync(member.Id, id, song, "To open with", Ct);
+
+        // The member says no on the dashboard, and notes a day away.
+        using (var marks = Context(portal, member))
+        {
+            IRenderedComponent<IComponent> home = marks.Render<Home>();
+            home.WaitForAssertion(() => Button(home, "I cannot").Click());
+            home.WaitForAssertion(() => Assert.Contains("You cannot", home.Markup, StringComparison.Ordinal));
+            home.Find("#away-from").Change(today.AddDays(5).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
+            home.Find("#away-reason").Change("Holiday");
+            home.Find("#away-add").Click();
+            home.WaitForAssertion(() => Assert.Contains("Holiday", home.Find("#away-list").TextContent, StringComparison.Ordinal));
+        }
+
+        // The planner sees who cannot, that the member is away (not why), and the proposal.
+        using var context = Context(portal, owner);
+        IRenderedComponent<IComponent> dashboard = context.Render<Home>();
+        dashboard.WaitForAssertion(() => Assert.Contains("Sound: Mark Member", dashboard.Find("#declined-tasks").TextContent, StringComparison.Ordinal));
+        Assert.DoesNotContain("Holiday", dashboard.Markup, StringComparison.Ordinal);
+
+        IRenderedComponent<IComponent> page = context.Render<ScheduleEdit>(p => p.Add(x => x.Id, id));
+        page.WaitForAssertion(() => Assert.Contains("Proposed by Mark Member", page.Find("#proposals").TextContent, StringComparison.Ordinal));
+        Assert.Contains("To open with", page.Markup, StringComparison.Ordinal);
+        Assert.Contains("Cannot", page.Find(".role-list").TextContent, StringComparison.Ordinal);
+        Assert.Contains("Away that day", page.Find(".role-list").TextContent, StringComparison.Ordinal);
+        Assert.DoesNotContain("Holiday", page.Markup, StringComparison.Ordinal);
+
+        // Adding the proposed song needs the schedule in editing; then it is in the schedule and the proposal is gone.
+        Assert.Empty(page.FindAll("#proposals [aria-label='Add Joy to the World']"));
+        Retry(page, () => Button(page, "Edit").Click());
+        Retry(page, () => page.Find("#proposals [aria-label='Add Joy to the World']").Click());
+        page.WaitForAssertion(() => Assert.Empty(page.FindAll("#proposals")));
+        page.WaitForAssertion(() => Assert.Contains("Joy to the World", page.Markup, StringComparison.Ordinal));
+        Assert.Empty(await portal.Proposals.ListAsync(owner.Id, id, Ct));
     }
 
     [Fact]

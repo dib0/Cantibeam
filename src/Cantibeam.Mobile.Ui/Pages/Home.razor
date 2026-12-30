@@ -54,10 +54,17 @@
                             <span class="row-sub">@When(task.Date, o.Today) · @task.Title</span>
                         </span>
                     </a>
+                    @* A portal from before answers names no task to answer. *@
+                    @if (task.RoleId is { } roleId)
+                    {
+                        <TaskAnswer Answer="@task.Answer" Name="@task.Role" Disabled="Busy" OnAnswer="accepted => AnswerAsync(roleId, accepted)" />
+                    }
                 </li>
             }
         </ul>
     </section>
+
+    <a class="btn btn-wide" href="away">@T("Days I am away")</a>
 
     <section aria-labelledby="notes-heading">
         <h2 id="notes-heading">@T("Unread notes")</h2>
@@ -106,6 +113,12 @@ else
     }
 
     private Task ReloadAsync() => RunAsync(LoadAsync);
+
+    private Task AnswerAsync(Guid roleId, bool accepted) => RunAsync(async () =>
+    {
+        await Client.AnswerRoleAsync(roleId, accepted);
+        overview = await Client.OverviewAsync();
+    });
 
     private string When(DateOnly date, DateOnly today) =>
         date == today ? T("Today") : date == today.AddDays(1) ? T("Tomorrow") : Day(date);

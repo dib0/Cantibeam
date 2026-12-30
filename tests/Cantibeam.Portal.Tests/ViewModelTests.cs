@@ -29,7 +29,7 @@ public sealed class ViewModelTests
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    private static ScheduleEditorViewModel Editor(PortalFixture portal, PortalUser user) => new(FixedAuthentication.For(user), portal.Schedules, portal.Songs, portal.Library, portal.Notes, portal.Sharing, portal.Roles);
+    private static ScheduleEditorViewModel Editor(PortalFixture portal, PortalUser user) => new(FixedAuthentication.For(user), portal.Schedules, portal.Songs, portal.Library, portal.Notes, portal.Sharing, portal.Roles, portal.Availability, portal.Proposals);
 
     [Fact]
     public async Task The_schedule_editor_edits_one_person_at_a_time()
@@ -534,7 +534,7 @@ public sealed class ViewModelTests
         Assert.Equal(0, menu.UnreadChats);
         Assert.Equal(0, menu.Organisation!.LogoVersion);
 
-        var dashboard = new DashboardViewModel(user, portal.Members, portal.Schedules, portal.Notes, portal.Portal, portal.Library, portal.Links, portal.Roles);
+        var dashboard = new DashboardViewModel(user, portal.Members, portal.Schedules, portal.Notes, portal.Portal, portal.Library, portal.Links, portal.Roles, portal.Availability);
         await dashboard.InitializeAsync();
         Assert.Equal("Olivia Owner", dashboard.Profile!.DisplayName);
 
@@ -905,7 +905,7 @@ public sealed class ViewModelTests
         await using var portal = await PortalFixture.CreateAsync(); // The clock says Sunday 6 December 2026.
         var owner = await portal.RegisterAsync();
         var user = FixedAuthentication.For(owner);
-        var dashboard = new DashboardViewModel(user, portal.Members, portal.Schedules, portal.Notes, portal.Portal, portal.Library, portal.Links, portal.Roles);
+        var dashboard = new DashboardViewModel(user, portal.Members, portal.Schedules, portal.Notes, portal.Portal, portal.Library, portal.Links, portal.Roles, portal.Availability);
         await dashboard.InitializeAsync();
         Assert.Null(dashboard.Next);
         Assert.Empty(dashboard.DraftsDue);
@@ -928,7 +928,7 @@ public sealed class ViewModelTests
     {
         await using var portal = await PortalFixture.CreateAsync();
         var owner = await portal.RegisterAsync();
-        DashboardViewModel Dashboard(PortalUser who) => new(FixedAuthentication.For(who), portal.Members, portal.Schedules, portal.Notes, portal.Portal, portal.Library, portal.Links, portal.Roles);
+        DashboardViewModel Dashboard(PortalUser who) => new(FixedAuthentication.For(who), portal.Members, portal.Schedules, portal.Notes, portal.Portal, portal.Library, portal.Links, portal.Roles, portal.Availability);
         var dashboard = Dashboard(owner);
         bool[] Done() => [.. dashboard.Setup.Select(s => s.Done)];
         await dashboard.InitializeAsync();

@@ -186,3 +186,24 @@ textarea { resize: vertical; }
 .lock { margin-top: 18vh; }
 .lock h1 { margin: 0 0 14px; font-size: 1.3rem; }
 .lock .link { margin-top: 18px; }
+
+/* A member's answer to a task, the days away and what needs someone's eye. */
+.answer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0 10px; }
+.badge-no { border-color: var(--danger, #ff9b8a); color: var(--danger, #ff9b8a); }
+.warn { color: var(--danger, #ff9b8a); }
+.my-note { margin: 8px 0; padding: 8px 12px; border-left: 3px solid var(--lamp); background: var(--pew); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Reading along: one item, large, with the way on at the bottom of the screen. */
+.play { padding-bottom: 96px; }
+.play-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.play-where { flex: 1; color: var(--muted); }
+.play-speed { align-items: center; }
+.play-item { font-size: 1.15rem; }
+.play-item h1 { margin-top: 12px; }
+.play-nav { position: fixed; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom)); display: flex; gap: 8px; padding: 8px 12px; background: var(--night, #0b0d16); }
+.play-nav .btn { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* The remote control: two keys a thumb finds without looking. */
+.remote-keys { display: flex; gap: 10px; margin: 12px 0; }
+.remote-key { flex: 1; min-height: 96px; font-size: 1.2rem; }
+.remote-now h2 { margin: 4px 0; }

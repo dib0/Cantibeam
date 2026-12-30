@@ -221,6 +221,9 @@ public sealed class MemberService(PortalDb portal, UserManager<PortalUser> users
         await Chat.ChatService.RemoveUserAsync(db, files, member, portal.Now, cancellationToken).ConfigureAwait(false);
         await db.AppLinks.Where(l => l.UserId == memberId).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
         await db.Notes.Where(n => n.AuthorId == memberId || n.RecipientId == memberId).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+        await db.Unavailabilities.Where(u => u.UserId == memberId).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+        await db.SongNotes.Where(n => n.UserId == memberId).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+        await db.SongProposals.Where(p => p.UserId == memberId).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
         await db.Schedules.Where(s => s.LockedById == memberId)
             .ExecuteUpdateAsync(s => s.SetProperty(x => x.LockedById, (Guid?)null).SetProperty(x => x.LockedUntil, (DateTimeOffset?)null), cancellationToken).ConfigureAwait(false);
         await db.UserTokens.Where(t => t.UserId == memberId).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);

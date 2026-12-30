@@ -125,6 +125,30 @@ internal sealed class TestPhone(WebFixture web) : IMobilePlatform
         Tap($"{IMobilePlatform.ShareRoute}?n={++_sharedCount}");
     }
 
+    /// <summary>True while the app keeps the screen on.</summary>
+    public bool ScreenKeptOn { get; private set; }
+
+    public void KeepScreenOn(bool awake) => ScreenKeptOn = awake;
+
+    /// <summary>The files the app keeps in its own folder.</summary>
+    public Dictionary<string, string> Files { get; } = new(StringComparer.Ordinal);
+
+    public Task<string?> ReadFileAsync(string name) => Task.FromResult(Files.GetValueOrDefault(name));
+
+    public Task WriteFileAsync(string name, string? text)
+    {
+        if (text is null)
+        {
+            Files.Remove(name);
+        }
+        else
+        {
+            Files[name] = text;
+        }
+
+        return Task.CompletedTask;
+    }
+
     /// <summary>The phone's clock, as the app lock reads it.</summary>
     public ShiftedClock Clock { get; } = new();
 
@@ -182,17 +206,19 @@ public sealed partial class MobileAppTests
     private static CancellationToken Ct => Xunit.TestContext.Current.CancellationToken;
 
     /// <summary>The app on a phone: its pages, session and texts, talking to <paramref name="web"/>.</summary>
-    private static (BunitContext App, TestPhone Phone, MobileSession Session) AppOn(WebFixture web, TestPhone? phone = null)
+    private static (BunitContext App, TestPhone Phone, MobileSession Session) AppOn(WebFixture web, TestPhone? phone = null, Func<HttpMessageHandler, HttpMessageHandler>? through = null)
     {
         phone ??= new TestPhone(web);
         var app = new BunitContext();
         app.JSInterop.Mode = JSRuntimeMode.Loose;
-        app.Services.AddSingleton(new HttpClient(((TestServer)web.Services.GetRequiredService<IServer>()).CreateHandler()));
+        var server = ((TestServer)web.Services.GetRequiredService<IServer>()).CreateHandler();
+        app.Services.AddSingleton(new HttpClient(through?.Invoke(server) ?? server));
         app.Services.AddSingleton<IMobilePlatform>(phone);
         app.Services.AddSingleton<MobileText>();
         app.Services.AddSingleton<MobileSession>();
         app.Services.AddSingleton<ChatSession>();
         app.Services.AddSingleton<MobileNews>();
+        app.Services.AddSingleton<RemoteControl>();
         app.Services.AddSingleton<TimeProvider>(phone.Clock);
         app.Services.AddSingleton<AppLock>();
         return (app, phone, app.Services.GetRequiredService<MobileSession>());
@@ -877,6 +903,20 @@ public sealed partial class MobileAppTests
                 foreach (Match m in pattern.Matches(source))
                 {
                     texts.Add(Regex.Unescape(m.Groups["text"].Value));
+                }
+            }
+
+            // What the remote control says when the church computer does not do what was asked: whole sentences.
+            if (Path.GetFileName(file) == "RemoteControl.cs")
+            {
+                // Line by line, without the lines that hold JSON in a raw string: its quotes would pair up wrongly.
+                foreach (Match m in source.Split('\n').Where(l => !l.Contains("\"\"\"", StringComparison.Ordinal)).SelectMany(l => QuotedRegex().Matches(l)))
+                {
+                    var sentence = Regex.Unescape(m.Groups["text"].Value);
+                    if (sentence.Contains(' ', StringComparison.Ordinal) && (sentence.EndsWith('.') || sentence.EndsWith('?')))
+                    {
+                        texts.Add(sentence);
+                    }
                 }
             }
 

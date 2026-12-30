@@ -242,6 +242,49 @@ public sealed partial class PhonePlatform : IMobilePlatform
     }
 
     /// <inheritdoc />
+    public void KeepScreenOn(bool awake) => MainThread.BeginInvokeOnMainThread(() => DeviceDisplay.Current.KeepScreenOn = awake);
+
+    /// <inheritdoc />
+    public async Task<string?> ReadFileAsync(string name)
+    {
+        var path = FilePath(name);
+        try
+        {
+            return File.Exists(path) ? await File.ReadAllTextAsync(path) : null;
+        }
+        catch (IOException)
+        {
+            return null;
+        }
+    }
+
+    /// <inheritdoc />
+    public async Task WriteFileAsync(string name, string? text)
+    {
+        var path = FilePath(name);
+        try
+        {
+            if (text is null)
+            {
+                File.Delete(path);
+            }
+            else
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                await File.WriteAllTextAsync(path, text);
+            }
+        }
+        catch (IOException)
+        {
+            // A full phone: what was to be kept for later is not kept, and the app goes on.
+        }
+    }
+
+    // In the app's own folder, which no other app reads; only a plain file name gets there.
+    private static string FilePath(string name) =>
+        Path.Combine(FileSystem.AppDataDirectory, "kept", string.Concat(name.Where(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-')));
+
+    /// <inheritdoc />
     public async Task<string?> ReadAsync(string key)
     {
         try

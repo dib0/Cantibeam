@@ -36,6 +36,12 @@ public static class Downloads
             }
         });
 
+        // The schedule as a booklet for musicians: the order of service, then every song on a page of its own.
+        group.MapGet("/schedule/{id:guid}/booklet.{format}", async (HttpContext http, Guid id, string format, SharingService sharing, [FromQuery] bool chords = false) =>
+            Booklets.IsFormat(format)
+                ? Booklets.File(await sharing.GetForMemberAsync(CurrentUser.IdOf(http.User)!.Value, id, http.RequestAborted).ConfigureAwait(false), format, chords)
+                : Results.NotFound());
+
         group.MapGet("/schedule/{scheduleId:guid}/file/{fileId:guid}", async (HttpContext http, Guid scheduleId, Guid fileId, ScheduleService schedules) =>
             await schedules.OpenFileAsync(CurrentUser.IdOf(http.User)!.Value, scheduleId, fileId, http.RequestAborted).ConfigureAwait(false) is { } file
                 ? Results.File(file.Content, file.ContentType, file.FileName)

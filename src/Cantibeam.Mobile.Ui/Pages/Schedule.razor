@@ -10,7 +10,14 @@
         </div>
         <StatusBadge Status="s.Status" />
     </header>
-    <a class="btn btn-small" href="chat?service=@s.Id">@T("Chat about this service")</a>
+    <div class="actions">
+        <a class="btn btn-small btn-primary" href="schedules/@s.Id/play">@T("Read along")</a>
+        <a class="btn btn-small" href="chat?service=@s.Id">@T("Chat about this service")</a>
+    </div>
+    @if (kept)
+    {
+        <p class="alert alert-info" id="kept-notice">@F("No connection: this is the schedule as the phone last read it ({0}). Changing it waits until there is a connection again.", Moment(s.Modified))</p>
+    }
     @if (s.LockedBy is { } editor)
     {
         <p class="alert alert-info">@F("{0} is editing this schedule on the portal. You can read it; changes wait until they are done.", editor)</p>
@@ -75,6 +82,10 @@
                             @if (item.Sections.Count > 0)
                             {
                                 <ListenLinks Links="item.Links" />
+                                @if (item.MyNote is { Length: > 0 } myNote)
+                                {
+                                    <p class="my-note"><strong>@T("My note")</strong> @myNote</p>
+                                }
                                 <SongSheet Sections="item.Sections" Chords="chords" Key="@item.Key" SongId="item.SongId" />
                             }
                             else if (item.Text.Length > 0)
@@ -140,9 +151,17 @@
                                     <span class="row-sub">@SongLine(song)</span>
                                 </span>
                                 <button type="button" class="btn btn-small btn-primary" @onclick="() => AddAsync(new NewItemRequest(Kind, SongId: song.Id, Verses: Blank(addVerses)))" disabled="@Busy">@T("Add")</button>
+                                @if (s.Proposals is not null)
+                                {
+                                    <button type="button" class="btn btn-small" @onclick="() => ProposeAsync(song.Id)" disabled="@Busy" aria-label="@F("Propose {0}", song.Title)">@T("Propose")</button>
+                                }
                             </li>
                         }
                     </ul>
+                    @if (s.Proposals is not null)
+                    {
+                        <p class="hint">@T("Propose leaves the song for whoever plans this service to add or not.")</p>
+                    }
                     @if (songQuery.Length > 0 && songResults.Count == 0 && !Busy)
                     {
                         <p class="empty">@T("No songs found.")</p>
@@ -249,6 +268,30 @@
         </div>
     </section>
 
+    @if (s.Proposals is { Count: > 0 } proposed)
+    {
+        <section aria-labelledby="proposals-heading">
+            <h2 id="proposals-heading">@T("Proposed songs")</h2>
+            <ul class="rows" id="proposals">
+                @foreach (var proposal in proposed)
+                {
+                    <li class="row">
+                        <span class="row-main">
+                            <a class="row-title" href="songs/@proposal.SongId">@proposal.Title</a>
+                            <span class="row-sub">@F("Proposed by {0}", proposal.ProposedBy)</span>
+                            @if (proposal.Note.Length > 0)
+                            {
+                                <span class="row-sub">@proposal.Note</span>
+                            }
+                        </span>
+                        <button type="button" class="btn btn-small btn-primary" @onclick="() => AcceptProposalAsync(proposal.Id)" disabled="@Busy" aria-label="@F("Add {0} to the schedule", proposal.Title)">@T("Add")</button>
+                        <button type="button" class="btn btn-small" @onclick="() => RemoveProposalAsync(proposal.Id)" disabled="@Busy" aria-label="@F("Set the proposal of {0} aside", proposal.Title)">×</button>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+
     <section aria-labelledby="roles-heading">
         <h2 id="roles-heading">@T("Who does what")</h2>
         @if (s.Roles.Count == 0)
@@ -262,7 +305,19 @@
                     <span class="row-main">
                         <span class="row-title">@role.Role</span>
                         <span class="row-sub">@role.PersonName @(role.Mine ? T("(you)") : null)</span>
+                        @if (role.Away)
+                        {
+                            <span class="row-sub warn">@T("Away that day")</span>
+                        }
+                        @if (!role.Mine && role.UserId is not null && role.Answer is { } answer)
+                        {
+                            <span class="row-sub @(answer == MemberApi.Declined ? "warn" : null)">@(answer == MemberApi.Accepted ? T("Does it") : answer == MemberApi.Declined ? T("Cannot") : T("No answer yet"))</span>
+                        }
                     </span>
+                    @if (role.Mine && role.Answer is not null)
+                    {
+                        <TaskAnswer Answer="@role.Answer" Name="@role.Role" Disabled="Busy" OnAnswer="accepted => AnswerAsync(role.Id, accepted)" />
+                    }
                     <button type="button" class="btn btn-small" @onclick="() => RemoveRoleAsync(role.Id)" disabled="@Busy" aria-label="@F("Remove the task {0}", role.Role)">×</button>
                 </li>
             }
@@ -281,7 +336,7 @@
                 <option value="">@T("Someone without an account")</option>
                 @foreach (var person in choices?.People ?? [])
                 {
-                    <option value="@person.Id">@person.Name</option>
+                    <option value="@person.Id">@person.Name@(s.Away?.Contains(person.Id) == true ? " (" + T("Away that day") + ")" : null)</option>
                 }
             </select>
             @if (roleMember.Length == 0)
@@ -350,6 +405,9 @@ else
 
     private MemberScheduleDetailDto? schedule;
     private MemberChoicesDto? choices;
+
+    // True while the phone shows the schedule as it last read it, for want of a connection.
+    private bool kept;
     private bool chords;
     private bool hasChords;
     private int? opened;
@@ -380,7 +438,13 @@ else
 
     protected override async Task LoadAsync()
     {
-        Show(await Client.ScheduleAsync(Id));
+        (var read, kept) = await Session.ScheduleAsync(Id);
+        Show(read);
+        if (kept)
+        {
+            return;
+        }
+
         choices = await Client.ChoicesAsync();
         if (Session.Profile is null)
         {
@@ -390,9 +454,31 @@ else
 
     private void Show(MemberScheduleDetailDto detail)
     {
+        if (!kept && !ReferenceEquals(schedule, detail))
+        {
+            // What the phone shows is what it keeps for reading without a connection.
+            _ = Session.KeepAsync(detail);
+        }
+
         schedule = detail;
         hasChords = detail.Items.Any(i => i.Sections.Any(s => s.Chords.Any(c => !string.IsNullOrWhiteSpace(c))));
     }
+
+    private Task AnswerAsync(Guid roleId, bool accepted) => RunAsync(async () =>
+    {
+        await Client.AnswerRoleAsync(roleId, accepted);
+        Show(await Client.ScheduleAsync(Id));
+    });
+
+    private Task ProposeAsync(Guid songId) => RunAsync(async () => Show(await Client.ProposeAsync(Id, songId)), "The song was proposed.");
+
+    private Task AcceptProposalAsync(Guid proposalId) => RunAsync(async () => Show(await Client.AcceptProposalAsync(proposalId)), "Added to the schedule.");
+
+    private Task RemoveProposalAsync(Guid proposalId) => RunAsync(async () =>
+    {
+        await Client.RemoveProposalAsync(proposalId);
+        Show(await Client.ScheduleAsync(Id));
+    });
 
     private void Toggle(int position)
     {

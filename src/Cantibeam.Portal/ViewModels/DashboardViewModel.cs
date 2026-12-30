@@ -13,9 +13,38 @@ namespace Cantibeam.Portal.ViewModels;
 
 /// <summary>The overview: who you are, the next service, drafts due soon, the coming schedules and unread notes.</summary>
 public sealed partial class DashboardViewModel(
-    CurrentUser user, MemberService members, ScheduleService schedules, NoteService notes, PortalDb portal, LibraryService library, AppLinkService links, RoleService roles)
+    CurrentUser user, MemberService members, ScheduleService schedules, NoteService notes, PortalDb portal, LibraryService library, AppLinkService links, RoleService roles, AvailabilityService availability)
     : ViewModelBase(user)
 {
+    /// <summary>Tasks in coming services that a member said no to, with who that was: they need someone else.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<(TaskView Task, string PersonName)> Declined { get; set; } = [];
+
+    /// <summary>The days on which the user is away.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<AwayView> Away { get; set; } = [];
+
+    /// <summary>Says yes or no to a task of the user.</summary>
+    public Task AnswerAsync(Guid roleId, bool accepted) => RunAsync(async id =>
+    {
+        await roles.AnswerAsync(id, roleId, accepted).ConfigureAwait(false);
+        MyTasks = await roles.MyTasksAsync(id, 5).ConfigureAwait(false);
+        Declined = await roles.DeclinedAsync(id, 5).ConfigureAwait(false);
+    });
+
+    /// <summary>Notes days on which the user is away, both included. True when kept.</summary>
+    public Task<bool> AddAwayAsync(DateOnly from, DateOnly to, string? reason) => RunAsync(async id =>
+    {
+        await availability.AddAsync(id, from, to, reason).ConfigureAwait(false);
+        Away = await availability.MineAsync(id).ConfigureAwait(false);
+    });
+
+    public Task RemoveAwayAsync(Guid awayId) => RunAsync(async id =>
+    {
+        await availability.RemoveAsync(id, awayId).ConfigureAwait(false);
+        Away = await availability.MineAsync(id).ConfigureAwait(false);
+    });
+
     /// <summary>The user's tasks in coming services.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<TaskView> MyTasks { get; set; } = [];
@@ -61,6 +90,8 @@ public sealed partial class DashboardViewModel(
         UnreadNotes = [.. (await notes.ListAsync(id).ConfigureAwait(false)).Where(n => n.ToMe && !n.IsRead).Take(5)];
         Setup = Profile.IsOwner ? await SetupAsync(id).ConfigureAwait(false) : [];
         MyTasks = await roles.MyTasksAsync(id, 5).ConfigureAwait(false);
+        Declined = await roles.DeclinedAsync(id, 5).ConfigureAwait(false);
+        Away = await availability.MineAsync(id).ConfigureAwait(false);
     });
 
     private async Task<IReadOnlyList<SetupStep>> SetupAsync(Guid id)

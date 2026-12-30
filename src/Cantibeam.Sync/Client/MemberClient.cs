@@ -90,6 +90,36 @@ public sealed class MemberClient(PortalClient portal)
 
     public Task RemoveRoleAsync(Guid roleId, CancellationToken cancellationToken = default) => DeleteAsync($"roles/{roleId}", cancellationToken);
 
+    /// <summary>The member's own answer to a task of theirs: true for yes, false for no, null for nothing yet.</summary>
+    public Task AnswerRoleAsync(Guid roleId, bool? accepted, CancellationToken cancellationToken = default) =>
+        portal.SendAsync(() => new HttpRequestMessage(HttpMethod.Post, Api($"roles/{roleId}/answer")) { Content = JsonContent.Create(new RoleAnswerRequest(accepted), Json.RoleAnswerRequest) },
+            _ => Task.FromResult(true), cancellationToken);
+
+    /// <summary>The member's days away that are not over yet.</summary>
+    public async Task<IReadOnlyList<MemberAwayDto>> AwayAsync(CancellationToken cancellationToken = default) =>
+        await GetAsync("away", Json.ListMemberAwayDto, cancellationToken).ConfigureAwait(false);
+
+    /// <summary>Notes days on which the member is away (both included); answers all of them.</summary>
+    public async Task<IReadOnlyList<MemberAwayDto>> AddAwayAsync(DateOnly from, DateOnly to, string? reason = null, CancellationToken cancellationToken = default) =>
+        await SendAsync(HttpMethod.Post, "away", new NewAwayRequest(from, to, reason), Json.NewAwayRequest, Json.ListMemberAwayDto, cancellationToken).ConfigureAwait(false);
+
+    public Task RemoveAwayAsync(Guid id, CancellationToken cancellationToken = default) => DeleteAsync($"away/{id}", cancellationToken);
+
+    /// <summary>Proposes a song of the library for a service.</summary>
+    public Task<MemberScheduleDetailDto> ProposeAsync(Guid scheduleId, Guid songId, string? note = null, CancellationToken cancellationToken = default) =>
+        SendAsync(HttpMethod.Post, $"schedules/{scheduleId}/proposals", new NewProposalRequest(songId, note), Json.NewProposalRequest, Json.MemberScheduleDetailDto, cancellationToken);
+
+    /// <summary>Adds a proposed song to the end of its schedule; the proposal then goes.</summary>
+    public Task<MemberScheduleDetailDto> AcceptProposalAsync(Guid proposalId, CancellationToken cancellationToken = default) =>
+        portal.SendAsync(() => new HttpRequestMessage(HttpMethod.Post, Api($"proposals/{proposalId}/accept")), r => ReadAsync(r, Json.MemberScheduleDetailDto, cancellationToken), cancellationToken);
+
+    /// <summary>Sets a proposal aside.</summary>
+    public Task RemoveProposalAsync(Guid proposalId, CancellationToken cancellationToken = default) => DeleteAsync($"proposals/{proposalId}", cancellationToken);
+
+    /// <summary>Keeps the member's own note with a song; an empty text removes it.</summary>
+    public Task<MemberSongDetailDto> SaveSongNoteAsync(Guid songId, string? text, CancellationToken cancellationToken = default) =>
+        SendAsync(HttpMethod.Put, $"songs/{songId}/note", new SongNoteRequest(text), Json.SongNoteRequest, Json.MemberSongDetailDto, cancellationToken);
+
     public Task<MemberScheduleDetailDto> CommentAsync(Guid scheduleId, string text, CancellationToken cancellationToken = default) =>
         SendAsync(HttpMethod.Post, $"schedules/{scheduleId}/comments", new NewCommentRequest(text), Json.NewCommentRequest, Json.MemberScheduleDetailDto, cancellationToken);
 

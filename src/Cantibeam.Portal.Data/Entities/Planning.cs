@@ -150,4 +150,88 @@ public sealed class ScheduleRole : IOrganisationOwned
     public string PersonName { get; set; } = string.Empty;
 
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+
+    /// <summary>What the member said to the task; only a member answers.</summary>
+    public RoleAnswer Answer { get; set; }
+
+    public DateTimeOffset? AnsweredAt { get; set; }
+}
+
+/// <summary>What a member said to a task they were given.</summary>
+public enum RoleAnswer
+{
+    /// <summary>Nothing yet.</summary>
+    None,
+
+    /// <summary>"I will do it."</summary>
+    Accepted,
+
+    /// <summary>"I cannot."</summary>
+    Declined,
+}
+
+/// <summary>Days on which a member cannot take a task, both days included.</summary>
+public sealed class Unavailability : IOrganisationOwned
+{
+    public const int MaxReasonLength = 200;
+
+    public Guid Id { get; set; } = Guid.NewGuid();
+
+    public Guid OrganisationId { get; set; }
+
+    public Guid UserId { get; set; }
+
+    public DateOnly From { get; set; }
+
+    public DateOnly To { get; set; }
+
+    /// <summary>Why, in the member's own words; may be empty.</summary>
+    [MaxLength(MaxReasonLength)]
+    public string Reason { get; set; } = string.Empty;
+
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+}
+
+/// <summary>A member's own note with a song of the library ("repeat the bridge twice"); nobody else reads it.</summary>
+public sealed class SongNote : IOrganisationOwned
+{
+    public const int MaxLength = 2000;
+
+    public Guid Id { get; set; } = Guid.NewGuid();
+
+    public Guid OrganisationId { get; set; }
+
+    public Guid UserId { get; set; }
+
+    /// <summary>The library song.</summary>
+    public Guid SongId { get; set; }
+
+    [MaxLength(MaxLength)]
+    public string Text { get; set; } = string.Empty;
+
+    public DateTimeOffset Modified { get; set; } = DateTimeOffset.UtcNow;
+}
+
+/// <summary>A song of the library that a member proposes for a service, until a planner adds it or sets it aside.</summary>
+public sealed class SongProposal : IOrganisationOwned
+{
+    public const int MaxNoteLength = 300;
+
+    public Guid Id { get; set; } = Guid.NewGuid();
+
+    public Guid OrganisationId { get; set; }
+
+    public Guid ScheduleId { get; set; }
+
+    /// <summary>Who proposed it.</summary>
+    public Guid UserId { get; set; }
+
+    /// <summary>The library song.</summary>
+    public Guid SongId { get; set; }
+
+    /// <summary>Why, or where in the service; may be empty.</summary>
+    [MaxLength(MaxNoteLength)]
+    public string Note { get; set; } = string.Empty;
+
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
 }

@@ -166,6 +166,48 @@ public sealed class SharingTests
         (status, html) = await web.GetAsync("/" + share + "?chords=true", browser);
         Assert.Contains("chord-line", html, StringComparison.Ordinal);
 
+        // The same schedule as a file to print, with the link only; another kind of file or a wrong link gives nothing.
+        Assert.Contains($"{share}/booklet.pdf?chords=true", html, StringComparison.Ordinal);
+        Assert.Contains($"{share}/booklet.docx?chords=true", html, StringComparison.Ordinal);
+        using (var pdf = await browser.GetAsync(new Uri($"/{share}/booklet.pdf?chords=true", UriKind.Relative), Ct))
+        {
+            Assert.Equal(HttpStatusCode.OK, pdf.StatusCode);
+            Assert.Equal("application/pdf", pdf.Content.Headers.ContentType!.MediaType);
+            Assert.Equal("2026-12-13 Advent.pdf", pdf.Content.Headers.ContentDisposition!.FileNameStar);
+            Assert.StartsWith("%PDF-1.4", System.Text.Encoding.Latin1.GetString(await pdf.Content.ReadAsByteArrayAsync(Ct)), StringComparison.Ordinal);
+        }
+
+        using (var word = await browser.GetAsync(new Uri($"/{share}/booklet.docx", UriKind.Relative), Ct))
+        {
+            Assert.Equal(HttpStatusCode.OK, word.StatusCode);
+            Assert.Equal("application/vnd.openxmlformats-officedocument.wordprocessingml.document", word.Content.Headers.ContentType!.MediaType);
+            using var zip = new System.IO.Compression.ZipArchive(await word.Content.ReadAsStreamAsync(Ct));
+            using var reader = new StreamReader(zip.GetEntry("word/document.xml")!.Open());
+            Assert.Contains("Silent night", await reader.ReadToEndAsync(Ct), StringComparison.Ordinal);
+        }
+
+        using (var other = await browser.GetAsync(new Uri($"/{share}/booklet.exe", UriKind.Relative), Ct))
+        {
+            Assert.Equal(HttpStatusCode.NotFound, other.StatusCode);
+        }
+
+        using (var refused = await browser.GetAsync(new Uri($"/share/{id}/wrong/booklet.pdf", UriKind.Relative), Ct))
+        {
+            Assert.Equal(HttpStatusCode.NotFound, refused.StatusCode);
+        }
+
+        // A member gets it from the schedule's own page; without signing in that download is not given.
+        using (var mine = await web.Client.GetAsync(new Uri($"/download/schedule/{id}/booklet.docx?chords=true", UriKind.Relative), Ct))
+        {
+            Assert.Equal(HttpStatusCode.OK, mine.StatusCode);
+            Assert.Equal("2026-12-13 Advent.docx", mine.Content.Headers.ContentDisposition!.FileNameStar);
+        }
+
+        using (var anonymous = await browser.GetAsync(new Uri($"/download/schedule/{id}/booklet.pdf", UriKind.Relative), Ct))
+        {
+            Assert.NotEqual(HttpStatusCode.OK, anonymous.StatusCode);
+        }
+
         (status, html) = await web.GetAsync($"/share/{id}/wrong", browser);
         Assert.Equal(HttpStatusCode.NotFound, status);
         Assert.Contains("This link does not work (any more)", html, StringComparison.Ordinal);

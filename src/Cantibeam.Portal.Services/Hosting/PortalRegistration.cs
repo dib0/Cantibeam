@@ -62,6 +62,9 @@ public static class PortalRegistration
         services.AddScoped<ScheduleService>();
         services.AddScoped<SharingService>();
         services.AddScoped<RoleService>();
+        services.AddScoped<AvailabilityService>();
+        services.AddScoped<SongNoteService>();
+        services.AddScoped<ProposalService>();
         services.AddScoped<NoteService>();
         services.AddScoped<Chat.ChatService>();
         services.AddScoped<Chat.ChatSafety>();

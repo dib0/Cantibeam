@@ -75,15 +75,82 @@
         <ul class="item-list">
             @foreach (var task in Vm.MyTasks)
             {
-                <li class="item">
+                <li class="item" @key="task.RoleId">
                     <span class="item-glyph" aria-hidden="true">✓</span>
                     <span>
                         <a class="item-title" href="/schedules/@task.ScheduleId">@task.Role</a><br />
                         <span class="item-kind">@task.Title · @When(task.Date)</span>
                     </span>
+                    <span class="item-actions">
+                        <RoleAnswerButtons Answer="task.Answer" Name="@($"{task.Role}, {task.Title}")" Disabled="Vm.IsBusy" OnAnswer="accepted => Vm.AnswerAsync(task.RoleId, accepted)" />
+                    </span>
                 </li>
             }
         </ul>
+    </section>
+}
+
+@if (Vm.Declined.Count > 0)
+{
+    <section class="card" aria-labelledby="declined-heading" style="margin-top:20px">
+        <h2 id="declined-heading">@T("Tasks that need someone else")</h2>
+        <p class="hint">@T("These members said they cannot do their task. Open the service to give it to someone else.")</p>
+        <ul class="item-list" id="declined-tasks">
+            @foreach (var (task, person) in Vm.Declined)
+            {
+                <li class="item" @key="task.RoleId">
+                    <span class="item-glyph" aria-hidden="true">!</span>
+                    <span>
+                        <a class="item-title" href="/schedules/@task.ScheduleId">@task.Role: @person</a><br />
+                        <span class="item-kind">@task.Title · @When(task.Date)</span>
+                    </span>
+                </li>
+            }
+        </ul>
+    </section>
+}
+
+@if (Vm.Profile is not null)
+{
+    <section class="card" aria-labelledby="away-heading" style="margin-top:20px">
+        <h2 id="away-heading">@T("Days I am away")</h2>
+        <p class="hint">@T("Whoever plans a service sees that you are away that day, not why.")</p>
+        @if (Vm.Away.Count > 0)
+        {
+            <ul class="item-list" id="away-list">
+                @foreach (var away in Vm.Away)
+                {
+                    <li class="item" @key="away.Id">
+                        <span class="item-glyph" aria-hidden="true">✈</span>
+                        <span>
+                            <span class="item-title">@Period(away.From, away.To)</span>
+                            @if (away.Reason.Length > 0)
+                            {
+                                <br /><span class="item-kind">@away.Reason</span>
+                            }
+                        </span>
+                        <span class="item-actions">
+                            <button type="button" class="icon-btn" @onclick="() => Vm.RemoveAwayAsync(away.Id)" disabled="@Vm.IsBusy" aria-label="@F("Remove {0}", Period(away.From, away.To))"><Icon Name="remove" /></button>
+                        </span>
+                    </li>
+                }
+            </ul>
+        }
+        <form class="toolbar" @onsubmit="AddAwayAsync">
+            <div class="field">
+                <label for="away-from">@T("First day")</label>
+                <input id="away-from" type="date" @bind="awayFrom" required />
+            </div>
+            <div class="field">
+                <label for="away-to">@T("Last day")</label>
+                <input id="away-to" type="date" @bind="awayTo" />
+            </div>
+            <div class="field">
+                <label for="away-reason">@T("Reason (only you see it)")</label>
+                <input id="away-reason" type="text" @bind="awayReason" maxlength="200" />
+            </div>
+            <button type="submit" class="btn" id="away-add" disabled="@Vm.IsBusy">@T("Add")</button>
+        </form>
     </section>
 }
 
@@ -160,6 +227,22 @@
     private bool Welcome { get; set; }
 
     protected override Task LoadAsync() => Vm.InitializeAsync();
+
+    private DateOnly? awayFrom;
+    private DateOnly? awayTo;
+    private string? awayReason;
+
+    private async Task AddAwayAsync()
+    {
+        if (awayFrom is { } from && await Vm.AddAwayAsync(from, awayTo ?? from, awayReason))
+        {
+            (awayFrom, awayTo, awayReason) = (null, null, null);
+        }
+    }
+
+    private static string Period(DateOnly from, DateOnly to) => from == to
+        ? from.ToString("D", System.Globalization.CultureInfo.CurrentCulture)
+        : F("{0} to {1}", from.ToString("d MMM yyyy", System.Globalization.CultureInfo.CurrentCulture), to.ToString("d MMM yyyy", System.Globalization.CultureInfo.CurrentCulture));
 
     // Null until this browser says whether the owner hid the list.
     private bool? checklistHidden;

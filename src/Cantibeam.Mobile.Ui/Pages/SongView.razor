@@ -9,7 +9,7 @@
             <h1>@s.Title</h1>
         </div>
     </header>
-    <Messages Error="@Error" />
+    <Messages Error="@Error" Done="@Done" />
     <dl class="facts">
         @if (s.Reference.Length > 0)
         {
@@ -41,6 +41,56 @@
         <p class="note-text">@s.Notes</p>
     }
     <ListenLinks Links="s.Links" />
+    @* A portal from before own notes keeps none. *@
+    @if (s.CanNote)
+    {
+        <section class="card" aria-labelledby="my-note-heading">
+            <h2 id="my-note-heading">@T("My note")</h2>
+            @if (editingNote)
+            {
+                <form @onsubmit="SaveNoteAsync" @onsubmit:preventDefault>
+                    <label for="my-note">@T("Only you read this, on every phone you use.")</label>
+                    <textarea id="my-note" rows="3" maxlength="2000" @bind="note"></textarea>
+                    <div class="actions">
+                        <button type="submit" class="btn btn-small btn-primary" disabled="@Busy">@T("Save")</button>
+                        <button type="button" class="btn btn-small" @onclick="() => editingNote = false">@T("Cancel")</button>
+                    </div>
+                </form>
+            }
+            else
+            {
+                @if (s.MyNote is { Length: > 0 } mine)
+                {
+                    <p class="note-text" id="my-note-text">@mine</p>
+                }
+                <button type="button" class="btn btn-small" id="edit-note" @onclick="EditNote">@(s.MyNote is { Length: > 0 } ? T("Change my note") : T("Write a note for myself"))</button>
+            }
+        </section>
+        <details class="card" id="propose">
+            <summary>@T("Propose for a service")</summary>
+            @if (coming is null)
+            {
+                <button type="button" class="btn btn-small" id="propose-open" @onclick="LoadComingAsync" disabled="@Busy">@T("Show the coming services")</button>
+            }
+            else if (coming.Count == 0)
+            {
+                <p class="empty">@T("No schedules planned yet.")</p>
+            }
+            else
+            {
+                <label for="propose-service">@T("Service")</label>
+                <select id="propose-service" @bind="proposeFor">
+                    @foreach (var service in coming)
+                    {
+                        <option value="@service.Id">@Day(service.Date) · @service.Title</option>
+                    }
+                </select>
+                <label for="propose-note">@T("Why, or where in the service (optional)")</label>
+                <input id="propose-note" type="text" maxlength="300" @bind="proposeNote" />
+                <button type="button" class="btn btn-small btn-primary" id="propose-send" @onclick="ProposeAsync" disabled="@Busy">@T("Propose")</button>
+            }
+        </details>
+    }
     @if (hasChords)
     {
         <button type="button" class="btn" @onclick="() => chords = !chords" aria-pressed="@chords">@(chords ? T("Without chords") : T("With chords"))</button>
@@ -76,9 +126,43 @@ else
     [Parameter]
     public Guid Id { get; set; }
 
+    private bool editingNote;
+    private string note = string.Empty;
+    private IReadOnlyList<MemberScheduleDto>? coming;
+    private Guid proposeFor;
+    private string proposeNote = string.Empty;
+
     protected override async Task LoadAsync()
     {
         song = await Client.SongAsync(Id);
         hasChords = song.Sections.Any(s => s.Chords.Any(c => !string.IsNullOrWhiteSpace(c)));
+    }
+
+    private void EditNote()
+    {
+        note = song?.MyNote ?? string.Empty;
+        editingNote = true;
+    }
+
+    private async Task SaveNoteAsync()
+    {
+        if (await RunAsync(async () => song = await Client.SaveSongNoteAsync(Id, note)))
+        {
+            editingNote = false;
+        }
+    }
+
+    private Task LoadComingAsync() => RunAsync(async () =>
+    {
+        coming = await Client.SchedulesAsync(DateOnly.FromDateTime(DateTime.Today));
+        proposeFor = coming.Count > 0 ? coming[0].Id : Guid.Empty;
+    });
+
+    private async Task ProposeAsync()
+    {
+        if (await RunAsync(async () => await Client.ProposeAsync(proposeFor, Id, proposeNote), "The song was proposed."))
+        {
+            proposeNote = string.Empty;
+        }
     }
 }

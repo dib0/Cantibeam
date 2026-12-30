@@ -6,10 +6,15 @@ using Microsoft.EntityFrameworkCore;
 namespace Cantibeam.Portal.Services.Planning;
 
 /// <summary>A task in a service and who does it.</summary>
-public sealed record RoleView(Guid Id, string Role, Guid? UserId, string PersonName, bool Mine);
+/// <param name="Answer">What the member said to it; always <see cref="RoleAnswer.None"/> for someone without an account.</param>
+/// <param name="Away">True when the member noted that they are away on the day of the service.</param>
+public sealed record RoleView(Guid Id, string Role, Guid? UserId, string PersonName, bool Mine, RoleAnswer Answer = RoleAnswer.None, bool Away = false);
 
 /// <summary>A task of the user in a coming service.</summary>
-public sealed record TaskView(Guid ScheduleId, DateOnly Date, string Title, string Role);
+/// <param name="Modified">When the schedule was last changed.</param>
+/// <param name="ChangedByMe">True when the user made the schedule's last change.</param>
+public sealed record TaskView(
+    Guid ScheduleId, DateOnly Date, string Title, string Role, Guid RoleId = default, RoleAnswer Answer = RoleAnswer.None, DateTimeOffset Modified = default, bool ChangedByMe = false);
 
 /// <summary>
 /// Who does what in a service (worship leader, reader, sound, projection): a member, or someone without an account.
@@ -41,11 +46,49 @@ public sealed class RoleService(PortalDb portal)
         var ids = roles.Where(r => r.UserId is not null).Select(r => r.UserId!.Value).Distinct().ToList();
         var names = await db.Users.AsNoTracking().Where(u => ids.Contains(u.Id) && u.OrganisationId == db.CurrentOrganisationId)
             .ToDictionaryAsync(u => u.Id, u => u.DisplayName, cancellationToken).ConfigureAwait(false);
+        var date = await db.Schedules.Where(s => s.Id == scheduleId).Select(s => s.Date).SingleAsync(cancellationToken).ConfigureAwait(false);
+        var away = ids.Count == 0 ? [] : await AvailabilityService.AwayOnAsync(db, date, cancellationToken).ConfigureAwait(false);
 
         // A member's current name; someone who left keeps the name they had, as a plain name.
         return [.. roles.Select(r => r.UserId is { } id && names.TryGetValue(id, out var name)
-            ? new RoleView(r.Id, r.Role, id, name, id == userId)
+            ? new RoleView(r.Id, r.Role, id, name, id == userId, r.Answer, away.Contains(id))
             : new RoleView(r.Id, r.Role, null, r.PersonName, false))];
+    }
+
+    /// <summary>
+    /// The member says whether they do a task that is theirs: yes, no, or (with null) nothing yet. Only the member
+    /// the task was given to answers it.
+    /// </summary>
+    public async Task AnswerAsync(Guid userId, Guid roleId, bool? accepted, CancellationToken cancellationToken = default)
+    {
+        await using var db = await MemberDbAsync(userId, cancellationToken).ConfigureAwait(false);
+        var role = await db.ScheduleRoles.SingleOrDefaultAsync(r => r.Id == roleId, cancellationToken).ConfigureAwait(false) ?? throw PortalException.NotFound();
+        if (role.UserId != userId)
+        {
+            throw PortalException.Forbidden();
+        }
+
+        role.Answer = accepted switch { true => RoleAnswer.Accepted, false => RoleAnswer.Declined, null => RoleAnswer.None };
+        role.AnsweredAt = accepted is null ? null : portal.Now;
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Tasks in services from today on that a member said no to, soonest first: what whoever plans has to find
+    /// someone else for.
+    /// </summary>
+    public async Task<IReadOnlyList<(TaskView Task, string PersonName)>> DeclinedAsync(Guid userId, int max = 10, CancellationToken cancellationToken = default)
+    {
+        await using var db = await MemberDbAsync(userId, cancellationToken).ConfigureAwait(false);
+        var today = DateOnly.FromDateTime(portal.Now.UtcDateTime);
+        var declined = await (from r in db.ScheduleRoles
+                              join s in db.Schedules on r.ScheduleId equals s.Id
+                              join u in db.Users on r.UserId equals u.Id
+                              where r.Answer == RoleAnswer.Declined && s.Date >= today
+                              select new { s.Id, s.Date, s.Title, r.Role, RoleId = r.Id, u.DisplayName })
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+        return [.. declined.OrderBy(t => t.Date).ThenBy(t => t.Title, StringComparer.CurrentCulture).Take(max)
+            .Select(t => (new TaskView(t.Id, t.Date, t.Title, t.Role, t.RoleId, RoleAnswer.Declined), t.DisplayName))];
     }
 
     /// <summary>
@@ -105,9 +148,10 @@ public sealed class RoleService(PortalDb portal)
         var tasks = await (from r in db.ScheduleRoles
                            join s in db.Schedules on r.ScheduleId equals s.Id
                            where r.UserId == userId && s.Date >= today
-                           select new { s.Id, s.Date, s.Title, r.Role })
+                           select new { s.Id, s.Date, s.Title, r.Role, RoleId = r.Id, r.Answer, s.Modified, s.ModifiedById })
             .ToListAsync(cancellationToken).ConfigureAwait(false);
-        return [.. tasks.OrderBy(t => t.Date).ThenBy(t => t.Title, StringComparer.CurrentCulture).Take(max).Select(t => new TaskView(t.Id, t.Date, t.Title, t.Role))];
+        return [.. tasks.OrderBy(t => t.Date).ThenBy(t => t.Title, StringComparer.CurrentCulture).Take(max)
+            .Select(t => new TaskView(t.Id, t.Date, t.Title, t.Role, t.RoleId, t.Answer, t.Modified, t.ModifiedById == userId))];
     }
 
     private async Task<PortalDbContext> MemberDbAsync(Guid userId, CancellationToken cancellationToken) =>

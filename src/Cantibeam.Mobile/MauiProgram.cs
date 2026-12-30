@@ -42,6 +42,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<MobileSession>();
         builder.Services.AddSingleton<ChatSession>();
         builder.Services.AddSingleton<MobileNews>();
+        builder.Services.AddSingleton<RemoteControl>();
         builder.Services.AddSingleton<AppLock>();
 
 #if DEBUG

@@ -9,7 +9,8 @@ namespace Cantibeam.Mobile.Ui.Services;
 public sealed record MobileNotice(int Id, string Title, string Text, string Route);
 
 /// <summary>
-/// Notifications for new chat messages and notes. The phone asks the portal what is new: every little while as long
+/// Notifications for new chat messages and notes, for a new task, for a reminder of a task shortly before the
+/// service, and for a service the member has a task in that someone else changed. The phone asks the portal what is new: every little while as long
 /// as the app is open, and now and then (the phone decides when) while it is closed. Nothing is pushed by the
 /// portal, so no message passes Google or Apple. A notification never shows what a chat message says: the portal
 /// cannot read it, and it stays off the lock screen.
@@ -23,6 +24,9 @@ public sealed class MobileNews(MobileSession session, IMobilePlatform platform, 
     internal const string SeenKey = "cantibeam.notified";
 
     private const int NoteLength = 140;
+
+    /// <summary>How many days before a service the member is reminded of a task in it.</summary>
+    public const int ReminderDays = 2;
 
     private readonly SemaphoreSlim _checking = new(1, 1);
 
@@ -99,8 +103,8 @@ public sealed class MobileNews(MobileSession session, IMobilePlatform platform, 
 
             var stored = await platform.ReadAsync(SeenKey);
             var seen = Parse(stored);
-            // Never empty, so the first check can be told from one that found nothing.
-            var now = new Dictionary<string, long>(StringComparer.Ordinal) { ["v"] = 1 };
+            // Never empty, so the first check can be told from one that found nothing. From 2 on it knows tasks.
+            var now = new Dictionary<string, long>(StringComparer.Ordinal) { ["v"] = 2 };
             var notices = new List<MobileNotice>();
             foreach (var c in await chat.ListAsync(cancellationToken))
             {
@@ -124,6 +128,48 @@ public sealed class MobileNews(MobileSession session, IMobilePlatform platform, 
                     var words = note.Text.ReplaceLineEndings(" ").Trim();
                     notices.Add(new MobileNotice(NoticeId(note.Id), text.F("Note from {0}", note.AuthorName),
                         words.Length > NoteLength ? words[..NoteLength] + "…" : words, "notes"));
+                }
+            }
+
+            // Tasks: a new one, a service that someone else changed, and a reminder shortly before the day. An app
+            // that did not know tasks yet only notes where things stand, the first time.
+            var knewTasks = seen.GetValueOrDefault("v") >= 2;
+            foreach (var task in overview.Tasks.Where(t => t.RoleId is not null))
+            {
+                var route = "schedules/" + task.ScheduleId.ToString("D");
+                var taskKey = "t" + task.RoleId!.Value.ToString("N");
+                var changeKey = "m" + task.ScheduleId.ToString("N");
+                var remindKey = "r" + task.RoleId.Value.ToString("N");
+                var stamp = task.Modified?.UtcTicks ?? 0;
+                var days = task.Date.DayNumber - overview.Today.DayNumber;
+                var isNew = !seen.ContainsKey(taskKey);
+                now[taskKey] = 1;
+                now[changeKey] = Math.Max(stamp, now.GetValueOrDefault(changeKey));
+                var remind = days is >= 0 and <= ReminderDays && task.Answer != Cantibeam.Sync.Contracts.MemberApi.Declined && !seen.ContainsKey(remindKey);
+                if (days is >= 0 and <= ReminderDays && (remind || seen.ContainsKey(remindKey)))
+                {
+                    now[remindKey] = 1;
+                }
+
+                if (!knewTasks)
+                {
+                    continue;
+                }
+
+                var when = days == 0 ? text.T("Today") : days == 1 ? text.T("Tomorrow") : task.Date.ToString("ddd d MMM", text.Culture);
+                if (isNew)
+                {
+                    notices.Add(new MobileNotice(NoticeId(task.RoleId.Value), text.F("New task: {0}", task.Role),
+                        text.F("{0}, {1}. Open it to say whether you can.", task.Title, when), route));
+                }
+                else if (remind)
+                {
+                    notices.Add(new MobileNotice(NoticeId(task.RoleId.Value), text.F("{0}: {1}", when, task.Role), task.Title, route));
+                }
+                else if (stamp > seen.GetValueOrDefault(changeKey) && seen.ContainsKey(changeKey) && !task.ChangedByMe
+                         && !string.Equals(Viewing, route, StringComparison.OrdinalIgnoreCase) && !notices.Any(n => n.Route == route))
+                {
+                    notices.Add(new MobileNotice(NoticeId(task.ScheduleId), task.Title, text.F("The schedule of {0} was changed.", when), route));
                 }
             }
 

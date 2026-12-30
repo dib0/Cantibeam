@@ -81,6 +81,12 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options, I
 
     public DbSet<ScheduleRole> ScheduleRoles => Set<ScheduleRole>();
 
+    public DbSet<Unavailability> Unavailabilities => Set<Unavailability>();
+
+    public DbSet<SongNote> SongNotes => Set<SongNote>();
+
+    public DbSet<SongProposal> SongProposals => Set<SongProposal>();
+
     public DbSet<Note> Notes => Set<Note>();
 
     /// <summary>AI systems registered to use the MCP server.</summary>
@@ -185,7 +191,11 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options, I
         {
             e.HasIndex(r => new { r.OrganisationId, r.ScheduleId });
             e.HasIndex(r => new { r.OrganisationId, r.UserId });
+            e.Property(r => r.Answer).HasConversion<string>().HasMaxLength(20);
         });
+        builder.Entity<Unavailability>().HasIndex(u => new { u.OrganisationId, u.UserId, u.To });
+        builder.Entity<SongNote>().HasIndex(n => new { n.OrganisationId, n.UserId, n.SongId }).IsUnique();
+        builder.Entity<SongProposal>().HasIndex(p => new { p.OrganisationId, p.ScheduleId });
         builder.Entity<MailCount>(e =>
         {
             e.Property(m => m.Kind).HasConversion<string>().HasMaxLength(20);
