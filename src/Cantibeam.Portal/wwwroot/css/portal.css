@@ -427,3 +427,4 @@ main:has(.chat) { --wrap: 1440px; }
 /* A report from the chat on the Organisation page. */
 .report + .report { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 18px; }
 .report h3 { margin: 0 0 10px; font-size: 1rem; }
+.replace-file { margin-top: 12px; }

@@ -7,6 +7,7 @@ using Cantibeam.Portal.Infrastructure;
 using Cantibeam.Portal.Services;
 using Cantibeam.Portal.Services.Library;
 using Cantibeam.Portal.Services.Planning;
+using Cantibeam.Portal.Services.Storage;
 using Cantibeam.Sync.Contracts;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -108,6 +109,7 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
         {
             Show(await schedules.GetAsync(id, scheduleId).ConfigureAwait(false));
             await LoadLibrarySongsAsync(id).ConfigureAwait(false);
+            StandardPresentations = await library.ListPresentationsAsync(id).ConfigureAwait(false);
             CanSuggestSongs = await songs.HasAiAsync(id).ConfigureAwait(false);
             Comments = await notes.ListCommentsAsync(id, scheduleId).ConfigureAwait(false);
             ShareLink = await sharing.ShareLinkAsync(id, scheduleId).ConfigureAwait(false);
@@ -147,6 +149,102 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
 
         Replace(index, new SongItem(library) { Translation = ((SongItem)item).Translation, Verses = ((SongItem)item).Verses, SheetMusic = ((SongItem)item).SheetMusic, ShowSheetMusic = ((SongItem)item).ShowSheetMusic });
         return true;
+    }
+
+    /// <summary>
+    /// The standard presentations of the library (Bibles &amp; media), by name: PowerPoint and PDF files that are shown
+    /// again and again. A schedule takes a copy of one.
+    /// </summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<LibraryFileDto> StandardPresentations { get; set; } = [];
+
+    // The content hash of each file of the schedule, by its id: as the schedule had them when it was opened, and of
+    // the copies of standard presentations taken since.
+    private readonly Dictionary<Guid, string> _fileHashes = [];
+
+    /// <summary>The standard presentation that has the file name of this presentation; null when there is none.</summary>
+    public LibraryFileDto? StandardOf(ScheduleItem item) => item is PresentationItem presentation
+        ? StandardPresentations.FirstOrDefault(s => s.Name == LibraryPath.PresentationsFolder + "/" + presentation.FileName)
+        : null;
+
+    /// <summary>
+    /// The standard presentation of this item's name when its content is not the schedule's (it was replaced in the
+    /// library after the schedule took its copy, or the schedule has its own version); null otherwise.
+    /// </summary>
+    public LibraryFileDto? DifferentStandard(ScheduleItem item) =>
+        StandardOf(item) is { } standard && item is PresentationItem presentation && OrganisationFiles.FileIdOf(presentation.Path) is { } file
+        && _fileHashes.TryGetValue(file, out var hash) && hash.Length > 0 && hash != standard.Sha256
+            ? standard
+            : null;
+
+    /// <summary>True for a presentation that can be made a standard presentation: one that is not the standard one already.</summary>
+    public bool CanBeStandard(ScheduleItem item) =>
+        item is PresentationItem presentation && OrganisationFiles.FileIdOf(presentation.Path) is not null
+        && (StandardOf(item) is null || DifferentStandard(item) is not null);
+
+    /// <summary>Adds a copy of a standard presentation to the schedule.</summary>
+    public async Task<bool> AddStandardPresentationAsync(LibraryFileDto standard)
+    {
+        ArgumentNullException.ThrowIfNull(standard);
+        return IsEditing && await RunAsync(async id => Add(await CopyOfAsync(id, standard).ConfigureAwait(false))).ConfigureAwait(false) && Error is null;
+    }
+
+    /// <summary>
+    /// Gives a presentation in the schedule the standard presentation's current file, keeping its place, its name
+    /// and its settings.
+    /// </summary>
+    public async Task<bool> UseStandardAsync(ScheduleItem item)
+    {
+        if (!IsEditing || DifferentStandard(item) is not { } standard || item is not PresentationItem old)
+        {
+            return false;
+        }
+
+        var replaced = false;
+        await RunAsync(async id =>
+        {
+            var copy = await CopyOfAsync(id, standard).ConfigureAwait(false);
+            if (Items.IndexOf(item) is var index && index < 0)
+            {
+                return; // Taken out of the schedule while the copy was made.
+            }
+
+            // The same item with the new file: written out and read back, so nothing it holds is forgotten.
+            var json = ScheduleFile.ItemsToJson([old], path => path == old.Path ? copy.Path : path);
+            Replace(index, ScheduleFile.ItemsFromJson(json, path => path).Single());
+            replaced = true;
+        }).ConfigureAwait(false);
+        return replaced;
+    }
+
+    /// <summary>
+    /// Makes a presentation of the schedule a standard presentation, in the place of a standard presentation of the
+    /// same name: the way to keep a presentation for later services, and to replace one that changed.
+    /// </summary>
+    public async Task<bool> SaveAsStandardAsync(ScheduleItem item)
+    {
+        if (item is not PresentationItem presentation || OrganisationFiles.FileIdOf(presentation.Path) is not { } file)
+        {
+            return false;
+        }
+
+        return await RunAsync(async id =>
+        {
+            var saved = await library.SaveAsStandardAsync(id, _id, file).ConfigureAwait(false);
+            _fileHashes[file] = saved.Sha256;
+            StandardPresentations = await library.ListPresentationsAsync(id).ConfigureAwait(false);
+        }).ConfigureAwait(false);
+    }
+
+    private async Task<PresentationItem> CopyOfAsync(Guid userId, LibraryFileDto standard)
+    {
+        var copy = (PresentationItem)await schedules.AddStandardPresentationAsync(userId, _id, standard.Name).ConfigureAwait(false);
+        if (OrganisationFiles.FileIdOf(copy.Path) is { } file)
+        {
+            _fileHashes[file] = standard.Sha256;
+        }
+
+        return copy;
     }
 
     /// <summary>Takes the edit lock. Says who is editing when someone else is.</summary>
@@ -997,6 +1095,12 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
         ScheduleState = detail.Status;
         InsertAfter = null;
         InsertAtStart = false;
+        _fileHashes.Clear();
+        foreach (var file in detail.Files)
+        {
+            _fileHashes[file.Id] = file.Sha256;
+        }
+
         Items.Clear();
         foreach (var item in detail.Items)
         {

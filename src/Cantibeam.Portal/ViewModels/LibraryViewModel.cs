@@ -6,7 +6,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Cantibeam.Portal.ViewModels;
 
-/// <summary>The shared Bibles and media (pictures and videos) that linked apps keep in step.</summary>
+/// <summary>The shared Bibles and media (pictures, videos and standard presentations) that linked apps keep in step.</summary>
 public sealed partial class LibraryViewModel(CurrentUser user, LibraryService library) : ViewModelBase(user)
 {
     [ObservableProperty]
@@ -15,11 +15,25 @@ public sealed partial class LibraryViewModel(CurrentUser user, LibraryService li
     [ObservableProperty]
     public partial IReadOnlyList<LibraryFileDto> Media { get; set; } = [];
 
+    /// <summary>The standard presentations: PowerPoint and PDF files a schedule takes a copy of.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<LibraryFileDto> Presentations { get; set; } = [];
+
     public Task LoadAsync() => RunAsync(async id =>
     {
         Bibles = await library.ListFilesAsync(id, LibraryFileKind.Bible).ConfigureAwait(false);
-        Media = await library.ListFilesAsync(id, LibraryFileKind.Media).ConfigureAwait(false);
+        var media = await library.ListFilesAsync(id, LibraryFileKind.Media).ConfigureAwait(false);
+        Media = [.. media.Where(f => !LibraryPath.IsPresentation(f.Name))];
+        Presentations = [.. media.Where(f => LibraryPath.IsPresentation(f.Name))];
     });
+
+    /// <summary>A standard presentation got a new file (the page uploads it, see <c>Api/Uploads.cs</c>): say so and show it.</summary>
+    public async Task ReplacedAsync()
+    {
+        Error = null;
+        Status = PortalText.T("The standard presentation was replaced. Linked apps get the new one at their next sync.");
+        await ReloadAsync().ConfigureAwait(false);
+    }
 
     /// <summary>A file arrived in the library (the page uploads it, see <c>Api/Uploads.cs</c>): say so and show it.</summary>
     public async Task UploadedAsync()

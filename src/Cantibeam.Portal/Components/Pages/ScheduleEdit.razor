@@ -173,6 +173,33 @@
                                         }
                                     </span>
                                 }
+                                @if (Vm.DifferentStandard(item) is not null)
+                                {
+                                    <br />
+                                    <span class="item-kind newer">
+                                        @(Vm.IsEditing ? T("The standard presentation is different.") : T("The standard presentation is different. Choose Edit to take it over."))
+                                        @if (Vm.IsEditing)
+                                        {
+                                            <button type="button" class="btn btn-small" id="use-standard-@item.Id" @onclick="() => UseStandardAsync(item)" disabled="@Vm.IsBusy"
+                                                    aria-label="@F("Use the standard presentation for {0}", item.Title)">@T("Use the standard presentation")</button>
+                                        }
+                                    </span>
+                                }
+                                else if (Vm.StandardOf(item) is not null)
+                                {
+                                    <span class="item-kind"> · @T("Standard presentation")</span>
+                                }
+                                @if (Vm.CanBeStandard(item))
+                                {
+                                    var replaces = Vm.StandardOf(item) is not null;
+                                    <br />
+                                    <span class="item-kind">
+                                        <button type="button" class="btn btn-small" id="make-standard-@item.Id" @onclick="() => SaveAsStandardAsync(item)" disabled="@Vm.IsBusy"
+                                                aria-label="@(replaces ? F("Replace the standard presentation with {0}", item.Title) : F("Save {0} as a standard presentation", item.Title))">
+                                            @(replaces ? T("Replace the standard presentation with this one") : T("Save as a standard presentation"))
+                                        </button>
+                                    </span>
+                                }
                                 @if (item is TextItem text && !string.IsNullOrEmpty(text.Text))
                                 {
                                     <br /><span class="item-kind">@text.Text</span>
@@ -548,6 +575,27 @@
                 <details class="card panel">
                     <summary><span class="panel-title">@T("PowerPoint or PDF presentation")</span></summary>
                     <p class="hint">@T("Each page becomes a slide. The file goes along with the schedule when Cantibeam opens it.")</p>
+                    @if (Vm.StandardPresentations.Count > 0)
+                    {
+                        <ul class="item-list" id="standard-presentations" aria-label="@T("Standard presentations")">
+                            @foreach (var standard in Vm.StandardPresentations)
+                            {
+                                var name = standard.Name.Split('/')[^1];
+                                <li class="item">
+                                    <span class="item-glyph" aria-hidden="true">@ScheduleItemTypes.Of(ScheduleItemKind.Presentation).Glyph</span>
+                                    <span><span class="item-title">@name</span><br /><span class="item-kind">@T("Standard presentation")</span></span>
+                                    <span class="item-actions">
+                                        <button type="button" class="btn btn-small" @onclick="() => AddStandardAsync(standard)" disabled="@Vm.IsBusy" aria-label="@F("Add {0}", name)">@T("Add")</button>
+                                    </span>
+                                </li>
+                            }
+                        </ul>
+                        <p class="hint">@T("Or add a presentation for this service only:")</p>
+                    }
+                    else
+                    {
+                        <p class="hint">@T("A presentation you show again and again can be kept as a standard presentation: add it here, then choose Save as a standard presentation in the list.")</p>
+                    }
                     <FileUpload Id="presentation" Label="@T("Choose files")" Url="@Cantibeam.Portal.Api.Uploads.ScheduleUrl(Id)" MaxMegabytes="Options.Value.MaxUploadMegabytes"
                                 Accept="@ScheduleEditorViewModel.Accept(ScheduleItemKind.Presentation)"
                                 Hint="@F("Up to {0} MB a file. Stored encrypted.", Options.Value.MaxUploadMegabytes)"
@@ -1196,6 +1244,31 @@
         Vm.AddCountdown(string.Empty, countdownMinutes);
         Added(Vm.Error is null ? T("The countdown was added.") : null);
         NoteError("countdown");
+    }
+
+    private async Task AddStandardAsync(LibraryFileDto standard)
+    {
+        var added = await Vm.AddStandardPresentationAsync(standard);
+        Added(added ? F("{0} was added.", standard.Name.Split('/')[^1]) : null);
+        NoteError("presentation");
+    }
+
+    private async Task UseStandardAsync(ScheduleItem item)
+    {
+        if (await Vm.UseStandardAsync(item))
+        {
+            announcement = F("{0} now has the standard presentation.", item.Title);
+        }
+    }
+
+    private async Task SaveAsStandardAsync(ScheduleItem item)
+    {
+        var replaces = Vm.StandardOf(item) is not null;
+        var name = item is PresentationItem presentation ? presentation.FileName : item.Title;
+        if (await Vm.SaveAsStandardAsync(item))
+        {
+            Added(replaces ? F("{0} is the standard presentation now. Linked apps get it at their next sync.", name) : F("{0} is a standard presentation now. Add it to other schedules from the list.", name));
+        }
     }
 
     // A file arrived on the server: add it to the schedule like any other item.

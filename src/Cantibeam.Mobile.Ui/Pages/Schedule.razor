@@ -87,6 +87,10 @@
                                 {
                                     <a class="btn btn-small" href="songs/@songId">@T("Open the song")</a>
                                 }
+                                @if (item.CanBeStandard)
+                                {
+                                    <button type="button" class="btn btn-small" @onclick="() => MakeStandardAsync(item)" disabled="@Busy">@T("Save as a standard presentation")</button>
+                                }
                                 @if (removing == item.Position)
                                 {
                                     <button type="button" class="btn btn-small btn-danger" @onclick="() => RemoveAsync(item)" disabled="@Busy">@T("Yes, remove")</button>
@@ -112,6 +116,11 @@
                 <option value="text">@T("Announcement")</option>
                 <option value="countdown">@T("Countdown")</option>
                 <option value="overview">@T("Order of service")</option>
+                @* A portal from before standard presentations does not name them. *@
+                @if (choices is { Presentations: not null })
+                {
+                    <option value="presentation">@T("Standard presentation")</option>
+                }
             </select>
             @switch (addKind)
             {
@@ -214,6 +223,25 @@
                 case "overview":
                     <p class="hint">@T("A slide with the titles of the other items in this schedule. It follows the schedule, so it is always up to date.")</p>
                     <button type="button" class="btn btn-primary" @onclick="() => AddAsync(new NewItemRequest(Kind))" disabled="@Busy">@T("Add")</button>
+                    break;
+                case "presentation":
+                    <p class="hint">@T("A PowerPoint or PDF file your church shows again and again. The schedule gets its own copy.")</p>
+                    @if (choices is { Presentations: { Count: > 0 } presentations })
+                    {
+                        <ul class="rows" id="standard-presentations">
+                            @foreach (var name in presentations)
+                            {
+                                <li class="row">
+                                    <span class="row-main"><span class="row-title">@name</span></span>
+                                    <button type="button" class="btn btn-small btn-primary" @onclick="() => AddAsync(new NewItemRequest(Kind, Title: name))" disabled="@Busy">@T("Add")</button>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <p class="empty">@T("There are no standard presentations yet. Add them on the portal, under Bibles & media.")</p>
+                    }
                     break;
             }
             <p class="hint">@T("Pictures, videos, music and presentations are added on the portal or in Cantibeam on a computer.")</p>
@@ -416,6 +444,15 @@ else
             var reason = Error;
             await RunAsync(async () => Show(await Client.ScheduleAsync(Id)));
             Error ??= reason;
+        }
+    }
+
+    // Keeps the presentation in the library, for later services; the list to add from then names it.
+    private async Task MakeStandardAsync(MemberItemDto item)
+    {
+        if (await RunAsync(async () => Show(await Client.MakeStandardAsync(Id, item.Position, item.Title)), "Saved as a standard presentation."))
+        {
+            await RunAsync(async () => choices = await Client.ChoicesAsync(), "Saved as a standard presentation.");
         }
     }
 

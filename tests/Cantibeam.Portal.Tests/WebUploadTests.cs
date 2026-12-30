@@ -185,6 +185,31 @@ public sealed class WebUploadTests
             Assert.Equal("images/cross.png", (await picture.Content.ReadFromJsonAsync<LibraryFileDto>(Ct))!.Name);
         }
 
+        // A presentation goes to the standard presentations; a new file takes its place, under the name it had.
+        using (var deck = await UploadAsync(web, Uploads.LibraryUrl(LibraryFileKind.Media) + "?name=Welcome.pptx", token, [1, 2], "application/octet-stream"))
+        {
+            Assert.Equal("presentations/Welcome.pptx", (await deck.Content.ReadFromJsonAsync<LibraryFileDto>(Ct))!.Name);
+        }
+
+        Assert.Equal("/upload/library/media?replace=presentations%2FWelcome.pptx", Uploads.ReplacePresentationUrl("presentations/Welcome.pptx"));
+        using (var newer = await UploadAsync(web, Uploads.ReplacePresentationUrl("presentations/Welcome.pptx") + "&name=Welcome%20v2.pptx", token, [3, 4, 5], "application/octet-stream"))
+        {
+            Assert.Equal(HttpStatusCode.OK, newer.StatusCode);
+            var entry = (await newer.Content.ReadFromJsonAsync<LibraryFileDto>(Ct))!;
+            Assert.Equal(("presentations/Welcome.pptx", 3L), (entry.Name, entry.Size));
+        }
+
+        using (var missing = await UploadAsync(web, Uploads.ReplacePresentationUrl("presentations/none.pptx") + "&name=a.pptx", token, [1]))
+        {
+            Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
+        }
+
+        using (var noDeck = await UploadAsync(web, Uploads.ReplacePresentationUrl("presentations/Welcome.pptx") + "&name=cross.png", token, [1]))
+        {
+            Assert.Equal(HttpStatusCode.BadRequest, noDeck.StatusCode);
+            Assert.Contains("Choose a PowerPoint or PDF file.", await noDeck.Content.ReadAsStringAsync(Ct), StringComparison.Ordinal);
+        }
+
         Assert.Equal("/upload/library/bible", Uploads.LibraryUrl(LibraryFileKind.Bible));
         using (var song = await UploadAsync(web, Uploads.LibraryUrl(LibraryFileKind.Media) + "?name=song.mp3", token, [1], "audio/mpeg"))
         {

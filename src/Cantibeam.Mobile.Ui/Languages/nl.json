@@ -303,5 +303,10 @@
   "Extra wishes (optional)": "Extra wensen (niet verplicht)",
   "Suggest songs": "Liederen voorstellen",
   "No songs in the library fit this theme.": "Geen liederen in de bibliotheek passen bij dit thema.",
-  "The theme, your wishes and the title and first lines of every song go to the AI service of your organisation. It only chooses from your own songs, but it can be wrong about a song: read it before you use it.": "Het thema, je wensen en de titel en eerste regels van elk lied gaan naar de AI-dienst van je organisatie. Die kiest alleen uit jullie eigen liederen, maar kan zich in een lied vergissen: lees het voordat je het gebruikt."
+  "The theme, your wishes and the title and first lines of every song go to the AI service of your organisation. It only chooses from your own songs, but it can be wrong about a song: read it before you use it.": "Het thema, je wensen en de titel en eerste regels van elk lied gaan naar de AI-dienst van je organisatie. Die kiest alleen uit jullie eigen liederen, maar kan zich in een lied vergissen: lees het voordat je het gebruikt.",
+  "Save as a standard presentation": "Als standaardpresentatie opslaan",
+  "Standard presentation": "Standaardpresentatie",
+  "A PowerPoint or PDF file your church shows again and again. The schedule gets its own copy.": "Een PowerPoint- of PDF-bestand dat je kerk steeds opnieuw toont. De liturgie krijgt een eigen kopie.",
+  "There are no standard presentations yet. Add them on the portal, under Bibles & media.": "Er zijn nog geen standaardpresentaties. Voeg ze toe op het portaal, onder Bijbels & media.",
+  "Saved as a standard presentation.": "Opgeslagen als standaardpresentatie."
 }

@@ -206,6 +206,7 @@ public sealed class AssistantTests
         Assert.Equal(["Nederlands"], song.Translations);
         Assert.Equal($"There is no song with id {Guid.Empty}.", (await Assert.ThrowsAsync<AssistantException>(() => planner.GetSongAsync(owner.Id, Guid.Empty, Ct))).Message);
         Assert.Equal("test.xml", Assert.Single(await planner.ListBiblesAsync(owner.Id, Ct)).Name);
+        await portal.Library.UploadAsync(owner.Id, LibraryFileKind.Media, "Welcome.pptx", new MemoryStream([1]), Ct); // A standard presentation is not listed.
         Assert.Equal("images/cross.png", Assert.Single(await planner.ListMediaAsync(owner.Id, Ct)).Name);
 
         // A user who is no member any more gets nothing.

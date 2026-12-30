@@ -1,5 +1,7 @@
+using Cantibeam.Core.Schedules;
 using Cantibeam.Core.Storage;
 using Cantibeam.Portal.Services.Hosting;
+using Cantibeam.Portal.Services.Planning;
 using Cantibeam.Portal.Services.Sync;
 using Cantibeam.Sync.Contracts;
 using Microsoft.EntityFrameworkCore;
@@ -8,9 +10,10 @@ namespace Cantibeam.Portal.Services.Library;
 
 /// <summary>
 /// The organisation's Bible and media files and its song usage statistics, for members on the portal. The same
-/// files and uses the linked apps sync.
+/// files and uses the linked apps sync. The media hold the standard presentations too: PowerPoint and PDF files
+/// that are shown again and again, which a schedule takes a copy of.
 /// </summary>
-public sealed class LibraryService(PortalDb portal, SyncService sync)
+public sealed class LibraryService(PortalDb portal, SyncService sync, ScheduleService schedules)
 {
     /// <summary>The library files of one kind that are not deleted.</summary>
     public async Task<IReadOnlyList<LibraryFileDto>> ListFilesAsync(Guid userId, LibraryFileKind kind, CancellationToken cancellationToken = default)
@@ -19,9 +22,63 @@ public sealed class LibraryService(PortalDb portal, SyncService sync)
         return [.. (await sync.ListFilesAsync(organisationId, kind, cancellationToken).ConfigureAwait(false)).Where(f => !f.Deleted)];
     }
 
+    /// <summary>The standard presentations ("presentations/..."), by name.</summary>
+    public async Task<IReadOnlyList<LibraryFileDto>> ListPresentationsAsync(Guid userId, CancellationToken cancellationToken = default) =>
+        [.. (await ListFilesAsync(userId, LibraryFileKind.Media, cancellationToken).ConfigureAwait(false)).Where(f => LibraryPath.IsPresentation(f.Name))];
+
     /// <summary>
-    /// Adds or replaces a library file. Media go in "images/" or "videos/" by their extension; other files are
-    /// refused.
+    /// Puts a new file in the place of the standard presentation <paramref name="name"/>, whatever the new file is
+    /// called: the standard presentation keeps its name, so everyone finds it where it was. Only its extension
+    /// follows the new file (a PDF in the place of a PowerPoint file). Schedules that already took a copy keep
+    /// theirs until someone chooses the new version there.
+    /// </summary>
+    public async Task<LibraryFileDto> ReplacePresentationAsync(Guid userId, string name, string fileName, Stream content, CancellationToken cancellationToken = default)
+    {
+        var organisationId = await MemberOrganisationAsync(userId, cancellationToken).ConfigureAwait(false);
+        if (!LibraryPath.IsPresentation(name)
+            || !(await sync.ListFilesAsync(organisationId, LibraryFileKind.Media, cancellationToken).ConfigureAwait(false)).Any(f => !f.Deleted && f.Name == name))
+        {
+            throw PortalException.NotFound();
+        }
+
+        if (ScheduleItemTypes.ForFile(fileName ?? string.Empty)?.Kind != ScheduleItemKind.Presentation)
+        {
+            throw PortalException.Invalid("Choose a PowerPoint or PDF file.");
+        }
+
+        var extension = Path.GetExtension(fileName)!;
+        var replacement = string.Equals(Path.GetExtension(name), extension, StringComparison.OrdinalIgnoreCase)
+            ? name
+            : LibraryName(LibraryFileKind.Media, Path.GetFileNameWithoutExtension(name) + extension.ToLowerInvariant());
+        var entry = await sync.PutFileAsync(organisationId, LibraryFileKind.Media, replacement, content, null, cancellationToken).ConfigureAwait(false);
+        if (replacement != name)
+        {
+            await sync.DeleteFileAsync(organisationId, LibraryFileKind.Media, name, cancellationToken).ConfigureAwait(false);
+        }
+
+        return entry;
+    }
+
+    /// <summary>
+    /// Makes a presentation of a schedule a standard presentation: a copy goes to the library under the file's own
+    /// name, in the place of a standard presentation of that name. The schedule keeps its file.
+    /// </summary>
+    public async Task<LibraryFileDto> SaveAsStandardAsync(Guid userId, Guid scheduleId, Guid fileId, CancellationToken cancellationToken = default)
+    {
+        var organisationId = await MemberOrganisationAsync(userId, cancellationToken).ConfigureAwait(false);
+        var file = await schedules.OpenFileAsync(userId, scheduleId, fileId, cancellationToken).ConfigureAwait(false) ?? throw PortalException.NotFound();
+        await using var content = file.Content;
+        if (ScheduleItemTypes.ForFile(file.FileName)?.Kind != ScheduleItemKind.Presentation)
+        {
+            throw PortalException.Invalid("Only a PowerPoint or PDF presentation can be a standard presentation.");
+        }
+
+        return await sync.PutFileAsync(organisationId, LibraryFileKind.Media, LibraryName(LibraryFileKind.Media, file.FileName), content, null, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Adds or replaces a library file. Media go in "images/", "videos/" or "presentations/" by their extension;
+    /// other files are refused.
     /// </summary>
     public async Task<LibraryFileDto> UploadAsync(Guid userId, LibraryFileKind kind, string fileName, Stream content, CancellationToken cancellationToken = default)
     {
@@ -92,11 +149,12 @@ public sealed class LibraryService(PortalDb portal, SyncService sync)
         var name = kind switch
         {
             LibraryFileKind.Bible => bare,
-            LibraryFileKind.Media => Core.Schedules.ScheduleItemTypes.ForFile(bare)?.Kind switch
+            LibraryFileKind.Media => ScheduleItemTypes.ForFile(bare)?.Kind switch
             {
-                Core.Schedules.ScheduleItemKind.Image => "images/" + bare,
-                Core.Schedules.ScheduleItemKind.Video => "videos/" + bare,
-                _ => throw PortalException.Invalid("Add pictures or videos to the media library."),
+                ScheduleItemKind.Image => "images/" + bare,
+                ScheduleItemKind.Video => "videos/" + bare,
+                ScheduleItemKind.Presentation => LibraryPath.PresentationsFolder + "/" + bare,
+                _ => throw PortalException.Invalid("Add pictures, videos or presentations to the media library."),
             },
             _ => throw PortalException.Invalid("This file name cannot be used."),
         };

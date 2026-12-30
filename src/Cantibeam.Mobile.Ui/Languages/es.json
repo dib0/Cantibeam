@@ -303,5 +303,10 @@
   "Extra wishes (optional)": "Otros deseos (opcional)",
   "Suggest songs": "Sugerir canciones",
   "No songs in the library fit this theme.": "Ninguna canción de la biblioteca encaja con este tema.",
-  "The theme, your wishes and the title and first lines of every song go to the AI service of your organisation. It only chooses from your own songs, but it can be wrong about a song: read it before you use it.": "El tema, tus deseos y el título y las primeras líneas de cada canción se envían al servicio de IA de tu organización. Solo elige entre vuestras propias canciones, pero puede equivocarse con una canción: léela antes de usarla."
+  "The theme, your wishes and the title and first lines of every song go to the AI service of your organisation. It only chooses from your own songs, but it can be wrong about a song: read it before you use it.": "El tema, tus deseos y el título y las primeras líneas de cada canción se envían al servicio de IA de tu organización. Solo elige entre vuestras propias canciones, pero puede equivocarse con una canción: léela antes de usarla.",
+  "Save as a standard presentation": "Guardar como presentación estándar",
+  "Standard presentation": "Presentación estándar",
+  "A PowerPoint or PDF file your church shows again and again. The schedule gets its own copy.": "Un archivo de PowerPoint o PDF que tu iglesia muestra una y otra vez. El programa recibe su propia copia.",
+  "There are no standard presentations yet. Add them on the portal, under Bibles & media.": "Aún no hay presentaciones estándar. Añádelas en el portal, en Biblias y medios.",
+  "Saved as a standard presentation.": "Guardada como presentación estándar."
 }

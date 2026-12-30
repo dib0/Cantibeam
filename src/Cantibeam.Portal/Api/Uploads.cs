@@ -26,6 +26,9 @@ public static class Uploads
     /// <summary>The address a page uploads a Bible or media file of the library to.</summary>
     public static string LibraryUrl(LibraryFileKind kind) => $"/upload/library/{(kind == LibraryFileKind.Bible ? "bible" : "media")}";
 
+    /// <summary>The address a page uploads the new file of a standard presentation to (its library name in <c>replace</c>).</summary>
+    public static string ReplacePresentationUrl(string name) => LibraryUrl(LibraryFileKind.Media) + "?replace=" + Uri.EscapeDataString(name ?? string.Empty);
+
     public static void MapUploads(this IEndpointRouteBuilder routes)
     {
         // The token is checked below, from the header; the built-in check only reads form posts.
@@ -39,10 +42,15 @@ public static class Uploads
             return Results.Ok(new UploadedItem(path, fileName));
         });
 
-        group.MapPost("/library/{kind}", async (HttpContext http, string kind, string? name, LibraryService library) =>
-            SyncApiEndpoints.ParseKind(kind) is { } k
-                ? Results.Ok(await library.UploadAsync(CurrentUser.IdOf(http.User)!.Value, k, name ?? string.Empty, http.Request.Body, http.RequestAborted).ConfigureAwait(false))
-                : Results.NotFound());
+        // With "replace" the file takes the place of that standard presentation, whatever the new file is called.
+        group.MapPost("/library/{kind}", async (HttpContext http, string kind, string? name, string? replace, LibraryService library) =>
+            SyncApiEndpoints.ParseKind(kind) switch
+            {
+                LibraryFileKind.Media when !string.IsNullOrEmpty(replace) =>
+                    Results.Ok(await library.ReplacePresentationAsync(CurrentUser.IdOf(http.User)!.Value, replace, name ?? string.Empty, http.Request.Body, http.RequestAborted).ConfigureAwait(false)),
+                { } k => Results.Ok(await library.UploadAsync(CurrentUser.IdOf(http.User)!.Value, k, name ?? string.Empty, http.Request.Body, http.RequestAborted).ConfigureAwait(false)),
+                _ => Results.NotFound(),
+            });
     }
 
     // Checks the token and the size before the body is read, and turns the services' refusals into an answer with

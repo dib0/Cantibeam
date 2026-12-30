@@ -65,6 +65,52 @@ public sealed class ComponentTests
         page.FindAll("button").First(b => b.GetAttribute("aria-label") == label);
 
     [Fact]
+    public async Task Standard_presentations_are_added_kept_and_taken_over_in_the_editor()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        var day = new DateOnly(2026, 12, 24);
+        await portal.Library.UploadAsync(owner.Id, LibraryFileKind.Media, "Welcome.pptx", new MemoryStream([1, 2]), Ct);
+        var id = await portal.Schedules.CreateAsync(owner.Id, day, "Christmas Eve", cancellationToken: Ct);
+        var locked = await portal.Schedules.AcquireLockAsync(owner.Id, id, Ct);
+        var welcome = await portal.Schedules.AddStandardPresentationAsync(owner.Id, id, "presentations/Welcome.pptx", Ct);
+        var own = await portal.Schedules.AddFileAsync(owner.Id, id, new MemoryStream([3]), "Collection.pdf", null, Ct);
+        await portal.Schedules.SaveAsync(owner.Id, id, locked.Version, day, "Christmas Eve", Cantibeam.Sync.Contracts.ScheduleStatus.Draft, [welcome, own], Ct);
+        await portal.Schedules.ReleaseLockAsync(owner.Id, id, Ct);
+        await portal.Library.ReplacePresentationAsync(owner.Id, "presentations/Welcome.pptx", "new.pptx", new MemoryStream([4, 5, 6]), Ct);
+
+        using var context = Context(portal, owner);
+        IRenderedComponent<IComponent> page = context.Render<ScheduleEdit>(p => p.Add(x => x.Id, id));
+        page.WaitForAssertion(() => Assert.Contains("The standard presentation is different. Choose Edit to take it over.", page.Markup, StringComparison.Ordinal));
+
+        // A presentation of this service is kept for later ones, without editing the schedule.
+        Retry(page, () => Labelled(page, "Save Collection.pdf as a standard presentation").Click());
+        page.WaitForAssertion(() => Assert.Contains("Collection.pdf is a standard presentation now.", page.Markup, StringComparison.Ordinal));
+        Assert.Equal(2, (await portal.Library.ListPresentationsAsync(owner.Id, Ct)).Count);
+        Assert.DoesNotContain(page.FindAll("button"), b => b.GetAttribute("aria-label") == "Save Collection.pdf as a standard presentation");
+
+        // The replaced one is taken over while editing; the list in the panel adds another copy.
+        Retry(page, () => Button(page, "Edit").Click());
+        page.WaitForAssertion(() => Assert.NotNull(page.Find("#standard-presentations")));
+        Retry(page, () => Labelled(page, "Use the standard presentation for Welcome.pptx").Click());
+        page.WaitForAssertion(() => Assert.Contains("Welcome.pptx now has the standard presentation.", page.Markup, StringComparison.Ordinal));
+        Assert.DoesNotContain("standard presentation is different", page.Markup, StringComparison.Ordinal);
+        Retry(page, () => Labelled(page, "Add Collection.pdf").Click());
+        page.WaitForAssertion(() => Assert.Contains("Collection.pdf was added.", page.Markup, StringComparison.Ordinal));
+        page.WaitForAssertion(() => Assert.Equal(3, page.FindAll("ol.item-list > li.item").Count));
+        Retry(page, () => Button(page, "Done").Click());
+        page.WaitForAssertion(() => Assert.Equal(3, portal.Schedules.GetAsync(owner.Id, id, Ct).GetAwaiter().GetResult().Files.Count));
+
+        // The other way round: the schedule's own version takes the place of the standard presentation.
+        await portal.Library.ReplacePresentationAsync(owner.Id, "presentations/Welcome.pptx", "other.pptx", new MemoryStream([7]), Ct);
+        IRenderedComponent<IComponent> again = context.Render<ScheduleEdit>(p => p.Add(x => x.Id, id));
+        again.WaitForAssertion(() => Assert.Contains("Replace the standard presentation with this one", again.Markup, StringComparison.Ordinal));
+        Retry(again, () => Labelled(again, "Replace the standard presentation with Welcome.pptx").Click());
+        again.WaitForAssertion(() => Assert.Contains("Welcome.pptx is the standard presentation now.", again.Markup, StringComparison.Ordinal));
+        Assert.Equal(3, (await portal.Library.ListPresentationsAsync(owner.Id, Ct)).Single(f => f.Name == "presentations/Welcome.pptx").Size);
+    }
+
+    [Fact]
     public async Task A_song_corrected_in_the_library_is_offered_for_update()
     {
         await using var portal = await PortalFixture.CreateAsync();
@@ -773,6 +819,34 @@ public sealed class ComponentTests
         Labelled(library, "Delete images/cross.png?").Click();
         Button(library, "Yes").Click();
         library.WaitForAssertion(() => Assert.Contains("The file was deleted.", library.Markup, StringComparison.Ordinal));
+
+        // A standard presentation goes by its file name, and gets a new file in its place.
+        await portal.Library.UploadAsync(owner.Id, LibraryFileKind.Media, "Welcome.pptx", new MemoryStream([1]), Ct);
+        await library.FindComponents<FileUpload>()[2].Instance.Uploaded("Welcome.pptx", "{}");
+        library.WaitForAssertion(() => Assert.Contains("/download/library/media/presentations/Welcome.pptx", library.Markup, StringComparison.Ordinal));
+        Assert.DoesNotContain(">presentations/Welcome.pptx<", library.Markup, StringComparison.Ordinal);
+        Labelled(library, "Replace Welcome.pptx with a new file").Click();
+        library.WaitForAssertion(() => Assert.Contains("The new file for Welcome.pptx", library.Markup, StringComparison.Ordinal));
+        var replace = library.FindComponents<FileUpload>()[3];
+        Assert.False(replace.Find("input").HasAttribute("multiple"));
+        replace.Find("input").Change(string.Empty);
+        Assert.Contains(context.JSInterop.Invocations, i => i.Identifier == "cantibeam.upload" && Equals(i.Arguments[1], "/upload/library/media?replace=presentations%2FWelcome.pptx"));
+        await replace.Instance.Failed("notes.txt", 400, "{\"error\":\"Choose a PowerPoint or PDF file.\"}");
+        library.WaitForAssertion(() => Assert.Contains("Choose a PowerPoint or PDF file.", library.Markup, StringComparison.Ordinal));
+        await replace.Instance.Uploaded("new.pptx", "{}");
+        library.WaitForAssertion(() => Assert.Contains("The standard presentation was replaced.", library.Markup, StringComparison.Ordinal));
+        Assert.DoesNotContain("The new file for", library.Markup, StringComparison.Ordinal);
+        Labelled(library, "Replace Welcome.pptx with a new file").Click();
+        Labelled(library, "Replace Welcome.pptx with a new file").Click(); // Again closes it.
+        Assert.DoesNotContain("The new file for", library.Markup, StringComparison.Ordinal);
+        Labelled(library, "Replace Welcome.pptx with a new file").Click();
+        Button(library, "Cancel").Click();
+        Assert.DoesNotContain("The new file for", library.Markup, StringComparison.Ordinal);
+        Labelled(library, "Replace Welcome.pptx with a new file").Click();
+        Labelled(library, "Delete Welcome.pptx?").Click();
+        Button(library, "Yes").Click();
+        library.WaitForAssertion(() => Assert.Contains("The file was deleted.", library.Markup, StringComparison.Ordinal));
+        Assert.DoesNotContain("The new file for", library.Markup, StringComparison.Ordinal);
         Assert.Equal("12 bytes", LibrarySection.Size(12));
         Assert.Equal("3 MB", LibrarySection.Size(3 * 1024 * 1024));
 

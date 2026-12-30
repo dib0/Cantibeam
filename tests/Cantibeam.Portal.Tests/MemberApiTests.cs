@@ -476,6 +476,35 @@ public sealed class MemberApiTests
     }
 
     [Fact]
+    public async Task Standard_presentations_are_listed_added_and_made_from_the_phone()
+    {
+        await using var web = await WebFixture.CreateAsync();
+        await web.RegisterAsync();
+        var owner = await OwnerAsync(web);
+        using var phone = await FakePhone.LinkedAsync(web, owner.Id);
+        var id = (await phone.Client.CreateScheduleAsync(new NewScheduleRequest(new DateOnly(2027, 3, 7), "Morning service"), Ct)).Id;
+        Assert.Empty((await phone.Client.ChoicesAsync(Ct)).Presentations!);
+
+        // A presentation shared from the phone is kept as a standard presentation, and then added from the list.
+        var detail = await phone.Client.AddFileAsync(id, "Order.pdf", "application/pdf", "%PDF-1.4"u8.ToArray(), Ct);
+        Assert.True(detail.Items[0].CanBeStandard);
+        detail = await phone.Client.MakeStandardAsync(id, 1, "Order.pdf", Ct);
+        Assert.False(detail.Items[0].CanBeStandard);
+        Assert.Equal(["Order.pdf"], (await phone.Client.ChoicesAsync(Ct)).Presentations);
+        detail = await phone.Client.AddStandardPresentationAsync(id, "Order.pdf", Ct);
+        Assert.Equal(["presentation", "presentation"], detail.Items.Select(i => i.Kind));
+        Assert.Null(detail.LockedBy);
+
+        var refused = await Assert.ThrowsAsync<PortalClientException>(() => phone.Client.AddStandardPresentationAsync(id, "none.pdf", Ct));
+        Assert.Equal(PortalFailure.Refused, refused.Failure);
+        Assert.Contains("no longer in the library", refused.Message, StringComparison.Ordinal);
+        Assert.Equal(PortalFailure.Changed, (await Assert.ThrowsAsync<PortalClientException>(() => phone.Client.MakeStandardAsync(id, 1, "Another title", Ct))).Failure);
+
+        // A portal from before standard presentations does not name them: the app then leaves the choice out.
+        Assert.Null(System.Text.Json.JsonSerializer.Deserialize("""{"templates":[],"bibles":[],"people":[]}""", MemberJsonContext.Default.MemberChoicesDto)!.Presentations);
+    }
+
+    [Fact]
     public async Task A_file_shared_from_the_phone_is_added_to_a_schedule()
     {
         await using var web = await WebFixture.CreateAsync();

@@ -339,6 +339,34 @@ public sealed partial class MobileAppTests
     }
 
     [Fact]
+    public async Task Standard_presentations_are_made_and_added_on_the_schedule_page()
+    {
+        await using var web = await WebFixture.CreateAsync();
+        var (app, _, session) = await LinkedAsync(web);
+        await using var _1 = app;
+        var id = (await session.Client!.CreateScheduleAsync(new NewScheduleRequest(new DateOnly(2027, 3, 7), "Morning service"), Ct)).Id;
+        await session.Client.AddFileAsync(id, "Collection.pdf", "application/pdf", [1, 2], Ct);
+
+        var page = app.Render<Schedule>(p => p.Add(s => s.Id, id));
+        Wait(page, "Collection.pdf");
+        Set(page, "#add-kind", "presentation");
+        Wait(page, "There are no standard presentations yet.");
+
+        // The presentation that was shared to this schedule is kept for later services.
+        page.WaitForAssertion(() => page.FindAll(".item-head")[0].Click());
+        Click(page, "Save as a standard presentation");
+        Wait(page, "Saved as a standard presentation.");
+        page.WaitForAssertion(() => Assert.NotNull(page.Find("#standard-presentations")));
+        page.WaitForAssertion(() => Assert.DoesNotContain(page.FindAll("button"), b => b.TextContent.Trim() == "Save as a standard presentation"));
+
+        // And added again from the list.
+        Click(page, "Add");
+        Wait(page, "Added to the schedule.");
+        page.WaitForAssertion(() => Assert.Equal(2, page.FindAll(".item-head").Count));
+        Assert.Equal(["Collection.pdf"], (await session.Client.ChoicesAsync(Ct)).Presentations);
+    }
+
+    [Fact]
     public async Task A_schedule_is_planned_on_its_page()
     {
         await using var web = await WebFixture.CreateAsync();

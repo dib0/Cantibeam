@@ -7,7 +7,7 @@
 
 <div class="field">
     <label for="@Id">@Label</label>
-    <input id="@Id" type="file" multiple accept="@Accept" aria-describedby="@(Id + "-hint")" @ref="input" @onchange="StartAsync" disabled="@(current is not null)" />
+    <input id="@Id" type="file" multiple="@(!Single)" accept="@Accept" aria-describedby="@(Id + "-hint")" @ref="input" @onchange="StartAsync" disabled="@(current is not null)" />
     <p class="hint" id="@(Id + "-hint")">@Hint</p>
     @if (current is not null)
     {
@@ -30,6 +30,9 @@
     [Parameter] public string? Accept { get; set; }
     [Parameter] public string? Hint { get; set; }
     [Parameter] public int MaxMegabytes { get; set; }
+
+    /// <summary>True when one file is asked for (a file that takes the place of another).</summary>
+    [Parameter] public bool Single { get; set; }
 
     /// <summary>A file arrived: its name and the server's answer (JSON).</summary>
     [Parameter] public EventCallback<(string Name, string Answer)> OnUploaded { get; set; }

@@ -1,4 +1,5 @@
-@* One part of the library (Bibles, or media): the files, uploading and deleting. *@
+@* One part of the library (Bibles, media, or standard presentations): the files, uploading, deleting, and for
+   standard presentations putting a new file in the place of one. *@
 <section class="card" aria-labelledby="@headingId">
     <h2 id="@headingId">@Heading</h2>
     <FileUpload Id="@inputId" Label="@T("Add files")" Url="@Cantibeam.Portal.Api.Uploads.LibraryUrl(Kind)" Accept="@Accept" MaxMegabytes="MaxMegabytes"
@@ -24,21 +25,40 @@
                     @foreach (var file in Files)
                     {
                         <tr>
-                            <th scope="row"><a href="@Link(file.Name)" download>@file.Name</a></th>
+                            <th scope="row"><a href="@Link(file.Name)" download>@Shown(file.Name)</a></th>
                             <td class="num" data-label="@T("Size")">@Size(file.Size)</td>
                             <td data-label="@T("Changed")">@file.Modified.ToLocalTime().ToString("g", System.Globalization.CultureInfo.CurrentCulture)</td>
-                            <td><ConfirmButton Label="@T("Delete")" Question="@F("Delete {0}?", file.Name)" OnConfirm="() => OnDelete.InvokeAsync(file.Name)" /></td>
+                            <td>
+                                @if (AllowReplace)
+                                {
+                                    <button type="button" class="btn btn-small" @onclick="() => Replace(file.Name)" aria-expanded="@(replacing == file.Name ? "true" : "false")"
+                                            aria-label="@F("Replace {0} with a new file", Shown(file.Name))">@T("Replace")</button>
+                                }
+                                <ConfirmButton Label="@T("Delete")" Question="@F("Delete {0}?", Shown(file.Name))" OnConfirm="() => DeleteAsync(file.Name)" />
+                            </td>
                         </tr>
                     }
                 </tbody>
             </table>
         </div>
+        @if (replacing is { } old)
+        {
+            <div class="replace-file">
+                <FileUpload Id="@(inputId + "-replace")" Label="@F("The new file for {0}", Shown(old))" Url="@Cantibeam.Portal.Api.Uploads.ReplacePresentationUrl(old)" Accept="@Accept"
+                            MaxMegabytes="MaxMegabytes" Single="true" Hint="@T("It keeps its name, whatever the new file is called.")"
+                            OnUploaded="ReplacedAsync" OnFailed="(message) => OnFailed.InvokeAsync(message)" />
+                <button type="button" class="btn btn-small" @onclick="() => replacing = null">@T("Cancel")</button>
+            </div>
+        }
     }
 </section>
 
 @code {
     private readonly string headingId = "lib-" + Guid.NewGuid().ToString("N")[..8];
     private readonly string inputId = "upload-" + Guid.NewGuid().ToString("N")[..8];
+
+    // The file that is getting a new one, while its upload field is open.
+    private string? replacing;
 
     [Parameter, EditorRequired] public string Heading { get; set; } = string.Empty;
     [Parameter, EditorRequired] public IReadOnlyList<LibraryFileDto> Files { get; set; } = [];
@@ -52,6 +72,29 @@
     /// <summary>A file was refused or did not arrive: a message for the person.</summary>
     [Parameter] public EventCallback<string> OnFailed { get; set; }
     [Parameter] public EventCallback<string> OnDelete { get; set; }
+
+    /// <summary>True for standard presentations: each file can get a new file in its place.</summary>
+    [Parameter] public bool AllowReplace { get; set; }
+
+    /// <summary>A file got a new file in its place.</summary>
+    [Parameter] public EventCallback OnReplaced { get; set; }
+
+    // A standard presentation goes by its file name; other media show their folder, which says what they are.
+    private static string Shown(string name) => LibraryPath.IsPresentation(name) ? name.Split('/')[^1] : name;
+
+    private void Replace(string name) => replacing = replacing == name ? null : name;
+
+    private async Task ReplacedAsync()
+    {
+        replacing = null;
+        await OnReplaced.InvokeAsync();
+    }
+
+    private async Task DeleteAsync(string name)
+    {
+        replacing = null;
+        await OnDelete.InvokeAsync(name);
+    }
 
     private string Link(string name) => $"/download/library/{(Kind == LibraryFileKind.Bible ? "bible" : "media")}/{string.Join('/', name.Split('/').Select(Uri.EscapeDataString))}";
 

@@ -71,6 +71,8 @@ public static class MemberApiEndpoints
             await ReadAsync(http, json.MoveItemRequest).ConfigureAwait(false) is { } request
                 ? Results.Json(await planner.MoveItemAsync(User(http), id, request.From, request.To, http.RequestAborted).ConfigureAwait(false), json.MemberScheduleDetailDto)
                 : Results.BadRequest());
+        api.MapPost("/schedules/{id:guid}/items/{position:int}/standard", async (HttpContext http, Guid id, int position, MemberPlanner planner, [FromQuery] string? title) =>
+            Results.Json(await planner.MakeStandardAsync(User(http), id, position, title, http.RequestAborted).ConfigureAwait(false), json.MemberScheduleDetailDto));
         api.MapDelete("/schedules/{id:guid}/items/{position:int}", async (HttpContext http, Guid id, int position, MemberPlanner planner, [FromQuery] string? title) =>
             Results.Json(await planner.RemoveItemAsync(User(http), id, position, title, http.RequestAborted).ConfigureAwait(false), json.MemberScheduleDetailDto));
 

@@ -79,6 +79,45 @@ public sealed class ClientErrorTests
     }
 
     [Fact]
+    public async Task Standard_presentations_wait_for_a_portal_that_does_not_know_them_yet()
+    {
+        var root = Directory.CreateTempSubdirectory("cantibeam-oldportal-").FullName;
+        try
+        {
+            using var songs = new SongRepository(Path.Combine(root, "cantibeam.db"));
+            await songs.InitialiseAsync(Ct);
+            Directory.CreateDirectory(Path.Combine(root, "media", "presentations"));
+            await File.WriteAllBytesAsync(Path.Combine(root, "media", "presentations", "Welcome.pptx"), [1, 2], Ct);
+            var known = false;
+            // An older portal takes the name of a standard presentation for one it cannot use.
+            var (client, _, handler) = Client(r => r.Method == HttpMethod.Put
+                ? r.RequestUri!.AbsolutePath.Contains("/presentations/", StringComparison.Ordinal) && !known
+                    ? new HttpResponseMessage(HttpStatusCode.BadRequest) { Content = new StringContent("{\"title\":\"This file name cannot be used.\"}", Encoding.UTF8, "application/json") }
+                    : new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("[{\"name\":\"x\",\"size\":1,\"sha256\":\"\",\"modified\":\"2026-12-30T00:00:00Z\",\"deleted\":false}]", Encoding.UTF8, "application/json") }
+                : new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent(r.Method == HttpMethod.Get ? "[]" : "{\"cursor\":0,\"changed\":[],\"deleted\":[],\"uses\":[],\"more\":false}", Encoding.UTF8, "application/json"),
+                });
+            var engine = new SyncEngine(client, songs, Path.Combine(root, "bibles"), Path.Combine(root, "media"), Path.Combine(root, "sync.json"));
+
+            // The presentation stays here, and the sync does not fail on it; it is offered again at each sync.
+            Assert.Equal(0, (await engine.RunAsync(Ct)).FilesUploaded);
+            Assert.True(File.Exists(Path.Combine(root, "media", "presentations", "Welcome.pptx")));
+            Assert.Equal(0, (await engine.RunAsync(Ct)).FilesUploaded);
+            Assert.Equal(2, handler.Calls.Count(c => c.StartsWith("PUT ", StringComparison.Ordinal) && c.EndsWith("/presentations/Welcome.pptx", StringComparison.Ordinal)));
+
+            // Once the portal knows them, it gets the presentation.
+            known = true;
+            Assert.Equal(1, (await engine.RunAsync(Ct)).FilesUploaded);
+        }
+        finally
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task Songs_from_an_older_portal_keep_their_book_and_number()
     {
         var root = Directory.CreateTempSubdirectory("cantibeam-oldportal-").FullName;

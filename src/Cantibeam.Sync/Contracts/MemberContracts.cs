@@ -30,6 +30,9 @@ public static class MemberApi
 
     /// <summary>The most songs a search returns.</summary>
     public const int MaxSongs = 50;
+
+    /// <summary>The <see cref="NewItemRequest.Type"/> that adds a copy of a standard presentation.</summary>
+    public const string PresentationItem = "presentation";
 }
 
 /// <summary>Who uses the app.</summary>
@@ -63,8 +66,10 @@ public sealed record MemberSectionDto(string Title, IReadOnlyList<string> Lines,
 /// <param name="Text">The words of a Bible passage or an announcement; empty for other items.</param>
 /// <param name="Sections">The lyrics of a song as they are sung in this service; empty for other items.</param>
 /// <param name="SongId">The library song of a song item, when it is linked to one.</param>
+/// <param name="CanBeStandard">True for a presentation that is not a standard presentation of the library (or no longer the same as it), so it can be made one.</param>
 public sealed record MemberItemDto(
-    int Position, string Kind, string Title, string Detail, string Text, IReadOnlyList<MemberSectionDto> Sections, Guid? SongId = null, string Key = "");
+    int Position, string Kind, string Title, string Detail, string Text, IReadOnlyList<MemberSectionDto> Sections, Guid? SongId = null, string Key = "",
+    bool CanBeStandard = false);
 
 /// <summary>A task in a service and who does it.</summary>
 public sealed record MemberRoleDto(Guid Id, string Role, Guid? UserId, string PersonName, bool Mine);
@@ -82,7 +87,9 @@ public sealed record MemberScheduleDetailDto(
 public sealed record MemberPersonDto(Guid Id, string Name);
 
 /// <summary>What a new schedule can start from, and the Bibles for Bible passages.</summary>
-public sealed record MemberChoicesDto(IReadOnlyList<MemberTemplateDto> Templates, IReadOnlyList<string> Bibles, IReadOnlyList<MemberPersonDto> People);
+/// <param name="Presentations">The file names of the standard presentations; null from a portal that has none yet (an older one).</param>
+public sealed record MemberChoicesDto(
+    IReadOnlyList<MemberTemplateDto> Templates, IReadOnlyList<string> Bibles, IReadOnlyList<MemberPersonDto> People, IReadOnlyList<string>? Presentations = null);
 
 /// <summary>A template to start a schedule from.</summary>
 public sealed record MemberTemplateDto(Guid Id, string Name, int ItemCount);
@@ -109,7 +116,7 @@ public sealed record NewScheduleRequest(DateOnly Date, string Title, Guid? Templ
 public sealed record ScheduleChangeRequest(DateOnly? Date = null, string? Title = null, ScheduleStatus? Status = null);
 
 /// <summary>One item to add to a schedule; which fields count depends on <see cref="Type"/>.</summary>
-/// <param name="Type">song, bible, text, countdown or overview.</param>
+/// <param name="Type">song, bible, text, countdown or overview; or presentation, for a copy of the standard presentation named in <see cref="Title"/>.</param>
 /// <param name="Position">Where it goes (1 = first); null for the end.</param>
 public sealed record NewItemRequest(
     string Type, Guid? SongId = null, string? Verses = null, string? Reference = null, string? Bible = null, string? Title = null,

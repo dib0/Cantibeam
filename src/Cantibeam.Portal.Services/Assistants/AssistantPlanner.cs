@@ -162,9 +162,12 @@ public sealed class AssistantPlanner(SongLibraryService songs, LibraryService li
     public Task<IReadOnlyList<AssistantFile>> ListBiblesAsync(Guid userId, CancellationToken cancellationToken = default) =>
         ListFilesAsync(userId, LibraryFileKind.Bible, cancellationToken);
 
-    /// <summary>The pictures and videos in the library ("images/..." and "videos/...").</summary>
-    public Task<IReadOnlyList<AssistantFile>> ListMediaAsync(Guid userId, CancellationToken cancellationToken = default) =>
-        ListFilesAsync(userId, LibraryFileKind.Media, cancellationToken);
+    /// <summary>
+    /// The pictures and videos in the library ("images/..." and "videos/..."). The standard presentations are left
+    /// out: an assistant cannot add a presentation to a schedule.
+    /// </summary>
+    public async Task<IReadOnlyList<AssistantFile>> ListMediaAsync(Guid userId, CancellationToken cancellationToken = default) =>
+        [.. (await ListFilesAsync(userId, LibraryFileKind.Media, cancellationToken).ConfigureAwait(false)).Where(f => !LibraryPath.IsPresentation(f.Name))];
 
     /// <summary>
     /// How often each song was used from <paramref name="from"/> to <paramref name="to"/> (both days included), as

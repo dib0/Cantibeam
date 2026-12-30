@@ -9,7 +9,7 @@
 <div class="page-head">
     <div>
         <h1>@T("Bibles & media")</h1>
-        <p>@T("Bibles, pictures and videos shared with every linked Cantibeam app.")</p>
+        <p>@T("Bibles, pictures, videos and standard presentations shared with every linked Cantibeam app.")</p>
     </div>
 </div>
 <Messages Error="@Vm.Error" Status="@Vm.Status" />
@@ -21,7 +21,12 @@
     <LibrarySection Heading="@T("Pictures and videos")" Files="Vm.Media" Kind="LibraryFileKind.Media" Accept="image/*,video/*"
                     Hint="@T("Backgrounds and other media. Pictures go to images, videos to videos.")" MaxMegabytes="Options.Value.MaxUploadMegabytes"
                     OnUploaded="Vm.UploadedAsync" OnFailed="(message) => Vm.Error = message" OnDelete="(n) => Vm.DeleteAsync(LibraryFileKind.Media, n)" />
-    <p class="hint">@T("A PowerPoint or PDF presentation belongs to a service: add it in the schedule itself, under Add to the schedule.")</p>
+    <LibrarySection Heading="@T("Standard presentations")" Files="Vm.Presentations" Kind="LibraryFileKind.Media" AllowReplace="true"
+                    Accept="@ScheduleEditorViewModel.Accept(ScheduleItemKind.Presentation)"
+                    Hint="@T("PowerPoint and PDF files you show again and again, such as a welcome or the collection. A schedule takes its own copy. When a presentation changes, replace it here: schedules that hold the old one then offer the new one.")"
+                    MaxMegabytes="Options.Value.MaxUploadMegabytes"
+                    OnUploaded="Vm.UploadedAsync" OnReplaced="Vm.ReplacedAsync" OnFailed="(message) => Vm.Error = message" OnDelete="(n) => Vm.DeleteAsync(LibraryFileKind.Media, n)" />
+    <p class="hint">@T("A presentation for one service only is added in the schedule itself, under Add to the schedule.")</p>
 </div>
 
 @code {

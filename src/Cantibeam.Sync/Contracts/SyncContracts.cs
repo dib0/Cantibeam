@@ -132,7 +132,7 @@ public enum LibraryFileKind
     /// <summary>Bible files (the "bibles" folder).</summary>
     Bible,
 
-    /// <summary>Pictures and videos (the "media/images" and "media/videos" folders).</summary>
+    /// <summary>Pictures, videos and standard presentations (the "media/images", "media/videos" and "media/presentations" folders).</summary>
     Media,
 }
 

@@ -21,7 +21,8 @@ public sealed record ScheduleListItem(Guid Id, DateOnly Date, string Title, Sche
 public sealed record DeletedSchedule(Guid Id, DateOnly Date, string Title, int ItemCount, DateTimeOffset DeletedAt, string DeletedBy, DateTimeOffset PurgedAt);
 
 /// <summary>A media file of a schedule.</summary>
-public sealed record ScheduleFileView(Guid Id, string FileName, long Size, string Path);
+/// <param name="Sha256">The hash of its content, to tell whether it is the same file as one in the library.</param>
+public sealed record ScheduleFileView(Guid Id, string FileName, long Size, string Path, string Sha256 = "");
 
 /// <summary>A schedule opened for viewing or editing.</summary>
 /// <param name="Version">Pass back to <see cref="ScheduleService.SaveAsync"/>; a save based on an older version is refused.</param>
@@ -466,6 +467,45 @@ public sealed class ScheduleService(PortalDb portal, OrganisationFiles files, Au
         return ItemFor(OrganisationFiles.SchedulePath(stored), stored.FileName);
     }
 
+    /// <summary>
+    /// Takes a copy of a standard presentation of the library (<paramref name="name"/>, such as
+    /// "presentations/welcome.pptx") for the schedule and returns the item that shows it, for the editor to add. A
+    /// copy, so the service keeps the slides it was planned with when the standard presentation is replaced later.
+    /// The user must hold the edit lock.
+    /// </summary>
+    public async Task<ScheduleItem> AddStandardPresentationAsync(Guid userId, Guid scheduleId, string name, CancellationToken cancellationToken = default)
+    {
+        await using var db = await MemberDbAsync(userId, cancellationToken).ConfigureAwait(false);
+        var schedule = await FindAsync(db, scheduleId, cancellationToken).ConfigureAwait(false);
+        RequireLock(schedule, userId);
+        var organisation = await db.Organisations.SingleAsync(o => o.Id == db.CurrentOrganisationId, cancellationToken).ConfigureAwait(false);
+        var standard = LibraryPath.IsPresentation(name)
+            ? await db.LibraryFiles.AsNoTracking().SingleOrDefaultAsync(f => f.Kind == LibraryFileKind.Media && f.Name == name && !f.Deleted, cancellationToken).ConfigureAwait(false)
+            : null;
+        if (standard?.StoredFileId is not { } contentId || files.Open(organisation, contentId) is not { } content)
+        {
+            throw PortalException.Invalid("This standard presentation is no longer in the library.");
+        }
+
+        StoredFile stored;
+        await using (content.ConfigureAwait(false))
+        {
+            stored = await files.AddAsync(db, organisation, content, name.Split('/')[^1], null, scheduleId, cancellationToken).ConfigureAwait(false);
+        }
+
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch
+        {
+            files.Delete(organisation.Id, stored.Id);
+            throw;
+        }
+
+        return ItemFor(OrganisationFiles.SchedulePath(stored), stored.FileName);
+    }
+
     /// <summary>Opens a media file of a schedule (for previews and downloads); null when it is not the schedule's.</summary>
     public async Task<(Stream Content, string FileName, string ContentType)?> OpenFileAsync(Guid userId, Guid scheduleId, Guid fileId, CancellationToken cancellationToken = default)
     {
@@ -727,7 +767,7 @@ public sealed class ScheduleService(PortalDb portal, OrganisationFiles files, Au
         var own = await db.StoredFiles.AsNoTracking().Where(f => f.ScheduleId == schedule.Id).ToListAsync(cancellationToken).ConfigureAwait(false);
         return new ScheduleDetail(
             schedule.Id, schedule.Date, schedule.Title, schedule.Status, ScheduleFile.ItemsFromJson(schedule.ItemsJson, p => p),
-            [.. own.OrderBy(f => f.FileName, StringComparer.CurrentCultureIgnoreCase).Select(f => new ScheduleFileView(f.Id, f.FileName, f.Size, OrganisationFiles.SchedulePath(f)))],
+            [.. own.OrderBy(f => f.FileName, StringComparer.CurrentCultureIgnoreCase).Select(f => new ScheduleFileView(f.Id, f.FileName, f.Size, OrganisationFiles.SchedulePath(f), f.Sha256))],
             schedule.Version, lockedByOther ? names.GetValueOrDefault(schedule.LockedById!.Value) : null,
             schedule.IsLocked(now) && schedule.LockedById == userId, schedule.Modified, names.GetValueOrDefault(schedule.ModifiedById) ?? string.Empty);
     }

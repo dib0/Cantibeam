@@ -5,6 +5,7 @@ using Cantibeam.Portal.Services.Assistants;
 using Cantibeam.Portal.Services.Library;
 using Cantibeam.Portal.Services.Organisations;
 using Cantibeam.Portal.Services.Planning;
+using Cantibeam.Portal.Services.Storage;
 using Cantibeam.Sync.Contracts;
 
 namespace Cantibeam.Portal.Services.Mobile;
@@ -50,27 +51,39 @@ public sealed class MemberPlanner(
     public async Task<MemberScheduleDetailDto> ScheduleAsync(Guid userId, Guid scheduleId, CancellationToken cancellationToken = default)
     {
         var detail = await schedules.GetAsync(userId, scheduleId, cancellationToken).ConfigureAwait(false);
+        // Only a schedule with presentations needs the library's standard presentations, to tell which are the same.
+        var standards = detail.Items.Any(i => i is PresentationItem)
+            ? (await library.ListPresentationsAsync(userId, cancellationToken).ConfigureAwait(false)).ToDictionary(f => f.Name, f => f.Sha256, StringComparer.Ordinal)
+            : [];
         var tasks = await roles.ListAsync(userId, scheduleId, cancellationToken).ConfigureAwait(false);
         var comments = await notes.ListCommentsAsync(userId, scheduleId, cancellationToken).ConfigureAwait(false);
         var link = await sharing.ShareLinkAsync(userId, scheduleId, cancellationToken).ConfigureAwait(false);
         return new MemberScheduleDetailDto(
             detail.Id, detail.Date, detail.Title, detail.Status, detail.LockedByMe ? null : detail.LockedBy, detail.Modified, detail.ModifiedBy,
-            [.. detail.Items.Select((item, i) => Item(item, i + 1))],
+            [.. detail.Items.Select((item, i) => Item(item, i + 1) with { CanBeStandard = CanBeStandard(item, detail, standards) })],
             [.. tasks.Select(r => new MemberRoleDto(r.Id, r.Role, r.UserId, r.PersonName, r.Mine))],
             [.. comments.Select(c => new MemberCommentDto(c.Id, c.AuthorName, c.Text, c.CreatedAt, c.Mine))],
             link);
     }
 
-    /// <summary>What a new schedule can start from, the Bibles for passages and the members for tasks and notes.</summary>
+    // A presentation with a file of the schedule that is not in the library as a standard presentation, or not the same.
+    private static bool CanBeStandard(ScheduleItem item, ScheduleDetail detail, Dictionary<string, string> standards) =>
+        item is PresentationItem presentation && OrganisationFiles.FileIdOf(presentation.Path) is { } id
+        && detail.Files.FirstOrDefault(f => f.Id == id) is { } file
+        && !(standards.TryGetValue(LibraryPath.PresentationsFolder + "/" + presentation.FileName, out var hash) && hash == file.Sha256);
+
+    /// <summary>What a new schedule can start from, the Bibles for passages, the standard presentations and the members for tasks and notes.</summary>
     public async Task<MemberChoicesDto> ChoicesAsync(Guid userId, CancellationToken cancellationToken = default)
     {
         var templates = await schedules.ListTemplatesAsync(userId, cancellationToken).ConfigureAwait(false);
         var bibles = await library.ListFilesAsync(userId, LibraryFileKind.Bible, cancellationToken).ConfigureAwait(false);
         var people = await roles.PeopleAsync(userId, cancellationToken).ConfigureAwait(false);
+        var presentations = await library.ListPresentationsAsync(userId, cancellationToken).ConfigureAwait(false);
         return new MemberChoicesDto(
             [.. templates.Select(t => new MemberTemplateDto(t.Id, t.Name, t.ItemCount))],
             [.. bibles.Select(b => b.Name).Order(StringComparer.OrdinalIgnoreCase)],
-            [.. people.Select(p => new MemberPersonDto(p.Id, p.Name))]);
+            [.. people.Select(p => new MemberPersonDto(p.Id, p.Name))],
+            [.. presentations.Select(p => p.Name.Split('/')[^1]).Order(StringComparer.OrdinalIgnoreCase)]);
     }
 
     /// <summary>Creates a schedule as a draft: empty, or from a template. Returns it.</summary>
@@ -110,6 +123,17 @@ public sealed class MemberPlanner(
     public async Task<MemberScheduleDetailDto> AddItemAsync(Guid userId, Guid scheduleId, NewItemRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
+        if (string.Equals(request.Type, MemberApi.PresentationItem, StringComparison.OrdinalIgnoreCase))
+        {
+            // A copy of a standard presentation: made once the schedule is taken for editing, as a file of the schedule.
+            var name = LibraryPath.PresentationsFolder + "/" + (request.Title ?? string.Empty).Trim();
+            return await EditAsync(userId, scheduleId, async (_, current) =>
+            {
+                var copy = await schedules.AddStandardPresentationAsync(userId, scheduleId, name, cancellationToken).ConfigureAwait(false);
+                current.Insert(request.Position is { } position ? Math.Clamp(position - 1, 0, current.Count) : current.Count, copy);
+            }, cancellationToken).ConfigureAwait(false);
+        }
+
         var spec = new AssistantItemSpec
         {
             Type = request.Type ?? string.Empty, SongId = request.SongId, Verses = request.Verses, Reference = request.Reference,
@@ -152,6 +176,31 @@ public sealed class MemberPlanner(
         return await EditAsync(userId, scheduleId, async (_, current) =>
             current.Add(await schedules.AddFileAsync(userId, scheduleId, content, name, contentType, cancellationToken).ConfigureAwait(false)),
             cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Makes the presentation at <paramref name="position"/> (from 1) a standard presentation of the library, in the
+    /// place of one of the same name. <paramref name="title"/> is the title the app showed there: when the schedule
+    /// changed meanwhile and another item is at that position, nothing happens. The schedule itself does not change,
+    /// so this needs no edit lock.
+    /// </summary>
+    public async Task<MemberScheduleDetailDto> MakeStandardAsync(Guid userId, Guid scheduleId, int position, string? title, CancellationToken cancellationToken = default)
+    {
+        var detail = await schedules.GetAsync(userId, scheduleId, cancellationToken).ConfigureAwait(false);
+        RequirePosition(position, detail.Items.Count);
+        var item = detail.Items[position - 1];
+        if (title is not null && !string.Equals(item.Title, title, StringComparison.Ordinal))
+        {
+            throw PortalException.Conflict("Someone else changed this schedule in the meantime. Open it again to see their changes.");
+        }
+
+        if (item is not PresentationItem presentation || OrganisationFiles.FileIdOf(presentation.Path) is not { } file)
+        {
+            throw PortalException.Invalid("Only a PowerPoint or PDF presentation can be a standard presentation.");
+        }
+
+        await library.SaveAsStandardAsync(userId, scheduleId, file, cancellationToken).ConfigureAwait(false);
+        return await ScheduleAsync(userId, scheduleId, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Moves the item at position <paramref name="from"/> to position <paramref name="to"/> (both from 1).</summary>

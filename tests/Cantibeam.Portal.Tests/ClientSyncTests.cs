@@ -169,6 +169,40 @@ public sealed class ClientSyncTests
     }
 
     [Fact]
+    public async Task Standard_presentations_travel_with_the_media_library()
+    {
+        await using var web = await WebFixture.CreateAsync();
+        await web.RegisterAsync();
+        using var first = new FakeApp(web, "first");
+        using var second = new FakeApp(web, "second");
+        await first.Songs.InitialiseAsync(Ct);
+        await second.Songs.InitialiseAsync(Ct);
+        await LinkAsync(web, first);
+        await LinkAsync(web, second);
+
+        // Kept on one computer: the portal and the other computer get it.
+        Directory.CreateDirectory(Path.Combine(first.Media, "presentations"));
+        await File.WriteAllBytesAsync(Path.Combine(first.Media, "presentations", "Welcome.pptx"), [1, 2], Ct);
+        Assert.Equal(1, (await first.Engine.RunAsync(Ct)).FilesUploaded);
+        Assert.Equal(1, (await second.Engine.RunAsync(Ct)).FilesDownloaded);
+        Assert.Equal([1, 2], await File.ReadAllBytesAsync(Path.Combine(second.Media, "presentations", "Welcome.pptx"), Ct));
+
+        // Replaced on the portal: both computers get the new file.
+        var owner = await OwnerAsync(web);
+        await using (var scope = web.Services.CreateAsyncScope())
+        {
+            var library = scope.ServiceProvider.GetRequiredService<Services.Library.LibraryService>();
+            Assert.Equal("presentations/Welcome.pptx", Assert.Single(await library.ListPresentationsAsync(owner.Id, Ct)).Name);
+            await library.ReplacePresentationAsync(owner.Id, "presentations/Welcome.pptx", "Welcome 2027.pptx", new MemoryStream([7, 8, 9]), Ct);
+        }
+
+        Assert.Equal(1, (await first.Engine.RunAsync(Ct)).FilesDownloaded);
+        Assert.Equal(1, (await second.Engine.RunAsync(Ct)).FilesDownloaded);
+        Assert.Equal([7, 8, 9], await File.ReadAllBytesAsync(Path.Combine(first.Media, "presentations", "Welcome.pptx"), Ct));
+        Assert.Equal([7, 8, 9], await File.ReadAllBytesAsync(Path.Combine(second.Media, "presentations", "Welcome.pptx"), Ct));
+    }
+
+    [Fact]
     public async Task The_scheduler_reports_its_status_and_notices_a_removed_link()
     {
         await using var web = await WebFixture.CreateAsync();

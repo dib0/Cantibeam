@@ -9,8 +9,19 @@ public static class LibraryPath
     /// <summary>The longest file name accepted.</summary>
     public const int MaxFileNameLength = 200;
 
+    /// <summary>
+    /// The media folder of the standard presentations: PowerPoint and PDF files a church shows again and again, kept
+    /// with the pictures and videos so every linked app has them. An app or portal from before them leaves the
+    /// folder alone, because it does not take its names for valid.
+    /// </summary>
+    public const string PresentationsFolder = "presentations";
+
     /// <summary>The folders a media file may be in.</summary>
-    public static IReadOnlyList<string> MediaFolders { get; } = ["images", "videos"];
+    public static IReadOnlyList<string> MediaFolders { get; } = ["images", "videos", PresentationsFolder];
+
+    /// <summary>True for the library name of a standard presentation ("presentations/welcome.pptx").</summary>
+    public static bool IsPresentation(string? name) =>
+        name is not null && name.StartsWith(PresentationsFolder + "/", StringComparison.Ordinal) && IsValid(LibraryFileKind.Media, name);
 
     // Windows' reserved characters, refused on every system so a name works on every device.
     private static readonly System.Buffers.SearchValues<char> Forbidden = System.Buffers.SearchValues.Create("<>:\"/\\|?*");
@@ -20,7 +31,7 @@ public static class LibraryPath
 
     /// <summary>
     /// True when <paramref name="name"/> is a safe library name for <paramref name="kind"/>: a bare file name for
-    /// Bibles, "images/" or "videos/" and a bare file name for media.
+    /// Bibles, "images/", "videos/" or "presentations/" and a bare file name for media.
     /// </summary>
     public static bool IsValid(LibraryFileKind kind, string? name)
     {

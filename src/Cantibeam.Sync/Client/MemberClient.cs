@@ -63,6 +63,19 @@ public sealed class MemberClient(PortalClient portal)
             r => ReadAsync(r, Json.MemberScheduleDetailDto, cancellationToken), cancellationToken);
     }
 
+    /// <summary>Adds a copy of a standard presentation (its file name, as in <see cref="MemberChoicesDto.Presentations"/>) to the end of a schedule.</summary>
+    public Task<MemberScheduleDetailDto> AddStandardPresentationAsync(Guid scheduleId, string name, CancellationToken cancellationToken = default) =>
+        AddItemAsync(scheduleId, new NewItemRequest(MemberApi.PresentationItem, Title: name), cancellationToken);
+
+    /// <summary>
+    /// Makes the presentation at <paramref name="position"/> a standard presentation, in the place of one of the same
+    /// name; <paramref name="title"/> is the title shown there, so a schedule that changed meanwhile gives no other item.
+    /// </summary>
+    public Task<MemberScheduleDetailDto> MakeStandardAsync(Guid scheduleId, int position, string title, CancellationToken cancellationToken = default) =>
+        portal.SendAsync(
+            () => new HttpRequestMessage(HttpMethod.Post, Api(string.Create(CultureInfo.InvariantCulture, $"schedules/{scheduleId}/items/{position}/standard?title={Uri.EscapeDataString(title ?? string.Empty)}"))),
+            r => ReadAsync(r, Json.MemberScheduleDetailDto, cancellationToken), cancellationToken);
+
     public Task<MemberScheduleDetailDto> MoveItemAsync(Guid scheduleId, int from, int to, CancellationToken cancellationToken = default) =>
         SendAsync(HttpMethod.Post, $"schedules/{scheduleId}/items/move", new MoveItemRequest(from, to), Json.MoveItemRequest, Json.MemberScheduleDetailDto, cancellationToken);
 

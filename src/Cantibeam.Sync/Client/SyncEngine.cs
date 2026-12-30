@@ -165,9 +165,8 @@ public sealed class SyncEngine(PortalClient client, SongRepository songs, string
                     state.Files.Remove(key);
                     deleted++;
                 }
-                else
+                else if (await UploadAsync(kind, name, path!, cancellationToken).ConfigureAwait(false))
                 {
-                    await UploadAsync(kind, name, path!, cancellationToken).ConfigureAwait(false);
                     state.Files[key] = here;
                     uploaded++;
                 }
@@ -198,9 +197,8 @@ public sealed class SyncEngine(PortalClient client, SongRepository songs, string
                     state.Files[key] = await DownloadAsync(kind, name, path!, thereHash!, cancellationToken).ConfigureAwait(false);
                     downloaded++;
                 }
-                else
+                else if (await UploadAsync(kind, name, path!, cancellationToken).ConfigureAwait(false))
                 {
-                    await UploadAsync(kind, name, path!, cancellationToken).ConfigureAwait(false);
                     state.Files[key] = here;
                     uploaded++;
                 }
@@ -253,9 +251,22 @@ public sealed class SyncEngine(PortalClient client, SongRepository songs, string
         }
     }
 
-    private async Task UploadAsync(LibraryFileKind kind, string name, string path, CancellationToken cancellationToken) =>
-        await client.UploadFileAsync(kind, name, () => new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 81920, FileOptions.Asynchronous),
-            new DateTimeOffset(File.GetLastWriteTimeUtc(path), TimeSpan.Zero), cancellationToken).ConfigureAwait(false);
+    // Returns false for a standard presentation that the portal refuses: a portal from before standard presentations
+    // does not know their folder. The file then stays on this computer, and is offered again at each sync until the
+    // portal is brought up to date.
+    private async Task<bool> UploadAsync(LibraryFileKind kind, string name, string path, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await client.UploadFileAsync(kind, name, () => new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 81920, FileOptions.Asynchronous),
+                new DateTimeOffset(File.GetLastWriteTimeUtc(path), TimeSpan.Zero), cancellationToken).ConfigureAwait(false);
+            return true;
+        }
+        catch (PortalClientException ex) when (ex.Failure == PortalFailure.Refused && LibraryPath.IsPresentation(name))
+        {
+            return false;
+        }
+    }
 
     // Downloads to a temporary file, checks the hash, then puts it in place. Returns the hash.
     private async Task<string> DownloadAsync(LibraryFileKind kind, string name, string path, string expectedHash, CancellationToken cancellationToken)
