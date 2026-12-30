@@ -164,7 +164,7 @@ titre pour l'ouvrir ou la fermer.
 | Compte à rebours | Indiquez le nombre de minutes et choisissez *Ajouter*. |
 | Programme du culte | Choisissez *Ajouter*. La diapositive montre les titres des autres éléments et suit le déroulement, elle est donc toujours à jour. Le programme partagé la laisse de côté. |
 | Image, vidéo ou musique | Choisissez *Choisir des fichiers* et sélectionnez un ou plusieurs fichiers sur votre ordinateur. Ils sont stockés chiffrés. |
-| Présentation PowerPoint ou PDF | Choisissez *Choisir des fichiers* et sélectionnez le fichier (.pptx, .ppt, .ppsx, .pps, .odp ou .pdf). Chaque page devient une diapositive. Le fichier est stocké chiffré et accompagne le déroulement : quand Cantibeam l'ouvre, la présentation est à sa place et il n'y a rien à copier à la main. |
+| Présentation PowerPoint ou PDF | Choisissez *Choisir des fichiers* et sélectionnez le fichier (.pptx, .ppt, .ppsx, .pps, .odp ou .pdf). Chaque page devient une diapositive. Le fichier est stocké chiffré et accompagne le déroulement : quand Cantibeam l'ouvre, la présentation est à sa place et il n'y a rien à copier à la main. Au-dessus de l'envoi se trouvent les **présentations standard** de l'organisation, quand il y en a : choisissez *Ajouter* à côté de l'une d'elles pour en mettre une copie dans le déroulement. Une présentation du déroulement qui n'est pas une présentation standard a le bouton *Enregistrer comme présentation standard*, qui la conserve pour les cultes suivants. Quand une présentation standard a été remplacée après que le déroulement en a reçu sa copie, le déroulement indique *La présentation standard est différente* : choisissez *Utiliser la présentation standard* pour reprendre la nouvelle, ou *Remplacer la présentation standard par celle-ci* quand le déroulement a la version la plus récente. L'application Cantibeam pour Android et iPhone a les deux : *Présentation standard* sous *Ajouter au déroulement*, et *Enregistrer comme présentation standard* sur une présentation du déroulement. |
 
 Modifiez l'ordre avec les boutons fléchés (*Monter*, *Descendre*), et retirez un élément avec *Retirer*.
 
@@ -305,9 +305,12 @@ applications liées, à leur prochaine synchronisation).
 - **Bibles** : des fichiers de Bible dans un format que Cantibeam lit, comme Zefania XML.
 - **Images et vidéos** : des arrière-plans et d'autres médias. Les images vont dans *images*, les vidéos dans
   *vidéos*.
+- **Présentations standard** : des fichiers PowerPoint et PDF que vous montrez régulièrement, comme un accueil ou l'offrande. Un déroulement en reçoit sa propre copie, et les applications Cantibeam liées les trouvent dans l'onglet *Médias*, dans le dossier *presentations*.
 
 Choisissez *Ajouter des fichiers* pour envoyer des fichiers, et *Supprimer* pour supprimer un fichier (également
 des applications liées). Les fichiers sont stockés chiffrés.
+
+Quand une présentation standard change, choisissez *Remplacer* à côté d'elle et sélectionnez le nouveau fichier : elle garde son nom, quel que soit le nom du nouveau fichier. Les déroulements qui ont déjà l'ancienne la gardent jusqu'à ce que quelqu'un y choisisse *Utiliser la présentation standard* ; un culte déjà préparé ne change donc pas de lui-même.
 
 ## Notes
 

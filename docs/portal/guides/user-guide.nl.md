@@ -157,7 +157,7 @@ te openen of te sluiten.
 | Aftelklok | Vul het aantal minuten in en kies *Toevoegen*. |
 | Orde van dienst | Kies *Toevoegen*. De dia toont de titels van de andere onderdelen en volgt de liturgie, dus hij is altijd bijgewerkt. De gedeelde orde van dienst laat hem weg. |
 | Afbeelding, video of muziek | Kies *Bestanden kiezen* en selecteer een of meer bestanden op je computer. Ze worden versleuteld opgeslagen. |
-| PowerPoint- of PDF-presentatie | Kies *Bestanden kiezen* en selecteer het bestand (.pptx, .ppt, .ppsx, .pps, .odp of .pdf). Elke pagina wordt een dia. Het bestand wordt versleuteld opgeslagen en gaat mee met de liturgie: als Cantibeam die opent, staat de presentatie op haar plaats en hoef je niets zelf te kopiëren. |
+| PowerPoint- of PDF-presentatie | Kies *Bestanden kiezen* en selecteer het bestand (.pptx, .ppt, .ppsx, .pps, .odp of .pdf). Elke pagina wordt een dia. Het bestand wordt versleuteld opgeslagen en gaat mee met de liturgie: als Cantibeam die opent, staat de presentatie op haar plaats en hoef je niets zelf te kopiëren. Boven het uploaden staan de **standaardpresentaties** van de organisatie, als die er zijn: kies *Toevoegen* naast een presentatie om er een kopie van in de liturgie te zetten. Een presentatie in de liturgie die geen standaardpresentatie is, heeft de knop *Als standaardpresentatie opslaan*, waarmee je hem bewaart voor latere diensten. Is een standaardpresentatie vervangen nadat de liturgie haar kopie kreeg, dan meldt de liturgie *De standaardpresentatie is anders*: kies *Standaardpresentatie gebruiken* om de nieuwe over te nemen, of *Standaardpresentatie door deze vervangen* als de liturgie de nieuwere versie heeft. De Cantibeam-app voor Android en iPhone heeft beide: *Standaardpresentatie* onder *Aan de liturgie toevoegen*, en *Als standaardpresentatie opslaan* bij een presentatie in de liturgie. |
 
 Verander de volgorde met de pijlknoppen (*Omhoog verplaatsen*, *Omlaag verplaatsen*) en haal een onderdeel weg
 met *Verwijderen*.
@@ -295,9 +295,12 @@ apps, bij hun volgende synchronisatie).
 - **Bijbels**: bijbelbestanden in een formaat dat Cantibeam kan lezen, zoals Zefania XML.
 - **Afbeeldingen en video's**: achtergronden en andere media. Afbeeldingen gaan naar *afbeeldingen*, video's naar
   *video's*.
+- **Standaardpresentaties**: PowerPoint- en PDF-bestanden die je steeds opnieuw toont, zoals een welkom of de collecte. Een liturgie krijgt er een eigen kopie van, en gekoppelde Cantibeam-apps vinden ze op het tabblad *Media*, in de map *presentations*.
 
 Kies *Bestanden toevoegen* om te uploaden, en *Verwijderen* om een bestand te verwijderen (ook uit de gekoppelde
 apps). Bestanden worden versleuteld opgeslagen.
+
+Verandert een standaardpresentatie, kies dan *Vervangen* ernaast en selecteer het nieuwe bestand: de naam blijft dezelfde, hoe het nieuwe bestand ook heet. Liturgieën die de oude al hebben, houden die totdat iemand daar *Standaardpresentatie gebruiken* kiest; een dienst die al gepland is, verandert dus niet vanzelf.
 
 ## Notities
 

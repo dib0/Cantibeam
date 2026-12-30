@@ -116,7 +116,7 @@ Each song is noted when it goes live (using it again within six hours counts onc
 
 ### Media, presentations and timers
 
-The **Media** tab adds pictures, image groups (several pictures as one item, one slide each), videos, music, PDF and PowerPoint presentations, announcements and countdowns. It also lists the files in Cantibeam's media folder, where pictures and videos imported from Quelea are kept.
+The **Media** tab adds pictures, image groups (several pictures as one item, one slide each), videos, music, PDF and PowerPoint presentations, announcements and countdowns. It also lists the files in Cantibeam's media folder, where pictures and videos imported from Quelea are kept. A presentation you show again and again can be kept as a **standard presentation**: right-click it in the schedule and choose **Save as a standard presentation**. A copy goes to the folder *presentations* of the media folder, so it is on the Media tab for later services, and with a Cantibeam Portal every linked computer gets it. Saving one of the same name replaces it, after asking.
 
 For a slideshow before the service, add an image group, then **Edit item** on it: turn on **Next picture after** a number of seconds and **Start again after the last picture**. When it goes live the pictures move on by themselves, round and round, until something else goes live; black or the logo holds it, and Next or Previous still work. The timing is saved with the schedule. A presentation (PowerPoint or PDF) has the same two settings under **Edit item**, and an announcement has them in its own window.
 

@@ -152,7 +152,7 @@ it.
 | Countdown | Fill in the number of minutes and choose *Add*. |
 | Order of service | Choose *Add*. The slide shows the titles of the other items and follows the schedule, so it is always up to date. The shared order of service leaves it out. |
 | Picture, video or music | Choose *Choose files* and pick one or more files from your computer. They are stored encrypted. |
-| PowerPoint or PDF presentation | Choose *Choose files* and pick the file (.pptx, .ppt, .ppsx, .pps, .odp or .pdf). Each page becomes a slide. The file is stored encrypted and goes along with the schedule: when Cantibeam opens it, the presentation is in its place and nothing has to be copied by hand. |
+| PowerPoint or PDF presentation | Choose *Choose files* and pick the file (.pptx, .ppt, .ppsx, .pps, .odp or .pdf). Each page becomes a slide. The file is stored encrypted and goes along with the schedule: when Cantibeam opens it, the presentation is in its place and nothing has to be copied by hand. Above the upload are the organisation's **standard presentations**, when there are any: choose *Add* next to one to put a copy of it in the schedule. A presentation in the schedule that is not a standard presentation has the button *Save as a standard presentation*, which keeps it for later services. When a standard presentation was replaced after the schedule took its copy, the schedule says *The standard presentation is different*: choose *Use the standard presentation* to take the new one over, or *Replace the standard presentation with this one* when the schedule has the newer version. The Cantibeam app for Android and iPhone has both: *Standard presentation* under *Add to the schedule*, and *Save as a standard presentation* on a presentation in the schedule. |
 
 Change the order with the arrow buttons (*Move up*, *Move down*), and take an item out with *Remove*.
 
@@ -275,8 +275,11 @@ Choose *Save* to keep your changes, or *Delete* to remove the song (also from th
 
 - **Bibles**: Bible files in a format Cantibeam reads, such as Zefania XML.
 - **Pictures and videos**: backgrounds and other media. Pictures go to *images*, videos to *videos*.
+- **Standard presentations**: PowerPoint and PDF files you show again and again, such as a welcome or the collection. A schedule takes its own copy of one, and linked Cantibeam apps find them on the *Media* tab, in the folder *presentations*.
 
 Choose *Add files* to upload, and *Delete* to remove a file (also from the linked apps). Files are stored encrypted.
+
+When a standard presentation changes, choose *Replace* next to it and pick the new file: it keeps its name, whatever the new file is called. Schedules that already hold the old one keep it until someone chooses *Use the standard presentation* there, so a service that is planned already does not change by itself.
 
 ## Notes
 

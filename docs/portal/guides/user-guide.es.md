@@ -160,7 +160,7 @@ o cerrarla.
 | Cuenta atrás | Rellene el número de minutos y elija *Añadir*. |
 | Orden del culto | Elija *Añadir*. La diapositiva muestra los títulos de los demás elementos y sigue el programa, así que siempre está al día. El orden del culto compartido la omite. |
 | Imagen, vídeo o música | Elija *Elegir archivos* y seleccione uno o varios archivos de su ordenador. Se guardan cifrados. |
-| Presentación de PowerPoint o PDF | Elija *Elegir archivos* y seleccione el archivo (.pptx, .ppt, .ppsx, .pps, .odp o .pdf). Cada página se convierte en una diapositiva. El archivo se guarda cifrado y acompaña al programa: cuando Cantibeam lo abre, la presentación está en su sitio y no hay que copiar nada a mano. |
+| Presentación de PowerPoint o PDF | Elija *Elegir archivos* y seleccione el archivo (.pptx, .ppt, .ppsx, .pps, .odp o .pdf). Cada página se convierte en una diapositiva. El archivo se guarda cifrado y acompaña al programa: cuando Cantibeam lo abre, la presentación está en su sitio y no hay que copiar nada a mano. Encima de la subida están las **presentaciones estándar** de la organización, cuando las hay: elija *Añadir* junto a una para poner una copia en el programa. Una presentación del programa que no es una presentación estándar tiene el botón *Guardar como presentación estándar*, que la conserva para cultos posteriores. Cuando una presentación estándar se ha reemplazado después de que el programa recibiera su copia, el programa indica *La presentación estándar es diferente*: elija *Usar la presentación estándar* para tomar la nueva, o *Reemplazar la presentación estándar por esta* cuando el programa tiene la versión más reciente. La aplicación de Cantibeam para Android y iPhone tiene ambas: *Presentación estándar* en *Añadir al programa*, y *Guardar como presentación estándar* en una presentación del programa. |
 
 Cambie el orden con los botones de flecha (*Subir*, *Bajar*) y saque un elemento con *Quitar*.
 
@@ -294,9 +294,12 @@ vinculadas, en su siguiente sincronización).
 
 - **Biblias**: archivos de Biblia en un formato que Cantibeam lee, como Zefania XML.
 - **Imágenes y vídeos**: fondos y otros medios. Las imágenes van a *imágenes*, los vídeos a *vídeos*.
+- **Presentaciones estándar**: archivos de PowerPoint y PDF que se muestran una y otra vez, como una bienvenida o la ofrenda. Un programa recibe su propia copia, y las aplicaciones de Cantibeam vinculadas las encuentran en la pestaña *Multimedia*, en la carpeta *presentations*.
 
 Elija *Añadir archivos* para subir archivos, y *Eliminar* para borrar un archivo (también de las aplicaciones
 vinculadas). Los archivos se guardan cifrados.
+
+Cuando una presentación estándar cambie, elija *Reemplazar* junto a ella y seleccione el archivo nuevo: conserva su nombre, se llame como se llame el archivo nuevo. Los programas que ya tienen la antigua la conservan hasta que alguien elija allí *Usar la presentación estándar*; un culto ya preparado no cambia por sí solo.
 
 ## Notas
 

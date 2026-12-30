@@ -163,7 +163,7 @@ Wählen Sie seine Überschrift, um ihn zu öffnen oder zu schließen.
 | Countdown | Geben Sie die Anzahl der Minuten ein und wählen Sie *Hinzufügen*. |
 | Gottesdienstordnung | Wählen Sie *Hinzufügen*. Die Folie zeigt die Titel der anderen Elemente und folgt dem Ablauf, ist also immer aktuell. Die geteilte Gottesdienstordnung lässt sie weg. |
 | Bild, Video oder Musik | Wählen Sie *Dateien auswählen* und wählen Sie eine oder mehrere Dateien auf Ihrem Computer aus. Sie werden verschlüsselt gespeichert. |
-| PowerPoint- oder PDF-Präsentation | Wählen Sie *Dateien auswählen* und wählen Sie die Datei aus (.pptx, .ppt, .ppsx, .pps, .odp oder .pdf). Jede Seite wird eine Folie. Die Datei wird verschlüsselt gespeichert und kommt mit dem Ablauf mit: Wenn Cantibeam ihn öffnet, steht die Präsentation an ihrem Platz, und Sie müssen nichts von Hand kopieren. |
+| PowerPoint- oder PDF-Präsentation | Wählen Sie *Dateien auswählen* und wählen Sie die Datei aus (.pptx, .ppt, .ppsx, .pps, .odp oder .pdf). Jede Seite wird eine Folie. Die Datei wird verschlüsselt gespeichert und kommt mit dem Ablauf mit: Wenn Cantibeam ihn öffnet, steht die Präsentation an ihrem Platz, und Sie müssen nichts von Hand kopieren. Über dem Hochladen stehen die **Standardpräsentationen** der Organisation, wenn es welche gibt: Wählen Sie *Hinzufügen* neben einer Präsentation, um eine Kopie davon in den Ablauf zu setzen. Eine Präsentation im Ablauf, die keine Standardpräsentation ist, hat die Schaltfläche *Als Standardpräsentation speichern*, mit der Sie sie für spätere Gottesdienste aufbewahren. Wurde eine Standardpräsentation ersetzt, nachdem der Ablauf seine Kopie erhalten hat, meldet der Ablauf *Die Standardpräsentation ist anders*: Wählen Sie *Standardpräsentation verwenden*, um die neue zu übernehmen, oder *Standardpräsentation durch diese ersetzen*, wenn der Ablauf die neuere Fassung hat. Die Cantibeam-App für Android und iPhone hat beides: *Standardpräsentation* unter *Zum Ablauf hinzufügen* und *Als Standardpräsentation speichern* bei einer Präsentation im Ablauf. |
 
 Die Reihenfolge ändern Sie mit den Pfeiltasten (*Nach oben verschieben*, *Nach unten verschieben*), und mit
 *Entfernen* nehmen Sie ein Element heraus.
@@ -301,9 +301,12 @@ verknüpften Apps, bei ihrer nächsten Synchronisierung).
 
 - **Bibeln**: Bibeldateien in einem Format, das Cantibeam lesen kann, etwa Zefania XML.
 - **Bilder und Videos**: Hintergründe und andere Medien. Bilder kommen zu *Bilder*, Videos zu *Videos*.
+- **Standardpräsentationen**: PowerPoint- und PDF-Dateien, die Sie immer wieder zeigen, etwa eine Begrüßung oder die Kollekte. Ein Ablauf erhält davon eine eigene Kopie, und verknüpfte Cantibeam-Apps finden sie auf der Registerkarte *Medien*, im Ordner *presentations*.
 
 Wählen Sie *Dateien hinzufügen*, um hochzuladen, und *Löschen*, um eine Datei zu entfernen (auch aus den verknüpften
 Apps). Dateien werden verschlüsselt gespeichert.
+
+Ändert sich eine Standardpräsentation, wählen Sie daneben *Ersetzen* und wählen Sie die neue Datei aus: Der Name bleibt gleich, wie auch immer die neue Datei heißt. Abläufe, die schon die alte haben, behalten sie, bis jemand dort *Standardpräsentation verwenden* wählt; ein bereits geplanter Gottesdienst ändert sich also nicht von selbst.
 
 ## Notizen
 
