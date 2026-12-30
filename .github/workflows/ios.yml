@@ -158,14 +158,22 @@ jobs:
             echo "::warning::No crash report was written for the app"
           fi
           exit 1
+      # What the simulator said, apart and first: small, so it is there also when the upload of the app stalls.
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: cantibeam-ios-diagnostics
+          path: |
+            ios-simulator.png
+            ios-console.txt
+            ios-crash.ips
+            ios-crash.txt
+          if-no-files-found: ignore
+      # The app is a zip file already: packing it again only makes the upload slower.
       - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: cantibeam-ios-simulator
-          path: |
-            ios-simulator.png
-            cantibeam-ios-simulator.zip
-            ios-console.txt
-            ios-crash.ips
-            ios-crash.txt
+          path: cantibeam-ios-simulator.zip
+          compression-level: 0
           if-no-files-found: ignore
