@@ -268,6 +268,10 @@ volgorde van de onderdelen (bijvoorbeeld `Verse 1, Chorus, Verse 2, Chorus`) en 
 *Liedbundel* en *Nummer* geven de plaats van het lied in een liedbundel, zoals Opwekking 733. De liederenlijst toont
 die na de titel, en Cantibeam toont hem vóór de titel in de voettekst van het lied.
 
+*Links om te luisteren* bevat webadressen van een opname van het lied, één per regel: YouTube, Spotify, Apple Music of een andere site. In de Cantibeam-app voor Android en iPhone zijn het knoppen onder *Luisteren*, bij het lied en bij het lied in een liturgie, zodat een muzikant kan oefenen met de versie die je bedoelt. Alleen webadressen worden geaccepteerd.
+
+In die app leest een muzikant de akkoorden op zijn eigen manier: kies *Met akkoorden*, stel dan de toonsoort in met − en +, kies een *Capo* (de getoonde akkoorden zijn dan de akkoorden die je speelt, en de app zegt in welke toonsoort), kies *Cijfers* voor het Nashville-cijfersysteem (als het lied onder *Details* een toonsoort heeft), of *Twee kolommen*. De telefoon onthoudt toonsoort en capo per lied, en cijfers en kolommen voor elk lied; de weergave van anderen verandert niet.
+
 ### Opnieuw indelen
 
 *Opnieuw indelen* verdeelt de liedtekst, en alle vertalingen, over dia's met hetzelfde aantal regels. Kies het

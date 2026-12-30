@@ -106,7 +106,7 @@ Cantibeam reads Zefania XML Bibles (the format Quelea uses) and simple OSIS file
 
 ### Chords and song sheets
 
-Chord lines above the lyrics are kept with the song. The stage view can show them (Options > Display > Show chords on the stage view).
+Chord lines above the lyrics are kept with the song. The stage view can show them (Options > Display > Show chords on the stage view). Under **Details** in the song editor, **Links to listen** takes web addresses of a recording (YouTube or Spotify, for example), one per line. With a Cantibeam Portal, musicians find them with the song in the Cantibeam app on their phone, where each of them also reads the chords in their own key, with a capo, as Nashville numbers or in two columns.
 
 The stage view also shows the time, how long the live item has been on screen and how long the service has been going (from the first item that went live). To tell the musicians something, press the stage button in the live panel (or **Projection > Message to the stage...**), type for example "one more chorus" and press Enter: it shows in a red band on the stage view only, until you take it off. The clock and timers can be turned off under Options > Display. **Library > Print song sheet...** and **File > Print song sheets for schedule...** make a printable page with or without chords, optionally transposed; print it from your browser or save it as PDF.
 

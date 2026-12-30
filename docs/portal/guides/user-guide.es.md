@@ -267,6 +267,10 @@ orden de las secciones (por ejemplo `Verse 1, Chorus, Verse 2, Chorus`) y notas.
 *Himnario* y *Número* indican el lugar de la canción en un himnario, por ejemplo Himnario Bautista 125. La lista de
 canciones lo muestra después del título, y Cantibeam lo muestra antes del título en el pie de la canción.
 
+*Enlaces para escuchar* contiene direcciones web de una grabación de la canción, una por línea: YouTube, Spotify, Apple Music o cualquier otro sitio. En la aplicación de Cantibeam para Android y iPhone son botones bajo *Escuchar*, junto a la canción y junto a la canción en un programa, para que un músico pueda ensayar con la versión deseada. Solo se aceptan direcciones web.
+
+En esa aplicación un músico lee los acordes a su manera: elija *Con acordes*, ajuste la tonalidad con − y +, elija una *Cejilla* (los acordes mostrados son entonces los que se tocan, y la aplicación indica en qué tonalidad), elija *Números* para el sistema de números de Nashville (cuando la canción tiene una tonalidad en *Detalles*), o *Dos columnas*. El teléfono recuerda la tonalidad y la cejilla de cada canción, y los números y las columnas para todas las canciones; la vista de los demás no cambia.
+
 ### Reorganizar
 
 *Reorganizar* divide la letra, y todas las traducciones, en diapositivas con el mismo número de líneas. Elija el

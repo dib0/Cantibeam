@@ -274,6 +274,10 @@ Reihenfolge der Abschnitte (zum Beispiel `Verse 1, Chorus, Verse 2, Chorus`) und
 *Liederbuch* und *Nummer* geben die Stelle des Liedes in einem Liederbuch an, etwa Evangelisches Gesangbuch 316. Die
 Liederliste zeigt sie nach dem Titel, und Cantibeam zeigt sie in der Fußzeile des Liedes vor dem Titel.
 
+*Links zum Anhören* enthält Webadressen einer Aufnahme des Liedes, eine pro Zeile: YouTube, Spotify, Apple Music oder eine andere Seite. In der Cantibeam-App für Android und iPhone sind es Schaltflächen unter *Anhören*, beim Lied und beim Lied in einem Ablauf, damit Musiker mit der Fassung üben können, die Sie meinen. Nur Webadressen werden angenommen.
+
+In dieser App lesen Musiker die Akkorde auf ihre eigene Weise: Wählen Sie *Mit Akkorden*, stellen Sie dann die Tonart mit − und + ein, wählen Sie einen *Kapodaster* (die gezeigten Akkorde sind dann die, die gespielt werden, und die App nennt die Tonart), wählen Sie *Zahlen* für das Nashville-Zahlensystem (wenn das Lied unter *Details* eine Tonart hat) oder *Zwei Spalten*. Das Telefon merkt sich Tonart und Kapodaster für jedes Lied, und Zahlen und Spalten für alle Lieder; die Ansicht anderer ändert sich nicht.
+
 ### Neu gliedern
 
 *Neu gliedern* teilt den Liedtext und alle Übersetzungen in Folien mit gleich vielen Zeilen auf. Wählen Sie die

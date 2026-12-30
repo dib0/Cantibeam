@@ -251,6 +251,10 @@ example `Verse 1, Chorus, Verse 2, Chorus`) and notes.
 *Song book* and *Number* hold the song's place in a song book, such as Opwekking 733. The song list shows it after the
 title, and Cantibeam shows it before the title in the song's footer.
 
+*Links to listen* holds web addresses of a recording of the song, one per line: YouTube, Spotify, Apple Music or any other site. In the Cantibeam app for Android and iPhone they are buttons under *Listen*, with the song and with the song in a schedule, so a musician can practise with the version you mean. Only web addresses are accepted.
+
+In that app a musician reads the chords their own way: choose *With chords*, then set the key with − and +, choose a *Capo* (the chords shown are then the ones to play, and the app says in which key), choose *Numbers* for the Nashville number system (when the song has a key under *Details*), or *Two columns*. The phone remembers key and capo for each song, and numbers and columns for every song; nobody else's view changes.
+
 ### Reformatting
 
 *Reformat* splits the lyrics, and all translations, into slides with the same number of lines. Choose the number

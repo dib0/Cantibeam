@@ -277,6 +277,10 @@ l'ordre des sections (par exemple `Verse 1, Chorus, Verse 2, Chorus`) et des not
 *Recueil* et *Numéro* indiquent la place du chant dans un recueil, par exemple Arc-en-Ciel 245. La liste des chants
 l'affiche après le titre, et Cantibeam l'affiche avant le titre dans le pied de page du chant.
 
+*Liens pour écouter* contient les adresses web d'un enregistrement du chant, une par ligne : YouTube, Spotify, Apple Music ou tout autre site. Dans l'application Cantibeam pour Android et iPhone, ce sont des boutons sous *Écouter*, avec le chant et avec le chant dans un déroulement, pour qu'un musicien puisse répéter avec la version voulue. Seules les adresses web sont acceptées.
+
+Dans cette application, un musicien lit les accords à sa façon : choisissez *Avec accords*, puis réglez la tonalité avec − et +, choisissez un *Capodastre* (les accords affichés sont alors ceux à jouer, et l'application indique dans quelle tonalité), choisissez *Chiffres* pour le système de chiffres de Nashville (quand le chant a une tonalité sous *Détails*), ou *Deux colonnes*. Le téléphone retient la tonalité et le capodastre de chaque chant, et les chiffres et les colonnes pour tous les chants ; l'affichage des autres ne change pas.
+
 ### Remettre en forme
 
 *Remettre en forme* répartit les paroles, et toutes les traductions, en diapositives ayant le même nombre de
