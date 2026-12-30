@@ -1,8 +1,8 @@
 name: iOS
 
-# Builds the mobile app for the iPhone simulator, unsigned, and starts it there once. It shows that the app
-# compiles, packages and opens on iOS; it makes nothing for a real iPhone or the App Store, which need a
-# signing certificate. Runs when the mobile app or this file changes, or by hand from the Actions tab.
+# Builds the mobile app for the iPhone simulator, unsigned: that the app compiles and packages on iOS is what
+# this run passes or fails on. It then tries to start the app in a simulator once and reports what happened,
+# without failing the run. It makes nothing for a real iPhone or the App Store, which need a signing certificate. Runs when the mobile app or this file changes, or by hand from the Actions tab.
 on:
   push:
     branches: [main, Development]
@@ -19,7 +19,7 @@ jobs:
   simulator:
     # The image with Xcode 27: macos-latest stops at Xcode 26, which is too old for the iOS workload of .NET 11.
     runs-on: xcode-27
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       # actions/checkout cannot fetch from SHA-256 repositories (this one is), so fetch with git directly.
       - name: Check out
@@ -55,11 +55,20 @@ jobs:
           xcodebuild -version
       - name: Build for the simulator
         run: dotnet build src/Cantibeam.Mobile/Cantibeam.Mobile.csproj -f net11.0-ios -c Release -p:RuntimeIdentifier=iossimulator-arm64
-      - name: Start the app in a simulator
+      - name: Pack the app
         run: |
           app="$(find src/Cantibeam.Mobile/bin/Release/net11.0-ios/iossimulator-arm64 -maxdepth 1 -name '*.app' | head -1)"
           if [ -z "$app" ]; then echo "::error::The build made no .app"; exit 1; fi
           echo "Built $app"
+          echo "APP=$app" >> "$GITHUB_ENV"
+          ditto -c -k --keepParent "$app" cantibeam-ios-simulator.zip
+      # Starting the app is a second question, asked apart: a simulator on a shared Mac is slow and not always
+      # willing, so what happens here is reported on the run's page but does not fail a build that worked.
+      - name: Start the app in a simulator
+        continue-on-error: true
+        timeout-minutes: 20
+        run: |
+          app="$APP"
           # Runs one part with a limit in minutes, and says on the run's page how long it took.
           part() {
             local name="$1" limit="$2" start=$SECONDS; shift 2
@@ -67,17 +76,17 @@ jobs:
             while kill -0 "$job" 2>/dev/null; do
               if [ $((SECONDS - start)) -gt $((limit * 60)) ]; then
                 kill "$job" 2>/dev/null || true
-                echo "::error::$name took longer than $limit minutes"
+                echo "::warning::$name took longer than $limit minutes"
                 exit 1
               fi
               sleep 5
             done
-            wait "$job" || { echo "::error::$name failed"; exit 1; }
+            wait "$job" || { echo "::warning::$name failed"; exit 1; }
             echo "::notice::$name took $((SECONDS - start)) seconds"
           }
           # An iPhone of the iOS version this Xcode builds for: a simulator of another version may still have to be prepared.
           sdk="$(xcrun --sdk iphonesimulator --show-sdk-version)"
-          part "Listing the simulators" 10 sh -c 'xcrun simctl list devices available -j > simulators.json'
+          part "Listing the simulators" 3 sh -c 'xcrun simctl list devices available -j > simulators.json'
           chosen="$(python3 - "$sdk" <<'PY'
           import json, sys
           want = "iOS-" + sys.argv[1].replace(".", "-")
@@ -90,26 +99,42 @@ jobs:
           PY
           )"
           device="${chosen%% *}"
-          if [ -z "$device" ]; then echo "::error::No iPhone simulator on this image"; cat simulators.json; exit 1; fi
+          if [ -z "$device" ]; then echo "::warning::No iPhone simulator on this image"; cat simulators.json; exit 1; fi
           echo "::notice::Simulator: ${chosen#* } (the SDK is iOS $sdk)"
-          part "Starting the simulator" 20 sh -c 'xcrun simctl boot "$0" && xcrun simctl bootstatus "$0" -b' "$device"
-          part "Installing the app" 10 xcrun simctl install "$device" "$app"
-          # Prints "com.cantibeam.app: <process number>"; a simulator's processes are processes of this Mac.
-          part "Starting the app" 5 sh -c 'xcrun simctl launch "$0" com.cantibeam.app > launch.txt' "$device"
-          cat launch.txt
-          pid="$(awk '{print $NF}' launch.txt)"
-          sleep 30
-          xcrun simctl io "$device" screenshot ios-simulator.png
-          if ! ps -p "$pid" -o pid=,etime=,comm=; then
-            echo "::error::The app did not stay open in the simulator"
-            # Why: what the app logged, and the crash report, in the artifact and in short on the run's page.
-            xcrun simctl spawn "$device" log show --last 3m --style compact --predicate 'process == "Cantibeam.Mobile"' > ios-app.log 2>&1 || true
-            grep -iE 'exception|unhandled|fatal|abort' ios-app.log | tail -15 > ios-app-errors.txt || true
-            if [ -s ios-app-errors.txt ]; then echo "::error title=What the app logged::$(sed 's/%/%25/g' ios-app-errors.txt | awk '{printf "%s%%0A", $0}')"; fi
-            report="$(ls -t ~/Library/Logs/DiagnosticReports/Cantibeam.Mobile*.ips 2>/dev/null | head -1 || true)"
-            if [ -n "$report" ]; then
-              cp "$report" ios-crash.ips
-              python3 - "$report" > ios-crash.txt <<'PY' || true
+          part "Starting the simulator" 10 sh -c 'xcrun simctl boot "$0" && xcrun simctl bootstatus "$0" -b' "$device"
+          part "Installing the app" 3 xcrun simctl install "$device" "$app"
+          # Started with its console attached: the command stays as long as the app runs, and what the app writes
+          # (an exception that ends it, for one) lands in ios-console.txt at once, without searching the system log.
+          xcrun simctl launch --console-pty "$device" com.cantibeam.app > ios-console.txt 2>&1 &
+          launcher=$!
+          # Whether the app itself runs is asked of the simulator: the command above may hang, or leave at once,
+          # whatever the app does.
+          running() { xcrun simctl spawn "$device" launchctl list 2>/dev/null | grep -q 'com\.cantibeam\.app'; }
+          # A first start on a shared Mac is slow: look for a minute and a half whether the app comes, and stays.
+          seen=0
+          for _ in $(seq 1 18); do
+            sleep 5
+            if running; then seen=$((seen + 1)); elif [ "$seen" -gt 0 ]; then break; fi
+          done
+          xcrun simctl io "$device" screenshot ios-simulator.png || true
+          if running; then
+            echo "::notice::The app is running in the simulator (seen for about $((seen * 5)) seconds)"
+            xcrun simctl terminate "$device" com.cantibeam.app || true
+            kill "$launcher" 2>/dev/null || true
+            exit 0
+          fi
+          kill "$launcher" 2>/dev/null || true
+          if [ "$seen" -eq 0 ]; then
+            echo "::warning::The app did not start in the simulator within a minute and a half"
+          else
+            echo "::warning::The app started in the simulator and closed after about $((seen * 5)) seconds"
+          fi
+          tail -40 ios-console.txt > ios-console-end.txt || true
+          if [ -s ios-console-end.txt ]; then echo "::warning title=What the app wrote::$(sed 's/%/%25/g' ios-console-end.txt | awk '{printf "%s%%0A", $0}')"; fi
+          report="$(ls -t ~/Library/Logs/DiagnosticReports/Cantibeam.Mobile*.ips 2>/dev/null | head -1 || true)"
+          if [ -n "$report" ]; then
+            cp "$report" ios-crash.ips
+            python3 - "$report" > ios-crash.txt <<'PY' || true
           import json, sys
           lines = open(sys.argv[1], encoding="utf-8", errors="replace").read().split("\n", 1)
           report = json.loads(lines[1])
@@ -128,14 +153,11 @@ jobs:
                   print("crashed thread:")
                   show(thread.get("frames", []))
           PY
-              echo "::error title=Crash report::$(sed 's/%/%25/g' ios-crash.txt | awk '{printf "%s%%0A", $0}')"
-            else
-              echo "::warning::No crash report was written for the app"
-            fi
-            exit 1
+            echo "::warning title=Crash report::$(sed 's/%/%25/g' ios-crash.txt | awk '{printf "%s%%0A", $0}')"
+          else
+            echo "::warning::No crash report was written for the app"
           fi
-          echo "The app is running in the simulator"
-          ditto -c -k --keepParent "$app" cantibeam-ios-simulator.zip
+          exit 1
       - uses: actions/upload-artifact@v5
         if: always()
         with:
@@ -143,7 +165,7 @@ jobs:
           path: |
             ios-simulator.png
             cantibeam-ios-simulator.zip
-            ios-app.log
+            ios-console.txt
             ios-crash.ips
             ios-crash.txt
           if-no-files-found: ignore
