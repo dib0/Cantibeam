@@ -572,6 +572,9 @@
                   <MenuItem Header="When it goes live..." Command="{Binding EditItemActionsCommand}">
                     <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Timer}" /></MenuItem.Icon>
                   </MenuItem>
+                  <MenuItem x:Name="StandardPresentationMenu" Header="Save as a standard presentation" IsVisible="{Binding IsPresentationSelected}" Command="{Binding SaveAsStandardPresentationCommand}">
+                    <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Presentation}" /></MenuItem.Icon>
+                  </MenuItem>
                   <MenuItem x:Name="SheetMusicMenu" Header="Show the sheet music" ToggleType="CheckBox" IsChecked="{Binding IsSheetMusicShown, Mode=OneWay}" IsVisible="{Binding CanChooseVerses}" Command="{Binding ToggleSheetMusicCommand}" />
                   <MenuItem Header="Choose sheet music..." IsVisible="{Binding CanChooseVerses}" Command="{Binding ChooseSheetMusicCommand}">
                     <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Music}" /></MenuItem.Icon>

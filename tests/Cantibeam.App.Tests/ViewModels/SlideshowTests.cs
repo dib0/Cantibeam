@@ -336,6 +336,65 @@ public class SlideshowTests
     });
 
     [Fact]
+    public Task A_presentation_is_kept_as_a_standard_presentation() => UI.Run(async () =>
+    {
+        using var h = await MainHarness.CreateAsync();
+        var vm = h.Vm;
+        var folder = h.Data.Services.Paths.PresentationsDirectory;
+        Assert.False(vm.IsPresentationSelected);
+        Assert.False(vm.SaveAsStandardPresentationCommand.CanExecute(null));
+        await vm.SaveAsStandardPresentationCommand.ExecuteAsync(null);
+        var deck = Deck(h);
+        vm.InsertItem(deck, 0);
+        Assert.True(vm.IsPresentationSelected);
+        Assert.True(vm.SaveAsStandardPresentationCommand.CanExecute(null));
+
+        // Without its file there is nothing to keep.
+        await vm.SaveAsStandardPresentationCommand.ExecuteAsync(null);
+        Assert.Contains("cannot be kept as a standard presentation", vm.StatusText, StringComparison.Ordinal);
+        Assert.False(File.Exists(Path.Combine(folder, "news.pdf")));
+
+        // A copy goes to the folder of the media library that the Media tab shows and a portal shares.
+        File.WriteAllBytes(deck.Path, [1, 2]);
+        File.SetLastWriteTimeUtc(deck.Path, DateTime.UtcNow.AddDays(-30));
+        await vm.SaveAsStandardPresentationCommand.ExecuteAsync(null);
+        Assert.Equal([1, 2], File.ReadAllBytes(Path.Combine(folder, "news.pdf")));
+        Assert.True(DateTime.UtcNow - File.GetLastWriteTimeUtc(Path.Combine(folder, "news.pdf")) < TimeSpan.FromMinutes(5));
+        Assert.Contains("is a standard presentation now", vm.StatusText, StringComparison.Ordinal);
+        Assert.Empty(h.Dialogs.Confirms);
+        Assert.Contains(vm.MediaFolders, f => f.ToString() == "presentations");
+
+        // A changed one takes its place, after asking.
+        File.WriteAllBytes(deck.Path, [3, 4, 5]);
+        h.Dialogs.ConfirmResults.Enqueue(false);
+        await vm.SaveAsStandardPresentationCommand.ExecuteAsync(null);
+        Assert.Equal([1, 2], File.ReadAllBytes(Path.Combine(folder, "news.pdf")));
+        Assert.Equal(("Standard presentation", "Replace"), (h.Dialogs.Confirms[^1].Title, h.Dialogs.Confirms[^1].ConfirmText));
+        h.Dialogs.ConfirmResults.Enqueue(true);
+        await vm.SaveAsStandardPresentationCommand.ExecuteAsync(null);
+        Assert.Equal([3, 4, 5], File.ReadAllBytes(Path.Combine(folder, "news.pdf")));
+
+        // The standard presentation itself, added from the Media tab, is one already.
+        vm.InsertItem(new PresentationItem(Path.Combine(folder, "news.pdf")), 0);
+        await vm.SaveAsStandardPresentationCommand.ExecuteAsync(null);
+        Assert.Contains("is a standard presentation already", vm.StatusText, StringComparison.Ordinal);
+        Assert.Equal(2, h.Dialogs.Confirms.Count);
+
+        // A copy that cannot be written is reported, not thrown.
+        var blocked = new PresentationItem(h.Data.File("blocked.pdf"));
+        File.WriteAllBytes(blocked.Path, [6]);
+        Directory.CreateDirectory(Path.Combine(folder, "blocked.pdf"));
+        vm.InsertItem(blocked, 0);
+        await vm.SaveAsStandardPresentationCommand.ExecuteAsync(null);
+        Assert.Contains("could not be kept as a standard presentation", vm.StatusText, StringComparison.Ordinal);
+
+        // Only presentations: another item has no such choice.
+        vm.InsertItem(new TextItem("Welcome", "Hello"), 0);
+        Assert.False(vm.IsPresentationSelected);
+        Assert.False(vm.SaveAsStandardPresentationCommand.CanExecute(null));
+    });
+
+    [Fact]
     public Task An_item_gets_a_name_of_its_own_in_the_schedule() => UI.Run(async () =>
     {
         using var h = await MainHarness.CreateAsync();

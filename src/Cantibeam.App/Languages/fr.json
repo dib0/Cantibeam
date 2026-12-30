@@ -1548,5 +1548,12 @@
   "Fade (0.5 s)": "Fondu (0,5 s)",
   "Calm fade (1.2 s)": "Fondu calme (1,2 s)",
   "Very slow fade (3 s)": "Fondu très lent (3 s)",
-  "How one slide changes into the next on the projector: at once, or fading from quick to slow. A theme can have a transition of its own.": "Comment une diapositive passe à la suivante sur le projecteur : immédiatement, ou en fondu de rapide à lent. Un thème peut avoir sa propre transition."
+  "How one slide changes into the next on the projector: at once, or fading from quick to slow. A theme can have a transition of its own.": "Comment une diapositive passe à la suivante sur le projecteur : immédiatement, ou en fondu de rapide à lent. Un thème peut avoir sa propre transition.",
+  "Save as a standard presentation": "Enregistrer comme présentation standard",
+  "Standard presentation": "Présentation standard",
+  "“{0}” cannot be kept as a standard presentation: its file is missing, or its name cannot be used.": "« {0} » ne peut pas être conservé comme présentation standard : son fichier manque, ou son nom ne peut pas être utilisé.",
+  "“{0}” is a standard presentation already.": "« {0} » est déjà une présentation standard.",
+  "There is a standard presentation “{0}” already. Replace it with this one?": "Il existe déjà une présentation standard « {0} ». La remplacer par celle-ci ?",
+  "“{0}” could not be kept as a standard presentation: {1}": "« {0} » n'a pas pu être conservé comme présentation standard : {1}",
+  "“{0}” is a standard presentation now: find it on the Media tab, in the folder presentations.": "« {0} » est maintenant une présentation standard : elle se trouve dans l'onglet Médias, dans le dossier presentations."
 }

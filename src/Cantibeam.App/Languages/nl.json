@@ -1548,5 +1548,12 @@
   "Fade (0.5 s)": "Overvloeien (0,5 s)",
   "Calm fade (1.2 s)": "Rustig overvloeien (1,2 s)",
   "Very slow fade (3 s)": "Zeer langzaam overvloeien (3 s)",
-  "How one slide changes into the next on the projector: at once, or fading from quick to slow. A theme can have a transition of its own.": "Hoe de ene dia op het projectiescherm overgaat in de volgende: direct, of overvloeiend van snel tot langzaam. Een thema kan een eigen overgang hebben."
+  "How one slide changes into the next on the projector: at once, or fading from quick to slow. A theme can have a transition of its own.": "Hoe de ene dia op het projectiescherm overgaat in de volgende: direct, of overvloeiend van snel tot langzaam. Een thema kan een eigen overgang hebben.",
+  "Save as a standard presentation": "Als standaardpresentatie opslaan",
+  "Standard presentation": "Standaardpresentatie",
+  "“{0}” cannot be kept as a standard presentation: its file is missing, or its name cannot be used.": "“{0}” kan niet als standaardpresentatie worden bewaard: het bestand ontbreekt of de naam kan niet worden gebruikt.",
+  "“{0}” is a standard presentation already.": "“{0}” is al een standaardpresentatie.",
+  "There is a standard presentation “{0}” already. Replace it with this one?": "Er is al een standaardpresentatie “{0}”. Vervangen door deze?",
+  "“{0}” could not be kept as a standard presentation: {1}": "“{0}” kon niet als standaardpresentatie worden bewaard: {1}",
+  "“{0}” is a standard presentation now: find it on the Media tab, in the folder presentations.": "“{0}” is nu een standaardpresentatie: je vindt hem op het tabblad Media, in de map presentations."
 }

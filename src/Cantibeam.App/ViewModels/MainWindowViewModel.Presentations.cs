@@ -66,6 +66,63 @@ public sealed partial class MainWindowViewModel
         Document.Edit(item, () => named.Name = before, () => named.Name = after);
     }
 
+    /// <summary>Whether the selected item is a presentation, which can be kept as a standard presentation.</summary>
+    public bool IsPresentationSelected => SelectedScheduleItem is PresentationItem;
+
+    /// <summary>
+    /// Keeps the file of the selected presentation as a standard presentation: a copy in the folder "presentations"
+    /// of the media library, where the Media tab lists it for later services and a portal shares it with the other
+    /// computers. A standard presentation of the same name is replaced, after asking: the way to bring one up to date.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(IsPresentationSelected))]
+    private async Task SaveAsStandardPresentationAsync()
+    {
+        if (SelectedScheduleItem is not PresentationItem item)
+        {
+            return;
+        }
+
+        var name = item.FileName;
+        var folder = _services.Paths.PresentationsDirectory;
+        var target = System.IO.Path.Combine(folder, name);
+        if (!Cantibeam.Sync.Contracts.LibraryPath.IsValidFileName(name) || !File.Exists(item.Path))
+        {
+            StatusText = Loc.F("“{0}” cannot be kept as a standard presentation: its file is missing, or its name cannot be used.", name);
+            return;
+        }
+
+        if (string.Equals(System.IO.Path.GetFullPath(item.Path), System.IO.Path.GetFullPath(target), StringComparison.OrdinalIgnoreCase))
+        {
+            StatusText = Loc.F("“{0}” is a standard presentation already.", name);
+            return;
+        }
+
+        if (File.Exists(target)
+            && !await _dialogs.ConfirmAsync(Loc.T("Standard presentation"), Loc.F("There is a standard presentation “{0}” already. Replace it with this one?", name), Loc.T("Replace")))
+        {
+            return;
+        }
+
+        try
+        {
+            await Task.Run(() =>
+            {
+                Directory.CreateDirectory(folder);
+                File.Copy(item.Path, target, overwrite: true);
+                // Changed now, whatever the age of the file it came from: a sync takes this one over the portal's.
+                File.SetLastWriteTimeUtc(target, DateTime.UtcNow);
+            });
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            StatusText = Loc.F("“{0}” could not be kept as a standard presentation: {1}", name, ex.Message);
+            return;
+        }
+
+        await RefreshMediaAsync();
+        StatusText = Loc.F("“{0}” is a standard presentation now: find it on the Media tab, in the folder presentations.", name);
+    }
+
     private bool CanRenameSlide() => IsPresentationPreviewed && ScheduleItems.Contains(Preview.Item!);
 
     /// <summary>

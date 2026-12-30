@@ -25,6 +25,13 @@ public sealed class AppPaths
     public string MediaDirectory => Path.Combine(Root, "media");
     public string ImagesDirectory => Path.Combine(MediaDirectory, "images");
     public string VideosDirectory => Path.Combine(MediaDirectory, "videos");
+
+    /// <summary>
+    /// The standard presentations: PowerPoint and PDF files that are shown again and again. Part of the media folder,
+    /// so the Media tab lists them, backups take them along and a portal shares them with the other computers.
+    /// </summary>
+    public string PresentationsDirectory => Path.Combine(MediaDirectory, "presentations");
+
     /// <summary>Copies of sheet music that songs of the library use.</summary>
     public string SheetMusicDirectory => Path.Combine(MediaDirectory, "sheets");
     public string SchedulesDirectory => Path.Combine(Root, "schedules");
