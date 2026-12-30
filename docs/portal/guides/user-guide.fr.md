@@ -232,6 +232,31 @@ choisissez une *Tâche*, choisissez le membre sous *Qui* (ou *Quelqu'un sans com
 *Ajouter une tâche*. Tout membre peut le faire, même pendant que quelqu'un d'autre modifie le déroulement. Chaque
 membre voit ses propres tâches dans les cultes à venir sous *Mes prochaines tâches* dans la *Vue d'ensemble*.
 
+Un membre répond à une tâche par *Je le fais* ou *Je ne peux pas* : sous *Mes prochaines tâches* dans la *Vue d'ensemble*, sur
+la page du déroulement, ou dans l'application sur un téléphone. Le déroulement montre chaque réponse. *Tâches qui
+demandent quelqu'un d'autre* dans la vue d'ensemble liste les tâches dont le membre ne peut pas, pour tous ceux qui planifient.
+
+Sous *Jours où je suis absent* dans la vue d'ensemble (dans l'application : *Plus > Jours où je suis absent*), un membre note
+quand il n'est pas là. La personne qui donne une tâche voit *Absent ce jour-là* à côté de ce membre, pas la raison.
+
+Les membres peuvent proposer un chant pour un culte : dans l'application, avec *Proposer pour un culte* sur la page
+d'un chant ou *Proposer* dans la recherche de chants d'un déroulement. La page du déroulement liste les *Chants
+proposés* ; la personne qui modifie le déroulement choisit *Ajouter* ou écarte la proposition.
+
+### L'application pendant un culte
+
+- *Suivre* dans un déroulement de l'application montre un élément à la fois, en grand. Balayez ou utilisez les flèches
+  pour continuer ; l'écran reste allumé, et *Défiler tout seul* fait avancer la page à la vitesse choisie. Un
+  déroulement ouvert une fois se lit aussi sans connexion (le téléphone garde les huit derniers).
+- *Ma note* sur la page d'un chant est une note pour vous-même, comme un capo ou une intro. Vous seul la lisez, aussi
+  avec le chant dans un déroulement.
+- *Plus > Télécommande* pilote Cantibeam sur l'ordinateur de l'église : diapositive ou élément suivant et précédent,
+  écran noir, masquer le contenu et logo. Saisissez l'adresse et le jeton de commande depuis *Options > Réseau* dans
+  Cantibeam ; le téléphone doit être sur le même réseau. Les commandes vont directement à cet ordinateur, pas par le
+  portail.
+- Avec les notifications activées, l'application signale aussi une nouvelle tâche, la rappelle deux jours avant, et
+  signale qu'une personne a modifié un culte où vous avez une tâche.
+
 ### Partager l'ordre du culte
 
 Les musiciens et les lecteurs n'ont souvent pas de compte. Sur la page d'un déroulement, choisissez *Partager* puis
@@ -240,6 +265,12 @@ paroles et les passages bibliques, et peut choisir *Avec accords* (pour les musi
 PDF*.
 
 *Nouveau lien* crée un nouveau lien ; l'ancien ne fonctionne plus. *Arrêter le partage* met fin au lien immédiatement.
+
+*Télécharger en PDF* et *Télécharger en Word* sur cette page donnent la même chose en fichier à imprimer ou à
+transmettre : le déroulement sur la première page, puis chaque chant sur sa propre page, avec les accords quand *Avec
+accords* est choisi. Les membres trouvent les mêmes fichiers sous *Imprimer pour les musiciens* sur la page du
+déroulement. Le fichier Word peut être modifié avant l'impression. Le PDF contient les lettres des langues d'Europe
+occidentale ; pour d'autres écritures, utilisez le fichier Word.
 
 ## Chants
 

@@ -210,6 +210,30 @@ Under *Who does what* on a schedule's page, note who leads, preaches, reads or d
 can do this, also while someone else edits the schedule. Each member sees their own tasks in coming services under *My
 next tasks* on the *Overview*.
 
+A member answers a task with *I will do it* or *I cannot*: under *My next tasks* on the *Overview*, on the schedule's
+page, or in the app on a phone. The schedule shows each answer. *Tasks that need someone else* on the overview lists the
+tasks whose member cannot, for everyone who plans.
+
+Under *Days I am away* on the overview (in the app: *More > Days I am away*) a member notes when they are not there.
+Whoever gives a task sees *Away that day* next to that member, not the reason.
+
+Members can propose a song for a service: in the app, with *Propose for a service* on a song's page or *Propose* in a
+schedule's song search. The schedule's page lists the *Proposed songs*; whoever edits the schedule chooses *Add* to
+put one in, or sets it aside.
+
+### The app during a service
+
+- *Read along* on a schedule in the app shows one item at a time, large. Swipe or use the arrows to go on; the screen
+  stays on, and *Scroll by itself* moves the page at the speed you choose. A schedule you opened once can be read
+  without a connection (the phone keeps the last eight).
+- *My note* on a song's page is a note for yourself, such as a capo or an intro. Only you read it, also with the song
+  in a schedule.
+- *More > Remote control* drives Cantibeam on the church computer: next and previous slide or item, black screen, hide
+  content and logo. Enter the address and the control token from *Options > Network* in Cantibeam; the phone must be
+  on the same network. Commands go straight to that computer, not through the portal.
+- With notifications on, the app also tells about a new task, reminds two days before it, and tells when someone
+  changed a service you have a task in.
+
 ### Sharing the order of service
 
 Musicians and readers often have no account. On a schedule's page, choose *Share* and *Make a share link*. Anyone with
@@ -217,6 +241,11 @@ the link sees a read-only page with the order of service, the lyrics and the Bib
 chords* (for the band) and *Print or save as PDF*.
 
 *New link* makes a new link; the old one stops working. *Stop sharing* ends the link at once.
+
+*Download as PDF* and *Download as Word* on that page give the same as a file to print or pass on: the order of service
+on the first page, then every song on a page of its own, with chords when *With chords* is chosen. Members find the
+same files under *Print for musicians* on the schedule's page. The Word file can be changed before printing. The PDF
+holds the letters of Western European languages; for other scripts, use the Word file.
 
 ## Songs
 

@@ -225,6 +225,30 @@ een *Taak*, kies onder *Wie* het lid (of *Iemand zonder account* en een naam) en
 dit, ook terwijl iemand anders de liturgie bewerkt. Elk lid ziet zijn eigen taken in komende diensten onder *Mijn
 volgende taken* op het *Overzicht*.
 
+Een lid beantwoordt een taak met *Ik doe het* of *Ik kan niet*: onder *Mijn volgende taken* op het *Overzicht*, op de
+pagina van de liturgie, of in de app op een telefoon. De liturgie toont elk antwoord. *Taken waarvoor iemand anders
+nodig is* op het overzicht toont de taken waarvan het lid niet kan, voor iedereen die plant.
+
+Onder *Dagen dat ik weg ben* op het overzicht (in de app: *Meer > Dagen dat ik weg ben*) noteert een lid wanneer het er
+niet is. Wie een taak geeft, ziet *Die dag afwezig* bij dat lid, niet de reden.
+
+Leden kunnen een lied voorstellen voor een dienst: in de app, met *Voorstellen voor een dienst* op de pagina van een
+lied of *Voorstellen* bij het zoeken van een lied in een liturgie. De pagina van de liturgie toont de *Voorgestelde
+liederen*; wie de liturgie bewerkt, kiest *Toevoegen* of legt het voorstel terzijde.
+
+### De app tijdens een dienst
+
+- *Meelezen* bij een liturgie in de app toont één onderdeel tegelijk, groot. Veeg of gebruik de pijlen om verder te
+  gaan; het scherm blijft aan, en *Vanzelf scrollen* schuift de pagina op met de snelheid die je kiest. Een liturgie
+  die je één keer hebt geopend, lees je ook zonder verbinding (de telefoon bewaart de laatste acht).
+- *Mijn notitie* op de pagina van een lied is een notitie voor jezelf, zoals een capo of een intro. Alleen jij leest
+  die, ook bij het lied in een liturgie.
+- *Meer > Afstandsbediening* bedient Cantibeam op de kerkcomputer: volgende en vorige dia of onderdeel, zwart scherm,
+  inhoud verbergen en logo. Voer het adres en het besturingstoken in uit *Opties > Netwerk* in Cantibeam; de telefoon
+  moet op hetzelfde netwerk zitten. Opdrachten gaan rechtstreeks naar die computer, niet via het portaal.
+- Met meldingen aan meldt de app ook een nieuwe taak, herinnert twee dagen ervoor, en meldt wanneer iemand een dienst
+  wijzigde waarin je een taak hebt.
+
 ### De orde van dienst delen
 
 Muzikanten en lezers hebben vaak geen account. Kies op de pagina van een liturgie *Delen* en *Deellink maken*.
@@ -232,6 +256,12 @@ Iedereen met de link ziet een alleen-lezen pagina met de orde van dienst, de lie
 *Met akkoorden* kiezen (voor de band) en *Afdrukken of opslaan als pdf*.
 
 *Nieuwe link* maakt een nieuwe link; de oude werkt dan niet meer. *Stoppen met delen* beëindigt de link meteen.
+
+*Downloaden als pdf* en *Downloaden als Word* op die pagina geven hetzelfde als bestand om af te drukken of door te
+sturen: de orde van dienst op de eerste pagina, daarna elk lied op een eigen pagina, met akkoorden als *Met akkoorden*
+is gekozen. Leden vinden dezelfde bestanden onder *Afdrukken voor muzikanten* op de pagina van de liturgie. Het
+Word-bestand kun je aanpassen voor het afdrukken. De pdf bevat de letters van West-Europese talen; gebruik voor andere
+schriften het Word-bestand.
 
 ## Liederen
 

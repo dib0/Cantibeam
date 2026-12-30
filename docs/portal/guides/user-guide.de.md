@@ -231,6 +231,32 @@ einen Namen) und wählen Sie *Aufgabe hinzufügen*. Jedes Mitglied kann das, auc
 bearbeitet. Jedes Mitglied sieht seine eigenen Aufgaben in kommenden Gottesdiensten unter *Meine nächsten Aufgaben* in
 der *Übersicht*.
 
+Ein Mitglied beantwortet eine Aufgabe mit *Ich mache es* oder *Ich kann nicht*: unter *Meine nächsten Aufgaben* in der
+*Übersicht*, auf der Seite des Ablaufs oder in der App auf dem Telefon. Der Ablauf zeigt jede Antwort. *Aufgaben, die
+jemand anderen brauchen* in der Übersicht nennt die Aufgaben, deren Mitglied nicht kann, für alle, die planen.
+
+Unter *Tage, an denen ich weg bin* in der Übersicht (in der App: *Mehr > Tage, an denen ich weg bin*) trägt ein
+Mitglied ein, wann es nicht da ist. Wer eine Aufgabe vergibt, sieht *An dem Tag abwesend* bei diesem Mitglied, nicht den
+Grund.
+
+Mitglieder können ein Lied für einen Gottesdienst vorschlagen: in der App, mit *Für einen Gottesdienst vorschlagen*
+auf der Seite eines Liedes oder *Vorschlagen* in der Liedsuche eines Ablaufs. Die Seite des Ablaufs nennt die
+*Vorgeschlagenen Lieder*; wer den Ablauf bearbeitet, wählt *Hinzufügen* oder legt den Vorschlag beiseite.
+
+### Die App während eines Gottesdienstes
+
+- *Mitlesen* bei einem Ablauf in der App zeigt einen Punkt nach dem anderen, groß. Wischen Sie oder nutzen Sie die
+  Pfeile; der Bildschirm bleibt an, und *Von selbst scrollen* bewegt die Seite im gewählten Tempo. Ein Ablauf, den Sie
+  einmal geöffnet haben, lässt sich ohne Verbindung lesen (das Telefon behält die letzten acht).
+- *Meine Notiz* auf der Seite eines Liedes ist eine Notiz für Sie selbst, etwa ein Kapodaster oder ein Vorspiel. Nur
+  Sie lesen sie, auch beim Lied in einem Ablauf.
+- *Mehr > Fernbedienung* steuert Cantibeam auf dem Gemeindecomputer: nächste und vorherige Folie oder Punkt, schwarzer
+  Bildschirm, Inhalt ausblenden und Logo. Geben Sie die Adresse und das Steuerungs-Token aus *Optionen > Netzwerk* in
+  Cantibeam ein; das Telefon muss im selben Netzwerk sein. Befehle gehen direkt an diesen Computer, nicht über das
+  Portal.
+- Mit eingeschalteten Benachrichtigungen meldet die App auch eine neue Aufgabe, erinnert zwei Tage vorher und meldet,
+  wenn jemand einen Gottesdienst geändert hat, in dem Sie eine Aufgabe haben.
+
 ### Den Ablauf teilen
 
 Musiker und Lesende haben oft kein Konto. Wählen Sie auf der Seite eines Ablaufs *Teilen* und *Link zum Teilen
@@ -239,6 +265,12 @@ und können *Mit Akkorden* (für die Band) und *Drucken oder als PDF speichern* 
 
 *Neuer Link* erstellt einen neuen Link; der alte funktioniert dann nicht mehr. *Nicht mehr teilen* beendet den Link
 sofort.
+
+*Als PDF herunterladen* und *Als Word herunterladen* auf dieser Seite geben dasselbe als Datei zum Drucken oder
+Weitergeben: den Ablauf auf der ersten Seite, dann jedes Lied auf einer eigenen Seite, mit Akkorden, wenn *Mit
+Akkorden* gewählt ist. Mitglieder finden dieselben Dateien unter *Für Musiker drucken* auf der Seite des Ablaufs. Die
+Word-Datei lässt sich vor dem Drucken anpassen. Die PDF-Datei enthält die Buchstaben westeuropäischer Sprachen; für
+andere Schriften nehmen Sie die Word-Datei.
 
 ## Lieder
 

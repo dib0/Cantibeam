@@ -223,6 +223,30 @@ una *Tarea*, elija el miembro en *Quién* (o *Alguien sin cuenta* y un nombre) y
 miembro puede hacerlo, también mientras otra persona edita el programa. Cada miembro ve sus propias tareas en los
 próximos cultos en *Mis próximas tareas* en *Resumen*.
 
+Un miembro responde a una tarea con *Lo hago* o *No puedo*: en *Mis próximas tareas* del *Resumen*, en la página del
+programa o en la aplicación del teléfono. El programa muestra cada respuesta. *Tareas que necesitan a otra persona* en
+el resumen lista las tareas cuyo miembro no puede, para todos los que planifican.
+
+En *Días que estoy fuera* del resumen (en la aplicación: *Más > Días que estoy fuera*) un miembro anota cuándo no
+está. Quien asigna una tarea ve *Ausente ese día* junto a ese miembro, no el motivo.
+
+Los miembros pueden proponer una canción para un culto: en la aplicación, con *Proponer para un culto* en la página de
+una canción o *Proponer* en la búsqueda de canciones de un programa. La página del programa lista las *Canciones
+propuestas*; quien edita el programa elige *Añadir* o deja la propuesta de lado.
+
+### La aplicación durante un culto
+
+- *Seguir la lectura* en un programa de la aplicación muestra un elemento cada vez, en grande. Deslice o use las
+  flechas para seguir; la pantalla permanece encendida, y *Desplazar solo* mueve la página a la velocidad elegida. Un
+  programa que abrió una vez se lee también sin conexión (el teléfono guarda los últimos ocho).
+- *Mi nota* en la página de una canción es una nota para usted, como una cejilla o una introducción. Solo usted la
+  lee, también con la canción en un programa.
+- *Más > Control remoto* maneja Cantibeam en el ordenador de la iglesia: diapositiva o elemento siguiente y anterior,
+  pantalla en negro, ocultar el contenido y logotipo. Introduzca la dirección y el token de control de *Opciones > Red*
+  en Cantibeam; el teléfono debe estar en la misma red. Las órdenes van directamente a ese ordenador, no por el portal.
+- Con las notificaciones activadas, la aplicación avisa también de una tarea nueva, la recuerda dos días antes y avisa
+  cuando alguien cambió un culto en el que tiene una tarea.
+
 ### Compartir el orden del culto
 
 Los músicos y lectores a menudo no tienen cuenta. En la página de un programa, elija *Compartir* y *Crear un enlace
@@ -231,6 +255,12 @@ pasajes bíblicos, y puede elegir *Con acordes* (para la banda) e *Imprimir o gu
 
 *Enlace nuevo* crea un enlace nuevo; el antiguo deja de funcionar. *Dejar de compartir* termina el enlace de
 inmediato.
+
+*Descargar como PDF* y *Descargar como Word* en esa página dan lo mismo como archivo para imprimir o compartir: el
+orden del culto en la primera página y después cada canción en su propia página, con acordes si se eligió *Con
+acordes*. Los miembros encuentran los mismos archivos en *Imprimir para los músicos* en la página del programa. El
+archivo de Word se puede cambiar antes de imprimir. El PDF contiene las letras de las lenguas de Europa occidental;
+para otras escrituras, use el archivo de Word.
 
 ## Canciones
 
