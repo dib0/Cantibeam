@@ -52,7 +52,45 @@ public sealed partial class SongEditorViewModel(CurrentUser user, SongLibrarySer
         CanTranslate = await songs.CanTranslateAsync(id).ConfigureAwait(false);
         Languages = await songs.TranslationLanguagesAsync(id).ConfigureAwait(false);
         SongBooks = await songs.SongBooksAsync(id).ConfigureAwait(false);
+        (_ownWords, _wordsLanguage) = await songs.OwnWordsAsync(id).ConfigureAwait(false);
     });
+
+    // The organisation's own words, added to the standard word list.
+    private string _ownWords = string.Empty;
+    private string _wordsLanguage = string.Empty;
+
+    /// <summary>Writes the words of the word list as they are in that list: in the title, the lyrics and the translations.</summary>
+    public void CorrectWords()
+    {
+        Error = null;
+        var (corrected, fixes) = SongLibraryService.CorrectWords(Song, _ownWords, _wordsLanguage);
+        if (fixes.Count == 0)
+        {
+            Status = PortalText.T("Every word is written as in the word list.");
+            return;
+        }
+
+        _beforeWords = Song;
+        CanUndoWords = true;
+        Song = corrected;
+        Status = PortalText.F("Corrected: {0}. Save to keep it.",
+            string.Join(", ", fixes.Take(8).Select(f => f.Times > 1 ? $"{f.From} → {f.To} ({f.Times}×)" : $"{f.From} → {f.To}")) + (fixes.Count > 8 ? ", ..." : string.Empty));
+    }
+
+    private Song? _beforeWords;
+
+    /// <summary>True after <see cref="CorrectWords"/> changed the song, until that is undone or the song is saved.</summary>
+    [ObservableProperty]
+    public partial bool CanUndoWords { get; set; }
+
+    /// <summary>Gives the song back as it was before the last check of capitals; what was typed since goes too.</summary>
+    public void UndoCorrectWords()
+    {
+        if (_beforeWords is { } before)
+        {
+            (Song, _beforeWords, CanUndoWords, Status) = (before, null, false, null);
+        }
+    }
 
     /// <summary>Library songs that look like the new song; set by <see cref="SaveAsync"/>, which then saves nothing.</summary>
     [ObservableProperty]
@@ -83,6 +121,9 @@ public sealed partial class SongEditorViewModel(CurrentUser user, SongLibrarySer
         return await RunAsync(async id =>
         {
             Song.SyncId = await songs.SaveAsync(id, Song).ConfigureAwait(false);
+            (_beforeWords, CanUndoWords) = (null, false);
+            // The page shows the links as they are kept: "youtu.be/abc" became a full address.
+            Song.Links = SongLinks.Clean(Song.Links);
             _saved = Snapshot(Song);
             OnPropertyChanged(nameof(Exists));
         }, "The song was saved.").ConfigureAwait(false);

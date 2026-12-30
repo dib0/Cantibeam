@@ -1558,5 +1558,12 @@
   "“{0}” is a standard presentation now: find it on the Media tab, in the folder presentations.": "« {0} » est maintenant une présentation standard : elle se trouve dans l'onglet Médias, dans le dossier presentations.",
   "Links to listen": "Liens pour écouter",
   "This is not a web address: {0}": "Ceci n'est pas une adresse web : {0}",
-  "One link per line, to YouTube or Spotify for example. With a Cantibeam Portal, musicians find them with the song in the Cantibeam app on their phone.": "Un lien par ligne, vers YouTube ou Spotify par exemple. Avec un Cantibeam Portal, les musiciens les trouvent avec le chant dans l'application Cantibeam sur leur téléphone."
+  "One link per line, to YouTube or Spotify for example. With a Cantibeam Portal, musicians find them with the song in the Cantibeam app on their phone.": "Un lien par ligne, vers YouTube ou Spotify par exemple. Avec un Cantibeam Portal, les musiciens les trouvent avec le chant dans l'application Cantibeam sur leur téléphone.",
+  "Check capitals": "Vérifier les majuscules",
+  "Every word is written as in the word list.": "Chaque mot est écrit comme dans la liste de mots.",
+  "Corrected: {0}. Check the lyrics before you save.": "Corrigé : {0}. Vérifiez les paroles avant d'enregistrer.",
+  "Write words such as God, Heer and Jezus as they are in the word list: the standard list and your own words under Options > Text. Chords and formatting stay as they are.": "Écrit les mots comme Dieu, Seigneur et Jésus tels qu'ils sont dans la liste de mots : la liste standard et vos propres mots sous Options > Texte. Les accords et la mise en forme restent tels quels.",
+  "Words written your own way": "Mots avec votre propre graphie",
+  "Check capitals in the song editor writes these words as they are here, besides the standard list. One per line: a word as it should be written (Vader), wrong = right for another spelling (hallelujah = halleluja), or a minus sign before a word of the standard list to leave it out (-Heiland).": "Vérifier les majuscules, dans l'éditeur de chants, écrit ces mots tels qu'ils sont ici, en plus de la liste standard. Un par ligne : un mot tel qu'il doit être écrit (Père), faux = juste pour une autre graphie (hallelujah = alléluia), ou un signe moins devant un mot de la liste standard pour l'écarter (-Heiland).",
+  "The standard list:": "La liste standard :"
 }

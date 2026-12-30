@@ -944,6 +944,11 @@ namespace Cantibeam.Portal.Data.Sqlite.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("OwnWords")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("RetentionDays")
                         .HasColumnType("INTEGER");
 

@@ -66,11 +66,17 @@ public sealed class MemberPlanner(
             link);
     }
 
-    // A presentation with a file of the schedule that is not in the library as a standard presentation, or not the same.
+    // A presentation with a file of the schedule, when the library has no standard presentation of that name (as a
+    // PowerPoint or a PDF file). The app has one button and asks nothing, so it never puts a file in the place of
+    // another: an old schedule's copy would silently take the place of this year's version. That is for the portal,
+    // where the button says what it replaces.
     private static bool CanBeStandard(ScheduleItem item, ScheduleDetail detail, Dictionary<string, string> standards) =>
         item is PresentationItem presentation && OrganisationFiles.FileIdOf(presentation.Path) is { } id
-        && detail.Files.FirstOrDefault(f => f.Id == id) is { } file
-        && !(standards.TryGetValue(LibraryPath.PresentationsFolder + "/" + presentation.FileName, out var hash) && hash == file.Sha256);
+        && detail.Files.Any(f => f.Id == id)
+        && !standards.Keys.Any(name => SameStandard(name, presentation.FileName));
+
+    private static bool SameStandard(string libraryName, string fileName) =>
+        string.Equals(Path.GetFileNameWithoutExtension(libraryName), Path.GetFileNameWithoutExtension(fileName), StringComparison.OrdinalIgnoreCase);
 
     /// <summary>What a new schedule can start from, the Bibles for passages, the standard presentations and the members for tasks and notes.</summary>
     public async Task<MemberChoicesDto> ChoicesAsync(Guid userId, CancellationToken cancellationToken = default)
@@ -199,7 +205,13 @@ public sealed class MemberPlanner(
             throw PortalException.Invalid("Only a PowerPoint or PDF presentation can be a standard presentation.");
         }
 
-        await library.SaveAsStandardAsync(userId, scheduleId, file, cancellationToken).ConfigureAwait(false);
+        // The app only offers this when the library has no standard presentation of this name; when one came
+        // meanwhile, it stays as it is and the app sees that in the answer.
+        if (!(await library.ListPresentationsAsync(userId, cancellationToken).ConfigureAwait(false)).Any(s => SameStandard(s.Name, presentation.FileName)))
+        {
+            await library.SaveAsStandardAsync(userId, scheduleId, file, cancellationToken).ConfigureAwait(false);
+        }
+
         return await ScheduleAsync(userId, scheduleId, cancellationToken).ConfigureAwait(false);
     }
 

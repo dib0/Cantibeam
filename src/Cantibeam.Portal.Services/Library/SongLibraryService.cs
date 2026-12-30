@@ -307,6 +307,35 @@ public sealed class SongLibraryService(PortalDb portal, OrganisationService orga
         return copy;
     }
 
+    /// <summary>The organisation's own words for <see cref="CorrectWords"/>.</summary>
+    public Task<(string OwnWords, string Language)> OwnWordsAsync(Guid userId, CancellationToken cancellationToken = default) => organisations.OwnWordsAsync(userId, cancellationToken);
+
+    /// <summary>
+    /// The desktop editor's Check capitals: the words of the word list (the standard list and
+    /// <paramref name="ownWords"/>) written as they are in that list, in the title, the lyrics and every translation.
+    /// </summary>
+    /// <param name="song">The song as it is on the page.</param>
+    /// <param name="ownWords">The organisation's own words, one per line.</param>
+    /// <param name="language">The organisation's language, for the standard words of that language.</param>
+    public static (Song Song, IReadOnlyList<WordFix> Fixes) CorrectWords(Song song, string? ownWords, string? language = null)
+    {
+        ArgumentNullException.ThrowIfNull(song);
+        var list = new WordList(ownWords, language);
+        var fixes = new List<WordFix>();
+        string Corrected(string text)
+        {
+            var (corrected, found) = list.Correct(text);
+            fixes.AddRange(found);
+            return corrected;
+        }
+
+        var copy = song.Clone();
+        copy.Title = Corrected(song.Title);
+        copy.Lyrics = Corrected(song.Lyrics);
+        copy.Translations = song.Translations.ToDictionary(t => t.Key, t => Corrected(t.Value), StringComparer.Ordinal);
+        return (copy, [.. fixes.GroupBy(f => (f.From, f.To)).Select(g => new WordFix(g.Key.From, g.Key.To, g.Sum(f => f.Times))).OrderByDescending(f => f.Times).ThenBy(f => f.From, StringComparer.OrdinalIgnoreCase)]);
+    }
+
     /// <summary>True when the user's organisation has an AI service set up, so automatic translation can be offered.</summary>
     public Task<bool> CanTranslateAsync(Guid userId, CancellationToken cancellationToken = default) => HasAiAsync(userId, cancellationToken);
 

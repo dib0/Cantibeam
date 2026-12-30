@@ -14,12 +14,14 @@ namespace Cantibeam.Portal.Services.Organisations;
 /// <summary>An organisation's settings as shown to its members.</summary>
 /// <param name="ViewerIsOwner">True when the member asking is an owner (also while deletion is pending).</param>
 /// <param name="McpEnabled">True when members may connect AI assistants to the MCP server.</param>
+/// <param name="OwnWords">The organisation's own words for the check of capitals in the song editor, one per line.</param>
 public sealed record OrganisationView(
     Guid Id, string Name, string Language, int RetentionDays, string AiProvider, string AiModel, string AiBaseUrl, bool HasAiKey,
-    DateTimeOffset? DeletionDueAt, bool ViewerIsOwner, bool McpEnabled = false, int LogoVersion = 0);
+    DateTimeOffset? DeletionDueAt, bool ViewerIsOwner, bool McpEnabled = false, int LogoVersion = 0, string OwnWords = "");
 
 /// <summary>The settings an owner can change.</summary>
-public sealed record OrganisationSettings(string Name, string Language, int RetentionDays);
+/// <param name="OwnWords">The organisation's own words for the check of capitals, one per line; null keeps them as they are.</param>
+public sealed record OrganisationSettings(string Name, string Language, int RetentionDays, string? OwnWords = null);
 
 /// <summary>The AI service for automatic translation. A null key keeps the stored one; an empty key removes it.</summary>
 public sealed record AiSettings(string Provider, string Model, string BaseUrl, string? ApiKey);
@@ -122,7 +124,7 @@ public sealed class OrganisationService(
         var logo = await db.OrganisationLogos.IgnoreQueryFilters().Where(l => l.OrganisationId == o.Id).Select(l => (int?)l.Version)
             .SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
         return new OrganisationView(o.Id, o.Name, o.Language, o.RetentionDays, o.AiProvider, o.AiModel, o.AiBaseUrl, o.AiApiKeyProtected.Length > 0, o.DeletionDueAt, user.IsOwner, o.McpEnabled,
-            logo ?? 0);
+            logo ?? 0, o.OwnWords);
     }
 
     /// <summary>
@@ -176,7 +178,19 @@ public sealed class OrganisationService(
         return await db.OrganisationLogos.Select(l => (int?)l.Version).SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false) ?? 0;
     }
 
-    /// <summary>Changes the name, language and schedule retention (owners only).</summary>
+    /// <summary>
+    /// The organisation's own words for the check of capitals and spelling, and its language (for the standard
+    /// words of that language), as every member's song editor uses them.
+    /// </summary>
+    public async Task<(string OwnWords, string Language)> OwnWordsAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        var organisationId = await OrganisationOfAsync(userId, cancellationToken).ConfigureAwait(false);
+        await using var db = portal.For(organisationId);
+        var found = await db.Organisations.AsNoTracking().Where(o => o.Id == organisationId).Select(o => new { o.OwnWords, o.Language }).SingleAsync(cancellationToken).ConfigureAwait(false);
+        return (found.OwnWords, found.Language);
+    }
+
+    /// <summary>Changes the name, language, schedule retention and own words (owners only).</summary>
     public async Task UpdateSettingsAsync(Guid userId, OrganisationSettings settings, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(settings);
@@ -191,10 +205,17 @@ public sealed class OrganisationService(
             throw PortalException.Invalid("Keep schedules between {0} and {1} days.", MinRetentionDays, MaxRetentionDays);
         }
 
+        var words = settings.OwnWords is null ? null : string.Join('\n', settings.OwnWords.Split(['\n', '\r'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+        if (words?.Length > Cantibeam.Core.Lyrics.WordList.MaxLength)
+        {
+            throw PortalException.Invalid("The list of your own words is too long: keep it under {0} characters.", Cantibeam.Core.Lyrics.WordList.MaxLength);
+        }
+
         var organisationId = await OrganisationOfAsync(userId, cancellationToken).ConfigureAwait(false);
         await using var db = portal.For(organisationId);
         var owner = await portal.RequireOwnerAsync(db, userId, cancellationToken).ConfigureAwait(false);
         var organisation = owner.Organisation!;
+        organisation.OwnWords = words ?? organisation.OwnWords;
         organisation.Name = name;
         organisation.Language = settings.Language;
         organisation.RetentionDays = settings.RetentionDays;

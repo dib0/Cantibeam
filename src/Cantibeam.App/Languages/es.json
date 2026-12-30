@@ -1558,5 +1558,12 @@
   "“{0}” is a standard presentation now: find it on the Media tab, in the folder presentations.": "«{0}» es ahora una presentación estándar: está en la pestaña Multimedia, en la carpeta presentations.",
   "Links to listen": "Enlaces para escuchar",
   "This is not a web address: {0}": "Esto no es una dirección web: {0}",
-  "One link per line, to YouTube or Spotify for example. With a Cantibeam Portal, musicians find them with the song in the Cantibeam app on their phone.": "Un enlace por línea, por ejemplo a YouTube o Spotify. Con un Cantibeam Portal, los músicos los encuentran junto a la canción en la aplicación Cantibeam de su teléfono."
+  "One link per line, to YouTube or Spotify for example. With a Cantibeam Portal, musicians find them with the song in the Cantibeam app on their phone.": "Un enlace por línea, por ejemplo a YouTube o Spotify. Con un Cantibeam Portal, los músicos los encuentran junto a la canción en la aplicación Cantibeam de su teléfono.",
+  "Check capitals": "Comprobar mayúsculas",
+  "Every word is written as in the word list.": "Cada palabra está escrita como en la lista de palabras.",
+  "Corrected: {0}. Check the lyrics before you save.": "Corregido: {0}. Compruebe la letra antes de guardar.",
+  "Write words such as God, Heer and Jezus as they are in the word list: the standard list and your own words under Options > Text. Chords and formatting stay as they are.": "Escribe palabras como Dios, Señor y Jesús tal como están en la lista de palabras: la lista estándar y sus propias palabras en Opciones > Texto. Los acordes y el formato se quedan como están.",
+  "Words written your own way": "Palabras con grafía propia",
+  "Check capitals in the song editor writes these words as they are here, besides the standard list. One per line: a word as it should be written (Vader), wrong = right for another spelling (hallelujah = halleluja), or a minus sign before a word of the standard list to leave it out (-Heiland).": "Comprobar mayúsculas, en el editor de canciones, escribe estas palabras tal como están aquí, además de la lista estándar. Una por línea: una palabra tal como debe escribirse (Padre), mal = bien para otra grafía (hallelujah = aleluya), o un signo menos delante de una palabra de la lista estándar para dejarla fuera (-Heiland).",
+  "The standard list:": "La lista estándar:"
 }

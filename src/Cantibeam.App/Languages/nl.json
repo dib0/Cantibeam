@@ -1558,5 +1558,12 @@
   "“{0}” is a standard presentation now: find it on the Media tab, in the folder presentations.": "“{0}” is nu een standaardpresentatie: je vindt hem op het tabblad Media, in de map presentations.",
   "Links to listen": "Links om te luisteren",
   "This is not a web address: {0}": "Dit is geen webadres: {0}",
-  "One link per line, to YouTube or Spotify for example. With a Cantibeam Portal, musicians find them with the song in the Cantibeam app on their phone.": "Eén link per regel, bijvoorbeeld naar YouTube of Spotify. Met een Cantibeam Portal vinden muzikanten ze bij het lied in de Cantibeam-app op hun telefoon."
+  "One link per line, to YouTube or Spotify for example. With a Cantibeam Portal, musicians find them with the song in the Cantibeam app on their phone.": "Eén link per regel, bijvoorbeeld naar YouTube of Spotify. Met een Cantibeam Portal vinden muzikanten ze bij het lied in de Cantibeam-app op hun telefoon.",
+  "Check capitals": "Hoofdletters controleren",
+  "Every word is written as in the word list.": "Elk woord is geschreven zoals in de woordenlijst.",
+  "Corrected: {0}. Check the lyrics before you save.": "Verbeterd: {0}. Controleer de tekst voordat je opslaat.",
+  "Write words such as God, Heer and Jezus as they are in the word list: the standard list and your own words under Options > Text. Chords and formatting stay as they are.": "Schrijf woorden als God, Heer en Jezus zoals ze in de woordenlijst staan: de standaardlijst en je eigen woorden onder Opties > Tekst. Akkoorden en opmaak blijven zoals ze zijn.",
+  "Words written your own way": "Woorden met een eigen schrijfwijze",
+  "Check capitals in the song editor writes these words as they are here, besides the standard list. One per line: a word as it should be written (Vader), wrong = right for another spelling (hallelujah = halleluja), or a minus sign before a word of the standard list to leave it out (-Heiland).": "Hoofdletters controleren in de liededitor schrijft deze woorden zoals ze hier staan, naast de standaardlijst. Eén per regel: een woord zoals het geschreven moet worden (Vader), fout = goed voor een andere schrijfwijze (hallelujah = halleluja), of een minteken voor een woord uit de standaardlijst om dat weg te laten (-Heiland).",
+  "The standard list:": "De standaardlijst:"
 }

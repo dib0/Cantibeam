@@ -67,6 +67,15 @@ public sealed class OrganisationTests
         var organisation = await portal.Organisations.GetAsync(member.Id, Ct);
         Assert.Equal(("New name", "de", 30), (organisation.Name, organisation.Language, organisation.RetentionDays));
 
+        // The organisation's own words for the check of capitals: kept one per line, and left alone when not given.
+        Assert.Equal(string.Empty, organisation.OwnWords);
+        await portal.Organisations.UpdateSettingsAsync(owner.Id, new OrganisationSettings("New name", "de", 30, " Vader \r\n\r\nhallelujah = halleluja"), Ct);
+        await portal.Organisations.UpdateSettingsAsync(owner.Id, new OrganisationSettings("New name", "de", 30), Ct);
+        Assert.Equal("Vader\nhallelujah = halleluja", (await portal.Organisations.GetAsync(member.Id, Ct)).OwnWords);
+        Assert.Equal(("Vader\nhallelujah = halleluja", "de"), await portal.Songs.OwnWordsAsync(member.Id, Ct));
+        var tooLong = await Assert.ThrowsAsync<PortalException>(() => portal.Organisations.UpdateSettingsAsync(owner.Id, new OrganisationSettings("New name", "de", 30, new string('x', 4001)), Ct));
+        Assert.Equal(PortalErrorKind.Invalid, tooLong.Kind);
+
         var forbidden = await Assert.ThrowsAsync<PortalException>(() => portal.Organisations.UpdateSettingsAsync(member.Id, new OrganisationSettings("X", "en", 14), Ct));
         Assert.Equal(PortalErrorKind.Forbidden, forbidden.Kind);
         await Assert.ThrowsAsync<PortalException>(() => portal.Organisations.UpdateSettingsAsync(owner.Id, new OrganisationSettings("X", "xx", 14), Ct));

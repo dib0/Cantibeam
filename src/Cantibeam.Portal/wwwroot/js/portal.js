@@ -70,7 +70,9 @@ window.cantibeam.upload = (input, url, token, maxBytes, component) => {
   });
 
   return files.reduce((previous, file) => previous.then(() => send(file)), Promise.resolve())
-    .then(() => component.invokeMethodAsync('Done'));
+    // The page may have taken the upload box away by now (a file that replaced another closes its box): then
+    // there is nobody left to tell, and that is not an error.
+    .then(() => component.invokeMethodAsync('Done').catch(() => {}));
 };
 
 // A button with data-print prints the page (or saves it as PDF), as on a shared order of service.

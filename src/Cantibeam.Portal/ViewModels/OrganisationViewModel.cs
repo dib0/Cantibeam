@@ -53,6 +53,13 @@ public sealed partial class OrganisationViewModel(
     [ObservableProperty]
     public partial int RetentionDays { get; set; }
 
+    /// <summary>The organisation's own words for the check of capitals in the song editor, one per line.</summary>
+    [ObservableProperty]
+    public partial string OwnWords { get; set; } = string.Empty;
+
+    /// <summary>The words of the standard list, to read which ones need not be added.</summary>
+    public string StandardWords => string.Join(", ", Cantibeam.Core.Lyrics.WordList.StandardFor(Language));
+
     [ObservableProperty]
     public partial string AiProviderName { get; set; } = string.Empty;
 
@@ -98,7 +105,7 @@ public sealed partial class OrganisationViewModel(
 
     public async Task SaveSettingsAsync()
     {
-        if (await RunAsync(id => organisations.UpdateSettingsAsync(id, new OrganisationSettings(Name, Language, RetentionDays)), "The settings were saved.").ConfigureAwait(false))
+        if (await RunAsync(id => organisations.UpdateSettingsAsync(id, new OrganisationSettings(Name, Language, RetentionDays, OwnWords)), "The settings were saved.").ConfigureAwait(false))
         {
             await ReloadAsync().ConfigureAwait(false);
         }
@@ -205,6 +212,7 @@ public sealed partial class OrganisationViewModel(
         Name = Organisation.Name;
         Language = Organisation.Language;
         RetentionDays = Organisation.RetentionDays;
+        OwnWords = Organisation.OwnWords;
         AiProviderName = Organisation.AiProvider.Length == 0 ? nameof(AiProvider.None) : Organisation.AiProvider;
         AiModel = Organisation.AiModel;
         AiBaseUrl = Organisation.AiBaseUrl;

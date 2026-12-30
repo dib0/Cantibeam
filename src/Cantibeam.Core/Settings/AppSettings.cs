@@ -105,6 +105,12 @@ public sealed class AppSettings
 
     public bool CapitaliseFirstLetter { get; set; }
 
+    /// <summary>
+    /// The church's own words for the check of capitals and spelling in the song editor, one per line, added to
+    /// the standard list; see <see cref="Lyrics.WordList"/> for how they are written.
+    /// </summary>
+    public string OwnWords { get; set; } = string.Empty;
+
     public string ChurchCcliNumber { get; set; } = string.Empty;
 
     /// <summary>Note each song when it goes live, for CCLI reporting (Reports > Song usage).</summary>

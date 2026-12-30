@@ -74,8 +74,15 @@
 
     private async Task ChangeAsync(SheetView changed)
     {
-        view = changed;
-        await Session.KeepSheetAsync(SongId, changed);
+        // Numbers and columns hold for every song: another sheet may have changed them since this one read them,
+        // so only what was changed here is written.
+        var now = await Session.SheetAsync(SongId);
+        view = changed with
+        {
+            Numbers = changed.Numbers != view.Numbers ? changed.Numbers : now.Numbers,
+            Columns = changed.Columns != view.Columns ? changed.Columns : now.Columns,
+        };
+        await Session.KeepSheetAsync(SongId, view);
     }
 
     // Twelve semitones up is the same key again.

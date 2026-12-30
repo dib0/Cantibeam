@@ -896,5 +896,10 @@
   "{0} is a standard presentation now. Add it to other schedules from the list.": "{0} est maintenant une présentation standard. Ajoutez-la à d'autres déroulements depuis la liste.",
   "{0} is the standard presentation now. Linked apps get it at their next sync.": "{0} est maintenant la présentation standard. Les applications liées la reçoivent à leur prochaine synchronisation.",
   "{0} now has the standard presentation.": "{0} a maintenant la présentation standard.",
-  "One link per line, to YouTube or Spotify for example. Musicians find them with the song in the Cantibeam app.": "Un lien par ligne, vers YouTube ou Spotify par exemple. Les musiciens les trouvent avec le chant dans l'application Cantibeam."
+  "One link per line, to YouTube or Spotify for example. Musicians find them with the song in the Cantibeam app.": "Un lien par ligne, vers YouTube ou Spotify par exemple. Les musiciens les trouvent avec le chant dans l'application Cantibeam.",
+  "Capitals and spelling": "Majuscules et graphie",
+  "Writes words such as God, Heer and Jezus as they are in the word list: the standard list and the words an owner added under Organisation. Chords stay as they are.": "Écrit les mots comme Dieu, Seigneur et Jésus tels qu'ils sont dans la liste de mots : la liste standard et les mots qu'un propriétaire a ajoutés sous Organisation. Les accords restent tels quels.",
+  "Corrected: {0}. Save to keep it.": "Corrigé : {0}. Enregistrez pour le conserver.",
+  "The list of your own words is too long: keep it under {0} characters.": "La liste de vos propres mots est trop longue : restez sous {0} caractères.",
+  "There is already a standard presentation called {0}. Delete that one first, or choose a file of the same kind.": "Il existe déjà une présentation standard nommée {0}. Supprimez-la d'abord, ou choisissez un fichier du même type."
 }

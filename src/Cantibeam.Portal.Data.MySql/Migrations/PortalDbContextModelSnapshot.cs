@@ -981,6 +981,11 @@ namespace Cantibeam.Portal.Data.MySql.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("varchar(200)");
 
+                    b.Property<string>("OwnWords")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("varchar(4000)");
+
                     b.Property<int>("RetentionDays")
                         .HasColumnType("int");
 

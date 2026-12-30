@@ -77,6 +77,40 @@ public sealed class MusicianTests
     }
 
     [Fact]
+    public async Task Capitals_and_spelling_are_checked_with_the_organisations_own_words()
+    {
+        await using var portal = await PortalFixture.CreateAsync();
+        var owner = await portal.RegisterAsync();
+        var id = await portal.Songs.SaveAsync(owner.Id, new Song
+        {
+            Title = "grote god", Lyrics = "Verse 1\nG       C\ngrote god, wij loven u\nonze vader",
+            Translations = new Dictionary<string, string>(StringComparer.Ordinal) { ["English"] = "holy god, i praise" },
+        }, Ct);
+        using var context = ComponentTests.Context(portal, owner);
+
+        // An owner adds the church's own words on the Organisation page.
+        IRenderedComponent<IComponent> organisation = context.Render<Organisation>();
+        organisation.WaitForAssertion(() => Assert.Contains("God, Heer, Jezus", organisation.Find("#standard-words").TextContent, StringComparison.Ordinal));
+        organisation.Find("#own-words").Change("Vader");
+        organisation.Find("#own-words").Closest("form")!.Submit();
+        organisation.WaitForAssertion(() => Assert.Contains("The settings were saved.", organisation.Markup, StringComparison.Ordinal));
+        Assert.Equal(("Vader", "en"), await portal.Songs.OwnWordsAsync(owner.Id, Ct));
+
+        // The song editor writes the words of both lists as they are there; saving keeps it.
+        IRenderedComponent<IComponent> page = context.Render<SongEdit>(p => p.Add(x => x.Id, id));
+        page.WaitForAssertion(() => Assert.Equal("grote god", page.Find("#title").GetAttribute("value")));
+        page.Find("#correct-words").Click();
+        page.WaitForAssertion(() => Assert.Contains("Corrected: god → God (3×), i → I, vader → Vader. Save to keep it.", page.Markup, StringComparison.Ordinal));
+        Assert.Equal("grote God", page.Find("#title").GetAttribute("value"));
+        page.Find("#correct-words").Click();
+        page.WaitForAssertion(() => Assert.Contains("Every word is written as in the word list.", page.Markup, StringComparison.Ordinal));
+        page.FindAll("button").First(b => b.TextContent.Trim() == "Save").Click();
+        page.WaitForAssertion(() => Assert.Contains("The song was saved.", page.Markup, StringComparison.Ordinal));
+        var saved = await portal.Songs.GetAsync(owner.Id, id, Ct);
+        Assert.Equal(("grote God", "Verse 1\nG       C\ngrote God, wij loven u\nonze Vader", "holy God, I praise"), (saved.Title, saved.Lyrics, saved.Translations["English"]));
+    }
+
+    [Fact]
     public void A_musician_keeps_key_and_capo_for_each_song_and_numbers_and_columns_for_all()
     {
         var (first, second) = (Guid.NewGuid(), Guid.NewGuid());

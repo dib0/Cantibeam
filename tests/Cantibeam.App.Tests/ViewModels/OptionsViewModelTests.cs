@@ -245,6 +245,8 @@ public sealed class OptionsViewModelTests
         vm.ShowSongFooter = false;
         vm.SongFooterFirstSlideOnly = true;
         vm.CapitaliseFirstLetter = true;
+        Assert.Contains("God, Heer, Jezus", vm.StandardWords, StringComparison.Ordinal);
+        vm.OwnWords = " Vader \r\n\r\nhallelujah = halleluja\n-U";
         vm.ChurchCcliNumber = " 123 ";
         vm.FadeMilliseconds = 9000;
         vm.MinFontSize = 120;
@@ -281,6 +283,7 @@ public sealed class OptionsViewModelTests
         Assert.False(settings.ShowSongFooter);
         Assert.True(settings.SongFooterFirstSlideOnly);
         Assert.True(settings.CapitaliseFirstLetter);
+        Assert.Equal("Vader\nhallelujah = halleluja\n-U", settings.OwnWords);
         Assert.Equal("123", settings.ChurchCcliNumber);
         Assert.Equal(5000, settings.FadeMilliseconds);
         Assert.Equal(60, settings.MinFontSize);

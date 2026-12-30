@@ -162,9 +162,13 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
     // the copies of standard presentations taken since.
     private readonly Dictionary<Guid, string> _fileHashes = [];
 
-    /// <summary>The standard presentation that has the file name of this presentation; null when there is none.</summary>
+    /// <summary>
+    /// The standard presentation that has the file name of this presentation; null when there is none. A standard
+    /// presentation that was replaced by a file of the other kind (a PDF for a PowerPoint file) is still the one.
+    /// </summary>
     public LibraryFileDto? StandardOf(ScheduleItem item) => item is PresentationItem presentation
         ? StandardPresentations.FirstOrDefault(s => s.Name == LibraryPath.PresentationsFolder + "/" + presentation.FileName)
+            ?? StandardPresentations.FirstOrDefault(s => string.Equals(Path.GetFileNameWithoutExtension(s.Name), Path.GetFileNameWithoutExtension(presentation.FileName), StringComparison.OrdinalIgnoreCase))
         : null;
 
     /// <summary>
@@ -238,7 +242,8 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
 
     private async Task<PresentationItem> CopyOfAsync(Guid userId, LibraryFileDto standard)
     {
-        var copy = (PresentationItem)await schedules.AddStandardPresentationAsync(userId, _id, standard.Name).ConfigureAwait(false);
+        var copy = await schedules.AddStandardPresentationAsync(userId, _id, standard.Name).ConfigureAwait(false) as PresentationItem
+            ?? throw new PortalException(PortalErrorKind.Invalid, "Choose a PowerPoint or PDF file.");
         if (OrganisationFiles.FileIdOf(copy.Path) is { } file)
         {
             _fileHashes[file] = standard.Sha256;

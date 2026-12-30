@@ -1558,5 +1558,12 @@
   "“{0}” is a standard presentation now: find it on the Media tab, in the folder presentations.": "„{0}“ ist jetzt eine Standardpräsentation: Sie steht auf der Registerkarte Medien, im Ordner presentations.",
   "Links to listen": "Links zum Anhören",
   "This is not a web address: {0}": "Das ist keine Webadresse: {0}",
-  "One link per line, to YouTube or Spotify for example. With a Cantibeam Portal, musicians find them with the song in the Cantibeam app on their phone.": "Ein Link pro Zeile, zum Beispiel zu YouTube oder Spotify. Mit einem Cantibeam Portal finden Musiker sie beim Lied in der Cantibeam-App auf ihrem Telefon."
+  "One link per line, to YouTube or Spotify for example. With a Cantibeam Portal, musicians find them with the song in the Cantibeam app on their phone.": "Ein Link pro Zeile, zum Beispiel zu YouTube oder Spotify. Mit einem Cantibeam Portal finden Musiker sie beim Lied in der Cantibeam-App auf ihrem Telefon.",
+  "Check capitals": "Großschreibung prüfen",
+  "Every word is written as in the word list.": "Jedes Wort ist wie in der Wortliste geschrieben.",
+  "Corrected: {0}. Check the lyrics before you save.": "Korrigiert: {0}. Prüfen Sie den Text vor dem Speichern.",
+  "Write words such as God, Heer and Jezus as they are in the word list: the standard list and your own words under Options > Text. Chords and formatting stay as they are.": "Schreibt Wörter wie Gott, Herr und Jesus so, wie sie in der Wortliste stehen: die Standardliste und die eigenen Wörter unter Optionen > Text. Akkorde und Formatierung bleiben, wie sie sind.",
+  "Words written your own way": "Wörter mit eigener Schreibweise",
+  "Check capitals in the song editor writes these words as they are here, besides the standard list. One per line: a word as it should be written (Vader), wrong = right for another spelling (hallelujah = halleluja), or a minus sign before a word of the standard list to leave it out (-Heiland).": "Großschreibung prüfen im Liededitor schreibt diese Wörter so, wie sie hier stehen, zusätzlich zur Standardliste. Eines pro Zeile: ein Wort, wie es geschrieben werden soll (Vater), falsch = richtig für eine andere Schreibweise (hallelujah = halleluja), oder ein Minuszeichen vor einem Wort der Standardliste, um es wegzulassen (-Heiland).",
+  "The standard list:": "Die Standardliste:"
 }

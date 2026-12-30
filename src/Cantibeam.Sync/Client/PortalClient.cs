@@ -56,6 +56,9 @@ public sealed class PortalClientException : Exception
     }
 
     public PortalFailure Failure { get; }
+
+    /// <summary>The HTTP status of the portal's answer; 0 when there was none.</summary>
+    public int Status { get; init; }
 }
 
 /// <summary>
@@ -352,7 +355,7 @@ public sealed class PortalClient : IDisposable
                 {
                     var detail = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
                     throw new PortalClientException(response.StatusCode == HttpStatusCode.Conflict ? PortalFailure.Changed : PortalFailure.Refused,
-                        Reason(detail) ?? $"The portal refused the request ({(int)response.StatusCode}).");
+                        Reason(detail) ?? $"The portal refused the request ({(int)response.StatusCode}).") { Status = (int)response.StatusCode };
                 }
 
                 try

@@ -240,6 +240,12 @@ else if (Vm.Organisation is not null)
                             <input id="retention" type="number" min="1" max="3650" @bind="Vm.RetentionDays" aria-describedby="retention-hint" />
                             <p class="hint" id="retention-hint">@T("Schedules and their files are deleted this many days after their date.")</p>
                         </div>
+                        <div class="field">
+                            <label for="own-words">@T("Words written your own way")</label>
+                            <textarea id="own-words" @bind="Vm.OwnWords" rows="4" maxlength="4000" aria-describedby="own-words-hint standard-words" spellcheck="false"></textarea>
+                            <p class="hint" id="own-words-hint">@T("Check capitals in the song editor writes these words as they are here, besides the standard list. One per line: a word as it should be written (Vader), wrong = right for another spelling (hallelujah = halleluja), or a minus sign before a word of the standard list to leave it out (-Heiland).")</p>
+                            <p class="hint" id="standard-words">@T("The standard list:") <span lang="mul">@Vm.StandardWords</span></p>
+                        </div>
                         <div class="actions field">
                             <button type="submit" class="btn btn-primary" disabled="@Vm.IsBusy">@T("Save")</button>
                         </div>

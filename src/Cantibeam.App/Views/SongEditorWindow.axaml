@@ -40,6 +40,12 @@
               <Button Margin="0,0,10,0" Content="Undo" Command="{Binding UndoReformatCommand}" IsVisible="{Binding CanUndoReformat}" />
               <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Classes="subtle" Text="{Binding ReformatStatus}" />
             </WrapPanel>
+            <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+              <Button x:Name="CorrectWordsButton" Margin="0,0,10,0" Command="{Binding CorrectWordsCommand}"
+                      ToolTip.Tip="Write words such as God, Heer and Jezus as they are in the word list: the standard list and your own words under Options > Text. Chords and formatting stay as they are."><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Edit}" /><TextBlock Text="Check capitals" /></StackPanel></Button>
+              <Button Margin="0,0,10,0" Content="Undo" Command="{Binding UndoCorrectWordsCommand}" IsVisible="{Binding CanUndoCorrectWords}" />
+              <TextBlock x:Name="CorrectWordsStatusText" VerticalAlignment="Center" TextWrapping="Wrap" Classes="subtle" Text="{Binding CorrectWordsStatus}" />
+            </WrapPanel>
             <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6" IsVisible="{Binding CanUseAi}">
               <Button Margin="0,0,6,0" Command="{Binding DetectSectionsCommand}" IsVisible="{Binding !DetectSectionsCommand.IsRunning}"
                       ToolTip.Tip="Let the AI service divide the lyrics into verses, chorus and bridge, and suggest a sequence. The words stay as they are."><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource Icon.Edit}" /><TextBlock Text="Detect sections" /></StackPanel></Button>

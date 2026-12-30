@@ -74,6 +74,18 @@ public sealed class StandardPresentationTests
         Assert.Equal("presentations/Welcome.pdf", Assert.Single(await portal.Library.ListPresentationsAsync(owner.Id, Ct)).Name);
         Assert.Contains(await portal.Sync.ListFilesAsync(owner.OrganisationId, LibraryFileKind.Media, Ct), f => f is { Name: "presentations/Welcome.pptx", Deleted: true });
 
+        // A file of the other kind never takes the place of another standard presentation that has that name.
+        await portal.Library.UploadAsync(owner.Id, LibraryFileKind.Media, "Welcome.pptx", new MemoryStream([7, 7]), Ct);
+        var taken = await Assert.ThrowsAsync<PortalException>(() => portal.Library.ReplacePresentationAsync(owner.Id, "presentations/Welcome.pptx", "other.pdf", new MemoryStream([8]), Ct));
+        Assert.Equal(("There is already a standard presentation called {0}. Delete that one first, or choose a file of the same kind.", "Welcome.pdf"), (taken.Message, taken.Arguments[0]));
+        Assert.Equal([6], await BytesAsync((await portal.Library.OpenAsync(owner.Id, LibraryFileKind.Media, "presentations/Welcome.pdf", Ct))!.Value.Content));
+        await portal.Library.DeleteAsync(owner.Id, LibraryFileKind.Media, "presentations/Welcome.pptx", Ct);
+
+        // A picture that an app sent from the folder of presentations is not offered as one.
+        await portal.Sync.PutFileAsync(owner.OrganisationId, LibraryFileKind.Media, "presentations/photo.jpg", new MemoryStream([1, 2]), null, Ct);
+        Assert.Equal("presentations/Welcome.pdf", Assert.Single(await portal.Library.ListPresentationsAsync(owner.Id, Ct)).Name);
+        await portal.Sync.DeleteFileAsync(owner.OrganisationId, LibraryFileKind.Media, "presentations/photo.jpg", Ct);
+
         // Only a presentation replaces one, and only one that is there.
         Assert.Equal("Choose a PowerPoint or PDF file.",
             (await Assert.ThrowsAsync<PortalException>(() => portal.Library.ReplacePresentationAsync(owner.Id, "presentations/Welcome.pdf", "cross.png", new MemoryStream([1]), Ct))).Message);
@@ -254,8 +266,17 @@ public sealed class StandardPresentationTests
         Assert.False(detail.Items[^1].CanBeStandard);
         Assert.Equal(["Collection.pdf", "Welcome.pptx"], (await planner.ChoicesAsync(owner.Id, Ct)).Presentations);
 
-        // Replaced on the portal: the schedule's copy is no longer the standard one, so it can be made the standard again.
+        // Replaced on the portal: the schedule's copy is the old one. The app asks nothing, so it does not offer to
+        // put that old copy in the place of the new file, and does not do so when asked anyway.
         await portal.Library.ReplacePresentationAsync(owner.Id, "presentations/Welcome.pptx", "new.pptx", new MemoryStream([9, 9]), Ct);
-        Assert.True((await planner.ScheduleAsync(owner.Id, id, Ct)).Items[0].CanBeStandard);
+        Assert.False((await planner.ScheduleAsync(owner.Id, id, Ct)).Items[0].CanBeStandard);
+        await planner.MakeStandardAsync(owner.Id, id, 1, "Welcome.pptx", Ct);
+        Assert.Equal([9, 9], await BytesAsync((await portal.Library.OpenAsync(owner.Id, LibraryFileKind.Media, "presentations/Welcome.pptx", Ct))!.Value.Content));
+
+        // Neither when the standard presentation became a PDF meanwhile.
+        await portal.Library.ReplacePresentationAsync(owner.Id, "presentations/Welcome.pptx", "new.pdf", new MemoryStream([5]), Ct);
+        Assert.False((await planner.ScheduleAsync(owner.Id, id, Ct)).Items[0].CanBeStandard);
+        await planner.MakeStandardAsync(owner.Id, id, 1, "Welcome.pptx", Ct);
+        Assert.Equal(["Collection.pdf", "Welcome.pdf"], (await planner.ChoicesAsync(owner.Id, Ct)).Presentations);
     }
 }

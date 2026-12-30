@@ -27,6 +27,13 @@ public sealed class Organisation
     [MaxLength(10)]
     public string Language { get; set; } = "en";
 
+    /// <summary>
+    /// The organisation's own words for the check of capitals and spelling in the song editor, one per line, added
+    /// to the standard list.
+    /// </summary>
+    [MaxLength(4000)]
+    public string OwnWords { get; set; } = string.Empty;
+
     /// <summary>Days a schedule is kept after its date, with its files.</summary>
     public int RetentionDays { get; set; } = DefaultRetentionDays;
 

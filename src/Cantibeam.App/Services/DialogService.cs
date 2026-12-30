@@ -59,7 +59,7 @@ public sealed class DialogService(Window owner, AppServices services) : IDialogS
     }
 
     private async Task<SongEditorViewModel> SongEditorAsync(Song song) =>
-        new(song, services.Themes, services.Settings.ToAiConfig(), services.Settings.TranslationPrompt, await services.Songs.SongBooksAsync());
+        new(song, services.Themes, services.Settings.ToAiConfig(), services.Settings.TranslationPrompt, await services.Songs.SongBooksAsync(), services.Settings.OwnWords);
 
     private async Task<bool> ShowSongEditorAsync(SongEditorViewModel vm)
     {

@@ -244,6 +244,13 @@ public sealed class SyncEngine(PortalClient client, SongRepository songs, string
             foreach (var file in Directory.EnumerateFiles(dir))
             {
                 var name = folder + "/" + Path.GetFileName(file);
+                if (LibraryPath.IsPresentation(name)
+                    && (Path.GetFileName(file).StartsWith("~$", StringComparison.Ordinal) || Core.Schedules.ScheduleItemTypes.ForFile(file)?.Kind != Core.Schedules.ScheduleItemKind.Presentation))
+                {
+                    // PowerPoint's own lock file ("~$Welcome.pptx") or a picture that was put in the wrong folder.
+                    continue;
+                }
+
                 if (LibraryPath.IsValid(kind, name))
                 {
                     yield return name;
@@ -252,9 +259,10 @@ public sealed class SyncEngine(PortalClient client, SongRepository songs, string
         }
     }
 
-    // Returns false for a standard presentation that the portal refuses: a portal from before standard presentations
-    // does not know their folder. The file then stays on this computer, and is offered again at each sync until the
-    // portal is brought up to date.
+    // Returns false for a standard presentation that the portal refuses as a bad request: a portal from before
+    // standard presentations does not know their folder. The file then stays on this computer, and is offered again
+    // at each sync until the portal is brought up to date. Any other refusal (too large, not allowed) fails the sync
+    // with the portal's message, as it does for a picture.
     private async Task<bool> UploadAsync(LibraryFileKind kind, string name, string path, CancellationToken cancellationToken)
     {
         try
@@ -263,7 +271,7 @@ public sealed class SyncEngine(PortalClient client, SongRepository songs, string
                 new DateTimeOffset(File.GetLastWriteTimeUtc(path), TimeSpan.Zero), cancellationToken).ConfigureAwait(false);
             return true;
         }
-        catch (PortalClientException ex) when (ex.Failure == PortalFailure.Refused && LibraryPath.IsPresentation(name))
+        catch (PortalClientException ex) when (ex.Failure == PortalFailure.Refused && ex.Status == 400 && LibraryPath.IsPresentation(name))
         {
             return false;
         }

@@ -41,6 +41,41 @@ public sealed class SongEditorViewModelTests
     });
 
     [Fact]
+    public Task Capitals_and_spelling_are_checked_against_the_word_list_and_undone() => UI.Run(() =>
+    {
+        var song = Sample();
+        song.Title = "grote god";
+        song.Lyrics = "Verse 1\nG       C\ngrote god, wij loven u\nonze vader, hallelujah";
+        song.Translations["English"] = "Verse 1\nholy god, i praise the lord";
+        var vm = new SongEditorViewModel(song, Themes, ownWords: "Vader\nhallelujah = halleluja", wordsLanguage: "nl");
+        Assert.False(vm.UndoCorrectWordsCommand.CanExecute(null));
+
+        vm.CorrectWordsCommand.Execute(null);
+        Assert.Equal("grote God", vm.Title);
+        Assert.Equal("Verse 1\nG       C\ngrote God, wij loven U\nonze Vader, halleluja", vm.Lyrics);
+        Assert.Equal("Verse 1\nholy God, i praise the Lord", vm.Translations.Single(t => t.Language == "English").Lyrics);
+        Assert.Equal("Corrected: god → God (3×), hallelujah → halleluja, lord → Lord, u → U, vader → Vader. Check the lyrics before you save.", vm.CorrectWordsStatus);
+        Assert.True(vm.UndoCorrectWordsCommand.CanExecute(null));
+
+        // Again there is nothing left to correct; the first correction can still be undone.
+        vm.CorrectWordsCommand.Execute(null);
+        Assert.Equal("Every word is written as in the word list.", vm.CorrectWordsStatus);
+        vm.UndoCorrectWordsCommand.Execute(null);
+        Assert.Equal(("grote god", song.Lyrics, "Verse 1\nholy god, i praise the lord"), (vm.Title, vm.Lyrics, vm.Translations.Single(t => t.Language == "English").Lyrics));
+        Assert.Equal(string.Empty, vm.CorrectWordsStatus);
+        Assert.False(vm.CanUndoCorrectWords);
+        vm.UndoCorrectWordsCommand.Execute(null);
+        Assert.Equal("grote god", vm.Title);
+
+        // Many different words: the first eight are named.
+        // The app's own language (English in the tests) decides which short words count: "I", and not the Dutch "U".
+        var many = new SongEditorViewModel(new Song { Title = "T", Lyrics = "god heer jezus christus heiland messias i u lord christ" }, Themes);
+        many.CorrectWordsCommand.Execute(null);
+        Assert.EndsWith("lord → Lord, .... Check the lyrics before you save.", many.CorrectWordsStatus, StringComparison.Ordinal);
+        Assert.Equal("God Heer Jezus Christus Heiland Messias I u Lord Christ", many.Lyrics);
+    });
+
+    [Fact]
     public Task Links_to_listen_are_edited_one_per_line_and_must_be_web_addresses() => UI.Run(() =>
     {
         var song = Sample();

@@ -896,5 +896,10 @@
   "{0} is a standard presentation now. Add it to other schedules from the list.": "{0} is nu een standaardpresentatie. Voeg hem vanuit de lijst toe aan andere liturgieën.",
   "{0} is the standard presentation now. Linked apps get it at their next sync.": "{0} is nu de standaardpresentatie. Gekoppelde apps krijgen hem bij hun volgende synchronisatie.",
   "{0} now has the standard presentation.": "{0} heeft nu de standaardpresentatie.",
-  "One link per line, to YouTube or Spotify for example. Musicians find them with the song in the Cantibeam app.": "Eén link per regel, bijvoorbeeld naar YouTube of Spotify. Muzikanten vinden ze bij het lied in de Cantibeam-app."
+  "One link per line, to YouTube or Spotify for example. Musicians find them with the song in the Cantibeam app.": "Eén link per regel, bijvoorbeeld naar YouTube of Spotify. Muzikanten vinden ze bij het lied in de Cantibeam-app.",
+  "Capitals and spelling": "Hoofdletters en schrijfwijze",
+  "Writes words such as God, Heer and Jezus as they are in the word list: the standard list and the words an owner added under Organisation. Chords stay as they are.": "Schrijft woorden als God, Heer en Jezus zoals ze in de woordenlijst staan: de standaardlijst en de woorden die een eigenaar onder Organisatie heeft toegevoegd. Akkoorden blijven zoals ze zijn.",
+  "Corrected: {0}. Save to keep it.": "Verbeterd: {0}. Sla op om het te bewaren.",
+  "The list of your own words is too long: keep it under {0} characters.": "De lijst met je eigen woorden is te lang: houd hem onder {0} tekens.",
+  "There is already a standard presentation called {0}. Delete that one first, or choose a file of the same kind.": "Er is al een standaardpresentatie met de naam {0}. Verwijder die eerst, of kies een bestand van dezelfde soort."
 }

@@ -30,10 +30,11 @@ public sealed partial class SongEditorViewModel : ViewModelBase
     /// <param name="ai">The AI service for Auto translate and Detect sections; null hides those buttons.</param>
     /// <param name="translationPrompt">The instructions for translating; null uses the default.</param>
     /// <param name="songBooks">The song books the library uses, as suggestions.</param>
-    public SongEditorViewModel(Song song, IEnumerable<Theme> themes, AiConfig? ai = null, string? translationPrompt = null, IEnumerable<string>? songBooks = null)
+    public SongEditorViewModel(Song song, IEnumerable<Theme> themes, AiConfig? ai = null, string? translationPrompt = null, IEnumerable<string>? songBooks = null, string? ownWords = null, string? wordsLanguage = null)
     {
         ArgumentNullException.ThrowIfNull(song);
         _original = song;
+        _words = new WordList(ownWords, wordsLanguage ?? Loc.Current);
         _ai = ai;
         _translationPrompt = translationPrompt ?? LyricsTranslator.DefaultPrompt;
         Title = song.Title;
@@ -274,6 +275,71 @@ public sealed partial class SongEditorViewModel : ViewModelBase
         _beforeDetect = null;
         CanUndoDetectSections = false;
         DetectSectionsStatus = Loc.T("The lyrics are back as they were.");
+    }
+
+    // ---- Capitals and spelling ----
+
+    private readonly WordList _words;
+    private (string Title, string Lyrics, (TranslationEntry Entry, string Lyrics)[] Translations)? _beforeWords;
+
+    /// <summary>What the last check of the words did.</summary>
+    [ObservableProperty] public partial string CorrectWordsStatus { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(UndoCorrectWordsCommand))]
+    public partial bool CanUndoCorrectWords { get; private set; }
+
+    /// <summary>
+    /// Writes the words of the word list (the standard list and the church's own words from the options) as they
+    /// are in that list: in the title, the lyrics and the translations. Chords, formatting and comments stay.
+    /// </summary>
+    [RelayCommand]
+    private void CorrectWords()
+    {
+        var before = (Title, Lyrics, Translations.Select(t => (t, t.Lyrics)).ToArray());
+        var fixes = new List<WordFix>();
+        string Corrected(string text)
+        {
+            var (corrected, found) = _words.Correct(text);
+            fixes.AddRange(found);
+            return corrected;
+        }
+
+        Title = Corrected(Title);
+        Lyrics = Corrected(Lyrics);
+        foreach (var translation in Translations)
+        {
+            translation.Lyrics = Corrected(translation.Lyrics);
+        }
+
+        if (fixes.Count == 0)
+        {
+            CorrectWordsStatus = Loc.T("Every word is written as in the word list.");
+            return;
+        }
+
+        _beforeWords = before;
+        CanUndoCorrectWords = true;
+        var words = fixes.GroupBy(f => (f.From, f.To)).Select(g => (g.Key.From, g.Key.To, Times: g.Sum(f => f.Times))).OrderByDescending(f => f.Times).ThenBy(f => f.From, StringComparer.OrdinalIgnoreCase).ToList();
+        CorrectWordsStatus = Loc.F("Corrected: {0}. Check the lyrics before you save.",
+            string.Join(", ", words.Take(8).Select(f => f.Times > 1 ? $"{f.From} → {f.To} ({f.Times}×)" : $"{f.From} → {f.To}")) + (words.Count > 8 ? ", ..." : string.Empty));
+    }
+
+    [RelayCommand(CanExecute = nameof(CanUndoCorrectWords))]
+    private void UndoCorrectWords()
+    {
+        if (_beforeWords is { } before)
+        {
+            (Title, Lyrics) = (before.Title, before.Lyrics);
+            foreach (var (entry, lyrics) in before.Translations)
+            {
+                entry.Lyrics = lyrics;
+            }
+        }
+
+        _beforeWords = null;
+        CanUndoCorrectWords = false;
+        CorrectWordsStatus = string.Empty;
     }
 
     // ---- Reformat ----

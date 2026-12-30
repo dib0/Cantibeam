@@ -84,6 +84,7 @@ public sealed partial class OptionsViewModel : ViewModelBase
         ShowSongFooter = settings.ShowSongFooter;
         SongFooterFirstSlideOnly = settings.SongFooterFirstSlideOnly;
         CapitaliseFirstLetter = settings.CapitaliseFirstLetter;
+        OwnWords = settings.OwnWords.Replace("\r\n", "\n", StringComparison.Ordinal).Replace("\n", Environment.NewLine, StringComparison.Ordinal);
         ChurchCcliNumber = settings.ChurchCcliNumber;
         LogSongUsage = settings.LogSongUsage;
         AutoBackup = settings.AutoBackup;
@@ -262,6 +263,12 @@ public sealed partial class OptionsViewModel : ViewModelBase
 
     [ObservableProperty] public partial bool SongFooterFirstSlideOnly { get; set; }
     [ObservableProperty] public partial bool CapitaliseFirstLetter { get; set; }
+
+    /// <summary>The church's own words for the check of capitals in the song editor, one per line.</summary>
+    [ObservableProperty] public partial string OwnWords { get; set; }
+
+    /// <summary>The words of the standard list, to read which ones need not be added.</summary>
+    public string StandardWords { get; } = string.Join(", ", Core.Lyrics.WordList.StandardFor(Loc.Current));
     [ObservableProperty] public partial string ChurchCcliNumber { get; set; }
     [ObservableProperty] public partial bool LogSongUsage { get; set; }
     /// <summary>How long one slide takes to fade into the next, in milliseconds; 0 changes at once.</summary>
@@ -990,6 +997,7 @@ public sealed partial class OptionsViewModel : ViewModelBase
         _settings.ShowSongFooter = ShowSongFooter;
         _settings.SongFooterFirstSlideOnly = SongFooterFirstSlideOnly;
         _settings.CapitaliseFirstLetter = CapitaliseFirstLetter;
+        _settings.OwnWords = string.Join('\n', OwnWords.Split(['\n', '\r'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
         _settings.ChurchCcliNumber = ChurchCcliNumber.Trim();
         _settings.LogSongUsage = LogSongUsage;
         _settings.AutoBackup = AutoBackup;

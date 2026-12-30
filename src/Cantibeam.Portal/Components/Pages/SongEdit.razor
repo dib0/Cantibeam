@@ -117,6 +117,15 @@
             <div class="field"><label class="check"><input type="checkbox" @bind="Vm.FirstLineIsTitle" /> @T("The first line is the title")</label></div>
             <button type="button" class="btn" @onclick="Vm.Reformat">@T("Reformat")</button>
         </section>
+        <section class="card" aria-labelledby="words-heading">
+            <h3 id="words-heading">@T("Capitals and spelling")</h3>
+            <p class="hint">@T("Writes words such as God, Heer and Jezus as they are in the word list: the standard list and the words an owner added under Organisation. Chords stay as they are.")</p>
+            <button type="button" class="btn" id="correct-words" @onclick="Vm.CorrectWords">@T("Check capitals")</button>
+            @if (Vm.CanUndoWords)
+            {
+                <button type="button" class="btn btn-small" id="undo-words" @onclick="Vm.UndoCorrectWords">@T("Undo")</button>
+            }
+        </section>
         <section class="card" aria-labelledby="translate-heading">
             <h3 id="translate-heading">@T("Translations")</h3>
             <div class="field">

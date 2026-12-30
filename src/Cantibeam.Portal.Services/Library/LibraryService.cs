@@ -24,7 +24,8 @@ public sealed class LibraryService(PortalDb portal, SyncService sync, ScheduleSe
 
     /// <summary>The standard presentations ("presentations/..."), by name.</summary>
     public async Task<IReadOnlyList<LibraryFileDto>> ListPresentationsAsync(Guid userId, CancellationToken cancellationToken = default) =>
-        [.. (await ListFilesAsync(userId, LibraryFileKind.Media, cancellationToken).ConfigureAwait(false)).Where(f => LibraryPath.IsPresentation(f.Name))];
+        [.. (await ListFilesAsync(userId, LibraryFileKind.Media, cancellationToken).ConfigureAwait(false))
+            .Where(f => LibraryPath.IsPresentation(f.Name) && ScheduleItemTypes.ForFile(f.Name)?.Kind == ScheduleItemKind.Presentation)];
 
     /// <summary>
     /// Puts a new file in the place of the standard presentation <paramref name="name"/>, whatever the new file is
@@ -35,8 +36,8 @@ public sealed class LibraryService(PortalDb portal, SyncService sync, ScheduleSe
     public async Task<LibraryFileDto> ReplacePresentationAsync(Guid userId, string name, string fileName, Stream content, CancellationToken cancellationToken = default)
     {
         var organisationId = await MemberOrganisationAsync(userId, cancellationToken).ConfigureAwait(false);
-        if (!LibraryPath.IsPresentation(name)
-            || !(await sync.ListFilesAsync(organisationId, LibraryFileKind.Media, cancellationToken).ConfigureAwait(false)).Any(f => !f.Deleted && f.Name == name))
+        var files = await sync.ListFilesAsync(organisationId, LibraryFileKind.Media, cancellationToken).ConfigureAwait(false);
+        if (!LibraryPath.IsPresentation(name) || !files.Any(f => !f.Deleted && f.Name == name))
         {
             throw PortalException.NotFound();
         }
@@ -50,6 +51,12 @@ public sealed class LibraryService(PortalDb portal, SyncService sync, ScheduleSe
         var replacement = string.Equals(Path.GetExtension(name), extension, StringComparison.OrdinalIgnoreCase)
             ? name
             : LibraryName(LibraryFileKind.Media, Path.GetFileNameWithoutExtension(name) + extension.ToLowerInvariant());
+        if (replacement != name && files.Any(f => !f.Deleted && string.Equals(f.Name, replacement, StringComparison.OrdinalIgnoreCase)))
+        {
+            // "Welcome.pdf" in the place of "Welcome.pptx" while there is a "Welcome.pdf" too: that one is another presentation.
+            throw PortalException.Invalid("There is already a standard presentation called {0}. Delete that one first, or choose a file of the same kind.", replacement.Split('/')[^1]);
+        }
+
         var entry = await sync.PutFileAsync(organisationId, LibraryFileKind.Media, replacement, content, null, cancellationToken).ConfigureAwait(false);
         if (replacement != name)
         {
