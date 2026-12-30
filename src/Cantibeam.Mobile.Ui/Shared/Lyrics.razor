@@ -1,4 +1,5 @@
 @* The sections of a song, with the chords above the lines when wanted. *@
+@using Cantibeam.Core.Lyrics
 @foreach (var section in Sections)
 {
     <div class="song-section">
@@ -11,7 +12,7 @@
             var chord = Chords && i < section.Chords.Count ? section.Chords[i] : null;
             @if (!string.IsNullOrWhiteSpace(chord))
             {
-                <div class="chord-line" aria-hidden="true">@chord</div>
+                <div class="chord-line" aria-hidden="true">@Shown(chord)</div>
             }
             <div class="@LineClass">@section.Lines[i]</div>
         }
@@ -25,6 +26,21 @@
     /// <summary>Show the chords above the lyrics, for the band.</summary>
     [Parameter]
     public bool Chords { get; set; }
+
+    /// <summary>Semitones the chords are moved from how they are written.</summary>
+    [Parameter]
+    public int Shift { get; set; }
+
+    /// <summary>Write moved chords with flats (true) or sharps (false); null keeps what each chord has.</summary>
+    [Parameter]
+    public bool? Flats { get; set; }
+
+    /// <summary>The key of the song, to show numbers instead of chord names; null shows names.</summary>
+    [Parameter]
+    public string? NumbersKey { get; set; }
+
+    private string Shown(string chords) =>
+        NumbersKey is { } key ? ChordTransposer.ToNumberLine(chords, key) : ChordTransposer.TransposeLine(chords, Shift, Flats);
 
     // With chords the lyrics are in the same fixed-width font, so each chord stays above its syllable.
     private string LineClass => Chords ? "lyric-line mono" : "lyric-line";

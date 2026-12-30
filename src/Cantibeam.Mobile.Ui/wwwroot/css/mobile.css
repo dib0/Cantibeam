@@ -103,6 +103,17 @@ textarea { resize: vertical; }
 .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .85rem; white-space: pre; overflow-x: auto; }
 .passage, .note-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 .lyrics { margin-top: 16px; }
+.sheet-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
+.sheet-key { display: inline-flex; align-items: center; gap: 6px; }
+.sheet-key-name { min-width: 4.5em; text-align: center; font-weight: 600; }
+.btn-round { min-width: 44px; padding: 6px; font-size: 1.2rem; }
+.sheet-bar .btn[aria-pressed="true"] { background: var(--amber); border-color: var(--amber); color: #1a1204; }
+.sheet-capo { width: auto; min-height: 44px; padding: 6px 12px; border-radius: 999px; }
+.sheet-hint { margin: 0 0 12px; }
+.two-columns { columns: 2; column-gap: 18px; font-size: .9em; }
+.two-columns .song-section { break-inside: avoid; }
+.listen { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
+.listen-label { color: var(--muted); font-size: .85rem; }
 
 .facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0 0 12px; }
 .facts dt { color: var(--muted); font-size: .85rem; }

@@ -522,7 +522,7 @@ public sealed partial class MobileAppTests
     public async Task Songs_are_found_and_read_and_their_use_is_counted()
     {
         await using var web = await WebFixture.CreateAsync();
-        var (app, _, _) = await LinkedAsync(web);
+        var (app, phone, _) = await LinkedAsync(web);
         await using var _1 = app;
         var owner = await OwnerAsync(web);
 
@@ -569,6 +569,54 @@ public sealed partial class MobileAppTests
         Click(song, "With chords");
         Assert.Equal("G       C", Assert.Single(song.FindAll(".chord-line")).TextContent);
         Assert.NotEmpty(song.FindAll(".lyric-line.mono"));
+
+        // A musician reads the chords in their own key, with their capo, as numbers, in two columns.
+        Assert.Contains("Key G", song.Find(".sheet-key-name").TextContent, StringComparison.Ordinal);
+        song.Find("button[aria-label='A semitone higher']").Click();
+        song.WaitForAssertion(() => Assert.Equal("Ab      Db", song.Find(".chord-line").TextContent));
+        song.Find("button[aria-label='A semitone higher']").Click();
+        song.WaitForAssertion(() => Assert.Equal("A       D", song.Find(".chord-line").TextContent));
+        Assert.Contains("Key A", song.Find(".sheet-key-name").TextContent, StringComparison.Ordinal);
+        song.Find("select[aria-label='Capo']").Change("2");
+        song.WaitForAssertion(() => Assert.Equal("G       C", song.Find(".chord-line").TextContent));
+        Assert.Contains("With the capo on fret 2 you play in G.", song.Markup, StringComparison.Ordinal);
+        Assert.Contains("Key A", song.Find(".sheet-key-name").TextContent, StringComparison.Ordinal);
+        song.Find("button[aria-label='A semitone lower']").Click();
+        song.WaitForAssertion(() => Assert.Equal("Gb      B", song.Find(".chord-line").TextContent));
+        Click(song, "Numbers");
+        song.WaitForAssertion(() => Assert.Equal("1       4", song.Find(".chord-line").TextContent));
+        Assert.DoesNotContain("With the capo", song.Markup, StringComparison.Ordinal);
+        Assert.Empty(song.FindAll(".two-columns"));
+        Click(song, "Two columns");
+        song.WaitForAssertion(() => Assert.Single(song.FindAll(".two-columns")));
+        Assert.Equal("true", song.FindAll(".sheet-bar button").Single(b => b.TextContent.Trim() == "Numbers").GetAttribute("aria-pressed"));
+
+        // The phone remembers it: key and capo for this song, numbers and columns for every song.
+        var later = app.Render<SongView>(p => p.Add(s => s.Id, grace));
+        Wait(later, "Twas grace that taught my heart to fear");
+        Click(later, "With chords");
+        later.WaitForAssertion(() => Assert.Equal("1       4", later.Find(".chord-line").TextContent));
+        Assert.Contains("Key Ab", later.Find(".sheet-key-name").TextContent, StringComparison.Ordinal);
+        Assert.Equal("2", later.Find("select[aria-label='Capo']").GetAttribute("value"));
+        Click(later, "Numbers");
+        later.WaitForAssertion(() => Assert.Equal("Gb      B", later.Find(".chord-line").TextContent));
+        Click(later, "Without chords");
+        later.WaitForAssertion(() => Assert.Empty(later.FindAll(".sheet-bar")));
+        Assert.Empty(later.FindAll(".two-columns"));
+        Assert.Empty(later.FindAll(".listen"));
+
+        // Links to listen open in the phone's browser; two of one site are told apart.
+        await WithAsync<SongLibraryService, Guid>(web, async s =>
+        {
+            var stored = await s.GetAsync(owner.Id, grace, Ct);
+            stored.Links = "https://youtu.be/abc\nhttps://open.spotify.com/track/1\nhttps://www.youtube.com/watch?v=def";
+            return await s.SaveAsync(owner.Id, stored, Ct);
+        });
+        var linked = app.Render<SongView>(p => p.Add(s => s.Id, grace));
+        Wait(linked, "Twas grace that taught my heart to fear");
+        Assert.Equal(["YouTube", "Spotify", "YouTube 2"], linked.FindAll(".listen button").Select(b => b.TextContent));
+        linked.FindAll(".listen button")[2].Click();
+        Assert.Equal("https://www.youtube.com/watch?v=def", phone.Opened[^1].AbsoluteUri);
 
         var missing = app.Render<SongView>(p => p.Add(s => s.Id, Guid.NewGuid()));
         Wait(missing, "Back to the songs");

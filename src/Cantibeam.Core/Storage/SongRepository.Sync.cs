@@ -108,7 +108,7 @@ public sealed partial class SongRepository
     /// <param name="deleted">The songs deleted on the portal.</param>
     /// <param name="withoutBook">Sync ids of changed songs that came without song book and number (an older portal does not know them): these keep the ones they have here.</param>
     /// <param name="cancellationToken">Stops the work.</param>
-    public async Task<int> ApplyRemoteSongChangesAsync(IEnumerable<Song> changed, IEnumerable<SongTombstone> deleted, IReadOnlySet<Guid>? withoutBook = null, CancellationToken cancellationToken = default)
+    public async Task<int> ApplyRemoteSongChangesAsync(IEnumerable<Song> changed, IEnumerable<SongTombstone> deleted, IReadOnlySet<Guid>? withoutBook = null, IReadOnlySet<Guid>? withoutLinks = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(changed);
         ArgumentNullException.ThrowIfNull(deleted);
@@ -137,6 +137,11 @@ public sealed partial class SongRepository
                 if (local is not null && withoutBook?.Contains(remote.SyncId) == true)
                 {
                     (song.SongBook, song.SongNumber) = ReadBook(connection, tx, local.Value.Id);
+                }
+
+                if (local is not null && withoutLinks?.Contains(remote.SyncId) == true)
+                {
+                    song.Links = ReadLinks(connection, tx, local.Value.Id);
                 }
 
                 Upsert(connection, tx, song, null, null, fromSync: true);
@@ -172,6 +177,15 @@ public sealed partial class SongRepository
         cmd.Parameters.AddWithValue("$id", id);
         using var reader = cmd.ExecuteReader();
         return reader.Read() ? (reader.GetString(0), reader.GetString(1)) : (string.Empty, string.Empty);
+    }
+
+    private static string ReadLinks(SqliteConnection connection, SqliteTransaction tx, long id)
+    {
+        using var cmd = connection.CreateCommand();
+        cmd.Transaction = tx;
+        cmd.CommandText = "SELECT links FROM songs WHERE id = $id;";
+        cmd.Parameters.AddWithValue("$id", id);
+        return cmd.ExecuteScalar() as string ?? string.Empty;
     }
 
     /// <summary>The song uses not yet sent to the portal, oldest first.</summary>

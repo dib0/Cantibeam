@@ -41,6 +41,32 @@ public sealed class SongEditorViewModelTests
     });
 
     [Fact]
+    public Task Links_to_listen_are_edited_one_per_line_and_must_be_web_addresses() => UI.Run(() =>
+    {
+        var song = Sample();
+        song.Links = "https://youtu.be/abc\nhttps://open.spotify.com/track/1";
+        var vm = new SongEditorViewModel(song, Themes);
+        Assert.Equal(["https://youtu.be/abc", "https://open.spotify.com/track/1"], vm.Links.Split(Environment.NewLine));
+        Assert.Equal(string.Empty, vm.LinksProblem);
+        Assert.True(vm.CanSave);
+
+        // A line that is no web address is named, and the song cannot be saved with it.
+        var changed = new List<string?>();
+        vm.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+        vm.Links = "https://youtu.be/abc\r\nsee YouTube";
+        Assert.Equal("This is not a web address: see YouTube", vm.LinksProblem);
+        Assert.False(vm.CanSave);
+        Assert.Contains(nameof(vm.LinksProblem), changed);
+        Assert.Contains(nameof(vm.CanSave), changed);
+
+        vm.Links = " youtu.be/def \r\n\r\nhttps://vimeo.com/1";
+        Assert.True(vm.CanSave);
+        Assert.Equal("https://youtu.be/def\nhttps://vimeo.com/1", vm.ToSong().Links);
+        vm.Links = string.Empty;
+        Assert.Equal(string.Empty, vm.ToSong().Links);
+    });
+
+    [Fact]
     public Task Chords_typed_inline_are_not_projected_and_are_saved_as_a_chord_line() => UI.Run(() =>
     {
         var vm = new SongEditorViewModel(Sample(), Themes) { Lyrics = "Verse 1\n[G]Amazing [C]grace\n[Chorus] stays" };

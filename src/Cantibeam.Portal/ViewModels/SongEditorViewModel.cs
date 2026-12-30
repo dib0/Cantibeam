@@ -105,7 +105,7 @@ public sealed partial class SongEditorViewModel(CurrentUser user, SongLibrarySer
     public bool HasChanges => !string.Equals(Snapshot(Song), _saved, StringComparison.Ordinal);
 
     private static string Snapshot(Song song) => string.Join((char)1,
-        [song.Title, song.Author, song.Lyrics, song.Ccli, song.Copyright, song.Year, song.Publisher, song.Key, song.Capo, song.Notes, song.Sequence, song.SongBook, song.SongNumber,
+        [song.Title, song.Author, song.Lyrics, song.Ccli, song.Copyright, song.Year, song.Publisher, song.Key, song.Capo, song.Notes, song.Sequence, song.SongBook, song.SongNumber, song.Links,
             .. song.Translations.OrderBy(t => t.Key, StringComparer.Ordinal).SelectMany(t => new[] { t.Key, t.Value })]);
 
     /// <summary>Splits the lyrics and all translations into blocks of <see cref="LinesPerBlock"/> lines.</summary>

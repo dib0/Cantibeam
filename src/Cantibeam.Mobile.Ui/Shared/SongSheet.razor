@@ -1,0 +1,83 @@
+@* The words of a song, and for a musician its chords: in their own key, with their capo, as names or numbers, in one column or two. *@
+@using Cantibeam.Core.Lyrics
+@inject MobileSession Session
+@inject MobileText Text
+
+@if (Chords)
+{
+    <div class="sheet-bar" role="group" aria-label="@Text.T("Chords")">
+        <div class="sheet-key">
+            <button type="button" class="btn btn-small btn-round" @onclick="() => ChangeAsync(view with { Transpose = Step(view.Transpose - 1) })" aria-label="@Text.T("A semitone lower")">&minus;</button>
+            <span class="sheet-key-name" aria-live="polite">@KeyText</span>
+            <button type="button" class="btn btn-small btn-round" @onclick="() => ChangeAsync(view with { Transpose = Step(view.Transpose + 1) })" aria-label="@Text.T("A semitone higher")">+</button>
+        </div>
+        <select class="sheet-capo" aria-label="@Text.T("Capo")" value="@view.Capo" @onchange="e => ChangeAsync(view with { Capo = int.Parse((string)e.Value!, CultureInfo.InvariantCulture) })">
+            <option value="0">@Text.T("No capo")</option>
+            @for (var fret = 1; fret <= SheetView.MaxCapo; fret++)
+            {
+                <option value="@fret">@Text.F("Capo {0}", fret)</option>
+            }
+        </select>
+        @if (HasKey)
+        {
+            <button type="button" class="btn btn-small" @onclick="() => ChangeAsync(view with { Numbers = !view.Numbers })" aria-pressed="@(view.Numbers ? "true" : "false")">@Text.T("Numbers")</button>
+        }
+        <button type="button" class="btn btn-small" @onclick="() => ChangeAsync(view with { Columns = !view.Columns })" aria-pressed="@(view.Columns ? "true" : "false")">@Text.T("Two columns")</button>
+    </div>
+    @if (view.Capo > 0 && HasKey && !view.Numbers)
+    {
+        <p class="hint sheet-hint">@Text.F("With the capo on fret {0} you play in {1}.", view.Capo, ChordTransposer.TransposeKey(Key, view.Shift))</p>
+    }
+}
+<div class="@(Chords && view.Columns ? "two-columns" : null)">
+    <Lyrics Sections="Sections" Chords="Chords" Shift="view.Shift" Flats="Flats" NumbersKey="@(view.Numbers && HasKey ? Key : null)" />
+</div>
+
+@code {
+    private SheetView view = new();
+    private Guid? shownSong;
+    private bool read;
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<MemberSectionDto> Sections { get; set; } = [];
+
+    /// <summary>Show the chords above the lyrics, with what a musician can set.</summary>
+    [Parameter]
+    public bool Chords { get; set; }
+
+    /// <summary>The key the song is written in; empty when it is not known.</summary>
+    [Parameter]
+    public string Key { get; set; } = string.Empty;
+
+    /// <summary>The library song, to keep its key and capo on this phone; null for a song that is in no library.</summary>
+    [Parameter]
+    public Guid? SongId { get; set; }
+
+    private bool HasKey => ChordTransposer.NumberRoot(Key) >= 0;
+
+    // The key that sounds: the written key moved by the musician's own choice.
+    private string KeyText => HasKey
+        ? Text.F("Key {0}", ChordTransposer.TransposeKey(Key, view.Transpose))
+        : view.Transpose == 0 ? Text.T("Written key") : view.Transpose.ToString("+0;-0", CultureInfo.InvariantCulture);
+
+    // Flats or sharps as the key that is played in asks for; without a key each chord keeps its own.
+    private bool? Flats => HasKey ? ChordTransposer.PrefersFlats(ChordTransposer.TransposeKey(Key, view.Shift)) : null;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!read || shownSong != SongId)
+        {
+            (read, shownSong) = (true, SongId);
+            view = await Session.SheetAsync(SongId);
+        }
+    }
+
+    private async Task ChangeAsync(SheetView changed)
+    {
+        view = changed;
+        await Session.KeepSheetAsync(SongId, changed);
+    }
+
+    // Twelve semitones up is the same key again.
+    private static int Step(int transpose) => transpose is > 11 or < -11 ? 0 : transpose;
+}

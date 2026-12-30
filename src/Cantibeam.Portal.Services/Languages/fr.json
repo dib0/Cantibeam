@@ -895,5 +895,6 @@
   "Use the standard presentation for {0}": "Utiliser la présentation standard pour {0}",
   "{0} is a standard presentation now. Add it to other schedules from the list.": "{0} est maintenant une présentation standard. Ajoutez-la à d'autres déroulements depuis la liste.",
   "{0} is the standard presentation now. Linked apps get it at their next sync.": "{0} est maintenant la présentation standard. Les applications liées la reçoivent à leur prochaine synchronisation.",
-  "{0} now has the standard presentation.": "{0} a maintenant la présentation standard."
+  "{0} now has the standard presentation.": "{0} a maintenant la présentation standard.",
+  "One link per line, to YouTube or Spotify for example. Musicians find them with the song in the Cantibeam app.": "Un lien par ligne, vers YouTube ou Spotify par exemple. Les musiciens les trouvent avec le chant dans l'application Cantibeam."
 }

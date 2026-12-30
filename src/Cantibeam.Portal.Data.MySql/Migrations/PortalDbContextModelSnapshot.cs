@@ -755,6 +755,11 @@ namespace Cantibeam.Portal.Data.MySql.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("varchar(20)");
 
+                    b.Property<string>("Links")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("varchar(1000)");
+
                     b.Property<string>("Lyrics")
                         .IsRequired()
                         .HasColumnType("longtext");

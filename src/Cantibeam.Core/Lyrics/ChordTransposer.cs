@@ -13,6 +13,9 @@ public static partial class ChordTransposer
     private static readonly string[] Sharps = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
     private static readonly string[] Flats = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
 
+    // The steps of a major scale and the notes between them, as the Nashville number system writes them.
+    private static readonly string[] Degrees = ["1", "b2", "2", "b3", "3", "4", "#4", "5", "b6", "6", "b7", "7"];
+
     // Keys that are written with flats; any other key uses sharps.
     private static readonly HashSet<string> FlatKeys = new(StringComparer.Ordinal) { "F", "Bb", "Eb", "Ab", "Db", "Gb", "Dm", "Gm", "Cm", "Fm", "Bbm", "Ebm" };
 
@@ -121,11 +124,47 @@ public static partial class ChordTransposer
     public static string TransposeLine(string line, int semitones, bool? preferFlats = null)
     {
         ArgumentNullException.ThrowIfNull(line);
-        if (semitones % 12 == 0)
+        return semitones % 12 == 0 ? line : MapLine(line, chord => TransposeChord(chord, semitones, preferFlats));
+    }
+
+    /// <summary>
+    /// The semitone index of the note that is "1" in <paramref name="key"/>: its root, or for a minor key the root of
+    /// the major key with the same notes (Am counts from C, so Am is "6m"). -1 when the key is not recognised.
+    /// </summary>
+    public static int NumberRoot(string? key)
+    {
+        var trimmed = key?.Trim() ?? string.Empty;
+        var match = RootNote().Match(trimmed);
+        if (!match.Success || match.Index != 0)
         {
-            return line;
+            return -1;
         }
 
+        var rest = trimmed[match.Length..];
+        var minor = rest.StartsWith('m') && !rest.StartsWith("maj", StringComparison.Ordinal);
+        return Shift(NoteIndex(match.Value), minor ? 3 : 0);
+    }
+
+    /// <summary>
+    /// One chord in the Nashville number system: "D/F#" in the key of D is "1/3", "Bm7" is "6m7". Returned
+    /// unchanged when the key is not recognised.
+    /// </summary>
+    public static string ToNumber(string chord, string? key)
+    {
+        ArgumentNullException.ThrowIfNull(chord);
+        var root = NumberRoot(key);
+        return root < 0 ? chord : RootNote().Replace(chord, m => Degrees[Shift(NoteIndex(m.Value), -root)]);
+    }
+
+    /// <summary>Every chord of a chord line as a number, each at its column as in <see cref="TransposeLine"/>.</summary>
+    public static string ToNumberLine(string line, string? key)
+    {
+        ArgumentNullException.ThrowIfNull(line);
+        return NumberRoot(key) < 0 ? line : MapLine(line, chord => ToNumber(chord, key));
+    }
+
+    private static string MapLine(string line, Func<string, string> change)
+    {
         var builder = new StringBuilder(line.Length + 8);
         foreach (Match token in Token().Matches(line))
         {
@@ -136,7 +175,7 @@ public static partial class ChordTransposer
             }
 
             builder.Append(' ', column - builder.Length);
-            builder.Append(LineTypeChecker.IsChords(token.Value) ? TransposeChord(token.Value, semitones, preferFlats) : token.Value);
+            builder.Append(LineTypeChecker.IsChords(token.Value) ? change(token.Value) : token.Value);
         }
 
         return builder.ToString();

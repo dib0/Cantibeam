@@ -1555,5 +1555,8 @@
   "“{0}” is a standard presentation already.": "“{0}” is al een standaardpresentatie.",
   "There is a standard presentation “{0}” already. Replace it with this one?": "Er is al een standaardpresentatie “{0}”. Vervangen door deze?",
   "“{0}” could not be kept as a standard presentation: {1}": "“{0}” kon niet als standaardpresentatie worden bewaard: {1}",
-  "“{0}” is a standard presentation now: find it on the Media tab, in the folder presentations.": "“{0}” is nu een standaardpresentatie: je vindt hem op het tabblad Media, in de map presentations."
+  "“{0}” is a standard presentation now: find it on the Media tab, in the folder presentations.": "“{0}” is nu een standaardpresentatie: je vindt hem op het tabblad Media, in de map presentations.",
+  "Links to listen": "Links om te luisteren",
+  "This is not a web address: {0}": "Dit is geen webadres: {0}",
+  "One link per line, to YouTube or Spotify for example. With a Cantibeam Portal, musicians find them with the song in the Cantibeam app on their phone.": "Eén link per regel, bijvoorbeeld naar YouTube of Spotify. Met een Cantibeam Portal vinden muzikanten ze bij het lied in de Cantibeam-app op hun telefoon."
 }

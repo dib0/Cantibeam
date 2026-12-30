@@ -40,6 +40,7 @@
     {
         <p class="note-text">@s.Notes</p>
     }
+    <ListenLinks Links="s.Links" />
     @if (hasChords)
     {
         <button type="button" class="btn" @onclick="() => chords = !chords" aria-pressed="@chords">@(chords ? T("Without chords") : T("With chords"))</button>
@@ -49,7 +50,7 @@
         {
             <p class="empty">@T("This song has no lyrics yet.")</p>
         }
-        <Lyrics Sections="s.Sections" Chords="chords" />
+        <SongSheet Sections="s.Sections" Chords="chords" Key="@s.Key" SongId="s.Id" />
     </article>
     @if (s.Copyright.Length > 0)
     {

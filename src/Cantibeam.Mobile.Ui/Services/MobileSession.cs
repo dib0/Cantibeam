@@ -15,6 +15,7 @@ public sealed class MobileSession(IMobilePlatform platform, HttpClient http, Mob
     private const string PortalKey = "cantibeam.portal";
     private const string TokenKey = "cantibeam.refresh";
     private const string LanguageKey = "cantibeam.language";
+    private const string SheetKey = "cantibeam.sheet";
 
     private readonly SemaphoreSlim _starting = new(1, 1);
     private PortalClient? _portal;
@@ -148,6 +149,20 @@ public sealed class MobileSession(IMobilePlatform platform, HttpClient http, Mob
             text.Use(profile.Language);
             await platform.WriteAsync(LanguageKey, text.Language);
         }
+    }
+
+    private SheetViews? _sheets;
+
+    /// <summary>How this musician reads the chords of a song; see <see cref="SheetView"/>.</summary>
+    public async Task<SheetView> SheetAsync(Guid? song) =>
+        (_sheets ??= SheetViews.Read(await platform.ReadAsync(SheetKey))).Of(song);
+
+    /// <summary>Keeps how this musician reads the chords of a song, on this phone.</summary>
+    public async Task KeepSheetAsync(Guid? song, SheetView view)
+    {
+        _sheets ??= SheetViews.Read(await platform.ReadAsync(SheetKey));
+        _sheets.Keep(song, view);
+        await platform.WriteAsync(SheetKey, _sheets.Write());
     }
 
     /// <summary>An address on the portal's own pages, to open in the browser.</summary>

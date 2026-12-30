@@ -74,7 +74,8 @@
                         <div class="item-body">
                             @if (item.Sections.Count > 0)
                             {
-                                <Lyrics Sections="item.Sections" Chords="chords" />
+                                <ListenLinks Links="item.Links" />
+                                <SongSheet Sections="item.Sections" Chords="chords" Key="@item.Key" SongId="item.SongId" />
                             }
                             else if (item.Text.Length > 0)
                             {

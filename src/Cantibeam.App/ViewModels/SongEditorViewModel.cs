@@ -49,6 +49,7 @@ public sealed partial class SongEditorViewModel : ViewModelBase
         Key = song.Key;
         Capo = song.Capo;
         Notes = song.Notes;
+        Links = song.Links.Replace("\n", Environment.NewLine, StringComparison.Ordinal);
         Sequence = song.Sequence;
         ThemeNames = [DefaultTheme, .. themes.Select(t => t.Name)];
         ThemeName = song.ThemeName ?? DefaultTheme;
@@ -108,6 +109,15 @@ public sealed partial class SongEditorViewModel : ViewModelBase
     [ObservableProperty]
     public partial string Notes { get; set; } = string.Empty;
 
+    /// <summary>Links to listen to the song or practise it, one web address per line.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanSave))]
+    [NotifyPropertyChangedFor(nameof(LinksProblem))]
+    public partial string Links { get; set; } = string.Empty;
+
+    /// <summary>Says which line of <see cref="Links"/> is no web address; empty when all are.</summary>
+    public string LinksProblem => SongLinks.FirstInvalid(Links) is { } line ? Loc.F("This is not a web address: {0}", line) : string.Empty;
+
     [ObservableProperty]
     public partial string Sequence { get; set; } = string.Empty;
 
@@ -139,7 +149,7 @@ public sealed partial class SongEditorViewModel : ViewModelBase
         AlsoInLibraryText = isInLibrary ? Loc.T("Change the song in the library too") : Loc.T("Add the song to the library too");
     }
 
-    public bool CanSave => !string.IsNullOrWhiteSpace(Title);
+    public bool CanSave => !string.IsNullOrWhiteSpace(Title) && SongLinks.FirstInvalid(Links) is null;
 
     // ---- Auto translate ----
 
@@ -356,6 +366,7 @@ public sealed partial class SongEditorViewModel : ViewModelBase
         song.Key = Key.Trim();
         song.Capo = Capo.Trim();
         song.Notes = Notes;
+        song.Links = SongLinks.Clean(Links);
         song.Sequence = Sequence.Trim();
         song.ThemeName = ThemeName == DefaultTheme ? null : ThemeName;
         song.Translations = Translations

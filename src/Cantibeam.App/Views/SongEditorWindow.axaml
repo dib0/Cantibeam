@@ -61,7 +61,7 @@
         </TabItem>
         <TabItem Header="Details">
           <ScrollViewer>
-            <Grid Margin="0,8,0,0" ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
+            <Grid Margin="0,8,0,0" ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
               <TextBlock Text="Sequence" VerticalAlignment="Center" />
               <TextBox Grid.Column="1" Text="{Binding Sequence}" PlaceholderText="e.g. V1 C V2 C B C" />
               <TextBlock Grid.Row="1" Text="Theme" VerticalAlignment="Center" />
@@ -87,6 +87,13 @@
               </StackPanel>
               <TextBlock Grid.Row="8" Text="Notes" VerticalAlignment="Top" />
               <TextBox Grid.Row="8" Grid.Column="1" Text="{Binding Notes}" AcceptsReturn="True" Height="120" TextWrapping="Wrap" />
+              <TextBlock Grid.Row="9" Text="Links to listen" VerticalAlignment="Top" />
+              <StackPanel Grid.Row="9" Grid.Column="1" Spacing="4">
+                <TextBox x:Name="LinksBox" Text="{Binding Links}" AcceptsReturn="True" Height="70" AutomationProperties.Name="Links to listen" />
+                <TextBlock Classes="subtle" TextWrapping="Wrap" Text="One link per line, to YouTube or Spotify for example. With a Cantibeam Portal, musicians find them with the song in the Cantibeam app on their phone." />
+                <TextBlock x:Name="LinksProblemText" TextWrapping="Wrap" Foreground="{DynamicResource WarningBrush}" Text="{Binding LinksProblem}"
+                           IsVisible="{Binding LinksProblem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              </StackPanel>
             </Grid>
           </ScrollViewer>
         </TabItem>

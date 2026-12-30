@@ -308,5 +308,17 @@
   "Standard presentation": "Presentación estándar",
   "A PowerPoint or PDF file your church shows again and again. The schedule gets its own copy.": "Un archivo de PowerPoint o PDF que tu iglesia muestra una y otra vez. El programa recibe su propia copia.",
   "There are no standard presentations yet. Add them on the portal, under Bibles & media.": "Aún no hay presentaciones estándar. Añádelas en el portal, en Biblias y medios.",
-  "Saved as a standard presentation.": "Guardada como presentación estándar."
+  "Saved as a standard presentation.": "Guardada como presentación estándar.",
+  "Chords": "Acordes",
+  "A semitone lower": "Un semitono más bajo",
+  "A semitone higher": "Un semitono más alto",
+  "Capo": "Cejilla",
+  "No capo": "Sin cejilla",
+  "Capo {0}": "Cejilla {0}",
+  "Numbers": "Números",
+  "Two columns": "Dos columnas",
+  "With the capo on fret {0} you play in {1}.": "Con la cejilla en el traste {0} tocas en {1}.",
+  "Key {0}": "Tonalidad {0}",
+  "Written key": "Tonalidad escrita",
+  "Listen": "Escuchar"
 }

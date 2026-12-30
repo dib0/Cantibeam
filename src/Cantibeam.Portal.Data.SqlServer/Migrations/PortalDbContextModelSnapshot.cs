@@ -733,6 +733,11 @@ namespace Cantibeam.Portal.Data.SqlServer.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.Property<string>("Links")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
                     b.Property<string>("Lyrics")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");

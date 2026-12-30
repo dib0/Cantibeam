@@ -727,6 +727,11 @@ namespace Cantibeam.Portal.Data.Sqlite.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Links")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Lyrics")
                         .IsRequired()
                         .HasColumnType("TEXT");

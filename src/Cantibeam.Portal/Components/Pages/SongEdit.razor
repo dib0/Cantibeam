@@ -101,6 +101,11 @@
             <div class="field"><label for="publisher">@T("Publisher")</label><input id="publisher" type="text" @bind="Vm.Song.Publisher" maxlength="400" /></div>
             <div class="field"><label for="sequence">@T("Order of sections")</label><input id="sequence" type="text" @bind="Vm.Song.Sequence" maxlength="400" /></div>
             <div class="field"><label for="notes">@T("Notes")</label><textarea id="notes" @bind="Vm.Song.Notes" rows="3"></textarea></div>
+            <div class="field">
+                <label for="links">@T("Links to listen")</label>
+                <textarea id="links" @bind="Vm.Song.Links" rows="2" maxlength="1000" aria-describedby="links-hint" placeholder="https://www.youtube.com/watch?v=..."></textarea>
+                <p class="hint" id="links-hint">@T("One link per line, to YouTube or Spotify for example. Musicians find them with the song in the Cantibeam app.")</p>
+            </div>
         </section>
         <section class="card" aria-labelledby="reformat-heading">
             <h3 id="reformat-heading">@T("Reformat")</h3>

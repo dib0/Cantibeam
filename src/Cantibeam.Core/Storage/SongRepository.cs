@@ -14,7 +14,7 @@ namespace Cantibeam.Core.Storage;
 /// </summary>
 public sealed partial class SongRepository : IDisposable
 {
-    private const int SchemaVersion = 5;
+    private const int SchemaVersion = 6;
     private readonly string _connectionString;
     private readonly SemaphoreSlim _writeGate = new(1, 1);
 
@@ -132,6 +132,12 @@ public sealed partial class SongRepository : IDisposable
         {
             // Version 5: the file with the sheet music, in the sheet music folder. Kept on this computer only.
             AddColumnIfMissing(connection, "songs", "sheet_music", "TEXT NOT NULL DEFAULT ''");
+        }
+
+        if (version < 6)
+        {
+            // Version 6: links to listen to a song or practise it, one web address per line.
+            AddColumnIfMissing(connection, "songs", "links", "TEXT NOT NULL DEFAULT ''");
         }
 
         Execute(connection, $"PRAGMA user_version = {SchemaVersion};");
@@ -791,8 +797,8 @@ public sealed partial class SongRepository : IDisposable
         if (song.Id == 0)
         {
             cmd.CommandText = """
-                INSERT INTO songs(title, author, lyrics, ccli, copyright, year, publisher, song_key, capo, notes, sequence, theme_name, translations, modified, source, source_id, sync_id, sync_pending, song_book, song_number)
-                VALUES ($title, $author, $lyrics, $ccli, $copyright, $year, $publisher, $key, $capo, $notes, $sequence, $theme, $translations, $modified, $source, $sid, $syncId, $pending, $book, $number)
+                INSERT INTO songs(title, author, lyrics, ccli, copyright, year, publisher, song_key, capo, notes, sequence, theme_name, translations, modified, source, source_id, sync_id, sync_pending, song_book, song_number, links)
+                VALUES ($title, $author, $lyrics, $ccli, $copyright, $year, $publisher, $key, $capo, $notes, $sequence, $theme, $translations, $modified, $source, $sid, $syncId, $pending, $book, $number, $links)
                 RETURNING id;
                 """;
             cmd.Parameters.AddWithValue("$source", (object?)source ?? DBNull.Value);
@@ -804,7 +810,7 @@ public sealed partial class SongRepository : IDisposable
                 UPDATE songs SET title=$title, author=$author, lyrics=$lyrics, ccli=$ccli, copyright=$copyright, year=$year,
                     publisher=$publisher, song_key=$key, capo=$capo, notes=$notes, sequence=$sequence, theme_name=$theme,
                     translations=$translations, modified=$modified, sync_id=COALESCE($syncId, sync_id), sync_pending=$pending,
-                    song_book=$book, song_number=$number
+                    song_book=$book, song_number=$number, links=$links
                 WHERE id = $id
                 RETURNING id;
                 """;
@@ -822,6 +828,7 @@ public sealed partial class SongRepository : IDisposable
         cmd.Parameters.AddWithValue("$capo", song.Capo);
         cmd.Parameters.AddWithValue("$book", song.SongBook.Trim());
         cmd.Parameters.AddWithValue("$number", song.SongNumber.Trim());
+        cmd.Parameters.AddWithValue("$links", SongLinks.Clean(song.Links));
         cmd.Parameters.AddWithValue("$notes", song.Notes);
         cmd.Parameters.AddWithValue("$sequence", song.Sequence);
         cmd.Parameters.AddWithValue("$theme", (object?)song.ThemeName ?? DBNull.Value);
@@ -889,6 +896,7 @@ public sealed partial class SongRepository : IDisposable
             Notes = r.GetString(r.GetOrdinal("notes")),
             SongBook = r.GetString(r.GetOrdinal("song_book")),
             SongNumber = r.GetString(r.GetOrdinal("song_number")),
+            Links = r.GetString(r.GetOrdinal("links")),
             Sequence = r.GetString(r.GetOrdinal("sequence")),
             ThemeName = r.IsDBNull(r.GetOrdinal("theme_name")) ? null : r.GetString(r.GetOrdinal("theme_name")),
             Translations = translations is null ? new(StringComparer.Ordinal) : new(translations, StringComparer.Ordinal),

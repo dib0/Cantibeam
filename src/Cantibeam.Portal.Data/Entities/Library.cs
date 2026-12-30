@@ -53,6 +53,10 @@ public sealed class LibrarySong : ISyncedRecord
 
     public string Notes { get; set; } = string.Empty;
 
+    /// <summary>Links to listen to the song or practise it, one web address per line.</summary>
+    [MaxLength(1000)]
+    public string Links { get; set; } = string.Empty;
+
     [MaxLength(400)]
     public string Sequence { get; set; } = string.Empty;
 

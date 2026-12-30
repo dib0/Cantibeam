@@ -297,7 +297,7 @@ public sealed class MemberPlanner(
         return new MemberSongDetailDto(
             songId, song.Title, song.Author, song.Ccli, song.Copyright, song.Reference, song.Key, song.Capo, song.Notes,
             [.. song.GetSectionsInSequence().Select(Section)], [.. song.Translations.Keys.Order(StringComparer.CurrentCultureIgnoreCase)],
-            used.TryGetValue(songId, out var at) ? at : null);
+            used.TryGetValue(songId, out var at) ? at : null, Addresses(song));
     }
 
     /// <summary>
@@ -388,10 +388,12 @@ public sealed class MemberPlanner(
     private static MemberSectionDto Section(SongSection section) =>
         new(section.Title, [.. section.Lines.Select(InlineFormat.Strip)], [.. section.Lines.Select((_, i) => section.LineChords.ElementAtOrDefault(i) ?? string.Empty)]);
 
+    private static List<string> Addresses(Song song) => [.. SongLinks.Parse(song.Links).Select(l => l.Address.AbsoluteUri)];
+
     private static MemberItemDto Item(ScheduleItem item, int position) => item switch
     {
         SongItem song => new MemberItemDto(position, "song", song.Title, song.Song.Author, string.Empty, [.. song.SectionsShown().Select(Section)],
-            song.Song.SyncId == Guid.Empty ? null : song.Song.SyncId, song.Song.Key),
+            song.Song.SyncId == Guid.Empty ? null : song.Song.SyncId, song.Song.Key, Links: Addresses(song.Song)),
         BiblePassageItem passage => new MemberItemDto(position, "bible", passage.Title, passage.BibleName,
             string.Join(' ', passage.Verses.Select(v => $"{v.Verse} {v.Text}")), []),
         TextItem text => new MemberItemDto(position, "text", text.Title, string.Empty, InlineFormat.Strip(text.Text), []),

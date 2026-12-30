@@ -308,5 +308,17 @@
   "Standard presentation": "Standaardpresentatie",
   "A PowerPoint or PDF file your church shows again and again. The schedule gets its own copy.": "Een PowerPoint- of PDF-bestand dat je kerk steeds opnieuw toont. De liturgie krijgt een eigen kopie.",
   "There are no standard presentations yet. Add them on the portal, under Bibles & media.": "Er zijn nog geen standaardpresentaties. Voeg ze toe op het portaal, onder Bijbels & media.",
-  "Saved as a standard presentation.": "Opgeslagen als standaardpresentatie."
+  "Saved as a standard presentation.": "Opgeslagen als standaardpresentatie.",
+  "Chords": "Akkoorden",
+  "A semitone lower": "Een halve toon lager",
+  "A semitone higher": "Een halve toon hoger",
+  "Capo": "Capo",
+  "No capo": "Geen capo",
+  "Capo {0}": "Capo {0}",
+  "Numbers": "Cijfers",
+  "Two columns": "Twee kolommen",
+  "With the capo on fret {0} you play in {1}.": "Met de capo op fret {0} speel je in {1}.",
+  "Key {0}": "Toonsoort {0}",
+  "Written key": "Genoteerde toonsoort",
+  "Listen": "Luisteren"
 }

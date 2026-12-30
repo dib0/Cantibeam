@@ -265,6 +265,9 @@ internal sealed record SongDto(
 
     public string? SongNumber { get; init; }
 
+    // Links to listen or practise; absent in older files and for songs without them.
+    public string? Links { get; init; }
+
     /// <summary>Only in a recovery draft: true when the song was being edited for the schedule, not in the library.</summary>
     public bool? ForSchedule { get; init; }
 
@@ -273,6 +276,7 @@ internal sealed record SongDto(
     {
         SongBook = s.SongBook.Length == 0 ? null : s.SongBook,
         SongNumber = s.SongNumber.Length == 0 ? null : s.SongNumber,
+        Links = s.Links.Length == 0 ? null : s.Links,
     };
 
     public Song ToSong() => new()
@@ -283,7 +287,7 @@ internal sealed record SongDto(
         Notes = Notes ?? string.Empty, Sequence = Sequence ?? string.Empty, ThemeName = ThemeName,
         Translations = Translations is null ? new(StringComparer.Ordinal) : new(Translations, StringComparer.Ordinal),
         SyncId = SyncId ?? Guid.Empty,
-        SongBook = SongBook ?? string.Empty, SongNumber = SongNumber ?? string.Empty,
+        SongBook = SongBook ?? string.Empty, SongNumber = SongNumber ?? string.Empty, Links = SongLinks.Clean(Links),
     };
 }
 

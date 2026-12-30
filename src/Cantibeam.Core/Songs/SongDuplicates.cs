@@ -202,6 +202,7 @@ public static class SongDuplicates
             song.Year = Pick(song.Year, copy.Year);
             song.Publisher = Pick(song.Publisher, copy.Publisher);
             song.Notes = Pick(song.Notes, copy.Notes);
+            song.Links = Pick(song.Links, copy.Links);
             if (song.Reference.Length == 0 && copy.Reference.Length > 0)
             {
                 (song.SongBook, song.SongNumber, changed) = (copy.SongBook, copy.SongNumber, true);

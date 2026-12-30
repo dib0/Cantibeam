@@ -67,9 +67,10 @@ public sealed record MemberSectionDto(string Title, IReadOnlyList<string> Lines,
 /// <param name="Sections">The lyrics of a song as they are sung in this service; empty for other items.</param>
 /// <param name="SongId">The library song of a song item, when it is linked to one.</param>
 /// <param name="CanBeStandard">True for a presentation that is not a standard presentation of the library (or no longer the same as it), so it can be made one.</param>
+/// <param name="Links">The web addresses to listen to a song or practise it; null for other items and from an older portal.</param>
 public sealed record MemberItemDto(
     int Position, string Kind, string Title, string Detail, string Text, IReadOnlyList<MemberSectionDto> Sections, Guid? SongId = null, string Key = "",
-    bool CanBeStandard = false);
+    bool CanBeStandard = false, IReadOnlyList<string>? Links = null);
 
 /// <summary>A task in a service and who does it.</summary>
 public sealed record MemberRoleDto(Guid Id, string Role, Guid? UserId, string PersonName, bool Mine);
@@ -99,9 +100,10 @@ public sealed record MemberTemplateDto(Guid Id, string Name, int ItemCount);
 public sealed record MemberSongDto(Guid Id, string Title, string Author, string Ccli, string Reference, DateTimeOffset? LastUsed = null);
 
 /// <summary>A song with its lyrics.</summary>
+/// <param name="Links">The web addresses to listen to the song or practise it; null from an older portal.</param>
 public sealed record MemberSongDetailDto(
     Guid Id, string Title, string Author, string Ccli, string Copyright, string Reference, string Key, string Capo, string Notes,
-    IReadOnlyList<MemberSectionDto> Sections, IReadOnlyList<string> Translations, DateTimeOffset? LastUsed = null);
+    IReadOnlyList<MemberSectionDto> Sections, IReadOnlyList<string> Translations, DateTimeOffset? LastUsed = null, IReadOnlyList<string>? Links = null);
 
 /// <summary>How often one song was used in a period.</summary>
 public sealed record MemberSongUsageDto(string Title, string Author, string Ccli, int Times, DateTimeOffset LastUsed);

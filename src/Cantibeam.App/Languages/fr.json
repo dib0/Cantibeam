@@ -1555,5 +1555,8 @@
   "“{0}” is a standard presentation already.": "« {0} » est déjà une présentation standard.",
   "There is a standard presentation “{0}” already. Replace it with this one?": "Il existe déjà une présentation standard « {0} ». La remplacer par celle-ci ?",
   "“{0}” could not be kept as a standard presentation: {1}": "« {0} » n'a pas pu être conservé comme présentation standard : {1}",
-  "“{0}” is a standard presentation now: find it on the Media tab, in the folder presentations.": "« {0} » est maintenant une présentation standard : elle se trouve dans l'onglet Médias, dans le dossier presentations."
+  "“{0}” is a standard presentation now: find it on the Media tab, in the folder presentations.": "« {0} » est maintenant une présentation standard : elle se trouve dans l'onglet Médias, dans le dossier presentations.",
+  "Links to listen": "Liens pour écouter",
+  "This is not a web address: {0}": "Ceci n'est pas une adresse web : {0}",
+  "One link per line, to YouTube or Spotify for example. With a Cantibeam Portal, musicians find them with the song in the Cantibeam app on their phone.": "Un lien par ligne, vers YouTube ou Spotify par exemple. Avec un Cantibeam Portal, les musiciens les trouvent avec le chant dans l'application Cantibeam sur leur téléphone."
 }

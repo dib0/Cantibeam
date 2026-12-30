@@ -97,7 +97,7 @@ public sealed class DialogService(Window owner, AppServices services) : IDialogS
     }
 
     private static string SongFingerprint(Song song) =>
-        string.Join('\u0001', song.Title, song.Author, song.Lyrics, song.Sequence, song.Copyright, song.Ccli, song.Year, song.Publisher, song.Key, song.Capo, song.Notes, song.ThemeName, song.SongBook, song.SongNumber,
+        string.Join('\u0001', song.Title, song.Author, song.Lyrics, song.Sequence, song.Copyright, song.Ccli, song.Year, song.Publisher, song.Key, song.Capo, song.Notes, song.ThemeName, song.SongBook, song.SongNumber, song.Links,
             string.Join('\u0002', song.Translations.OrderBy(t => t.Key, StringComparer.Ordinal).Select(t => t.Key + "\u0003" + t.Value)));
 
     public Task<T?> RunWithProgressAsync<T>(string title, string firstStep, Func<Action<string>, CancellationToken, Task<T>> work)

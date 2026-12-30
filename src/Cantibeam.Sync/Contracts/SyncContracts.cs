@@ -50,6 +50,9 @@ public sealed record SongDto
     // Song book and number; null when the sender does not know these fields (an older version), which keeps them.
     public string? SongBook { get; init; }
     public string? SongNumber { get; init; }
+
+    // Links to listen or practise, one per line; null when the sender does not know the field (an older version), which keeps them.
+    public string? Links { get; init; }
     public string? ThemeName { get; init; }
     public Dictionary<string, string> Translations { get; init; } = [];
     public required DateTimeOffset Modified { get; init; }
@@ -62,7 +65,7 @@ public sealed record SongDto
         {
             SyncId = song.SyncId, Title = song.Title, Author = song.Author, Lyrics = song.Lyrics, Ccli = song.Ccli,
             Copyright = song.Copyright, Year = song.Year, Publisher = song.Publisher, Key = song.Key, Capo = song.Capo,
-            Notes = song.Notes, Sequence = song.Sequence, ThemeName = song.ThemeName, SongBook = song.SongBook, SongNumber = song.SongNumber,
+            Notes = song.Notes, Sequence = song.Sequence, ThemeName = song.ThemeName, SongBook = song.SongBook, SongNumber = song.SongNumber, Links = song.Links,
             Translations = new Dictionary<string, string>(song.Translations, StringComparer.Ordinal), Modified = song.Modified,
         };
     }
@@ -74,7 +77,7 @@ public sealed record SongDto
         Ccli = Ccli ?? string.Empty, Copyright = Copyright ?? string.Empty, Year = Year ?? string.Empty,
         Publisher = Publisher ?? string.Empty, Key = Key ?? string.Empty, Capo = Capo ?? string.Empty,
         Notes = Notes ?? string.Empty, Sequence = Sequence ?? string.Empty, ThemeName = ThemeName,
-        SongBook = SongBook ?? string.Empty, SongNumber = SongNumber ?? string.Empty,
+        SongBook = SongBook ?? string.Empty, SongNumber = SongNumber ?? string.Empty, Links = SongLinks.Clean(Links),
         Translations = Translations is null ? new(StringComparer.Ordinal) : new(Translations, StringComparer.Ordinal),
         Modified = Modified,
     };

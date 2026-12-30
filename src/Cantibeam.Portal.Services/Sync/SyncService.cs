@@ -54,6 +54,12 @@ public sealed class SyncService(PortalDb portal, OrganisationFiles files, Schedu
                     (song.SongBook, song.SongNumber) = (record.SongBook, record.SongNumber);
                 }
 
+                if (dto.Links is null)
+                {
+                    // And one that does not know the links to listen or practise keeps those.
+                    song.Links = record.Links;
+                }
+
                 SongLibraryService.CopyFields(song, record);
                 record.Modified = dto.Modified;
                 record.ChangeVersion = ++organisation.ChangeCounter;

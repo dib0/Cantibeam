@@ -245,6 +245,11 @@ public sealed class SongLibraryService(PortalDb portal, OrganisationService orga
     {
         ArgumentNullException.ThrowIfNull(song);
         OrganisationService.RequireText(song.Title, 400, "Enter the title of the song.");
+        if (SongLinks.FirstInvalid(song.Links) is { } noLink)
+        {
+            throw PortalException.Invalid("This is not a web address: {0}", noLink);
+        }
+
         var organisationId = await organisations.OrganisationOfAsync(userId, cancellationToken).ConfigureAwait(false);
         return await portal.RetryOnConflictAsync(organisationId, async db =>
         {
@@ -385,7 +390,7 @@ public sealed class SongLibraryService(PortalDb portal, OrganisationService orga
     {
         SyncId = s.Id, Title = s.Title, Author = s.Author, Lyrics = s.Lyrics, Ccli = s.Ccli, Copyright = s.Copyright, Year = s.Year,
         Publisher = s.Publisher, Key = s.Key, Capo = s.Capo, Notes = s.Notes, Sequence = s.Sequence, ThemeName = s.ThemeName,
-        SongBook = s.SongBook, SongNumber = s.SongNumber,
+        SongBook = s.SongBook, SongNumber = s.SongNumber, Links = s.Links,
         Translations = ReadTranslations(s.TranslationsJson), Modified = s.Modified,
     };
 
@@ -404,6 +409,7 @@ public sealed class SongLibraryService(PortalDb portal, OrganisationService orga
         record.Key = Cut(song.Key, 20);
         record.Capo = Cut(song.Capo, 20);
         record.Notes = song.Notes;
+        record.Links = SongLinks.Clean(song.Links);
         record.Sequence = Cut(song.Sequence, 400);
         record.ThemeName = song.ThemeName is null ? null : Cut(song.ThemeName, 200);
         record.TranslationsJson = JsonSerializer.Serialize(song.Translations);

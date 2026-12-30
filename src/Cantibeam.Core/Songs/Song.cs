@@ -26,6 +26,11 @@ public sealed class Song
     /// <summary>Book and number as a church writes them: "Opwekking 733"; empty when the song has neither.</summary>
     public string Reference => FormatReference(SongBook, SongNumber);
 
+    /// <summary>
+    /// Links to listen to the song or practise it, one web address per line (see <see cref="SongLinks"/>); empty when none.
+    /// </summary>
+    public string Links { get; set; } = string.Empty;
+
     /// <summary>Section order such as "V1 C V2 C". Empty means lyric order.</summary>
     public string Sequence { get; set; } = string.Empty;
 
@@ -52,7 +57,7 @@ public sealed class Song
         ArgumentNullException.ThrowIfNull(other);
         return Title == other.Title && Author == other.Author && Lyrics == other.Lyrics && Ccli == other.Ccli
                && Copyright == other.Copyright && Year == other.Year && Publisher == other.Publisher && Key == other.Key
-               && SongBook == other.SongBook && SongNumber == other.SongNumber
+               && SongBook == other.SongBook && SongNumber == other.SongNumber && Links == other.Links
                && Capo == other.Capo && Notes == other.Notes && Sequence == other.Sequence
                && Translations.Count == other.Translations.Count
                && Translations.All(t => other.Translations.TryGetValue(t.Key, out var text) && text == t.Value);
