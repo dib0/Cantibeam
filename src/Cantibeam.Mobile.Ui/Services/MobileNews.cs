@@ -1,21 +1,32 @@
 using System.Globalization;
 using Cantibeam.Sync.Client;
+using Cantibeam.Sync.Contracts;
 
 namespace Cantibeam.Mobile.Ui.Services;
 
 /// <summary>A notification for the phone to show.</summary>
 /// <param name="Id">The same for the same chat or note, so a newer notification replaces the older one.</param>
+/// <param name="Text">What it says; for a chat the unread messages, one on a line with the newest last.</param>
 /// <param name="Route">The page of the app that opens when the person taps it.</param>
-public sealed record MobileNotice(int Id, string Title, string Text, string Route);
+public sealed record MobileNotice(int Id, string Title, string Text, string Route)
+{
+    /// <summary>
+    /// What the phone shows in place of the title and text where the person set it to hide what notifications say,
+    /// such as on the lock screen: how many messages, not which chat or what they say. Null leaves that to the phone.
+    /// </summary>
+    public string? Hidden { get; init; }
+}
 
 /// <summary>
 /// Notifications for new chat messages and notes, for a new task, for a reminder of a task shortly before the
 /// service, and for a service the member has a task in that someone else changed. The phone asks the portal what is new: every little while as long
 /// as the app is open, and now and then (the phone decides when) while it is closed. Nothing is pushed by the
-/// portal, so no message passes Google or Apple. A notification never shows what a chat message says: the portal
-/// cannot read it, and it stays off the lock screen.
+/// portal, so no message passes Google or Apple. A notification for a chat shows what the new messages say when
+/// this phone holds the chat key: the phone decrypts them itself, the portal cannot read them. Whether that shows
+/// on the lock screen is up to the phone's own settings (<see cref="MobileNotice.Hidden"/>). Without the key it
+/// only says how many messages there are.
 /// </summary>
-public sealed class MobileNews(MobileSession session, IMobilePlatform platform, MobileText text) : IDisposable
+public sealed class MobileNews(MobileSession session, ChatSession chats, IMobilePlatform platform, MobileText text) : IDisposable
 {
     /// <summary>"1" while notifications are on.</summary>
     internal const string OnKey = "cantibeam.notify";
@@ -24,6 +35,9 @@ public sealed class MobileNews(MobileSession session, IMobilePlatform platform, 
     internal const string SeenKey = "cantibeam.notified";
 
     private const int NoteLength = 140;
+
+    /// <summary>The most messages of one chat a notification shows.</summary>
+    public const int PreviewLines = 5;
 
     /// <summary>How many days before a service the member is reminded of a task in it.</summary>
     public const int ReminderDays = 2;
@@ -113,7 +127,8 @@ public sealed class MobileNews(MobileSession session, IMobilePlatform platform, 
                 now[key] = c.LastSeq;
                 if (c.Unread > 0 && c.LastSeq > seen.GetValueOrDefault(key) && !string.Equals(Viewing, route, StringComparison.OrdinalIgnoreCase))
                 {
-                    notices.Add(new MobileNotice(NoticeId(c.Id), c.Name, c.Unread == 1 ? text.T("New message") : text.F("{0} new messages", c.Unread), route));
+                    var count = c.Unread == 1 ? text.T("New message") : text.F("{0} new messages", c.Unread);
+                    notices.Add(new MobileNotice(NoticeId(c.Id), c.Name, await PreviewAsync(c, cancellationToken) ?? count, route) { Hidden = count });
                 }
             }
 
@@ -202,6 +217,33 @@ public sealed class MobileNews(MobileSession session, IMobilePlatform platform, 
     }
 
     public void Dispose() => _checking.Dispose();
+
+    // What the unread messages of a chat say, the newest few; null when this phone cannot read them.
+    private async Task<string?> PreviewAsync(ChatConversationDto chat, CancellationToken cancellationToken)
+    {
+        IReadOnlyList<ChatLine> unread;
+        try
+        {
+            unread = await chats.UnreadAsync(chat, cancellationToken);
+        }
+        catch (Exception ex) when (ex is PortalClientException or HttpRequestException or FormatException or System.Security.Cryptography.CryptographicException)
+        {
+            return null; // The notification then says how many there are.
+        }
+
+        var lines = unread.TakeLast(PreviewLines).Select(line =>
+        {
+            var words = line.Content!.Text.ReplaceLineEndings(" ").Trim();
+            if (line.Content.File is { } file)
+            {
+                words = words.Length == 0 ? "📎 " + file.Name : "📎 " + words;
+            }
+
+            words = words.Length > NoteLength ? words[..NoteLength] + "…" : words;
+            return chat.Kind == "group" ? line.Message.SenderName + ": " + words : words;
+        }).ToList();
+        return lines.Count == 0 ? null : string.Join('\n', lines);
+    }
 
     private static int NoticeId(Guid id) => id.GetHashCode() & int.MaxValue;
 

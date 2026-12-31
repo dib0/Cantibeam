@@ -82,7 +82,28 @@ public sealed partial class PhonePlatform
         using var builder = new NotificationCompat.Builder(context, Channel);
         builder.SetSmallIcon(Resource.Drawable.ic_notify);
         builder.SetContentTitle(notice.Title);
-        builder.SetContentText(notice.Text);
+        // Closed it shows the newest line, opened all of them.
+        builder.SetContentText(notice.Text[(notice.Text.LastIndexOf('\n') + 1)..]);
+        using var all = new NotificationCompat.BigTextStyle();
+        all.BigText(notice.Text);
+        builder.SetStyle(all);
+        // Private is what Android itself assumes: on a locked phone it shows the text only when the person lets
+        // notifications show what they say there, and nothing when they turned notifications off for the lock screen.
+        builder.SetVisibility(NotificationCompat.VisibilityPrivate);
+        if (notice.Hidden is { } hidden)
+        {
+            // What a locked phone shows while it hides the content: how many, not from whom or what.
+            using var covered = new NotificationCompat.Builder(context, Channel);
+            covered.SetSmallIcon(Resource.Drawable.ic_notify);
+            covered.SetContentTitle("Cantibeam");
+            covered.SetContentText(hidden);
+            builder.SetPublicVersion(covered.Build());
+            if (hidden != notice.Text)
+            {
+                builder.SetSubText(hidden);
+            }
+        }
+
         builder.SetContentIntent(tap);
         builder.SetAutoCancel(true);
         builder.SetCategory(NotificationCompat.CategoryMessage);

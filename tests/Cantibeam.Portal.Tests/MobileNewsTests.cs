@@ -44,11 +44,13 @@ public sealed partial class MobileAppTests
         Assert.Empty(await news.CheckAsync(Ct));
         Assert.Empty(phone.Notices);
 
-        // A new message: one notification for the chat, without what the message says, and only once.
-        await marks.SayAsync(id, "The secret plan");
+        // A new message: one notification for the chat, only once, with what the unread messages say. What the
+        // phone shows where it hides the content of notifications only counts them.
+        await marks.SayAsync(id, "The secret\nplan");
         var message = Assert.Single(await news.CheckAsync(Ct));
         Assert.Equal("Mark Member", message.Title);
-        Assert.Equal("2 new messages", message.Text);
+        Assert.Equal("Old news\nThe secret plan", message.Text);
+        Assert.Equal("2 new messages", message.Hidden);
         Assert.Equal("chat/" + id.ToString("D"), message.Route);
         Assert.Equal(message, Assert.Single(phone.Notices));
         Assert.Empty(await news.CheckAsync(Ct));
@@ -77,7 +79,33 @@ public sealed partial class MobileAppTests
         await marks.SayAsync(band, "Hello band");
         var first = Assert.Single(await news.CheckAsync(Ct));
         Assert.Equal("Band", first.Title);
+        Assert.Equal("Mark Member: Hello band", first.Text);
+        Assert.Equal("2 new messages", first.Hidden); // The line that says the group was made counts too.
         Assert.Equal("chat/" + band.ToString("D"), first.Route);
+
+        // Many unread messages: the newest few, a long one cut short. Reading them for the notification does not
+        // count as having read them.
+        for (var i = 1; i <= 5; i++)
+        {
+            await marks.SayAsync(band, i == 5 ? new string('b', 200) : "Line " + i);
+        }
+
+        var many = Assert.Single(await news.CheckAsync(Ct));
+        Assert.Equal("Mark Member: Line 1\nMark Member: Line 2\nMark Member: Line 3\nMark Member: Line 4\nMark Member: " + new string('b', 140) + "…", many.Text);
+        Assert.Equal("7 new messages", many.Hidden);
+        Assert.Equal(7, (await chat.ListAsync(Ct)).Single(c => c.Id == band).Unread);
+
+        // From someone the member blocked nothing is shown, and with the chats locked the phone cannot read them:
+        // the notification then only counts.
+        await chat.SetBlockedAsync(mark.Id, true, Ct);
+        await marks.SayAsync(band, "From a blocked member");
+        Assert.DoesNotContain("blocked", Assert.Single(await news.CheckAsync(Ct)).Text, StringComparison.Ordinal);
+        await chat.SetBlockedAsync(mark.Id, false, Ct);
+        await chat.LockAsync();
+        await marks.SayAsync(band, "Behind the lock");
+        var locked = Assert.Single(await news.CheckAsync(Ct));
+        Assert.Equal("9 new messages", locked.Text);
+        Assert.Equal(locked.Text, locked.Hidden);
 
         // Turned off: nothing is shown and the phone stops checking.
         Click(more, "Turn off notifications");
@@ -85,7 +113,7 @@ public sealed partial class MobileAppTests
         Assert.False(phone.Watching);
         await marks.SayAsync(id, "Nobody hears this");
         Assert.Empty(await news.CheckAsync(Ct));
-        Assert.Equal(4, phone.Notices.Count);
+        Assert.Equal(7, phone.Notices.Count);
     }
 
     [Fact]

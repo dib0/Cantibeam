@@ -150,6 +150,33 @@ public sealed class ChatSession(MobileSession session, IMobilePlatform platform)
         }
     }
 
+    /// <summary>
+    /// What others wrote in a chat that the member has not read yet, oldest first and decrypted, for a notification:
+    /// the newest page of it at most. Nothing is marked as read. Empty when this phone does not hold the chat key
+    /// (the member locked the chats, or never entered the chat password here) or cannot read the messages yet.
+    /// </summary>
+    public async Task<IReadOnlyList<ChatLine>> UnreadAsync(ChatConversationDto summary, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(summary);
+        if (!IsUnlocked)
+        {
+            // The phone may ask with the app closed: the key it kept is read first.
+            await StartAsync(cancellationToken);
+        }
+
+        if (!IsUnlocked || summary.Unread <= 0)
+        {
+            return [];
+        }
+
+        var chat = new OpenChat(summary.Id);
+        Unwrap(chat, await Client.GetAsync(summary.Id, cancellationToken));
+        Take(chat, (await Client.MessagesAsync(summary.Id, cancellationToken: cancellationToken)).Messages);
+        var read = summary.LastSeq - summary.Unread;
+        return [.. chat.Lines.Where(l => l.Message.Seq > read && l.Content is not null && l.Message.SenderId != Me
+            && !(l.Message.SenderId is { } sender && IsBlocked(sender)))];
+    }
+
     public Task<ChatChoicesDto> ChoicesAsync(CancellationToken cancellationToken = default) => Client.ChoicesAsync(cancellationToken);
 
     /// <summary>Opens a chat: its members and keys, and the latest messages.</summary>
