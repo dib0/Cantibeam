@@ -19,7 +19,7 @@ public static class MauiProgram
             .SceneOpenUrl((_, contexts) =>
             {
                 var taken = false;
-                foreach (var context in contexts.ToArray<UIKit.UIOpenUrlContext>())
+                foreach (var context in contexts?.ToArray<UIKit.UIOpenUrlContext>() ?? [])
                 {
                     taken |= PhonePlatform.Opened(context.Url);
                 }
@@ -28,7 +28,8 @@ public static class MauiProgram
             })
             .SceneWillConnect((_, _, options) =>
             {
-                foreach (var context in options.UrlContexts.ToArray<UIKit.UIOpenUrlContext>())
+                // An app that was started in the ordinary way was handed nothing: iOS then gives no list at all.
+                foreach (var context in options?.UrlContexts?.ToArray<UIKit.UIOpenUrlContext>() ?? [])
                 {
                     PhonePlatform.Opened(context.Url);
                 }
