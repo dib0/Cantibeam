@@ -253,9 +253,11 @@ liederen*; wie de liturgie bewerkt, kiest *Toevoegen* of legt het voorstel terzi
 
 Muzikanten en lezers hebben vaak geen account. Kies op de pagina van een liturgie *Delen* en *Deellink maken*.
 Iedereen met de link ziet een alleen-lezen pagina met de orde van dienst, de liedteksten en de bijbelgedeelten, en kan
-*Met akkoorden* kiezen (voor de band) en *Afdrukken of opslaan als pdf*.
+*Met akkoorden* kiezen (voor de band) en *Afdrukken of opslaan als pdf*. Op papier staat de orde van dienst op de eerste pagina; de liedteksten en lezingen volgen op de pagina's daarna, elk lied op een eigen pagina.
 
 *Nieuwe link* maakt een nieuwe link; de oude werkt dan niet meer. *Stoppen met delen* beëindigt de link meteen.
+
+In de Cantibeam-app op je telefoon open je de liturgie en kies je onder *Delen* *De link delen*: de app maakt de link als die er nog niet is en laat je de app kiezen waarmee je hem verstuurt, zoals een berichtenapp of e-mail. *Stoppen met delen* staat daar ook.
 
 *Downloaden als pdf* en *Downloaden als Word* op die pagina geven hetzelfde als bestand om af te drukken of door te
 sturen: de orde van dienst op de eerste pagina, daarna elk lied op een eigen pagina, met akkoorden als *Met akkoorden*
@@ -373,7 +375,7 @@ dit wachtwoord één keer in op elke computer of telefoon waarop je chat.
 - Vergeten? Kies *Ik ben mijn chatwachtwoord vergeten* en kies een nieuw wachtwoord. Eerdere berichten worden weer leesbaar zodra een ander
   lid van elke chat de chats opent.
 - Op een computer die je met anderen deelt, zet je *Onthouden op deze computer* uit, of kies je *Chatinstellingen* en daarna *Chats op deze computer vergrendelen* als
-  je klaar bent. Onder *Chatinstellingen* wijzig je ook je chatwachtwoord.
+  je klaar bent. Onder *Chatinstellingen* wijzig je ook je chatwachtwoord. In de Cantibeam-app doe je dat onder *Meer* en daarna *Het chatwachtwoord wijzigen*.
 
 ### Chats en groepen
 
@@ -388,7 +390,7 @@ dit wachtwoord één keer in op elke computer of telefoon waarop je chat.
 - Het menu laat zien hoeveel berichten je nog niet hebt gelezen. Het portaal stuurt geen e-mail over
   chatberichten.
 - De Cantibeam-app op je telefoon kan een melding tonen bij een nieuw chatbericht of een nieuwe notitie: kies in de
-  app *Meer* en daarna *Meldingen aanzetten*. De melding noemt de chat, nooit wat er in het bericht staat. Als de app gesloten
+  app *Meer* en daarna *Meldingen aanzetten*. De melding laat zien wat er in de nieuwe berichten staat als je chats op die telefoon open zijn; anders alleen hoeveel het er zijn. Op een vergrendelde telefoon die de inhoud van meldingen verbergt, staat alleen het aantal. Als de app gesloten
   is, kijkt de telefoon ongeveer elk kwartier of er nieuws is, dus een melding kan even duren.
 - De app kan worden vergrendeld: kies in de app *Meer* en stel onder *App-vergrendeling* een pincode van 4 tot 8 cijfers
   in. Daarna kun je ook je vingerafdruk of gezicht aanzetten. Bij *De app vergrendelen* kies je wanneer de app opnieuw
@@ -519,7 +521,7 @@ hem alleen binnen de kerk; *Nieuwe link* beëindigt de oude link, en *Uitzetten*
 ### Meldingen uit de chat
 
 Hier lees je wat leden in de chat hebben gemeld, de open meldingen eerst. Je krijgt een e-mail bij een nieuwe
-melding; daarin staat de melding zelf niet. Een melding laat zien wie wie heeft gemeld, in welke groep, de reden, de
+melding; daarin staat de melding zelf niet. Zolang een melding niet is afgehandeld, zien eigenaren bovenaan elke pagina van het portaal een bericht, met *Meldingen openen*. Een melding laat zien wie wie heeft gemeld, in welke groep, de reden, de
 toelichting en, als het lid die heeft meegestuurd, de tekst van het bericht. Je kunt geen chat openen waar je niet in
 zit. Praat met de betrokkenen, of verwijder een lid onder *Leden*, en kies daarna *Als afgehandeld markeren*.
 Afgehandelde meldingen worden na 90 dagen verwijderd, elke melding na een jaar. Een melding over jezelf zie je niet;

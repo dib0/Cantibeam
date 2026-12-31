@@ -262,9 +262,11 @@ proposés* ; la personne qui modifie le déroulement choisit *Ajouter* ou écart
 Les musiciens et les lecteurs n'ont souvent pas de compte. Sur la page d'un déroulement, choisissez *Partager* puis
 *Créer un lien de partage*. Toute personne ayant le lien voit une page en lecture seule avec l'ordre du culte, les
 paroles et les passages bibliques, et peut choisir *Avec accords* (pour les musiciens) et *Imprimer ou enregistrer en
-PDF*.
+PDF*. Sur papier, l'ordre du culte est sur la première page ; les paroles et les lectures suivent sur les pages suivantes, chaque chant sur sa propre page.
 
 *Nouveau lien* crée un nouveau lien ; l'ancien ne fonctionne plus. *Arrêter le partage* met fin au lien immédiatement.
+
+Dans l'application Cantibeam sur votre téléphone, ouvrez le déroulement et choisissez *Partager le lien* sous *Partager* : l'application crée le lien s'il n'existe pas encore et vous laisse choisir l'application avec laquelle l'envoyer, une messagerie ou l'e-mail par exemple. *Arrêter le partage* s'y trouve aussi.
 
 *Télécharger en PDF* et *Télécharger en Word* sur cette page donnent la même chose en fichier à imprimer ou à
 transmettre : le déroulement sur la première page, puis chaque chant sur sa propre page, avec les accords quand *Avec
@@ -386,7 +388,7 @@ choisissez *Commencer à discuter*. Vous saisissez ce mot de passe une fois sur 
 - Oublié ? Choisissez *J'ai oublié mon mot de passe de discussion* et choisissez-en un nouveau. Les anciens messages redeviennent lisibles dès qu'un
   autre membre de chaque discussion ouvre ses discussions.
 - Sur un ordinateur que vous partagez, décochez *Mémoriser sur cet ordinateur*, ou choisissez *Réglages de la discussion* puis *Verrouiller les discussions sur cet ordinateur* quand vous
-  avez terminé. Sous *Réglages de la discussion*, vous modifiez aussi votre mot de passe de discussion.
+  avez terminé. Sous *Réglages de la discussion*, vous modifiez aussi votre mot de passe de discussion. Dans l'application Cantibeam, vous le faites sous *Plus* puis *Changer le mot de passe de discussion*.
 
 ### Discussions et groupes
 
@@ -401,8 +403,7 @@ choisissez *Commencer à discuter*. Vous saisissez ce mot de passe une fois sur 
 - Le menu indique combien de messages vous n'avez pas encore lus. Le portail n'envoie pas d'e-mail pour les
   messages de discussion.
 - L'application Cantibeam sur votre téléphone peut afficher une notification pour un nouveau message ou une
-  nouvelle note : dans l'application, choisissez *Plus* puis *Activer les notifications*. La notification nomme la discussion, jamais
-  le contenu du message. Quand l'application est fermée, le téléphone vérifie environ toutes les 15 minutes s'il y a
+  nouvelle note : dans l'application, choisissez *Plus* puis *Activer les notifications*. La notification montre ce que disent les nouveaux messages quand vos discussions sont ouvertes sur ce téléphone ; sinon, seulement leur nombre. Sur un téléphone verrouillé qui masque le contenu des notifications, seul le nombre apparaît. Quand l'application est fermée, le téléphone vérifie environ toutes les 15 minutes s'il y a
   du nouveau ; une notification peut donc prendre un moment.
 - L'application peut être verrouillée : dans l'application, choisissez *Plus* et définissez un code PIN de 4 à 8 chiffres
   sous *Verrouillage de l'application*. Vous pouvez ensuite activer aussi votre empreinte ou votre visage. Sous
@@ -542,7 +543,7 @@ Toute personne ayant le lien voit les dates, les titres et les éléments : part
 ### Signalements de la discussion
 
 Vous lisez ici ce que les membres ont signalé dans la discussion, les signalements ouverts d'abord. Vous recevez un
-e-mail à chaque nouveau signalement ; l'e-mail n'en contient rien. Un signalement indique qui a signalé qui, dans quel
+e-mail à chaque nouveau signalement ; l'e-mail n'en contient rien. Tant qu'un signalement n'est pas traité, chaque page du portail affiche en haut un avis pour les propriétaires, avec *Ouvrir les signalements*. Un signalement indique qui a signalé qui, dans quel
 groupe, le motif, l'explication et, si le membre l'a joint, le texte du message. Vous ne pouvez pas ouvrir une
 discussion dont vous ne faites pas partie. Parlez aux personnes concernées, ou retirez un membre sous *Membres*, puis
 choisissez *Marquer comme traité*. Les signalements traités sont supprimés après 90 jours, tout signalement après un

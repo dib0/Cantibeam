@@ -251,10 +251,12 @@ propuestas*; quien edita el programa elige *Añadir* o deja la propuesta de lado
 
 Los músicos y lectores a menudo no tienen cuenta. En la página de un programa, elija *Compartir* y *Crear un enlace
 para compartir*. Cualquiera con el enlace ve una página de solo lectura con el orden del culto, las letras y los
-pasajes bíblicos, y puede elegir *Con acordes* (para la banda) e *Imprimir o guardar como PDF*.
+pasajes bíblicos, y puede elegir *Con acordes* (para la banda) e *Imprimir o guardar como PDF*. En papel, el orden del culto está en la primera página; las letras y las lecturas siguen en las páginas siguientes, cada canción en su propia página.
 
 *Enlace nuevo* crea un enlace nuevo; el antiguo deja de funcionar. *Dejar de compartir* termina el enlace de
 inmediato.
+
+En la aplicación Cantibeam de su teléfono, abra el programa y elija *Compartir el enlace* en *Compartir*: la aplicación crea el enlace si aún no existe y le deja elegir la aplicación con la que enviarlo, como una de mensajería o el correo. *Dejar de compartir* también está ahí.
 
 *Descargar como PDF* y *Descargar como Word* en esa página dan lo mismo como archivo para imprimir o compartir: el
 orden del culto en la primera página y después cada canción en su propia página, con acordes si se eligió *Con
@@ -372,7 +374,7 @@ Introduce esta contraseña una vez en cada ordenador o teléfono en el que chate
 - ¿La ha olvidado? Elija *He olvidado mi contraseña de chat* y elija una nueva. Los mensajes anteriores vuelven a poder leerse en cuanto
   otro miembro de cada chat abre sus chats.
 - En un ordenador que comparte con otras personas, desmarque *Recordar en este ordenador*, o elija *Ajustes del chat* y después *Bloquear los chats en este ordenador*
-  cuando termine. En *Ajustes del chat* también cambia su contraseña de chat.
+  cuando termine. En *Ajustes del chat* también cambia su contraseña de chat. En la aplicación Cantibeam lo hace en *Más* y después *Cambiar la contraseña de chat*.
 
 ### Chats y grupos
 
@@ -386,8 +388,7 @@ Introduce esta contraseña una vez en cada ordenador o teléfono en el que chate
   mensaje del grupo.
 - El menú muestra cuántos mensajes no ha leído todavía. El portal no envía correo sobre los mensajes de chat.
 - La aplicación Cantibeam de su teléfono puede mostrar una notificación cuando hay un mensaje de chat o una nota
-  nuevos: en la aplicación, elija *Más* y después *Activar las notificaciones*. La notificación nombra el chat, nunca lo que dice el
-  mensaje. Con la aplicación cerrada, el teléfono comprueba más o menos cada 15 minutos si hay novedades, así que
+  nuevos: en la aplicación, elija *Más* y después *Activar las notificaciones*. La notificación muestra lo que dicen los mensajes nuevos cuando sus chats están abiertos en ese teléfono; si no, solo cuántos hay. En un teléfono bloqueado que oculta el contenido de las notificaciones, solo aparece el número. Con la aplicación cerrada, el teléfono comprueba más o menos cada 15 minutos si hay novedades, así que
   una notificación puede tardar un poco.
 - La aplicación se puede bloquear: en la aplicación, elija *Más* y establezca un código PIN de 4 a 8 cifras en *Bloqueo
   de la aplicación*. Después también puede activar su huella o su rostro. En *Bloquear la aplicación* elige cuándo vuelve
@@ -519,7 +520,7 @@ enlace antiguo, y *Desactivar* lo termina de inmediato.
 ### Denuncias del chat
 
 Aquí lee lo que los miembros han denunciado en el chat, primero las denuncias abiertas. Recibe un correo cuando hay
-una denuncia nueva; el correo no contiene nada de ella. Una denuncia muestra quién denunció a quién, en qué grupo, el
+una denuncia nueva; el correo no contiene nada de ella. Mientras una denuncia no esté gestionada, cada página del portal muestra arriba un aviso a los propietarios, con *Abrir las denuncias*. Una denuncia muestra quién denunció a quién, en qué grupo, el
 motivo, la explicación y, si el miembro lo envió, el texto del mensaje. No puede abrir un chat en el que no está.
 Hable con las personas implicadas, o quite a un miembro en *Miembros*, y elija después *Marcar como gestionada*. Las
 denuncias gestionadas se eliminan a los 90 días, y toda denuncia al cabo de un año. No ve una denuncia sobre usted;

@@ -238,9 +238,11 @@ put one in, or sets it aside.
 
 Musicians and readers often have no account. On a schedule's page, choose *Share* and *Make a share link*. Anyone with
 the link sees a read-only page with the order of service, the lyrics and the Bible passages, and can choose *With
-chords* (for the band) and *Print or save as PDF*.
+chords* (for the band) and *Print or save as PDF*. On paper the order of service is on the first page; the lyrics and readings follow on the next pages, each song on a page of its own.
 
 *New link* makes a new link; the old one stops working. *Stop sharing* ends the link at once.
+
+In the Cantibeam app on your phone, open the schedule and choose *Share the link* under *Share*: the app makes the link if there is none yet and lets you choose the app to send it with, such as a messenger or mail. *Stop sharing* is there too.
 
 *Download as PDF* and *Download as Word* on that page give the same as a file to print or pass on: the order of service
 on the first page, then every song on a page of its own, with chords when *With chords* is chosen. Members find the
@@ -351,7 +353,7 @@ this password once on every computer or phone you chat on.
 - Forgot it? Choose *I forgot my chat password* and choose a new one. Earlier messages become readable again as soon as another
   member of each chat opens their chats.
 - On a computer you share with others, clear *Remember on this computer*, or choose *Chat settings* and then *Lock chats on this computer* when you are
-  done. Under *Chat settings* you also change your chat password.
+  done. Under *Chat settings* you also change your chat password. In the Cantibeam app you do that under *More* and then *Change the chat password*.
 
 ### Chats and groups
 
@@ -364,7 +366,7 @@ this password once on every computer or phone you chat on.
   group.
 - The menu shows how many messages you have not read. The portal sends no e-mail about chat messages.
 - The Cantibeam app on your phone can show a notification for a new chat message or note: in the app, choose
-  *More* and then *Turn on notifications*. The notification names the chat, never what the message says. While the app is closed
+  *More* and then *Turn on notifications*. The notification shows what the new messages say when your chats are open on that phone; otherwise it only says how many there are. On a locked phone that hides what notifications say, it shows only the number. While the app is closed
   the phone looks for news about every 15 minutes, so a notification can take a while.
 - The app can be locked: in the app, choose *More* and set a PIN code of 4 to 8 digits under *App lock*. After that you
   can also turn on your fingerprint or face. Under *Lock the app* you choose when the app asks again: at once when you
@@ -488,7 +490,7 @@ only within the church; *New link* ends the old link, and *Turn off* ends it at 
 ### Reports from the chat
 
 Here you read what members reported in the chat, the open reports first. You get an e-mail when there is a new
-report; the e-mail holds none of it. A report shows who reported whom, in which group, the reason, the explanation
+report; the e-mail holds none of it. As long as a report is not handled, every page of the portal shows owners a notice at its top, with *Open the reports*. A report shows who reported whom, in which group, the reason, the explanation
 and, when the member sent it along, the text of the message. You cannot open a chat you are not in. Talk to the
 people involved, or remove a member under *Members*, and then choose *Mark as handled*. Handled reports are deleted
 after 90 days, every report after a year. You do not see a report about yourself; the other owners do.

@@ -261,10 +261,12 @@ auf der Seite eines Liedes oder *Vorschlagen* in der Liedsuche eines Ablaufs. Di
 
 Musiker und Lesende haben oft kein Konto. Wählen Sie auf der Seite eines Ablaufs *Teilen* und *Link zum Teilen
 erstellen*. Alle mit dem Link sehen eine schreibgeschützte Seite mit dem Ablauf, den Liedtexten und den Bibelstellen
-und können *Mit Akkorden* (für die Band) und *Drucken oder als PDF speichern* wählen.
+und können *Mit Akkorden* (für die Band) und *Drucken oder als PDF speichern* wählen. Auf Papier steht der Ablauf auf der ersten Seite; die Liedtexte und Lesungen folgen auf den nächsten Seiten, jedes Lied auf einer eigenen Seite.
 
 *Neuer Link* erstellt einen neuen Link; der alte funktioniert dann nicht mehr. *Nicht mehr teilen* beendet den Link
 sofort.
+
+In der Cantibeam-App auf Ihrem Telefon öffnen Sie den Ablauf und wählen unter *Teilen* *Den Link teilen*: Die App erstellt den Link, wenn es noch keinen gibt, und lässt Sie die App wählen, mit der Sie ihn verschicken, etwa einen Messenger oder E-Mail. *Nicht mehr teilen* steht dort ebenfalls.
 
 *Als PDF herunterladen* und *Als Word herunterladen* auf dieser Seite geben dasselbe als Datei zum Drucken oder
 Weitergeben: den Ablauf auf der ersten Seite, dann jedes Lied auf einer eigenen Seite, mit Akkorden, wenn *Mit
@@ -384,7 +386,7 @@ Beim ersten Mal bittet das Portal: *Lege ein Chat-Passwort fest*. Wählen Sie ei
 - Vergessen? Wählen Sie *Ich habe mein Chat-Passwort vergessen* und wählen Sie ein neues. Frühere Nachrichten werden wieder lesbar, sobald ein
   anderes Mitglied des jeweiligen Chats seine Chats öffnet.
 - Auf einem Computer, den Sie mit anderen teilen, schalten Sie *Auf diesem Computer merken* aus, oder wählen Sie *Chat-Einstellungen* und
-  dann *Chats auf diesem Computer sperren*, wenn Sie fertig sind. Unter *Chat-Einstellungen* ändern Sie auch Ihr Chat-Passwort.
+  dann *Chats auf diesem Computer sperren*, wenn Sie fertig sind. Unter *Chat-Einstellungen* ändern Sie auch Ihr Chat-Passwort. In der Cantibeam-App tun Sie das unter *Mehr* und dann *Das Chat-Passwort ändern*.
 
 ### Chats und Gruppen
 
@@ -399,7 +401,7 @@ Beim ersten Mal bittet das Portal: *Lege ein Chat-Passwort fest*. Wählen Sie ei
 - Das Menü zeigt, wie viele Nachrichten Sie noch nicht gelesen haben. Das Portal sendet keine E-Mail über
   Chat-Nachrichten.
 - Die Cantibeam-App auf Ihrem Telefon kann bei einer neuen Chat-Nachricht oder Notiz eine Benachrichtigung zeigen:
-  Wählen Sie in der App *Mehr* und dann *Benachrichtigungen einschalten*. Die Benachrichtigung nennt den Chat, nie den Inhalt der Nachricht.
+  Wählen Sie in der App *Mehr* und dann *Benachrichtigungen einschalten*. Die Benachrichtigung zeigt, was in den neuen Nachrichten steht, wenn Ihre Chats auf diesem Telefon geöffnet sind; sonst nur, wie viele es sind. Auf einem gesperrten Telefon, das den Inhalt von Benachrichtigungen verbirgt, steht nur die Anzahl.
   Ist die App geschlossen, schaut das Telefon etwa alle 15 Minuten nach Neuem, eine Benachrichtigung kann also
   etwas dauern.
 - Die App lässt sich sperren: Wählen Sie in der App *Mehr* und legen Sie unter *App-Sperre* eine PIN mit 4 bis 8 Ziffern
@@ -537,7 +539,7 @@ beendet den alten Link, und *Ausschalten* beendet ihn sofort.
 ### Meldungen aus dem Chat
 
 Hier lesen Sie, was Mitglieder im Chat gemeldet haben, die offenen Meldungen zuerst. Sie erhalten eine E-Mail, wenn
-es eine neue Meldung gibt; die E-Mail enthält die Meldung selbst nicht. Eine Meldung zeigt, wer wen gemeldet hat, in
+es eine neue Meldung gibt; die E-Mail enthält die Meldung selbst nicht. Solange eine Meldung nicht erledigt ist, sehen Inhaber oben auf jeder Seite des Portals einen Hinweis, mit *Meldungen öffnen*. Eine Meldung zeigt, wer wen gemeldet hat, in
 welcher Gruppe, den Grund, die Erläuterung und, wenn das Mitglied ihn mitgeschickt hat, den Text der Nachricht. Sie
 können keinen Chat öffnen, in dem Sie nicht sind. Sprechen Sie mit den Beteiligten oder entfernen Sie ein Mitglied
 unter *Mitglieder*, und wählen Sie dann *Als erledigt markieren*. Erledigte Meldungen werden nach 90 Tagen gelöscht,
