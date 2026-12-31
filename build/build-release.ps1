@@ -13,7 +13,7 @@
   holds a whole release or nothing.
   The macOS app is not built here: it needs a Mac (publish-macos.sh, or the macos.yml workflow on the release tag).
 .PARAMETER Version
-  Version number, e.g. 2027.4. Defaults to the <Version> in Directory.Build.props.
+  Version number, e.g. 2027.5. Defaults to the <Version> in Directory.Build.props.
 .PARAMETER Skip
   Parts to leave out: Installer, Linux, Integrations, Android.
 .PARAMETER MakeNsis
