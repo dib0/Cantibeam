@@ -405,5 +405,16 @@
   "{0} of {1}": "{0} de {1}",
   "{0} to {1}": "{0} a {1}",
   "{0}, {1}. Open it to say whether you can.": "{0}, {1}. Ábralo para decir si puede.",
-  "{0}: {1}": "{0}: {1}"
+  "{0}: {1}": "{0}: {1}",
+  "Share": "Compartir",
+  "A read-only page for people without an account: the order of service with the lyrics. You choose the app to send its link with.": "Una página de solo lectura para personas sin cuenta: el orden del culto con las letras. Tú eliges la aplicación con la que envías el enlace.",
+  "Share the link": "Compartir el enlace",
+  "Stop sharing": "Dejar de compartir",
+  "The link no longer works.": "El enlace ya no funciona.",
+  "Change the chat password": "Cambiar la contraseña de chat",
+  "Your chats stay as they are. On a computer or phone where your chats are open already, nothing changes; a new one asks for the new password.": "Tus chats se quedan como están. En un ordenador o teléfono donde tus chats ya están abiertos no cambia nada; uno nuevo pide la contraseña nueva.",
+  "Current chat password": "Contraseña de chat actual",
+  "New chat password": "Nueva contraseña de chat",
+  "New chat password again": "Nueva contraseña de chat otra vez",
+  "Your chat password was changed.": "Tu contraseña de chat se ha cambiado."
 }

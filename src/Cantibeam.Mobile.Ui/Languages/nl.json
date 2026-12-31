@@ -405,5 +405,16 @@
   "{0} of {1}": "{0} van {1}",
   "{0} to {1}": "{0} tot en met {1}",
   "{0}, {1}. Open it to say whether you can.": "{0}, {1}. Open de dienst om te zeggen of je kunt.",
-  "{0}: {1}": "{0}: {1}"
+  "{0}: {1}": "{0}: {1}",
+  "Share": "Delen",
+  "A read-only page for people without an account: the order of service with the lyrics. You choose the app to send its link with.": "Een alleen-lezen pagina voor mensen zonder account: de orde van dienst met de liedteksten. Je kiest zelf de app waarmee je de link verstuurt.",
+  "Share the link": "De link delen",
+  "Stop sharing": "Stoppen met delen",
+  "The link no longer works.": "De link werkt niet meer.",
+  "Change the chat password": "Het chatwachtwoord wijzigen",
+  "Your chats stay as they are. On a computer or phone where your chats are open already, nothing changes; a new one asks for the new password.": "Je chats blijven zoals ze zijn. Op een computer of telefoon waar je chats al open zijn, verandert er niets; een nieuwe vraagt om het nieuwe wachtwoord.",
+  "Current chat password": "Huidig chatwachtwoord",
+  "New chat password": "Nieuw chatwachtwoord",
+  "New chat password again": "Nieuw chatwachtwoord nogmaals",
+  "Your chat password was changed.": "Je chatwachtwoord is gewijzigd."
 }

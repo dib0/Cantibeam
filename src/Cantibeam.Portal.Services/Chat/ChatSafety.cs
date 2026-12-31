@@ -171,6 +171,19 @@ public sealed class ChatSafety(PortalDb portal, IOptions<PortalOptions> options,
             r.Id, r.CreatedAt, r.ReporterName, r.ReportedName, r.ConversationName, r.MessageId is not null, r.Reason, r.Details, r.Quote, r.HandledAt))];
     }
 
+    /// <summary>
+    /// How many reports wait for this owner: not handled yet, and not about themselves. None for a member who is
+    /// not an owner.
+    /// </summary>
+    public async Task<int> OpenReportCountAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        var (db, user) = await portal.OpenForMemberAsync(userId, ownerOnly: false, cancellationToken).ConfigureAwait(false);
+        await using var _1 = db.ConfigureAwait(false);
+        return user.IsOwner
+            ? await db.ChatReports.CountAsync(r => r.HandledAt == null && r.ReportedUserId != userId, cancellationToken).ConfigureAwait(false)
+            : 0;
+    }
+
     /// <summary>Marks a report as handled, or opens it again (owners, and not a report about themselves).</summary>
     public async Task SetReportHandledAsync(Guid ownerId, Guid reportId, bool handled, CancellationToken cancellationToken = default)
     {

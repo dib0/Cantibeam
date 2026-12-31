@@ -229,6 +229,13 @@ public sealed partial class PhonePlatform : IMobilePlatform
         return await small.AsBytesAsync(Microsoft.Maui.Graphics.ImageFormat.Jpeg, 0.85f);
     }
 
+    /// <inheritdoc />
+    public Task ShareLinkAsync(string title, Uri address)
+    {
+        ArgumentNullException.ThrowIfNull(address);
+        return MainThread.InvokeOnMainThreadAsync(() => Share.Default.RequestAsync(new ShareTextRequest { Title = title, Subject = title, Uri = address.AbsoluteUri }));
+    }
+
     /// <summary>Writes the file to the app's temporary folder and offers it to the phone's other apps, to open or keep.</summary>
     public async Task SaveFileAsync(string name, string contentType, byte[] data)
     {

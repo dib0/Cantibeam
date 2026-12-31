@@ -130,7 +130,12 @@ public sealed class WebReportTests
         Assert.Equal("A member reported something in the chat", mail.Subject);
         Assert.Equal("Tom Third reported Mark Member in the chat. Reason: Harassment or bullying. The report is on the Organisation page.", mail.Text);
         Assert.Equal("http://localhost/organisation#reports", mail.Link!.AbsoluteUri);
+        // Until it is handled, every page tells an owner at its top.
+        const string OneWaits = "A report from the chat waits for an owner to look at it.";
+        Assert.DoesNotContain(OneWaits, page, StringComparison.Ordinal);
+        Assert.Contains(OneWaits, (await web.GetAsync("/")).Html, StringComparison.Ordinal);
         page = await PageAsync(web);
+        Assert.Contains(OneWaits, page, StringComparison.Ordinal);
         foreach (var expected in new[] { "Tom Third reported Mark Member", "In the group Band", "Harassment or bullying", "Not kind at all", "You fool", "Mark as handled" })
         {
             Assert.Contains(expected, page, StringComparison.Ordinal);
@@ -157,6 +162,8 @@ public sealed class WebReportTests
         var forMember = await PageAsync(web, member);
         Assert.Contains("Only owners can change these settings.", forMember, StringComparison.Ordinal);
         Assert.DoesNotContain("Reports from the chat", forMember, StringComparison.Ordinal);
+        Assert.DoesNotContain("reports from the chat wait", (await web.GetAsync("/", member)).Html, StringComparison.Ordinal);
+        Assert.Contains("3 reports from the chat wait for an owner to look at them.", (await web.GetAsync("/schedules")).Html, StringComparison.Ordinal);
         var first = (await ReportsAsync(web)).Single(r => r.MessageId == rude);
         await using (var scope = web.Services.CreateAsyncScope())
         {
@@ -184,6 +191,21 @@ public sealed class WebReportTests
             Assert.Equal("The report is open again.", vm.Status);
             Assert.All(vm.Reports, r => Assert.Null(r.HandledAt));
             await vm.SetReportHandledAsync(first.Id, true);
+            Assert.Contains("2 reports from the chat wait", (await web.GetAsync("/")).Html, StringComparison.Ordinal);
+            var others = vm.Reports.Where(r => r.HandledAt is null).Select(r => r.Id).ToList();
+            foreach (var open in others)
+            {
+                await vm.SetReportHandledAsync(open, true);
+            }
+
+            // All handled: the notice is gone. Opened again, it is back.
+            Assert.DoesNotContain("from the chat wait", (await web.GetAsync("/")).Html, StringComparison.Ordinal);
+            foreach (var open in others)
+            {
+                await vm.SetReportHandledAsync(open, false);
+            }
+
+            Assert.Contains("2 reports from the chat wait", (await web.GetAsync("/")).Html, StringComparison.Ordinal);
         }
 
         // An owner who is reported does not get the mail, does not see the report and cannot handle it; another owner does.

@@ -365,7 +365,7 @@ else if (Vm.Organisation is not null)
                                 <dd class="report-text">@(r.Quote.Length > 0 ? r.Quote : T("Sent without its text."))</dd>
                             }
                         </dl>
-                        <button type="button" class="btn" disabled="@Vm.IsBusy" @onclick="() => Vm.SetReportHandledAsync(r.Id, r.HandledAt is null)">@(r.HandledAt is null ? T("Mark as handled") : T("Open again"))</button>
+                        <button type="button" class="btn" disabled="@Vm.IsBusy" @onclick="() => SetReportHandledAsync(r.Id, r.HandledAt is null)">@(r.HandledAt is null ? T("Mark as handled") : T("Open again"))</button>
                     </article>
                 }
             </section>
@@ -408,6 +408,16 @@ else if (Vm.Organisation is not null)
 
 @code {
     private ElementReference logo;
+
+    [Inject]
+    private Cantibeam.Portal.Infrastructure.OpenReports OpenReports { get; set; } = null!;
+
+    // The notice at the top of every page counts the open reports: it follows at once.
+    private async Task SetReportHandledAsync(Guid reportId, bool handled)
+    {
+        await Vm.SetReportHandledAsync(reportId, handled);
+        await OpenReports.RefreshAsync();
+    }
 
     private static string LogoAddress(int version) => $"{Cantibeam.Portal.Api.ChatEndpoints.WebPath}/logo?v={version}";
 

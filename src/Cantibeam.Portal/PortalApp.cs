@@ -67,6 +67,7 @@ public static class PortalApp
         builder.Services.AddAuthorization();
         builder.Services.AddCascadingAuthenticationState();
         builder.Services.AddScoped<CurrentUser>();
+        builder.Services.AddScoped<OpenReports>();
         builder.Services.AddScoped<AdminContext>();
         builder.Services.AddScoped<AuthenticationStateProvider, RevalidatingStateProvider>();
         builder.Services.AddPortalViewModels();

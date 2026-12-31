@@ -108,6 +108,30 @@ public sealed class ChatSession(MobileSession session, IMobilePlatform platform)
         await KeepAsync(made.PrivateKey, i.PublicKey);
     }
 
+    /// <summary>
+    /// Changes the chat password: the same keys, kept on the portal under the new password, so chats and other
+    /// devices that were opened already stay as they are. False when <paramref name="current"/> is not the password.
+    /// </summary>
+    public async Task<bool> ChangePasswordAsync(string current, string next, CancellationToken cancellationToken = default)
+    {
+        var identity = Account?.Identity ?? throw new InvalidOperationException("No chat keys yet.");
+        if (string.IsNullOrEmpty(next) || next.Length < 8)
+        {
+            throw new PortalClientException(PortalFailure.Refused, "Use at least 8 characters.");
+        }
+
+        var key = await Task.Run(() => ChatCrypto.Unlock(identity, current), cancellationToken);
+        if (key is null)
+        {
+            return false;
+        }
+
+        var wrapped = await Task.Run(() => ChatCrypto.Wrap(key, identity.PublicKey, next, identity.Iterations), cancellationToken);
+        Account = await Client.SetIdentityAsync(new SetIdentityRequest(wrapped.PublicKey, wrapped.WrappedPrivateKey, wrapped.Salt, wrapped.Iterations), cancellationToken);
+        await KeepAsync(key, identity.PublicKey);
+        return true;
+    }
+
     /// <summary>Removes the key from this phone; the chat password opens it again.</summary>
     public async Task LockAsync()
     {

@@ -19,6 +19,12 @@ public interface IMobilePlatform
     /// <summary>Opens an address in the phone's browser.</summary>
     Task OpenAsync(Uri address);
 
+    /// <summary>
+    /// Hands an address to the phone's other apps: the person chooses the app (a messenger, mail) to send it with.
+    /// <paramref name="title"/> says what it is.
+    /// </summary>
+    Task ShareLinkAsync(string title, Uri address);
+
     /// <summary>Lets the person choose a file to share; null when they chose none.</summary>
     Task<PickedFile?> PickFileAsync();
 

@@ -151,6 +151,33 @@ public sealed partial class MobileAppTests
         var view = Open(app, id);
         Wait(view, "Hello Olivia");
 
+        // Changed on the More page: the current password is asked, the keys stay the same under the new one, and
+        // this phone stays open.
+        var keys = chat.Account!.Identity!;
+        more = app.Render<More>();
+        var change = more.Find("#chat-current").Closest("form")!;
+        Set(more, "#chat-current", "not it at all");
+        Set(more, "#chat-next", "a changed password");
+        Set(more, "#chat-again", "something else");
+        await change.SubmitAsync();
+        Wait(more, "The two passwords are not the same.");
+        Set(more, "#chat-next", "short");
+        Set(more, "#chat-again", "short");
+        await more.Find("#chat-current").Closest("form")!.SubmitAsync();
+        Wait(more, "Use at least 8 characters.");
+        Set(more, "#chat-next", "a changed password");
+        Set(more, "#chat-again", "a changed password");
+        await more.Find("#chat-current").Closest("form")!.SubmitAsync();
+        Wait(more, "That is not your chat password.");
+        Set(more, "#chat-current", ChatPassword);
+        await more.Find("#chat-current").Closest("form")!.SubmitAsync();
+        Wait(more, "Your chat password was changed.");
+        Assert.True(chat.IsUnlocked);
+        Assert.Equal(keys.PublicKey, chat.Account!.Identity!.PublicKey);
+        Assert.Null(ChatCrypto.Unlock(chat.Account.Identity, ChatPassword));
+        Assert.NotNull(ChatCrypto.Unlock(chat.Account.Identity, "a changed password"));
+        Assert.Equal(["Hello Olivia"], await marks.ReadAsync(id));
+
         // Forgotten: a new password makes new keys. What was written cannot be read until Mark's phone hands over the key.
         // The chat page is left first, as on a phone: still open, it holds the chat's key and would hand it to the new keys itself.
         await app.DisposeComponentsAsync();

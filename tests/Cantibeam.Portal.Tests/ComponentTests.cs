@@ -53,6 +53,7 @@ public sealed class ComponentTests
         services.AddSingleton(portal.Library);
         services.AddSingleton(portal.Portal);
         services.AddSingleton(portal.Get<IOptions<PortalOptions>>());
+        services.AddScoped<Cantibeam.Portal.Infrastructure.OpenReports>();
         services.AddPortalViewModels();
         return context;
     }

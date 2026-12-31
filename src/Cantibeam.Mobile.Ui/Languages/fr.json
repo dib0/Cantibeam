@@ -405,5 +405,16 @@
   "{0} of {1}": "{0} sur {1}",
   "{0} to {1}": "{0} au {1}",
   "{0}, {1}. Open it to say whether you can.": "{0}, {1}. Ouvrez-le pour dire si vous pouvez.",
-  "{0}: {1}": "{0} : {1}"
+  "{0}: {1}": "{0} : {1}",
+  "Share": "Partager",
+  "A read-only page for people without an account: the order of service with the lyrics. You choose the app to send its link with.": "Une page en lecture seule pour les personnes sans compte : l'ordre du culte avec les paroles. Vous choisissez l'application avec laquelle envoyer le lien.",
+  "Share the link": "Partager le lien",
+  "Stop sharing": "Arrêter le partage",
+  "The link no longer works.": "Le lien ne fonctionne plus.",
+  "Change the chat password": "Changer le mot de passe de discussion",
+  "Your chats stay as they are. On a computer or phone where your chats are open already, nothing changes; a new one asks for the new password.": "Vos discussions restent telles quelles. Sur un ordinateur ou un téléphone où vos discussions sont déjà ouvertes, rien ne change ; un nouvel appareil demande le nouveau mot de passe.",
+  "Current chat password": "Mot de passe de discussion actuel",
+  "New chat password": "Nouveau mot de passe de discussion",
+  "New chat password again": "Nouveau mot de passe de discussion, à nouveau",
+  "Your chat password was changed.": "Votre mot de passe de discussion a été changé."
 }

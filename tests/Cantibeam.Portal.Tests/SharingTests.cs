@@ -152,7 +152,7 @@ public sealed class SharingTests
             id = await schedules.CreateAsync(owner.Id, Sunday, "Advent", cancellationToken: Ct);
             await schedules.AcquireLockAsync(owner.Id, id, Ct);
             var song = new Song { Title = "Silent Night", Lyrics = "[Verse 1]\nC       G\nSilent night\nholy night" };
-            await schedules.SaveAsync(owner.Id, id, (await schedules.GetAsync(owner.Id, id, Ct)).Version, Sunday, "Advent", ScheduleStatus.Draft, [new SongItem(song)], Ct);
+            await schedules.SaveAsync(owner.Id, id, (await schedules.GetAsync(owner.Id, id, Ct)).Version, Sunday, "Advent", ScheduleStatus.Draft, [new CountdownItem("Countdown", new CountdownSpec { Duration = TimeSpan.FromMinutes(5) }), new SongItem(song)], Ct);
             var sharing = scope.ServiceProvider.GetRequiredService<SharingService>();
             share = await sharing.ShareAsync(owner.Id, id, Ct);
             calendar = (await sharing.SetCalendarAsync(owner.Id, true, Ct))!;
@@ -163,6 +163,13 @@ public sealed class SharingTests
         Assert.Equal(HttpStatusCode.OK, status);
         Assert.Contains("Silent night", html, StringComparison.Ordinal);
         Assert.DoesNotContain("chord-line", html, StringComparison.Ordinal);
+        // For paper: the whole order first (shown only in print), then the texts with their place in the order; a
+        // song starts a page, and an item with nothing to read is only in the order.
+        var front = html[html.IndexOf("service-front print-only", StringComparison.Ordinal)..html.IndexOf("class=\"service-order\"", StringComparison.Ordinal)];
+        Assert.Equal(2, front.Split("<li>").Length - 1);
+        Assert.Contains("Silent Night", front, StringComparison.Ordinal);
+        Assert.Contains("<li class=\"no-text\"><h2 data-number=\"1\">", html, StringComparison.Ordinal);
+        Assert.Contains("<li class=\"is-song\"><h2 data-number=\"2\">", html, StringComparison.Ordinal);
         (status, html) = await web.GetAsync("/" + share + "?chords=true", browser);
         Assert.Contains("chord-line", html, StringComparison.Ordinal);
 

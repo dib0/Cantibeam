@@ -945,5 +945,7 @@
   "PDF": "PDF",
   "PDF with chords": "PDF con acordes",
   "Word": "Word",
-  "Word with chords": "Word con acordes"
+  "Word with chords": "Word con acordes",
+  "A report from the chat waits for an owner to look at it.": "Una denuncia del chat espera a que un propietario la revise.",
+  "{0} reports from the chat wait for an owner to look at them.": "{0} denuncias del chat esperan a que un propietario las revise."
 }

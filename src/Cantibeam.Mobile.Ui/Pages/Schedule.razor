@@ -375,11 +375,20 @@
         </form>
     </section>
 
+    <section class="card" id="share">
+        <h2>@T("Share")</h2>
+        <p class="hint">@T("A read-only page for people without an account: the order of service with the lyrics. You choose the app to send its link with.")</p>
+        <div class="actions">
+            <button type="button" class="btn btn-primary" @onclick="ShareAsync" disabled="@Busy">@T("Share the link")</button>
+            @if (s.ShareLink is { } link)
+            {
+                <button type="button" class="btn" @onclick="() => OpenAsync(link)">@T("Open the share link")</button>
+                <button type="button" class="btn" @onclick="StopSharingAsync" disabled="@Busy">@T("Stop sharing")</button>
+            }
+        </div>
+    </section>
+
     <div class="actions">
-        @if (s.ShareLink is { } link)
-        {
-            <button type="button" class="btn" @onclick="() => OpenAsync(link)">@T("Open the share link")</button>
-        }
         <button type="button" class="btn" @onclick="@(() => OpenAsync($"schedules/{s.Id}"))">@T("Open on the portal")</button>
     </div>
     <p class="hint">@F("Last changed by {0}, {1}.", s.ModifiedBy, Moment(s.Modified))</p>
@@ -628,6 +637,26 @@ else
         await Client.DeleteCommentAsync(commentId);
         Show(await Client.ScheduleAsync(Id));
     });
+
+    // Makes the link when the schedule is not shared yet, then lets the person choose the app to send it with.
+    private async Task ShareAsync()
+    {
+        if (schedule?.ShareLink is null && !await RunAsync(async () => Show(await Client.ShareScheduleAsync(Id))))
+        {
+            return;
+        }
+
+        if (schedule is { ShareLink: { } link } s && Session.PortalPage(link) is { } address)
+        {
+            await Platform.ShareLinkAsync($"{s.Title} · {s.Date.ToString("D", Text.Culture)}", address);
+        }
+    }
+
+    private Task StopSharingAsync() => RunAsync(async () =>
+    {
+        await Client.StopSharingScheduleAsync(Id);
+        Show(await Client.ScheduleAsync(Id));
+    }, "The link no longer works.");
 
     private async Task OpenAsync(string path)
     {

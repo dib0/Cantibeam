@@ -123,6 +123,14 @@ public static class MemberApiEndpoints
             return Results.NoContent();
         });
 
+        api.MapPost("/schedules/{id:guid}/share", async (HttpContext http, Guid id, MemberPlanner planner) =>
+            Results.Json(await planner.ShareAsync(User(http), id, http.RequestAborted).ConfigureAwait(false), json.MemberScheduleDetailDto));
+        api.MapDelete("/schedules/{id:guid}/share", async (HttpContext http, Guid id, MemberPlanner planner) =>
+        {
+            await planner.StopSharingAsync(User(http), id, http.RequestAborted).ConfigureAwait(false);
+            return Results.NoContent();
+        });
+
         api.MapPost("/schedules/{id:guid}/comments", async (HttpContext http, Guid id, MemberPlanner planner, IOptions<PortalOptions> options) =>
             await ReadAsync(http, json.NewCommentRequest).ConfigureAwait(false) is { } request
                 ? Results.Json(await planner.CommentAsync(User(http), id, request.Text, PortalLink(http, options, $"schedules/{id}"), http.RequestAborted).ConfigureAwait(false), json.MemberScheduleDetailDto)

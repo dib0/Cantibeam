@@ -318,6 +318,24 @@ public sealed class MemberPlanner(
     public Task RemoveRoleAsync(Guid userId, Guid roleId, CancellationToken cancellationToken = default) =>
         roles.RemoveAsync(userId, roleId, cancellationToken);
 
+    /// <summary>
+    /// Shares a schedule: the read-only page for people without an account. A schedule that is shared already keeps
+    /// its link, so the link someone was sent before keeps working.
+    /// </summary>
+    public async Task<MemberScheduleDetailDto> ShareAsync(Guid userId, Guid scheduleId, CancellationToken cancellationToken = default)
+    {
+        if (await sharing.ShareLinkAsync(userId, scheduleId, cancellationToken).ConfigureAwait(false) is null)
+        {
+            await sharing.ShareAsync(userId, scheduleId, cancellationToken).ConfigureAwait(false);
+        }
+
+        return await ScheduleAsync(userId, scheduleId, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Stops sharing a schedule: its link stops working at once.</summary>
+    public Task StopSharingAsync(Guid userId, Guid scheduleId, CancellationToken cancellationToken = default) =>
+        sharing.StopSharingAsync(userId, scheduleId, cancellationToken);
+
     /// <summary>Writes a note on a schedule; <paramref name="link"/> opens the schedule on the portal, for the e-mail.</summary>
     public async Task<MemberScheduleDetailDto> CommentAsync(Guid userId, Guid scheduleId, string text, Uri? link, CancellationToken cancellationToken = default)
     {

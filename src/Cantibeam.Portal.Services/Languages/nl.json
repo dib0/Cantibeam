@@ -945,5 +945,7 @@
   "PDF": "Pdf",
   "PDF with chords": "Pdf met akkoorden",
   "Word": "Word",
-  "Word with chords": "Word met akkoorden"
+  "Word with chords": "Word met akkoorden",
+  "A report from the chat waits for an owner to look at it.": "Een melding uit de chat wacht tot een eigenaar ernaar kijkt.",
+  "{0} reports from the chat wait for an owner to look at them.": "{0} meldingen uit de chat wachten tot een eigenaar ernaar kijkt."
 }

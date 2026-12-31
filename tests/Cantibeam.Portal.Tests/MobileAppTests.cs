@@ -68,6 +68,15 @@ internal sealed class TestPhone(WebFixture web) : IMobilePlatform
 
     public Task<byte[]?> PickPhotoAsync() => Task.FromResult(Photo);
 
+    /// <summary>The links the app handed to the phone's other apps, with what it called them.</summary>
+    public List<(string Title, Uri Address)> SharedLinks { get; } = [];
+
+    public Task ShareLinkAsync(string title, Uri address)
+    {
+        SharedLinks.Add((title, address));
+        return Task.CompletedTask;
+    }
+
     public Task SaveFileAsync(string name, string contentType, byte[] data)
     {
         Saved.Add(new PickedFile(name, contentType, data));
@@ -512,6 +521,25 @@ public sealed partial class MobileAppTests
         // The portal's own page of this schedule opens in the browser.
         Click(page, "Open on the portal");
         page.WaitForAssertion(() => Assert.Equal(new Uri($"{Portal}/schedules/{id}"), Assert.Single(phone.Opened)));
+
+        // Sharing: the first time makes the read-only link, and the phone lets the person choose the app to send it
+        // with. A second time hands over the same link, so the one that was sent keeps working.
+        Assert.DoesNotContain("Stop sharing", page.Markup, StringComparison.Ordinal);
+        Click(page, "Share the link");
+        page.WaitForAssertion(() => Assert.Single(phone.SharedLinks), TimeSpan.FromSeconds(20));
+        var shared = phone.SharedLinks[0];
+        Assert.StartsWith($"{Portal}/share/{id}/", shared.Address.AbsoluteUri, StringComparison.Ordinal);
+        Assert.NotNull(await WithAsync<SharingService, SharedSchedule?>(web, s => s.GetSharedAsync(id, shared.Address.Segments[^1], Ct)));
+        Wait(page, "Stop sharing");
+        Click(page, "Share the link");
+        page.WaitForAssertion(() => Assert.Equal(2, phone.SharedLinks.Count), TimeSpan.FromSeconds(20));
+        Assert.Equal(shared, phone.SharedLinks[1]);
+
+        // Stopping ends the link at once.
+        Click(page, "Stop sharing");
+        Wait(page, "The link no longer works.");
+        Assert.DoesNotContain("Stop sharing", page.Markup, StringComparison.Ordinal);
+        Assert.Null(await WithAsync<SharingService, SharedSchedule?>(web, s => s.GetSharedAsync(id, shared.Address.Segments[^1], Ct)));
 
         // Someone edits it on the portal: the page says who, and a change is refused with the reason.
         var mark = await AddMemberAsync(web, owner);

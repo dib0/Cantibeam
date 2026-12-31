@@ -1,0 +1,32 @@
+@implements IDisposable
+@inject Cantibeam.Portal.Infrastructure.OpenReports Reports
+@inject NavigationManager Navigation
+
+@* For owners, at the top of every page as long as a report from the chat is not handled. *@
+@if (Reports.Count > 0)
+{
+    <div class="alert alert-info report-notice no-print" role="status">
+        <span>@(Reports.Count == 1 ? T("A report from the chat waits for an owner to look at it.") : F("{0} reports from the chat wait for an owner to look at them.", Reports.Count))</span>
+        <a class="btn btn-small" href="/organisation#reports">@T("Open the reports")</a>
+    </div>
+}
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        Reports.Changed += OnChanged;
+        Navigation.LocationChanged += OnLocationChanged;
+        await Reports.RefreshAsync();
+    }
+
+    // Another owner may have handled it meanwhile, or a new report came in: each page counts again.
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => InvokeAsync(Reports.RefreshAsync);
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        Reports.Changed -= OnChanged;
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
+}

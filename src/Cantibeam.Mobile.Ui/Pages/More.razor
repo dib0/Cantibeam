@@ -97,6 +97,22 @@
         </form>
     }
 </section>
+@if (Chat.Account?.Identity is not null)
+{
+    <section class="card">
+        <h2>@T("Change the chat password")</h2>
+        <form @onsubmit="ChangeChatPasswordAsync" @onsubmit:preventDefault>
+            <p class="hint">@T("Your chats stay as they are. On a computer or phone where your chats are open already, nothing changes; a new one asks for the new password.")</p>
+            <label for="chat-current">@T("Current chat password")</label>
+            <input id="chat-current" type="password" autocomplete="current-password" @bind="chatCurrent" />
+            <label for="chat-next">@T("New chat password")</label>
+            <input id="chat-next" type="password" autocomplete="new-password" @bind="chatNext" />
+            <label for="chat-again">@T("New chat password again")</label>
+            <input id="chat-again" type="password" autocomplete="new-password" @bind="chatAgain" />
+            <div class="actions"><button type="submit" class="btn" disabled="@Busy">@T("Change the chat password")</button></div>
+        </form>
+    </section>
+}
 @if (Chat.IsUnlocked)
 {
     <section class="card">
@@ -175,6 +191,34 @@
         }
     }
     private string name = string.Empty;
+    private string chatCurrent = string.Empty;
+    private string chatNext = string.Empty;
+    private string chatAgain = string.Empty;
+
+    private async Task ChangeChatPasswordAsync()
+    {
+        Done = null;
+        Error = chatNext.Length < 8 ? T("Use at least 8 characters.") : chatNext != chatAgain ? T("The two passwords are not the same.") : null;
+        if (Error is not null)
+        {
+            return;
+        }
+
+        var changed = false;
+        if (!await RunAsync(async () => changed = await Chat.ChangePasswordAsync(chatCurrent, chatNext)))
+        {
+            return;
+        }
+
+        if (!changed)
+        {
+            Error = T("That is not your chat password.");
+            return;
+        }
+
+        Done = T("Your chat password was changed.");
+        chatCurrent = chatNext = chatAgain = string.Empty;
+    }
 
     private static string Version => typeof(More).Assembly.GetName().Version is { } v ? $"{v.Major}.{v.Minor}" : string.Empty;
 

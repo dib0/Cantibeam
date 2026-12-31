@@ -41,12 +41,19 @@ else
         {
             <p class="empty">@T("This schedule has no items yet.")</p>
         }
+        @* On paper only: the whole order on the first page; what the songs and readings say follows on the next pages. *@
+        <ol class="service-front print-only">
+            @foreach (var item in Shown)
+            {
+                <li>@item.Title <span class="muted small">(@ScheduleItemTypes.Of(item.Kind).DisplayName())</span></li>
+            }
+        </ol>
         <ol class="service-order">
             @* The order of service slide repeats this list, so it is left out. *@
-            @foreach (var item in shared.Items.Where(i => i is not OverviewItem))
+            @foreach (var (item, index) in Shown.Select((item, index) => (item, index)))
             {
-                <li>
-                    <h2><span class="service-kind">@ScheduleItemTypes.Of(item.Kind).DisplayName()</span> @item.Title</h2>
+                <li class="@ItemClass(item)">
+                    <h2 data-number="@(index + 1)"><span class="service-kind">@ScheduleItemTypes.Of(item.Kind).DisplayName()</span> @item.Title</h2>
                     @switch (item)
                     {
                         case SongItem song:
@@ -104,6 +111,17 @@ else
     public bool Chords { get; set; }
 
     private SharedSchedule? shared;
+
+    private IReadOnlyList<ScheduleItem> Shown => [.. shared!.Items.Where(i => i is not OverviewItem)];
+
+    // For paper: a song starts a page, and an item that says nothing more than its name (a video, a countdown) is
+    // only in the order on the first page.
+    private static string? ItemClass(ScheduleItem item) => item switch
+    {
+        SongItem => "is-song",
+        BiblePassageItem or TextItem => null,
+        _ => "no-text",
+    };
 
     // The request, on this plain (not interactive) page: for the 404 status of a link that does not work.
     [CascadingParameter]

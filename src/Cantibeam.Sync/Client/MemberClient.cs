@@ -123,6 +123,13 @@ public sealed class MemberClient(PortalClient portal)
     public Task<MemberScheduleDetailDto> CommentAsync(Guid scheduleId, string text, CancellationToken cancellationToken = default) =>
         SendAsync(HttpMethod.Post, $"schedules/{scheduleId}/comments", new NewCommentRequest(text), Json.NewCommentRequest, Json.MemberScheduleDetailDto, cancellationToken);
 
+    /// <summary>Shares a schedule as a read-only page for people without an account; one that is shared keeps its link.</summary>
+    public Task<MemberScheduleDetailDto> ShareScheduleAsync(Guid scheduleId, CancellationToken cancellationToken = default) =>
+        portal.SendAsync(() => new HttpRequestMessage(HttpMethod.Post, Api($"schedules/{scheduleId}/share")), r => ReadAsync(r, Json.MemberScheduleDetailDto, cancellationToken), cancellationToken);
+
+    /// <summary>Stops sharing a schedule: its link stops working at once.</summary>
+    public Task StopSharingScheduleAsync(Guid scheduleId, CancellationToken cancellationToken = default) => DeleteAsync($"schedules/{scheduleId}/share", cancellationToken);
+
     public Task DeleteCommentAsync(Guid commentId, CancellationToken cancellationToken = default) => DeleteAsync($"comments/{commentId}", cancellationToken);
 
     public async Task<IReadOnlyList<MemberNoteDto>> NotesAsync(CancellationToken cancellationToken = default) =>
