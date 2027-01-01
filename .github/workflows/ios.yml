@@ -2,7 +2,12 @@ name: iOS
 
 # Builds the mobile app for the iPhone simulator, unsigned: that the app compiles and packages on iOS is what
 # this run passes or fails on. It then tries to start the app in a simulator once and reports what happened,
-# without failing the run. It makes nothing for a real iPhone or the App Store, which need a signing certificate. Runs when the mobile app or this file changes, or by hand from the Actions tab.
+# without failing the run. Runs when the mobile app or this file changes, or by hand from the Actions tab.
+#
+# Started by hand with "testflight" ticked, it also builds the app for real iPhones, signs it with the
+# distribution certificate and sends it to App Store Connect, where it appears under TestFlight. That needs six
+# secrets: IOS_CERTIFICATE_P12 and IOS_PROVISIONING_PROFILE (both base64), IOS_CERTIFICATE_PASSWORD, and the
+# App Store Connect API key in APPSTORE_KEY_ID, APPSTORE_ISSUER_ID and APPSTORE_PRIVATE_KEY (the .p8 file).
 on:
   push:
     branches: [main, Development]
@@ -11,6 +16,11 @@ on:
       - 'src/Cantibeam.Mobile.Ui/**'
       - '.github/workflows/ios.yml'
   workflow_dispatch:
+    inputs:
+      testflight:
+        description: Also build the signed app and send it to TestFlight
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -187,3 +197,100 @@ jobs:
           path: cantibeam-ios-simulator.zip
           compression-level: 0
           if-no-files-found: ignore
+
+  testflight:
+    if: github.event_name == 'workflow_dispatch' && inputs.testflight
+    runs-on: xcode-27
+    timeout-minutes: 90
+    steps:
+      - name: Check out
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          auth="$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '[:space:]')"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 origin "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - name: Install the MAUI workloads
+        run: dotnet workload install maui-ios maui-android
+      - name: Select the Xcode the iOS workload asks for
+        run: |
+          props="$(find "$(dirname "$(command -v dotnet)")/packs" "${DOTNET_ROOT:-/nonexistent}/packs" -path '*Microsoft.iOS.Sdk.net11.0_*' -name 'Microsoft.iOS.Sdk.Versions.props' 2>/dev/null | sort | tail -1)"
+          if [ -z "$props" ]; then echo "::error::The iOS workload for .NET 11 was not found"; exit 1; fi
+          xcode="$(sed -n 's:.*<RecommendedXcodeVersion>\(.*\)</RecommendedXcodeVersion>.*:\1:p' "$props" | head -1)"
+          if [ ! -d "/Applications/Xcode_$xcode.app" ]; then
+            echo "::error::This image has no Xcode $xcode. It has: $(ls -d /Applications/Xcode_*.app | tr '\n' ' ')"
+            exit 1
+          fi
+          sudo xcode-select -s "/Applications/Xcode_$xcode.app"
+          xcodebuild -version
+      # The certificate goes into a keychain of its own, which is thrown away at the end of the run.
+      - name: Install the certificate and the profile
+        env:
+          P12: ${{ secrets.IOS_CERTIFICATE_P12 }}
+          P12_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          PROFILE: ${{ secrets.IOS_PROVISIONING_PROFILE }}
+        run: |
+          if [ -z "$P12" ] || [ -z "$PROFILE" ]; then echo "::error::The signing secrets are not set"; exit 1; fi
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          lock="$(uuidgen)"
+          printf '%s' "$P12" | base64 --decode > "$RUNNER_TEMP/distribution.p12"
+          printf '%s' "$PROFILE" | base64 --decode > "$RUNNER_TEMP/app.mobileprovision"
+          security create-keychain -p "$lock" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$lock" "$keychain"
+          security import "$RUNNER_TEMP/distribution.p12" -P "$P12_PASSWORD" -A -t cert -f pkcs12 -k "$keychain"
+          security set-key-partition-list -S apple-tool:,apple: -k "$lock" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          rm "$RUNNER_TEMP/distribution.p12"
+          security cms -D -i "$RUNNER_TEMP/app.mobileprovision" > "$RUNNER_TEMP/profile.plist"
+          uuid="$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$RUNNER_TEMP/profile.plist")"
+          name="$(/usr/libexec/PlistBuddy -c 'Print :Name' "$RUNNER_TEMP/profile.plist")"
+          # Xcode 16 moved the folder for profiles; the build tools of .NET may look in either.
+          for folder in "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
+            mkdir -p "$folder"
+            cp "$RUNNER_TEMP/app.mobileprovision" "$folder/$uuid.mobileprovision"
+          done
+          identity="$(security find-identity -v -p codesigning "$keychain" | sed -n 's/.*"\(.*\)".*/\1/p' | head -1)"
+          if [ -z "$identity" ]; then
+            echo "::error::The keychain holds no certificate that can sign: is IOS_CERTIFICATE_P12 an Apple Distribution certificate with its private key?"
+            exit 1
+          fi
+          echo "Signing as $identity with the profile $name"
+          echo "CODESIGN_KEY=$identity" >> "$GITHUB_ENV"
+          echo "CODESIGN_PROVISION=$name" >> "$GITHUB_ENV"
+      # App Store Connect takes each build number once: the number of the app's version, then the number of this run.
+      - name: Build and sign the app
+        run: |
+          project=src/Cantibeam.Mobile/Cantibeam.Mobile.csproj
+          base="$(sed -n 's:.*<ApplicationVersion>\(.*\)</ApplicationVersion>.*:\1:p' "$project" | head -1)"
+          build="$base.$GITHUB_RUN_NUMBER"
+          echo "::notice::Build number $build"
+          dotnet publish "$project" -f net11.0-ios -c Release -p:RuntimeIdentifier=ios-arm64 -p:ArchiveOnBuild=true \
+            -p:ApplicationVersion="$build" -p:CodesignKey="$CODESIGN_KEY" -p:CodesignProvision="$CODESIGN_PROVISION"
+          ipa="$(find src/Cantibeam.Mobile/bin/Release/net11.0-ios/ios-arm64 -name '*.ipa' | head -1)"
+          if [ -z "$ipa" ]; then echo "::error::The build made no .ipa"; exit 1; fi
+          echo "Built $ipa ($(du -h "$ipa" | cut -f1))"
+          echo "IPA=$ipa" >> "$GITHUB_ENV"
+      - name: Send the app to App Store Connect
+        env:
+          KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+          PRIVATE_KEY: ${{ secrets.APPSTORE_PRIVATE_KEY }}
+        run: |
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          printf '%s\n' "$PRIVATE_KEY" > "$HOME/.appstoreconnect/private_keys/AuthKey_$KEY_ID.p8"
+          xcrun altool --upload-app --type ios --file "$IPA" --apiKey "$KEY_ID" --apiIssuer "$ISSUER_ID"
+          echo "::notice::Sent to App Store Connect: the build appears under TestFlight once Apple has processed it"
+      - name: Throw the keys away
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/signing.keychain-db" 2>/dev/null || true
+          rm -rf "$HOME/.appstoreconnect/private_keys" "$RUNNER_TEMP/app.mobileprovision" "$RUNNER_TEMP/profile.plist"
