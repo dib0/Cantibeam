@@ -266,11 +266,11 @@ jobs:
           echo "Signing as $identity with the profile $name"
           echo "CODESIGN_KEY=$identity" >> "$GITHUB_ENV"
           echo "CODESIGN_PROVISION=$name" >> "$GITHUB_ENV"
-      # App Store Connect takes each build number once: the number of the app's version, then the number of this run.
+      # App Store Connect takes each build number once: the version of Cantibeam, then the number of this run.
       - name: Build and sign the app
         run: |
           project=src/Cantibeam.Mobile/Cantibeam.Mobile.csproj
-          base="$(sed -n 's:.*<ApplicationVersion>\(.*\)</ApplicationVersion>.*:\1:p' "$project" | head -1)"
+          base="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props | head -1)"
           build="$base.$GITHUB_RUN_NUMBER"
           echo "::notice::Build number $build"
           dotnet publish "$project" -f net11.0-ios -c Release -p:RuntimeIdentifier=ios-arm64 -p:ArchiveOnBuild=true \
