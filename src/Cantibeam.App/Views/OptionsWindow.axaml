@@ -212,7 +212,7 @@
           <TextBlock Classes="h2" Text="AI SERVICE" />
           <TextBlock Classes="subtle" TextWrapping="Wrap"
                      Text="With a service chosen, Cantibeam can translate lyrics, divide lyrics into sections, read a song from a photo or PDF, and make a schedule from an order of service. What you ask it to work on (lyrics, pictures, the order of service, and song titles from your library) is sent to that service, and it may charge your account for each request. Always check the result." />
-          <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
+          <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12">
             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="188" SharedSizeGroup="Label" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
             <TextBlock Text="Service" VerticalAlignment="Center" />
             <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding AiProviderChoices}" SelectedItem="{Binding AiProviderChoice}" />
@@ -229,7 +229,11 @@
             </StackPanel>
             <TextBlock Grid.Row="4" Text="Model" VerticalAlignment="Center" IsVisible="{Binding AiEnabled}" />
             <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding AiModel}" PlaceholderText="{Binding AiModelHint}" IsVisible="{Binding AiEnabled}" />
-            <TextBlock Grid.Row="5" Grid.Column="1" Classes="subtle" TextWrapping="Wrap" IsVisible="{Binding AiEnabled}"
+            <TextBlock Grid.Row="5" Text="Lighter model" VerticalAlignment="Center" IsVisible="{Binding AiEnabled}" />
+            <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding AiLightModel}" IsVisible="{Binding AiEnabled}" AutomationProperties.Name="Lighter model"
+                     PlaceholderText="Optional: a faster, cheaper model for small tasks"
+                     ToolTip.Tip="Used for finding Bible references while listening, dividing lyrics into sections and suggesting songs. Empty uses the model above." />
+            <TextBlock Grid.Row="6" Grid.Column="1" Classes="subtle" TextWrapping="Wrap" IsVisible="{Binding AiEnabled}"
                        Text="{Binding AiKeyStorageNote}" />
           </Grid>
           <StackPanel Spacing="6" IsVisible="{Binding AiEnabled}">

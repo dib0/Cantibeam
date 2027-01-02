@@ -24,29 +24,25 @@ public sealed partial class ScriptureListener : ObservableObject, IDisposable
     private CancellationTokenSource? _cancel;
     private Task _detecting = Task.CompletedTask;
 
-    /// <param name="listening">Turns the microphone into text, without showing it.</param>
+    /// <param name="speech">The microphone as text; shared with the live captions, so the sermon is sent to the AI service once.</param>
     /// <param name="bible">The Bible the references are checked against.</param>
     /// <param name="detect">Asks the AI for the references in a piece of transcript; null when no AI service is set up.</param>
-    public ScriptureListener(LiveCaptions listening, Func<Bible?> bible, Func<string, CancellationToken, Task<IReadOnlyList<string>>>? detect)
+    public ScriptureListener(SharedMicrophone speech, Func<Bible?> bible, Func<string, CancellationToken, Task<IReadOnlyList<string>>>? detect)
     {
-        Listening = listening;
+        ArgumentNullException.ThrowIfNull(speech);
+        Speech = speech;
         _bible = bible;
         _detect = detect;
-        listening.Heard += OnHeard;
-        listening.Problem += message => Status = message;
-        listening.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(LiveCaptions.IsOn))
-            {
-                OnPropertyChanged(nameof(IsOn));
-            }
-        };
+        speech.Heard += OnSpeech;
+        speech.Problem += OnProblem;
     }
 
-    public LiveCaptions Listening { get; }
+    /// <summary>The microphone it listens to.</summary>
+    public SharedMicrophone Speech { get; }
 
     /// <summary>Whether it is listening.</summary>
-    public bool IsOn => Listening.IsOn;
+    [ObservableProperty]
+    public partial bool IsOn { get; private set; }
 
     /// <summary>The references heard, newest first.</summary>
     public ObservableCollection<string> References { get; } = [];
@@ -68,14 +64,40 @@ public sealed partial class ScriptureListener : ObservableObject, IDisposable
         _transcript = string.Empty;
         _pieces = 0;
         Status = Loc.T("Listening for Bible references...");
-        Listening.Start(null);
+        IsOn = true;
+        Speech.Hold(this, null); // A microphone that does not open is reported through OnProblem.
     }
 
     public void Stop()
     {
         _cancel?.Cancel();
-        Listening.Stop();
+        IsOn = false;
+        Speech.Release(this);
         Status = string.Empty;
+    }
+
+    private void OnSpeech(string text)
+    {
+        if (IsOn)
+        {
+            OnHeard(text);
+        }
+    }
+
+    private void OnProblem(string message, bool stopped)
+    {
+        if (!IsOn)
+        {
+            return;
+        }
+
+        if (stopped)
+        {
+            _cancel?.Cancel();
+            IsOn = false;
+        }
+
+        Status = message;
     }
 
     /// <summary>Takes in a recognised piece of speech; for the microphone and tests.</summary>
@@ -164,6 +186,8 @@ public sealed partial class ScriptureListener : ObservableObject, IDisposable
     {
         _cancel?.Cancel();
         _cancel?.Dispose();
-        Listening.Dispose();
+        Speech.Heard -= OnSpeech;
+        Speech.Problem -= OnProblem;
+        Speech.Release(this);
     }
 }

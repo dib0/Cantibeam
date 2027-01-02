@@ -70,8 +70,10 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         Stage = new StageDisplay(live);
         Shortcuts = new ShortcutMap(services.Settings);
         Stage.Start();
-        Captions = new LiveCaptions(new VlcAudioCapture(), TranscribeAsync);
-        Scripture = new ScriptureListener(new LiveCaptions(new VlcAudioCapture(), TranscribeAsync) { ChunkSeconds = 6 }, () => Bible.SelectedBible, DetectScriptureAsync);
+        // One microphone for everything that listens: the sermon is recorded and sent to the AI service once.
+        _speech = new SharedMicrophone(new VlcAudioCapture(), TranscribeAsync);
+        Captions = new LiveCaptions(_speech);
+        Scripture = new ScriptureListener(_speech, () => Bible.SelectedBible, DetectScriptureAsync) { AskEvery = 3 };
         Captions.Problem += message => StatusText = message;
         _network = network;
         _ai = ai;
@@ -2360,6 +2362,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private void ToggleHideNotices() => LiveControl.AreNoticesHidden = !LiveControl.AreNoticesHidden;
 
+    private readonly SharedMicrophone _speech;
+
     /// <summary>Live captions of what the microphone hears, at the bottom of the projector.</summary>
     public LiveCaptions Captions { get; set; }
 
@@ -2855,6 +2859,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         Recording.Dispose();
         Captions.Dispose();
         Scripture.Dispose();
+        _speech.Dispose();
         Stage.Dispose();
         Bible.Dispose();
         Library.Dispose();

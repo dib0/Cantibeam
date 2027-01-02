@@ -500,6 +500,15 @@ portal lo permite con `Portal__AllowPrivateAiAddresses`; si no, use un servicio 
 
 Cuando alguien pide una traducción automática, el texto de la canción se envía a este servicio. Nada más.
 
+*Modelo más ligero (opcional)* indica un modelo más rápido y barato del mismo servicio. Sugerir canciones para un
+tema usa entonces ese modelo, porque lee los títulos y las primeras líneas de toda la biblioteca; la traducción
+sigue usando el *Modelo*. Déjelo vacío para usar un solo modelo para ambas cosas.
+
+*Solicitudes por día* es el máximo de traducciones y sugerencias de canciones que los miembros pueden pedir entre
+todos en un día; 0 es sin límite. Debajo del campo se ve cuántas se han pedido hoy. Cuando se alcanza el límite,
+los miembros lo ven, y al día siguiente (contado en UTC) la cuenta empieza de nuevo. Así mantiene el coste del
+servicio dentro de los límites.
+
 ### Asistentes de IA
 
 Los miembros pueden conectar un sistema de IA, como Claude o ChatGPT, al portal mediante MCP (el Model Context

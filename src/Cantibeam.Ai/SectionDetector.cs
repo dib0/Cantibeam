@@ -86,7 +86,7 @@ public static class SectionDetector
             throw new AiException(CoreText.T("The song has no lyrics to divide into sections."));
         }
 
-        var reply = await AiClient.CompleteAsync(config, Instructions, NumberedText(lines), cancellationToken: cancellationToken).ConfigureAwait(false);
+        var reply = await AiClient.CompleteAsync(config.Light(), Instructions, NumberedText(lines), cancellationToken: cancellationToken).ConfigureAwait(false);
         return Apply(lines, AiClient.ParseJsonObject(reply));
     }
 

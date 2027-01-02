@@ -518,6 +518,16 @@ einer öffentlichen Adresse.
 
 Wenn jemand eine automatische Übersetzung anfordert, wird der Liedtext an diesen Dienst gesendet. Sonst nichts.
 
+Unter *Leichteres Modell (optional)* geben Sie ein schnelleres, günstigeres Modell desselben Dienstes an. Das
+Vorschlagen von Liedern zu einem Thema verwendet dann dieses Modell, weil dabei die Titel und ersten Zeilen der
+ganzen Bibliothek gelesen werden; das Übersetzen verwendet weiterhin das *Modell*. Lassen Sie das Feld leer, um
+für beides ein Modell zu verwenden.
+
+*Anfragen pro Tag* ist die Höchstzahl an Übersetzungen und Liedvorschlägen, die die Mitglieder zusammen pro Tag
+anfragen können; 0 ist keine Grenze. Unter dem Feld steht, wie viele heute schon angefragt wurden. Ist die Grenze
+erreicht, sehen die Mitglieder das, und am nächsten Tag (in UTC gezählt) beginnt die Zählung neu. So halten Sie
+die Kosten des Dienstes im Rahmen.
+
 ### KI-Assistenten
 
 Mitglieder können ein KI-System wie Claude oder ChatGPT über MCP (das Model Context Protocol) mit dem Portal

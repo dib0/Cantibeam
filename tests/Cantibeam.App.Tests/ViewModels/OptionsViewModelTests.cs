@@ -413,10 +413,12 @@ public sealed class OptionsViewModelTests
         Assert.True(vm.HasAiKeyPage);
         Assert.Equal(new Uri(vm.AiKeyPage!), vm.AiKeyPageUri);
         vm.AiModel = "claude-model";
+        vm.AiLightModel = " claude-small ";
         vm.NewAiApiKey = " sk-ant-key ";
 
         vm.AiProviderChoice = vm.AiProviderChoices.First(p => p.Value == AiProvider.Custom);
         Assert.Equal(string.Empty, vm.AiModel);
+        Assert.Equal(string.Empty, vm.AiLightModel);
         Assert.Equal(string.Empty, vm.NewAiApiKey);
         Assert.True(vm.AiIsCustom);
         Assert.Equal("Needed, for example llama3.1", vm.AiModelHint);
@@ -435,6 +437,14 @@ public sealed class OptionsViewModelTests
         Assert.Equal("claude-model", settings.AiModel);
         Assert.Null(settings.AiBaseUrl);
         Assert.Equal("sk-ant-key", settings.ToAiConfig()?.ApiKey);
+
+        // The lighter model is kept per service and used only by the small tasks.
+        Assert.Equal("claude-small", settings.AiLightModels["Claude"]);
+        Assert.Equal("claude-model", settings.ToAiConfig()!.EffectiveModel);
+        Assert.Equal("claude-small", settings.ToAiConfig()!.Light().EffectiveModel);
+
+        settings.AiLightModels.Clear();
+        Assert.Equal("claude-model", settings.ToAiConfig()!.Light().EffectiveModel);
 
         var again = Create(settings);
         Assert.True(again.HasAiKey);

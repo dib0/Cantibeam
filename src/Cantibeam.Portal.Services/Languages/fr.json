@@ -951,5 +951,11 @@
   "Word": "Word",
   "Word with chords": "Word avec accords",
   "A report from the chat waits for an owner to look at it.": "Un signalement de la discussion attend qu'un propriétaire le consulte.",
-  "{0} reports from the chat wait for an owner to look at them.": "{0} signalements de la discussion attendent qu'un propriétaire les consulte."
+  "{0} reports from the chat wait for an owner to look at them.": "{0} signalements de la discussion attendent qu'un propriétaire les consulte.",
+  "Lighter model (optional)": "Modèle plus léger (facultatif)",
+  "A faster, cheaper model for suggesting songs. Leave empty to use the model above.": "Un modèle plus rapide et moins cher pour proposer des chants. Laissez vide pour utiliser le modèle ci-dessus.",
+  "Requests per day": "Demandes par jour",
+  "The most translations and song suggestions members ask for in a day; 0 is no limit. Asked for today: {0}.": "Le nombre maximal de traductions et de propositions de chants demandées par jour ; 0 signifie aucune limite. Demandées aujourd'hui : {0}.",
+  "Your organisation has used all its AI requests for today. Try again tomorrow, or ask an owner to raise the limit in the organisation settings.": "Votre organisation a utilisé toutes ses demandes d'IA pour aujourd'hui. Réessayez demain, ou demandez à un propriétaire d'augmenter la limite dans les paramètres de l'organisation.",
+  "Enter a number from {0} to {1}.": "Saisissez un nombre de {0} à {1}."
 }

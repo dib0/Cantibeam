@@ -270,6 +270,16 @@ else if (Vm.Organisation is not null)
                                 <label for="ai-model">@T("Model")</label>
                                 <input id="ai-model" type="text" @bind="Vm.AiModel" maxlength="200" placeholder="@T("Leave empty for the default")" />
                             </div>
+                            <div class="field">
+                                <label for="ai-light-model">@T("Lighter model (optional)")</label>
+                                <input id="ai-light-model" type="text" @bind="Vm.AiLightModel" maxlength="100" aria-describedby="ai-light-hint" />
+                                <p class="hint" id="ai-light-hint">@T("A faster, cheaper model for suggesting songs. Leave empty to use the model above.")</p>
+                            </div>
+                            <div class="field">
+                                <label for="ai-limit">@T("Requests per day")</label>
+                                <input id="ai-limit" type="number" min="0" max="@OrganisationService.MaxAiDailyLimit" @bind="Vm.AiDailyLimit" aria-describedby="ai-limit-hint" />
+                                <p class="hint" id="ai-limit-hint">@F("The most translations and song suggestions members ask for in a day; 0 is no limit. Asked for today: {0}.", Vm.Organisation.AiUsedToday)</p>
+                            </div>
                             @if (Vm.AiProviderName == nameof(AiProvider.Custom))
                             {
                                 <div class="field">

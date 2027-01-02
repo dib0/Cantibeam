@@ -1043,7 +1043,6 @@
   "_Show live now": "Jetzt _live schalten",
   "Live captions need OpenAI, Mistral or an OpenAI-compatible server with speech recognition. Choose one in Options, AI.": "Live-Untertitel brauchen OpenAI, Mistral oder einen OpenAI-kompatiblen Server mit Spracherkennung. Wählen Sie einen unter Optionen, KI.",
   "The microphone could not be opened:": "Das Mikrofon konnte nicht geöffnet werden:",
-  "Live captions stopped:": "Live-Untertitel beendet:",
   "VLC could not start recording.": "VLC konnte die Aufnahme nicht starten.",
   "LIVE CAPTIONS": "LIVE-UNTERTITEL",
   "Speech recognition model": "Modell für Spracherkennung",
@@ -1567,5 +1566,10 @@
   "Write words such as God, Heer and Jezus as they are in the word list: the standard list and your own words under Options > Text. Chords and formatting stay as they are.": "Schreibt Wörter wie Gott, Herr und Jesus so, wie sie in der Wortliste stehen: die Standardliste und die eigenen Wörter unter Optionen > Text. Akkorde und Formatierung bleiben, wie sie sind.",
   "Words written your own way": "Wörter mit eigener Schreibweise",
   "Check capitals in the song editor writes these words as they are here, besides the standard list. One per line: a word as it should be written (Vader), wrong = right for another spelling (hallelujah = halleluja), or a minus sign before a word of the standard list to leave it out (-Heiland).": "Großschreibung prüfen im Liededitor schreibt diese Wörter so, wie sie hier stehen, zusätzlich zur Standardliste. Eines pro Zeile: ein Wort, wie es geschrieben werden soll (Vater), falsch = richtig für eine andere Schreibweise (hallelujah = halleluja), oder ein Minuszeichen vor einem Wort der Standardliste, um es wegzulassen (-Heiland).",
-  "The standard list:": "Die Standardliste:"
+  "The standard list:": "Die Standardliste:",
+  "Lighter model": "Leichteres Modell",
+  "Optional: a faster, cheaper model for small tasks": "Optional: ein schnelleres, günstigeres Modell für kleine Aufgaben",
+  "Used for finding Bible references while listening, dividing lyrics into sections and suggesting songs. Empty uses the model above.": "Wird verwendet, um beim Zuhören Bibelstellen zu finden, Liedtexte in Abschnitte zu teilen und Lieder vorzuschlagen. Leer verwendet das Modell oben.",
+  "Listening to the microphone stopped:": "Das Zuhören am Mikrofon wurde beendet:",
+  "A piece of speech was missed, listening goes on:": "Ein Stück Sprache wurde verpasst, das Zuhören geht weiter:"
 }

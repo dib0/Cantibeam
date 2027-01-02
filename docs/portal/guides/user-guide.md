@@ -471,6 +471,15 @@ the portal allows it with `Portal__AllowPrivateAiAddresses`; otherwise use a ser
 
 When someone asks for an automatic translation, the song text is sent to this service. Nothing else is.
 
+*Lighter model (optional)* names a faster, cheaper model of the same service. Suggesting songs for a theme then
+uses that model, because it reads the titles and first lines of the whole library; translating keeps using the
+*Model*. Leave it empty to use one model for both.
+
+*Requests per day* is the most translations and song suggestions the members together can ask for in a day; 0 is
+no limit. The hint below the field shows how many were asked for today. When the limit is reached, members see
+that it is, and it starts again the next day (counted in UTC). Use it to keep the cost of the service within
+bounds.
+
 ### AI assistants
 
 Members can connect an AI system, such as Claude or ChatGPT, to the portal through MCP (the Model Context

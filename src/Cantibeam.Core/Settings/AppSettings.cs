@@ -370,6 +370,12 @@ public sealed class AppSettings
     /// <summary>The model last chosen for each provider, so switching services (or turning AI off) loses none.</summary>
     public Dictionary<string, string> AiModels { get; set; } = new(StringComparer.Ordinal);
 
+    /// <summary>
+    /// The optional lighter model for each provider, used for small tasks that are asked often (see
+    /// <see cref="AiConfig.LightModel"/>); a provider without one uses its ordinary model.
+    /// </summary>
+    public Dictionary<string, string> AiLightModels { get; set; } = new(StringComparer.Ordinal);
+
     /// <summary>The speech recognition model for live captions; null for the AI service's default.</summary>
     public string? CaptionModel { get; set; }
 
@@ -404,7 +410,10 @@ public sealed class AppSettings
             return null;
         }
 
-        return new AiConfig(provider, key, AiModel?.Trim() ?? string.Empty, baseUrl);
+        return new AiConfig(provider, key, AiModel?.Trim() ?? string.Empty, baseUrl)
+        {
+            LightModel = AiLightModels.TryGetValue(provider.ToString(), out var light) ? light : null,
+        };
     }
 
     public string? LastScheduleDirectory { get; set; }

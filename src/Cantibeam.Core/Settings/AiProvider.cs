@@ -64,6 +64,16 @@ public sealed record AiConfig(AiProvider Provider, string? ApiKey, string Model,
     public string EffectiveModel => string.IsNullOrWhiteSpace(Model) ? AiProviders.DefaultModel(Provider) : Model.Trim();
 
     /// <summary>
+    /// An optional lighter (faster, cheaper) model for the small tasks that are asked often or read a lot: finding
+    /// Bible references while listening, dividing lyrics into sections and choosing songs for a theme. Null or
+    /// empty uses <see cref="Model"/> for those too.
+    /// </summary>
+    public string? LightModel { get; init; }
+
+    /// <summary>This service with the lighter model, when one is set; otherwise this service as it is.</summary>
+    public AiConfig Light() => string.IsNullOrWhiteSpace(LightModel) ? this : this with { Model = LightModel.Trim() };
+
+    /// <summary>
     /// Which network addresses the OpenAI-compatible calls may connect to, checked when each connection opens
     /// (after the name is looked up, so redirects and changing names cannot get around it). Null allows every
     /// address, as in the desktop app; the portal allows only public addresses, so a server address typed into its

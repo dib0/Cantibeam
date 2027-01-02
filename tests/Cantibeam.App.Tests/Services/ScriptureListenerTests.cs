@@ -35,7 +35,7 @@ public sealed class ScriptureListenerTests
             () => throw new Ai.AiException("Busy"),
         ]);
         var microphone = new LiveCaptionsTests.FakeMicrophone();
-        using var listener = new ScriptureListener(new LiveCaptions(microphone, (_, _) => Task.FromResult(string.Empty)), () => English, (text, _) =>
+        using var listener = new ScriptureListener(new SharedMicrophone(microphone, (_, _) => Task.FromResult(string.Empty)), () => English, (text, _) =>
         {
             asked.Add(text);
             return Task.FromResult(replies.Dequeue()());
@@ -80,7 +80,7 @@ public sealed class ScriptureListenerTests
         using var h = await ViewModels.MainHarness.CreateAsync();
         var vm = h.Vm;
         var microphone = new LiveCaptionsTests.FakeMicrophone();
-        vm.Scripture = new ScriptureListener(new LiveCaptions(microphone, (_, _) => Task.FromResult("Turn to John 3:16")) { ChunkSeconds = 1 }, () => English, null);
+        vm.Scripture = new ScriptureListener(new SharedMicrophone(microphone, (_, _) => Task.FromResult("Turn to John 3:16")) { ChunkSeconds = 1 }, () => English, null);
 
         vm.ToggleScriptureCommand.Execute(null);
         Assert.False(vm.Scripture.IsOn);
@@ -92,7 +92,7 @@ public sealed class ScriptureListenerTests
         vm.ToggleScriptureCommand.Execute(null);
         Assert.True(vm.Scripture.IsOn);
         microphone.Speak(1);
-        await vm.Scripture.Listening.WhenIdle();
+        await vm.Scripture.Speech.WhenIdle();
         UI.Pump();
         Assert.Equal(["John 3:16"], vm.Scripture.References);
         Assert.False(vm.Captions.IsOn); // nothing is shown on the projector

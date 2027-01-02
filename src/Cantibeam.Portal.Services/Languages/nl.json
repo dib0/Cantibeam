@@ -951,5 +951,11 @@
   "Word": "Word",
   "Word with chords": "Word met akkoorden",
   "A report from the chat waits for an owner to look at it.": "Een melding uit de chat wacht tot een eigenaar ernaar kijkt.",
-  "{0} reports from the chat wait for an owner to look at them.": "{0} meldingen uit de chat wachten tot een eigenaar ernaar kijkt."
+  "{0} reports from the chat wait for an owner to look at them.": "{0} meldingen uit de chat wachten tot een eigenaar ernaar kijkt.",
+  "Lighter model (optional)": "Lichter model (optioneel)",
+  "A faster, cheaper model for suggesting songs. Leave empty to use the model above.": "Een sneller, goedkoper model voor het voorstellen van liederen. Laat leeg om het model hierboven te gebruiken.",
+  "Requests per day": "Verzoeken per dag",
+  "The most translations and song suggestions members ask for in a day; 0 is no limit. Asked for today: {0}.": "Het hoogste aantal vertalingen en liedvoorstellen dat leden per dag vragen; 0 is geen limiet. Vandaag gevraagd: {0}.",
+  "Your organisation has used all its AI requests for today. Try again tomorrow, or ask an owner to raise the limit in the organisation settings.": "Je organisatie heeft alle AI-verzoeken van vandaag gebruikt. Probeer het morgen opnieuw, of vraag een eigenaar om de limiet te verhogen in de organisatie-instellingen.",
+  "Enter a number from {0} to {1}.": "Vul een getal in van {0} tot en met {1}."
 }

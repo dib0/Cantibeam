@@ -66,6 +66,14 @@ public sealed partial class OrganisationViewModel(
     [ObservableProperty]
     public partial string AiModel { get; set; } = string.Empty;
 
+    /// <summary>The optional lighter model for small tasks; empty uses <see cref="AiModel"/>.</summary>
+    [ObservableProperty]
+    public partial string AiLightModel { get; set; } = string.Empty;
+
+    /// <summary>The most AI requests in a day; 0 for no limit.</summary>
+    [ObservableProperty]
+    public partial int AiDailyLimit { get; set; }
+
     [ObservableProperty]
     public partial string AiBaseUrl { get; set; } = string.Empty;
 
@@ -114,7 +122,7 @@ public sealed partial class OrganisationViewModel(
     public async Task SaveAiAsync()
     {
         var provider = AiProviderName == nameof(AiProvider.None) ? string.Empty : AiProviderName;
-        if (await RunAsync(id => organisations.UpdateAiAsync(id, new AiSettings(provider, AiModel, AiBaseUrl, AiKey.Length == 0 ? null : AiKey)), "The AI service was saved.").ConfigureAwait(false))
+        if (await RunAsync(id => organisations.UpdateAiAsync(id, new AiSettings(provider, AiModel, AiBaseUrl, AiKey.Length == 0 ? null : AiKey, AiLightModel, AiDailyLimit)), "The AI service was saved.").ConfigureAwait(false))
         {
             AiKey = string.Empty;
             await ReloadAsync().ConfigureAwait(false);
@@ -215,6 +223,8 @@ public sealed partial class OrganisationViewModel(
         OwnWords = Organisation.OwnWords;
         AiProviderName = Organisation.AiProvider.Length == 0 ? nameof(AiProvider.None) : Organisation.AiProvider;
         AiModel = Organisation.AiModel;
+        AiLightModel = Organisation.AiLightModel;
+        AiDailyLimit = Organisation.AiDailyLimit;
         AiBaseUrl = Organisation.AiBaseUrl;
         Members = await members.ListAsync(id).ConfigureAwait(false);
         Invitations = IsOwner ? await members.ListInvitationsAsync(id).ConfigureAwait(false) : [];

@@ -905,6 +905,14 @@ namespace Cantibeam.Portal.Data.Sqlite.Migrations
                         .HasMaxLength(400)
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("AiDailyLimit")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("AiLightModel")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("AiModel")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -913,6 +921,12 @@ namespace Cantibeam.Portal.Data.Sqlite.Migrations
                     b.Property<string>("AiProvider")
                         .IsRequired()
                         .HasMaxLength(40)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("AiUsed")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateOnly?>("AiUsedOn")
                         .HasColumnType("TEXT");
 
                     b.Property<long?>("BlockedAt")

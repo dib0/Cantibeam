@@ -15,16 +15,22 @@ namespace Cantibeam.Portal.Services.Organisations;
 /// <param name="ViewerIsOwner">True when the member asking is an owner (also while deletion is pending).</param>
 /// <param name="McpEnabled">True when members may connect AI assistants to the MCP server.</param>
 /// <param name="OwnWords">The organisation's own words for the check of capitals in the song editor, one per line.</param>
+/// <param name="AiLightModel">The optional lighter model for small tasks; empty when the ordinary model does those too.</param>
+/// <param name="AiDailyLimit">The most AI requests in a day; 0 for no limit.</param>
+/// <param name="AiUsedToday">The AI requests made today (UTC).</param>
 public sealed record OrganisationView(
     Guid Id, string Name, string Language, int RetentionDays, string AiProvider, string AiModel, string AiBaseUrl, bool HasAiKey,
-    DateTimeOffset? DeletionDueAt, bool ViewerIsOwner, bool McpEnabled = false, int LogoVersion = 0, string OwnWords = "");
+    DateTimeOffset? DeletionDueAt, bool ViewerIsOwner, bool McpEnabled = false, int LogoVersion = 0, string OwnWords = "",
+    string AiLightModel = "", int AiDailyLimit = 0, int AiUsedToday = 0);
 
 /// <summary>The settings an owner can change.</summary>
 /// <param name="OwnWords">The organisation's own words for the check of capitals, one per line; null keeps them as they are.</param>
 public sealed record OrganisationSettings(string Name, string Language, int RetentionDays, string? OwnWords = null);
 
 /// <summary>The AI service for automatic translation. A null key keeps the stored one; an empty key removes it.</summary>
-public sealed record AiSettings(string Provider, string Model, string BaseUrl, string? ApiKey);
+/// <param name="LightModel">An optional lighter model for small tasks; null keeps the stored one.</param>
+/// <param name="DailyLimit">The most AI requests in a day, 0 for no limit; null keeps the stored one.</param>
+public sealed record AiSettings(string Provider, string Model, string BaseUrl, string? ApiKey, string? LightModel = null, int? DailyLimit = null);
 
 /// <summary>Creating an organisation, and its settings, deletion and restoring.</summary>
 public sealed class OrganisationService(
@@ -124,7 +130,7 @@ public sealed class OrganisationService(
         var logo = await db.OrganisationLogos.IgnoreQueryFilters().Where(l => l.OrganisationId == o.Id).Select(l => (int?)l.Version)
             .SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
         return new OrganisationView(o.Id, o.Name, o.Language, o.RetentionDays, o.AiProvider, o.AiModel, o.AiBaseUrl, o.AiApiKeyProtected.Length > 0, o.DeletionDueAt, user.IsOwner, o.McpEnabled,
-            logo ?? 0, o.OwnWords);
+            logo ?? 0, o.OwnWords, o.AiLightModel, o.AiDailyLimit, o.AiUsedOn == Today ? o.AiUsed : 0);
     }
 
     /// <summary>
@@ -246,6 +252,35 @@ public sealed class OrganisationService(
         }
     }
 
+    /// <summary>The most an owner can set as the daily limit of AI requests.</summary>
+    public const int MaxAiDailyLimit = 100_000;
+
+    // The day the AI requests are counted for.
+    private DateOnly Today => DateOnly.FromDateTime(portal.Clock.GetUtcNow().UtcDateTime);
+
+    /// <summary>
+    /// The organisation's AI service for one request a member makes now, counted against the daily limit; null when
+    /// no service is set up. Throws when today's limit is reached.
+    /// </summary>
+    public async Task<AiConfig?> UseAiAsync(Guid organisationId, CancellationToken cancellationToken = default)
+    {
+        if (await GetAiConfigAsync(organisationId, cancellationToken).ConfigureAwait(false) is not { } config)
+        {
+            return null;
+        }
+
+        var today = Today;
+        await using var db = portal.Unscoped();
+        // Both in the database itself, so two requests at the same moment cannot both take the last one.
+        await db.Organisations.Where(o => o.Id == organisationId && (o.AiUsedOn == null || o.AiUsedOn != today))
+            .ExecuteUpdateAsync(s => s.SetProperty(o => o.AiUsedOn, today).SetProperty(o => o.AiUsed, 0), cancellationToken).ConfigureAwait(false);
+        var counted = await db.Organisations.Where(o => o.Id == organisationId && (o.AiDailyLimit == 0 || o.AiUsed < o.AiDailyLimit))
+            .ExecuteUpdateAsync(s => s.SetProperty(o => o.AiUsed, o => o.AiUsed + 1), cancellationToken).ConfigureAwait(false);
+        return counted > 0
+            ? config
+            : throw PortalException.Invalid("Your organisation has used all its AI requests for today. Try again tomorrow, or ask an owner to raise the limit in the organisation settings.");
+    }
+
     /// <summary>Sets the AI service used for automatic translation (owners only). The key is stored encrypted.</summary>
     public async Task UpdateAiAsync(Guid userId, AiSettings settings, CancellationToken cancellationToken = default)
     {
@@ -265,12 +300,27 @@ public sealed class OrganisationService(
             throw PortalException.Invalid("This portal does not allow AI servers on a private network. Use a public address.");
         }
 
+        if (settings.DailyLimit is < 0 or > MaxAiDailyLimit)
+        {
+            throw PortalException.Invalid("Enter a number from {0} to {1}.", 0, MaxAiDailyLimit);
+        }
+
         var organisationId = await OrganisationOfAsync(userId, cancellationToken).ConfigureAwait(false);
         await using var db = portal.For(organisationId);
         var owner = await portal.RequireOwnerAsync(db, userId, cancellationToken).ConfigureAwait(false);
         var organisation = owner.Organisation!;
         organisation.AiProvider = provider == AiProvider.None ? string.Empty : provider.ToString();
         organisation.AiModel = Limit(settings.Model?.Trim() ?? string.Empty, 100);
+        if (settings.LightModel is { } light)
+        {
+            organisation.AiLightModel = Limit(light.Trim(), 100);
+        }
+
+        if (settings.DailyLimit is { } limit)
+        {
+            organisation.AiDailyLimit = limit;
+        }
+
         organisation.AiBaseUrl = provider == AiProvider.Custom ? Limit(baseUrl, 400) : string.Empty;
         if (provider == AiProvider.None)
         {
@@ -317,6 +367,7 @@ public sealed class OrganisationService(
         {
             // Server-side request forgery: an owner's AI server address must not reach into the portal's network.
             AllowAddress = options.Value.AllowPrivateAiAddresses ? null : NetworkAddresses.IsPublic,
+            LightModel = organisation.AiLightModel,
         };
     }
 

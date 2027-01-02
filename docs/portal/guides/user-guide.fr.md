@@ -522,6 +522,16 @@ portail l'autorise avec `Portal__AllowPrivateAiAddresses` ; sinon, utilisez un s
 Quand quelqu'un demande une traduction automatique, le texte du chant est envoyé à ce service. Rien d'autre ne
 l'est.
 
+*Modèle plus léger (facultatif)* désigne un modèle plus rapide et moins cher du même service. La proposition de
+chants pour un thème utilise alors ce modèle, car elle lit les titres et les premières lignes de toute la
+bibliothèque ; la traduction continue d'utiliser le *Modèle*. Laissez ce champ vide pour utiliser un seul modèle
+pour les deux.
+
+*Demandes par jour* est le nombre maximal de traductions et de propositions de chants que les membres peuvent
+demander ensemble en une journée ; 0 signifie aucune limite. Sous le champ figure le nombre de demandes déjà
+faites aujourd'hui. Quand la limite est atteinte, les membres en sont informés, et le compte reprend le lendemain
+(compté en UTC). Vous maîtrisez ainsi le coût du service.
+
 ### Assistants IA
 
 Les membres peuvent connecter un système d'IA, comme Claude ou ChatGPT, au portail via MCP (le Model Context

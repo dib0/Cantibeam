@@ -27,7 +27,7 @@ public static class ScriptureDetector
             return [];
         }
 
-        var reply = await AiClient.CompleteAsync(config, Instructions, transcript.Trim(), cancellationToken: cancellationToken).ConfigureAwait(false);
+        var reply = await AiClient.CompleteAsync(config.Light(), Instructions, transcript.Trim(), cancellationToken: cancellationToken).ConfigureAwait(false);
         return Read(AiClient.ParseJsonObject(reply));
     }
 

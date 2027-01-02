@@ -25,6 +25,9 @@ internal sealed class FakeAiServer : IDisposable
 
     public string BaseUrl { get; }
 
+    /// <summary>The model each request asked for, in order.</summary>
+    public List<string> Models { get; } = [];
+
     public void Dispose()
     {
         _stop.Cancel();
@@ -44,6 +47,14 @@ internal sealed class FakeAiServer : IDisposable
             catch (Exception ex) when (ex is HttpListenerException or ObjectDisposedException)
             {
                 return;
+            }
+
+            using (var asked = await JsonDocument.ParseAsync(context.Request.InputStream))
+            {
+                lock (Models)
+                {
+                    Models.Add(asked.RootElement.TryGetProperty("model", out var model) ? model.GetString() ?? string.Empty : string.Empty);
+                }
             }
 
             var body = JsonSerializer.Serialize(new { choices = new[] { new { finish_reason = "stop", message = new { role = "assistant", content = Reply } } } });

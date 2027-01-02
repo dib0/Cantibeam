@@ -95,7 +95,7 @@ public static class SongSuggester
         {
             var start = part * BatchSize;
             var size = Math.Min(BatchSize, songs.Count - start);
-            var reply = await AiClient.CompleteAsync(config, instructions, Question(theme, extra, songs, start, size), null, token).ConfigureAwait(false);
+            var reply = await AiClient.CompleteAsync(config.Light(), instructions, Question(theme, extra, songs, start, size), null, token).ConfigureAwait(false);
             parts[part] = Read(AiClient.ParseJsonObject(reply), start, size);
             progress?.Report(Interlocked.Add(ref done, size));
         }).ConfigureAwait(false);

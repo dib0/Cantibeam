@@ -501,6 +501,15 @@ portaal dat toestaat met `Portal__AllowPrivateAiAddresses`; gebruik anders een d
 
 Vraagt iemand om een automatische vertaling, dan wordt de liedtekst naar deze dienst gestuurd. Verder niets.
 
+Bij *Lichter model (optioneel)* vul je een sneller, goedkoper model van dezelfde dienst in. Liederen voorstellen
+bij een thema gebruikt dan dat model, omdat daarbij de titels en eerste regels van de hele bibliotheek worden
+gelezen; vertalen blijft het *Model* gebruiken. Laat het leeg om voor beide één model te gebruiken.
+
+*Verzoeken per dag* is het hoogste aantal vertalingen en liedvoorstellen dat de leden samen per dag kunnen
+vragen; 0 is geen limiet. Onder het veld staat hoeveel er vandaag al zijn gevraagd. Is de limiet bereikt, dan
+zien leden dat, en de volgende dag (geteld in UTC) begint de telling opnieuw. Zo houd je de kosten van de dienst
+binnen de perken.
+
 ### AI-assistenten
 
 Leden kunnen een AI-systeem, zoals Claude of ChatGPT, aan het portaal koppelen via MCP (het Model Context

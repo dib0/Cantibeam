@@ -246,6 +246,48 @@ public sealed class NoteAndSongTests
     }
 
     [Fact]
+    public async Task An_owner_limits_the_ai_requests_of_a_day_and_may_name_a_lighter_model()
+    {
+        await using var portal = await PortalFixture.CreateAsync(AllowLocalAi);
+        var owner = await portal.RegisterAsync();
+        var song = new Song { Title = "Song", Lyrics = "Verse 1\nHello world" };
+        using var ai = new FakeAiServer("Verse 1\nHallo wereld");
+        await Assert.ThrowsAsync<PortalException>(() => portal.Organisations.UpdateAiAsync(owner.Id, new AiSettings("Custom", "test", ai.BaseUrl, null, DailyLimit: -1), Ct));
+        await portal.Organisations.UpdateAiAsync(owner.Id, new AiSettings("Custom", "test", ai.BaseUrl, null, " small ", 2), Ct);
+        var view = await portal.Organisations.GetAsync(owner.Id, Ct);
+        Assert.Equal(("small", 2, 0), (view.AiLightModel, view.AiDailyLimit, view.AiUsedToday));
+
+        // Two requests fit in the day; the third is refused without reaching the service.
+        await portal.Songs.TranslateAsync(owner.Id, song, "Dutch", Ct);
+        await portal.Songs.TranslateAsync(owner.Id, song, "Dutch", Ct);
+        var refused = await Assert.ThrowsAsync<PortalException>(() => portal.Songs.TranslateAsync(owner.Id, song, "Dutch", Ct));
+        Assert.StartsWith("Your organisation has used all its AI requests for today.", refused.Message, StringComparison.Ordinal);
+        Assert.Equal(["test", "test"], ai.Models); // translating asks the ordinary model
+        Assert.Equal(2, (await portal.Organisations.GetAsync(owner.Id, Ct)).AiUsedToday);
+        Assert.True(await portal.Songs.CanTranslateAsync(owner.Id, Ct)); // still offered: the limit says why it does not work
+
+        // The next day counts again; suggesting songs asks the lighter model.
+        portal.Clock.Advance(TimeSpan.FromDays(1));
+        Assert.Equal(0, (await portal.Organisations.GetAsync(owner.Id, Ct)).AiUsedToday);
+        await portal.Songs.SaveAsync(owner.Id, new Song { Title = "Amazing Grace", Lyrics = "Amazing grace" }, Ct);
+        ai.Reply = """{"songs":[{"id":1,"score":9,"reason":"Grace."}]}""";
+        Assert.Single(await portal.Songs.SuggestAsync(owner.Id, "Grace", null, cancellationToken: Ct));
+        Assert.Equal("small", ai.Models[^1]);
+        Assert.Equal(1, (await portal.Organisations.GetAsync(owner.Id, Ct)).AiUsedToday);
+
+        // Settings saved without them keep the limit and the lighter model; 0 lifts the limit.
+        await portal.Organisations.UpdateAiAsync(owner.Id, new AiSettings("Custom", "test", ai.BaseUrl, null), Ct);
+        view = await portal.Organisations.GetAsync(owner.Id, Ct);
+        Assert.Equal(("small", 2), (view.AiLightModel, view.AiDailyLimit));
+        await portal.Organisations.UpdateAiAsync(owner.Id, new AiSettings("Custom", "test", ai.BaseUrl, null, string.Empty, 0), Ct);
+        ai.Reply = "Verse 1\nHallo wereld";
+        for (var i = 0; i < 3; i++)
+        {
+            await portal.Songs.TranslateAsync(owner.Id, song, "Dutch", Ct);
+        }
+    }
+
+    [Fact]
     public async Task Songs_of_the_library_are_suggested_for_a_theme_by_the_ai_service()
     {
         await using var portal = await PortalFixture.CreateAsync(AllowLocalAi);

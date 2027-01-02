@@ -1043,7 +1043,6 @@
   "_Show live now": "Nu _live zetten",
   "Live captions need OpenAI, Mistral or an OpenAI-compatible server with speech recognition. Choose one in Options, AI.": "Live ondertiteling heeft OpenAI, Mistral of een OpenAI-compatibele server met spraakherkenning nodig. Kies er een in Opties, AI.",
   "The microphone could not be opened:": "De microfoon kon niet worden geopend:",
-  "Live captions stopped:": "Live ondertiteling gestopt:",
   "VLC could not start recording.": "VLC kon de opname niet starten.",
   "LIVE CAPTIONS": "LIVE ONDERTITELING",
   "Speech recognition model": "Model voor spraakherkenning",
@@ -1567,5 +1566,10 @@
   "Write words such as God, Heer and Jezus as they are in the word list: the standard list and your own words under Options > Text. Chords and formatting stay as they are.": "Schrijf woorden als God, Heer en Jezus zoals ze in de woordenlijst staan: de standaardlijst en je eigen woorden onder Opties > Tekst. Akkoorden en opmaak blijven zoals ze zijn.",
   "Words written your own way": "Woorden met een eigen schrijfwijze",
   "Check capitals in the song editor writes these words as they are here, besides the standard list. One per line: a word as it should be written (Vader), wrong = right for another spelling (hallelujah = halleluja), or a minus sign before a word of the standard list to leave it out (-Heiland).": "Hoofdletters controleren in de liededitor schrijft deze woorden zoals ze hier staan, naast de standaardlijst. Eén per regel: een woord zoals het geschreven moet worden (Vader), fout = goed voor een andere schrijfwijze (hallelujah = halleluja), of een minteken voor een woord uit de standaardlijst om dat weg te laten (-Heiland).",
-  "The standard list:": "De standaardlijst:"
+  "The standard list:": "De standaardlijst:",
+  "Lighter model": "Lichter model",
+  "Optional: a faster, cheaper model for small tasks": "Optioneel: een sneller, goedkoper model voor kleine taken",
+  "Used for finding Bible references while listening, dividing lyrics into sections and suggesting songs. Empty uses the model above.": "Gebruikt voor het vinden van Bijbelverwijzingen tijdens het luisteren, het indelen van liedteksten in delen en het voorstellen van liederen. Leeg gebruikt het model hierboven.",
+  "Listening to the microphone stopped:": "Het luisteren naar de microfoon is gestopt:",
+  "A piece of speech was missed, listening goes on:": "Een stukje spraak is gemist, het luisteren gaat door:"
 }

@@ -939,6 +939,14 @@ namespace Cantibeam.Portal.Data.MySql.Migrations
                         .HasMaxLength(400)
                         .HasColumnType("varchar(400)");
 
+                    b.Property<int>("AiDailyLimit")
+                        .HasColumnType("int");
+
+                    b.Property<string>("AiLightModel")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
                     b.Property<string>("AiModel")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -948,6 +956,12 @@ namespace Cantibeam.Portal.Data.MySql.Migrations
                         .IsRequired()
                         .HasMaxLength(40)
                         .HasColumnType("varchar(40)");
+
+                    b.Property<int>("AiUsed")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("AiUsedOn")
+                        .HasColumnType("date");
 
                     b.Property<DateTimeOffset?>("BlockedAt")
                         .HasPrecision(6)

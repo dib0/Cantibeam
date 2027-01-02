@@ -48,6 +48,19 @@ public sealed class Organisation
     [MaxLength(100)]
     public string AiModel { get; set; } = string.Empty;
 
+    /// <summary>An optional lighter model for small tasks such as choosing songs for a theme; empty uses <see cref="AiModel"/>.</summary>
+    [MaxLength(100)]
+    public string AiLightModel { get; set; } = string.Empty;
+
+    /// <summary>The most requests members make to the AI service in a day (UTC); 0 for no limit.</summary>
+    public int AiDailyLimit { get; set; }
+
+    /// <summary>The day (UTC) <see cref="AiUsed"/> counts; null before the first request.</summary>
+    public DateOnly? AiUsedOn { get; set; }
+
+    /// <summary>The requests made to the AI service on <see cref="AiUsedOn"/>.</summary>
+    public int AiUsed { get; set; }
+
     [MaxLength(400)]
     public string AiBaseUrl { get; set; } = string.Empty;
 

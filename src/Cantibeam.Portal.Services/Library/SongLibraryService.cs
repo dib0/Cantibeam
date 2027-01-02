@@ -369,12 +369,18 @@ public sealed class SongLibraryService(PortalDb portal, OrganisationService orga
         }
 
         var organisationId = await organisations.OrganisationOfAsync(userId, cancellationToken).ConfigureAwait(false);
-        var config = await organisations.GetAiConfigAsync(organisationId, cancellationToken).ConfigureAwait(false)
-                     ?? throw PortalException.Invalid("Suggesting songs needs an AI service. An owner can set one up in the organisation settings.");
+        if (await organisations.GetAiConfigAsync(organisationId, cancellationToken).ConfigureAwait(false) is null)
+        {
+            throw PortalException.Invalid("Suggesting songs needs an AI service. An owner can set one up in the organisation settings.");
+        }
+
         if (all.Count == 0)
         {
             return [];
         }
+
+        // Counted only now that the service is really asked.
+        var config = (await organisations.UseAiAsync(organisationId, cancellationToken).ConfigureAwait(false))!;
 
         var code = PortalText.Normalise(language ?? PortalText.Current);
         try
@@ -403,7 +409,7 @@ public sealed class SongLibraryService(PortalDb portal, OrganisationService orga
         }
 
         var organisationId = await organisations.OrganisationOfAsync(userId, cancellationToken).ConfigureAwait(false);
-        var config = await organisations.GetAiConfigAsync(organisationId, cancellationToken).ConfigureAwait(false)
+        var config = await organisations.UseAiAsync(organisationId, cancellationToken).ConfigureAwait(false)
                      ?? throw PortalException.Invalid("Automatic translation needs an AI service. An owner can set one up in the organisation settings.");
         try
         {

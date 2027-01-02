@@ -172,7 +172,16 @@ public sealed partial class OptionsViewModel : ViewModelBase
             }
         }
 
+        foreach (var (provider, model) in settings.AiLightModels)
+        {
+            if (Enum.TryParse<AiProvider>(provider, out var known))
+            {
+                _aiLightModels[known] = model;
+            }
+        }
+
         AiModel = settings.AiModel ?? _aiModels.GetValueOrDefault(AiProviderChoice.Value, string.Empty);
+        AiLightModel = _aiLightModels.GetValueOrDefault(AiProviderChoice.Value, string.Empty);
         _aiModelProvider = AiProviderChoice.Value;
         AiBaseUrl = settings.AiBaseUrl ?? string.Empty;
         CaptionModel = settings.CaptionModel ?? string.Empty;
@@ -805,6 +814,7 @@ public sealed partial class OptionsViewModel : ViewModelBase
 
     // Models typed in this window, per provider, so switching away and back keeps them.
     private readonly Dictionary<AiProvider, string> _aiModels = [];
+    private readonly Dictionary<AiProvider, string> _aiLightModels = [];
 
     private AiProvider _aiModelProvider;
 
@@ -845,6 +855,9 @@ public sealed partial class OptionsViewModel : ViewModelBase
     public bool AiIsCustom => AiProviderChoice.Value == AiProvider.Custom;
 
     [ObservableProperty] public partial string AiModel { get; set; } = string.Empty;
+
+    /// <summary>An optional lighter model for small tasks that are asked often; empty uses <see cref="AiModel"/>.</summary>
+    [ObservableProperty] public partial string AiLightModel { get; set; } = string.Empty;
 
     [ObservableProperty] public partial string AiBaseUrl { get; set; } = string.Empty;
 
@@ -888,8 +901,10 @@ public sealed partial class OptionsViewModel : ViewModelBase
         if (_loaded)
         {
             _aiModels[_aiModelProvider] = AiModel;
+            _aiLightModels[_aiModelProvider] = AiLightModel;
             _aiModelProvider = value.Value;
             AiModel = _aiModels.GetValueOrDefault(value.Value, string.Empty);
+            AiLightModel = _aiLightModels.GetValueOrDefault(value.Value, string.Empty);
             NewAiApiKey = string.Empty;
         }
     }
@@ -1104,6 +1119,10 @@ public sealed partial class OptionsViewModel : ViewModelBase
         _settings.AiApiKeys = _aiKeys;
         _settings.AiModel = string.IsNullOrWhiteSpace(AiModel) ? null : AiModel.Trim();
         _settings.CaptionModel = string.IsNullOrWhiteSpace(CaptionModel) ? null : CaptionModel.Trim();
+        _aiLightModels[_aiModelProvider] = AiLightModel;
+        _settings.AiLightModels = _aiLightModels
+            .Where(m => m.Key != AiProvider.None && !string.IsNullOrWhiteSpace(m.Value))
+            .ToDictionary(m => m.Key.ToString(), m => m.Value.Trim(), StringComparer.Ordinal);
         _aiModels[_aiModelProvider] = AiModel;
         _settings.AiModels = _aiModels
             .Where(m => m.Key != AiProvider.None && !string.IsNullOrWhiteSpace(m.Value))

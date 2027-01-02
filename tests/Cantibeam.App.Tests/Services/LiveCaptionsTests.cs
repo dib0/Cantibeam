@@ -83,23 +83,125 @@ public sealed class LiveCaptionsTests
     });
 
     [Fact]
-    public Task A_service_error_or_a_missing_microphone_stops_captions_with_a_message() => UI.Run(async () =>
+    public Task A_missing_microphone_stops_captions_and_a_service_error_only_when_it_keeps_failing() => UI.Run(async () =>
     {
         var microphone = new FakeMicrophone { Fails = true };
         var problems = new List<string>();
-        using var captions = new LiveCaptions(microphone, (_, _) => throw new Cantibeam.Ai.AiException("Key not accepted")) { ChunkSeconds = 1 };
+        var fails = true;
+        using var captions = new LiveCaptions(microphone, (_, _) => fails ? throw new Cantibeam.Ai.AiException("Busy") : Task.FromResult("Amen")) { ChunkSeconds = 1 };
         captions.Problem += problems.Add;
         captions.Start(null);
         Assert.False(captions.IsOn);
         Assert.Equal("The microphone could not be opened: No microphone", problems.Single());
 
+        // One piece the service failed on is missed, said once, and the captions go on.
         microphone.Fails = false;
         captions.Start(null);
-        microphone.Speak(1);
+        async Task SpeakAsync()
+        {
+            microphone.Speak(1);
+            await captions.WhenIdle();
+            UI.Pump();
+        }
+
+        await SpeakAsync();
+        await SpeakAsync();
+        Assert.True(captions.IsOn);
+        Assert.Equal("A piece of speech was missed, listening goes on: Busy", problems[^1]);
+        Assert.Equal(2, problems.Count);
+        fails = false;
+        await SpeakAsync();
+        Assert.Equal("Amen", captions.Text);
+
+        // A service that keeps failing is not asked for ever.
+        fails = true;
+        for (var i = 0; i < SharedMicrophone.MaxFailures; i++)
+        {
+            Assert.True(captions.IsOn);
+            await SpeakAsync();
+        }
+
+        Assert.False(captions.IsOn);
+        Assert.Equal("Listening to the microphone stopped: Busy", problems[^1]);
+        Assert.Equal(string.Empty, captions.Text);
+    });
+
+    [Fact]
+    public Task A_slow_service_leaves_out_the_oldest_pieces_instead_of_running_behind() => UI.Run(async () =>
+    {
+        var microphone = new FakeMicrophone();
+        var gate = new TaskCompletionSource();
+        var asked = 0;
+        using var captions = new LiveCaptions(microphone, async (_, _) =>
+        {
+            var number = Interlocked.Increment(ref asked);
+            await gate.Task;
+            return "piece " + number;
+        }) { ChunkSeconds = 1 };
+        captions.Start(null);
+
+        // The first piece is with the service; six more are said while it has not answered.
+        for (var i = 0; i < 7; i++)
+        {
+            microphone.Speak(1);
+        }
+
+        gate.SetResult();
         await captions.WhenIdle();
         UI.Pump();
-        Assert.False(captions.IsOn);
-        Assert.Equal("Live captions stopped: Key not accepted", problems[^1]);
+        Assert.Equal(1 + SharedMicrophone.MaxWaiting, asked); // the one that was being asked, and the newest ones
+    });
+
+    [Fact]
+    public Task Captions_and_Bible_references_share_one_microphone_and_one_request() => UI.Run(async () =>
+    {
+        var microphone = new FakeMicrophone();
+        var sent = 0;
+        using var speech = new SharedMicrophone(microphone, (_, _) =>
+        {
+            sent++;
+            return Task.FromResult("Turn to John 3:16");
+        }) { ChunkSeconds = 1 };
+        using var captions = new LiveCaptions(speech);
+        var bible = new Cantibeam.Core.Bible.Bible("English", "en.xml",
+        [
+            new Cantibeam.Core.Bible.BibleBook(43, "John", "Jn", [new Cantibeam.Core.Bible.BibleChapter(3, [new Cantibeam.Core.Bible.BibleVerse(16, "For God so loved the world.")])]),
+        ]);
+        using var scripture = new ScriptureListener(speech, () => bible, null);
+
+        scripture.Start();
+        captions.Start(null);
+        Assert.True(speech.IsOn);
+        microphone.Speak(1);
+        await speech.WhenIdle();
+        UI.Pump();
+        Assert.Equal(1, sent);
+        Assert.Equal("Turn to John 3:16", captions.Text);
+        Assert.Single(scripture.References);
+
+        // Turning one off leaves the other listening; the microphone closes with the last.
+        captions.Stop();
+        Assert.True(scripture.IsOn);
+        Assert.Equal(0, microphone.Stops);
+        microphone.Speak(1);
+        await speech.WhenIdle();
+        UI.Pump();
+        Assert.Equal(2, sent);
+        Assert.Equal(string.Empty, captions.Text);
+        scripture.Stop();
+        Assert.Equal(1, microphone.Stops);
+        Assert.False(speech.IsOn);
+
+        // Someone who only takes the sound sends nothing to the AI service.
+        var heard = 0;
+        speech.Samples += s => heard += s.Length;
+        var listener = new object();
+        Assert.True(speech.Hold(listener, null, text: false));
+        microphone.Speak(1);
+        await speech.WhenIdle();
+        Assert.Equal(16000, heard);
+        Assert.Equal(2, sent);
+        speech.Release(listener);
     });
 
     [Fact]

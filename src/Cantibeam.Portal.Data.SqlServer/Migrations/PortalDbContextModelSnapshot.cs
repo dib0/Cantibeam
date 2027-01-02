@@ -911,6 +911,14 @@ namespace Cantibeam.Portal.Data.SqlServer.Migrations
                         .HasMaxLength(400)
                         .HasColumnType("nvarchar(400)");
 
+                    b.Property<int>("AiDailyLimit")
+                        .HasColumnType("int");
+
+                    b.Property<string>("AiLightModel")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<string>("AiModel")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -920,6 +928,12 @@ namespace Cantibeam.Portal.Data.SqlServer.Migrations
                         .IsRequired()
                         .HasMaxLength(40)
                         .HasColumnType("nvarchar(40)");
+
+                    b.Property<int>("AiUsed")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly?>("AiUsedOn")
+                        .HasColumnType("date");
 
                     b.Property<DateTimeOffset?>("BlockedAt")
                         .HasColumnType("datetimeoffset");
