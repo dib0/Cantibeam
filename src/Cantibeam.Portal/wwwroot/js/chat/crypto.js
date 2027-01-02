@@ -124,6 +124,16 @@ export async function wrapKey(conversationKey, recipientPublicKey, conversationI
   return b64(concat(point, await seal(kek, conversationKey, keyBinding(conversationId, version))));
 }
 
+// wrapKey for a public key that came from somewhere else: null when that key cannot be used, so one member's
+// unusable key never stops a chat for the others.
+export async function tryWrapKey(conversationKey, recipientPublicKey, conversationId, version) {
+  try {
+    return await wrapKey(conversationKey, recipientPublicKey, conversationId, version);
+  } catch {
+    return null;
+  }
+}
+
 // A chat's key from its envelope; null when it was not made for this private key, chat and version.
 export async function unwrapKey(envelope, privateKey, myPublicKey, conversationId, version) {
   try {

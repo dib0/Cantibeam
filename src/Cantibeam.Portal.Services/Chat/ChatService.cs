@@ -54,7 +54,8 @@ public sealed class ChatService(PortalDb portal, OrganisationFiles files, IOptio
     public async Task<ChatAccountDto> SetIdentityAsync(Guid userId, SetIdentityRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
-        if (!IsBase64(request.PublicKey, PublicKeyBytes, PublicKeyBytes) || Convert.FromBase64String(request.PublicKey)[0] != 4
+        // A point that is not on the curve would stop every device that encrypts a chat key for this member.
+        if (!IsBase64(request.PublicKey, PublicKeyBytes, PublicKeyBytes) || !Cantibeam.Sync.Client.ChatCrypto.IsPublicKey(request.PublicKey)
             || !IsBase64(request.WrappedPrivateKey, 100, 440) || !IsBase64(request.Salt, 16, 32)
             || request.Iterations is < ChatApi.MinIterations or > 10_000_000)
         {

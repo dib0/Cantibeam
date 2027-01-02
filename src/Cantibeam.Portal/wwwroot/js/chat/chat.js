@@ -364,9 +364,12 @@ class Chat {
       try {
         const envelopes = {};
         for (const member of waiting) {
-          envelopes[member.userId] = await cx.wrapKey(key, member.publicKey, cur.id, cur.detail.keyVersion);
+          const envelope = await cx.tryWrapKey(key, member.publicKey, cur.id, cur.detail.keyVersion);
+          if (envelope) envelopes[member.userId] = envelope;
         }
-        cur.detail = await this.json('POST', `/conversations/${cur.id}/keys`, { version: cur.detail.keyVersion, envelopes });
+        if (Object.keys(envelopes).length > 0) {
+          cur.detail = await this.json('POST', `/conversations/${cur.id}/keys`, { version: cur.detail.keyVersion, envelopes });
+        }
       } catch {
         // Someone else's device did it, or will.
       }
@@ -414,7 +417,8 @@ class Chat {
     const version = cur.detail.keyVersion + 1;
     const envelopes = {};
     for (const member of cur.detail.members.filter((m) => m.publicKey)) {
-      envelopes[member.userId] = await cx.wrapKey(key, member.publicKey, cur.id, version);
+      const envelope = await cx.tryWrapKey(key, member.publicKey, cur.id, version);
+      if (envelope) envelopes[member.userId] = envelope;
     }
     cur.detail = await this.json('POST', `/conversations/${cur.id}/keys`, { version, envelopes });
     await this.readKeys(cur);
@@ -425,7 +429,8 @@ class Chat {
     const key = cx.newConversationKey();
     const keys = { [this.me]: await cx.wrapKey(key, this.account.identity.publicKey, id, 1) };
     for (const person of this.people.filter((p) => memberIds.includes(p.id) && p.publicKey && p.id !== this.me)) {
-      keys[person.id] = await cx.wrapKey(key, person.publicKey, id, 1);
+      const envelope = await cx.tryWrapKey(key, person.publicKey, id, 1);
+      if (envelope) keys[person.id] = envelope;
     }
     const detail = await this.json('POST', '/conversations', { id, kind, name, memberIds, keys, scheduleId: scheduleId || null });
     await Promise.all([this.refreshList(), this.loadChoices()]);
@@ -875,7 +880,7 @@ class Chat {
           act(async () => {
             const person = outside.find((p) => p.id === pick.value);
             const key = cur.keys.get(detail.keyVersion);
-            const envelope = key && person.publicKey && !detail.needsRekey ? await cx.wrapKey(key, person.publicKey, cur.id, detail.keyVersion) : null;
+            const envelope = key && person.publicKey && !detail.needsRekey ? await cx.tryWrapKey(key, person.publicKey, cur.id, detail.keyVersion) : null;
             await this.json('POST', `/conversations/${cur.id}/members`, { userId: person.id, envelope });
           });
         } }, el('label', { for: 'chat-add' }, t.addMember), pick, el('button', { type: 'submit', class: 'btn btn-small' }, t.add)));

@@ -93,6 +93,41 @@ public static class ChatCrypto
         return Convert.ToBase64String([.. point, .. Seal(kek, conversationKey, KeyBinding(conversationId, version))]);
     }
 
+    /// <summary>
+    /// <see cref="WrapKey"/> for a public key that came from somewhere else: null when that key is no point on the
+    /// curve, so one member's unusable key never stops a chat for the others.
+    /// </summary>
+    public static string? TryWrapKey(byte[] conversationKey, string? recipientPublicKey, Guid conversationId, int version)
+    {
+        try
+        {
+            return recipientPublicKey is null ? null : WrapKey(conversationKey, recipientPublicKey, conversationId, version);
+        }
+        catch (Exception ex) when (ex is FormatException or CryptographicException or PlatformNotSupportedException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>True when <paramref name="publicKey"/> is a public key a chat key can be encrypted for.</summary>
+    public static bool IsPublicKey(string? publicKey)
+    {
+        try
+        {
+            if (publicKey is null)
+            {
+                return false;
+            }
+
+            using var key = ImportPublic(Convert.FromBase64String(publicKey));
+            return true;
+        }
+        catch (Exception ex) when (ex is FormatException or CryptographicException or PlatformNotSupportedException)
+        {
+            return false;
+        }
+    }
+
     /// <summary>A chat's key from its envelope; null when it was not made for this private key, chat and version.</summary>
     public static byte[]? UnwrapKey(string envelope, byte[] privateKey, Guid conversationId, int version)
     {
@@ -110,7 +145,7 @@ public static class ChatCrypto
             var kek = HKDF.DeriveKey(HashAlgorithmName.SHA256, mine.DeriveRawSecretAgreement(oneTime.PublicKey), 32, [.. bytes[..PointBytes], .. Point(mine)], KeyInfo);
             return Open(kek, bytes[PointBytes..], KeyBinding(conversationId, version));
         }
-        catch (Exception ex) when (ex is FormatException or CryptographicException)
+        catch (Exception ex) when (ex is FormatException or CryptographicException or PlatformNotSupportedException)
         {
             return null;
         }

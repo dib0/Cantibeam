@@ -98,6 +98,9 @@ internal sealed class ChatDevice(ChatService chat, PortalUser user)
 /// <summary>The chat: keys, groups, two members, messages, files, photos and what is cleaned up.</summary>
 public sealed class ChatTests
 {
+    // 65 bytes that start like a public key, but name no point on the curve.
+    private static readonly string OffCurve = Convert.ToBase64String([4, .. Enumerable.Repeat((byte)1, 64)]);
+
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     private static readonly byte[] Png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3];
@@ -195,6 +198,7 @@ public sealed class ChatTests
                  {
                      new SetIdentityRequest("AAAA", good.WrappedPrivateKey, good.Salt, good.Iterations, true),
                      new SetIdentityRequest(Convert.ToBase64String(new byte[65]), good.WrappedPrivateKey, good.Salt, good.Iterations, true),
+                     new SetIdentityRequest(OffCurve, good.WrappedPrivateKey, good.Salt, good.Iterations, true),
                      new SetIdentityRequest(good.PublicKey, "not base64!", good.Salt, good.Iterations, true),
                      new SetIdentityRequest(good.PublicKey, good.WrappedPrivateKey, string.Empty, good.Iterations, true),
                      new SetIdentityRequest(good.PublicKey, good.WrappedPrivateKey, good.Salt, 1000, true),
@@ -202,6 +206,15 @@ public sealed class ChatTests
         {
             Assert.Equal(PortalErrorKind.Invalid, await RefusedAsync(() => chat.SetIdentityAsync(olivia.Id, bad, Ct)));
         }
+
+        // A key that looks like one but is no point on the curve: a device that meets it leaves that member out
+        // instead of failing, so the chat goes on for the others.
+        Assert.True(ChatCrypto.IsPublicKey(good.PublicKey));
+        Assert.False(ChatCrypto.IsPublicKey(OffCurve));
+        Assert.False(ChatCrypto.IsPublicKey(null));
+        Assert.Null(ChatCrypto.TryWrapKey(ChatCrypto.NewConversationKey(), OffCurve, Guid.NewGuid(), 1));
+        Assert.Null(ChatCrypto.TryWrapKey(ChatCrypto.NewConversationKey(), null, Guid.NewGuid(), 1));
+        Assert.NotNull(ChatCrypto.TryWrapKey(ChatCrypto.NewConversationKey(), good.PublicKey, Guid.NewGuid(), 1));
 
         PortalUser portalUser(ChatDevice device) => new() { Id = device.Id };
     }
