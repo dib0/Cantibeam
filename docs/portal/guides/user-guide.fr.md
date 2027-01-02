@@ -135,9 +135,9 @@ Tout le monde dans votre organisation peut modifier chaque déroulement, mais un
 
 Fermer la page ou suivre un lien enregistre aussi votre dernière modification. Ce n'est que lorsqu'une modification
 n'a pas pu être enregistrée (la page dit pourquoi) que le portail demande d'abord : *Quitter quand même cette page ?*
-Comme les modifications sont enregistrées au fur et à mesure, les ordinateurs Cantibeam peuvent récupérer un
-déroulement prêt pendant que vous le modifiez encore ; pour des modifications importantes, choisissez d'abord
-*Repasser en brouillon*. L'éditeur de chants n'enregistre que lorsque vous choisissez *Enregistrer* : il demande avant
+Comme les modifications sont enregistrées au fur et à mesure, un déroulement *Prêt* ne se modifie pas tel quel :
+*Modifier* demande alors d'abord, et repasse le déroulement en brouillon quand vous choisissez *Oui, repasser en
+brouillon et modifier*. Choisissez de nouveau *Marquer comme prêt* quand vous avez terminé. L'éditeur de chants n'enregistre que lorsque vous choisissez *Enregistrer* : il demande avant
 que vous quittiez un chant avec des modifications non enregistrées, et si vous fermez ou rechargez cette page, c'est
 votre navigateur qui demande. Si vous arrêtez de travailler pendant quelques minutes, ou si vous fermez la page, le
 déroulement redevient libre pour les autres.

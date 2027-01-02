@@ -133,8 +133,9 @@ Todas las personas de su organización pueden editar cualquier programa, pero so
 
 Cerrar la página o seguir un enlace también guarda su último cambio. Solo cuando un cambio no se pudo guardar (la
 página dice por qué), el portal pregunta primero: *¿Salir de esta página de todos modos?* Como los cambios se guardan
-sobre la marcha, los ordenadores de Cantibeam pueden recoger un programa listo mientras usted aún lo cambia; para
-cambios grandes, elija primero *Volver a borrador*. El editor de canciones solo guarda cuando elige *Guardar*:
+sobre la marcha, un programa que está *Listo* no se edita sin más: *Editar* pregunta entonces primero, y devuelve el
+programa a borrador cuando elige *Sí, volver a borrador y editar*. Elija de nuevo *Marcar como listo* cuando termine.
+El editor de canciones solo guarda cuando elige *Guardar*:
 pregunta antes de que salga de una canción con cambios sin guardar, y si cierra o recarga esa página, pregunta su
 navegador. Cuando deja de trabajar durante unos minutos, o cierra la página, el programa vuelve a quedar libre para
 los demás.

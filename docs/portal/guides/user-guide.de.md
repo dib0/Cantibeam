@@ -134,8 +134,9 @@ Alle in Ihrer Organisation können jeden Ablauf bearbeiten, aber immer nur eine 
 
 Wenn Sie die Seite schließen oder einem Link folgen, wird Ihre letzte Änderung ebenfalls gespeichert. Nur wenn eine
 Änderung nicht gespeichert werden konnte (die Seite sagt, warum), fragt das Portal zuerst: *Diese Seite trotzdem
-verlassen?* Weil Änderungen laufend gespeichert werden, können Cantibeam-Computer einen bereiten Ablauf abholen,
-während Sie ihn noch ändern; wählen Sie bei größeren Änderungen zuerst *Zurück zum Entwurf*. Der Lied-Editor speichert
+verlassen?* Weil Änderungen laufend gespeichert werden, wird ein Ablauf, der *Bereit* ist, nicht einfach so
+bearbeitet: *Bearbeiten* fragt dann zuerst und setzt den Ablauf zurück auf Entwurf, wenn Sie *Ja, zurück zum Entwurf
+und bearbeiten* wählen. Wählen Sie wieder *Als bereit markieren*, wenn Sie fertig sind. Der Lied-Editor speichert
 nur, wenn Sie *Speichern* wählen: Er fragt, bevor Sie ein Lied mit nicht gespeicherten Änderungen verlassen, und wenn
 Sie diese Seite schließen oder neu laden, fragt Ihr Browser. Wenn Sie ein paar Minuten nicht weiterarbeiten oder die
 Seite schließen, ist der Ablauf wieder frei für andere.

@@ -447,6 +447,23 @@ public sealed class ComponentTests
         Act(() => Button(page, "Back to draft").Click());
         page.WaitForAssertion(() => Assert.NotNull(page.FindAll("button").FirstOrDefault(b => b.TextContent.Trim() == "Mark as ready")));
 
+        // Editing a ready schedule asks first, because it goes back to draft; saying no leaves it ready.
+        Act(() => Button(page, "Mark as ready").Click());
+        page.WaitForAssertion(() => Assert.NotNull(page.FindAll("button").FirstOrDefault(b => b.TextContent.Trim() == "Back to draft")));
+        Act(() => Button(page, "Edit").Click());
+        page.WaitForAssertion(() => Assert.NotNull(page.Find("#reopen")));
+        Assert.DoesNotContain(page.FindAll("button"), b => b.TextContent.Trim() == "Done");
+        Act(() => Button(page, "Cancel").Click());
+        page.WaitForAssertion(() => Assert.Empty(page.FindAll("#reopen")));
+        Assert.Equal(ScheduleStatus.Final, (await portal.Schedules.GetAsync(owner.Id, id, Ct)).Status);
+        Act(() => Button(page, "Edit").Click());
+        page.WaitForAssertion(() => Assert.NotNull(page.Find("#reopen")));
+        Act(() => Button(page, "Yes, back to draft and edit").Click());
+        page.WaitForAssertion(() => Assert.NotNull(page.FindAll("button").FirstOrDefault(b => b.TextContent.Trim() == "Done")));
+        Assert.Equal(ScheduleStatus.Draft, (await portal.Schedules.GetAsync(owner.Id, id, Ct)).Status);
+        Act(() => Button(page, "Done").Click());
+        page.WaitForAssertion(() => Assert.NotNull(page.FindAll("button").FirstOrDefault(b => b.TextContent.Trim() == "Mark as ready")));
+
         // Undo puts back the schedule as it was when editing started, also after the changes were saved.
         Act(() => Button(page, "Edit").Click());
         page.WaitForAssertion(() => page.Find("#title").Change("Christmas Night"));

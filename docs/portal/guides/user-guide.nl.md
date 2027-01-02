@@ -130,8 +130,9 @@ Iedereen in je organisatie kan elke liturgie bewerken, maar maar één persoon t
 
 Sluit je de pagina of klik je op een link, dan wordt je laatste wijziging ook opgeslagen. Alleen als een wijziging
 niet kon worden opgeslagen (de pagina zegt waarom), vraagt het portaal eerst: *Deze pagina toch verlaten?* Omdat
-wijzigingen onderweg worden opgeslagen, kunnen Cantibeam-computers een liturgie die gereed is ophalen terwijl je die
-nog aanpast; kies bij grotere wijzigingen eerst *Terug naar concept*. De liededitor slaat alleen op als je *Opslaan*
+wijzigingen onderweg worden opgeslagen, bewerk je een liturgie die *Gereed* is niet zomaar: *Bewerken* vraagt het dan
+eerst, en zet de liturgie terug naar concept als je *Ja, terug naar concept en bewerken* kiest. Kies weer *Gereed
+melden* als je klaar bent. De liededitor slaat alleen op als je *Opslaan*
 kiest: hij vraagt het voordat je een lied met niet-opgeslagen wijzigingen verlaat, en sluit of vernieuw je die pagina,
 dan vraagt je browser het. Werk je een paar minuten niet, of sluit je de pagina, dan is de liturgie weer vrij voor
 anderen.

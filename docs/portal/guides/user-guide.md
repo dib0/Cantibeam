@@ -125,8 +125,9 @@ Everyone in your organisation can edit every schedule, but only one person at a 
    *Done* when you are finished, or *Undo my changes* to put the schedule back as it was when you chose *Edit*.
 
 Closing the page or following a link saves your last change too. Only when a change could not be saved (the page says
-why) does the portal ask first: *Leave this page anyway?* Because changes are saved as you go, Cantibeam computers can
-pick up a ready schedule while you are still changing it; for bigger changes, choose *Back to draft* first. The song
+why) does the portal ask first: *Leave this page anyway?* Because changes are saved as you go, a schedule that is
+*Ready* is not edited as it is: *Edit* then asks first, and puts the schedule back to draft when you choose *Yes, back
+to draft and edit*. Choose *Mark as ready* again when you are finished. The song
 editor saves only when you choose *Save*: it asks before you leave a song with changes that are not saved, and when
 you close or reload that page, your browser asks. When you stop working for a few minutes, or close the page, the
 schedule is free again for others.
