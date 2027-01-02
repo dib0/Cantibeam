@@ -347,9 +347,16 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
     /// </summary>
     public async Task RenewAsync()
     {
-        if (!IsEditing)
+        var renewed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        lock (_turn)
         {
-            return;
+            // A save keeps the lock alive by itself, and ends edit mode when it is the last one.
+            if (!IsEditing || _writers > 0)
+            {
+                return;
+            }
+
+            _renewal = renewed.Task;
         }
 
         try
@@ -381,7 +388,47 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
             HasChanges = false;
             Error = PortalText.Message(ex);
         }
+        finally
+        {
+            renewed.SetResult();
+        }
     }
+
+    // A save and a renewal of the lock both raise the schedule's version. Running at the same moment, each would
+    // take the other's step for someone else's change and end the editing; so a save waits for a renewal that is on
+    // its way, and no renewal starts while a save runs.
+    private readonly Lock _turn = new();
+    private Task _renewal = Task.CompletedTask;
+    private int _writers;
+
+    private async Task<T> WriteAsync<T>(Func<Task<T>> write)
+    {
+        Task renewal;
+        lock (_turn)
+        {
+            _writers++;
+            renewal = _renewal;
+        }
+
+        try
+        {
+            await renewal.ConfigureAwait(false);
+            return await write().ConfigureAwait(false);
+        }
+        finally
+        {
+            lock (_turn)
+            {
+                _writers--;
+            }
+        }
+    }
+
+    private async Task WriteAsync(Func<Task> write) => await WriteAsync(async () =>
+    {
+        await write().ConfigureAwait(false);
+        return true;
+    }).ConfigureAwait(false);
 
     /// <summary>The changes the user had not saved when the lock was lost; null when there were none.</summary>
     [ObservableProperty]
@@ -447,7 +494,9 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
     /// no item uses any more are kept until <see cref="SaveAsync"/>. When the lock was lost or someone else saved,
     /// stops editing like <see cref="RenewAsync"/>; any other refusal is shown and the changes stay unsaved.
     /// </summary>
-    public async Task<bool> AutosaveAsync()
+    public Task<bool> AutosaveAsync() => WriteAsync(AutosaveNowAsync);
+
+    private async Task<bool> AutosaveNowAsync()
     {
         if (!IsEditing || !HasChanges || IsBusy || IsSaving)
         {
@@ -483,7 +532,9 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
     }
 
     /// <summary>Saves the last changes, gives up the lock and leaves edit mode.</summary>
-    public async Task SaveAsync()
+    public Task SaveAsync() => WriteAsync(SaveNowAsync);
+
+    private async Task SaveNowAsync()
     {
         if (!IsEditing)
         {
@@ -492,7 +543,7 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
 
         if (!HasChanges && !_savedSinceStart)
         {
-            await CancelAsync().ConfigureAwait(false); // Nothing to save: only give the lock back.
+            await CancelNowAsync().ConfigureAwait(false); // Nothing to save: only give the lock back.
             return;
         }
 
@@ -512,7 +563,9 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
     /// Puts the schedule back as it was when editing started (saving that over the changes that were saved in the
     /// meantime), gives up the lock and leaves edit mode.
     /// </summary>
-    public async Task UndoChangesAsync()
+    public Task UndoChangesAsync() => WriteAsync(UndoChangesNowAsync);
+
+    private async Task UndoChangesNowAsync()
     {
         if (!IsEditing)
         {
@@ -521,7 +574,7 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
 
         if (!_savedSinceStart || _start is not { } start)
         {
-            await CancelAsync().ConfigureAwait(false);
+            await CancelNowAsync().ConfigureAwait(false);
             return;
         }
 
@@ -538,7 +591,9 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
     }
 
     /// <summary>Leaves edit mode without saving the changes made since the last save.</summary>
-    public async Task CancelAsync()
+    public Task CancelAsync() => WriteAsync(CancelNowAsync);
+
+    private async Task CancelNowAsync()
     {
         if (!IsEditing)
         {

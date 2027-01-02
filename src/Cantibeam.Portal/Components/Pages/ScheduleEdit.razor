@@ -132,7 +132,7 @@
             }
         </ol>
         <div class="actions">
-            <button type="button" class="btn btn-primary" @onclick="Vm.RestoreUnsavedAsync" disabled="@Vm.IsBusy">@T("Edit again with my changes")</button>
+            <button type="button" class="btn btn-primary" @onclick="RestoreUnsavedAsync" disabled="@Vm.IsBusy">@T("Edit again with my changes")</button>
             <button type="button" class="btn" @onclick="Vm.DiscardUnsaved">@T("Forget my changes")</button>
         </div>
     </section>
@@ -869,6 +869,16 @@
     private async Task BeginEditAsync()
     {
         if (await Vm.BeginEditAsync())
+        {
+            StartRenewing();
+        }
+    }
+
+    // Editing again with the changes that were kept is editing like any other: the lock must be renewed too.
+    private async Task RestoreUnsavedAsync()
+    {
+        await Vm.RestoreUnsavedAsync();
+        if (Vm.IsEditing)
         {
             StartRenewing();
         }
