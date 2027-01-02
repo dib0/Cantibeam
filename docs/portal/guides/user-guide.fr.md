@@ -244,6 +244,14 @@ demandent quelqu'un d'autre* dans la vue d'ensemble liste les tâches dont le me
 Sous *Jours où je suis absent* dans la vue d'ensemble (dans l'application : *Plus > Jours où je suis absent*), un membre note
 quand il n'est pas là. La personne qui donne une tâche voit *Absent ce jour-là* à côté de ce membre, pas la raison.
 
+*Proposer un planning* remplit les tâches pour vous, si vous le souhaitez : c'est une fonction à part, que vous
+pouvez aussi laisser de côté. Elle reprend les tâches du culte le plus proche qui en a (le dernier avant ce culte,
+sinon le premier après) et laisse de côté celles que ce culte a déjà. Pour chaque tâche, elle propose le membre qui
+l'a déjà faite et dont le tour est le plus éloigné, et écarte les personnes absentes ce jour-là ou qui ont déjà une
+tâche dans ce culte. Vous voyez la proposition avec la date du dernier tour de chacun ; rien n'est ajouté tant que
+vous ne choisissez pas *Ajouter* à côté d'une tâche ou *Tout ajouter*. Elle se base sur les cultes encore présents
+dans le portail, et c'est un simple calcul : aucun service d'IA n'est utilisé et rien n'est envoyé.
+
 Les membres peuvent proposer un chant pour un culte : dans l'application, avec *Proposer pour un culte* sur la page
 d'un chant ou *Proposer* dans la recherche de chants d'un déroulement. La page du déroulement liste les *Chants
 proposés* ; la personne qui modifie le déroulement choisit *Ajouter* ou écarte la proposition.

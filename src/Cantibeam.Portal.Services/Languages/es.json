@@ -958,5 +958,14 @@
   "The most translations and song suggestions members ask for in a day; 0 is no limit. Asked for today: {0}.": "El máximo de traducciones y sugerencias de canciones que los miembros piden en un día; 0 es sin límite. Pedidas hoy: {0}.",
   "Your organisation has used all its AI requests for today. Try again tomorrow, or ask an owner to raise the limit in the organisation settings.": "Tu organización ha usado todas sus solicitudes de IA de hoy. Inténtalo mañana, o pide a un propietario que suba el límite en los ajustes de la organización.",
   "Enter a number from {0} to {1}.": "Introduce un número de {0} a {1}.",
-  "The security code of {0} changed.": "El código de seguridad de {0} ha cambiado."
+  "The security code of {0} changed.": "El código de seguridad de {0} ha cambiado.",
+  "Propose a roster": "Proponer un turno",
+  "Proposed roster": "Turno propuesto",
+  "Nothing to propose: there is no other service with tasks to go by, or this service has them all.": "Nada que proponer: no hay otro culto con tareas que sirva de modelo, o este culto ya las tiene todas.",
+  "The tasks of the nearest other service, each for whoever did it before and whose turn is furthest away, leaving out who is away that day or has a task here already. Nothing is added until you choose Add.": "Las tareas del culto más cercano, cada una para quien ya la hizo y lleva más tiempo sin turno, sin quienes están ausentes ese día o ya tienen una tarea aquí. No se añade nada hasta que elijas Añadir.",
+  "Nobody who did this before is free that day.": "Nadie que lo haya hecho antes está libre ese día.",
+  "last on {0}": "última vez el {0}",
+  "not before this service": "todavía no antes de este culto",
+  "Add {0}: {1}": "Añadir {0}: {1}",
+  "Add all": "Añadir todo"
 }

@@ -222,6 +222,14 @@ tasks whose member cannot, for everyone who plans.
 Under *Days I am away* on the overview (in the app: *More > Days I am away*) a member notes when they are not there.
 Whoever gives a task sees *Away that day* next to that member, not the reason.
 
+*Propose a roster* fills in the tasks for you, if you want: it is a separate function that you can leave alone. It
+takes the tasks of the nearest other service that has tasks (the last one before this service, or else the first one
+after it) and leaves out the ones this service has already. For each task it proposes the member who did that task
+before and whose turn is furthest away, and skips who is away that day or already has a task in this service. It
+shows the proposal with the date of each member's last turn; nothing is added until you choose *Add* next to a task
+or *Add all*. It goes by the services that are still in the portal, and it is a plain calculation: no AI service is
+used and nothing is sent anywhere.
+
 Members can propose a song for a service: in the app, with *Propose for a service* on a song's page or *Propose* in a
 schedule's song search. The schedule's page lists the *Proposed songs*; whoever edits the schedule chooses *Add* to
 put one in, or sets it aside.

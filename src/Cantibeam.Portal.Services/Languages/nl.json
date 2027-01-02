@@ -958,5 +958,14 @@
   "The most translations and song suggestions members ask for in a day; 0 is no limit. Asked for today: {0}.": "Het hoogste aantal vertalingen en liedvoorstellen dat leden per dag vragen; 0 is geen limiet. Vandaag gevraagd: {0}.",
   "Your organisation has used all its AI requests for today. Try again tomorrow, or ask an owner to raise the limit in the organisation settings.": "Je organisatie heeft alle AI-verzoeken van vandaag gebruikt. Probeer het morgen opnieuw, of vraag een eigenaar om de limiet te verhogen in de organisatie-instellingen.",
   "Enter a number from {0} to {1}.": "Vul een getal in van {0} tot en met {1}.",
-  "The security code of {0} changed.": "De beveiligingscode van {0} is veranderd."
+  "The security code of {0} changed.": "De beveiligingscode van {0} is veranderd.",
+  "Propose a roster": "Rooster voorstellen",
+  "Proposed roster": "Voorgesteld rooster",
+  "Nothing to propose: there is no other service with tasks to go by, or this service has them all.": "Niets voor te stellen: er is geen andere dienst met taken om van uit te gaan, of deze dienst heeft ze allemaal al.",
+  "The tasks of the nearest other service, each for whoever did it before and whose turn is furthest away, leaving out who is away that day or has a task here already. Nothing is added until you choose Add.": "De taken van de dichtstbijzijnde andere dienst, elk voor wie de taak eerder deed en het langst niet aan de beurt was, zonder wie die dag afwezig is of hier al een taak heeft. Er wordt niets toegevoegd tot je Toevoegen kiest.",
+  "Nobody who did this before is free that day.": "Niemand die dit eerder deed, is die dag vrij.",
+  "last on {0}": "laatst op {0}",
+  "not before this service": "nog niet vóór deze dienst",
+  "Add {0}: {1}": "{0} toevoegen: {1}",
+  "Add all": "Alles toevoegen"
 }

@@ -244,6 +244,15 @@ Unter *Tage, an denen ich weg bin* in der Übersicht (in der App: *Mehr > Tage, 
 Mitglied ein, wann es nicht da ist. Wer eine Aufgabe vergibt, sieht *An dem Tag abwesend* bei diesem Mitglied, nicht den
 Grund.
 
+*Dienstplan vorschlagen* füllt die Aufgaben für Sie aus, wenn Sie das möchten: Es ist eine eigene Funktion, die Sie
+auch ungenutzt lassen können. Sie nimmt die Aufgaben des nächstgelegenen anderen Gottesdienstes mit Aufgaben (des
+letzten vor diesem Gottesdienst, sonst des ersten danach) und lässt weg, was dieser Gottesdienst schon hat. Für jede
+Aufgabe schlägt sie das Mitglied vor, das diese Aufgabe schon einmal übernommen hat und am längsten nicht an der
+Reihe war, und überspringt, wer an dem Tag abwesend ist oder in diesem Gottesdienst schon eine Aufgabe hat. Sie
+sehen den Vorschlag mit dem Datum des letzten Einsatzes; es wird nichts hinzugefügt, bis Sie *Hinzufügen* neben
+einer Aufgabe oder *Alle hinzufügen* wählen. Grundlage sind die Gottesdienste, die noch im Portal stehen, und es ist
+eine einfache Berechnung: Es wird kein KI-Dienst verwendet und nichts versendet.
+
 Mitglieder können ein Lied für einen Gottesdienst vorschlagen: in der App, mit *Für einen Gottesdienst vorschlagen*
 auf der Seite eines Liedes oder *Vorschlagen* in der Liedsuche eines Ablaufs. Die Seite des Ablaufs nennt die
 *Vorgeschlagenen Lieder*; wer den Ablauf bearbeitet, wählt *Hinzufügen* oder legt den Vorschlag beiseite.

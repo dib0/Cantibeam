@@ -701,6 +701,28 @@ public sealed class ComponentTests
         page.Find("[aria-label='Remove Reader: Grandma Jo']").Click();
         page.WaitForAssertion(() => Assert.Single(page.FindAll(".role-list li")));
 
+        // A proposed roster for the next service: the tasks of this one, for whoever did them. Nothing is added by asking.
+        var mark = await portal.AddMemberAsync(owner, "mark@example.org", "Mark Member");
+        await portal.Roles.AddAsync(owner.Id, id, "Sound", mark.Id, null, Ct);
+        var nextId = await portal.Schedules.CreateAsync(owner.Id, today.AddDays(11), "Christmas", cancellationToken: Ct);
+        IRenderedComponent<IComponent> next = context.Render<ScheduleEdit>(p => p.Add(x => x.Id, nextId));
+        next.WaitForAssertion(() => Assert.NotNull(next.Find("#roster-propose")));
+        Assert.Empty(next.FindAll("#roster"));
+        next.Find("#roster-propose").Click();
+        next.WaitForAssertion(() => Assert.Equal(2, next.FindAll("#roster li").Count));
+        Assert.Contains("Mark Member", next.Find("#roster").TextContent, StringComparison.Ordinal);
+        Assert.Empty(await portal.Roles.ListAsync(owner.Id, nextId, Ct));
+        next.Find("[aria-label='Add Sound: Mark Member']").Click();
+        next.WaitForAssertion(() => Assert.Single(next.FindAll("#roster li")));
+        Assert.Equal("Sound", Assert.Single(await portal.Roles.ListAsync(owner.Id, nextId, Ct)).Role);
+        next.Find("#roster-close").Click();
+        next.WaitForAssertion(() => Assert.Empty(next.FindAll("#roster")));
+
+        // With every task given there is nothing left to propose, and the page says so.
+        await portal.Roles.AddAsync(owner.Id, nextId, "Worship leader", owner.Id, null, Ct);
+        next.Find("#roster-propose").Click();
+        next.WaitForAssertion(() => Assert.Contains("Nothing to propose", next.Find("#roster").TextContent, StringComparison.Ordinal));
+
         IRenderedComponent<IComponent> home = context.Render<Home>();
         home.WaitForAssertion(() => Assert.Contains("My next tasks", home.Markup, StringComparison.Ordinal));
         Assert.Contains("Worship leader", home.Find("#tasks-heading").ParentElement!.TextContent, StringComparison.Ordinal);

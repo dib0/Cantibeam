@@ -658,6 +658,32 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
         Roles = await roles.ListAsync(id, _id).ConfigureAwait(false);
     });
 
+    /// <summary>The proposed roster: who could do the tasks this service lacks; null until one was asked for.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<RosterProposal>? Roster { get; set; }
+
+    /// <summary>Proposes who does the tasks this service does not have yet. Nothing is added by it.</summary>
+    public Task<bool> ProposeRosterAsync() => RunAsync(async id => Roster = await roles.ProposeAsync(id, _id).ConfigureAwait(false));
+
+    /// <summary>Puts the proposal away.</summary>
+    public void CloseRoster() => Roster = null;
+
+    /// <summary>Adds one proposed task, or with null every proposed task that has someone.</summary>
+    public Task<bool> AcceptRosterAsync(RosterProposal? one) => RunAsync(async id =>
+    {
+        foreach (var proposal in (Roster ?? []).Where(p => p.UserId is not null && (one is null || ReferenceEquals(p, one))).ToList())
+        {
+            await roles.AddAsync(id, _id, proposal.Role, proposal.UserId, null).ConfigureAwait(false);
+            Roster = [.. Roster!.Where(p => !ReferenceEquals(p, proposal))];
+        }
+
+        Roles = await roles.ListAsync(id, _id).ConfigureAwait(false);
+        if (Roster is { Count: 0 })
+        {
+            Roster = null;
+        }
+    });
+
     /// <summary>Removes a task.</summary>
     public Task<bool> RemoveRoleAsync(Guid roleId) => RunAsync(async id =>
     {

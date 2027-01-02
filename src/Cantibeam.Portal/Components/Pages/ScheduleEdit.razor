@@ -737,7 +737,59 @@
             </div>
         }
         <PanelAlert Text="@ErrorIn("role")" />
-        <button type="button" class="btn" @onclick="AddRoleAsync" disabled="@Vm.IsBusy">@T("Add task")</button>
+        <div class="actions">
+            <button type="button" class="btn" @onclick="AddRoleAsync" disabled="@Vm.IsBusy">@T("Add task")</button>
+            @if (Vm.Roster is null)
+            {
+                <button type="button" class="btn" id="roster-propose" @onclick="ProposeRosterAsync" disabled="@Vm.IsBusy">@T("Propose a roster")</button>
+            }
+        </div>
+        @if (Vm.Roster is { } roster)
+        {
+            <div class="roster" id="roster" role="region" aria-labelledby="roster-heading">
+                <h3 id="roster-heading">@T("Proposed roster")</h3>
+                @if (roster.Count == 0)
+                {
+                    <p class="empty">@T("Nothing to propose: there is no other service with tasks to go by, or this service has them all.")</p>
+                }
+                else
+                {
+                    <p class="hint">@T("The tasks of the nearest other service, each for whoever did it before and whose turn is furthest away, leaving out who is away that day or has a task here already. Nothing is added until you choose Add.")</p>
+                    <ul class="item-list role-list">
+                        @foreach (var proposal in roster)
+                        {
+                            <li class="item">
+                                <span class="item-glyph" aria-hidden="true">?</span>
+                                <span>
+                                    <span class="item-title">@proposal.Role</span><br />
+                                    @if (proposal.UserId is null)
+                                    {
+                                        <span class="item-kind">@T("Nobody who did this before is free that day.")</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="item-kind">@proposal.PersonName · @(proposal.LastTurn is { } last ? F("last on {0}", last.ToString("d MMM", System.Globalization.CultureInfo.CurrentCulture)) : T("not before this service"))</span>
+                                    }
+                                </span>
+                                <span class="item-actions">
+                                    @if (proposal.UserId is not null)
+                                    {
+                                        <button type="button" class="btn btn-small" @onclick="() => AcceptRosterAsync(proposal)" disabled="@Vm.IsBusy" aria-label="@F("Add {0}: {1}", proposal.Role, proposal.PersonName)">@T("Add")</button>
+                                    }
+                                </span>
+                            </li>
+                        }
+                    </ul>
+                }
+                <div class="actions">
+                    @if (roster.Count(p => p.UserId is not null) > 1)
+                    {
+                        <button type="button" class="btn btn-primary" id="roster-all" @onclick="() => AcceptRosterAsync(null)" disabled="@Vm.IsBusy">@T("Add all")</button>
+                    }
+                    <button type="button" class="btn" id="roster-close" @onclick="Vm.CloseRoster">@T("Close")</button>
+                </div>
+            </div>
+        }
     </section>
 
     <section class="card comments" aria-labelledby="comments-heading" style="margin-top:28px">
@@ -1204,6 +1256,18 @@
         {
             ClearNewSong();
         }
+    }
+
+    private async Task ProposeRosterAsync()
+    {
+        await Vm.ProposeRosterAsync();
+        NoteError("role");
+    }
+
+    private async Task AcceptRosterAsync(RosterProposal? proposal)
+    {
+        await Vm.AcceptRosterAsync(proposal);
+        NoteError("role");
     }
 
     private async Task AddRoleAsync()

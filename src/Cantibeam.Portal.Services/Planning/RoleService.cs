@@ -130,6 +130,54 @@ public sealed class RoleService(PortalDb portal)
         return added.Id;
     }
 
+    /// <summary>How far back and ahead other services count for a proposed roster, in days.</summary>
+    public const int RosterDays = 366;
+
+    /// <summary>
+    /// Proposes who could do the tasks this service does not have yet. The tasks are those of the nearest other
+    /// service that has tasks (the last one before it, or else the first one after it); for each,
+    /// <see cref="RosterPlanner"/> picks the member whose turn it is. Nothing is saved: the caller adds what the
+    /// planner accepts with <see cref="AddAsync"/>. Empty when there is no other service with tasks, or this one
+    /// has them all.
+    /// </summary>
+    public async Task<IReadOnlyList<RosterProposal>> ProposeAsync(Guid userId, Guid scheduleId, CancellationToken cancellationToken = default)
+    {
+        await using var db = await MemberDbAsync(userId, cancellationToken).ConfigureAwait(false);
+        var date = await db.Schedules.Where(s => s.Id == scheduleId).Select(s => (DateOnly?)s.Date).SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false)
+                   ?? throw PortalException.NotFound();
+        var from = date.AddDays(-RosterDays);
+        var to = date.AddDays(RosterDays);
+        var all = await (from r in db.ScheduleRoles.AsNoTracking()
+                         join s in db.Schedules.AsNoTracking() on r.ScheduleId equals s.Id
+                         where s.Date >= @from && s.Date <= to
+                         select new { r.ScheduleId, s.Date, r.Role, r.UserId, r.Answer, r.CreatedAt })
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+        var here = all.Where(r => r.ScheduleId == scheduleId).ToList();
+        var others = all.Where(r => r.ScheduleId != scheduleId).ToList();
+
+        // The tasks a service usually has: those of the last service before this one, or else of the first one after.
+        var example = others.Where(r => r.Date <= date).OrderByDescending(r => r.Date).ThenBy(r => r.ScheduleId).Select(r => (Guid?)r.ScheduleId).FirstOrDefault()
+                      ?? others.OrderBy(r => r.Date).ThenBy(r => r.ScheduleId).Select(r => (Guid?)r.ScheduleId).FirstOrDefault();
+        if (example is null)
+        {
+            return [];
+        }
+
+        var usual = others.Where(r => r.ScheduleId == example).OrderBy(r => r.CreatedAt).ThenBy(r => r.Role, StringComparer.Ordinal).Select(r => r.Role).ToList();
+        var missing = RosterPlanner.Missing(usual, [.. here.Select(r => r.Role)]);
+        if (missing.Count == 0 || here.Count + missing.Count > MaxRoles)
+        {
+            return [];
+        }
+
+        var names = await db.Users.AsNoTracking().Where(u => u.OrganisationId == db.CurrentOrganisationId)
+            .ToDictionaryAsync(u => u.Id, u => u.DisplayName, cancellationToken).ConfigureAwait(false);
+        var away = await AvailabilityService.AwayOnAsync(db, date, cancellationToken).ConfigureAwait(false);
+        // A task someone said no to was not their turn.
+        var turns = others.Where(r => r.UserId is not null && r.Answer != RoleAnswer.Declined).Select(r => new RosterTurn(r.Role, r.UserId!.Value, r.Date)).ToList();
+        return RosterPlanner.Propose(date, missing, turns, names, away, here.Where(r => r.UserId is not null).Select(r => r.UserId!.Value).ToHashSet());
+    }
+
     /// <summary>Removes a task from a service.</summary>
     public async Task RemoveAsync(Guid userId, Guid roleId, CancellationToken cancellationToken = default)
     {

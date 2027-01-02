@@ -237,6 +237,14 @@ nodig is* op het overzicht toont de taken waarvan het lid niet kan, voor iederee
 Onder *Dagen dat ik weg ben* op het overzicht (in de app: *Meer > Dagen dat ik weg ben*) noteert een lid wanneer het er
 niet is. Wie een taak geeft, ziet *Die dag afwezig* bij dat lid, niet de reden.
 
+*Rooster voorstellen* vult de taken voor je in, als je dat wilt: het is een losse functie die je ook kunt laten
+liggen. Het neemt de taken van de dichtstbijzijnde andere dienst met taken (de laatste vóór deze dienst, of anders
+de eerste erna) en laat weg wat deze dienst al heeft. Voor elke taak stelt het het lid voor dat die taak eerder
+deed en het langst niet aan de beurt was, en slaat over wie die dag afwezig is of in deze dienst al een taak heeft.
+Je ziet het voorstel met de datum van ieders laatste beurt; er wordt niets toegevoegd tot je *Toevoegen* naast een
+taak of *Alles toevoegen* kiest. Het gaat uit van de diensten die nog in het portaal staan, en het is een gewone
+berekening: er wordt geen AI-dienst gebruikt en er wordt niets verstuurd.
+
 Leden kunnen een lied voorstellen voor een dienst: in de app, met *Voorstellen voor een dienst* op de pagina van een
 lied of *Voorstellen* bij het zoeken van een lied in een liturgie. De pagina van de liturgie toont de *Voorgestelde
 liederen*; wie de liturgie bewerkt, kiest *Toevoegen* of legt het voorstel terzijde.

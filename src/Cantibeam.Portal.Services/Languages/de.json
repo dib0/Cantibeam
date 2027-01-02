@@ -958,5 +958,14 @@
   "The most translations and song suggestions members ask for in a day; 0 is no limit. Asked for today: {0}.": "Die Höchstzahl an Übersetzungen und Liedvorschlägen, die Mitglieder pro Tag anfragen; 0 ist keine Grenze. Heute angefragt: {0}.",
   "Your organisation has used all its AI requests for today. Try again tomorrow, or ask an owner to raise the limit in the organisation settings.": "Deine Organisation hat alle KI-Anfragen für heute verbraucht. Versuche es morgen erneut oder bitte einen Eigentümer, die Grenze in den Einstellungen der Organisation zu erhöhen.",
   "Enter a number from {0} to {1}.": "Gib eine Zahl von {0} bis {1} ein.",
-  "The security code of {0} changed.": "Der Sicherheitscode von {0} hat sich geändert."
+  "The security code of {0} changed.": "Der Sicherheitscode von {0} hat sich geändert.",
+  "Propose a roster": "Dienstplan vorschlagen",
+  "Proposed roster": "Vorgeschlagener Dienstplan",
+  "Nothing to propose: there is no other service with tasks to go by, or this service has them all.": "Nichts vorzuschlagen: Es gibt keinen anderen Gottesdienst mit Aufgaben als Vorlage, oder dieser Gottesdienst hat sie schon alle.",
+  "The tasks of the nearest other service, each for whoever did it before and whose turn is furthest away, leaving out who is away that day or has a task here already. Nothing is added until you choose Add.": "Die Aufgaben des nächstgelegenen anderen Gottesdienstes, jeweils für die Person, die sie schon einmal übernommen hat und am längsten nicht an der Reihe war, ohne alle, die an dem Tag abwesend sind oder hier schon eine Aufgabe haben. Es wird nichts hinzugefügt, bis du Hinzufügen wählst.",
+  "Nobody who did this before is free that day.": "Niemand, der das schon einmal gemacht hat, ist an dem Tag frei.",
+  "last on {0}": "zuletzt am {0}",
+  "not before this service": "noch nicht vor diesem Gottesdienst",
+  "Add {0}: {1}": "{0} hinzufügen: {1}",
+  "Add all": "Alle hinzufügen"
 }

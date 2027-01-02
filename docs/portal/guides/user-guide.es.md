@@ -235,6 +235,14 @@ el resumen lista las tareas cuyo miembro no puede, para todos los que planifican
 En *Días que estoy fuera* del resumen (en la aplicación: *Más > Días que estoy fuera*) un miembro anota cuándo no
 está. Quien asigna una tarea ve *Ausente ese día* junto a ese miembro, no el motivo.
 
+*Proponer un turno* rellena las tareas por usted, si lo desea: es una función aparte, que también puede dejar sin
+usar. Toma las tareas del culto más cercano que tenga tareas (el último antes de este culto o, si no, el primero
+después) y omite las que este culto ya tiene. Para cada tarea propone al miembro que ya la hizo y lleva más tiempo
+sin turno, y deja fuera a quien está ausente ese día o ya tiene una tarea en este culto. Verá la propuesta con la
+fecha del último turno de cada uno; no se añade nada hasta que elija *Añadir* junto a una tarea o *Añadir todo*. Se
+basa en los cultos que siguen en el portal, y es un cálculo sencillo: no se usa ningún servicio de IA ni se envía
+nada.
+
 Los miembros pueden proponer una canción para un culto: en la aplicación, con *Proponer para un culto* en la página de
 una canción o *Proponer* en la búsqueda de canciones de un programa. La página del programa lista las *Canciones
 propuestas*; quien edita el programa elige *Añadir* o deja la propuesta de lado.
