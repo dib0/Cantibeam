@@ -42,7 +42,7 @@
             }
             else
             {
-                <button type="button" class="btn btn-primary" @onclick="AskToEditAsync" disabled="@Vm.IsBusy" aria-expanded="@askingToEdit">@T("Edit")</button>
+                <button type="button" class="btn btn-primary" @onclick="AskToEditAsync" disabled="@Vm.IsBusy" aria-expanded="@Vm.AsksToReopen">@T("Edit")</button>
                 @if (schedule.Status == ScheduleStatus.Draft)
                 {
                     <button type="button" class="btn" @onclick="() => Vm.SetStatusAsync(ScheduleStatus.Final)" disabled="@Vm.IsBusy">@T("Mark as ready")</button>
@@ -106,7 +106,7 @@
     <div class="toast" aria-hidden="true">@toast</div>
 }
 
-@if (askingToEdit && Vm.Schedule is { Status: ScheduleStatus.Final } && !Vm.IsEditing)
+@if (Vm.AsksToReopen && Vm.Schedule is { Status: ScheduleStatus.Final } && !Vm.IsEditing)
 {
     @* Ready is what the church computers show: editing it is a step back, taken knowingly. *@
     <section class="card" id="reopen" aria-labelledby="reopen-heading">
@@ -114,7 +114,7 @@
         <p>@T("To edit it, it goes back to draft. The Cantibeam computers of your church then no longer pick it up, until you mark it as ready again.")</p>
         <div class="actions">
             <button type="button" class="btn btn-primary" @onclick="ReopenAndEditAsync" disabled="@Vm.IsBusy">@T("Yes, back to draft and edit")</button>
-            <button type="button" class="btn" @onclick="() => askingToEdit = false">@T("Cancel")</button>
+            <button type="button" class="btn" @onclick="() => Vm.AsksToReopen = false">@T("Cancel")</button>
         </div>
     </section>
 }
@@ -843,15 +843,13 @@
         }
     }
 
-    // True while the page asks whether a ready schedule must really become a draft again to be edited.
-    private bool askingToEdit;
-
-    // A draft is edited at once; a ready schedule asks first, because editing puts it back to draft.
+    // A draft is edited at once; a ready schedule asks first, because editing puts it back to draft. The view
+    // model asks too when the schedule turns out to be ready only once it is read again.
     private async Task AskToEditAsync()
     {
         if (Vm.Schedule is { Status: ScheduleStatus.Final })
         {
-            askingToEdit = true;
+            Vm.AsksToReopen = true;
             return;
         }
 
@@ -860,7 +858,6 @@
 
     private async Task ReopenAndEditAsync()
     {
-        askingToEdit = false;
         await Vm.SetStatusAsync(ScheduleStatus.Draft);
         // Refused while someone else edits it: the schedule then stays ready, and the page says who.
         if (Vm.Schedule is { Status: ScheduleStatus.Draft })

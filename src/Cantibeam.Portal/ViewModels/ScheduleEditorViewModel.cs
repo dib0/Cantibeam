@@ -290,17 +290,37 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
         return copy;
     }
 
-    /// <summary>Takes the edit lock. Says who is editing when someone else is.</summary>
+    /// <summary>
+    /// True while the page must ask whether a ready schedule is to become a draft again: a ready schedule is what
+    /// the church computers show, so it is not edited as it is.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool AsksToReopen { get; set; }
+
+    /// <summary>
+    /// Takes the edit lock. Says who is editing when someone else is. A schedule that is ready, also when someone
+    /// made it ready after this page read it, is not taken: <see cref="AsksToReopen"/> is set instead.
+    /// </summary>
     public async Task<bool> BeginEditAsync()
     {
         LockResult? result = null;
+        var ready = false;
         await RunAsync(async id =>
         {
             result = await schedules.AcquireLockAsync(id, _id).ConfigureAwait(false);
             if (result.Acquired)
             {
                 // Edit the latest version, which may be newer than the one on screen.
-                Show(await schedules.GetAsync(id, _id).ConfigureAwait(false));
+                var latest = await schedules.GetAsync(id, _id).ConfigureAwait(false);
+                if (latest.Status == ScheduleStatus.Final)
+                {
+                    await schedules.ReleaseLockAsync(id, _id).ConfigureAwait(false);
+                    Show(await schedules.GetAsync(id, _id).ConfigureAwait(false));
+                    ready = true;
+                    return;
+                }
+
+                Show(latest);
                 await LoadLibrarySongsAsync(id).ConfigureAwait(false);
                 _version = result.Version;
                 _start = new UnsavedVersion(Date, Title, [.. Items]);
@@ -315,7 +335,8 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
             Error = PortalText.F("{0} is editing this schedule. Try again when they are done.", result.HolderName ?? "?");
         }
 
-        IsEditing = result?.Acquired == true;
+        AsksToReopen = ready;
+        IsEditing = result?.Acquired == true && !ready;
         HasChanges = false;
         return IsEditing;
     }
@@ -635,6 +656,7 @@ public sealed partial class ScheduleEditorViewModel(CurrentUser user, ScheduleSe
 
     public Task SetStatusAsync(ScheduleStatus status) => RunAsync(async id =>
     {
+        AsksToReopen = false;
         await schedules.SetStatusAsync(id, _id, status).ConfigureAwait(false);
         Show(await schedules.GetAsync(id, _id).ConfigureAwait(false));
     }, status == ScheduleStatus.Final ? "The schedule is ready: the church computers can pick it up." : "The schedule is a draft again.");

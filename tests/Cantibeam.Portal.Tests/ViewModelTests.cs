@@ -118,7 +118,15 @@ public sealed class ViewModelTests
 
         await editor.SetStatusAsync(ScheduleStatus.Final);
         Assert.Equal(ScheduleStatus.Final, editor.ScheduleState);
+
+        // A ready schedule is not taken for editing, also when the page did not know it was ready: it asks instead,
+        // and leaves the schedule free.
+        Assert.False(await editor.BeginEditAsync());
+        Assert.True(editor.AsksToReopen);
+        Assert.False(editor.IsEditing);
+        Assert.Null(editor.Schedule!.LockedBy);
         await editor.SetStatusAsync(ScheduleStatus.Draft);
+        Assert.False(editor.AsksToReopen);
         Assert.Equal("The schedule is a draft again.", editor.Status);
     }
 
