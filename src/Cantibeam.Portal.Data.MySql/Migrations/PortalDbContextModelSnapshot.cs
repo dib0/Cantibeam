@@ -1069,6 +1069,9 @@ namespace Cantibeam.Portal.Data.MySql.Migrations
                     b.Property<Guid>("OrganisationId")
                         .HasColumnType("char(36)");
 
+                    b.Property<int>("Revision")
+                        .HasColumnType("int");
+
                     b.Property<int>("ShareVersion")
                         .HasColumnType("int");
 

@@ -351,6 +351,7 @@ public sealed class ScheduleService(PortalDb portal, OrganisationFiles files, Au
         schedule.ModifiedById = userId;
         schedule.LockedUntil = portal.Now + PortalSchedule.LockLifetime;
         schedule.Version++;
+        schedule.Revision++;
         var unused = keepUnusedFiles ? [] : own.Where(f => !used.Contains(f.Id)).ToList();
         db.StoredFiles.RemoveRange(unused);
         try
@@ -385,7 +386,21 @@ public sealed class ScheduleService(PortalDb portal, OrganisationFiles files, Au
         schedule.Modified = portal.Now;
         schedule.ModifiedById = userId;
         schedule.Version++;
-        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        schedule.Revision++;
+        await SaveOrConflictAsync(db, cancellationToken).ConfigureAwait(false);
+    }
+
+    // Someone saved, locked or deleted the schedule between the read and this save: said as a refusal, not as an error.
+    private static async Task SaveOrConflictAsync(PortalDbContext db, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (DbUpdateConcurrencyException ex)
+        {
+            throw new PortalException(PortalErrorKind.Conflict, "Someone else changed this schedule in the meantime. Open it again to see their changes.", ex);
+        }
     }
 
     /// <summary>How long a deleted schedule waits in the trash before it is removed with its files and notes.</summary>
@@ -407,7 +422,7 @@ public sealed class ScheduleService(PortalDb portal, OrganisationFiles files, Au
         schedule.Version++;
         var user = await db.Users.SingleAsync(u => u.Id == userId, cancellationToken).ConfigureAwait(false);
         audit.Add(db, user.OrganisationId, user, AuditAction.ScheduleDeleted, $"{schedule.Date:yyyy-MM-dd} {schedule.Title}");
-        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await SaveOrConflictAsync(db, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>The organisation's deleted schedules that can still be restored, most recently deleted first.</summary>
@@ -430,7 +445,7 @@ public sealed class ScheduleService(PortalDb portal, OrganisationFiles files, Au
         schedule.Version++;
         var user = await db.Users.SingleAsync(u => u.Id == userId, cancellationToken).ConfigureAwait(false);
         audit.Add(db, user.OrganisationId, user, AuditAction.ScheduleRestored, $"{schedule.Date:yyyy-MM-dd} {schedule.Title}");
-        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await SaveOrConflictAsync(db, cancellationToken).ConfigureAwait(false);
     }
 
     // The organisation's schedules in the trash: past the filter that hides them, but kept to this organisation.
@@ -538,7 +553,7 @@ public sealed class ScheduleService(PortalDb portal, OrganisationFiles files, Au
         }
 
         var list = await query.OrderBy(s => s.Date).ThenBy(s => s.Title).Take(500).ToListAsync(cancellationToken).ConfigureAwait(false);
-        return [.. list.Select(s => new ScheduleSummaryDto(s.Id, s.Date, s.Title, s.Status, s.Modified, s.ItemCount, s.Version))];
+        return [.. list.Select(s => new ScheduleSummaryDto(s.Id, s.Date, s.Title, s.Status, s.Modified, s.ItemCount, s.Revision))];
     }
 
     /// <summary>Writes a schedule file; returns a file name for it. With <paramref name="onlyFinal"/>, drafts are not found.</summary>
@@ -597,17 +612,24 @@ public sealed class ScheduleService(PortalDb portal, OrganisationFiles files, Au
     /// <summary>
     /// Replaces the items of a schedule with those of a file from an app (its user saving changes made in the app).
     /// Refused when someone is editing it on the portal, or when it changed after the app read
-    /// <paramref name="version"/>. The date, title and status stay. Media files no item uses any more are deleted.
-    /// Returns the schedule as it is now.
+    /// <paramref name="version"/> (its <see cref="PortalSchedule.Revision"/>). A schedule that is ready is refused
+    /// with <see cref="ReadyOnPortal"/> unless <paramref name="reopen"/> says its user agreed that it becomes a
+    /// draft again. The date and title stay. Media files no item uses any more are deleted. Returns the schedule as
+    /// it is now.
     /// </summary>
-    internal async Task<ScheduleSummaryDto> ReplacePackageAsync(PortalDbContext db, Guid userId, Guid scheduleId, int version, Stream package, string scratchDirectory, CancellationToken cancellationToken)
+    internal async Task<ScheduleSummaryDto> ReplacePackageAsync(PortalDbContext db, Guid userId, Guid scheduleId, int version, bool reopen, Stream package, string scratchDirectory, CancellationToken cancellationToken)
     {
         var organisation = await db.Organisations.SingleAsync(o => o.Id == db.CurrentOrganisationId, cancellationToken).ConfigureAwait(false);
         var schedule = await FindAsync(db, scheduleId, cancellationToken).ConfigureAwait(false);
         RequireNotLockedByOther(schedule, userId);
-        if (schedule.Version != version)
+        if (schedule.Revision != version)
         {
             throw PortalException.Conflict("Someone changed this schedule on the portal after you opened it.");
+        }
+
+        if (schedule.Status == ScheduleStatus.Final && !reopen)
+        {
+            throw PortalException.Invalid(ReadyOnPortal);
         }
 
         var stored = new List<StoredFile>();
@@ -618,9 +640,11 @@ public sealed class ScheduleService(PortalDb portal, OrganisationFiles files, Au
             var old = await db.StoredFiles.Where(f => f.ScheduleId == scheduleId && !keep.Contains(f.Id)).ToListAsync(cancellationToken).ConfigureAwait(false);
             schedule.ItemsJson = ScheduleFile.ItemsToJson(items, p => p);
             schedule.ItemCount = items.Count;
+            schedule.Status = ScheduleStatus.Draft;
             schedule.Modified = portal.Now;
             schedule.ModifiedById = userId;
             schedule.Version++;
+            schedule.Revision++;
             db.StoredFiles.RemoveRange(old);
             try
             {
@@ -632,7 +656,7 @@ public sealed class ScheduleService(PortalDb portal, OrganisationFiles files, Au
             }
 
             DeleteStored(organisation.Id, old);
-            return new ScheduleSummaryDto(schedule.Id, schedule.Date, schedule.Title, schedule.Status, schedule.Modified, schedule.ItemCount, schedule.Version);
+            return new ScheduleSummaryDto(schedule.Id, schedule.Date, schedule.Title, schedule.Status, schedule.Modified, schedule.ItemCount, schedule.Revision);
         }
         catch
         {
@@ -640,6 +664,13 @@ public sealed class ScheduleService(PortalDb portal, OrganisationFiles files, Au
             throw;
         }
     }
+
+    /// <summary>
+    /// What an app is told when it saves over a schedule that is ready: the sync API answers this with status 423, so
+    /// the app can ask its user and send again with the agreement. Apps show their own words for it; an app from
+    /// before this rule shows this English text.
+    /// </summary>
+    public const string ReadyOnPortal = "This schedule is ready on the portal. Put it back to draft there first.";
 
     private void DeleteStored(Guid organisationId, IEnumerable<StoredFile> stored)
     {

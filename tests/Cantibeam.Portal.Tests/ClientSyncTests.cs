@@ -309,9 +309,12 @@ public sealed class ClientSyncTests
         Assert.Equal(PortalFailure.Refused, refused.Failure);
 
         // Changes made in the app go back over the schedule; an outdated version is refused as changed.
-        var back = await app.Client.ReplaceScheduleAsync(found.Id, found.Version, () => File.OpenRead(path), Ct);
-        Assert.Equal((found.Id, found.Version + 1), (back.Id, back.Version));
-        var stale = await Assert.ThrowsAsync<PortalClientException>(() => app.Client.ReplaceScheduleAsync(found.Id, found.Version, () => File.OpenRead(path), Ct));
+        // It is ready there, so the portal first says so, with a status of its own; with the agreement it becomes a draft.
+        var ready = await Assert.ThrowsAsync<PortalClientException>(() => app.Client.ReplaceScheduleAsync(found.Id, found.Version, () => File.OpenRead(path), cancellationToken: Ct));
+        Assert.Equal((PortalFailure.Refused, PortalClient.ReadyStatus, "This schedule is ready on the portal. Put it back to draft there first."), (ready.Failure, ready.Status, ready.Message));
+        var back = await app.Client.ReplaceScheduleAsync(found.Id, found.Version, () => File.OpenRead(path), reopen: true, Ct);
+        Assert.Equal((found.Id, found.Version + 1, ScheduleStatus.Draft), (back.Id, back.Version, back.Status));
+        var stale = await Assert.ThrowsAsync<PortalClientException>(() => app.Client.ReplaceScheduleAsync(found.Id, found.Version, () => File.OpenRead(path), cancellationToken: Ct));
         Assert.Equal(PortalFailure.Changed, stale.Failure);
 
         // Library calls with names the portal would refuse never leave the app.

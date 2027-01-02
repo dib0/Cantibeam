@@ -268,12 +268,20 @@ public sealed class SyncTests
         var version = Assert.Single(await portal.Sync.ListSchedulesAsync(app, sunday, sunday, false, Ct)).Version;
         var first = await PackageAsync("first", new TextItem("Welcome", "Hello"), new ImageItem(picture) { FileName = "cross.png" });
         ScheduleSummaryDto saved;
+        // The schedule is ready: it is not saved over until the app's user agreed that it becomes a draft again.
         await using (var upload = File.OpenRead(first))
         {
-            saved = await portal.Sync.ReplaceScheduleAsync(app, id, version, upload, Ct);
+            var ready = await Assert.ThrowsAsync<PortalException>(() => portal.Sync.ReplaceScheduleAsync(app, id, version, upload, cancellationToken: Ct));
+            Assert.Equal((PortalErrorKind.Invalid, Cantibeam.Portal.Services.Planning.ScheduleService.ReadyOnPortal), (ready.Kind, ready.Message));
         }
 
-        Assert.Equal((id, sunday, "Morning", ScheduleStatus.Final, 2, version + 1), (saved.Id, saved.Date, saved.Title, saved.Status, saved.ItemCount, saved.Version));
+        Assert.Empty((await portal.Schedules.GetAsync(owner.Id, id, Ct)).Items);
+        await using (var upload = File.OpenRead(first))
+        {
+            saved = await portal.Sync.ReplaceScheduleAsync(app, id, version, upload, reopen: true, Ct);
+        }
+
+        Assert.Equal((id, sunday, "Morning", ScheduleStatus.Draft, 2, version + 1), (saved.Id, saved.Date, saved.Title, saved.Status, saved.ItemCount, saved.Version));
         var detail = await portal.Schedules.GetAsync(owner.Id, id, Ct);
         Assert.Equal(["Welcome", "cross.png"], detail.Items.Select(i => i.Title));
         Assert.Equal("cross.png", Assert.Single(detail.Files).FileName);
@@ -282,7 +290,7 @@ public sealed class SyncTests
         var second = await PackageAsync("second", new TextItem("Notices", "Coffee"));
         await using (var upload = File.OpenRead(second))
         {
-            saved = await portal.Sync.ReplaceScheduleAsync(app, id, saved.Version, upload, Ct);
+            saved = await portal.Sync.ReplaceScheduleAsync(app, id, saved.Version, upload, cancellationToken: Ct);
         }
 
         detail = await portal.Schedules.GetAsync(owner.Id, id, Ct);
@@ -292,19 +300,27 @@ public sealed class SyncTests
         // An older version, or someone editing it on the portal, is refused, and nothing changes.
         await using (var upload = File.OpenRead(first))
         {
-            Assert.Equal(PortalErrorKind.Conflict, (await Assert.ThrowsAsync<PortalException>(() => portal.Sync.ReplaceScheduleAsync(app, id, version, upload, Ct))).Kind);
+            Assert.Equal(PortalErrorKind.Conflict, (await Assert.ThrowsAsync<PortalException>(() => portal.Sync.ReplaceScheduleAsync(app, id, version, upload, cancellationToken: Ct))).Kind);
         }
 
         Assert.True((await portal.Schedules.AcquireLockAsync(member.Id, id, Ct)).Acquired);
         await using (var upload = File.OpenRead(first))
         {
-            Assert.Equal(PortalErrorKind.Conflict, (await Assert.ThrowsAsync<PortalException>(() => portal.Sync.ReplaceScheduleAsync(app, id, saved.Version, upload, Ct))).Kind);
+            Assert.Equal(PortalErrorKind.Conflict, (await Assert.ThrowsAsync<PortalException>(() => portal.Sync.ReplaceScheduleAsync(app, id, saved.Version, upload, cancellationToken: Ct))).Kind);
         }
 
         await portal.Schedules.ReleaseLockAsync(member.Id, id, Ct);
         Assert.Equal(["Notices"], (await portal.Schedules.GetAsync(owner.Id, id, Ct)).Items.Select(i => i.Title));
-        await Assert.ThrowsAsync<PortalException>(() => portal.Sync.ReplaceScheduleAsync(app, id, saved.Version, new MemoryStream([1, 2, 3]), Ct));
-        await Assert.ThrowsAsync<PortalException>(() => portal.Sync.ReplaceScheduleAsync(app, Guid.NewGuid(), 0, new MemoryStream([1]), Ct));
+        await Assert.ThrowsAsync<PortalException>(() => portal.Sync.ReplaceScheduleAsync(app, id, saved.Version, new MemoryStream([1, 2, 3]), cancellationToken: Ct));
+        await Assert.ThrowsAsync<PortalException>(() => portal.Sync.ReplaceScheduleAsync(app, Guid.NewGuid(), 0, new MemoryStream([1]), cancellationToken: Ct));
+
+        // Someone only looked at it in the editor (the lock came and went): what the app has is still the latest.
+        Assert.Equal(saved.Version, Assert.Single(await portal.Sync.ListSchedulesAsync(app, sunday, sunday, true, Ct)).Version);
+        await using (var upload = File.OpenRead(second))
+        {
+            Assert.Equal(saved.Version + 1, (await portal.Sync.ReplaceScheduleAsync(app, id, saved.Version, upload, cancellationToken: Ct)).Version);
+        }
+
         Assert.Empty((await portal.Schedules.GetAsync(owner.Id, id, Ct)).Files);
     }
 

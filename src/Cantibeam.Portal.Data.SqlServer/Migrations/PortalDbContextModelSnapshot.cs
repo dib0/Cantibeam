@@ -1034,6 +1034,9 @@ namespace Cantibeam.Portal.Data.SqlServer.Migrations
                     b.Property<Guid>("OrganisationId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<int>("Revision")
+                        .HasColumnType("int");
+
                     b.Property<int>("ShareVersion")
                         .HasColumnType("int");
 

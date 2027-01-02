@@ -1137,6 +1137,8 @@
   "Save schedule to the portal": "Ablauf im Portal speichern",
   "Saved “{0}” on the portal.": "„{0}“ wurde im Portal gespeichert.",
   "“{0}” was changed on the portal after you opened it, or someone is editing it there now ({1}). Your changes are not saved over theirs. Send your version as a new draft instead?": "„{0}“ wurde im Portal geändert, nachdem Sie ihn geöffnet haben, oder jemand bearbeitet ihn dort gerade ({1}). Ihre Änderungen werden nicht über die anderen gespeichert. Möchten Sie Ihre Version stattdessen als neuen Entwurf senden?",
+  "“{0}” is ready on the portal. To save your changes it goes back to draft there: the Cantibeam computers no longer pick it up until someone marks it as ready again on the portal. Save your changes?": "“{0}” ist im Portal bereit. Um Ihre Änderungen zu speichern, geht er dort zurück zum Entwurf: Die Cantibeam-Computer holen ihn nicht mehr ab, bis ihn jemand im Portal wieder als bereit markiert. Änderungen speichern?",
+  "Back to draft and save": "Zurück zum Entwurf und speichern",
   "Someone changed this on the portal: {0}": "Jemand hat dies im Portal geändert: {0}",
   "The settings file could not be read, so all settings are back to their defaults. The old file is kept as settings.json.broken.": "Die Einstellungsdatei konnte nicht gelesen werden, daher sind alle Einstellungen wieder auf ihren Standardwerten. Die alte Datei wurde als settings.json.broken aufbewahrt.",
   "Some settings could not be read and are back to their defaults: {0}. The old file is kept as settings.json.broken.": "Einige Einstellungen konnten nicht gelesen werden und sind wieder auf ihren Standardwerten: {0}. Die alte Datei wurde als settings.json.broken aufbewahrt.",

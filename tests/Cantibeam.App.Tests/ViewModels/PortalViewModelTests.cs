@@ -168,6 +168,20 @@ public sealed class PortalViewModelTests
         Assert.Equal(5, Assert.Single(h.Settings.PortalSchedules).Version);
         Assert.Equal(Loc.F("Saved “{0}” on the portal.", "Evening"), h.Vm.StatusText);
 
+        // Marked ready on the portal meanwhile: saving asks first, because it puts the schedule back to draft there.
+        h.Portal.Schedules[0] = h.Portal.Schedules[0] with { Status = ScheduleStatus.Final };
+        h.Vm.InsertItem(new TextItem("Collection", "For the food bank"), 2);
+        h.Dialogs.ConfirmResults.Enqueue(false);
+        await h.Vm.SaveScheduleToPortalCommand.ExecuteAsync(null);
+        Assert.Contains(h.Dialogs.Confirms, c => c.ConfirmText == Loc.T("Back to draft and save") && c.Message.Contains("Evening", StringComparison.Ordinal));
+        Assert.Single(h.Portal.Replacements);
+        Assert.Equal(ScheduleStatus.Final, h.Portal.Schedules[0].Status);
+        h.Dialogs.ConfirmResults.Enqueue(true);
+        await h.Vm.SaveScheduleToPortalCommand.ExecuteAsync(null);
+        Assert.Equal(2, h.Portal.Replacements.Count);
+        Assert.Equal((ScheduleStatus.Draft, 6), (h.Portal.Schedules[0].Status, Assert.Single(h.Settings.PortalSchedules).Version));
+        h.Portal.Replacements.RemoveAt(1);
+
         // Someone changed it on the portal meanwhile: nothing is overwritten; declined, nothing is sent at all.
         h.Portal.Schedules[0] = h.Portal.Schedules[0] with { Version = 9 };
         h.Dialogs.ConfirmResults.Enqueue(false);

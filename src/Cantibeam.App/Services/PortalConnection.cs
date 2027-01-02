@@ -67,13 +67,14 @@ public sealed class PortalConnection : IPortalTokenStore, IDisposable
     /// <summary>
     /// Saves the schedule file <paramref name="file"/> (a copy of <paramref name="path"/> with its media inside) over
     /// the portal schedule that <paramref name="path"/> came from. Throws <see cref="PortalClientException"/>, with
-    /// <see cref="PortalFailure.Changed"/> when someone changed it on the portal in the meantime.
+    /// <see cref="PortalFailure.Changed"/> when someone changed it on the portal in the meantime, and with status
+    /// <see cref="PortalClient.ReadyStatus"/> when it is ready there and <paramref name="reopen"/> is not set.
     /// </summary>
-    public async Task<ScheduleSummaryDto> SaveScheduleAsync(string path, string file, CancellationToken cancellationToken = default)
+    public async Task<ScheduleSummaryDto> SaveScheduleAsync(string path, string file, bool reopen = false, CancellationToken cancellationToken = default)
     {
         var client = Client ?? throw new PortalClientException(PortalFailure.Unlinked, "This app is not linked to a portal.");
         var link = ScheduleFor(path) ?? throw new InvalidOperationException("This schedule did not come from the portal.");
-        var saved = await client.ReplaceScheduleAsync(link.Id, link.Version, () => File.OpenRead(file), cancellationToken).ConfigureAwait(false);
+        var saved = await client.ReplaceScheduleAsync(link.Id, link.Version, () => File.OpenRead(file), reopen, cancellationToken).ConfigureAwait(false);
         await RememberAsync(path, saved).ConfigureAwait(false);
         return saved;
     }

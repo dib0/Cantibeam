@@ -1867,7 +1867,24 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             await SaveCopyAsync(temp);
             try
             {
-                var saved = await _portal.SaveScheduleAsync(path, temp);
+                Cantibeam.Sync.Contracts.ScheduleSummaryDto saved;
+                try
+                {
+                    saved = await _portal.SaveScheduleAsync(path, temp);
+                }
+                catch (PortalClientException ex) when (ex.Status == PortalClient.ReadyStatus)
+                {
+                    // Ready is what the church computers pick up: it changes only after a step back its user agrees to.
+                    if (!await _dialogs.ConfirmAsync(Loc.T("Save schedule to the portal"),
+                            Loc.F("“{0}” is ready on the portal. To save your changes it goes back to draft there: the Cantibeam computers no longer pick it up until someone marks it as ready again on the portal. Save your changes?", link.Title),
+                            Loc.T("Back to draft and save")))
+                    {
+                        return;
+                    }
+
+                    saved = await _portal.SaveScheduleAsync(path, temp, reopen: true);
+                }
+
                 StatusText = Loc.F("Saved “{0}” on the portal.", saved.Title);
             }
             catch (PortalClientException ex) when (ex.Failure == PortalFailure.Changed)

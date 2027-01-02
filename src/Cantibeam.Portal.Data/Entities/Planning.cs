@@ -40,9 +40,16 @@ public sealed class PortalSchedule : IOrganisationOwned
 
     public DateTimeOffset? LockedUntil { get; set; }
 
-    /// <summary>Raised at every save; a save based on an older version is refused.</summary>
+    /// <summary>Raised at every save and at every change of the edit lock; a save based on an older version is refused.</summary>
     [ConcurrencyCheck]
     public int Version { get; set; }
+
+    /// <summary>
+    /// Raised only when the date, title, status or items change: what the apps remember of a schedule they opened.
+    /// Taking or renewing the edit lock does not raise it, so someone who only looked at the schedule on the portal
+    /// does not make an app's copy count as out of date.
+    /// </summary>
+    public int Revision { get; set; }
 
     /// <summary>
     /// The read-only share link: above zero the schedule is shared, and the link is made from this number, so a new

@@ -111,9 +111,14 @@ internal sealed class FakePortal : HttpMessageHandler
                     return new HttpResponseMessage(HttpStatusCode.Conflict) { Content = new StringContent("\"Someone changed this schedule on the portal after you opened it.\"") };
                 }
 
+                if (Schedules[index].Status == ScheduleStatus.Final && query["reopen"] != "true")
+                {
+                    return new HttpResponseMessage((HttpStatusCode)423) { Content = new StringContent("This schedule is ready on the portal. Put it back to draft there first.") };
+                }
+
                 var content = await request.Content!.ReadAsByteArrayAsync(cancellationToken);
                 Replacements.Add((id, version, content.Length));
-                Schedules[index] = Schedules[index] with { Version = version + 1, Modified = DateTimeOffset.UtcNow };
+                Schedules[index] = Schedules[index] with { Version = version + 1, Modified = DateTimeOffset.UtcNow, Status = ScheduleStatus.Draft };
                 return Json(HttpStatusCode.OK, Schedules[index], SyncJsonContext.Default.ScheduleSummaryDto);
             default:
                 return new HttpResponseMessage(HttpStatusCode.NotFound);

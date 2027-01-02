@@ -1028,6 +1028,9 @@ namespace Cantibeam.Portal.Data.Sqlite.Migrations
                     b.Property<Guid>("OrganisationId")
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("Revision")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("ShareVersion")
                         .HasColumnType("INTEGER");
 

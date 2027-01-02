@@ -183,7 +183,7 @@ public sealed class ClientErrorTests
         await FailsAsync(() => chat.UploadFileAsync(Guid.NewGuid(), [1, 2, 3], Ct));
         await FailsAsync(() => client.UploadFileAsync(LibraryFileKind.Media, "images/a.png", () => new MemoryStream(png), DateTimeOffset.UtcNow, Ct));
         await FailsAsync(() => client.UploadScheduleAsync(() => new MemoryStream([1]), new DateOnly(2027, 1, 3), "Service", Ct));
-        await FailsAsync(() => client.ReplaceScheduleAsync(Guid.NewGuid(), 1, () => new MemoryStream([1]), Ct));
+        await FailsAsync(() => client.ReplaceScheduleAsync(Guid.NewGuid(), 1, () => new MemoryStream([1]), cancellationToken: Ct));
 
         Assert.Equal(["image/jpeg", "image/png", "image/webp", "application/octet-stream", "application/octet-stream",
             "application/octet-stream", "application/octet-stream", "application/octet-stream"], types);

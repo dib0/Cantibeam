@@ -273,16 +273,21 @@ public sealed class PortalClient : IDisposable
     /// <summary>
     /// Replaces the items of schedule <paramref name="id"/> on the portal with those of a local schedule file (only
     /// when the user asks for it). Refused with <see cref="PortalFailure.Changed"/> when it changed on the portal after
-    /// <paramref name="version"/>, or someone is editing it there. Returns the schedule as it is now.
+    /// <paramref name="version"/>, or someone is editing it there. A schedule that is ready on the portal is refused
+    /// with status <see cref="ReadyStatus"/> unless <paramref name="reopen"/> is set: it then becomes a draft again.
+    /// Returns the schedule as it is now.
     /// </summary>
-    public Task<ScheduleSummaryDto> ReplaceScheduleAsync(Guid id, int version, Func<Stream> openFile, CancellationToken cancellationToken = default)
+    public Task<ScheduleSummaryDto> ReplaceScheduleAsync(Guid id, int version, Func<Stream> openFile, bool reopen = false, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(openFile);
-        return SendAsync(() => new HttpRequestMessage(HttpMethod.Put, Api(string.Create(CultureInfo.InvariantCulture, $"schedules/{id}/package?version={version}")))
+        return SendAsync(() => new HttpRequestMessage(HttpMethod.Put, Api(string.Create(CultureInfo.InvariantCulture, $"schedules/{id}/package?version={version}{(reopen ? "&reopen=true" : string.Empty)}")))
         {
             Content = Binary(new StreamContent(openFile())),
         }, r => JsonAsync(r, SyncJsonContext.Default.ScheduleSummaryDto, cancellationToken), cancellationToken);
     }
+
+    /// <summary>The <see cref="PortalClientException.Status"/> of a save refused because the schedule is ready on the portal.</summary>
+    public const int ReadyStatus = 423;
 
     /// <summary>Stores the tokens of a new link (from <see cref="PortalLinker"/>).</summary>
     public async Task AcceptTokensAsync(TokenResponseDto tokens, CancellationToken cancellationToken = default)
