@@ -452,10 +452,7 @@ public sealed class MemberPlanner(
             throw PortalException.Conflict("You are editing this schedule on the portal. Choose Done or Undo my changes there first.");
         }
 
-        if (before.Status == ScheduleStatus.Final && !reopens)
-        {
-            throw PortalException.Conflict("This schedule is ready. Put it back to draft first to change it.");
-        }
+        RequireDraft(before, reopens);
 
         var locked = await schedules.AcquireLockAsync(userId, scheduleId, cancellationToken).ConfigureAwait(false);
         if (!locked.Acquired)
@@ -466,6 +463,8 @@ public sealed class MemberPlanner(
         try
         {
             var detail = await schedules.GetAsync(userId, scheduleId, cancellationToken).ConfigureAwait(false);
+            // Once more now that nobody else can change it: someone may have marked it ready a moment ago.
+            RequireDraft(detail, reopens);
             var current = detail.Items.ToList();
             var editable = new EditableDetail(detail.Date, detail.Title, detail.Status);
             await change(editable, current).ConfigureAwait(false);
@@ -477,6 +476,14 @@ public sealed class MemberPlanner(
         }
 
         return await ScheduleAsync(userId, scheduleId, cancellationToken).ConfigureAwait(false);
+    }
+
+    private static void RequireDraft(ScheduleDetail schedule, bool reopens)
+    {
+        if (schedule.Status == ScheduleStatus.Final && !reopens)
+        {
+            throw PortalException.Conflict("This schedule is ready. Put it back to draft first to change it.");
+        }
     }
 
     private static void RequirePosition(int position, int count)

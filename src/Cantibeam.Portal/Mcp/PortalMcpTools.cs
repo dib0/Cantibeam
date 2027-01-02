@@ -103,7 +103,7 @@ public sealed class PortalMcpTools(IHttpContextAccessor http, AssistantPlanner p
         Run(user => planner.CreateScheduleAsync(user, Date(date, nameof(date)), title, items, cancellationToken));
 
     [McpServerTool(Name = "update_schedule", Destructive = false, Idempotent = true)]
-    [Description("Changes the date, title or status of a schedule. What is left empty stays as it is. Refused while someone edits the schedule on the portal.")]
+    [Description("Changes the date, title or status of a schedule. What is left empty stays as it is. Refused while someone edits the schedule on the portal. A schedule that is final is changed only together with status draft.")]
     public Task<AssistantScheduleDetail> UpdateSchedule(
         [Description("The id from list_schedules.")] Guid id,
         [Description("New date, as yyyy-MM-dd.")] string? date = null,
@@ -113,7 +113,7 @@ public sealed class PortalMcpTools(IHttpContextAccessor http, AssistantPlanner p
         Run(user => planner.UpdateScheduleAsync(user, id, OptionalDate(date, nameof(date)), title, status, cancellationToken));
 
     [McpServerTool(Name = "add_schedule_items", Destructive = false)]
-    [Description("Adds items to a schedule; the items already there all stay. Every item is checked first; if any is wrong nothing is added and all problems are listed. Refused while someone edits the schedule on the portal.")]
+    [Description("Adds items to a schedule; the items already there all stay. Every item is checked first; if any is wrong nothing is added and all problems are listed. Refused while someone edits the schedule on the portal, and for a schedule that is final: that one goes back to draft first, with update_schedule, when the user agrees.")]
     public Task<AssistantScheduleDetail> AddScheduleItems(
         [Description("The id from list_schedules.")] Guid id,
         [Description("The items to add, in order.")] IReadOnlyList<AssistantItemSpec> items,
@@ -122,7 +122,7 @@ public sealed class PortalMcpTools(IHttpContextAccessor http, AssistantPlanner p
         Run(user => planner.AddItemsAsync(user, id, items, position, cancellationToken));
 
     [McpServerTool(Name = "move_schedule_item", Destructive = false)]
-    [Description("Moves one item of a schedule to another position. Refused while someone edits the schedule on the portal.")]
+    [Description("Moves one item of a schedule to another position. Refused while someone edits the schedule on the portal, and for a schedule that is final.")]
     public Task<AssistantScheduleDetail> MoveScheduleItem(
         [Description("The id from list_schedules.")] Guid id,
         [Description("The position of the item now (from 1).")] int from,

@@ -228,12 +228,13 @@ public sealed class AssistantPlanner(SongLibraryService songs, LibraryService li
                 "final" => ScheduleStatus.Final,
                 _ => throw new AssistantException("status must be draft or final."),
             };
+        // Setting the status to draft is the step back itself, so it may go with a new date or title.
         return EditAsync(userId, scheduleId, (detail, _) =>
         {
             detail.Date = date ?? detail.Date;
             detail.Title = string.IsNullOrWhiteSpace(title) ? detail.Title : title.Trim();
             detail.Status = newStatus ?? detail.Status;
-        }, cancellationToken);
+        }, cancellationToken, reopens: newStatus == ScheduleStatus.Draft);
     }
 
     /// <summary>
@@ -282,9 +283,10 @@ public sealed class AssistantPlanner(SongLibraryService songs, LibraryService li
 
     // Takes the edit lock, applies the change and saves, then gives the lock back. Refused while someone edits the
     // schedule on the portal (the user included, whose open editor would otherwise lose the change). Whatever the
-    // change did, every item the schedule had must still be there: an assistant never removes anything.
+    // change did, every item the schedule had must still be there: an assistant never removes anything. A schedule
+    // that is ready (final) is what the church computers show: it is refused until it is a draft again.
     private async Task<AssistantScheduleDetail> EditAsync(
-        Guid userId, Guid scheduleId, Action<EditableDetail, List<ScheduleItem>> change, CancellationToken cancellationToken)
+        Guid userId, Guid scheduleId, Action<EditableDetail, List<ScheduleItem>> change, CancellationToken cancellationToken, bool reopens = false)
     {
         var before = await Guard(() => schedules.GetAsync(userId, scheduleId, cancellationToken), NoSchedule(scheduleId)).ConfigureAwait(false);
         if (before.LockedByMe)
@@ -301,6 +303,11 @@ public sealed class AssistantPlanner(SongLibraryService songs, LibraryService li
         try
         {
             var detail = await Guard(() => schedules.GetAsync(userId, scheduleId, cancellationToken)).ConfigureAwait(false);
+            if (detail.Status == ScheduleStatus.Final && !reopens)
+            {
+                throw new AssistantException("This schedule is ready (final): the church computers may already have it. Ask the user first; when they agree, set its status to draft with update_schedule, make the change, and set it to final again only when they ask.");
+            }
+
             var items = detail.Items.ToList();
             var editable = new EditableDetail(detail.Date, detail.Title, detail.Status);
             change(editable, items);

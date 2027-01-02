@@ -362,6 +362,22 @@ public sealed class AssistantTests
 
         var updated = await planner.UpdateScheduleAsync(owner.Id, schedule.Id, new DateOnly(2027, 2, 7), " Evening ", "FINAL", Ct);
         Assert.Equal(("2027-02-07", "Evening", "final", 6), (updated.Date, updated.Title, updated.Status, updated.Items.Count));
+
+        // Final is what the church computers show: an assistant changes nothing of it until it is a draft again.
+        foreach (var change in new Func<Task>[]
+                 {
+                     () => planner.MoveItemAsync(owner.Id, schedule.Id, 1, 2, Ct),
+                     () => planner.AddItemsAsync(owner.Id, schedule.Id, [new AssistantItemSpec { Type = "countdown", Minutes = 5 }], null, Ct),
+                     () => planner.UpdateScheduleAsync(owner.Id, schedule.Id, null, "Another name", null, Ct),
+                     () => planner.UpdateScheduleAsync(owner.Id, schedule.Id, null, "Another name", "final", Ct),
+                 })
+        {
+            Assert.StartsWith("This schedule is ready (final)", (await Assert.ThrowsAsync<AssistantException>(change)).Message, StringComparison.Ordinal);
+        }
+
+        var same = await portal.Schedules.GetAsync(owner.Id, schedule.Id, Ct);
+        Assert.Equal(("Evening", ScheduleStatus.Final, 6), (same.Title, same.Status, same.Items.Count));
+        Assert.Null(same.LockedBy);
         updated = await planner.UpdateScheduleAsync(owner.Id, schedule.Id, null, null, "draft", Ct);
         Assert.Equal(("2027-02-07", "Evening", "draft"), (updated.Date, updated.Title, updated.Status));
         updated = await planner.UpdateScheduleAsync(owner.Id, schedule.Id, null, null, null, Ct);
