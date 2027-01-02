@@ -886,7 +886,7 @@ public sealed partial class OptionsViewModel : ViewModelBase
         string.IsNullOrWhiteSpace(VoskLibraryFolder) && string.IsNullOrWhiteSpace(VoskModelFolder) ? string.Empty
         : Services.VoskWordRecognizer.FindLibrary(VoskLibraryFolder) is null ? Loc.F("The folder holds no {0}.", Services.VoskWordRecognizer.LibraryFile(Core.Themes.CaptureDevice.CurrentPlatform))
         : Services.VoskWordRecognizer.FindModel(VoskModelFolder) is null ? Loc.T("The folder holds no Vosk speech model.")
-        : Loc.T("Ready: turn it on with Projection > Follow the singing.");
+        : Loc.T("Ready: turn it on with Projection > Follow the singing (beta).");
 
     [RelayCommand]
     private async Task ChooseVoskLibraryAsync()

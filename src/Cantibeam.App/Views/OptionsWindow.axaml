@@ -253,9 +253,9 @@
             <TextBlock Text="Speech recognition model" VerticalAlignment="Center" />
             <TextBox Grid.Column="1" Text="{Binding CaptionModel}" PlaceholderText="Empty for the service's own (gpt-4o-mini-transcribe, voxtral-mini-latest, whisper-1)" AutomationProperties.Name="Speech recognition model" />
           </Grid>
-          <TextBlock Classes="h2" Text="FOLLOWING THE SINGING" />
+          <TextBlock Classes="h2" Text="FOLLOWING THE SINGING (BETA)" />
           <TextBlock Classes="subtle" TextWrapping="Wrap"
-                     Text="Cantibeam can listen to the singing and show the next slide of a song by itself. This needs no AI service: the Vosk speech recogniser works on this computer and nothing is sent anywhere. Cantibeam does not come with Vosk. Download the Vosk library for your system and a speech model for the language you sing in, unpack both, and choose the two folders here. A small model is enough. How well it follows depends on the microphone and on how loud the music is: keep a hand on the keys." />
+                     Text="Cantibeam can listen to the singing and show the next slide of a song by itself. This is a beta feature: try it in a rehearsal before you use it in a service. It needs no AI service: the Vosk speech recogniser works on this computer and nothing is sent anywhere. Cantibeam does not come with Vosk. Download the Vosk library for your system and a speech model for the language you sing in, unpack both, and choose the two folders here. A small model is enough. How well it follows depends on the microphone and on how loud the music is: keep a hand on the keys." />
           <StackPanel Orientation="Horizontal" Spacing="12">
             <HyperlinkButton Padding="0" NavigateUri="https://github.com/alphacep/vosk-api/releases" Content="Vosk library" />
             <HyperlinkButton Padding="0" NavigateUri="https://alphacephei.com/vosk/models" Content="Vosk speech models" />
