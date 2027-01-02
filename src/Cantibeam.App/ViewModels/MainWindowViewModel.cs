@@ -74,6 +74,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         _speech = new SharedMicrophone(new VlcAudioCapture(), TranscribeAsync);
         Captions = new LiveCaptions(_speech);
         Scripture = new ScriptureListener(_speech, () => Bible.SelectedBible, DetectScriptureAsync) { AskEvery = 3 };
+        Singing = new SongFollower(_speech, (library, model) => new VoskWordRecognizer(library, model));
         Captions.Problem += message => StatusText = message;
         _network = network;
         _ai = ai;
@@ -153,6 +154,11 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         };
         Live.PropertyChanged += (_, e) =>
         {
+            if (e.PropertyName is nameof(SlideDeckViewModel.Item) or nameof(SlideDeckViewModel.SelectedIndex))
+            {
+                FollowLiveSlide();
+            }
+
             if (e.PropertyName == nameof(SlideDeckViewModel.Item))
             {
                 RememberLivePlace();
@@ -2387,6 +2393,60 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         Captions.Start(null);
     }
 
+    /// <summary>Follows the singing and shows the next slide of a song; optional, with the Vosk recogniser on this computer.</summary>
+    public SongFollower Singing
+    {
+        get => _singing!;
+        set
+        {
+            if (_singing is { } before)
+            {
+                before.Advance -= OnSingingAdvance;
+            }
+
+            _singing = value;
+            value.Advance += OnSingingAdvance;
+        }
+    }
+
+    private SongFollower? _singing;
+
+    /// <summary>Starts or stops following the singing; says what is missing when Vosk is not set up.</summary>
+    [RelayCommand]
+    private void ToggleSinging()
+    {
+        if (Singing.IsOn)
+        {
+            Singing.Stop();
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(_services.Settings.VoskLibraryFolder) || string.IsNullOrWhiteSpace(_services.Settings.VoskModelFolder))
+        {
+            StatusText = Loc.T("Following the singing needs the Vosk library and a speech model. Choose their folders in Options, AI.");
+            OnPropertyChanged(nameof(Singing));
+            return;
+        }
+
+        Singing.Start(_services.Settings.VoskLibraryFolder, _services.Settings.VoskModelFolder);
+        FollowLiveSlide();
+    }
+
+    // Only a song is followed, and never past its last slide: what comes after a song is for the operator.
+    private void FollowLiveSlide()
+    {
+        var song = Live.Item is SongItem;
+        Singing.Follow(song ? Live.CurrentSlide : null, song ? Live.NextSlide : null);
+    }
+
+    private void OnSingingAdvance()
+    {
+        if (Live.Item is SongItem && !LiveControl.IsBlack && !LiveControl.IsLogoShown)
+        {
+            Live.MoveNext();
+        }
+    }
+
     /// <summary>Lists the Bible passages named in the sermon, to put one on the screen with a click.</summary>
     public ScriptureListener Scripture { get; set; }
 
@@ -2859,6 +2919,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         Recording.Dispose();
         Captions.Dispose();
         Scripture.Dispose();
+        Singing.Dispose();
         _speech.Dispose();
         Stage.Dispose();
         Bible.Dispose();

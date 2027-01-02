@@ -116,6 +116,7 @@ public sealed class DialogService(Window owner, AppServices services) : IDialogS
             MidiDeviceNames = new Midi.WinMmMidiInputs().Names(),
             MidiOutputNames = SignalSender.MidiOutputs(),
             PickFolder = () => PickFolderAsync(Loc.T("Folder for automatic backups")),
+            PickFolderFor = PickFolderAsync,
             PickImage = () => OpenFileAsync(Loc.T("Choose the logo"), new FileFilter(Loc.T("Images"), "*.png", "*.jpg", "*.jpeg", "*.bmp", "*.gif", "*.webp")),
             CopyText = text => owner.Clipboard is { } clipboard ? Avalonia.Input.Platform.ClipboardExtensions.SetTextAsync(clipboard, text) : Task.CompletedTask,
         };

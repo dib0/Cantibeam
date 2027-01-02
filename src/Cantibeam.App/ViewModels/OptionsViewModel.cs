@@ -185,6 +185,8 @@ public sealed partial class OptionsViewModel : ViewModelBase
         _aiModelProvider = AiProviderChoice.Value;
         AiBaseUrl = settings.AiBaseUrl ?? string.Empty;
         CaptionModel = settings.CaptionModel ?? string.Empty;
+        VoskLibraryFolder = settings.VoskLibraryFolder;
+        VoskModelFolder = settings.VoskModelFolder;
         TranslationPrompt = settings.TranslationPrompt ?? LyricsTranslator.DefaultPrompt;
         _loaded = true;
     }
@@ -864,6 +866,53 @@ public sealed partial class OptionsViewModel : ViewModelBase
     /// <summary>The speech recognition model for live captions; empty for the service's default.</summary>
     [ObservableProperty] public partial string CaptionModel { get; set; } = string.Empty;
 
+    /// <summary>The folder with the Vosk library, for following the singing; null when not chosen.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(VoskNote))]
+    public partial string? VoskLibraryFolder { get; set; }
+
+    /// <summary>The folder with the Vosk speech model.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(VoskNote))]
+    public partial string? VoskModelFolder { get; set; }
+
+    /// <summary>Asks for a folder under a title; set by the dialog service.</summary>
+    public Func<string, Task<string?>>? PickFolderFor { get; init; }
+
+    public string VoskLibraryHint => Loc.F("The folder that holds {0}", Services.VoskWordRecognizer.LibraryFile(Core.Themes.CaptureDevice.CurrentPlatform));
+
+    /// <summary>What is still missing before the singing can be followed; empty when both folders are right.</summary>
+    public string VoskNote =>
+        string.IsNullOrWhiteSpace(VoskLibraryFolder) && string.IsNullOrWhiteSpace(VoskModelFolder) ? string.Empty
+        : Services.VoskWordRecognizer.FindLibrary(VoskLibraryFolder) is null ? Loc.F("The folder holds no {0}.", Services.VoskWordRecognizer.LibraryFile(Core.Themes.CaptureDevice.CurrentPlatform))
+        : Services.VoskWordRecognizer.FindModel(VoskModelFolder) is null ? Loc.T("The folder holds no Vosk speech model.")
+        : Loc.T("Ready: turn it on with Projection > Follow the singing.");
+
+    [RelayCommand]
+    private async Task ChooseVoskLibraryAsync()
+    {
+        if (PickFolderFor is not null && await PickFolderFor(Loc.T("Folder with the Vosk library")) is { } folder)
+        {
+            VoskLibraryFolder = folder;
+        }
+    }
+
+    [RelayCommand]
+    private async Task ChooseVoskModelAsync()
+    {
+        if (PickFolderFor is not null && await PickFolderFor(Loc.T("Folder with the Vosk speech model")) is { } folder)
+        {
+            VoskModelFolder = folder;
+        }
+    }
+
+    [RelayCommand]
+    private void ClearVosk()
+    {
+        VoskLibraryFolder = null;
+        VoskModelFolder = null;
+    }
+
     /// <summary>A new key for the chosen provider; empty keeps the stored one.</summary>
     [ObservableProperty] public partial string NewAiApiKey { get; set; } = string.Empty;
 
@@ -1119,6 +1168,8 @@ public sealed partial class OptionsViewModel : ViewModelBase
         _settings.AiApiKeys = _aiKeys;
         _settings.AiModel = string.IsNullOrWhiteSpace(AiModel) ? null : AiModel.Trim();
         _settings.CaptionModel = string.IsNullOrWhiteSpace(CaptionModel) ? null : CaptionModel.Trim();
+        _settings.VoskLibraryFolder = string.IsNullOrWhiteSpace(VoskLibraryFolder) ? null : VoskLibraryFolder.Trim();
+        _settings.VoskModelFolder = string.IsNullOrWhiteSpace(VoskModelFolder) ? null : VoskModelFolder.Trim();
         _aiLightModels[_aiModelProvider] = AiLightModel;
         _settings.AiLightModels = _aiLightModels
             .Where(m => m.Key != AiProvider.None && !string.IsNullOrWhiteSpace(m.Value))

@@ -379,6 +379,15 @@ public sealed class AppSettings
     /// <summary>The speech recognition model for live captions; null for the AI service's default.</summary>
     public string? CaptionModel { get; set; }
 
+    /// <summary>
+    /// The folder with the Vosk speech recognition library, for following the singing; null when that is not set up.
+    /// Cantibeam does not come with it.
+    /// </summary>
+    public string? VoskLibraryFolder { get; set; }
+
+    /// <summary>The folder with the Vosk speech model of the language that is sung.</summary>
+    public string? VoskModelFolder { get; set; }
+
     /// <summary>Address of an OpenAI-compatible server, for <see cref="AiProvider.Custom"/>.</summary>
     public string? AiBaseUrl { get; set; }
 

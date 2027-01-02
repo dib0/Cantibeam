@@ -120,6 +120,7 @@
             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.HideNotices}" /></MenuItem.Icon>
           </MenuItem>
           <MenuItem Header="Live _captions" Command="{Binding ToggleCaptionsCommand}" InputGesture="{Binding Shortcuts[captions]}" ToggleType="CheckBox" IsChecked="{Binding Captions.IsOn, Mode=OneWay}" />
+          <MenuItem x:Name="FollowSingingItem" Header="_Follow the singing" Command="{Binding ToggleSingingCommand}" ToggleType="CheckBox" IsChecked="{Binding Singing.IsOn, Mode=OneWay}" ToolTip.Tip="Shows the next slide of a song when the singing gets there" />
           <MenuItem Header="_Logo" Command="{Binding ToggleLogoCommand}" InputGesture="{Binding Shortcuts[logo]}" >
             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Logo}" /></MenuItem.Icon>
           </MenuItem>
