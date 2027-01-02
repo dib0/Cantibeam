@@ -245,7 +245,10 @@ liederen*; wie de liturgie bewerkt, kiest *Toevoegen* of legt het voorstel terzi
 
 - *Meelezen* bij een liturgie in de app toont één onderdeel tegelijk, groot. Veeg of gebruik de pijlen om verder te
   gaan; het scherm blijft aan, en *Vanzelf scrollen* schuift de pagina op met de snelheid die je kiest. Een liturgie
-  die je één keer hebt geopend, lees je ook zonder verbinding (de telefoon bewaart de laatste acht).
+  die je één keer hebt geopend, lees je ook zonder verbinding (de telefoon bewaart de laatste acht). Zonder
+  verbinding tonen *Overzicht* en *Liturgieën* de bewaarde liturgieën, zodat je ze kunt vinden; bij een zwak signaal
+  verschijnt de bewaarde versie na een paar seconden, in plaats van na lang wachten. Wordt de app ontkoppeld, ook
+  vanuit het portaal, dan verwijdert de telefoon de bewaarde liturgieën en de chatsleutel.
 - *Mijn notitie* op de pagina van een lied is een notitie voor jezelf, zoals een capo of een intro. Alleen jij leest
   die, ook bij het lied in een liturgie.
 - *Meer > Afstandsbediening* bedient Cantibeam op de kerkcomputer: volgende en vorige dia of onderdeel, zwart scherm,
@@ -438,7 +441,10 @@ welke chat zit, hoe groepen heten, en wanneer en hoeveel er wordt geschreven, ma
 
 Onder *Over deze chat* heeft elk lid een *Beveiligingscode*. Wil je zeker weten dat niemand kan meelezen, vergelijk dan de code die
 je bij iemand ziet met de code die diegene bij zichzelf ziet, in het echt of aan de telefoon. Een regel in de chat
-meldt het als iemand een nieuw chatwachtwoord heeft ingesteld; de code is dan veranderd.
+meldt het als iemand een nieuw chatwachtwoord heeft ingesteld; de code is dan veranderd. Je eigen apparaat
+onthoudt bovendien welke code het van elk lid van een chat heeft gezien: vindt het een andere en staat daar geen
+regel over in de chat, dan toont het de kleine melding *De beveiligingscode van ... is veranderd*. Er wordt niets
+gevraagd en de chat gaat gewoon door; vergelijk de code opnieuw als je het zeker wilt weten.
 
 ## Liedstatistieken
 

@@ -309,6 +309,7 @@ public sealed class MobileSession(IMobilePlatform platform, HttpClient http, Mob
     private async Task WipeAsync()
     {
         await platform.WriteAsync(ChatSession.KeyName, null); // The chat key belongs to the member who was linked.
+        await platform.WriteAsync(ChatSession.CodesName, null); // And the security codes seen are of that member's chats.
         await platform.WriteAsync(MobileNews.OnKey, null); // And so do the notifications.
         await platform.WriteAsync(MobileNews.SeenKey, null);
         foreach (var kept in await KeptIdsAsync())

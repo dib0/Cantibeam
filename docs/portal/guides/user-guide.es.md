@@ -243,7 +243,10 @@ propuestas*; quien edita el programa elige *Añadir* o deja la propuesta de lado
 
 - *Seguir la lectura* en un programa de la aplicación muestra un elemento cada vez, en grande. Deslice o use las
   flechas para seguir; la pantalla permanece encendida, y *Desplazar solo* mueve la página a la velocidad elegida. Un
-  programa que abrió una vez se lee también sin conexión (el teléfono guarda los últimos ocho).
+  programa que abrió una vez se lee también sin conexión (el teléfono guarda los últimos ocho). Sin conexión,
+  *Resumen* y *Programas* muestran los programas guardados, para que pueda encontrarlos; con una señal débil, la
+  copia guardada aparece tras unos segundos en lugar de una larga espera. Cuando la aplicación se desvincula,
+  también desde el portal, el teléfono elimina los programas guardados y la clave del chat.
 - *Mi nota* en la página de una canción es una nota para usted, como una cejilla o una introducción. Solo usted la
   lee, también con la canción en un programa.
 - *Más > Control remoto* maneja Cantibeam en el ordenador de la iglesia: diapositiva o elemento siguiente y anterior,
@@ -436,7 +439,10 @@ está en qué chat, cómo se llaman los grupos y cuándo y cuánto se escribe, p
 
 En *Acerca de este chat* cada miembro tiene un *Código de seguridad*. Para estar seguro de que nadie más puede leer, compare el código que ve
 de alguien con el código que esa persona ve de sí misma, en persona o por teléfono. Una línea en el chat avisa cuando
-alguien ha definido una nueva contraseña de chat; su código ha cambiado entonces.
+alguien ha definido una nueva contraseña de chat; su código ha cambiado entonces. Su propio dispositivo recuerda
+además el código que vio de cada miembro de un chat: si encuentra otro y el chat no tiene una línea sobre ello,
+muestra el pequeño aviso *El código de seguridad de ... ha cambiado*. No se pregunta nada y el chat continúa;
+compare el código de nuevo si quiere estar seguro.
 
 ## Estadísticas de canciones
 

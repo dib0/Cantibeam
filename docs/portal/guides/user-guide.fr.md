@@ -252,7 +252,10 @@ proposés* ; la personne qui modifie le déroulement choisit *Ajouter* ou écart
 
 - *Suivre* dans un déroulement de l'application montre un élément à la fois, en grand. Balayez ou utilisez les flèches
   pour continuer ; l'écran reste allumé, et *Défiler tout seul* fait avancer la page à la vitesse choisie. Un
-  déroulement ouvert une fois se lit aussi sans connexion (le téléphone garde les huit derniers).
+  déroulement ouvert une fois se lit aussi sans connexion (le téléphone garde les huit derniers). Sans connexion,
+  *Vue d'ensemble* et *Déroulements* affichent les déroulements gardés, pour que vous les retrouviez ; avec un signal
+  faible, la version gardée apparaît après quelques secondes au lieu d'une longue attente. Quand l'application est
+  dissociée, y compris depuis le portail, le téléphone supprime les déroulements gardés et la clé de discussion.
 - *Ma note* sur la page d'un chant est une note pour vous-même, comme un capo ou une intro. Vous seul la lisez, aussi
   avec le chant dans un déroulement.
 - *Plus > Télécommande* pilote Cantibeam sur l'ordinateur de l'église : diapositive ou élément suivant et précédent,
@@ -456,7 +459,10 @@ peuvent voir qui est dans quelle discussion, le nom des groupes, et quand et com
 Sous *À propos de cette discussion*, chaque membre a un *Code de sécurité*. Pour être sûr que personne ne peut lire vos échanges, comparez le code
 que vous voyez pour quelqu'un avec le code que cette personne voit pour elle-même, en personne ou au téléphone. Une
 ligne dans la discussion signale qu'une personne a défini un nouveau mot de passe de discussion ; son code a alors
-changé.
+changé. Votre propre appareil retient en outre le code qu'il a vu pour chaque membre d'une discussion : s'il en
+trouve un autre et que la discussion ne contient pas de ligne à ce sujet, il affiche le petit avis *Le code de
+sécurité de ... a changé*. Rien n'est demandé et la discussion continue ; comparez de nouveau le code si vous
+voulez en être sûr.
 
 ## Statistiques des chants
 

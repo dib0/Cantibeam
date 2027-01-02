@@ -423,5 +423,6 @@
   "A ready schedule takes no files. Put it back to draft first.": "Un déroulement prêt ne prend pas de fichiers. Repassez-le d'abord en brouillon.",
   "No connection: these are the schedules this phone kept to read.": "Pas de connexion : voici les déroulements que ce téléphone a gardés pour la lecture.",
   "Kept on this phone": "Gardés sur ce téléphone",
-  "This file could not be read, or it is too large to share.": "Ce fichier n'a pas pu être lu, ou il est trop volumineux pour être partagé."
+  "This file could not be read, or it is too large to share.": "Ce fichier n'a pas pu être lu, ou il est trop volumineux pour être partagé.",
+  "The security code of {0} changed.": "Le code de sécurité de {0} a changé."
 }

@@ -453,11 +453,59 @@ class Chat {
       await this.take(cur, page.messages);
       cur.hasEarlier = page.hasEarlier;
       cur.lastSeq = page.lastSeq;
+      await this.noteCodes(cur);
       this.renderChat(cur);
       this.markRead(cur);
     } catch (error) {
       if (this.current === cur) {
         this.pane.replaceChildren(this.alert(error));
+      }
+    }
+  }
+
+  // Compares each member's security code with the one this browser saw in this chat before. The chat's key is given
+  // to a member with new chat keys without asking; this tells the member that it happened, also when the portal's own
+  // line about it is missing. Nothing is asked: a small notice, as other chat apps give.
+  async noteCodes(cur) {
+    const name = 'cantibeam-chat-codes-' + this.me;
+    let seen = {};
+    try {
+      seen = JSON.parse(localStorage.getItem(name) || '{}') || {};
+    } catch {
+      seen = {}; // No storage (a private window), or not ours: as if nothing was seen.
+    }
+    cur.codeChanges = cur.codeChanges || [];
+    let changed = false;
+    for (const member of cur.detail.members.filter((m) => m.userId !== this.me && m.publicKey)) {
+      let code;
+      try {
+        code = (await cx.securityCode(member.publicKey)).replaceAll(' ', '');
+      } catch {
+        continue; // No key that can be read: nothing to compare.
+      }
+      const key = cur.id + member.userId;
+      const before = seen[key];
+      if (before && before.code === code) {
+        continue;
+      }
+      if (before) {
+        // The chat's own line about the new chat password already says it; only a change without one is news.
+        const told = cur.messages.some((m) => m.event === 'newkeys' && m.senderId === member.userId && m.seq > before.seq);
+        if (!told && !cur.codeChanges.includes(member.name)) {
+          cur.codeChanges.push(member.name);
+        }
+      }
+      delete seen[key];
+      seen[key] = { code, seq: cur.lastSeq };
+      changed = true;
+    }
+    if (changed) {
+      const keys = Object.keys(seen);
+      keys.slice(0, Math.max(0, keys.length - 1000)).forEach((k) => delete seen[k]);
+      try {
+        localStorage.setItem(name, JSON.stringify(seen));
+      } catch {
+        // No storage: the notice then comes again next time, which does no harm.
       }
     }
   }
@@ -501,6 +549,7 @@ class Chat {
     if (system) {
       await this.loadDetail(cur); // Members or the name changed.
     }
+    await this.noteCodes(cur);
     const list = this.messagesNode;
     const atEnd = list && list.scrollHeight - list.scrollTop - list.clientHeight < 80;
     this.renderChat(cur, !atEnd);
@@ -622,6 +671,9 @@ class Chat {
       }
       bubble.append(foot);
       nodes.push(el('li', { class: 'chat-msg ' + (mine ? 'mine' : 'theirs') }, bubble));
+    }
+    for (const name of cur.codeChanges || []) {
+      nodes.push(el('li', { class: 'chat-msg system chat-code-changed' }, fmt(t.codeChanged, name)));
     }
     return nodes;
   }

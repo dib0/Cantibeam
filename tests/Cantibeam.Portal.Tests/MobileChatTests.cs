@@ -96,6 +96,43 @@ public sealed partial class MobileAppTests
     private static IRenderedComponent<ChatView> Open(BunitContext app, Guid id) => app.Render<ChatView>(p => p.Add(c => c.Id, id));
 
     [Fact]
+    public async Task A_security_code_that_changed_is_said_in_the_chat_without_asking_anything()
+    {
+        await using var web = await WebFixture.CreateAsync();
+        var (app, phone, chat, _, mark, marks) = await ChatAppAsync(web);
+        await using var _1 = app;
+        using var _2 = marks;
+        await marks.SetUpAsync();
+        await chat.StartAsync(Ct);
+        await chat.SetUpAsync(ChatPassword, false, Ct);
+        var id = await chat.CreateAsync("direct", null, [mark.Id], (await chat.ChoicesAsync(Ct)).People, cancellationToken: Ct);
+
+        // The first time a code is seen there is nothing to say; the phone remembers it.
+        Assert.Empty((await chat.OpenAsync(id, Ct)).CodeChanges);
+        var kept = phone.Stored[ChatSession.CodesName];
+        Assert.StartsWith(id.ToString("N") + mark.Id.ToString("N") + "=", kept, StringComparison.Ordinal);
+        Assert.Empty((await chat.OpenAsync(id, Ct)).CodeChanges);
+
+        // Mark sets a new chat password: the chat's own line says so, and no second notice is added.
+        await marks.SetUpAsync(replace: true);
+        var told = await chat.OpenAsync(id, Ct);
+        Assert.Contains(told.Lines, l => l.Message.Event == ChatApi.Events.NewKeys);
+        Assert.Empty(told.CodeChanges);
+        Assert.NotEqual(kept, phone.Stored[ChatSession.CodesName]);
+
+        // A key that changed without such a line (a portal that keeps quiet about it) is noticed by the phone itself.
+        phone.Stored[ChatSession.CodesName] = id.ToString("N") + mark.Id.ToString("N") + "=000000000000000000000000000000:" + told.LastSeq;
+        var page = Open(app, id);
+        Wait(page, "The security code of Mark Member changed.");
+        Assert.Single(page.FindAll(".code-changed"));
+
+        // Said once: the phone now knows the new code. Unlinking the app removes what it remembered.
+        Assert.Empty((await chat.OpenAsync(id, Ct)).CodeChanges);
+        await app.Services.GetRequiredService<MobileSession>().ForgetAsync();
+        Assert.False(phone.Stored.ContainsKey(ChatSession.CodesName));
+    }
+
+    [Fact]
     public async Task The_chat_password_is_set_entered_and_replaced()
     {
         await using var web = await WebFixture.CreateAsync();

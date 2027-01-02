@@ -230,7 +230,9 @@ put one in, or sets it aside.
 
 - *Read along* on a schedule in the app shows one item at a time, large. Swipe or use the arrows to go on; the screen
   stays on, and *Scroll by itself* moves the page at the speed you choose. A schedule you opened once can be read
-  without a connection (the phone keeps the last eight).
+  without a connection (the phone keeps the last eight). Without a connection *Overview* and *Schedules* list the
+  kept schedules, so you can find them; with a weak signal the kept copy shows after a few seconds instead of a
+  long wait. When the app is unlinked, also from the portal, the phone removes the kept schedules and the chat key.
 - *My note* on a song's page is a note for yourself, such as a capo or an intro. Only you read it, also with the song
   in a schedule.
 - *More > Remote control* drives Cantibeam on the church computer: next and previous slide or item, black screen, hide
@@ -412,7 +414,10 @@ which chat, the names of groups, and when and how much is written, but not what.
 
 Under *About this chat* every member has a *Security code*. To be sure nobody can read along, compare the code you see for someone
 with the code that person sees for themselves, in person or on the phone. A line in the chat tells you when someone
-set a new chat password; their code has then changed.
+set a new chat password; their code has then changed. Your own device also remembers the code it saw for each
+member of a chat: when it finds another one and the chat has no such line about it, it shows the small notice
+*The security code of ... changed*. Nothing is asked and the chat goes on; compare the code again if you want to
+be sure.
 
 ## Song statistics
 

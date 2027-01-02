@@ -423,5 +423,6 @@
   "A ready schedule takes no files. Put it back to draft first.": "Ein Ablauf, der bereit ist, nimmt keine Dateien auf. Setze ihn zuerst zurück auf Entwurf.",
   "No connection: these are the schedules this phone kept to read.": "Keine Verbindung: Das sind die Abläufe, die dieses Telefon zum Lesen aufbewahrt hat.",
   "Kept on this phone": "Auf diesem Telefon aufbewahrt",
-  "This file could not be read, or it is too large to share.": "Diese Datei konnte nicht gelesen werden, oder sie ist zu groß zum Teilen."
+  "This file could not be read, or it is too large to share.": "Diese Datei konnte nicht gelesen werden, oder sie ist zu groß zum Teilen.",
+  "The security code of {0} changed.": "Der Sicherheitscode von {0} hat sich geändert."
 }

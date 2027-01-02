@@ -957,5 +957,6 @@
   "Requests per day": "Solicitudes por día",
   "The most translations and song suggestions members ask for in a day; 0 is no limit. Asked for today: {0}.": "El máximo de traducciones y sugerencias de canciones que los miembros piden en un día; 0 es sin límite. Pedidas hoy: {0}.",
   "Your organisation has used all its AI requests for today. Try again tomorrow, or ask an owner to raise the limit in the organisation settings.": "Tu organización ha usado todas sus solicitudes de IA de hoy. Inténtalo mañana, o pide a un propietario que suba el límite en los ajustes de la organización.",
-  "Enter a number from {0} to {1}.": "Introduce un número de {0} a {1}."
+  "Enter a number from {0} to {1}.": "Introduce un número de {0} a {1}.",
+  "The security code of {0} changed.": "El código de seguridad de {0} ha cambiado."
 }

@@ -252,7 +252,10 @@ auf der Seite eines Liedes oder *Vorschlagen* in der Liedsuche eines Ablaufs. Di
 
 - *Mitlesen* bei einem Ablauf in der App zeigt einen Punkt nach dem anderen, groß. Wischen Sie oder nutzen Sie die
   Pfeile; der Bildschirm bleibt an, und *Von selbst scrollen* bewegt die Seite im gewählten Tempo. Ein Ablauf, den Sie
-  einmal geöffnet haben, lässt sich ohne Verbindung lesen (das Telefon behält die letzten acht).
+  einmal geöffnet haben, lässt sich ohne Verbindung lesen (das Telefon behält die letzten acht). Ohne Verbindung
+  zeigen *Übersicht* und *Abläufe* die aufbewahrten Abläufe, damit Sie sie finden; bei schwachem Signal erscheint
+  die aufbewahrte Fassung nach wenigen Sekunden statt nach langem Warten. Wird die App getrennt, auch vom Portal
+  aus, entfernt das Telefon die aufbewahrten Abläufe und den Chat-Schlüssel.
 - *Meine Notiz* auf der Seite eines Liedes ist eine Notiz für Sie selbst, etwa ein Kapodaster oder ein Vorspiel. Nur
   Sie lesen sie, auch beim Lied in einem Ablauf.
 - *Mehr > Fernbedienung* steuert Cantibeam auf dem Gemeindecomputer: nächste und vorherige Folie oder Punkt, schwarzer
@@ -454,7 +457,10 @@ sehen, wer in welchem Chat ist, wie Gruppen heißen und wann und wie viel geschr
 Unter *Über diesen Chat* hat jedes Mitglied einen *Sicherheitscode*. Um sicher zu sein, dass niemand mitlesen kann, vergleichen Sie
 den Code, den Sie bei jemandem sehen, mit dem Code, den diese Person bei sich selbst sieht, persönlich oder am
 Telefon. Eine Zeile im Chat meldet, wenn jemand ein neues Chat-Passwort festgelegt hat; der Code hat sich dann
-geändert.
+geändert. Ihr eigenes Gerät merkt sich außerdem, welchen Code es von jedem Mitglied eines Chats gesehen hat: Findet
+es einen anderen und steht dazu keine solche Zeile im Chat, zeigt es den kleinen Hinweis *Der Sicherheitscode von
+... hat sich geändert*. Es wird nichts gefragt und der Chat geht weiter; vergleichen Sie den Code erneut, wenn Sie
+sicher sein möchten.
 
 ## Liedstatistik
 

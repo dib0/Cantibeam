@@ -24,6 +24,12 @@ public sealed class OpenChat(Guid id)
 
     internal Dictionary<int, byte[]> Keys { get; } = [];
 
+    /// <summary>
+    /// The members whose security code is not the one this phone saw in this chat before, and of whom the chat
+    /// itself does not say so: shown as a small notice, so the member can compare the code again.
+    /// </summary>
+    public List<string> CodeChanges { get; } = [];
+
     /// <summary>True when this phone has the key of that version.</summary>
     public bool HasKey(int version) => Keys.ContainsKey(version);
 
@@ -40,6 +46,15 @@ public sealed class ChatSession(MobileSession session, IMobilePlatform platform)
 {
     /// <summary>Where the private key is kept on the phone; <see cref="MobileSession"/> removes it when the app is unlinked.</summary>
     internal const string KeyName = "cantibeam.chatkey";
+
+    /// <summary>
+    /// Where the phone keeps which security code it saw of each member in each chat, to notice when one changes;
+    /// <see cref="MobileSession"/> removes it when the app is unlinked.
+    /// </summary>
+    internal const string CodesName = "cantibeam.chatcodes";
+
+    // The most chat members the phone remembers a code of.
+    private const int MaxCodes = 1000;
 
     private readonly Dictionary<(Guid User, int Version), string?> _photos = [];
     private readonly Dictionary<Guid, DateTimeOffset> _shared = [];
@@ -213,7 +228,68 @@ public sealed class ChatSession(MobileSession session, IMobilePlatform platform)
         chat.HasEarlier = page.HasEarlier;
         chat.LastSeq = page.LastSeq;
         await ReadAsync(chat, cancellationToken);
+        await NoteCodesAsync(chat);
         return chat;
+    }
+
+    /// <summary>
+    /// Compares each member's security code with the one this phone saw in this chat before. The chat's key is given
+    /// to a member with new chat keys without asking; this is what tells the member that it happened, also when the
+    /// portal's own line about it is missing. Nothing is asked: a notice, as other chat apps give.
+    /// </summary>
+    private async Task NoteCodesAsync(OpenChat chat)
+    {
+        if (chat.Detail is not { } detail)
+        {
+            return;
+        }
+
+        // Read each time: unlinking the app removes it from the phone.
+        var codes = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var pair in (await platform.ReadAsync(CodesName) ?? string.Empty).Split(';', StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (pair.Split('=') is [var name, var seen])
+            {
+                codes[name] = seen;
+            }
+        }
+
+        var changed = false;
+        foreach (var member in detail.Members.Where(m => m.UserId != Me && ChatCrypto.IsPublicKey(m.PublicKey)))
+        {
+            var name = chat.Id.ToString("N") + member.UserId.ToString("N");
+            var code = ChatCrypto.SecurityCode(member.PublicKey!).Replace(" ", string.Empty, StringComparison.Ordinal);
+            if (codes.TryGetValue(name, out var seen))
+            {
+                var at = seen.IndexOf(':', StringComparison.Ordinal);
+                if (at < 0 || seen[..at] == code)
+                {
+                    continue;
+                }
+
+                // The chat's own line about the new chat password already says it; only a change without one is news.
+                _ = long.TryParse(seen[(at + 1)..], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var since);
+                var told = chat.Lines.Any(l => l.Message.Event == ChatApi.Events.NewKeys && l.Message.SenderId == member.UserId && l.Message.Seq > since);
+                if (!told && !chat.CodeChanges.Contains(member.Name))
+                {
+                    chat.CodeChanges.Add(member.Name);
+                }
+            }
+
+            codes.Remove(name); // So the newest are last, and the oldest go first when there are too many.
+            codes[name] = string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{code}:{chat.LastSeq}");
+            changed = true;
+        }
+
+        if (changed)
+        {
+            foreach (var old in codes.Keys.Take(Math.Max(0, codes.Count - MaxCodes)).ToList())
+            {
+                codes.Remove(old);
+            }
+
+            await platform.WriteAsync(CodesName, string.Join(';', codes.Select(c => c.Key + "=" + c.Value)));
+        }
     }
 
     /// <summary>
@@ -307,6 +383,7 @@ public sealed class ChatSession(MobileSession session, IMobilePlatform platform)
         }
 
         await ReadAsync(chat, cancellationToken);
+        await NoteCodesAsync(chat);
         return true;
     }
 

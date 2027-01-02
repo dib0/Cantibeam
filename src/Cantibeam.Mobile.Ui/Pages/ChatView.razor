@@ -221,6 +221,10 @@
                     </li>
                 }
             }
+            @foreach (var changed in chat.CodeChanges)
+            {
+                <li class="chat-line system code-changed">@F("The security code of {0} changed.", changed)</li>
+            }
         </ol>
         @if (chat.CanWrite)
         {
