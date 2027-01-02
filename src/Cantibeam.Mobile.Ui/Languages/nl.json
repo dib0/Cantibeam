@@ -420,5 +420,8 @@
   "A ready schedule cannot be changed. Choose Back to draft first.": "Een liturgie die gereed is, kun je niet wijzigen. Kies eerst Terug naar concept.",
   "This schedule was ready already. Put it back to draft? The Cantibeam computers of your church then no longer pick it up.": "Deze liturgie was al gereed. Terugzetten naar concept? De Cantibeam-computers van je kerk halen hem dan niet meer op.",
   "Yes, back to draft": "Ja, terug naar concept",
-  "A ready schedule takes no files. Put it back to draft first.": "Aan een liturgie die gereed is, kun je geen bestanden toevoegen. Zet hem eerst terug naar concept."
+  "A ready schedule takes no files. Put it back to draft first.": "Aan een liturgie die gereed is, kun je geen bestanden toevoegen. Zet hem eerst terug naar concept.",
+  "No connection: these are the schedules this phone kept to read.": "Geen verbinding: dit zijn de liturgieën die deze telefoon heeft bewaard om te lezen.",
+  "Kept on this phone": "Bewaard op deze telefoon",
+  "This file could not be read, or it is too large to share.": "Dit bestand kon niet worden gelezen, of het is te groot om te delen."
 }

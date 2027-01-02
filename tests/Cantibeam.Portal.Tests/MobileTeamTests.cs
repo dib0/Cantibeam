@@ -208,6 +208,15 @@ public sealed partial class MobileAppTests
         offline.WaitForAssertion(() => Assert.NotNull(offline.Find("#kept-notice")), TimeSpan.FromSeconds(20));
         Assert.Contains("Amazing Grace", offline.Markup, StringComparison.Ordinal);
 
+        // The lists show what the phone kept, so the schedule can be found without a connection.
+        var list = app.Render<Schedules>();
+        list.WaitForAssertion(() => Assert.NotNull(list.Find("#kept-notice")), TimeSpan.FromSeconds(20));
+        Assert.Contains($"schedules/{id}", list.Markup, StringComparison.Ordinal);
+        Assert.DoesNotContain(list.FindAll("button"), b => b.TextContent.Trim() == "New");
+        var home = app.Render<Home>();
+        home.WaitForAssertion(() => Assert.NotNull(home.Find("#kept")), TimeSpan.FromSeconds(20));
+        Assert.Contains($"schedules/{id}", home.Markup, StringComparison.Ordinal);
+
         // Reading along: one item at a time, the screen stays on, and the song comes with its chords.
         var play = app.Render<Play>(p => p.Add(s => s.Id, id));
         Wait(play, "1 of 2");
@@ -260,6 +269,13 @@ public sealed partial class MobileAppTests
         }
 
         Assert.Equal(MobileSession.KeptSchedules, phone.Files.Count);
+        Assert.Equal(MobileSession.KeptSchedules, (await session.KeptAsync()).Count);
+
+        // The portal refused the link (it was removed there): the portal client then forgets the token, and what
+        // the phone kept of the member goes with it, also when no page is open to notice.
+        await session.SaveAsync(null, Ct);
+        Assert.Empty(phone.Files);
+        Assert.Empty(await session.KeptAsync());
     }
 
     [Fact]

@@ -15,9 +15,15 @@ public sealed class MemberClient(PortalClient portal)
 {
     private static MemberJsonContext Json => MemberJsonContext.Default;
 
+    /// <summary>
+    /// How long the mobile app waits for an ordinary answer: long enough for the portal's AI service to choose
+    /// songs, which can take a minute.
+    /// </summary>
+    public static readonly TimeSpan MobileTimeout = TimeSpan.FromSeconds(100);
+
     /// <summary>A portal client for the mobile app.</summary>
     public static PortalClient ForMobile(HttpClient http, Uri portal, IPortalTokenStore tokens, TimeProvider? clock = null) =>
-        new(http, portal, tokens, clock, MemberApi.MobileClientId);
+        new(http, portal, tokens, clock, MemberApi.MobileClientId) { RequestTimeout = MobileTimeout };
 
     /// <summary>The portal's address, ending in a slash.</summary>
     public Uri Portal => portal.Portal;
@@ -60,7 +66,7 @@ public sealed class MemberClient(PortalClient portal)
             {
                 Content = PortalClient.Binary(new ByteArrayContent(data), type),
             },
-            r => ReadAsync(r, Json.MemberScheduleDetailDto, cancellationToken), cancellationToken);
+            r => ReadAsync(r, Json.MemberScheduleDetailDto, cancellationToken), cancellationToken, large: true);
     }
 
     /// <summary>Adds a copy of a standard presentation (its file name, as in <see cref="MemberChoicesDto.Presentations"/>) to the end of a schedule.</summary>

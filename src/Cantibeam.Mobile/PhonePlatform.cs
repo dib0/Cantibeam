@@ -207,10 +207,9 @@ public sealed partial class PhonePlatform : IMobilePlatform
             return null;
         }
 
+        // No more of it is read than the app takes: a film of some gigabytes would use up the phone's memory.
         await using var stream = await chosen.OpenReadAsync();
-        using var bytes = new MemoryStream();
-        await stream.CopyToAsync(bytes);
-        return new PickedFile(chosen.FileName, string.IsNullOrEmpty(chosen.ContentType) ? "application/octet-stream" : chosen.ContentType, bytes.ToArray());
+        return new PickedFile(chosen.FileName, string.IsNullOrEmpty(chosen.ContentType) ? "application/octet-stream" : chosen.ContentType, await ReadSharedAsync(stream) ?? []);
     }
 
     /// <inheritdoc />

@@ -226,18 +226,34 @@ public sealed class ChatSession(MobileSession session, IMobilePlatform platform)
         var detail = await Client.GetAsync(chat.Id, cancellationToken);
         Unwrap(chat, detail);
         var waiting = detail.Members.Where(m => !m.HasKey && m.PublicKey is not null).ToList();
-        if (waiting.Count > 0 && !detail.NeedsRekey && chat.Keys.TryGetValue(detail.KeyVersion, out var key))
+        if (waiting.Count > 0 && !detail.NeedsRekey && chat.Keys.TryGetValue(detail.KeyVersion, out var key)
+            && Envelopes(waiting.Select(m => (m.UserId, m.PublicKey)), key, chat.Id, detail.KeyVersion) is { Count: > 0 } envelopes)
         {
             try
             {
-                Unwrap(chat, await Client.PutKeysAsync(chat.Id, new ChatKeysRequest(detail.KeyVersion,
-                    waiting.ToDictionary(m => m.UserId, m => ChatCrypto.WrapKey(key, m.PublicKey!, chat.Id, detail.KeyVersion))), cancellationToken));
+                Unwrap(chat, await Client.PutKeysAsync(chat.Id, new ChatKeysRequest(detail.KeyVersion, envelopes), cancellationToken));
             }
             catch (PortalClientException ex) when (ex.Failure is PortalFailure.Changed or PortalFailure.Refused)
             {
                 // Another member's device did it, or will.
             }
         }
+    }
+
+    // The chat's key for each of these members. A member whose public key cannot be used is left out: they wait for
+    // a key, and the chat goes on for everyone else.
+    private static Dictionary<Guid, string> Envelopes(IEnumerable<(Guid Id, string? PublicKey)> members, byte[] key, Guid chatId, int version)
+    {
+        var envelopes = new Dictionary<Guid, string>();
+        foreach (var (id, publicKey) in members)
+        {
+            if (ChatCrypto.TryWrapKey(key, publicKey, chatId, version) is { } envelope)
+            {
+                envelopes[id] = envelope;
+            }
+        }
+
+        return envelopes;
     }
 
     /// <summary>
@@ -340,6 +356,11 @@ public sealed class ChatSession(MobileSession session, IMobilePlatform platform)
     {
         ArgumentNullException.ThrowIfNull(chat);
         ArgumentNullException.ThrowIfNull(file);
+        if (file.Data.Length == 0)
+        {
+            throw new PortalClientException(PortalFailure.Refused, "This file could not be read, or it is too large to share.");
+        }
+
         if (Account is { } account && file.Data.Length > account.MaxFileBytes - 64)
         {
             throw new PortalClientException(PortalFailure.Refused, "This file is too large to share.");
@@ -400,8 +421,7 @@ public sealed class ChatSession(MobileSession session, IMobilePlatform platform)
         var mine = Account?.Identity ?? throw new InvalidOperationException("No chat keys yet.");
         var id = Guid.NewGuid();
         var key = ChatCrypto.NewConversationKey();
-        var keys = people.Where(p => p.Id != Me && p.PublicKey is not null && memberIds.Contains(p.Id))
-            .ToDictionary(p => p.Id, p => ChatCrypto.WrapKey(key, p.PublicKey!, id, 1));
+        var keys = Envelopes(people.Where(p => p.Id != Me && memberIds.Contains(p.Id)).Select(p => (p.Id, p.PublicKey)), key, id, 1);
         keys[Me] = ChatCrypto.WrapKey(key, mine.PublicKey, id, 1);
         var detail = await Client.CreateAsync(new NewConversationRequest(id, kind, name, [.. memberIds], keys, scheduleId), cancellationToken);
         return detail.Summary.Id;
@@ -420,7 +440,7 @@ public sealed class ChatSession(MobileSession session, IMobilePlatform platform)
         ArgumentNullException.ThrowIfNull(person);
         var detail = chat.Detail!;
         var envelope = person.PublicKey is not null && !detail.NeedsRekey && chat.Keys.TryGetValue(detail.KeyVersion, out var key)
-            ? ChatCrypto.WrapKey(key, person.PublicKey, chat.Id, detail.KeyVersion)
+            ? ChatCrypto.TryWrapKey(key, person.PublicKey, chat.Id, detail.KeyVersion)
             : null;
         Unwrap(chat, await Client.AddMemberAsync(chat.Id, new AddChatMemberRequest(person.Id, envelope), cancellationToken));
     }
@@ -520,7 +540,7 @@ public sealed class ChatSession(MobileSession session, IMobilePlatform platform)
         try
         {
             Unwrap(chat, await Client.PutKeysAsync(chat.Id, new ChatKeysRequest(version,
-                detail.Members.Where(m => m.PublicKey is not null).ToDictionary(m => m.UserId, m => ChatCrypto.WrapKey(key, m.PublicKey!, chat.Id, version))), cancellationToken));
+                Envelopes(detail.Members.Select(m => (m.UserId, m.PublicKey)), key, chat.Id, version)), cancellationToken));
         }
         catch (PortalClientException ex) when (ex.Failure is PortalFailure.Changed or PortalFailure.Refused)
         {

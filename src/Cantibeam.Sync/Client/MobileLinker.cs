@@ -85,13 +85,19 @@ public static class MobileLinker
             ["client_id"] = MemberApi.MobileClientId,
         });
         HttpResponseMessage response;
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        limit.CancelAfter(MemberClient.MobileTimeout);
         try
         {
-            response = await http.PostAsync(new Uri(attempt.Portal, "oauth/token"), form, cancellationToken).ConfigureAwait(false);
+            response = await http.PostAsync(new Uri(attempt.Portal, "oauth/token"), form, limit.Token).ConfigureAwait(false);
         }
         catch (HttpRequestException ex)
         {
             throw new PortalClientException(PortalFailure.Unreachable, "The portal could not be reached.", ex);
+        }
+        catch (TaskCanceledException ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            throw new PortalClientException(PortalFailure.Unreachable, "The portal did not answer in time.", ex);
         }
 
         using (response)

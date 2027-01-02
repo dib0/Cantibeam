@@ -420,5 +420,8 @@
   "A ready schedule cannot be changed. Choose Back to draft first.": "Un déroulement prêt ne peut pas être modifié. Choisissez d'abord Repasser en brouillon.",
   "This schedule was ready already. Put it back to draft? The Cantibeam computers of your church then no longer pick it up.": "Ce déroulement était déjà prêt. Le repasser en brouillon ? Les ordinateurs Cantibeam de votre église ne le récupèrent alors plus.",
   "Yes, back to draft": "Oui, repasser en brouillon",
-  "A ready schedule takes no files. Put it back to draft first.": "Un déroulement prêt ne prend pas de fichiers. Repassez-le d'abord en brouillon."
+  "A ready schedule takes no files. Put it back to draft first.": "Un déroulement prêt ne prend pas de fichiers. Repassez-le d'abord en brouillon.",
+  "No connection: these are the schedules this phone kept to read.": "Pas de connexion : voici les déroulements que ce téléphone a gardés pour la lecture.",
+  "Kept on this phone": "Gardés sur ce téléphone",
+  "This file could not be read, or it is too large to share.": "Ce fichier n'a pas pu être lu, ou il est trop volumineux pour être partagé."
 }

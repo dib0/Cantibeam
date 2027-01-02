@@ -420,5 +420,8 @@
   "A ready schedule cannot be changed. Choose Back to draft first.": "Ein Ablauf, der bereit ist, kann nicht geändert werden. Wähle zuerst Zurück zum Entwurf.",
   "This schedule was ready already. Put it back to draft? The Cantibeam computers of your church then no longer pick it up.": "Dieser Ablauf war schon bereit. Zurück zum Entwurf? Die Cantibeam-Computer deiner Gemeinde holen ihn dann nicht mehr ab.",
   "Yes, back to draft": "Ja, zurück zum Entwurf",
-  "A ready schedule takes no files. Put it back to draft first.": "Ein Ablauf, der bereit ist, nimmt keine Dateien auf. Setze ihn zuerst zurück auf Entwurf."
+  "A ready schedule takes no files. Put it back to draft first.": "Ein Ablauf, der bereit ist, nimmt keine Dateien auf. Setze ihn zuerst zurück auf Entwurf.",
+  "No connection: these are the schedules this phone kept to read.": "Keine Verbindung: Das sind die Abläufe, die dieses Telefon zum Lesen aufbewahrt hat.",
+  "Kept on this phone": "Auf diesem Telefon aufbewahrt",
+  "This file could not be read, or it is too large to share.": "Diese Datei konnte nicht gelesen werden, oder sie ist zu groß zum Teilen."
 }

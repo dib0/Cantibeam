@@ -91,6 +91,26 @@ else if (Loaded)
 {
     <header class="page-head"><h1>@T("Overview")</h1></header>
     <Messages Error="@Error" />
+    @if (kept.Count > 0)
+    {
+        <section aria-labelledby="kept-heading" id="kept">
+            <h2 id="kept-heading">@T("Kept on this phone")</h2>
+            <p class="alert alert-info">@T("No connection: these are the schedules this phone kept to read.")</p>
+            <ul class="rows">
+                @foreach (var schedule in kept)
+                {
+                    <li>
+                        <a class="row" href="schedules/@schedule.Id">
+                            <span class="row-main">
+                                <span class="row-title">@schedule.Title</span>
+                                <span class="row-sub">@Day(schedule.Date)</span>
+                            </span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
     <button type="button" class="btn btn-wide" @onclick="ReloadAsync" disabled="@Busy">@T("Try again")</button>
 }
 else
@@ -105,9 +125,20 @@ else
     [Inject]
     private ChatSession Chat { get; set; } = null!;
 
+    // What the phone kept to read, shown when the overview cannot be had for want of a connection.
+    private IReadOnlyList<MemberScheduleDto> kept = [];
+
     protected override async Task LoadAsync()
     {
-        overview = await Client.OverviewAsync();
+        (var read, var offline) = await Session.OrKeptAsync(ct => Client.OverviewAsync(ct));
+        if (read is null || offline)
+        {
+            kept = await Session.KeptAsync();
+            return;
+        }
+
+        kept = [];
+        overview = read;
         await Session.RememberAsync(overview.Profile);
         logo = await Chat.LogoAsync(overview.Profile.LogoVersion);
     }

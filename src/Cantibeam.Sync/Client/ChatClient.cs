@@ -131,7 +131,7 @@ public sealed class ChatClient(PortalClient portal)
     /// <summary>Uploads a file that is already encrypted, to send in a message next.</summary>
     public Task<ChatFileDto> UploadFileAsync(Guid id, byte[] cipher, CancellationToken cancellationToken = default) =>
         portal.SendAsync(() => new HttpRequestMessage(HttpMethod.Post, Api($"conversations/{id}/files")) { Content = PortalClient.Binary(new ByteArrayContent(cipher)) },
-            r => ReadAsync(r, Json.ChatFileDto, cancellationToken), cancellationToken);
+            r => ReadAsync(r, Json.ChatFileDto, cancellationToken), cancellationToken, large: true);
 
     /// <summary>The encrypted content of a shared file; null when the portal no longer has it.</summary>
     public async Task<byte[]?> DownloadFileAsync(Guid fileId, CancellationToken cancellationToken = default)
@@ -139,7 +139,7 @@ public sealed class ChatClient(PortalClient portal)
         try
         {
             return await portal.SendAsync<byte[]?>(() => new HttpRequestMessage(HttpMethod.Get, Api($"files/{fileId}")),
-                async r => await r.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
+                async r => await r.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false), cancellationToken, large: true).ConfigureAwait(false);
         }
         catch (PortalClientException ex) when (ex.Failure == PortalFailure.Refused)
         {

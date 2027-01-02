@@ -71,6 +71,12 @@ public sealed class MobileSession(IMobilePlatform platform, HttpClient http, Mob
                 }
             }
 
+            if (string.IsNullOrEmpty(RefreshToken))
+            {
+                // Nothing of a member stays on a phone that is not linked, whatever ended the link.
+                await WipeAsync();
+            }
+
             _started = true;
         }
         finally
@@ -128,15 +134,6 @@ public sealed class MobileSession(IMobilePlatform platform, HttpClient http, Mob
     public async Task ForgetAsync()
     {
         await SaveAsync(null);
-        await platform.WriteAsync(ChatSession.KeyName, null); // The chat key belongs to the member who was linked.
-        await platform.WriteAsync(MobileNews.OnKey, null); // And so do the notifications.
-        await platform.WriteAsync(MobileNews.SeenKey, null);
-        foreach (var kept in await KeptIdsAsync())
-        {
-            await platform.WriteFileAsync(FileOf(kept), null); // The schedules kept for reading belong to that member's church.
-        }
-
-        await platform.WriteAsync(KeptKey, null);
         _portal?.Dispose();
         _portal = null;
         Client = null;
@@ -169,32 +166,91 @@ public sealed class MobileSession(IMobilePlatform platform, HttpClient http, Mob
     /// </summary>
     public async Task<(MemberScheduleDetailDto Schedule, bool Kept)> ScheduleAsync(Guid id, CancellationToken cancellationToken = default)
     {
+        var kept = await KeptAsync(id);
+        // With a copy to show instead, a weak signal is not waited out: during a service that would be a blank screen.
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        if (kept is not null)
+        {
+            limit.CancelAfter(KeptWait);
+        }
+
         try
         {
-            var read = await Client!.ScheduleAsync(id, cancellationToken);
+            var read = await Client!.ScheduleAsync(id, limit.Token);
             await KeepAsync(read);
             return (read, false);
         }
-        catch (Exception ex) when (ex is HttpRequestException or PortalClientException { Failure: PortalFailure.Unreachable })
+        catch (Exception ex) when (kept is not null && IsOffline(ex, cancellationToken))
         {
-            if (await platform.ReadFileAsync(FileOf(id)) is { } kept)
-            {
-                try
-                {
-                    if (System.Text.Json.JsonSerializer.Deserialize(kept, MemberJsonContext.Default.MemberScheduleDetailDto) is { } schedule)
-                    {
-                        return (schedule, true);
-                    }
-                }
-                catch (System.Text.Json.JsonException)
-                {
-                    // A file that was cut off: as if nothing was kept.
-                }
-            }
-
-            throw;
+            return (kept, true);
         }
     }
+
+    /// <summary>How long the phone waits for the portal when it has a kept copy to show instead.</summary>
+    public TimeSpan KeptWait { get; set; } = TimeSpan.FromSeconds(6);
+
+    /// <summary>
+    /// Asks the portal for what a page lists. While the phone keeps schedules to read, a portal that cannot be
+    /// reached, or does not answer within <see cref="KeptWait"/>, gives <c>Offline</c> instead of a failure, so the
+    /// page can show <see cref="KeptAsync()"/>.
+    /// </summary>
+    public async Task<(T? Answer, bool Offline)> OrKeptAsync<T>(Func<CancellationToken, Task<T>> ask, CancellationToken cancellationToken = default)
+        where T : class
+    {
+        ArgumentNullException.ThrowIfNull(ask);
+        var hasKept = (await KeptIdsAsync()).Count > 0;
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        if (hasKept)
+        {
+            limit.CancelAfter(KeptWait);
+        }
+
+        try
+        {
+            return (await ask(limit.Token), false);
+        }
+        catch (Exception ex) when (hasKept && IsOffline(ex, cancellationToken))
+        {
+            return (null, true);
+        }
+    }
+
+    /// <summary>The schedules the phone keeps to read without a connection, soonest first.</summary>
+    public async Task<IReadOnlyList<MemberScheduleDto>> KeptAsync()
+    {
+        var list = new List<MemberScheduleDto>();
+        foreach (var id in await KeptIdsAsync())
+        {
+            if (await KeptAsync(id) is { } s)
+            {
+                list.Add(new MemberScheduleDto(s.Id, s.Date, s.Title, s.Status, s.Items.Count, null));
+            }
+        }
+
+        return [.. list.OrderBy(s => s.Date)];
+    }
+
+    private async Task<MemberScheduleDetailDto?> KeptAsync(Guid id)
+    {
+        if (await platform.ReadFileAsync(FileOf(id)) is not { } kept)
+        {
+            return null;
+        }
+
+        try
+        {
+            return System.Text.Json.JsonSerializer.Deserialize(kept, MemberJsonContext.Default.MemberScheduleDetailDto);
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return null; // A file that was cut off: as if nothing was kept.
+        }
+    }
+
+    // No connection, or none worth waiting for; not the page itself giving up.
+    private static bool IsOffline(Exception ex, CancellationToken cancellationToken) =>
+        ex is HttpRequestException or PortalClientException { Failure: PortalFailure.Unreachable }
+        || (ex is OperationCanceledException && !cancellationToken.IsCancellationRequested);
 
     /// <summary>Keeps a schedule the app just read or changed, for reading without a connection.</summary>
     public async Task KeepAsync(MemberScheduleDetailDto schedule)
@@ -241,6 +297,26 @@ public sealed class MobileSession(IMobilePlatform platform, HttpClient http, Mob
     {
         RefreshToken = refreshToken;
         await platform.WriteAsync(TokenKey, refreshToken);
+        if (refreshToken is null)
+        {
+            // The portal refused the link (it was removed there), or the member signed out: what belonged to the
+            // member goes at once, also when this was found out in the background with the app closed.
+            await WipeAsync();
+        }
+    }
+
+    // Removes what the phone kept of the member who was linked.
+    private async Task WipeAsync()
+    {
+        await platform.WriteAsync(ChatSession.KeyName, null); // The chat key belongs to the member who was linked.
+        await platform.WriteAsync(MobileNews.OnKey, null); // And so do the notifications.
+        await platform.WriteAsync(MobileNews.SeenKey, null);
+        foreach (var kept in await KeptIdsAsync())
+        {
+            await platform.WriteFileAsync(FileOf(kept), null); // The schedules kept for reading belong to that member's church.
+        }
+
+        await platform.WriteAsync(KeptKey, null);
     }
 
     public void Dispose()

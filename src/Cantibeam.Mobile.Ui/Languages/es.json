@@ -420,5 +420,8 @@
   "A ready schedule cannot be changed. Choose Back to draft first.": "Un programa que está listo no se puede cambiar. Elige primero Volver a borrador.",
   "This schedule was ready already. Put it back to draft? The Cantibeam computers of your church then no longer pick it up.": "Este programa ya estaba listo. ¿Volver a borrador? Los ordenadores Cantibeam de tu iglesia dejan entonces de recogerlo.",
   "Yes, back to draft": "Sí, volver a borrador",
-  "A ready schedule takes no files. Put it back to draft first.": "Un programa que está listo no admite archivos. Devuélvelo primero a borrador."
+  "A ready schedule takes no files. Put it back to draft first.": "Un programa que está listo no admite archivos. Devuélvelo primero a borrador.",
+  "No connection: these are the schedules this phone kept to read.": "Sin conexión: estos son los programas que este teléfono guardó para leer.",
+  "Kept on this phone": "Guardados en este teléfono",
+  "This file could not be read, or it is too large to share.": "Este archivo no se pudo leer, o es demasiado grande para compartirlo."
 }

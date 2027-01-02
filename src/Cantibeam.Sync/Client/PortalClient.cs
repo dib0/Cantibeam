@@ -317,8 +317,29 @@ public sealed class PortalClient : IDisposable
             ? string.Join('/', name.Split('/').Select(Uri.EscapeDataString))
             : throw new ArgumentException("Not a valid library file name.", nameof(name));
 
-    // Sends with a valid access token; after a 401 gets a new token once and tries again.
-    internal async Task<T> SendAsync<T>(Func<HttpRequestMessage> build, Func<HttpResponseMessage, Task<T>> read, CancellationToken cancellationToken, HttpCompletionOption completion = HttpCompletionOption.ResponseContentRead)
+    /// <summary>
+    /// How long an ordinary call may take before it counts as not answered; null leaves that to the
+    /// <see cref="HttpClient"/>. Calls that carry a file are not held to it: on a slow connection a large file
+    /// simply takes long, and the <see cref="HttpClient"/>'s own, longer limit is theirs.
+    /// </summary>
+    public TimeSpan? RequestTimeout { get; set; }
+
+    // A token that also ends when an ordinary call took too long; the caller's own when no limit applies.
+    private CancellationTokenSource? Limit(bool large, CancellationToken cancellationToken)
+    {
+        if (large || RequestTimeout is not { } timeout)
+        {
+            return null;
+        }
+
+        var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        limit.CancelAfter(timeout);
+        return limit;
+    }
+
+    // Sends with a valid access token; after a 401 gets a new token once and tries again. <paramref name="large"/>
+    // marks a call that carries a file.
+    internal async Task<T> SendAsync<T>(Func<HttpRequestMessage> build, Func<HttpResponseMessage, Task<T>> read, CancellationToken cancellationToken, HttpCompletionOption completion = HttpCompletionOption.ResponseContentRead, bool large = false)
     {
         for (var attempt = 0; ; attempt++)
         {
@@ -326,9 +347,10 @@ public sealed class PortalClient : IDisposable
             using var request = build();
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
             HttpResponseMessage response;
+            using var limit = Limit(large, cancellationToken);
             try
             {
-                response = await _http.SendAsync(request, completion, cancellationToken).ConfigureAwait(false);
+                response = await _http.SendAsync(request, completion, limit?.Token ?? cancellationToken).ConfigureAwait(false);
             }
             catch (HttpRequestException ex)
             {
@@ -424,9 +446,10 @@ public sealed class PortalClient : IDisposable
                 ["client_id"] = _clientId,
             });
             HttpResponseMessage response;
+            using var limit = Limit(large: false, cancellationToken);
             try
             {
-                response = await _http.PostAsync(new Uri(Portal, "oauth/token"), content, cancellationToken).ConfigureAwait(false);
+                response = await _http.PostAsync(new Uri(Portal, "oauth/token"), content, limit?.Token ?? cancellationToken).ConfigureAwait(false);
             }
             catch (HttpRequestException ex)
             {
