@@ -212,6 +212,10 @@ ab dann können die Cantibeam-Computer Ihrer Gemeinde ihn abholen: Am Tag des Go
 Start an, ihn zu öffnen. Damit die Computer ihn nicht abholen, während Sie ihn überarbeiten, wählen Sie *Zurück zum
 Entwurf*.
 
+In der Cantibeam-App auf einem Telefon kann ein Ablauf, der *Bereit* ist, nicht geändert werden: Elemente, Datum und
+Titel bleiben, wie sie sind, und aus einer anderen App geteilte Dateien werden nicht hinzugefügt. Wählen Sie dort
+zuerst *Zurück zum Entwurf*; weil der Ablauf schon bereit war, fragt die App nach, ob Sie sicher sind.
+
 ### Herunterladen und löschen
 
 - *Für Cantibeam herunterladen* liefert den Ablauf als Cantibeam-Ablaufdatei (`.cbschedule`) mit seinen Medien. Öffnen Sie sie in

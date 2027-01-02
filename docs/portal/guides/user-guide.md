@@ -194,6 +194,10 @@ When the schedule is ready, choose *Mark as ready*. The status then changes from
 the Cantibeam computers of your church can pick it up: on the day of the service, Cantibeam offers to open it when it
 starts. To keep the computers from picking it up while you rework it, choose *Back to draft*.
 
+In the Cantibeam app on a phone, a schedule that is *Ready* cannot be changed: its items, date and title stay as
+they are, and files shared from another app are not added to it. Choose *Back to draft* there first; because the
+schedule was ready already, the app asks whether you are sure.
+
 ### Downloading and deleting
 
 - *Download for Cantibeam* gives the schedule as a Cantibeam schedule file (`.cbschedule`), with its media. Open it in Cantibeam

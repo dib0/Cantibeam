@@ -388,11 +388,32 @@ public sealed class MemberApiTests
         Assert.Equal(4, (await client.ScheduleAsync(id, Ct)).Items.Count);
 
         // Date, title and status.
+        var renamed = await client.ChangeScheduleAsync(id, new ScheduleChangeRequest(day.AddDays(1), "Evening service"), Ct);
+        Assert.Equal((day.AddDays(1), "Evening service", ScheduleStatus.Draft, "Mark Member"), (renamed.Date, renamed.Title, renamed.Status, renamed.ModifiedBy));
         var ready = await client.ChangeScheduleAsync(id, new ScheduleChangeRequest(Status: ScheduleStatus.Final), Ct);
         Assert.Equal(ScheduleStatus.Final, ready.Status);
-        var renamed = await client.ChangeScheduleAsync(id, new ScheduleChangeRequest(day.AddDays(1), "Evening service"), Ct);
-        Assert.Equal((day.AddDays(1), "Evening service", ScheduleStatus.Final, "Mark Member"), (renamed.Date, renamed.Title, renamed.Status, renamed.ModifiedBy));
-        Assert.Equal(ScheduleStatus.Draft, (await client.ChangeScheduleAsync(id, new ScheduleChangeRequest(Title: "Evening service", Status: ScheduleStatus.Draft), Ct)).Status);
+
+        // A ready schedule is what the church computers show: nothing of it changes until it is a draft again.
+        const string IsReady = "This schedule is ready. Put it back to draft first to change it.";
+        async Task RefusedAsync(Func<Task> change)
+        {
+            var refused = await Assert.ThrowsAsync<PortalClientException>(change);
+            Assert.Equal((PortalFailure.Changed, IsReady), (refused.Failure, refused.Message));
+        }
+
+        await RefusedAsync(() => client.AddItemAsync(id, new NewItemRequest("countdown", Minutes: 5), Ct));
+        await RefusedAsync(() => client.MoveItemAsync(id, 1, 2, Ct));
+        await RefusedAsync(() => client.RemoveItemAsync(id, 1, ready.Items[0].Title, Ct));
+        await RefusedAsync(() => client.AddFileAsync(id, "Order.pdf", "application/pdf", "%PDF-1.4"u8.ToArray(), Ct));
+        await RefusedAsync(() => client.ChangeScheduleAsync(id, new ScheduleChangeRequest(Title: "Another name"), Ct));
+        await RefusedAsync(() => client.ChangeScheduleAsync(id, new ScheduleChangeRequest(Title: "Another name", Status: ScheduleStatus.Final), Ct));
+        var same = await client.ScheduleAsync(id, Ct);
+        Assert.Equal(ready.Items.Select(i => i.Title), same.Items.Select(i => i.Title));
+        Assert.Equal(("Evening service", ScheduleStatus.Final), (same.Title, same.Status));
+
+        // Going back to draft may take a new title along: that is the step back itself.
+        var reopened = await client.ChangeScheduleAsync(id, new ScheduleChangeRequest(Title: "Evening service", Status: ScheduleStatus.Draft), Ct);
+        Assert.Equal(ScheduleStatus.Draft, reopened.Status);
         Assert.Equal("Evening service", (await client.ChangeScheduleAsync(id, new ScheduleChangeRequest(), Ct)).Title);
 
         // Tasks.

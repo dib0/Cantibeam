@@ -3,6 +3,8 @@
 
 @if (schedule is { } s)
 {
+    // Ready is final: its items, date and title change only once it is a draft again.
+    var ready = s.Status == ScheduleStatus.Final;
     <header class="page-head">
         <div>
             <p class="eyebrow"><a href="schedules">@T("Schedules")</a> · @LongDay(s.Date)</p>
@@ -31,9 +33,12 @@
         }
         else
         {
-            <button type="button" class="btn" @onclick="() => SetStatusAsync(ScheduleStatus.Draft)" disabled="@Busy">@T("Back to draft")</button>
+            <button type="button" class="btn" @onclick="() => reopening = !reopening" aria-expanded="@reopening">@T("Back to draft")</button>
         }
-        <button type="button" class="btn" @onclick="ToggleDetails" aria-expanded="@editingDetails">@T("Date and title")</button>
+        @if (!ready)
+        {
+            <button type="button" class="btn" @onclick="ToggleDetails" aria-expanded="@editingDetails">@T("Date and title")</button>
+        }
         @if (hasChords)
         {
             <button type="button" class="btn" @onclick="() => chords = !chords" aria-pressed="@chords">@(chords ? T("Without chords") : T("With chords"))</button>
@@ -42,8 +47,23 @@
     <p class="hint">@(s.Status == ScheduleStatus.Final
         ? T("Ready: the Cantibeam computers of your church pick it up.")
         : T("Draft: the Cantibeam computers of your church do not pick it up yet."))</p>
+    @if (ready)
+    {
+        @* A ready schedule is what the church computers show: it changes only after a deliberate step back. *@
+        <p class="hint" id="ready-notice">@T("A ready schedule cannot be changed. Choose Back to draft first.")</p>
+    }
+    @if (ready && reopening)
+    {
+        <div class="card" id="reopen">
+            <p>@T("This schedule was ready already. Put it back to draft? The Cantibeam computers of your church then no longer pick it up.")</p>
+            <div class="actions">
+                <button type="button" class="btn btn-primary" @onclick="ReopenAsync" disabled="@Busy">@T("Yes, back to draft")</button>
+                <button type="button" class="btn" @onclick="() => reopening = false">@T("Cancel")</button>
+            </div>
+        </div>
+    }
 
-    @if (editingDetails)
+    @if (editingDetails && !ready)
     {
         <form class="card" @onsubmit="SaveDetailsAsync" @onsubmit:preventDefault>
             <label for="edit-date">@T("Date")</label>
@@ -93,8 +113,11 @@
                                 <p class="passage">@item.Text</p>
                             }
                             <div class="actions">
-                                <button type="button" class="btn btn-small" @onclick="() => MoveAsync(item.Position, item.Position - 1)" disabled="@(Busy || item.Position == 1)" aria-label="@T("Move up")">↑</button>
-                                <button type="button" class="btn btn-small" @onclick="() => MoveAsync(item.Position, item.Position + 1)" disabled="@(Busy || item.Position == s.Items.Count)" aria-label="@T("Move down")">↓</button>
+                                @if (!ready)
+                                {
+                                    <button type="button" class="btn btn-small" @onclick="() => MoveAsync(item.Position, item.Position - 1)" disabled="@(Busy || item.Position == 1)" aria-label="@T("Move up")">↑</button>
+                                    <button type="button" class="btn btn-small" @onclick="() => MoveAsync(item.Position, item.Position + 1)" disabled="@(Busy || item.Position == s.Items.Count)" aria-label="@T("Move down")">↓</button>
+                                }
                                 @if (item.SongId is { } songId)
                                 {
                                     <a class="btn btn-small" href="songs/@songId">@T("Open the song")</a>
@@ -103,7 +126,10 @@
                                 {
                                     <button type="button" class="btn btn-small" @onclick="() => MakeStandardAsync(item)" disabled="@Busy">@T("Save as a standard presentation")</button>
                                 }
-                                @if (removing == item.Position)
+                                @if (ready)
+                                {
+                                }
+                                else if (removing == item.Position)
                                 {
                                     <button type="button" class="btn btn-small btn-danger" @onclick="() => RemoveAsync(item)" disabled="@Busy">@T("Yes, remove")</button>
                                     <button type="button" class="btn btn-small" @onclick="() => removing = null">@T("Cancel")</button>
@@ -119,6 +145,8 @@
             }
         </ol>
 
+        @if (!ready)
+        {
         <div class="card">
             <label for="add-kind">@T("Add to the schedule")</label>
             <select id="add-kind" @bind="addKind">
@@ -266,6 +294,7 @@
             }
             <p class="hint">@T("Pictures, videos, music and presentations are added on the portal or in Cantibeam on a computer.")</p>
         </div>
+        }
     </section>
 
     @if (s.Proposals is { Count: > 0 } proposed)
@@ -284,7 +313,10 @@
                                 <span class="row-sub">@proposal.Note</span>
                             }
                         </span>
-                        <button type="button" class="btn btn-small btn-primary" @onclick="() => AcceptProposalAsync(proposal.Id)" disabled="@Busy" aria-label="@F("Add {0} to the schedule", proposal.Title)">@T("Add")</button>
+                        @if (!ready)
+                        {
+                            <button type="button" class="btn btn-small btn-primary" @onclick="() => AcceptProposalAsync(proposal.Id)" disabled="@Busy" aria-label="@F("Add {0} to the schedule", proposal.Title)">@T("Add")</button>
+                        }
                         <button type="button" class="btn btn-small" @onclick="() => RemoveProposalAsync(proposal.Id)" disabled="@Busy" aria-label="@F("Set the proposal of {0} aside", proposal.Title)">×</button>
                     </li>
                 }
@@ -422,6 +454,9 @@ else
     private int? opened;
     private int? removing;
     private bool editingDetails;
+
+    // True while the page asks whether a ready schedule must really become a draft again.
+    private bool reopening;
     private DateOnly? editDate;
     private string editTitle = string.Empty;
     private string addKind = string.Empty;
@@ -504,6 +539,12 @@ else
 
     private Task SetStatusAsync(ScheduleStatus status) =>
         RunAsync(async () => Show(await Client.ChangeScheduleAsync(Id, new ScheduleChangeRequest(Status: status))));
+
+    private Task ReopenAsync()
+    {
+        reopening = false;
+        return SetStatusAsync(ScheduleStatus.Draft);
+    }
 
     private async Task SaveDetailsAsync()
     {

@@ -214,6 +214,11 @@ partir de ce moment, les ordinateurs Cantibeam de votre église peuvent le récu
 propose de l'ouvrir au démarrage. Pour que les ordinateurs ne le récupèrent pas pendant que vous le retravaillez,
 choisissez *Repasser en brouillon*.
 
+Dans l'application Cantibeam sur un téléphone, un déroulement *Prêt* ne peut pas être modifié : ses éléments, sa date
+et son titre restent tels quels, et les fichiers partagés depuis une autre application n'y sont pas ajoutés.
+Choisissez-y d'abord *Repasser en brouillon* ; comme le déroulement était déjà prêt, l'application demande une
+confirmation.
+
 ### Télécharger et supprimer
 
 - *Télécharger pour Cantibeam* fournit le déroulement sous forme de fichier de déroulement Cantibeam (`.cbschedule`), avec ses

@@ -37,6 +37,8 @@ public sealed partial class MobileAppTests
         var today = DateOnly.FromDateTime(DateTime.Today);
         await session.Client!.CreateScheduleAsync(new NewScheduleRequest(today.AddDays(-7), "Last week"), Ct);
         var id = (await session.Client.CreateScheduleAsync(new NewScheduleRequest(today.AddDays(3), "Morning service"), Ct)).Id;
+        var ready = (await session.Client.CreateScheduleAsync(new NewScheduleRequest(today.AddDays(4), "Evening service"), Ct)).Id;
+        await session.Client.ChangeScheduleAsync(ready, new ScheduleChangeRequest(Status: ScheduleStatus.Final), Ct);
 
         // Opened without a file (the page was called up again, say): there is nothing to choose.
         var empty = app.Render<Share>();
@@ -58,6 +60,9 @@ public sealed partial class MobileAppTests
         Wait(page, "Morning service");
         Assert.DoesNotContain("Last week", page.Markup, StringComparison.Ordinal);
         Wait(page, "Set a chat password");
+        // A ready schedule is listed, but takes no files until it is a draft again.
+        Wait(page, "A ready schedule takes no files. Put it back to draft first.");
+        Assert.True(page.FindAll("button.row").First(b => b.TextContent.Contains("Evening service", StringComparison.Ordinal)).HasAttribute("disabled"));
 
         page.WaitForAssertion(() => page.FindAll("button.row").First(b => b.TextContent.Contains("Morning service", StringComparison.Ordinal)).Click());
         WaitAt(app, page, $"/schedules/{id}");

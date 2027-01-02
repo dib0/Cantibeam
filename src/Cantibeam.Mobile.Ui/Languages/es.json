@@ -416,5 +416,9 @@
   "Current chat password": "Contraseña de chat actual",
   "New chat password": "Nueva contraseña de chat",
   "New chat password again": "Nueva contraseña de chat otra vez",
-  "Your chat password was changed.": "Tu contraseña de chat se ha cambiado."
+  "Your chat password was changed.": "Tu contraseña de chat se ha cambiado.",
+  "A ready schedule cannot be changed. Choose Back to draft first.": "Un programa que está listo no se puede cambiar. Elige primero Volver a borrador.",
+  "This schedule was ready already. Put it back to draft? The Cantibeam computers of your church then no longer pick it up.": "Este programa ya estaba listo. ¿Volver a borrador? Los ordenadores Cantibeam de tu iglesia dejan entonces de recogerlo.",
+  "Yes, back to draft": "Sí, volver a borrador",
+  "A ready schedule takes no files. Put it back to draft first.": "Un programa que está listo no admite archivos. Devuélvelo primero a borrador."
 }

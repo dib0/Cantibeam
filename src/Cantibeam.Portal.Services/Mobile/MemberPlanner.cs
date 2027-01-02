@@ -181,12 +181,14 @@ public sealed class MemberPlanner(
             return await ScheduleAsync(userId, scheduleId, cancellationToken).ConfigureAwait(false);
         }
 
+        // A change that also makes the schedule a draft again is the step back itself, so it may change a ready one.
         return await EditAsync(userId, scheduleId, (detail, _) =>
         {
             detail.Date = request.Date ?? detail.Date;
             detail.Title = string.IsNullOrWhiteSpace(request.Title) ? detail.Title : request.Title.Trim();
             detail.Status = request.Status ?? detail.Status;
-        }, cancellationToken).ConfigureAwait(false);
+            return Task.CompletedTask;
+        }, reopens: request.Status == ScheduleStatus.Draft, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Adds an item to a schedule, at its position or at the end.</summary>
@@ -427,7 +429,8 @@ public sealed class MemberPlanner(
 
     // Takes the edit lock, applies the change and saves, then gives the lock back: one short edit, so the app never
     // holds a schedule while the phone is in a pocket. Refused while someone edits the schedule on the portal, the
-    // member included, whose open editor would otherwise lose the change.
+    // member included, whose open editor would otherwise lose the change. Refused too for a schedule that is ready:
+    // that is what the church computers show, so it goes back to draft first, which is a step the member takes knowingly.
     private Task<MemberScheduleDetailDto> EditAsync(
         Guid userId, Guid scheduleId, Action<EditableDetail, List<ScheduleItem>> change, CancellationToken cancellationToken) =>
         EditAsync(userId, scheduleId, (detail, current) =>
@@ -436,13 +439,22 @@ public sealed class MemberPlanner(
             return Task.CompletedTask;
         }, cancellationToken);
 
+    private Task<MemberScheduleDetailDto> EditAsync(
+        Guid userId, Guid scheduleId, Func<EditableDetail, List<ScheduleItem>, Task> change, CancellationToken cancellationToken) =>
+        EditAsync(userId, scheduleId, change, reopens: false, cancellationToken);
+
     private async Task<MemberScheduleDetailDto> EditAsync(
-        Guid userId, Guid scheduleId, Func<EditableDetail, List<ScheduleItem>, Task> change, CancellationToken cancellationToken)
+        Guid userId, Guid scheduleId, Func<EditableDetail, List<ScheduleItem>, Task> change, bool reopens, CancellationToken cancellationToken)
     {
         var before = await schedules.GetAsync(userId, scheduleId, cancellationToken).ConfigureAwait(false);
         if (before.LockedByMe)
         {
             throw PortalException.Conflict("You are editing this schedule on the portal. Choose Done or Undo my changes there first.");
+        }
+
+        if (before.Status == ScheduleStatus.Final && !reopens)
+        {
+            throw PortalException.Conflict("This schedule is ready. Put it back to draft first to change it.");
         }
 
         var locked = await schedules.AcquireLockAsync(userId, scheduleId, cancellationToken).ConfigureAwait(false);

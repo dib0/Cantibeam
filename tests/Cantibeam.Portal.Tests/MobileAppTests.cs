@@ -492,8 +492,24 @@ public sealed partial class MobileAppTests
         Click(page, "Mark as ready");
         Wait(page, "Back to draft");
         Assert.Contains("badge-ready", page.Markup, StringComparison.Ordinal);
+
+        // Ready is final: nothing to move, remove, add or rename, and the page says how to change it after all.
+        Wait(page, "A ready schedule cannot be changed. Choose Back to draft first.");
+        page.WaitForAssertion(() => page.FindAll(".item-head")[0].Click());
+        Wait(page, "Open the song");
+        Assert.Empty(page.FindAll("button[aria-label='Move up'], button[aria-label='Move down'], #add-kind"));
+        Assert.DoesNotContain(page.FindAll("button"), b => b.TextContent.Trim() is "Remove" or "Date and title");
+
+        // Going back to draft asks first, because the schedule was ready already.
         Click(page, "Back to draft");
+        Wait(page, "This schedule was ready already.");
+        Click(page, "Cancel");
+        page.WaitForAssertion(() => Assert.Empty(page.FindAll("#reopen")), TimeSpan.FromSeconds(20));
+        Assert.Contains("badge-ready", page.Markup, StringComparison.Ordinal);
+        Click(page, "Back to draft");
+        Click(page, "Yes, back to draft");
         Wait(page, "Mark as ready");
+        page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll("#add-kind")), TimeSpan.FromSeconds(20));
 
         // Who does what: a member, and someone without an account.
         Set(page, "#role-task", "Sound");

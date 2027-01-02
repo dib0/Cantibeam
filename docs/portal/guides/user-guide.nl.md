@@ -207,6 +207,10 @@ kunnen de Cantibeam-computers van je kerk hem ophalen: op de dag van de dienst b
 om hem te openen. Wil je voorkomen dat de computers hem ophalen terwijl je hem nog aanpast, kies dan *Terug naar
 concept*.
 
+In de Cantibeam-app op een telefoon kun je een liturgie die *Gereed* is niet wijzigen: de onderdelen, de datum en de
+titel blijven zoals ze zijn, en bestanden die je vanuit een andere app deelt, worden er niet aan toegevoegd. Kies daar
+eerst *Terug naar concept*; omdat de liturgie al gereed was, vraagt de app of je het zeker weet.
+
 ### Downloaden en verwijderen
 
 - *Downloaden voor Cantibeam* geeft de liturgie als Cantibeam-liturgiebestand (`.cbschedule`), met de media erbij. Open het in

@@ -205,6 +205,10 @@ Cuando el programa esté listo, elija *Marcar como listo*. El estado pasa entonc
 de ese momento, los ordenadores de Cantibeam de su iglesia pueden recogerlo: el día del culto, Cantibeam ofrece
 abrirlo al iniciarse. Para evitar que los ordenadores lo recojan mientras lo modifica, elija *Volver a borrador*.
 
+En la aplicación Cantibeam de un teléfono, un programa que está *Listo* no se puede cambiar: sus elementos, la fecha y
+el título se quedan como están, y los archivos compartidos desde otra aplicación no se añaden. Elija allí primero
+*Volver a borrador*; como el programa ya estaba listo, la aplicación pregunta si está seguro.
+
 ### Descargar y eliminar
 
 - *Descargar para Cantibeam* le da el programa como archivo de programa de Cantibeam (`.cbschedule`), con sus medios. Ábralo en

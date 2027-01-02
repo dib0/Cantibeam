@@ -416,5 +416,9 @@
   "Current chat password": "Huidig chatwachtwoord",
   "New chat password": "Nieuw chatwachtwoord",
   "New chat password again": "Nieuw chatwachtwoord nogmaals",
-  "Your chat password was changed.": "Je chatwachtwoord is gewijzigd."
+  "Your chat password was changed.": "Je chatwachtwoord is gewijzigd.",
+  "A ready schedule cannot be changed. Choose Back to draft first.": "Een liturgie die gereed is, kun je niet wijzigen. Kies eerst Terug naar concept.",
+  "This schedule was ready already. Put it back to draft? The Cantibeam computers of your church then no longer pick it up.": "Deze liturgie was al gereed. Terugzetten naar concept? De Cantibeam-computers van je kerk halen hem dan niet meer op.",
+  "Yes, back to draft": "Ja, terug naar concept",
+  "A ready schedule takes no files. Put it back to draft first.": "Aan een liturgie die gereed is, kun je geen bestanden toevoegen. Zet hem eerst terug naar concept."
 }

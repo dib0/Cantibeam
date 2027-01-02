@@ -63,15 +63,24 @@ else
         {
             <p class="hint">@T("Only the pictures, videos, music, PDF and PowerPoint files are added to a schedule.")</p>
         }
+        @if (schedules.Any(s => s.Status == ScheduleStatus.Final))
+        {
+            <p class="hint" id="ready-notice">@T("A ready schedule takes no files. Put it back to draft first.")</p>
+        }
         <ul class="rows">
             @foreach (var schedule in schedules)
             {
+                var ready = schedule.Status == ScheduleStatus.Final;
                 <li>
-                    <button type="button" class="row row-start" @onclick="() => ToScheduleAsync(schedule)" disabled="@Busy">
+                    <button type="button" class="row row-start" @onclick="() => ToScheduleAsync(schedule)" disabled="@(Busy || ready)">
                         <span class="row-main">
                             <span class="row-title">@schedule.Title</span>
                             <span class="row-sub">
                                 @Day(schedule.Date)
+                                @if (ready)
+                                {
+                                    <text> · @T("Ready")</text>
+                                }
                                 @if (schedule.LockedBy is { } editor)
                                 {
                                     <text> · @F("{0} is editing", editor)</text>

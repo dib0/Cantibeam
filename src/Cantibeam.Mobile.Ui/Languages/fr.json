@@ -416,5 +416,9 @@
   "Current chat password": "Mot de passe de discussion actuel",
   "New chat password": "Nouveau mot de passe de discussion",
   "New chat password again": "Nouveau mot de passe de discussion, à nouveau",
-  "Your chat password was changed.": "Votre mot de passe de discussion a été changé."
+  "Your chat password was changed.": "Votre mot de passe de discussion a été changé.",
+  "A ready schedule cannot be changed. Choose Back to draft first.": "Un déroulement prêt ne peut pas être modifié. Choisissez d'abord Repasser en brouillon.",
+  "This schedule was ready already. Put it back to draft? The Cantibeam computers of your church then no longer pick it up.": "Ce déroulement était déjà prêt. Le repasser en brouillon ? Les ordinateurs Cantibeam de votre église ne le récupèrent alors plus.",
+  "Yes, back to draft": "Oui, repasser en brouillon",
+  "A ready schedule takes no files. Put it back to draft first.": "Un déroulement prêt ne prend pas de fichiers. Repassez-le d'abord en brouillon."
 }

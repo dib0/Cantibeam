@@ -716,6 +716,7 @@
   "Mobile app": "Application mobile",
   "Unlink {0}? The app is signed out at once.": "Délier {0} ? L'application est déconnectée immédiatement.",
   "You are editing this schedule on the portal. Choose Done or Undo my changes there first.": "Vous modifiez ce déroulement sur le portail. Choisissez-y d'abord Terminé ou Annuler mes modifications.",
+  "This schedule is ready. Put it back to draft first to change it.": "Ce déroulement est prêt. Repassez-le d'abord en brouillon pour le modifier.",
   "{0} is editing this schedule. Try again later.": "{0} modifie ce déroulement. Réessayez plus tard.",
   "The last day must not be before the first day.": "Le dernier jour ne doit pas précéder le premier.",
   "A chat group for this service. It disappears together with the schedule.": "Un groupe de discussion pour ce culte. Il disparaît avec le déroulement.",
